@@ -279,6 +279,7 @@ public class DamageRenderer {
     private void renderPass(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, Font font, long now,
                             Vec3 cameraPos, float yaw, float pitch, int outlineFrom, boolean back) {
         int coloredIndex = 0;
+        float userScale = ModConfig.KUVA_LICH.damageNumberScale.get().floatValue();
         for (DamageInfo info : damageInfos) {
             int tier = info.tier();
             boolean isColored = tier >= DamageInfo.TIER_YELLOW;
@@ -293,7 +294,7 @@ public class DamageRenderer {
             double y = info.position.y + info.offY - cameraPos.y + rise;
             double z = info.position.z + info.offZ - cameraPos.z;
 
-            float scale = scaleOf(tier);
+            float scale = scaleOf(tier) * userScale;
             if (info.isDot()) {
                 scale *= DOT_SCALE;
             } else if (info.pop) {

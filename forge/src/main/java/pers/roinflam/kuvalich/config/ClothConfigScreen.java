@@ -303,6 +303,16 @@ public class ClothConfigScreen {
                 .setSaveConsumer(ModConfig.KUVA_LICH.mergeDamageWindowMs::set)
                 .build());
 
+        damageCategory.addEntry(entryBuilder.startDoubleField(
+                        Component.translatable("config.kuvalich.damageNumberScale"),
+                        ModConfig.KUVA_LICH.damageNumberScale.get())
+                .setDefaultValue(1.0D)
+                .setMin(0.1D)
+                .setMax(5.0D)
+                .setTooltip(Component.translatable("config.kuvalich.damageNumberScale.tooltip"))
+                .setSaveConsumer(ModConfig.KUVA_LICH.damageNumberScale::set)
+                .build());
+
         damageCategory.addEntry(entryBuilder.startBooleanToggle(
                         Component.translatable("config.kuvalich.enableTrueDamage"),
                         ModConfig.KUVA_LICH.enableTrueDamage.get())

@@ -96,6 +96,7 @@ public final class ModConfig {
         public final ForgeConfigSpec.BooleanValue mergeDamageNumbers;
         /** 合并窗口（毫秒）：从一条数字出现起，这段时间内到来的同组数字并入它 */
         public final ForgeConfigSpec.IntValue mergeDamageWindowMs;
+        public final ForgeConfigSpec.DoubleValue damageNumberScale;
         public final ForgeConfigSpec.BooleanValue enableTrueDamage;
         public final ForgeConfigSpec.DoubleValue battleBoost;
         public final ForgeConfigSpec.DoubleValue reducedDamage;
@@ -528,6 +529,13 @@ public final class ModConfig {
                     .comment("0 = disable merging")
                     .comment("0 = 不合并")
                     .defineInRange("mergeDamageWindowMs", 200, 0, 2000);
+
+            damageNumberScale = builder
+                    .comment("Size multiplier for damage numbers, applied on top of the per-tier size")
+                    .comment("伤害数字的大小倍率，在各档暴击原有大小的基础上再乘")
+                    .comment("Read on the client side; 1.0 = default size")
+                    .comment("由客户端读取；1.0 = 默认大小")
+                    .defineInRange("damageNumberScale", 1.0D, 0.1D, 5.0D);
 
             enableTrueDamage = builder
                     .comment("Enable true damage system (bypass setHealth and damage reduction)")

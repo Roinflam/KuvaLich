@@ -909,6 +909,8 @@
   "config.kuvalich.mergeDamageNumbers.tooltip": "把短時間內同一隻怪身上的多條傷害數字合併成一條\n數值累加、暴擊顏色取最高、圖示取併集\n本模組的元素傷害只與同元素合併，保證元素圖示準確\n§7true§r = 合併(預設)\n§7false§r = 每一下各顯示一個數字",
   "config.kuvalich.mergeDamageWindowMs": "合併窗口(毫秒)",
   "config.kuvalich.mergeDamageWindowMs.tooltip": "一條數字出現後，多長時間內的後續傷害併入它\n§7200§r = 0.2秒(預設)\n§70§r = 不合併",
+  "config.kuvalich.damageNumberScale": "傷害數字大小",
+  "config.kuvalich.damageNumberScale.tooltip": "傷害數字的大小倍率，在各檔暴擊原有大小的基礎上再乘\n§71.0§r = 預設大小\n§70.5§r = 縮小一半",
   "config.kuvalich.enableTrueDamage": "啓用真傷系統",
   "config.kuvalich.enableTrueDamage.tooltip": "啓用真傷系統(繞過setHealth和傷害減免)\n§7true§r = 啓用(預設)\n§7false§r = 使用標準setHealth方法\n啓用時將查找並快取實體真正的血量欄位\n這會繞過自訂血量系統如Apollyon\n禁用時使用標準的setHealth方法",
   "effect.kuvalich.ice": "冰凍",

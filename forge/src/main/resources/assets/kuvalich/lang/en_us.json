@@ -909,6 +909,8 @@
   "config.kuvalich.mergeDamageNumbers.tooltip": "Merge damage numbers on the same target within a short window into one\nAmounts add up, the highest crit color wins, icons are combined\nThis mod's element damage only merges with the same element so icons stay accurate\n§7true§r = Merge (default)\n§7false§r = Every hit shows its own number",
   "config.kuvalich.mergeDamageWindowMs": "Merge Window (ms)",
   "config.kuvalich.mergeDamageWindowMs.tooltip": "How long after a number appears that later hits are merged into it\n§7200§r = 0.2s (default)\n§70§r = No merging",
+  "config.kuvalich.damageNumberScale": "Damage Number Size",
+  "config.kuvalich.damageNumberScale.tooltip": "Size multiplier for damage numbers, on top of each crit tier's own size\n§71.0§r = Default size\n§70.5§r = Half size",
   "config.kuvalich.enableTrueDamage": "Enable True Damage System",
   "config.kuvalich.enableTrueDamage.tooltip": "Enable true damage system (bypass setHealth and damage reduction)\n§7true§r = Enabled (default)\n§7false§r = Use standard setHealth method\nWhen enabled, will find and cache the real health field of entities\nThis bypasses custom health systems like Apollyon\nWhen disabled, uses standard setHealth method",
   "effect.kuvalich.ice": "Frozen",
