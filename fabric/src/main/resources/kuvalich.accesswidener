@@ -1,0 +1,5 @@
+accessWidener v2 named
+# Forge 上靠 Forge 自带的访问转换器放开的成员，Fabric 上本模组自己放开；common/compile.accesswidener 里有同样的行
+accessible class net/minecraft/world/item/CreativeModeTab$TabVisibility
+accessible method net/minecraft/resources/ResourceLocation isValidPath (Ljava/lang/String;)Z
+accessible method net/minecraft/client/renderer/entity/LivingEntityRenderer addLayer (Lnet/minecraft/client/renderer/entity/layers/RenderLayer;)Z

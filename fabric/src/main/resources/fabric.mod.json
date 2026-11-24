@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "Warframe! GeckoLib (MIT), Cloth Config API by shedaniel (GNU LGPLv3) and Forge Config API Port by Fuzss (MPL-2.0; its classes taken from Forge are LGPL-2.1-only, and the bundled Night Config by TheElectronWill is LGPL-3.0) are bundled unmodified as separate jar-in-jar libraries. Sources: https://github.com/bernie-g/geckolib, https://github.com/shedaniel/cloth-config, https://github.com/Fuzss/forgeconfigapiport. Warframe is a trademark of Digital Extremes Ltd.; this is an unofficial fan-made mod and is not affiliated with them. / 内嵌 GeckoLib（MIT）、shedaniel 的 Cloth Config API（GNU LGPLv3）和 Fuzss 的 Forge Config API Port（MPL-2.0，其中取自 Forge 的类采用 LGPL-2.1-only，附带的 TheElectronWill 的 Night Config 采用 LGPL-3.0），均未作修改，以独立 jar-in-jar 形式提供，源码地址见上。《Warframe》（星际战甲）是 Digital Extremes 的商标，本模组为非官方同人作品，与其无关联。",
+  "authors": ["${mod_author}"],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/kuvalich"
+  },
+  "license": "${mod_license}",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["pers.roinflam.kuvalich.fabric.KuvaLichFabric"]
+  },
+  "accessWidener": "kuvalich.accesswidener",
+  "depends": {
+    "fabricloader": ">=${fabric_loader_min}",
+    "fabric-api": ">=${fabric_api_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=17"
+  }
+}

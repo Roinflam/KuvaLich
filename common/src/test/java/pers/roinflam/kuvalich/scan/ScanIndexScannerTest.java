@@ -1,0 +1,264 @@
+package pers.roinflam.kuvalich.scan;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static pers.roinflam.kuvalich.scan.ClassFixtures.spec;
+import static pers.roinflam.kuvalich.scan.ClassFixtures.write;
+
+/**
+ * 生成清单：带 / 不带注解、内部类、仅客户端、排序；违规写法报错；开发环境重扫比对认得出加类、删类、改端。
+ */
+class ScanIndexScannerTest {
+
+    private static final String CLIENT_EVENT = "pers/roinflam/kuvalich/bus/event/client/RenderLevelStageEvent";
+    private static final String COMMON_EVENT = "pers/roinflam/kuvalich/bus/event/LivingTickEvent";
+    private static final String MC_CLIENT_TYPE = "net/minecraft/client/Minecraft";
+
+    /** 一套典型夹具：文件系统顺序和类名顺序故意不一致 */
+    private static void standardFixtures(Path root) throws IOException {
+        write(root, spec("fix.b.Outer"));                       // 没注解
+        write(root, spec("fix.a.Plain"));
+        write(root, spec("fix.c.SubDefault").subscriber(null)); // 不写 side = 两端
+        write(root, spec("fix.c.SubBoth").subscriber("BOTH").listener("onTick", COMMON_EVENT, true));
+        write(root, spec("fix.c.SubClient").subscriber("CLIENT").listener("onRender", CLIENT_EVENT, true));
+        write(root, spec("fix.c.Holder$ClientOnly").subscriber("CLIENT"));   // 内部类
+        write(root, spec("fix.c.Both").subscriber(null));
+        // 只在客户端登记的订阅类，普通方法的签名带原版客户端类：允许
+        write(root, spec("fix.c.SubHelper").subscriber("CLIENT").listener("helper", MC_CLIENT_TYPE, false));
+        ClassFixtures.writeText(root, "fix/package-info.class", "不是类文件，按文件名跳过");
+        ClassFixtures.writeText(root, "module-info.class", "不是类文件，按文件名跳过");
+        ClassFixtures.writeText(root, "fix/readme.txt", "不是类文件");
+    }
+
+    @Test
+    void generatesSortedListWithInnerAndClientClasses(@TempDir Path tmp) throws IOException {
+        Path root = tmp.resolve("classes");
+        standardFixtures(root);
+        ScanIndexScanner.Result r = ScanIndexScanner.scan(List.of(root));
+
+        assertEquals(List.of(
+                new ScanIndex.Subscriber(SubscriberSide.BOTH, "fix.c.Both"),
+                new ScanIndex.Subscriber(SubscriberSide.CLIENT, "fix.c.Holder$ClientOnly"),
+                new ScanIndex.Subscriber(SubscriberSide.BOTH, "fix.c.SubBoth"),
+                new ScanIndex.Subscriber(SubscriberSide.CLIENT, "fix.c.SubClient"),
+                new ScanIndex.Subscriber(SubscriberSide.BOTH, "fix.c.SubDefault"),
+                new ScanIndex.Subscriber(SubscriberSide.CLIENT, "fix.c.SubHelper")), r.subscribers());
+
+        Path out = tmp.resolve("out");
+        ScanIndexScanner.write(r, out);
+        String subs = Files.readString(out.resolve("META-INF/kuvalich/subscribers.idx"), StandardCharsets.UTF_8);
+        assertEquals(ScanIndex.HEADER + "\nBOTH\tfix.c.Both\nCLIENT\tfix.c.Holder$ClientOnly\nBOTH\tfix.c.SubBoth\n"
+                + "CLIENT\tfix.c.SubClient\nBOTH\tfix.c.SubDefault\nCLIENT\tfix.c.SubHelper\n", subs);
+        assertEquals(r.subscribers(), ScanIndex.parseSubscribers("t", List.of(subs.split("\n"))));
+    }
+
+    @Test
+    void mainWritesIndex(@TempDir Path tmp) throws IOException {
+        Path root = tmp.resolve("classes");
+        standardFixtures(root);
+        Path out = tmp.resolve("out");
+        ScanIndexScanner.main(new String[]{out.toString(), root.toString(), tmp.resolve("missing").toString()});
+        assertTrue(Files.isRegularFile(out.resolve("META-INF/kuvalich/subscribers.idx")));
+    }
+
+    @Test
+    void noAnnotatedClassesGivesHeaderOnly(@TempDir Path tmp) throws IOException {
+        Path root = tmp.resolve("classes");
+        write(root, spec("fix.a.Plain"));
+        ScanIndexScanner.Result r = ScanIndexScanner.scan(List.of(root));
+        assertTrue(r.subscribers().isEmpty());
+        assertEquals(ScanIndex.HEADER + "\n", ScanIndex.renderSubscribers(r.subscribers()));
+    }
+
+    @Test
+    void sameClassInTwoRootsCountsOnce(@TempDir Path tmp) throws IOException {
+        Path a = tmp.resolve("a");
+        Path b = tmp.resolve("b");
+        write(a, spec("fix.E").subscriber(null));
+        write(b, spec("fix.E").subscriber(null));
+        write(b, spec("fix.F").subscriber("CLIENT"));
+        assertEquals(List.of(
+                new ScanIndex.Subscriber(SubscriberSide.BOTH, "fix.E"),
+                new ScanIndex.Subscriber(SubscriberSide.CLIENT, "fix.F")),
+                ScanIndexScanner.scan(List.of(a, b)).subscribers());
+    }
+
+    @Test
+    void bothSideListenerOnClientEventFailsBuild(@TempDir Path tmp) throws IOException {
+        Path root = tmp.resolve("classes");
+        write(root, spec("fix.Bad").subscriber(null).listener("onRender", CLIENT_EVENT, true));
+        write(root, spec("fix.Bad2").subscriber("BOTH").listener("onRender", CLIENT_EVENT, true));
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> ScanIndexScanner.scan(List.of(root)));
+        assertTrue(e.getMessage().contains("fix.Bad#onRender"), e.getMessage());
+        assertTrue(e.getMessage().contains("fix.Bad2#onRender"), e.getMessage());
+    }
+
+    @Test
+    void bothSideMethodSignatureWithVanillaClientTypeFailsBuild(@TempDir Path tmp) throws IOException {
+        Path root = tmp.resolve("classes");
+        write(root, spec("fix.Helper").subscriber(null).listener("helper", MC_CLIENT_TYPE, false));
+        write(root, spec("fix.Ret").subscriber("BOTH").method("make", "()L" + MC_CLIENT_TYPE + ";", false));
+        write(root, spec("fix.ClientOk").subscriber("CLIENT").listener("helper", MC_CLIENT_TYPE, false));
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> ScanIndexScanner.scan(List.of(root)));
+        assertTrue(e.getMessage().contains("fix.Helper#helper(" + MC_CLIENT_TYPE + ")"), e.getMessage());
+        assertTrue(e.getMessage().contains("fix.Ret#make"), e.getMessage());
+        assertFalse(e.getMessage().contains("fix.ClientOk"), e.getMessage());
+    }
+
+    @Test
+    void bothSideAnyMethodSignatureWithClientEventFailsBuild(@TempDir Path tmp) throws IOException {
+        // 总线反射取全部方法，不带监听注解的方法、返回值、数组照样会解析到
+        Path root = tmp.resolve("classes");
+        write(root, spec("fix.Helper").subscriber(null).listener("helper", CLIENT_EVENT, false));
+        write(root, spec("fix.Ret").subscriber(null).method("make", "()L" + CLIENT_EVENT + ";", false));
+        write(root, spec("fix.Arr").subscriber(null).method("many", "([L" + CLIENT_EVENT + ";)V", false));
+        write(root, spec("fix.ClientOk").subscriber("CLIENT").method("make", "()L" + CLIENT_EVENT + ";", false));
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> ScanIndexScanner.scan(List.of(root)));
+        assertTrue(e.getMessage().contains("fix.Helper#helper"), e.getMessage());
+        assertTrue(e.getMessage().contains("fix.Ret#make"), e.getMessage());
+        assertTrue(e.getMessage().contains("fix.Arr#many"), e.getMessage());
+        assertFalse(e.getMessage().contains("fix.ClientOk"), e.getMessage());
+    }
+
+    @Test
+    void unknownSideFailsBuild(@TempDir Path tmp) throws IOException {
+        Path root = tmp.resolve("classes");
+        write(root, spec("fix.Odd").subscriber("SERVER"));
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> ScanIndexScanner.scan(List.of(root)));
+        assertTrue(e.getMessage().contains("SERVER"), e.getMessage());
+    }
+
+    // ==================== 开发环境重扫比对 ====================
+
+    private static ScanIndexScanner.Result scanned(Path root) throws IOException {
+        return ScanIndexScanner.scan(List.of(root));
+    }
+
+    @Test
+    void freshIndexPasses(@TempDir Path tmp) throws IOException {
+        Path root = tmp.resolve("classes");
+        standardFixtures(root);
+        ScanIndexScanner.Result r = scanned(root);
+        assertDoesNotThrow(() -> ScanIndex.verifyFresh(root, r.subscribers()));
+    }
+
+    @Test
+    void addedClassIsDetected(@TempDir Path tmp) throws IOException {
+        Path root = tmp.resolve("classes");
+        standardFixtures(root);
+        ScanIndexScanner.Result r = scanned(root);
+        write(root, spec("fix.NewSub").subscriber("CLIENT"));
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> ScanIndex.verifyFresh(root, r.subscribers()));
+        assertTrue(e.getMessage().contains("subscribers.idx 少了：CLIENT\tfix.NewSub"), e.getMessage());
+    }
+
+    @Test
+    void deletedOrRenamedClassIsDetected(@TempDir Path tmp) throws IOException {
+        Path root = tmp.resolve("classes");
+        standardFixtures(root);
+        ScanIndexScanner.Result r = scanned(root);
+        Files.delete(root.resolve("fix/c/Holder$ClientOnly.class"));
+        Files.delete(root.resolve("fix/c/Both.class"));
+        write(root, spec("fix.c.Both2").subscriber(null));
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> ScanIndex.verifyFresh(root, r.subscribers()));
+        assertTrue(e.getMessage().contains("多了：CLIENT\tfix.c.Holder$ClientOnly"), e.getMessage());
+        assertTrue(e.getMessage().contains("多了：BOTH\tfix.c.Both"), e.getMessage());
+        assertTrue(e.getMessage().contains("少了：BOTH\tfix.c.Both2"), e.getMessage());
+    }
+
+    @Test
+    void changedSideIsDetected(@TempDir Path tmp) throws IOException {
+        Path root = tmp.resolve("classes");
+        standardFixtures(root);
+        ScanIndexScanner.Result r = scanned(root);
+        write(root, spec("fix.c.SubDefault").subscriber("CLIENT"));
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> ScanIndex.verifyFresh(root, r.subscribers()));
+        assertTrue(e.getMessage().contains("少了：CLIENT\tfix.c.SubDefault"), e.getMessage());
+        assertTrue(e.getMessage().contains("多了：BOTH\tfix.c.SubDefault"), e.getMessage());
+    }
+
+    @Test
+    void rawLinesCheckCatchesReorderAndMissingHeader(@TempDir Path tmp) throws IOException {
+        Path root = tmp.resolve("classes");
+        write(root, spec("fix.A").subscriber(null));
+        write(root, spec("fix.B").subscriber("CLIENT"));
+        String h = ScanIndex.HEADER;
+        assertDoesNotThrow(() -> ScanIndex.verifyFreshLines(List.of(root), List.of(h, "BOTH\tfix.A", "CLIENT\tfix.B")));
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> ScanIndex.verifyFreshLines(List.of(root), List.of(h, "CLIENT\tfix.B", "BOTH\tfix.A")));
+        assertTrue(e.getMessage().contains("顺序"), e.getMessage());
+        e = assertThrows(IllegalStateException.class,
+                () -> ScanIndex.verifyFreshLines(List.of(root), List.of("BOTH\tfix.A", "CLIENT\tfix.B")));
+        assertTrue(e.getMessage().contains("少了：" + h), e.getMessage());
+    }
+
+    @Test
+    void subscribersSplitAcrossRootsAreScannedTogether(@TempDir Path tmp) throws IOException {
+        // 业务代码挪进 common 之前，订阅类在平台模块的输出目录里，和读清单的类不在同一个根
+        Path common = tmp.resolve("common");
+        Path platform = tmp.resolve("platform");
+        write(common, spec("fix.Common").subscriber(null));
+        write(platform, spec("fix.Platform").subscriber("CLIENT"));
+        String h = ScanIndex.HEADER;
+        List<String> lines = List.of(h, "BOTH\tfix.Common", "CLIENT\tfix.Platform");
+        assertDoesNotThrow(() -> ScanIndex.verifyFreshLines(List.of(common, platform), lines));
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> ScanIndex.verifyFreshLines(List.of(common), lines));
+        assertTrue(e.getMessage().contains("多了：CLIENT\tfix.Platform"), e.getMessage());
+    }
+
+    @Test
+    void locatesRootOfDirectoryAndJar(@TempDir Path tmp) throws Exception {
+        Path root = tmp.resolve("classes");
+        standardFixtures(root);
+        try (URLClassLoader loader = new URLClassLoader(new URL[]{root.toUri().toURL()}, null)) {
+            Class<?> anchor = loader.loadClass("fix.c.Holder$ClientOnly");
+            assertEquals(root.toRealPath(), ScanIndex.locateRoot(anchor).toRealPath());
+        }
+
+        Path jar = tmp.resolve("mod.jar");
+        ClassFixtures.jar(root, jar);
+        try (URLClassLoader loader = new URLClassLoader(new URL[]{jar.toUri().toURL()}, null)) {
+            Class<?> anchor = loader.loadClass("fix.c.SubBoth");
+            Path jarRoot = ScanIndex.locateRoot(anchor);
+            try {
+                assertEquals("/", jarRoot.toString());
+                ScanIndexScanner.Result r = scanned(root);
+                assertDoesNotThrow(() -> ScanIndex.verifyFresh(jarRoot, r.subscribers()));
+            } finally {
+                jarRoot.getFileSystem().close();
+            }
+        }
+    }
+
+    @Test
+    void jarRootAlreadyOpenIsReused(@TempDir Path tmp) throws Exception {
+        Path root = tmp.resolve("classes");
+        write(root, spec("fix.E").subscriber(null));
+        Path jar = tmp.resolve("open.jar");
+        ClassFixtures.jar(root, jar);
+        URI uri = URI.create("jar:" + jar.toUri());
+        try (FileSystem fs = FileSystems.newFileSystem(uri, Map.of());
+             URLClassLoader loader = new URLClassLoader(new URL[]{jar.toUri().toURL()}, null)) {
+            Path found = ScanIndex.locateRoot(loader.loadClass("fix.E"));
+            assertSame(fs, found.getFileSystem());
+        }
+    }
+}

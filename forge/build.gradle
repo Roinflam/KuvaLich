@@ -1,3 +1,10 @@
+plugins {
+    id 'com.github.johnrengelman.shadow'
+}
+
+// 订阅清单的扫描代码在 common，这里要用它的编译输出
+evaluationDependsOn(':common')
+
 repositories {
     maven {
         name = "GeckoLib"
@@ -25,6 +32,14 @@ loom {
     forge {
         mixinConfig "${rootProject.mod_id}.mixins.json"
         mixinConfig "${rootProject.mod_id}.tacz.mixins.json"
+    }
+    // common 不能写成 developmentForge.extendsFrom common：那样 common 的开发 jar 被当成另一个模组，
+    // 和本模组导出同一个包，开发服起不来。并进本模组的源码集
+    mods {
+        "${rootProject.mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet 'main', project(':common')
+        }
     }
     runs {
         // 自动化测试用的专用服：跑完所有 GameTest 自己退出。单独用 run-gametest 目录，
@@ -55,6 +70,21 @@ configurations {
         canBeResolved = true
         canBeConsumed = false
     }
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    // 打进 jar 的 common 代码走这里
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    scanIndexTool {
+        canBeResolved = true
+        canBeConsumed = false
+    }
 }
 
 dependencies {
@@ -64,13 +94,13 @@ dependencies {
     // ==================== API 依赖 ====================
 
     // GeckoLib
-    include 'software.bernie.geckolib:geckolib-forge-1.20.1:4.8.2'
-    modImplementation 'software.bernie.geckolib:geckolib-forge-1.20.1:4.8.2'
+    include "software.bernie.geckolib:geckolib-forge-1.20.1:${rootProject.geckolib_version}"
+    modImplementation "software.bernie.geckolib:geckolib-forge-1.20.1:${rootProject.geckolib_version}"
     forgeRuntimeLibrary 'com.eliotlash.mclib:mclib:20'
 
     // Cloth Config
-    modApi "me.shedaniel.cloth:cloth-config-forge:11.1.136"
-    include "me.shedaniel.cloth:cloth-config-forge:11.1.136"
+    modApi "me.shedaniel.cloth:cloth-config-forge:${rootProject.cloth_version}"
+    include "me.shedaniel.cloth:cloth-config-forge:${rootProject.cloth_version}"
 
     // ==================== 可选依赖 ====================
 
@@ -79,8 +109,14 @@ dependencies {
 
     // ==================== MixinExtras ====================
     // 我们自己声明 0.5.0，提取 JiJ 时会跳过 tacz 内置的旧版本，避免模块冲突
-    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.0"))
-    implementation(annotationProcessor("io.github.llamalad7:mixinextras-forge:0.5.0"))
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${rootProject.mixinextras_version}"))
+    implementation(annotationProcessor("io.github.llamalad7:mixinextras-forge:${rootProject.mixinextras_version}"))
+
+    // ==================== common ====================
+    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
+    shadowBundle project(path: ':common', configuration: 'transformProductionForge')
+
+    scanIndexTool "org.ow2.asm:asm:9.7.1"
 
     // ==================== 本地 jar 依赖 ====================
     // forge/dependencies/ 目录下所有 jar：加入运行时 + 注册为 JiJ 提取源
@@ -164,7 +200,38 @@ processResources {
     }
 }
 
-// 不再有 shadowJar：它唯一的用途是把 :common 的代码合并进 forge jar，
-//    而 :common 已移除。remapJar 现在直接用 jar 任务的产物（Loom 的默认行为），
-//    构建图少一个环节，也不再有 common/build/devlibs 下那个空壳 jar
-//    被 daemon 占住导致 "Unable to delete file" 的问题。
+// ========== 订阅类清单 ==========
+// 业务代码挪进 common 之前订阅类都在这个模块里，清单从这里的编译输出扫（挪完后任务搬去 common）。
+// 扫描代码和清单格式在 common 的 scan/ScanIndexScanner、scan/ScanIndex
+def scanIndexDir = layout.buildDirectory.dir('generated/scanindex')
+def scanIndexInput = sourceSets.main.output.classesDirs
+
+def generateScanIndex = tasks.register('generateScanIndex', JavaExec) {
+    group = 'build'
+    description = '扫编译输出，生成事件订阅类清单'
+    inputs.files(scanIndexInput).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('classes')
+    outputs.dir(scanIndexDir).withPropertyName('scanIndex')
+
+    classpath = files(project(':common').sourceSets.main.output.classesDirs, configurations.scanIndexTool)
+    mainClass = 'pers.roinflam.kuvalich.scan.ScanIndexScanner'
+    // 删掉的类不能因为旧文件留着而残留
+    doFirst {
+        scanIndexDir.get().asFile.deleteDir()
+    }
+    argumentProviders.add({
+        [scanIndexDir.get().asFile.absolutePath] + scanIndexInput.files.findAll { it.exists() }.collect { it.absolutePath }
+    } as CommandLineArgumentProvider)
+}
+
+processResources {
+    from(generateScanIndex)
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
+}
+
+remapJar {
+    input.set shadowJar.archiveFile
+}

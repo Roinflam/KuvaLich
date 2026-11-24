@@ -8,6 +8,9 @@ plugins {
 
     // 应用 Mixin 插件（GeckoLib 必需）
     id 'org.spongepowered.mixin' version '0.7.+' apply false
+
+    // 把 common 的类并进两个平台的 jar
+    id 'com.github.johnrengelman.shadow' version '8.1.1' apply false
 }
 
 // 设置 Architectury 的目标 Minecraft 版本
@@ -40,6 +43,8 @@ subprojects {
         maven { url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }  // GeckoLib（新增）
         maven { url "https://maven.theillusivec4.top/" }
         maven { url "https://maven.shedaniel.me/" }
+        maven { url 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' } // Forge Config API Port
+        mavenCentral()
     }
 
     // 所有子项目共有的依赖

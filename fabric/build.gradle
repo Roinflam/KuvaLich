@@ -1,0 +1,87 @@
+plugins {
+    id 'com.github.johnrengelman.shadow'
+}
+
+architectury {
+    platformSetupLoomIde()
+    fabric()
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/kuvalich.accesswidener')
+}
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentFabric.extendsFrom common
+    // 打进 jar 的 common 代码走这里
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+repositories {
+    maven { url 'https://maven.terraformersmc.com/releases/' } // Mod Menu
+}
+
+dependencies {
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+
+    // 三个库都 jar-in-jar 内嵌，玩家只需另装 Fabric API
+    modImplementation("software.bernie.geckolib:geckolib-fabric-1.20.1:${rootProject.geckolib_version}") {
+        exclude group: 'net.fabricmc.fabric-api'
+        exclude group: 'net.fabricmc'
+    }
+    include "software.bernie.geckolib:geckolib-fabric-1.20.1:${rootProject.geckolib_version}"
+
+    modApi("me.shedaniel.cloth:cloth-config-fabric:${rootProject.cloth_version}") {
+        exclude group: 'net.fabricmc.fabric-api'
+    }
+    include "me.shedaniel.cloth:cloth-config-fabric:${rootProject.cloth_version}"
+
+    // 提供 net.minecraftforge.common.ForgeConfigSpec，配置文件名、格式和 Forge 版一样
+    modImplementation("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${rootProject.fcap_version}") {
+        exclude group: 'net.fabricmc.fabric-api'
+    }
+    include "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${rootProject.fcap_version}"
+
+    // 只编译配置界面入口，不打包
+    modCompileOnly("com.terraformersmc:modmenu:${rootProject.modmenu_version}") { transitive = false }
+
+    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
+    shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
+}
+
+processResources {
+    def props = [
+            mod_id            : rootProject.mod_id,
+            mod_name          : rootProject.mod_name,
+            version           : project.version,
+            mod_author        : rootProject.mod_author,
+            mod_license       : rootProject.mod_license,
+            minecraft_version : rootProject.minecraft_version,
+            fabric_loader_min : rootProject.fabric_loader_min,
+            fabric_api_version: rootProject.fabric_api_version,
+            geckolib_version  : rootProject.geckolib_version
+    ]
+    inputs.properties props
+    filesMatching('fabric.mod.json') {
+        expand props
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
+}
+
+remapJar {
+    input.set shadowJar.archiveFile
+}

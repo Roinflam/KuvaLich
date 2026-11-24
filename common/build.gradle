@@ -1,0 +1,218 @@
+architectury {
+    common rootProject.enabled_platforms.split(',')
+}
+
+// 两个加载器都已替所有模组放开的原版成员，common 对纯原版编译时照样放开；只给编译用，不进 jar
+loom {
+    accessWidenerPath = file('compile.accesswidener')
+}
+
+repositories {
+    maven { url 'https://repo.spongepowered.org/repository/maven-public/' }
+}
+
+def asm_version = '9.7.1'
+
+dependencies {
+    // 不依赖 Fabric Loader 和 Architectury API：写了加载器的类当场编译不过
+
+    // Mixin、MixinExtras 只要注解
+    compileOnly "org.spongepowered:mixin:${rootProject.mixin_version}"
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${rootProject.mixinextras_version}"))
+
+    // ForgeConfigSpec 两边类名相同（Forge 自带，Fabric 由 Forge Config API Port 提供）
+    compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-common:${rootProject.fcap_version}"
+    modCompileOnly("me.shedaniel.cloth:cloth-config:${rootProject.cloth_version}") { transitive = false }
+    // GeckoLib 没有给 common 用的中立构件，对着 Fabric 版编译；Forge 版的签名差异见设计 A.7 的链接检查
+    modCompileOnly("software.bernie.geckolib:geckolib-fabric-1.20.1:${rootProject.geckolib_version}") { transitive = false }
+
+    compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+    compileOnly "org.jetbrains:annotations:24.1.0"
+
+    // 订阅类清单的扫描（scan/ScanIndexScanner）；两个加载器运行期都自带 ASM
+    compileOnly "org.ow2.asm:asm:${asm_version}"
+    testImplementation "org.ow2.asm:asm:${asm_version}"
+
+    testImplementation platform('org.junit:junit-bom:5.10.5')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // 原版的 Guava、slf4j 只在编译类路径上，总线的弱键表和出错日志在单测里要真跑；版本跟 1.20.1 原版一致
+    testRuntimeOnly 'com.google.guava:guava:31.1-jre'
+    testRuntimeOnly 'org.slf4j:slf4j-api:2.0.1'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+// ==================== 源码规则检查 ====================
+// common 的类在 Forge / Fabric 的客户端和专用服上都要能加载，下面这些编译器管不到，构建时逐个文件查（注释和字符串里的不算）：
+// 1. 客户端类（net.minecraft.client、com.mojang.blaze3d 和专用服上没有的 LWJGL 等）只许在客户端包里；
+//    非客户端包也不许经本模组的客户端包间接用到（已知安全的写进 clientPackageExceptions，写明为什么专用服上不会加载）。
+// 2. 配置库（ForgeConfigSpec、Night Config）只许在 config/ 和 configFiles 列的几处；Cloth 只许 config/ClothConfigScreen；
+//    GeckoLib 只许在 geckoDirs 列的包里；加载器自己的类（Forge、Fabric、Architectury）哪都不许，平台差异走 platform/ 接口。
+// 3. 不用 @OnlyIn / @Environment：客户端代码靠「只放客户端包、只从客户端入口加载」隔开。
+// 4. 只登记双端的订阅类不许监听 bus.event.client 下的客户端事件（构建时扫类清单也会按字节码再查一遍）。
+// 5. kuvalich.mixins.json 里 client. 开头的只许放 "client" 组，其余不许放进 "client" 组。
+// 另有一条只查 forge 壳的专项：掉落倍率全模组只许挂一处（自带总线上那个），forge 壳的 WarframeEffectHandler
+// 只给外部服务端模组反射和测试调，挂回 Forge 总线 = 普通怪的战利品乘两次。gradle.properties 的 check_drops_handler 打开它。
+// -PcheckForge 时把同一套规则对 forge/ 预跑一遍，只报不拦（业务代码挪进 common 之前看还剩多少）。
+def sourceRulesRoot = file('src/main/java/pers/roinflam/kuvalich')
+def sourceRulesMixins = file('src/main/resources/kuvalich.mixins.json')
+def forgeRoot = file('../forge/src/main/java/pers/roinflam/kuvalich')
+def dropsHandler = file('../forge/src/main/java/pers/roinflam/kuvalich/module/warframe/WarframeEffectHandler.java')
+def checkDropsHandler = rootProject.findProperty('check_drops_handler') == 'true'
+def checkForge = project.hasProperty('checkForge')
+def sourceRulesMarker = layout.buildDirectory.file('checkSourceRules/ok.txt')
+
+def checkSourceRules = tasks.register('checkSourceRules') {
+    group = 'verification'
+    description = '查 common 源码：客户端类只在客户端包、配置库只在 config/、不用 @OnlyIn；forge 壳掉落处理类不挂订阅'
+    inputs.dir(sourceRulesRoot).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('sources').optional()
+    inputs.files(sourceRulesMixins).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('mixinConfig')
+    inputs.files(dropsHandler).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('dropsHandler')
+    inputs.property('checkDropsHandler', checkDropsHandler)
+    inputs.property('checkForge', checkForge)
+    if (checkForge) {
+        inputs.dir(forgeRoot).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('forgeSources')
+    }
+    outputs.file(sourceRulesMarker).withPropertyName('marker')
+
+    doLast {
+        def clientDirs = ['client/', 'mixin/client/', 'bus/event/client/']
+        def clientFiles = ['config/ClothConfigScreen.java', 'platform/ClientPlatform.java']
+        def configDirs = ['config/']
+        // 现在就直接拿配置项当参数的几处
+        def configFiles = ['guide/GuideConfigSnapshot.java', 'client/gui/screens/inventory/RequiemRecastScreen.java']
+        def configPrefixes = ['net.minecraftforge.common.ForgeConfigSpec', 'net.minecraftforge.fml.config.',
+                              'com.electronwill.nightconfig.']
+        def clothPrefix = 'me.shedaniel.'
+        def clothFiles = ['config/ClothConfigScreen.java']
+        def geckoPrefix = 'software.bernie.'
+        // 现有用到 GeckoLib 的 20 个文件所在的包（不含子包）
+        def geckoDirs = ['base/entity', 'client/lich', 'client/mercy', 'client/model', 'client/renderer',
+                         'client/renderer/layer', 'item', 'mercy']
+        // 非客户端包引用客户端包的已知安全处：文件 -> 被引用的类
+        def clientPackageExceptions = [:]
+
+        def stripper = ~/(?s)\/\*.*?\*\/|\/\/[^\n]*|"""(?:\\.|(?!""").)*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/
+        def clientNs = /(?:net\.minecraft\.client|com\.mojang\.blaze3d|com\.mojang\.realmsclient|com\.mojang\.text2speech|org\.lwjgl)/
+        def clientRef = ~/\b${clientNs}\.[\w.]*/
+        def clientTarget = ~/\btargets\s*=\s*\{?\s*"(${clientNs}[\w.\/]*)/
+        def projectClientRef = ~/\bpers\.roinflam\.kuvalich\.(?:client|mixin\.client|bus\.event\.client|config\.ClothConfigScreen|platform\.ClientPlatform)\b[\w.]*/
+        def clientEventRef = ~/\bpers\.roinflam\.kuvalich\.bus\.event\.client\b/
+        def loaderRef = ~/\b(?:net\.neoforged|net\.minecraftforge|net\.fabricmc|dev\.architectury|cpw\.mods|me\.shedaniel|fuzs\.forgeconfigapiport|com\.electronwill\.nightconfig|software\.bernie)\.[\w.]*/
+        def sideAnnotation = ~/@\s*(?:[\w.]+\.)?(?:OnlyIn|Environment)\b/
+        def subscriberAnnotation = ~/@\s*(?:[\w.]+\.)?EventBusSubscriber\b(\s*\([^)]*\))?/
+
+        def lineOf = { String text, int index -> text.substring(0, index).count('\n') + 1 }
+
+        def checkTree = { File root, List<String> problems ->
+            root.eachFileRecurse(groovy.io.FileType.FILES) { File f ->
+                if (!f.name.endsWith('.java')) return
+                def rel = root.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+                def dir = rel.contains('/') ? rel.substring(0, rel.lastIndexOf('/')) : ''
+                def raw = f.getText('UTF-8')
+                def code = raw.replaceAll(stripper) { String s -> s.replaceAll(/[^\n]/, ' ') }
+
+                boolean clientOk = clientDirs.any { rel.startsWith(it) } || clientFiles.contains(rel)
+                boolean configOk = configDirs.any { rel.startsWith(it) } || configFiles.contains(rel)
+
+                if (!clientOk) {
+                    def m = clientRef.matcher(code)
+                    while (m.find()) problems << "${rel}:${lineOf(code, m.start())}: 客户端类只许在客户端包里用：${m.group()}"
+                    def mp = projectClientRef.matcher(code)
+                    while (mp.find()) {
+                        def name = mp.group()
+                        if (clientPackageExceptions[rel]?.any { name == it || name.startsWith(it + '.') }) continue
+                        problems << "${rel}:${lineOf(code, mp.start())}: 双端代码不许引用客户端包里的类：${name}"
+                    }
+                    def mt = clientTarget.matcher(raw)
+                    while (mt.find()) problems << "${rel}:${lineOf(raw, mt.start())}: 指向客户端类的 mixin 只许放在 mixin/client/：${mt.group(1)}"
+                }
+                def m2 = loaderRef.matcher(code)
+                while (m2.find()) {
+                    def name = m2.group()
+                    if (name.startsWith(clothPrefix)) {
+                        if (clothFiles.contains(rel)) continue
+                        problems << "${rel}:${lineOf(code, m2.start())}: Cloth Config 只许在配置界面（config/ClothConfigScreen）里用：" + name
+                        continue
+                    }
+                    if (name.startsWith(geckoPrefix)) {
+                        if (geckoDirs.contains(dir)) continue
+                        problems << "${rel}:${lineOf(code, m2.start())}: GeckoLib 只许在原来用它的那几个包里用：" + name
+                        continue
+                    }
+                    if (configPrefixes.any { name.startsWith(it) }) {
+                        if (configOk) continue
+                        problems << "${rel}:${lineOf(code, m2.start())}: 配置库只许在 config/ 和登记过的几处用：" + name
+                        continue
+                    }
+                    problems << "${rel}:${lineOf(code, m2.start())}: common 里不许引用加载器的类，走 platform/ 接口：" + name
+                }
+                def m3 = sideAnnotation.matcher(code)
+                while (m3.find()) problems << "${rel}:${lineOf(code, m3.start())}: 不用 @OnlyIn / @Environment，客户端代码放客户端包"
+
+                // 一个文件里的订阅类全是双端的才查（内部类各自定端时按文件判断不准，留给清单扫描按字节码查）
+                def subs = subscriberAnnotation.matcher(code)
+                boolean anySub = false
+                boolean anyClientSub = false
+                while (subs.find()) {
+                    anySub = true
+                    if (subs.group(1) != null && subs.group(1).contains('CLIENT')) anyClientSub = true
+                }
+                if (anySub && !anyClientSub && !clientOk) {
+                    def ce = clientEventRef.matcher(code)
+                    if (ce.find()) problems << "${rel}:${lineOf(code, ce.start())}: 双端订阅类不许监听客户端事件，改成 @EventBusSubscriber(side = CLIENT) 的类"
+                }
+            }
+        }
+
+        def problems = []
+        if (sourceRulesRoot.isDirectory()) {
+            checkTree(sourceRulesRoot, problems)
+        }
+
+        if (sourceRulesMixins.isFile()) {
+            def mixinConfig = new groovy.json.JsonSlurper().parse(sourceRulesMixins, 'UTF-8')
+            ['mixins', 'server', 'client'].each { group ->
+                (mixinConfig[group] ?: []).each { String name ->
+                    boolean isClient = name.startsWith('client.')
+                    if (group == 'client' && !isClient) problems << "kuvalich.mixins.json: \"client\" 组里只放 mixin/client/ 下的类：${name}"
+                    if (group != 'client' && isClient) problems << "kuvalich.mixins.json: mixin/client/ 下的类只许放进 \"client\" 组：${name}（现在在 \"${group}\"）"
+                }
+            }
+        }
+
+        if (checkDropsHandler) {
+            def raw = dropsHandler.getText('UTF-8')
+            def code = raw.replaceAll(stripper) { String s -> s.replaceAll(/[^\n]/, ' ') }
+            def imp = ~/\bnet\.minecraftforge\.(?:eventbus\.api\.SubscribeEvent|fml\.common\.Mod)\b/
+            def mi = imp.matcher(code)
+            while (mi.find()) problems << "forge 壳 WarframeEffectHandler.java:${lineOf(code, mi.start())}: 这个类不许挂 Forge 订阅（掉落倍率只挂自带总线一处）：${mi.group()}"
+            // 参数是 LivingDropsEvent 的方法上不许有任何注解
+            def method = ~/((?:@\s*[\w.]+(?:\s*\([^)]*\))?\s*)+)(?:public|protected|private|static|final|\s)*\s+[\w<>\[\]]+\s+\w+\s*\(\s*(?:final\s+)?(?:[\w.]+\.)?LivingDropsEvent\b/
+            def mm = method.matcher(code)
+            while (mm.find()) problems << "forge 壳 WarframeEffectHandler.java:${lineOf(code, mm.start())}: 参数是 LivingDropsEvent 的方法上不许有注解：${mm.group(1).trim()}"
+        }
+
+        if (checkForge && forgeRoot.isDirectory()) {
+            def forgeProblems = []
+            checkTree(forgeRoot, forgeProblems)
+            forgeProblems.sort().each { logger.warn("[forge 预跑] " + it) }
+            logger.warn("[forge 预跑] 共 ${forgeProblems.size()} 处（只报不拦）")
+        }
+
+        def out = sourceRulesMarker.get().asFile
+        out.parentFile.mkdirs()
+        if (!problems.isEmpty()) {
+            out.delete()
+            problems.sort().each { logger.error(it) }
+            throw new GradleException("源码规则检查没过，共 ${problems.size()} 处（见上面每一行；规则写在 common/build.gradle 的 checkSourceRules 上方）")
+        }
+        out.text = 'ok\n'
+    }
+}
+
+tasks.named('check') { dependsOn checkSourceRules }
+tasks.named('classes') { dependsOn checkSourceRules }
