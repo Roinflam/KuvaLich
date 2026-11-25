@@ -537,7 +537,7 @@ public class WeaponElementSystem {
      * @param coreDamage     核心物理伤害
      * @param attributes     武器运行时属性
      * @param baneMultiplier 克制倍率
-     * @return 被触发的元素名（仅用于伤害数字后缀，无后缀时返回 null）
+     * @return 被触发的元素名，拼进命中数字的图标后缀；元素池抽不出元素时返回 null
      */
     static String triggerElementEffect(DamageSource damageSource, LivingEntity hurter,
                                        LivingEntity attacker, ItemStack itemStack,
@@ -587,7 +587,7 @@ public class WeaponElementSystem {
                                 return true;
                             });
                 }
-                return null;
+                return type;
             }
             case "poison": {
                 int duration = (int) (120 * triggerTime);
@@ -622,7 +622,7 @@ public class WeaponElementSystem {
                                 return true;
                             });
                 }
-                return null;
+                return type;
             }
             case "ice": {
                 int duration = (int) (120 * triggerTime);
@@ -653,7 +653,7 @@ public class WeaponElementSystem {
                     hurtWithElementDisplay(hurter, level.damageSources().lightningBolt(), lightningDamage, attacker, "electricity");
                     DynamicAttributeManager.apply(hurter, DynamicAttributes.ELECTRICITY_PARALYSIS.createInstance(paralysisTicks, 0));
                 }
-                return null;
+                return type;
             }
             case "slash": {
                 float dotDamage = (float) (0.35 * coreDamage * baneMultiplier
@@ -684,7 +684,7 @@ public class WeaponElementSystem {
                                 return !lethal;
                             });
                 }
-                return null;
+                return type;
             }
             case "puncture": {
                 int duration = (int) (120 * triggerTime);
@@ -801,7 +801,7 @@ public class WeaponElementSystem {
                                 getElementEmoji("explosion"), DamagePacket.Channel.SECONDARY, "explosion");
                     }
                 }
-                return null;
+                return type;
             }
             case "gas": {
                 double typeDamageMultiplier = 1.0;
@@ -839,7 +839,7 @@ public class WeaponElementSystem {
                                 return true;
                             }, false);
                 }
-                return null;
+                return type;
             }
             default:
                 return null;

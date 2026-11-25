@@ -1067,9 +1067,9 @@
         {
           "type": "list",
           "items": [
-            "Element icons after a hit number show which debuff elements this hit applied, out of Cold, Puncture, Impact, Radiation, Magnetic, Corrosive and Viral.",
+            "Element icons after a hit number show which elements this hit triggered.",
             "A shield icon means part of the hit landed on a shield.",
-            "Damaging elements (Heat, Toxin, Electricity, Slash, Gas, Blast) add no icon to the hit number; each floats its own white number with the matching element icon instead.",
+            "Damaging elements (Heat, Toxin, Electricity, Slash, Gas, Blast) also float their own white number with the matching element icon.",
             {
               "if": "mod:tacz",
               "text": "A dagger icon marks direct health loss from {lang:item.module.true_bullet}, which shows in <c:FF55FF>purple</c> on its own."

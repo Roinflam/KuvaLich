@@ -1204,9 +1204,9 @@
         {
           "type": "list",
           "items": [
-            "命中数字后面的元素图标，表示这一下挂上了冰冻、穿刺、冲击、辐射、磁力、腐蚀、病毒中的哪些减益类元素。",
+            "命中数字后面的元素图标，表示这一下触发了哪些元素。",
             "护盾图标表示有一部分伤害打在了护盾上。",
-            "火焰、毒素、电击、切割、毒气、爆炸这些会造成伤害的元素各自单独飘出白字，后面带着对应元素的图标，不会往命中数字上加图标。",
+            "火焰、毒素、电击、切割、毒气、爆炸这些会造成伤害的元素，除了在命中数字上加图标，还会各自单独飘出白字，后面带着对应元素的图标。",
             {
               "if": "mod:tacz",
               "text": "匕首图标代表{lang:item.module.true_bullet}的直接扣血，单独显示时是<c:FF55FF>紫字</c>。"
@@ -1258,7 +1258,7 @@
         "module/weapon/WeaponCombatHandler.java:1088-1112,1133-1135 — 真实子弹仅 TACZ 子弹，§5 紫 + 匕首图标",
         "client/renderer/damage/DamageRenderer.java:81-87,347-355 — 字号：白 0.045（紫同白）、蓝 / 黄 0.057、橙 0.072、红 0.09；元素伤害数字（合并组非空的白字，DamageInfo.java:130,181）再 ×0.85、不弹",
         "module/weapon/WeaponElementSystem.java:318,347-365,929-946 — 元素数字白字 + 元素图标，合并分组=元素名",
-        "module/weapon/WeaponElementSystem.java:593,630,662,698,829,868 vs 646,714,733,746,762,778,794 — 火焰/毒素/电击/切割/爆炸/毒气分支 return null（不进命中数字后缀），冰冻/穿刺/冲击/磁力/辐射/病毒/腐蚀返回元素名 → WeaponCombatHandler.java:859-861,893 拼成命中数字的图标后缀",
+        "module/weapon/WeaponElementSystem.java:593,630,662,698,829,868 vs 646,714,733,746,762,778,794 — 十三个元素分支都返回元素名 → WeaponCombatHandler.java:859-861,893 拼成命中数字的图标后缀",
         "module/weapon/WeaponElementSystem.java:329-332 — 元素数字接收者只认攻击者本人是 ServerPlayer（宠物、女仆的元素伤害不显示）",
         "module/weapon/WeaponCombatHandler.java:1095-1112 + network/packet/DamagePacket.java:80-81 + DamageInfo.java:142-156,193-209 — 真伤下一 tick 用 sendDirect 发（合并分组=普通组），落在合并窗口内就并进命中数字；紫(档位2)高于白/蓝、低于黄/橙/红",
         "module/weapon/WeaponCombatHandler.java:465-486 — 驯服生物（TamableAnimal）攻击时数字发给主人，前缀 🎀",
