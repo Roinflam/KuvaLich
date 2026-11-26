@@ -3,7 +3,6 @@ package pers.roinflam.kuvalich.world.inventory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -285,37 +284,25 @@ public class RequiemGateMenu extends AbstractContainerMenu {
                     }
                 }
             }
+            // 不是安魂卡的（别的模组绕过卡槽检查塞进来的）退回去，下线时 giveOrDrop 会转进待领取。
+            // 放在取玩家数据之前：能力失效时以前连退都不退，跟着界面一起没了
+            for (int i = 0; i < 3; i++) {
+                ItemStack stack = cardHandler.getStackInSlot(i);
+                if (!stack.isEmpty() && !(stack.getItem() instanceof AbstractRequiemCard)) {
+                    LogUtil.warn("检测到非法物品在卡片槽位" + i + ": " + stack.getHoverName().getString() + " - 正在返还");
+                    InventoryUtil.giveOrDrop(player, stack.copy());
+                    stack.setCount(0);
+                }
+            }
             ItemStack oneCard = cardHandler.getStackInSlot(0);
             ItemStack twoCard = cardHandler.getStackInSlot(1);
             ItemStack threeCard = cardHandler.getStackInSlot(2);
 
             RequiemCard requiemCard = KuvaPlayerData.get().card(player);
             if (requiemCard != null) {
-                BlockPos blockPos = player.blockPosition();
-
-                // 处理第一张卡片 / Handle first card
-                if (!oneCard.isEmpty() && !(oneCard.getItem() instanceof AbstractRequiemCard)) {
-                    LogUtil.warn("检测到非法物品在卡片槽位0: " + oneCard.getHoverName().getString() + " - 正在返还");
-                    level.addFreshEntity(new ItemEntity(level, blockPos.getX(), blockPos.getY(), blockPos.getZ(), oneCard.copy()));
-                } else {
-                    requiemCard.setOneCard(oneCard.copy());
-                }
-
-                // 处理第二张卡片 / Handle second card
-                if (!twoCard.isEmpty() && !(twoCard.getItem() instanceof AbstractRequiemCard)) {
-                    LogUtil.warn("检测到非法物品在卡片槽位1: " + twoCard.getHoverName().getString() + " - 正在返还");
-                    level.addFreshEntity(new ItemEntity(level, blockPos.getX(), blockPos.getY(), blockPos.getZ(), twoCard.copy()));
-                } else {
-                    requiemCard.setTwoCard(twoCard.copy());
-                }
-
-                // 处理第三张卡片 / Handle third card
-                if (!threeCard.isEmpty() && !(threeCard.getItem() instanceof AbstractRequiemCard)) {
-                    LogUtil.warn("检测到非法物品在卡片槽位2: " + threeCard.getHoverName().getString() + " - 正在返还");
-                    level.addFreshEntity(new ItemEntity(level, blockPos.getX(), blockPos.getY(), blockPos.getZ(), threeCard.copy()));
-                } else {
-                    requiemCard.setThreeCard(threeCard.copy());
-                }
+                requiemCard.setOneCard(oneCard.copy());
+                requiemCard.setTwoCard(twoCard.copy());
+                requiemCard.setThreeCard(threeCard.copy());
 
                 // 清空容器中的物品计数（防止重复掉落）
                 // Clear item counts in container (prevent duplicate drops)

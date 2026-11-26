@@ -297,15 +297,18 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
 
         @Override
         public void set(@NotNull ItemStack stack) {
+            // 先判再放：super.set 里的 setChanged 会把它同步进能力，之后只清格子的话能力里还留着一份，下次开界面又出来
+            if (!menu.level.isClientSide && !stack.isEmpty() && !(stack.getItem() instanceof AbstractWarframeModule)) {
+                LogUtil.error("警告：非战甲模组被放入槽位" + slotIndex + " - " + stack.getHoverName().getString() + "，退回背包");
+                menu.moduleHandler.setStackInSlot(slotIndex, ItemStack.EMPTY);
+                menu.returnToPlayer(stack.copy());
+                setChanged();
+                return;
+            }
             super.set(stack);
             if (!menu.level.isClientSide) {
                 try {
                     if (!stack.isEmpty()) {
-                        if (!(stack.getItem() instanceof AbstractWarframeModule)) {
-                            LogUtil.error("警告：非战甲模组被放入槽位" + slotIndex + " - " + stack.getHoverName().getString());
-                            menu.moduleHandler.setStackInSlot(slotIndex, ItemStack.EMPTY);
-                            return;
-                        }
                         LogUtil.debugEvent("战甲模组装备", stack.getHoverName().getString(), "槽位: " + slotIndex);
                     }
                     syncToCapability();

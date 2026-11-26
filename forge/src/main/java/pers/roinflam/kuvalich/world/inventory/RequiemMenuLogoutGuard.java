@@ -36,8 +36,8 @@ import java.util.List;
  * <p>下线这一步还要从 {@code PlayerList.remove} 一开头调一次（{@code MixinPlayerListRemove}）：
  * 部分混合端服务端在发登出事件之前就把开着的界面的光标放回背包、放不下的扔在脚下，等到事件里光标已经空了。</p>
  *
- * <p>开着战甲军械库时死亡、跨维度同理：原版先把玩家标成已移除再关界面，关界面时看到玩家不在世界里就把光标上的扔出去，
- * 死在岩浆、虚空里幻纹就没了。这两条路在事件里先放回背包再关界面；死亡时放回背包以后跟着背包走
+ * <p>开着战甲军械库时死亡、开着任一个界面跨维度同理：原版先把玩家标成已移除再关界面，关界面时看到玩家不在世界里就把光标上的
+ * 和槽位退回的东西扔出去，跨维度时扔在离开的那个维度，死在岩浆、虚空里幻纹就没了。这两条路在事件里先放回背包再关界面；死亡时放回背包以后跟着背包走
  * （死亡不掉落、墓碑类模组照常接手）。这时能力数据可能已经失效，关界面那次写回不一定生效，
  * 幻纹格不丢东西靠的是每次操作当场写回。</p>
  */
@@ -69,10 +69,12 @@ public final class RequiemMenuLogoutGuard {
         }
     }
 
+    // 名字沿用以前只管战甲军械库时的，现在五个界面都管。之后被更后面的监听取消也不要紧：
+    // 东西已经回了背包，界面关了就不会再退第二次
     @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void closeArmoryBeforeTravel(EntityTravelToDimensionEvent event) {
         if (!event.isCanceled() && event.getEntity() instanceof ServerPlayer player
-                && player.containerMenu instanceof RequiemWarframeTableMenu) {
+                && isRequiemMenu(player.containerMenu)) {
             ItemStack carried = player.containerMenu.getCarried();
             if (!carried.isEmpty()) {
                 player.containerMenu.setCarried(ItemStack.EMPTY);

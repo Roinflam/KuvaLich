@@ -245,6 +245,18 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
             return super.mayPlace(stack);
         }
 
+        // 只放一件：可叠的物品整组放进来再拿走一半，拿走的和留下的会各带一份模组。
+        // 点击、拖放、数字键走带参数的那个，Shift 移入（moveItemStackTo）走不带参数的，两个都要压
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+
+        @Override
+        public int getMaxStackSize(@NotNull ItemStack stack) {
+            return 1;
+        }
+
         @Override
         public void set(@NotNull ItemStack weaponItemStack) {
             try {
