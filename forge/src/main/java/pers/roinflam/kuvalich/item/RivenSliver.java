@@ -1,14 +1,8 @@
 package pers.roinflam.kuvalich.item;
 
-import net.minecraft.network.chat.Component;
-import pers.roinflam.kuvalich.utils.KuvaPalette;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
-import pers.roinflam.kuvalich.bus.EventBusSubscriber;
-import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -19,7 +13,6 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nonnull;
-import java.util.List;
 
 /**
  * 裂罅碎块（1.20.1版本，GeckoLib 3D物品渲染 + idle动画）
@@ -27,7 +20,6 @@ import java.util.List;
  *
  * <p>GeckoLib 物品渲染器在两个加载器上接法不同，由各平台的子类接上；注册时经平台造实例。</p>
  */
-@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public abstract class RivenSliver extends Item implements GeoItem {
 
     /** idle浮动动画（循环播放） */
@@ -63,18 +55,6 @@ public abstract class RivenSliver extends Item implements GeoItem {
     }
 
     // ==================== 原有逻辑（不变）====================
-
-    @SubscribeEvent(order = 1)
-    public static void onItemTooltip(ItemTooltipEvent event) {
-        ItemStack itemStack = event.getItemStack();
-        Item item = itemStack.getItem();
-
-        if (item instanceof RivenSliver) {
-            List<Component> tooltip = event.getToolTip();
-            tooltip.add(1, Component.translatable(item.getDescriptionId() + ".tooltip")
-                    .withStyle(style -> style.withColor(TextColor.fromRgb(KuvaPalette.MUTED)).withItalic(true)));
-        }
-    }
 
     @Override
     public @NotNull Rarity getRarity(@NotNull ItemStack stack) {

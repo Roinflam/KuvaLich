@@ -1,24 +1,16 @@
 package pers.roinflam.kuvalich.base.item;
 
-import net.minecraft.network.chat.Component;
-import pers.roinflam.kuvalich.utils.KuvaPalette;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
-import pers.roinflam.kuvalich.bus.EventBusSubscriber;
-import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 
 import javax.annotation.Nonnull;
-import java.util.List;
 
 /**
  * 安魂卡片基类
  * Requiem Card Base Class
  */
-@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public abstract class AbstractRequiemCard extends Item {
 
     public AbstractRequiemCard(@Nonnull Item.Properties properties) {
@@ -36,26 +28,6 @@ public abstract class AbstractRequiemCard extends Item {
         // 注意：这里需要从KuvaLichItems获取，需要确保KuvaLichItems已正确定义
         // Note: Need to get from KuvaLichItems, ensure KuvaLichItems is properly defined
         return KuvaLichItems.getRequiemCard(id);
-    }
-
-    @SubscribeEvent(order = 11)
-    public static void onItemTooltip(ItemTooltipEvent event) {
-        ItemStack itemStack = event.getItemStack();
-        Item item = itemStack.getItem();
-
-        if (item instanceof AbstractRequiemCard) {
-            List<Component> tooltip = event.getToolTip();
-
-            // 获取物品的描述ID（1.20.1新API）
-            // Get item description ID (1.20.1 new API)
-            String descriptionId = item.getDescriptionId();
-
-            tooltip.add(1, Component.translatable(descriptionId + ".first_tooltip")
-                    .withStyle(style -> style.withColor(TextColor.fromRgb(KuvaPalette.MUTED)).withItalic(true)));
-
-            tooltip.add(2, Component.translatable(descriptionId + ".second_tooltip")
-                    .withStyle(style -> style.withColor(TextColor.fromRgb(KuvaPalette.MUTED)).withItalic(true)));
-        }
     }
 
     /**

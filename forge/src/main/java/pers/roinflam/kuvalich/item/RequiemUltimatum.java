@@ -1,8 +1,6 @@
 package pers.roinflam.kuvalich.item;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -14,9 +12,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
-import pers.roinflam.kuvalich.bus.EventBusSubscriber;
-import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
@@ -30,7 +25,6 @@ import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 
 import javax.annotation.Nonnull;
-import java.util.List;
 
 /**
  * 安魂通牒：召来自己的玄骸，不必等它攒满怒气
@@ -41,23 +35,10 @@ import java.util.List;
  * 用了以后怒气直接填满、无视冷却。创造模式也能用（狩猎平时不找创造模式的玩家，通牒例外），不消耗。
  * 用完 2 秒冷却，防连点。</p>
  */
-@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public class RequiemUltimatum extends Item {
 
     public RequiemUltimatum(@Nonnull Item.Properties properties) {
         super(properties.stacksTo(16));
-    }
-
-    @SubscribeEvent(order = 2)
-    public static void onItemTooltip(ItemTooltipEvent event) {
-        ItemStack itemStack = event.getItemStack();
-        Item item = itemStack.getItem();
-
-        if (item instanceof RequiemUltimatum) {
-            List<Component> tooltip = event.getToolTip();
-            tooltip.add(1, Component.translatable(item.getDescriptionId() + ".tooltip")
-                    .withStyle(style -> style.withColor(TextColor.fromRgb(KuvaPalette.MUTED)).withItalic(true)));
-        }
     }
 
     /** 用完以后的冷却（tick），防连点 */

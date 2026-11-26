@@ -2,19 +2,12 @@
 // forge/src/main/java/pers/roinflam/kuvalich/item/Forma.java
 package pers.roinflam.kuvalich.item;
 
-import net.minecraft.network.chat.Component;
-import pers.roinflam.kuvalich.utils.KuvaPalette;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
-import pers.roinflam.kuvalich.bus.EventBusSubscriber;
-import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
-import java.util.List;
 
 /**
  * 塑形块（Forma）
@@ -24,7 +17,6 @@ import java.util.List;
  * Forma - Used in Requiem Forge to re-roll base attributes
  * of opened (光-enchanted) weapons. Stack size 16, EPIC rarity.
  */
-@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public class Forma extends Item {
 
     /**
@@ -35,24 +27,6 @@ public class Forma extends Item {
      */
     public Forma(@Nonnull Item.Properties properties) {
         super(properties.stacksTo(16));
-    }
-
-    /**
-     * 客户端Tooltip事件监听
-     * 在物品名称下方添加灰色斜体描述文本
-     *
-     * @param event 物品Tooltip事件
-     */
-    @SubscribeEvent(order = 7)
-    public static void onItemTooltip(ItemTooltipEvent event) {
-        ItemStack itemStack = event.getItemStack();
-        Item item = itemStack.getItem();
-
-        if (item instanceof Forma) {
-            List<Component> tooltip = event.getToolTip();
-            tooltip.add(1, Component.translatable(item.getDescriptionId() + ".tooltip")
-                    .withStyle(style -> style.withColor(TextColor.fromRgb(KuvaPalette.MUTED)).withItalic(true)));
-        }
     }
 
     /**

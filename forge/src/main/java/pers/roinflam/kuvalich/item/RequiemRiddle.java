@@ -1,7 +1,6 @@
 package pers.roinflam.kuvalich.item;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -10,9 +9,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
-import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
-import pers.roinflam.kuvalich.bus.EventBusSubscriber;
-import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
@@ -22,7 +18,6 @@ import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 
 import javax.annotation.Nonnull;
-import java.util.List;
 
 /**
  * 安魂谜语
@@ -31,23 +26,10 @@ import java.util.List;
  * 使用后可直接查看谜语答案
  * Use to directly view riddle answers
  */
-@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public class RequiemRiddle extends Item {
 
     public RequiemRiddle(@Nonnull Item.Properties properties) {
         super(properties.stacksTo(16));
-    }
-
-    @SubscribeEvent(order = 3)
-    public static void onItemTooltip(ItemTooltipEvent event) {
-        ItemStack itemStack = event.getItemStack();
-        Item item = itemStack.getItem();
-
-        if (item instanceof RequiemRiddle) {
-            List<Component> tooltip = event.getToolTip();
-            tooltip.add(1, Component.translatable(item.getDescriptionId() + ".tooltip")
-                    .withStyle(style -> style.withColor(TextColor.fromRgb(KuvaPalette.MUTED)).withItalic(true)));
-        }
     }
 
     /**
