@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -599,6 +600,220 @@ class PhasedForwarderTest {
         assertNull(err.get());
         assertEquals(2 * rounds * tiers.length, checked.get());
         assertEquals(0, wrong.get(), "有监听拿到了另一个线程的事件");
+        assertEquals(0, f.liveSize());
+    }
+
+    // ---------- 空档跳过、监听表变了马上跟上 ----------
+
+    /** 包装函数，数一下建了几个包装。 */
+    private static java.util.function.Function<PlatformHeal, Wrapped> counting(AtomicInteger made) {
+        return p -> {
+            made.incrementAndGet();
+            return new Wrapped(p);
+        };
+    }
+
+    @Test
+    void phasesTrackRegistrationAndParentListeners() {
+        KuvaEventBus mod = new KuvaEventBus();
+        KuvaEventBus.Phases none = mod.phases(Wrapped.class);
+        assertEquals(KuvaEventBus.NO_PHASE, none.only());
+        assertTrue(none.snapshot().isEmpty());
+        // 监听写在父类上，包装类照样算有监听
+        KuvaEventBus.Handle h = mod.on(HealEvent.class, EventPriority.LOW, false, e -> { });
+        assertNotEquals(none.generation(), mod.generation(), "登记之后代号要变");
+        KuvaEventBus.Phases low = mod.phases(Wrapped.class);
+        assertEquals(EventPriority.LOW.ordinal(), low.only());
+        for (EventPriority p : EventPriority.values()) {
+            assertEquals(p == EventPriority.LOW, low.has(p), p.name());
+        }
+        mod.on(Event.class, EventPriority.HIGHEST, false, e -> { });
+        KuvaEventBus.Phases two = mod.phases(Wrapped.class);
+        assertEquals(KuvaEventBus.MANY_PHASES, two.only());
+        assertTrue(two.has(EventPriority.HIGHEST) && two.has(EventPriority.LOW) && !two.has(EventPriority.NORMAL));
+        int before = mod.generation();
+        h.run();
+        assertNotEquals(before, mod.generation(), "注销之后代号要变");
+        assertEquals(EventPriority.HIGHEST.ordinal(), mod.phases(Wrapped.class).only());
+        before = mod.generation();
+        h.run();
+        assertEquals(before, mod.generation(), "摘第二次什么都没变，代号也不动");
+    }
+
+    @Test
+    void emptyPhasesBuildNothing() {
+        KuvaEventBus mod = new KuvaEventBus();
+        mod.on(HealEvent.class, EventPriority.NORMAL, false, e -> LOG.add("normal"));
+        AtomicInteger made = new AtomicInteger();
+        PhasedForwarder<PlatformHeal, Wrapped> f = new PhasedForwarder<>(mod, Wrapped.class, counting(made));
+        PlatformHeal pe = new PlatformHeal(1);
+        for (EventPriority p : EventPriority.values()) {
+            f.phase(pe, p);
+            if (p != EventPriority.NORMAL) {
+                assertEquals(p.compareTo(EventPriority.NORMAL) < 0 ? 0 : 1, made.get(), p + " 档不该建包装");
+            }
+            assertEquals(0, f.liveSize(), "只有一档有监听，不进表");
+        }
+        assertEquals(List.of("normal"), LOG);
+
+        // 完全没有监听的转发：五档都不建包装、不进表
+        AtomicInteger made2 = new AtomicInteger();
+        PhasedForwarder<PlatformHeal, Wrapped> idle = new PhasedForwarder<>(new KuvaEventBus(), Wrapped.class,
+                counting(made2));
+        for (EventPriority p : EventPriority.values()) {
+            idle.phase(pe, p);
+        }
+        assertEquals(0, made2.get());
+        assertEquals(0, idle.liveSize());
+    }
+
+    @Test
+    void listenersAddedOrRemovedBetweenEventsApplyAtOnce() {
+        // 转发对象先建好（构造时就取了一次分档情况），之后挂上 / 摘掉的监听要从下一次事件起马上生效
+        KuvaEventBus mod = new KuvaEventBus();
+        KuvaEventBus platform = new KuvaEventBus();
+        AtomicInteger made = new AtomicInteger();
+        PhasedForwarder<PlatformHeal, Wrapped> f = new PhasedForwarder<>(mod, Wrapped.class, counting(made));
+        for (EventPriority p : EventPriority.values()) {
+            platform.on(PlatformHeal.class, p, true, e -> f.phase(e, p));
+        }
+        platform.post(new PlatformHeal(1));
+        assertEquals(0, made.get());
+
+        KuvaEventBus.Handle low = mod.on(HealEvent.class, EventPriority.LOW, false, e -> LOG.add("low"));
+        platform.post(new PlatformHeal(1));
+        assertEquals(List.of("low"), LOG);
+
+        LOG.clear();
+        List<Object> seen = new ArrayList<>();
+        KuvaEventBus.Handle highest = mod.on(HealEvent.class, EventPriority.HIGHEST, false, e -> {
+            seen.add(e);
+            LOG.add("highest");
+        });
+        KuvaEventBus.Handle rest = mod.on(HealEvent.class, EventPriority.LOW, false, seen::add);
+        platform.post(new PlatformHeal(1));
+        assertEquals(List.of("highest", "low"), LOG);
+        assertSame(seen.get(0), seen.get(1), "变成多档之后同一个原事件拿同一个包装");
+        assertEquals(0, f.liveSize());
+
+        LOG.clear();
+        highest.run();
+        low.run();
+        int madeBefore = made.get();
+        platform.post(new PlatformHeal(1));
+        assertEquals(List.of(), LOG, "摘掉的不再收到");
+        assertEquals(madeBefore + 1, made.get(), "剩一档有监听，只建一个包装");
+
+        LOG.clear();
+        rest.run();
+        mod.on(HealEvent.class, EventPriority.NORMAL, false, e -> {
+            // 只有一档有监听的事件不建帧，按每档此刻的表分发：中途在后面某档挂上的，这一次就收到
+            if (LOG.isEmpty()) {
+                mod.on(HealEvent.class, EventPriority.LOWEST, true, x -> LOG.add("late lowest"));
+            }
+            LOG.add("normal");
+        });
+        platform.post(new PlatformHeal(1));
+        assertEquals(List.of("normal", "late lowest"), LOG);
+        assertEquals(0, f.liveSize());
+    }
+
+    @Test
+    void lateListenerOnSharedBusIsSeenByExistingForwarder() {
+        // 正式代码里转发对象在构造期建好，晚登记的监听走 KuvaBus.get().on(...)，和这里一样是同一条总线
+        KuvaEventBus mod = new KuvaEventBus();
+        KuvaEventBus platform = new KuvaEventBus();
+        PhasedForwarder<PlatformHeal, Wrapped> f = bridge(platform, mod);
+        platform.post(new PlatformHeal(1));
+        for (EventPriority p : EventPriority.values()) {
+            KuvaEventBus.Handle h = mod.on(HealEvent.class, p, false, e -> LOG.add(p.name()));
+            platform.post(new PlatformHeal(1));
+            h.run();
+            platform.post(new PlatformHeal(1));
+        }
+        assertEquals(List.of("HIGHEST", "HIGH", "NORMAL", "LOW", "LOWEST"), LOG);
+        assertEquals(0, f.liveSize());
+    }
+
+    @Test
+    void framesBuiltAndClearedWhenFirstOrLastPhaseIsEmpty() {
+        // 监听分在两档：不论首尾档有没有监听，最高档都建帧、最低档都清帧，两档拿同一个包装，不同原事件拿不同包装
+        EventPriority[] all = EventPriority.values();
+        for (int i = 0; i < all.length; i++) {
+            for (int j = i + 1; j < all.length; j++) {
+                LOG.clear();
+                KuvaEventBus mod = new KuvaEventBus();
+                List<Object> first = new ArrayList<>();
+                List<Object> second = new ArrayList<>();
+                mod.on(HealEvent.class, all[i], false, first::add);
+                mod.on(HealEvent.class, all[j], false, second::add);
+                AtomicInteger made = new AtomicInteger();
+                PhasedForwarder<PlatformHeal, Wrapped> f = new PhasedForwarder<>(mod, Wrapped.class, counting(made));
+                PlatformHeal a = new PlatformHeal(1);
+                PlatformHeal b = new PlatformHeal(2);
+                String combo = all[i] + "+" + all[j];
+                for (EventPriority p : all) {
+                    f.phase(a, p);
+                    f.phase(b, p);
+                    if (p == EventPriority.HIGHEST) {
+                        assertEquals(2, f.liveSize(), combo + "：最高档没有监听也要建帧");
+                        assertSame(a, f.liveWrapper(a).e.get(), combo);
+                    }
+                }
+                assertEquals(2, made.get(), combo);
+                assertEquals(2, first.size(), combo);
+                assertEquals(2, second.size(), combo);
+                assertSame(first.get(0), second.get(0), combo + "：同一个原事件两档拿同一个包装");
+                assertSame(first.get(1), second.get(1), combo);
+                assertNotSame(first.get(0), first.get(1), combo + "：不同原事件不同包装");
+                assertSame(a, ((Wrapped) first.get(0)).e.get(), combo);
+                assertEquals(0, f.liveSize(), combo + "：最低档没有监听也要清帧");
+            }
+        }
+    }
+
+    @Test
+    void lastListenedPhaseThrowingStillClearedByEmptyLowest() {
+        // 最后一个有监听的档抛异常、平台总线（像部分服务端模组那样单独接住每个监听）照样走到最低档：最低档是空档也要清帧
+        KuvaEventBus mod = new KuvaEventBus();
+        mod.setFailureLog((m, t) -> { });
+        mod.on(HealEvent.class, EventPriority.HIGH, false, e -> LOG.add("high"));
+        mod.on(HealEvent.class, EventPriority.LOW, false, e -> {
+            throw new IllegalStateException("boom");
+        });
+        PhasedForwarder<PlatformHeal, Wrapped> f = new PhasedForwarder<>(mod, Wrapped.class, Wrapped::new);
+        PlatformHeal pe = new PlatformHeal(1);
+        for (EventPriority p : EventPriority.values()) {
+            try {
+                f.phase(pe, p);
+            } catch (IllegalStateException expected) {
+                assertEquals(EventPriority.LOW, p);
+            }
+        }
+        assertEquals(List.of("high"), LOG);
+        assertEquals(0, f.liveSize());
+    }
+
+    @Test
+    void reentrantPostWithEmptyFirstAndLastPhase() {
+        // 首尾两档都没有监听时重入：内层照样另起一帧，外层后面那档拿的还是外层的包装
+        KuvaEventBus mod = new KuvaEventBus();
+        KuvaEventBus platform = new KuvaEventBus();
+        List<Object> high = new ArrayList<>();
+        List<Object> low = new ArrayList<>();
+        AtomicInteger depth = new AtomicInteger();
+        mod.on(HealEvent.class, EventPriority.HIGH, false, e -> {
+            high.add(e);
+            if (depth.getAndIncrement() == 0) {
+                platform.post(((Wrapped) e).e.get());
+            }
+        });
+        mod.on(HealEvent.class, EventPriority.LOW, false, low::add);
+        PhasedForwarder<PlatformHeal, Wrapped> f = bridge(platform, mod);
+        platform.post(new PlatformHeal(1));
+        assertEquals(2, high.size());
+        assertNotSame(high.get(0), high.get(1));
+        assertEquals(List.of(high.get(1), high.get(0)), low);
         assertEquals(0, f.liveSize());
     }
 }

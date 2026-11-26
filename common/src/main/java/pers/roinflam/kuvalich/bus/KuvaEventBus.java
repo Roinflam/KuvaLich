@@ -73,6 +73,8 @@ public final class KuvaEventBus {
     private final Map<Object, Boolean> targets = new IdentityHashMap<>();
     /** 按事件的实际类缓存的分档监听表；监听有变化就整张换掉。 */
     private volatile Map<Class<?>, Listener[][]> tables = new ConcurrentHashMap<>();
+    /** 监听表每换一次加一，在换掉 {@link #tables} 之后写：读到新代号的线程一定也读得到新表。 */
+    private volatile int generation;
     private long nextSeq;
 
     /** 平台声明会发的事件类 -> 会发的阶段（空 = 不分阶段）。只在锁里读写。 */
@@ -159,6 +161,7 @@ public final class KuvaEventBus {
             }
             all = keep.toArray(new Listener[0]);
             tables = new ConcurrentHashMap<>();
+            generation++;
         }
     }
 
@@ -185,6 +188,7 @@ public final class KuvaEventBus {
         }
         all = next;
         tables = new ConcurrentHashMap<>();
+        generation++;
     }
 
     private List<Listener> scan(Class<?> type, Object instance) {
@@ -486,7 +490,10 @@ public final class KuvaEventBus {
 
     /** 只有一档有监听时返回那一档的序号；没有监听返回 {@link #NO_PHASE}，不止一档返回 {@link #MANY_PHASES}。 */
     public int onlyPhase(Class<? extends Event> eventClass) {
-        Listener[][] t = table(eventClass);
+        return onlyPhase(table(eventClass));
+    }
+
+    private static int onlyPhase(Listener[][] t) {
         if (t == EMPTY) {
             return NO_PHASE;
         }
@@ -504,6 +511,27 @@ public final class KuvaEventBus {
 
     public static final int NO_PHASE = -1;
     public static final int MANY_PHASES = -2;
+
+    /** 监听表的代号：每次登记 / 注销有变化就变。拿它和 {@link Phases#generation()} 比，就知道缓存的分档情况还能不能用。 */
+    public int generation() {
+        return generation;
+    }
+
+    /**
+     * 某个事件类（实际分发时的类）此刻的分档情况，带取的时候的代号。不可变，可以在线程间随手共用。
+     * 先读代号再取表：中间有人登记的话拿到的表比代号新，下次一比代号对不上就重取，不会把旧表当新的用。
+     */
+    public Phases phases(Class<? extends Event> eventClass) {
+        int g = generation;
+        Listener[][] t = table(eventClass);
+        int mask = 0;
+        for (int i = 0; i < t.length; i++) {
+            if (t[i].length != 0) {
+                mask |= 1 << i;
+            }
+        }
+        return new Phases(g, t == EMPTY ? Snapshot.NONE : new Snapshot(t), mask, onlyPhase(t));
+    }
 
     /** 按此刻的监听表分发一档；这一档没有监听就不调 {@code wrap}。 */
     public <P> void postPhase(Class<? extends Event> eventClass, EventPriority priority, P source,
@@ -647,6 +675,37 @@ public final class KuvaEventBus {
 
         public boolean isEmpty() {
             return this == NONE;
+        }
+    }
+
+    /** {@link #phases} 取到的结果。{@code only} 同 {@link #onlyPhase}。 */
+    public static final class Phases {
+        private final int generation;
+        private final Snapshot snapshot;
+        private final int mask;
+        private final int only;
+
+        private Phases(int generation, Snapshot snapshot, int mask, int only) {
+            this.generation = generation;
+            this.snapshot = snapshot;
+            this.mask = mask;
+            this.only = only;
+        }
+
+        public int generation() {
+            return generation;
+        }
+
+        public Snapshot snapshot() {
+            return snapshot;
+        }
+
+        public boolean has(EventPriority priority) {
+            return (mask & 1 << priority.ordinal()) != 0;
+        }
+
+        public int only() {
+            return only;
         }
     }
 

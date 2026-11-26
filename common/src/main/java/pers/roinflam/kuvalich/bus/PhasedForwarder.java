@@ -29,6 +29,11 @@ import java.util.function.Function;
  * 就不进表：后面几档各按此刻的表分发，空档不建包装，平台事件照常往下走。
  * </p>
  * <p>
+ * 每档先用监听表代号核一下缓存的分档情况（{@link KuvaEventBus#phases}），登记 / 注销之后的下一次调用就换新的，
+ * 不在启动时定死。不用建帧的事件表里又一帧都没有时，空档只比一下代号就返回；要建帧的事件，
+ * 最高档和最低档就算没有监听也照走，帧在最高档建、最低档的 {@code finally} 里清，不然跨档的包装对不上、表里留帧。
+ * </p>
+ * <p>
  * 同一个平台事件对象在自己的分发里被再发一次（重入）时，每次最高档压一帧、最低档弹一帧，
  * 内层用自己的包装对象，弹完外层后几档接着用外层的。
  * </p>
@@ -47,26 +52,44 @@ public final class PhasedForwarder<P, W extends Event> {
      * 监听抛异常时最低档不会走到，帧靠弱键回收，这个数不会减回去，只是少了这条捷径，结果不受影响。
      */
     private final AtomicInteger frames = new AtomicInteger();
+    /** 不用 volatile：里面全是 final 字段，别的线程读到旧的也会因为代号对不上自己重取。 */
+    private KuvaEventBus.Phases phases;
 
     public PhasedForwarder(KuvaEventBus bus, Class<W> wrapperType, Function<P, W> wrap) {
         this.bus = Objects.requireNonNull(bus, "bus");
         this.wrapperType = Objects.requireNonNull(wrapperType, "wrapperType");
         this.wrap = Objects.requireNonNull(wrap, "wrap");
+        this.phases = bus.phases(wrapperType);
+    }
+
+    private KuvaEventBus.Phases phases() {
+        KuvaEventBus.Phases ph = phases;
+        if (ph.generation() != bus.generation()) {
+            ph = bus.phases(wrapperType);
+            phases = ph;
+        }
+        return ph;
     }
 
     /** 平台总线在 {@code priority} 这一档调到转发监听时调用。 */
     public void phase(P platformEvent, EventPriority priority) {
+        KuvaEventBus.Phases ph = phases();
+        int only = ph.only();
+        // 没有监听，或者监听全在最高档之后的同一档（tick 类事件都是 NORMAL）：用不着跨档对上同一个包装，
+        // 不进表、不建帧。表里一帧都没有时连表都不用查，空档直接返回，有监听的那一档当场建包装分发
+        boolean frameless = only != KuvaEventBus.MANY_PHASES && only != EventPriority.HIGHEST.ordinal();
+        if (frameless && frames.get() == 0) {
+            if (only == priority.ordinal()) {
+                bus.postPhase(wrap.apply(platformEvent), priority, ph.snapshot());
+            }
+            return;
+        }
         if (priority == EventPriority.HIGHEST) {
             Frame<W> outer = frames.get() == 0 ? null : live.get(platformEvent);
-            // 监听全在最高档之后的同一档（tick 类事件都是 NORMAL）：只建一个包装，用不着跨档对上同一个对象，
-            // 不进表、不建帧，到那一档直接分发（见下面没有帧的那条路）
-            if (outer == null && bus.onlyPhase(wrapperType) > EventPriority.HIGHEST.ordinal()) {
+            if (outer == null && frameless) {
                 return;
             }
-            KuvaEventBus.Snapshot snap = bus.snapshot(wrapperType);
-            if (snap.isEmpty() && outer == null) {
-                return;
-            }
+            KuvaEventBus.Snapshot snap = ph.snapshot();
             // 没有监听但外层还有帧（重入）时也压一个空帧，免得内层后几档拿外层的包装去分发
             Frame<W> f = new Frame<>(snap.isEmpty() ? null : wrap.apply(platformEvent), snap, outer);
             live.put(platformEvent, f);
@@ -80,7 +103,9 @@ public final class PhasedForwarder<P, W extends Event> {
         if (f == null) {
             // 没有帧：最高档时监听全在后面某一档，或者根本没有监听。按此刻的表分发这一档，空档不建包装。
             // 和帧那条路差在分发途中改了监听表时：新挂的这次就可能收到，各档也可能各拿一个包装
-            bus.postPhase(wrapperType, priority, platformEvent, wrap);
+            if (ph.has(priority)) {
+                bus.postPhase(wrap.apply(platformEvent), priority, ph.snapshot());
+            }
             return;
         }
         try {
