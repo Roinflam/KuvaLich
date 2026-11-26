@@ -1,8 +1,6 @@
 package pers.roinflam.kuvalich.client.gui.codex;
 
 import net.minecraft.Util;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -31,7 +29,6 @@ import java.util.Map;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class CodexFeedback {
 
     private CodexFeedback() {}

@@ -1,7 +1,5 @@
 package pers.roinflam.kuvalich.client.lich;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
@@ -18,7 +16,6 @@ import java.util.Locale;
  * <p>状态包到了就整份替换；退出世界时清空，所以别在「包到达时缓存已经被清掉」的场合依赖它
  * （比如破解完成的名字行，那个名字随包带来）。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class ClientLichState {
 

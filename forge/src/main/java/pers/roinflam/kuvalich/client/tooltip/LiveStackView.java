@@ -3,8 +3,6 @@ package pers.roinflam.kuvalich.client.tooltip;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.module.KillStackManager;
 import pers.roinflam.kuvalich.module.KillStackManager.StackType;
 import pers.roinflam.kuvalich.module.weapon.panel.KillStackKeys;
@@ -34,7 +32,6 @@ import java.util.Map;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class LiveStackView implements StackCounts {
 
     // ==================== 本地衰减推算 ====================

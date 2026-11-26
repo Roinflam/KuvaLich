@@ -3,8 +3,6 @@ package pers.roinflam.kuvalich.client.mercy;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.FxTier;
@@ -20,7 +18,6 @@ import pers.roinflam.kuvalich.client.fx.KuvaScreenFx;
  * <p>由时间轴在刺入时刻调；顿帧时演出钟正好在真实的刺入时刻跨过去，几何和粒子各按自己的真实时间走，
  * 不跟着停。刀口那一下小闪光和碎光仍是 {@code RequiemFx.bladeSpark}。</p>
  */
-@OnlyIn(Dist.CLIENT)
 final class MercyImpactFx {
 
     /** 旁观者离得再远就不画了 */

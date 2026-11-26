@@ -15,8 +15,6 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -47,7 +45,6 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 白天露天不会整片发白。画的时候不分配：顶点走 {@link Tesselator} 的公用缓冲；混合、剔除用完还原成默认
  * （关混合、开剔除）。和 {@link GuiShapes} 混着画时先把它批里攒着的提交掉，前后顺序和调用顺序一致。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class RequiemSigils {
 
     /** 符号块的宽高比（留位用；八张卡的符号块宽高比在 1.04~1.15 之间） */

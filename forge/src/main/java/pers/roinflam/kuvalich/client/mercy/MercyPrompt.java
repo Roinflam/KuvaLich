@@ -26,10 +26,6 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.settings.KeyModifier;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
@@ -54,7 +50,6 @@ import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.mercy.MercyState;
-import pers.roinflam.kuvalich.network.NetworkRegistryHandler;
 import pers.roinflam.kuvalich.network.packet.MercyRequestPacket;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -62,6 +57,9 @@ import pers.roinflam.kuvalich.utils.Reference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import pers.roinflam.kuvalich.platform.ClientPlatform;
+import pers.roinflam.kuvalich.platform.KuvaNet;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 倒地的玄骸 / 奴仆身上的提示，和处决键
@@ -87,7 +85,6 @@ import java.util.UUID;
  * 激活时这一下会同时落到同键的别的映射上，所以在 Forge 的按键事件里（各映射刚分完点击，谁都还没读）当场把同键、同修饰键的
  * 别的映射这一下的点击和按下状态清掉；按住不放时一直清到松开为止。同样监听按键事件、自己直接响应的模组拦不住。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class MercyPrompt {
 
@@ -185,7 +182,7 @@ public final class MercyPrompt {
     private static String otherName = null;
     private static String cachedLang = null;
     private static InputConstants.Key cachedKey = null;
-    private static KeyModifier cachedModifier = null;
+    private static Object cachedModifier = null;
 
     /** 最近几次发请求的时刻（真实毫秒，环形） */
     private static final long[] SENT = new long[SEND_PER_SECOND];
@@ -240,7 +237,8 @@ public final class MercyPrompt {
      */
     private static void claimMercyInput(InputConstants.Key key, int action) {
         KeyMapping mercy = KuvaKeyMappings.MERCY;
-        if (!key.equals(mercy.getKey())) {
+        ClientPlatform client = Services.client();
+        if (!key.equals(client.boundKey(mercy))) {
             return;
         }
         if (action == GLFW.GLFW_RELEASE) {
@@ -248,14 +246,14 @@ public final class MercyPrompt {
             return;
         }
         if (action == GLFW.GLFW_PRESS) {
-            holdClaimed = mercy.isActiveAndMatches(key);
+            holdClaimed = client.isActiveAndMatches(mercy, key);
         }
         if (!holdClaimed) {
             return;
         }
-        KeyModifier mod = mercy.getKeyModifier();
+        Object mod = client.keyModifier(mercy);
         for (KeyMapping k : Minecraft.getInstance().options.keyMappings) {
-            if (k != mercy && key.equals(k.getKey()) && k.getKeyModifier() == mod) {
+            if (k != mercy && key.equals(client.boundKey(k)) && client.keyModifier(k) == mod) {
                 while (k.consumeClick()) {
                     // 这一下是处决，不给同键的别的按键
                 }
@@ -435,10 +433,7 @@ public final class MercyPrompt {
 
     /** 按键在这一 tick 里被按了几下：小牌显示着就发请求（限流），没显示就丢掉 */
     private static void handleKey() {
-        int presses = 0;
-        while (KuvaKeyMappings.MERCY.consumeClick()) {
-            presses++;
-        }
+        int presses = Services.client().drainPresses(KuvaKeyMappings.MERCY);
         if (presses == 0 || selectedId < 0 || !selectedOwn) {
             return;
         }
@@ -449,24 +444,23 @@ public final class MercyPrompt {
             }
             SENT[sentIdx] = now;
             sentIdx = (sentIdx + 1) % SENT.length;
-            NetworkRegistryHandler.getChannel().sendToServer(new MercyRequestPacket(selectedId));
-            if (!FMLEnvironment.production) {
+            KuvaNet.toServer(new MercyRequestPacket(selectedId));
+            if (Services.platform().isDevEnv()) {
                 LogUtil.info("mercy request sent: entity " + selectedId);
             }
         }
     }
 
     private static void drainKey() {
-        while (KuvaKeyMappings.MERCY.consumeClick()) {
-            // 没进世界时按的不攒到进世界以后
-        }
+        // 没进世界时按的不攒到进世界以后
+        Services.client().drainPresses(KuvaKeyMappings.MERCY);
     }
 
     /** 语言、键位、资格人名字变了才重算小牌上的字 */
     private static void refreshTexts(Minecraft mc) {
         String lang = mc.options.languageCode;
-        InputConstants.Key key = KuvaKeyMappings.MERCY.getKey();
-        KeyModifier mod = KuvaKeyMappings.MERCY.getKeyModifier();
+        InputConstants.Key key = Services.client().boundKey(KuvaKeyMappings.MERCY);
+        Object mod = Services.client().keyModifier(KuvaKeyMappings.MERCY);
         if (!lang.equals(cachedLang) || !key.equals(cachedKey) || mod != cachedModifier) {
             cachedLang = lang;
             cachedKey = key;

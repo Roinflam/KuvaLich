@@ -14,8 +14,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -53,7 +51,6 @@ import java.util.function.Supplier;
  * <p>子类在 {@link #layout} 里摆槽位，在 {@link #drawPage} 里画物品底下的东西，在 {@link #drawOverlay}
  * 里画压在物品上面的闪光、盖板。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public abstract class ArchivePageScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
 
     private static final ResourceLocation SMOKE = new ResourceLocation(Reference.MOD_ID, "textures/gui/archive/smoke.png");
@@ -427,8 +424,12 @@ public abstract class ArchivePageScreen<M extends AbstractContainerMenu> extends
         return false;
     }
 
-    /** 原版的白色悬停高亮不要，悬停由各页自己画在图标底下 */
-    @Override
+    /**
+     * 原版的白色悬停高亮不要，悬停由各页自己画在图标底下
+     *
+     * <p>Forge 加在 {@code AbstractContainerScreen} 上的方法，不写 {@code @Override}：Forge 上照常覆写，原版没有这个口子，
+     * Fabric 上要另外压掉高亮。</p>
+     */
     public int getSlotColor(int index) {
         return 0;
     }

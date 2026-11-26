@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.client.gui.guide;
 
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.Block;
 import pers.roinflam.kuvalich.client.gui.guide.GuideView.EntryView;
 
@@ -37,7 +35,6 @@ import java.util.Locale;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class GuideSearch {
 
     /** 一篇的索引 */

@@ -10,8 +10,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -40,7 +38,6 @@ import java.util.Arrays;
  * <p>世界坐标到屏幕的换算用世界渲染那一帧的视图、投影矩阵（{@code RenderLevelStageEvent} 里记下来），
  * 所以视角晃动、改视野都对得上。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class ThrallMarkerOverlay {
 

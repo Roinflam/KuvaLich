@@ -14,8 +14,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.lich.LichPuppet;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
@@ -33,7 +31,6 @@ import java.util.Optional;
  * <p>动的东西（烟、光带、散点、微粒、绕转碎块）都是时间的纯函数：按墙钟和下标算哈希，不存状态、不分配，
  * 指南的静止态把时间冻住画一次就行。原画 192×128，按 96×64 的逻辑像素量位置（贴图里一格是 2×2）。</p>
  */
-@OnlyIn(Dist.CLIENT)
 final class CommPortraitArt {
 
     static final ResourceLocation SMOKE = tex("smoke");

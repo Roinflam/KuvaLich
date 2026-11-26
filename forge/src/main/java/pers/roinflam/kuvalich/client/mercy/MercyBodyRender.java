@@ -4,8 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
@@ -22,7 +20,6 @@ import pers.roinflam.kuvalich.utils.LogUtil;
  *
  * <p>这一段插在原版 {@code setupRotations} 前面，那里的坐标系 x 朝右、y 朝上、z 朝后，所以往前翻是绕 x 转负角。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class MercyBodyRender {
 

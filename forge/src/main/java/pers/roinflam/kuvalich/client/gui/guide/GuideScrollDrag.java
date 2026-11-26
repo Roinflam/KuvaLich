@@ -1,7 +1,5 @@
 package pers.roinflam.kuvalich.client.gui.guide;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.gui.codex.CodexTheme;
 
 /**
@@ -16,7 +14,6 @@ import pers.roinflam.kuvalich.client.gui.codex.CodexTheme;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class GuideScrollDrag {
 
     /** 命中区宽度：滚动条只有 3px 宽，照原样判定太难点中，按它所在的那条留白算 */

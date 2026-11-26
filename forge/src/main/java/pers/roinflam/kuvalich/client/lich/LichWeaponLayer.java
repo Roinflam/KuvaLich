@@ -10,8 +10,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Quaternionf;
 import pers.roinflam.kuvalich.client.mercy.MercyCamera;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
@@ -48,7 +46,6 @@ import software.bernie.geckolib.util.RenderUtils;
  *
  * <p>玄骸正在淡出、透明度不到一半时不画（物品渲染没法跟着半透明，留着一把实心的刀悬在半空更怪）。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public class LichWeaponLayer extends BlockAndItemGeoLayer<KuvaMasterEntity> {
 
     /** 挂刀的骨骼：右前臂 */

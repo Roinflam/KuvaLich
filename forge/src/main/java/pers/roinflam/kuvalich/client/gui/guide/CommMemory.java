@@ -3,9 +3,6 @@ package pers.roinflam.kuvalich.client.gui.guide;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.loading.FMLPaths;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import javax.annotation.Nullable;
@@ -21,6 +18,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 通讯框的状态：哪些通讯已经看过（存盘），哪些正在演开框和擦出（不存盘）
@@ -40,7 +38,6 @@ import java.util.Set;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class CommMemory {
 
     private static final String FILE = "kuvalich-guide-seen.json";
@@ -116,7 +113,7 @@ final class CommMemory {
     }
 
     private static Path path() {
-        return FMLPaths.CONFIGDIR.get().resolve(FILE);
+        return Services.platform().configDir().resolve(FILE);
     }
 
     private static void ensureLoaded() {

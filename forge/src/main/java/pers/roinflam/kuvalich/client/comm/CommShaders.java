@@ -7,8 +7,6 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.client.KuvaClient;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -26,7 +24,6 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 肖像退回原版 {@code position_tex_color} 加网格顶点羽化，日志记一次，不报错。
  * 每次资源重载都会重新建，顺带作废肖像的离屏缓冲和假实体。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class CommShaders {
 
     /** 预乘 alpha 叠上去（缓冲里是预乘色） */

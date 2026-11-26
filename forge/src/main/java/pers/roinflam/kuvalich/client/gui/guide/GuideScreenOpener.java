@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.client.gui.guide;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 
@@ -12,7 +10,6 @@ import javax.annotation.Nullable;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class GuideScreenOpener {
 
     private GuideScreenOpener() {}

@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.client.gui.guide;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.gui.codex.CodexTheme;
 import pers.roinflam.kuvalich.client.gui.guide.GuideBlocks.Laid;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.Block;
@@ -38,7 +36,6 @@ import java.util.Map;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class GuideReader {
 
     private static final int PAD_TOP = 10;

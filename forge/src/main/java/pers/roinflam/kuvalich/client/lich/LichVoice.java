@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.client.lich;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -40,7 +38,6 @@ import java.util.SplittableRandom;
  *
  * <p>选项 {@code lich_mutter} 关掉时不出声，时间表照排，点头和发光照常。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class LichVoice {
 

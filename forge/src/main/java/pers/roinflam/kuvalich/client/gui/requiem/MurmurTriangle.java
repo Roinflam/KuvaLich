@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.client.gui.requiem;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 
@@ -22,7 +20,6 @@ import pers.roinflam.kuvalich.client.fx.FxPalette;
  *
  * <p>时间一律由调用方传入（演出时钟 {@code KuvaFxDirector.clockMs()}）。画的时候不分配对象，只在渲染线程用。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class MurmurTriangle {
 
     /** 三角半宽相对符号尺寸的倍数 */

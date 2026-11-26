@@ -9,8 +9,6 @@ import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -57,7 +55,6 @@ import java.util.UUID;
  * 起身时血已经回到段顶，照常画。别人的玄骸（客户端比对第 4 个参数和本地玩家 UUID）名字后面接「· 某某的玄骸」，小晶全暗。
  * 处决运镜中整条不画（行高照样留着，免得别的条跳位）。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class LichBossBar {
 

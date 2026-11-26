@@ -1,7 +1,5 @@
 package pers.roinflam.kuvalich.client.gui.guide;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -23,7 +21,6 @@ import java.util.function.Predicate;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class GuideContent {
 
     private GuideContent() {}

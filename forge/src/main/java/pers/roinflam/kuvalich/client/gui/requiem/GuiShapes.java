@@ -10,8 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 
@@ -31,7 +29,6 @@ import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
  *
  * <p>只在渲染线程用；内部用固定大小的临时数组，不在画的时候分配对象。一条折线最多 {@link #MAX_POINTS} 个点。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class GuiShapes {
 
     /** 菱形默认的半宽 / 半高：和赤毒菱晶、安魂印记同一个比例 */

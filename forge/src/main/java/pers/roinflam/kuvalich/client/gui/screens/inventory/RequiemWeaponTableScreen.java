@@ -9,8 +9,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.base.item.AbstractWeaponModule;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.gui.GuiFx;
@@ -38,7 +36,6 @@ import java.util.List;
  * <p>电路（也是装入模组时 {@link GuiFx} 流光走的路）：模组卡在中栏、武器格在左栏，折线先落到卡下面的一条横道上，
  * 往左走到武器那一列，再从投影和武器格之间的缝里落到武器格顶上。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public class RequiemWeaponTableScreen extends ArmoryPageScreen<RequiemWeaponTableMenu> {
 
     /** 菜单里 8 是武器格 */

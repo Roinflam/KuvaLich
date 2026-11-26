@@ -11,8 +11,6 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -59,7 +57,6 @@ import java.util.List;
  *       见 {@link RivenCycleView}。</li>
  * </ul>
  */
-@OnlyIn(Dist.CLIENT)
 public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
 
     private static final int IN = ForgeOpClassifier.EVOLVE_INPUT;

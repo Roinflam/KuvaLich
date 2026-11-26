@@ -11,8 +11,6 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.gui.requiem.GuiShapes;
@@ -50,7 +48,6 @@ import java.util.Locale;
  * （取整，段挨段不留缝）。字宽按字墨宽算（{@code font.width} 减去末字后面那 1 字像素），
  * 行高有汉字或下伸字母时 8 字像素、其余 7。</p>
  */
-@OnlyIn(Dist.CLIENT)
 final class ArchiveDossier {
 
     /** 抗性：灰蓝，和弱点的金色、元素色都拉得开 */

@@ -4,8 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +24,6 @@ import java.util.List;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class ChipPacker {
 
     /** chip 之间的分隔（两个空格，比一个空格更容易区分「两条词条」和「一条词条的名值」） */

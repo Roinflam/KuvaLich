@@ -6,8 +6,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.comm.CommText;
 import pers.roinflam.kuvalich.client.gui.guide.GuideMarkup.Link;
 import pers.roinflam.kuvalich.client.gui.guide.GuideMarkup.Rich;
@@ -47,7 +45,6 @@ import java.util.List;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class GuideTextLayout {
 
     /**

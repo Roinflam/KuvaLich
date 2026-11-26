@@ -9,8 +9,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
@@ -57,7 +55,6 @@ import java.util.Map;
  *
  * <p>画法上都是合批的细线和色块（{@link GuiShapes}），不逐格裁剪；加法混合的光集中在几段里画，切混合模式的次数固定。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public abstract class ArmoryPageScreen<M extends AbstractContainerMenu> extends ArchivePageScreen<M> {
 
     /** 菜单里 0~7 是模组格 */

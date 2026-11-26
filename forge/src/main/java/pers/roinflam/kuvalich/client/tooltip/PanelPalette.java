@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.client.tooltip;
 
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.module.weapon.panel.PanelGroup;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 
@@ -27,7 +25,6 @@ import pers.roinflam.kuvalich.utils.KuvaPalette;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class PanelPalette {
 
     // ==================== 基础三档 ====================
@@ -131,14 +128,14 @@ public final class PanelPalette {
      * <p>现在那边也改成 RGB 了，并且两边共用同一张表：表本体在双端安全的
      * {@link pers.roinflam.kuvalich.utils.KuvaPalette#element(String)}，本方法只做委托。
      * 必须这样是因为 {@code KuvaWeaponUtil} 与 {@code AbstractWeaponModule} 都是双端类，
-     * 而本类是 {@code @OnlyIn(Dist.CLIENT)} 的，它们不能反过来依赖本类。</p>
+     * 而本类只在客户端加载，它们不能反过来依赖本类。</p>
      *
      * <p>色相沿用原来的语义（火=橙红、冰=青、毒=绿、电=蓝紫…），
      * 只是把明度提上来，所以不会破坏玩家已有的辨认习惯。</p>
      */
     public static int element(String type) {
         // 表已搬到双端安全的 KuvaPalette，这里只委托：
-        // KuvaWeaponUtil / AbstractWeaponModule 都是双端类，用不了本类（@OnlyIn(Dist.CLIENT)），
+        // KuvaWeaponUtil / AbstractWeaponModule 都是双端类，用不了本类（只在客户端加载），
         // 而它们需要的正是同一批元素色。全仓库只留一份表，避免两处各自漂移。
         return KuvaPalette.element(type);
     }

@@ -5,8 +5,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.mercy.MercyBeats;
 import pers.roinflam.kuvalich.mercy.MercyCameraPath;
 
@@ -18,7 +16,6 @@ import pers.roinflam.kuvalich.mercy.MercyCameraPath;
  * <p>减弱档不绕、不跟人，只按同一组距离推拉；静态档是一个固定机位，框住它和人走到的地方。整条路线（各档）
  * 在第一次用到时查遮挡，本侧不行镜像到另一侧，都不行降一档，最后退回跪地特写</p>
  */
-@OnlyIn(Dist.CLIENT)
 final class MercyConvertCam {
 
     /**

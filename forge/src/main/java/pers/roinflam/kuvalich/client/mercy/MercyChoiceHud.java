@@ -11,8 +11,6 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -30,6 +28,7 @@ import pers.roinflam.kuvalich.network.packet.MercyChoicePacket;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.List;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 终结玄骸时「感化 / 消灭」的选择牌：两块牌左右并排、中线对齐屏幕中线，顶上一条倒计时细线。
@@ -38,7 +37,6 @@ import java.util.List;
  * <p>整块在物理像素里排（和倒地小牌一样），GUI 缩放只影响不到它。只在本地处决者停在选择那一拍、
  * 目标的选择状态还是「等待中」时画；结果以服务端写回目标的同步数据为准，这里不自己判。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class MercyChoiceHud {
 
     public static final ResourceLocation OVERLAY_ID = new ResourceLocation(Reference.MOD_ID, "mercy_choice");
@@ -197,7 +195,7 @@ public final class MercyChoiceHud {
         if (k.isDown()) {
             return true;
         }
-        InputConstants.Key key = k.getKey();
+        InputConstants.Key key = Services.client().boundKey(k);
         return switch (key.getType()) {
             case KEYSYM -> InputConstants.isKeyDown(window, key.getValue());
             case MOUSE -> mouseDown(window, key.getValue());

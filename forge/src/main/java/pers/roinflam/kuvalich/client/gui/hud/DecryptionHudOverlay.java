@@ -16,8 +16,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.client.ClientPacketHandlers;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
@@ -37,6 +35,7 @@ import pers.roinflam.kuvalich.utils.Reference;
 
 import java.lang.ref.WeakReference;
 import java.util.Locale;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 解密进度 HUD「赤毒菱晶」（客户端）
@@ -60,7 +59,6 @@ import java.util.Locale;
  * 尺寸都按屏幕高算：以 480×270 的 GUI 为准定的数，别的分辨率等比缩放；线宽按物理像素（1080p 是 2 px），任何 GUI 缩放下粗细一样。
  * 时间走演出时钟 {@link KuvaFxDirector#clockMs()}，暂停时停住。画的时候不分配对象。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class DecryptionHudOverlay {
 
     // ==================== 贴图与文字 ====================
@@ -830,7 +828,7 @@ public final class DecryptionHudOverlay {
         g.pose().translate(x0, top, 0.0F);
         g.pose().scale(scale, scale, 1.0F);
         for (int i = 0; i < s.glyphs.length; i++) {
-            g.drawString(font, s.glyphs[i], s.xs[i], 0.0F, color, false);
+            Services.client().drawString(g, font, s.glyphs[i], s.xs[i], 0.0F, color, false);
         }
         g.pose().popPose();
         return x0 + w;

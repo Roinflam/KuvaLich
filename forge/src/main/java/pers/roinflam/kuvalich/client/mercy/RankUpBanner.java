@@ -11,8 +11,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -54,7 +52,6 @@ import java.util.Locale;
  * 880–1100「升级」字距从宽收到正常；停留时一道扫描线每 1.8 s 从上往下扫过菱框；5600 起名字从右往左重新乱码、
  * 一个个消失，框线、玻璃板、中轴收回中心，菱框压扁，6100 画完。同时只有一条，新的直接顶掉旧的。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class RankUpBanner {
 
     /** 覆盖层 id */

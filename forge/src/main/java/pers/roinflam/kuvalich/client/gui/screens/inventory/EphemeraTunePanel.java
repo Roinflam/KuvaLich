@@ -7,8 +7,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.lwjgl.glfw.GLFW;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.gui.requiem.GuiShapes;
@@ -30,7 +28,6 @@ import java.util.Locale;
  * 拖动时只在本地变（人像上的预览和世界里自己身上的那份一起变），松手、点选时才发包；发包间隔不低于
  * {@link #SEND_INTERVAL_MS}，并且按服务端的限频攒着，没发出去的最后一次等到能发时补上，关界面时一定发出去。
  */
-@OnlyIn(Dist.CLIENT)
 final class EphemeraTunePanel {
 
     private static final String K = "kuvalich.ephemera.tune.";

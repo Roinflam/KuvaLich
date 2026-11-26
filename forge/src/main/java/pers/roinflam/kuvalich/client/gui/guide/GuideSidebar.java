@@ -4,8 +4,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.gui.codex.CodexTheme;
 import pers.roinflam.kuvalich.client.gui.guide.GuideView.CatView;
 import pers.roinflam.kuvalich.client.gui.guide.GuideView.EntryView;
@@ -27,7 +25,6 @@ import java.util.List;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class GuideSidebar {
 
     private static final int HEAD_H = 15;

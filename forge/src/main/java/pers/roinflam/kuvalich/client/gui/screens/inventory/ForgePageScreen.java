@@ -9,8 +9,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -42,7 +40,6 @@ import java.util.function.Supplier;
  *   <li>取走结果时的演出和声音仍由 {@link GuiFx} 放，在 {@link #renderLabels} 里叠在物品上面画。</li>
  * </ul>
  */
-@OnlyIn(Dist.CLIENT)
 abstract class ForgePageScreen<M extends AbstractContainerMenu> extends ArchivePageScreen<M> {
 
     /** 自己的事件：结果揭示、结果被拿走、流线 */

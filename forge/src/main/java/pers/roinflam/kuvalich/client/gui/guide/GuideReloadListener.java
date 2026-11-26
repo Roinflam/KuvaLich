@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.client.gui.guide;
 
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import javax.annotation.Nonnull;
 
@@ -16,7 +14,6 @@ import javax.annotation.Nonnull;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class GuideReloadListener implements ResourceManagerReloadListener {
 
     public GuideReloadListener() {}

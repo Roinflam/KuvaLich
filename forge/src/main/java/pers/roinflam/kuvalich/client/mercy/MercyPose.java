@@ -10,8 +10,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
@@ -65,7 +63,6 @@ import java.util.WeakHashMap;
  * 原版每帧不复位身子和头的 z、头的 zRot，这里挪过的模型记下来，下一个不在处决里的玩家用到它时先放回 0
  * （同一种皮肤的玩家共用一个模型）。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class MercyPose {
 
     // 一行关键帧里各值的下标

@@ -12,8 +12,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
@@ -29,6 +27,7 @@ import pers.roinflam.kuvalich.config.HoverCardConfig;
 
 import java.util.ArrayList;
 import java.util.List;
+import pers.roinflam.kuvalich.mixin.client.ContainerScreenAccessor;
 
 /**
  * 模组卡悬停展开：鼠标停在容器界面格子里的模组卡上时，图标原地展开成整张卡。
@@ -36,7 +35,6 @@ import java.util.List;
  * <p>卡按格子坐标锚定，不跟鼠标；鼠标离开这个格子就收，卡只是画在上面，旁边的格子照常悬停、照常点。
  * 不是容器界面（JEI 列表、配方页等）、不是模组卡、配置关掉时都不介入，照旧走悬浮面板。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class HoverCardController {
 
@@ -219,9 +217,17 @@ public final class HoverCardController {
         return null;
     }
 
+    private static int guiLeft(AbstractContainerScreen<?> s) {
+        return ((ContainerScreenAccessor) s).kuvalich$leftPos();
+    }
+
+    private static int guiTop(AbstractContainerScreen<?> s) {
+        return ((ContainerScreenAccessor) s).kuvalich$topPos();
+    }
+
     /** 和原版 isHovering 同一个范围：16 像素格子四周各放 1 像素 */
     private static boolean overSlot(AbstractContainerScreen<?> s, Slot slot, double mx, double my) {
-        double x = mx - s.getGuiLeft(), y = my - s.getGuiTop();
+        double x = mx - guiLeft(s), y = my - guiTop(s);
         return x >= slot.x - 1 && x < slot.x + 17 && y >= slot.y - 1 && y < slot.y + 17;
     }
 
@@ -268,12 +274,12 @@ public final class HoverCardController {
         float fs = l.ps / l.gs;
         float g = fs * (1 + CardState.SCALE_OVER) * tiltGrow(l);
         if (xAxis) {
-            float cx = s.getGuiLeft() + c.slot.x + 8;
+            float cx = guiLeft(s) + c.slot.x + 8;
             float hx = (50 + t.el) * g;
             float sw = mc.getWindow().getGuiScaledWidth();
             return hx * 2 + 6 > sw ? sw / 2 : CardState.clamp(cx, 3 + hx, sw - 3 - hx);
         }
-        float cy = s.getGuiTop() + c.slot.y + 8;
+        float cy = guiTop(s) + c.slot.y + 8;
         float ht = (l.hf / 2 + t.et) * g, hb = (l.hf / 2 + t.eb) * g;
         float sh = mc.getWindow().getGuiScaledHeight();
         return ht + hb + 6 > sh ? sh / 2 : CardState.clamp(cy, 3 + ht, sh - 3 - hb);
@@ -356,8 +362,8 @@ public final class HoverCardController {
         float k = 1 - (float) Math.exp(-dt / TILT_TAU_MS);
         float wantX = 0, wantY = 0;
         if (c.opening && HoverCardConfig.tilt()) {
-            wantX = CardState.clamp((float) ((mx - (s.getGuiLeft() + c.slot.x + 8)) / 8), -1, 1);
-            wantY = CardState.clamp((float) ((my - (s.getGuiTop() + c.slot.y + 8)) / 8), -1, 1);
+            wantX = CardState.clamp((float) ((mx - (guiLeft(s) + c.slot.x + 8)) / 8), -1, 1);
+            wantY = CardState.clamp((float) ((my - (guiTop(s) + c.slot.y + 8)) / 8), -1, 1);
         }
         c.tiltX += (wantX - c.tiltX) * k;
         c.tiltY += (wantY - c.tiltY) * k;
@@ -370,7 +376,7 @@ public final class HoverCardController {
         CardPainter.paint(l, st, now, c.hoverStart);
 
         int gs = l.gs;
-        float slotCx = (s.getGuiLeft() + c.slot.x + 8) * gs, slotCy = (s.getGuiTop() + c.slot.y + 8) * gs;
+        float slotCx = (guiLeft(s) + c.slot.x + 8) * gs, slotCy = (guiTop(s) + c.slot.y + 8) * gs;
         float ocx = CardState.lerp(slotCx, fcx * gs, st.e), ocy = CardState.lerp(slotCy, fcy * gs, st.e);
         blit(l, st, ocx, ocy);
         if (p < 1) {

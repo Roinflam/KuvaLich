@@ -5,8 +5,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 
 import java.util.LinkedHashMap;
@@ -18,7 +16,6 @@ import java.util.Map;
  * <p>原版字体没有字距参数，只能一个字一个字地画。每个字串拆好的字形和字宽按字串缓存（最近用过的 96 条），
  * 同一个名字每帧画不再拆、不再量。坐标都是字体像素，可以是小数。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class SpacedText {
 
     private static final int CACHE_SIZE = 96;

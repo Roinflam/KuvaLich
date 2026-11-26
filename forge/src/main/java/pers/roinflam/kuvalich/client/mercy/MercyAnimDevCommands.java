@@ -16,7 +16,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
@@ -51,7 +50,6 @@ import java.util.function.Function;
  * <p>冻帧的做法：GeckoLib 的片段时间 = 控制器速度 × 从这段开播起过了多少 tick，没有直接跳到某一刻的接口，
  * 所以每帧把速度设成「目标 tick ÷ 已过 tick」，乘出来始终是目标那一刻。放开时速度改回 1。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class MercyAnimDevCommands {

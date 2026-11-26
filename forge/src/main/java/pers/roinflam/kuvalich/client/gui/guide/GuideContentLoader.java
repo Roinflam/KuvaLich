@@ -9,8 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.Block;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.BlockType;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.Book;
@@ -59,7 +57,6 @@ import java.util.regex.Pattern;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class GuideContentLoader {
 
     private static final String ROOT = "guide";

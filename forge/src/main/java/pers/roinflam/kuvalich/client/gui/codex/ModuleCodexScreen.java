@@ -6,16 +6,14 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.lwjgl.glfw.GLFW;
-import pers.roinflam.kuvalich.network.NetworkRegistryHandler;
 import pers.roinflam.kuvalich.network.packet.CodexGiveItemPacket;
 import pers.roinflam.kuvalich.network.packet.CodexInstallModulePacket;
 import pers.roinflam.kuvalich.network.packet.ModuleDiscoveryPacket;
 
 import java.util.ArrayList;
 import java.util.List;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 
 /**
  * 模组图鉴界面
@@ -42,7 +40,6 @@ import java.util.List;
  * </ol>
  * <p>搜索结果与改动前完全一致，仅计算时机和范围不同。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public class ModuleCodexScreen extends Screen {
 
     // ==================== 布局 ====================
@@ -320,11 +317,11 @@ public class ModuleCodexScreen extends Screen {
                     // 能不能装、装到哪个槽，全部由服务端判定 —— 这里只是发起请求。
                     // 客户端不做任何「看起来有空位」的预判，那种预判在改装客户端面前毫无意义，
                     // 而且会和服务端的冲突判定产生不一致。
-                    NetworkRegistryHandler.getChannel().sendToServer(
+                    KuvaNet.toServer(
                             new CodexInstallModulePacket(hoveredEntry.moduleType, showWeapon,
                                     hoveredEntry.rarityOrder));
                 } else {
-                    NetworkRegistryHandler.getChannel().sendToServer(
+                    KuvaNet.toServer(
                             new CodexGiveItemPacket(hoveredEntry.moduleType, showWeapon,
                                     hoveredEntry.rarityOrder));
                 }

@@ -15,8 +15,6 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
@@ -62,7 +60,6 @@ import java.util.Arrays;
  * 奴仆小队并排站时名字都一样，远处的名牌也会落进近处名牌那一行。谁清楚每帧统一排定一次，清楚着的那块占先，
  * 横着走过一排奴仆时不会来回换（{@link #resolve}）。名牌照常近大远小，不设最小字号。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class LichNameplates {
 

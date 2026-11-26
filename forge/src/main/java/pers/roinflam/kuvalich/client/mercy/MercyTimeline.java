@@ -6,8 +6,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.client.comm.CommHud;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -30,7 +28,7 @@ import pers.roinflam.kuvalich.mercy.MercySoundCues;
 import pers.roinflam.kuvalich.mercy.MercyVariant;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -54,7 +52,6 @@ import java.util.function.Consumer;
  * 出结果的是最后捅的那一刀：k = 3 全对是成功；k &lt; 3 全对是「挣开站起」（{@link Outcome#ADVANCE}），
  * 那一格填满后 700 ms 玄骸挣开、处决者被推开 1 格，2300 ms 它站稳、交还；哪一刀判错照旧是失败。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class MercyTimeline {
 
     // 各拍的时刻在 MercyBeats，按套路取；这里只留动作本身的长短和距离
@@ -605,7 +602,7 @@ public final class MercyTimeline {
         if (l == MercySoundCues.Layer.THRALL && t instanceof KuvaLarvlingEntity) {
             return KuvaLichSounds.MERCY_LARVLING.get();
         }
-        return LAYER_EVENTS.computeIfAbsent(l, k -> ForgeRegistries.SOUND_EVENTS.getValue(
+        return LAYER_EVENTS.computeIfAbsent(l, k -> BuiltInRegistries.SOUND_EVENT.get(
                 new ResourceLocation(Reference.MOD_ID, k.id)));
     }
 

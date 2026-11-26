@@ -19,7 +19,9 @@
     "client.MixinMouseHandlerMercy",
     "client.MixinContainerScreenHoverCard",
     "client.MixinGuiGraphicsHoverCard",
-    "client.SlotPositionAccessor"
+    "client.SlotPositionAccessor",
+    "client.ContainerScreenAccessor",
+    "client.GuiAccessor"
   ],
   "server": [
   ],

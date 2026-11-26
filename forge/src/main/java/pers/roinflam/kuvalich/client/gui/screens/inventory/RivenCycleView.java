@@ -9,8 +9,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -22,7 +20,6 @@ import pers.roinflam.kuvalich.init.KuvaLichSounds;
 import pers.roinflam.kuvalich.item.Kuva;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeRivenModule;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
-import pers.roinflam.kuvalich.network.NetworkRegistryHandler;
 import pers.roinflam.kuvalich.network.packet.RivenCyclePacket;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.world.inventory.RequiemEvolveMenu;
@@ -30,6 +27,7 @@ import pers.roinflam.kuvalich.world.inventory.RequiemEvolveMenu;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 
 /**
  * 安魂之融的裂罅循环（「卷宗对照」版）：页面不换，炉膛下面一排控件，右栏逐条对照新旧词条
@@ -49,7 +47,6 @@ import java.util.function.Supplier;
  * 碎片每帧按格子下标算哈希摆位置，不进 {@code GuiFx} 的元素表；飞行、碎片、故障框都画在物品图标上面那一层（z = 300），
  * 时间用 {@code KuvaFxDirector} 的时钟，坐标按界面像素取整。各段动画的毫秒数写在下面的常量里。</p>
  */
-@OnlyIn(Dist.CLIENT)
 final class RivenCycleView {
 
     static final int RIVEN = 0xC864FF;
@@ -329,7 +326,7 @@ final class RivenCycleView {
     private void send(long now, byte action, int arg) {
         sentSerial = menu.rivenSerial();
         sentAt = now;
-        NetworkRegistryHandler.getChannel().sendToServer(new RivenCyclePacket(menu.containerId, action, sentSerial, arg));
+        KuvaNet.toServer(new RivenCyclePacket(menu.containerId, action, sentSerial, arg));
     }
 
     private int price(int n) {

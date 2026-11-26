@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.client.gui.guide;
 
 import net.minecraft.Util;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.CommWho;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundInstance;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundPlayer;
@@ -31,7 +29,6 @@ import javax.annotation.Nullable;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class GuideSfx {
 
     /** 开场 cue：通电 */

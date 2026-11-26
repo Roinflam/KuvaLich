@@ -3,8 +3,6 @@ package pers.roinflam.kuvalich.client.gui.guide;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.gui.codex.CodexTheme;
 
 /**
@@ -42,7 +40,6 @@ import pers.roinflam.kuvalich.client.gui.codex.CodexTheme;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class GuideTheme {
 
     private GuideTheme() {}

@@ -1,8 +1,6 @@
 package pers.roinflam.kuvalich.client.tooltip;
 
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
  * 面板的四种视图 —— 按住不同功能键切换（类似匠魂 / Tinkers' Construct 的分层 tooltip）
@@ -16,7 +14,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public enum TooltipView {
 
     /** 默认：分组紧凑面板，同组词条打包同行 */

@@ -15,8 +15,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
 import pers.roinflam.kuvalich.client.ephemera.EphemeraPreview;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -42,7 +40,6 @@ import java.util.List;
  * <p>人像脚下一圈底座椭圆，一颗光点沿着绕；隔几秒一道扫描光从脚扫到头。
  * 没有武器格，装入时 {@code GuiFx} 只有格框亮起、没有流向武器的那道线；电路只是这边自己画的。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public class RequiemWarframeTableScreen extends ArmoryPageScreen<RequiemWarframeTableMenu> {
 
     /** 人像上那道扫描光隔多久扫一次、一趟多久 */

@@ -8,8 +8,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.renderer.AbstractKuvaRenderer;
@@ -31,7 +29,6 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
  * <p>开着「加法发光」时用 {@code eyes}（加法，不吃光照），白天露天乘 {@link KuvaFxDirector#additiveScale}；
  * 关掉时改半透明自发光，α 再乘 0.6。跟着本体透明度一起淡。奴仆的渲染器也挂着这一层，但奴仆的怒意只看背囊的光点，这里不画。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public class KuvaFuryLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
 
     /** 怒意纹路遮罩，和玄骸本体贴图同尺寸 */

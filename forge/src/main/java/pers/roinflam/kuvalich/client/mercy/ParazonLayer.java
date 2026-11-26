@@ -23,8 +23,6 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -58,7 +56,6 @@ import java.util.Optional;
  * <p>第一人称：奴仆处决全程、玄骸处决切镜之前（以及某个机位放不下退回玩家镜头时），原版的两只手和手里的东西都不画，
  * 改由这里按 {@link MercyPose#firstPerson} 给的拳头位置把两条胳膊摆出来，刀挂在右臂上。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public class ParazonLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
     private static final ResourceLocation MODEL = new ResourceLocation(Reference.MOD_ID, "models/mercy/parazon.json");

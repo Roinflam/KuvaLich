@@ -12,8 +12,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.lwjgl.glfw.GLFW;
 import pers.roinflam.kuvalich.config.GuideDisplayConfig;
 import pers.roinflam.kuvalich.client.gui.codex.CodexTheme;
@@ -74,7 +72,6 @@ import java.util.List;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public class GuideScreen extends Screen {
 
     private enum Page { HOME, READ }

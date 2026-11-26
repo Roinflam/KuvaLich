@@ -9,10 +9,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -27,6 +24,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 正文里的占位符与条件求值：{@code {cfg:键|格式}}、{@code {item:…}}、{@code {lang:…}} 和各级 {@code if}
@@ -46,7 +44,6 @@ import java.util.regex.Pattern;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class GuideValues {
 
     /** 占位符的解析结果 */
@@ -298,11 +295,11 @@ public final class GuideValues {
     private Resolved itemName(String id) {
         return itemNames.computeIfAbsent(id, key -> {
             ResourceLocation rl = ResourceLocation.tryParse(key);
-            if (rl == null || !ForgeRegistries.ITEMS.containsKey(rl)) {
+            if (rl == null || !BuiltInRegistries.ITEM.containsKey(rl)) {
                 GuideLog.warnOnce("item:" + key, "{item:" + key + "}：物品不存在");
                 return MISSING;
             }
-            Item item = ForgeRegistries.ITEMS.getValue(rl);
+            Item item = BuiltInRegistries.ITEM.get(rl);
             try {
                 ItemStack stack = new ItemStack(item);
                 return new Resolved(stack.getHoverName().getString(), false, stack);
@@ -410,7 +407,7 @@ public final class GuideValues {
             };
         }
         if (s.startsWith("mod:")) {
-            return ModList.get().isLoaded(s.substring(4).trim());
+            return Services.platform().isModLoaded(s.substring(4).trim());
         }
         if (s.startsWith("module:")) {
             return !disabledModuleTypes.contains(s.substring(7).trim());

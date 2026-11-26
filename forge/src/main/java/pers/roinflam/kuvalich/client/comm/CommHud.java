@@ -11,8 +11,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -74,7 +72,6 @@ import java.util.Locale;
  * 姿态矩阵做（肖像按当前姿态矩阵把缓冲画上去即可），玄骸开框的重影是第二次调用（错开 d、α 另给）。溶解、整窗提亮、
  * 下半窗的青色故障这几样要在合成时做，调用期间从 {@link #currentDrawFx()} 读；肖像画不出来（返回 false）时这里画一块暗色底兜底。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class CommHud {
 

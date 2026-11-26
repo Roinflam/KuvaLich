@@ -4,9 +4,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.Block;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.BlockType;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.Book;
@@ -59,7 +57,6 @@ import java.util.Map;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class GuideView implements GuideMarkup.Resolver {
 
     @Nullable
@@ -443,7 +440,7 @@ final class GuideView implements GuideMarkup.Resolver {
 
     @Nullable
     private static Item item(ResourceLocation id) {
-        Item item = ForgeRegistries.ITEMS.containsKey(id) ? ForgeRegistries.ITEMS.getValue(id) : null;
+        Item item = BuiltInRegistries.ITEM.containsKey(id) ? BuiltInRegistries.ITEM.get(id) : null;
         return item == null || item == Items.AIR ? null : item;
     }
 
@@ -469,11 +466,11 @@ final class GuideView implements GuideMarkup.Resolver {
      */
     static ItemStack stack(String id) {
         ResourceLocation rl = ResourceLocation.tryParse(id);
-        if (rl == null || !ForgeRegistries.ITEMS.containsKey(rl)) {
+        if (rl == null || !BuiltInRegistries.ITEM.containsKey(rl)) {
             GuideLog.warnOnce("icon:" + id, "物品不存在: " + id);
             return ItemStack.EMPTY;
         }
-        Item item = ForgeRegistries.ITEMS.getValue(rl);
+        Item item = BuiltInRegistries.ITEM.get(rl);
         return item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 

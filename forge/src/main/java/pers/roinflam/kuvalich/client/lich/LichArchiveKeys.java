@@ -1,8 +1,6 @@
 package pers.roinflam.kuvalich.client.lich;
 
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.mercy.MercyClient;
 
 /**
@@ -13,7 +11,6 @@ import pers.roinflam.kuvalich.client.mercy.MercyClient;
  * （档案自己处理）。正在处决（本地玩家是处决者、还没解锁）时打不开。档案打开后自己会向服务端要一份最新档案，
  * 之后每 5 秒再要一次。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class LichArchiveKeys {
 
     private LichArchiveKeys() {

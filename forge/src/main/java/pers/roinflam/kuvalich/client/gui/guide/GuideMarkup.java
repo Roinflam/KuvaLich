@@ -1,8 +1,6 @@
 package pers.roinflam.kuvalich.client.gui.guide;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -43,7 +41,6 @@ import java.util.regex.Pattern;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class GuideMarkup {
 
     private static final Pattern TAG = Pattern.compile("<(/?)([a-z]+)(?::([0-9A-Fa-f]{6}))?>");

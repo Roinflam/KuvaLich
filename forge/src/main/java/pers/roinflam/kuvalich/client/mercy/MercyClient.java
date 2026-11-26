@@ -12,8 +12,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -63,7 +61,6 @@ import java.util.Set;
  * 聊天和 Esc 照常；原 HUD 只留聊天、字幕、通讯窗和处决自己的几层。时间轴交还、并且目标的同步状态已经离开
  * 「处决中」（或者目标已经没了）两个都满足才放开输入。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class MercyClient {
 

@@ -5,8 +5,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.config.TooltipConfig;
 
@@ -28,7 +26,6 @@ import java.util.List;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class ClientPanelGridTooltip implements ClientTooltipComponent {
 
     /** 最多排几列。再多列宽就压不住了，而且人眼横向扫描超过三组就开始费劲 */

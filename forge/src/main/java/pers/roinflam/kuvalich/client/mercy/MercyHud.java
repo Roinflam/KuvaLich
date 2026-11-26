@@ -3,8 +3,6 @@ package pers.roinflam.kuvalich.client.mercy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -53,7 +51,6 @@ import pers.roinflam.kuvalich.utils.Reference;
  *
  * <p>画的时候不分配；用到的 GL 状态由 {@link GuiShapes} / {@link RequiemSigils} 各自还原。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class MercyHud {
 
     /** 覆盖层 id（处决运镜时藏 HUD 的白名单里认这个） */
@@ -514,7 +511,6 @@ public final class MercyHud {
     // ==================== 成功分支收通讯窗 ====================
 
     /** FORGE 总线上的逐 tick 检查（覆盖层在 F1 藏界面时不画，收窗不能挂在画里） */
-    @OnlyIn(Dist.CLIENT)
     @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
     public static final class Ticker {
 

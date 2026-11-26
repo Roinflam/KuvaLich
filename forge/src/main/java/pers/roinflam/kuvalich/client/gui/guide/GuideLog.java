@@ -1,7 +1,5 @@
 package pers.roinflam.kuvalich.client.gui.guide;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import java.util.Set;
@@ -16,7 +14,6 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class GuideLog {
 
     private static final Set<String> SEEN = ConcurrentHashMap.newKeySet();

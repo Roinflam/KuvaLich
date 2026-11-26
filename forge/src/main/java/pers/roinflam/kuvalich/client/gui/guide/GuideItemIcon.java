@@ -6,9 +6,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.IdentityHashMap;
@@ -28,7 +26,6 @@ import java.util.Map;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class GuideItemIcon {
 
     /** 占位菱形：16×16 格里每一行的半宽（中线两边各几格） */
@@ -65,7 +62,7 @@ final class GuideItemIcon {
         Item item = stack.getItem();
         Boolean hit = PLACEHOLDER.get(item);
         if (hit == null) {
-            ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
             boolean ours = id != null && Reference.MOD_ID.equals(id.getNamespace());
             hit = !ours && mc.getItemRenderer().getModel(stack, null, null, 0).isCustomRenderer();
             PLACEHOLDER.put(item, hit);

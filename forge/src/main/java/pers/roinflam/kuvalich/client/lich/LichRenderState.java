@@ -3,8 +3,6 @@ package pers.roinflam.kuvalich.client.lich;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
@@ -31,7 +29,6 @@ import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
  *
  * <p>肖像里的假实体用负数 id，这里查不到，恒为完全显形。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class LichRenderState {
 

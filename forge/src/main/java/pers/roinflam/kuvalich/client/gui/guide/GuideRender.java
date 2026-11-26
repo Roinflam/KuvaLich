@@ -3,8 +3,6 @@ package pers.roinflam.kuvalich.client.gui.guide;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.gui.guide.GuideMarkup.Link;
 import pers.roinflam.kuvalich.client.gui.guide.GuideTextLayout.Line;
 import pers.roinflam.kuvalich.client.gui.guide.GuideTextLayout.Piece;
@@ -27,7 +25,6 @@ import javax.annotation.Nullable;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class GuideRender {
 
     GuiGraphics g;

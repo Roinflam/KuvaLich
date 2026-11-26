@@ -1,7 +1,5 @@
 package pers.roinflam.kuvalich.client.gui.guide;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
  * 悬停「锁定括号」的限速：任意一秒里至多播 {@value #MAX} 次收拢动画
@@ -11,7 +9,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class GuideLockBudget {
 
     private static final long WINDOW_MS = 1000L;

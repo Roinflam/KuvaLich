@@ -10,8 +10,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.lwjgl.glfw.GLFW;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import pers.roinflam.kuvalich.client.KuvaKeyMappings;
@@ -25,13 +23,13 @@ import pers.roinflam.kuvalich.client.sound.KuvaSoundPlayer;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.init.KuvaLichSounds;
 import pers.roinflam.kuvalich.item.card.OULL;
-import pers.roinflam.kuvalich.network.NetworkRegistryHandler;
 import pers.roinflam.kuvalich.network.packet.RequiemGateFillPacket;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.world.inventory.RequiemGateMenu;
 
 import java.util.ArrayList;
 import java.util.List;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 
 /**
  * 灭骸之扉界面（放安魂卡的方块界面），画成玄骸档案的另一页
@@ -49,7 +47,6 @@ import java.util.List;
  *
  * <p>数据走 {@link RequiemGateMenu} 同步的谜语三格、阶段和进度；阈值按同一套配置在客户端算。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
 
     private static final String[] ROMAN = {"I", "II", "III"};
@@ -763,7 +760,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
         if (keyCode == GLFW.GLFW_KEY_TAB) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null && mc.player.isCreative()) {
-                NetworkRegistryHandler.getChannel().sendToServer(new RequiemGateFillPacket());
+                KuvaNet.toServer(new RequiemGateFillPacket());
                 return true;
             }
         }

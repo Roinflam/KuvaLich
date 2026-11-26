@@ -12,8 +12,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -40,7 +38,6 @@ import pers.roinflam.kuvalich.utils.LogUtil;
  * <p>没有世界（标题画面打开指南）时不构造、直接返回 false：GeckoLib 套 molang 时要读世界。
  * 换世界（退出、换服）时作废重建；资源重载时连渲染器一起重建。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class LichPuppet {
 

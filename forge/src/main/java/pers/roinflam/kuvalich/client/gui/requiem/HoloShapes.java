@@ -14,8 +14,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -23,7 +21,6 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 全息读数用的顶点色图元：渐变、软边、加法混合（{@link GuiShapes} 只有单色、普通混合）。
  * 升级横幅和玄骸 Boss 条共用；坐标是调用方当前姿态下的（这两处都先把姿态缩成 1 / 界面缩放、按物理像素画）
  */
-@OnlyIn(Dist.CLIENT)
 public final class HoloShapes {
 
     /** 暗红玻璃板的底色 */

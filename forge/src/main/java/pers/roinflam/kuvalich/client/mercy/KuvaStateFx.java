@@ -22,8 +22,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
@@ -90,7 +88,6 @@ import java.util.List;
  *
  * <p>实体类两端都加载，不能直接引用这里：{@link #onDamageEvent}、{@link #onRegen} 由实体经 {@code DistExecutor} 的桥调用。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class KuvaStateFx {
 

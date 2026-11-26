@@ -1,7 +1,5 @@
 package pers.roinflam.kuvalich.client.mercy;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.mercy.MercyAnimSelector;
 import pers.roinflam.kuvalich.mercy.MercyBeats;
 import pers.roinflam.kuvalich.mercy.MercyCameraPath;
@@ -23,7 +21,6 @@ import java.util.Locale;
  *
  * <p>开发命令 {@code /kuvafxc mercybeats} 写到游戏目录；不起客户端时用 {@link #main} 跑（参数是输出文件）。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class MercyBeatsDump {
 
     public static final int STEP_MS = 10;

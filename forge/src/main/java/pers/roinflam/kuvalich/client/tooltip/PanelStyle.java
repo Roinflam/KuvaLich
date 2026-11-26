@@ -3,8 +3,6 @@ package pers.roinflam.kuvalich.client.tooltip;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.config.TooltipConfig;
 import pers.roinflam.kuvalich.module.weapon.panel.AttributeSpec;
 import pers.roinflam.kuvalich.module.weapon.panel.PanelGroup;
@@ -14,7 +12,6 @@ import pers.roinflam.kuvalich.module.weapon.panel.PanelGroup;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class PanelStyle {
 
     /**

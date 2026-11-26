@@ -1,8 +1,6 @@
 package pers.roinflam.kuvalich.client.lich;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraft.resources.ResourceLocation;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -20,9 +18,10 @@ import pers.roinflam.kuvalich.bus.event.client.RenderGuiLayerEvent;
  * <p>Boss 条那一层这一帧根本没画（按了 F1、别的模组把整层关了）时不会清零，所以另记一个帧号：
  * 不是这一帧记下的值一律当没有。读的一方（解密 HUD 等）画在 Boss 条之后，同一帧里读得到。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class BossBarTracker {
+
+    private static final ResourceLocation BOSS_LAYER = new ResourceLocation("minecraft", "boss_event_progress");
 
     private static int bottom;
     private static long bottomFrame = -1L;
@@ -51,7 +50,7 @@ public final class BossBarTracker {
 
     @SubscribeEvent(order = 2)
     public static void onOverlayPre(RenderGuiLayerEvent.Pre event) {
-        if (event.getName().equals(VanillaGuiOverlay.BOSS_EVENT_PROGRESS.id())) {
+        if (event.getName().equals(BOSS_LAYER)) {
             bottom = 0;
             bottomFrame = frame;
         }

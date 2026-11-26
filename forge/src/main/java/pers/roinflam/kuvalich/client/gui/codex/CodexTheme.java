@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.client.gui.codex;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
  * 图鉴界面的视觉语言：军械库全息终端
@@ -28,7 +26,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class CodexTheme {
 
     private CodexTheme() {}

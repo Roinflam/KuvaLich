@@ -16,8 +16,6 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -55,7 +53,6 @@ import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
  * <p>没有窗登记时不建缓冲、不渲模型；合成着色器没建成时退回原版着色器 + 5×5 网格顶点羽化，
  * 重影、错位带、溶解都不画（玄骸收起改成 130 ms 淡出）。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class CommPortraits {
 

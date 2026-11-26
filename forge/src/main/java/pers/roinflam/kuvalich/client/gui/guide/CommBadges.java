@@ -1,8 +1,6 @@
 package pers.roinflam.kuvalich.client.gui.guide;
 
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.CommWho;
 
 /**
@@ -25,7 +23,6 @@ import pers.roinflam.kuvalich.client.gui.guide.GuideContent.CommWho;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class CommBadges {
 
     static final int SIZE = 28;

@@ -15,8 +15,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -59,7 +57,6 @@ import java.util.Map;
  * <p><b>处决提示</b>：资格人「[键] 诞生 怜悯之击」、别人的猎物「某某 的猎物」跟着 {@link MercyPrompt} 选中的那只淡入淡出
  * （处决键也只对它发请求）；没人能处决（打倒它的人和它找的人都已经有玄骸）时，自己有玄骸的玩家在 8 格内看着它会看到「你已有玄骸」。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class LarvlingTag {
 

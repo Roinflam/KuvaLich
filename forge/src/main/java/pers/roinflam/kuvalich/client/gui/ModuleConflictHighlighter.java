@@ -6,8 +6,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.base.item.AbstractWeaponModule;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
@@ -23,6 +21,7 @@ import pers.roinflam.kuvalich.world.inventory.RequiemWeaponTableMenu;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import pers.roinflam.kuvalich.mixin.client.ContainerScreenAccessor;
 
 /**
  * 模组冲突高亮渲染器（客户端专用）
@@ -42,7 +41,6 @@ import java.util.Map;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public class ModuleConflictHighlighter {
 
@@ -141,7 +139,6 @@ public class ModuleConflictHighlighter {
      * 此时物品尚未移动，可以安全读取当前槽位内容。
      * <p>
      * 仅当点击的是玩家背包区域（非模组槽位）中的模组物品时才触发检测。
-     * getSlotUnderMouse() 为 Forge 添加的方法，返回当前鼠标悬停的槽位。
      *
      * @param event 鼠标按键事件
      */
@@ -152,7 +149,7 @@ public class ModuleConflictHighlighter {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) { return; }
 
         AbstractContainerMenu menu = screen.getMenu();
-        Slot hoveredSlot = screen.getSlotUnderMouse();
+        Slot hoveredSlot = ((ContainerScreenAccessor) screen).kuvalich$hoveredSlot();
         if (hoveredSlot == null || !hoveredSlot.hasItem()) { return; }
 
         ItemStack clickedItem = hoveredSlot.getItem();

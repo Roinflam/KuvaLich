@@ -10,8 +10,6 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.lich.LichVoice;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
 
@@ -20,6 +18,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 通讯窗的文字：整句软边擦出、名牌、Ordis 的故障段
@@ -38,7 +37,6 @@ import java.util.Optional;
  * <p>坐标都是当前姿态矩阵下的单位，一个字体像素 = 一个单位（通讯窗先把姿态缩放到字号，指南直接用指南像素）。
  * 字形、宽度按传进来的对象缓存，同一个列表 / 名字每帧传同一个对象就不会重复算，画的时候不分配。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class CommText {
 
     /** 通讯窗擦出前沿的软边宽度，字体像素 */
@@ -487,7 +485,7 @@ public final class CommText {
                 int color = argbOf(rgb, alpha);
                 for (int li = 0; li < lines.size(); li++) {
                     if (!gl.lineHasGlitch[li]) {
-                        g.drawString(font, lines.get(li), x, y + li * lineH, color, shadow);
+                        Services.client().drawString(g, font, lines.get(li), x, y + li * lineH, color, shadow);
                     }
                 }
             }
@@ -504,12 +502,12 @@ public final class CommText {
                 if (gl.glitch[k]) {
                     float ga = a * GHOST_ALPHA;
                     if (ga >= MIN_GLYPH_ALPHA) {
-                        g.drawString(font, gl.seq[k], gx - 1.0F, gy + 1.0F, argbOf(GHOST_MAGENTA, ga), false);
-                        g.drawString(font, gl.seq[k], gx + 1.0F, gy - 1.0F, argbOf(GHOST_CYAN, ga), false);
+                        Services.client().drawString(g, font, gl.seq[k], gx - 1.0F, gy + 1.0F, argbOf(GHOST_MAGENTA, ga), false);
+                        Services.client().drawString(g, font, gl.seq[k], gx + 1.0F, gy - 1.0F, argbOf(GHOST_CYAN, ga), false);
                     }
                     gx += JITTER[gl.glitchIndex[k] % JITTER.length];
                 }
-                g.drawString(font, gl.seq[k], gx, gy, argbOf(rgb, a), shadow);
+                Services.client().drawString(g, font, gl.seq[k], gx, gy, argbOf(rgb, a), shadow);
             }
         }
     }
@@ -564,7 +562,7 @@ public final class CommText {
         @Override
         public void run() {
             for (int k = 0; k < gl.count; k++) {
-                g.drawString(font, gl.seq[k], x + gl.lineX[k], (float) y, color, true);
+                Services.client().drawString(g, font, gl.seq[k], x + gl.lineX[k], (float) y, color, true);
             }
         }
     }

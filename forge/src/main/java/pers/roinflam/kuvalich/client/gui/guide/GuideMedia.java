@@ -14,16 +14,15 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.crafting.IShapedRecipe;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import pers.roinflam.kuvalich.platform.Platform;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 配方与实体预览的数据来源（每个界面实例一份缓存）
@@ -37,7 +36,6 @@ import java.util.Optional;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class GuideMedia {
 
     /**
@@ -134,9 +132,10 @@ final class GuideMedia {
         data.result = found.getResultItem(access).copy();
         int width = 3;
         int height = 3;
-        if (found instanceof IShapedRecipe<?> shaped) {
-            width = Math.max(1, Math.min(3, shaped.getRecipeWidth()));
-            height = Math.max(1, Math.min(3, shaped.getRecipeHeight()));
+        Platform.RecipeGrid grid = Services.platform().shapedGrid(found);
+        if (grid != null) {
+            width = Math.max(1, Math.min(3, grid.width()));
+            height = Math.max(1, Math.min(3, grid.height()));
         }
         for (int i = 0; i < ingredients.size() && i < 9; i++) {
             int col = i % width;
@@ -198,10 +197,10 @@ final class GuideMedia {
         // 内容里的 id 是人写的：格式不对、实体不存在都只退回原文，不能让排版抛出去
         try {
             ResourceLocation rl = ResourceLocation.tryParse(id);
-            if (rl == null || !ForgeRegistries.ENTITY_TYPES.containsKey(rl)) {
+            if (rl == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(rl)) {
                 return id;
             }
-            EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(rl);
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(rl);
             return type == null ? id : type.getDescription().getString();
         } catch (RuntimeException e) {
             return id;

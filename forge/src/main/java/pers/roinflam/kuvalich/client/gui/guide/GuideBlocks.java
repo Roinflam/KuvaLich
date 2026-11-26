@@ -12,8 +12,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.comm.CommPortraits;
 import pers.roinflam.kuvalich.client.comm.CommText;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
@@ -32,6 +30,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 各类块的排版与绘制
@@ -45,7 +44,6 @@ import java.util.Locale;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 final class GuideBlocks {
 
     private static final int LH = GuideTheme.LINE_H;
@@ -1083,7 +1081,7 @@ final class GuideBlocks {
                 ps.scale(nameScale, nameScale, 1f);
             }
             for (int i = 0; i < nameGlyph.length; i++) {
-                r.g.drawString(r.font, nameGlyph[i], nameX[i], 0f, c, true);
+                Services.client().drawString(r.g, r.font, nameGlyph[i], nameX[i], 0f, c, true);
             }
             ps.popPose();
         }
@@ -1127,7 +1125,7 @@ final class GuideBlocks {
                 if (seg >= 0) {
                     g.drawString(r.font, glyph[k], tx + Math.round(glyphX[k]) + glyphJx[k] + kick, ly, c, false);
                 } else {
-                    g.drawString(r.font, glyph[k], tx + glyphX[k], (float) ly, c, false);
+                    Services.client().drawString(g, r.font, glyph[k], tx + glyphX[k], (float) ly, c, false);
                 }
             }
         }

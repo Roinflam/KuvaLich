@@ -15,8 +15,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11;
@@ -52,6 +50,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 玄骸档案（K 键）：只看不改的一整屏
@@ -72,7 +71,6 @@ import java.util.Map;
  * <p>不暂停游戏：交战中也能开，世界照常跑。窗口很小（宽 &lt; 360 或高 &lt; 200 个界面单位）时不画模型和能力图标，
  * 左右两栏各占一半宽。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public class LichArchiveScreen extends Screen {
 
     private static final ResourceLocation SMOKE = new ResourceLocation(Reference.MOD_ID, "textures/gui/archive/smoke.png");
@@ -540,7 +538,7 @@ public class LichArchiveScreen extends Screen {
             // 包里去掉了这件的 NBT，原版提示框只剩种类和数量（附魔、内容物都没有），末尾说明一句，免得以为东西变了
             List<Component> lines = new ArrayList<>(getTooltipFromItem(Minecraft.getInstance(), hoverStack));
             lines.add(Component.translatable("kuvalich.archive.confiscated.slim").withStyle(ChatFormatting.GRAY));
-            g.renderTooltip(f, lines, hoverStack.getTooltipImage(), hoverStack, mx, my);
+            Services.client().renderItemTooltip(g, f, lines, hoverStack.getTooltipImage(), hoverStack, mx, my);
         } else if (!hoverStack.isEmpty()) {
             g.renderTooltip(f, hoverStack, mx, my);
         } else if (hoverLines != null) {

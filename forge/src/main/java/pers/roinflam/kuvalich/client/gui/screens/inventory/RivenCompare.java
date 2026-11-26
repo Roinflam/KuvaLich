@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.client.gui.screens.inventory;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
 import pers.roinflam.kuvalich.base.item.AbstractWeaponModule;
@@ -21,7 +19,6 @@ import java.util.Map;
  * 数值和卡面一样先乘等级倍率、按卡面的写法取整（百分比取整、固定值取整、秒杀概率留三位小数），
  * 「变好 / 变差」按取整后的数比，卡面上看着一样的不算涨跌。数值越大越好（负面词条本来就是负数）
  */
-@OnlyIn(Dist.CLIENT)
 final class RivenCompare {
 
     static final int UP = 0;

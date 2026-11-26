@@ -5,8 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.config.ModuleConfig;
 import pers.roinflam.kuvalich.config.TooltipConfig;
@@ -36,7 +34,6 @@ import java.util.*;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class WeaponPanelComposer {
 
     // ==================== 入口 ====================

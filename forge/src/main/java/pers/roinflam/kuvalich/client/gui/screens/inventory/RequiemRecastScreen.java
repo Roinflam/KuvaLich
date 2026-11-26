@@ -9,8 +9,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.ForgeConfigSpec;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
@@ -48,7 +46,6 @@ import java.util.Map;
  *
  * <p>三合一的几个开关读的是服务端同步下来的配置（{@link GuideClientConfig}），没同步时用本机配置。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public class RequiemRecastScreen extends ForgePageScreen<RequiemRecastMenu> {
 
     private static final int OUT = ForgeOpClassifier.RECAST_OUTPUT;

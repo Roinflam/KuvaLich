@@ -1,15 +1,13 @@
 package pers.roinflam.kuvalich.client.lich;
 
 import net.minecraft.Util;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
-import pers.roinflam.kuvalich.KuvaLich;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.network.packet.LichArchivePacket;
 import pers.roinflam.kuvalich.network.packet.LichArchiveRequestPacket;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 
 /**
  * 客户端缓存的玄骸档案：打开档案时向服务端要，包回来之前先用上次的，从没收到过就是空
@@ -17,7 +15,6 @@ import pers.roinflam.kuvalich.network.packet.LichArchiveRequestPacket;
  * <p>时间用真实时钟（{@link Util#getMillis()}），不用演出钟：演出钟在游戏暂停时不走，
  * 而请求限流和「每 5 秒刷新一次」都是按真实时间算的。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class ClientLichArchive {
 
@@ -35,11 +32,11 @@ public final class ClientLichArchive {
     /** 向服务端要一份最新的档案；距上次请求不到 500 ms 时什么都不做。返回有没有真的发出请求 */
     public static boolean request() {
         long now = Util.getMillis();
-        if (now - lastRequestMs < MIN_REQUEST_INTERVAL_MS || KuvaLich.network == null) {
+        if (now - lastRequestMs < MIN_REQUEST_INTERVAL_MS || !KuvaNet.ready()) {
             return false;
         }
         lastRequestMs = now;
-        KuvaLich.network.sendToServer(new LichArchiveRequestPacket());
+        KuvaNet.toServer(new LichArchiveRequestPacket());
         return true;
     }
 

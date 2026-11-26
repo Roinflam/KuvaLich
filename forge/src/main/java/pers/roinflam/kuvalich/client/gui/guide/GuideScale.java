@@ -4,14 +4,9 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.ForgeHooksClient;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
@@ -19,9 +14,8 @@ import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderGuiEvent;
 import pers.roinflam.kuvalich.config.GuideDisplayConfig;
-
-import javax.annotation.Nullable;
-import java.lang.reflect.Field;
+import pers.roinflam.kuvalich.mixin.client.GuiAccessor;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 冒险指南自己的界面倍数：打开时临时改窗口的界面缩放，关掉时还原（2026-10-13 起；挑法见 {@link GuideScaleMath}）
@@ -51,7 +45,6 @@ import java.lang.reflect.Field;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class GuideScale {
 
@@ -63,12 +56,6 @@ public final class GuideScale {
     private static boolean hudSwitched;
     /** 投影矩阵的草稿（{@code RenderSystem.setProjectionMatrix} 会复制一份，可以复用） */
     private static final Matrix4f PROJECTION = new Matrix4f();
-    /** {@code Gui.screenWidth / screenHeight}（protected）：正式环境 SRG 名 f_92977_ / f_92978_，开发环境是官方名（见 {@link #guiField}） */
-    @Nullable
-    private static Field screenWidthField;
-    @Nullable
-    private static Field screenHeightField;
-    private static boolean fieldsLooked;
 
     private GuideScale() {
     }
@@ -192,57 +179,15 @@ public final class GuideScale {
     /** 按窗口当前倍数重设界面投影（同 {@code GameRenderer.render} 里那一段） */
     private static void projection(Window w) {
         PROJECTION.setOrtho(0f, (float) (w.getWidth() / w.getGuiScale()), (float) (w.getHeight() / w.getGuiScale()), 0f,
-                1000f, ForgeHooksClient.getGuiFarPlane());
+                1000f, Services.client().guiFarPlane());
         RenderSystem.setProjectionMatrix(PROJECTION, VertexSorting.ORTHOGRAPHIC_Z);
     }
 
     /** {@code ForgeGui} 在发 Pre 之前记下的屏幕宽高改成游戏倍数下的（各浮层按它摆位置） */
     private static void syncGuiSize(Minecraft mc, Window w) {
-        if (!fieldsLooked) {
-            fieldsLooked = true;
-            screenWidthField = guiField("f_92977_", "screenWidth");
-            screenHeightField = guiField("f_92978_", "screenHeight");
-            if (screenWidthField == null || screenHeightField == null) {
-                screenWidthField = null;
-                screenHeightField = null;
-            }
-        }
-        if (screenWidthField == null || screenHeightField == null) {
-            return;
-        }
-        try {
-            screenWidthField.setInt(mc.gui, w.getGuiScaledWidth());
-            screenHeightField.setInt(mc.gui, w.getGuiScaledHeight());
-        } catch (IllegalAccessException | RuntimeException e) {
-            GuideLog.warnOnce("scale:gui_fields_set", "改不了 Gui 的屏幕宽高字段，开着指南时快捷栏可能偏位：" + e);
-            screenWidthField = null;
-            screenHeightField = null;
-        }
-    }
-
-    /**
-     * 取 {@code Gui} 的一个 protected 字段：正式环境（运行期是 SRG 名）按 SRG 名经 {@link ObfuscationReflectionHelper} 取；
-     * 开发环境运行期是官方名，SRG 名找不到时再按官方名取一次（字符串常量不会被构建时的重映射改掉，所以两个名字都写上）
-     *
-     * @param srg      SRG 名（1.20.1：f_92977_ = screenWidth、f_92978_ = screenHeight）
-     * @param official 官方名
-     * @return 字段；都找不到时为 null（记一行日志，开着指南时快捷栏可能偏位，不崩）
-     */
-    @Nullable
-    private static Field guiField(String srg, String official) {
-        try {
-            return ObfuscationReflectionHelper.findField(Gui.class, srg);
-        } catch (RuntimeException e) {
-            try {
-                Field f = Gui.class.getDeclaredField(official);
-                f.setAccessible(true);
-                return f;
-            } catch (ReflectiveOperationException | RuntimeException e2) {
-                GuideLog.warnOnce("scale:gui_fields", "找不到 Gui 的屏幕宽高字段（" + srg + " / " + official
-                        + "），开着指南时快捷栏可能偏位：" + e);
-                return null;
-            }
-        }
+        GuiAccessor gui = (GuiAccessor) mc.gui;
+        gui.kuvalich$setScreenWidth(w.getGuiScaledWidth());
+        gui.kuvalich$setScreenHeight(w.getGuiScaledHeight());
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST, order = 1)

@@ -11,8 +11,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -40,7 +38,6 @@ import pers.roinflam.kuvalich.nemesis.LichState;
  * 上下是屏高的 1.8%~3.7%，越近越厚。颜色用科技青：赤毒红和受伤红屏太像。
  * 选项 {@code lich_edge_pulse}（默认关）打开、且 {@code screen_effects} 开着才画。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class LichEdgePulse {
 
