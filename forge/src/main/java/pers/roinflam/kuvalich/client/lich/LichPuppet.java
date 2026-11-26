@@ -14,18 +14,17 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.client.renderer.KuvaMasterRenderer;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 不进世界的玄骸模型，给通讯肖像和档案中间的立像用
@@ -42,7 +41,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 换世界（退出、换服）时作废重建；资源重载时连渲染器一起重建。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class LichPuppet {
 
     /**
@@ -211,7 +210,7 @@ public final class LichPuppet {
         builtFor = null;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 8)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         invalidate();
     }

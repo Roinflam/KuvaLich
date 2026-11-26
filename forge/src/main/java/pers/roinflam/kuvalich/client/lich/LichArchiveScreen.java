@@ -17,12 +17,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderGuiLayerEvent;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.client.KuvaKeyMappings;
 import pers.roinflam.kuvalich.client.comm.CommText;
@@ -1321,13 +1321,13 @@ public class LichArchiveScreen extends Screen {
      * 档案开着时整个 HUD 不画：底板只压暗到 85%，聊天栏的字、热栏会从底下透出来，正好叠在左栏和状态行上。
      * HUD 在界面之前画、中间清过深度，靠 z 挡不住，只能不画。安魂系列的方块界面（{@link ArchivePageScreen}）同理
      */
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+    @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
     public static final class HideHud {
         private HideHud() {
         }
 
-        @SubscribeEvent
-        public static void onOverlay(RenderGuiOverlayEvent.Pre event) {
+        @SubscribeEvent(order = 1)
+        public static void onOverlay(RenderGuiLayerEvent.Pre event) {
             if (Minecraft.getInstance().screen instanceof LichArchiveScreen
                     || Minecraft.getInstance().screen instanceof ArchivePageScreen<?>) {
                 event.setCanceled(true);

@@ -18,17 +18,16 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
 import pers.roinflam.kuvalich.client.lich.LichPuppet;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
 import pers.roinflam.kuvalich.comm.LichLook;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
-import pers.roinflam.kuvalich.utils.Reference;
 
 
 /**
@@ -37,7 +36,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * <h3>怎么画</h3>
  * <p>每个窗 = 一张离屏缓冲（和窗在屏幕上的物理像素一样大）里画好的「窗内画面」（{@link CommPortraitArt}），
  * 再用合成着色器（{@link CommShaders}）贴到屏幕上：四边羽化、开收框、错色重影、水平错位带、溶解都在合成这一步做。
- * 缓冲统一在每帧开头（{@code RenderTickEvent} 的 START，世界和界面都还没开始画）画，画的是上一帧 {@link #draw} 登记过的窗；
+ * 缓冲统一在每帧开头（{@code RenderFrameEvent.Pre}，世界和界面都还没开始画）画，画的是上一帧 {@link #draw} 登记过的窗；
  * 版面要到界面 render 里才知道，差一帧看不出来。这一刻外面没有攒着没上屏的界面几何，切换渲染目标、投影最干净，
  * 标题画面打开指南也走同一条路。</p>
  *
@@ -57,7 +56,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 重影、错位带、溶解都不画（玄骸收起改成 130 ms 淡出）。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class CommPortraits {
 
     /** 友方开框：从中线上下展开 */
@@ -293,7 +292,7 @@ public final class CommPortraits {
         CommPortraitArt.invalidate();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 21)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         for (int i = 0; i < MAX_SLOTS; i++) {
             release(i);
@@ -302,11 +301,8 @@ public final class CommPortraits {
 
     // ==================== 每帧开头：把上一帧登记的窗画进缓冲 ====================
 
-    @SubscribeEvent
-    public static void onRenderTick(TickEvent.RenderTickEvent event) {
-        if (event.phase != TickEvent.Phase.START) {
-            return;
-        }
+    @SubscribeEvent(order = 7)
+    public static void onRenderTick(RenderFrameEvent.Pre event) {
         frameNo++;
         Minecraft mc = Minecraft.getInstance();
         Window win = mc.getWindow();
@@ -341,7 +337,7 @@ public final class CommPortraits {
                 began = true;
                 beginOffscreen();
             }
-            renderSlot(s, event.renderTickTime, now, Math.max(1, Math.round(win.getHeight() / 1080.0F)));
+            renderSlot(s, event.getPartialTick(), now, Math.max(1, Math.round(win.getHeight() / 1080.0F)));
         }
         if (began) {
             endOffscreen(mc);

@@ -17,13 +17,14 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.client.model.KuvaMasterModel;
 import pers.roinflam.kuvalich.mercy.MercyAnimSelector;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -52,6 +53,7 @@ import java.util.function.Function;
  */
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class MercyAnimDevCommands {
 
     /** 实体 id → 强制播的片段 */
@@ -84,7 +86,7 @@ public final class MercyAnimDevCommands {
         }
     }
 
-    @SubscribeEvent
+    @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void onRegister(RegisterClientCommandsEvent event) {
         if (FMLEnvironment.production) {
             return;
@@ -106,7 +108,7 @@ public final class MercyAnimDevCommands {
                                         .executes(ctx -> play(ctx, IntegerArgumentType.getInteger(ctx, "ms")))))));
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 4)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         FORCED.clear();
     }

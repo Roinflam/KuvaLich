@@ -28,15 +28,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.client.settings.KeyModifier;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.joml.Matrix4f;
@@ -45,6 +40,13 @@ import org.lwjgl.glfw.GLFW;
 import org.joml.Vector4f;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.EventStage;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
+import pers.roinflam.kuvalich.bus.event.client.InputEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.client.KuvaKeyMappings;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -90,7 +92,7 @@ import java.util.UUID;
  * 别的映射这一下的点击和按下状态清掉；按住不放时一直清到松开为止。同样监听按键事件、自己直接响应的模组拦不住。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class MercyPrompt {
 
     /** 覆盖层 id */
@@ -217,13 +219,13 @@ public final class MercyPrompt {
     }
 
     /** 键盘：这个事件在各绑定刚分完这一下的点击之后触发，处决键收下的话当场把同键别的绑定的清掉 */
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST, order = 1)
     public static void claimMercyKeyboard(InputEvent.Key event) {
         claimMercyInput(InputConstants.getKey(event.getKey(), event.getScanCode()), event.getAction());
     }
 
     /** 鼠标键（处决键改绑到鼠标侧键之类时）：同上，Post 在分点击之后触发 */
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST, order = 1)
     public static void claimMercyMouse(InputEvent.MouseButton.Post event) {
         claimMercyInput(InputConstants.Type.MOUSE.getOrCreate(event.getButton()), event.getAction());
     }
@@ -261,11 +263,8 @@ public final class MercyPrompt {
         }
     }
 
-    @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    @SubscribeEvent(order = 3)
+    public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         ClientLevel level = mc.level;
@@ -489,7 +488,7 @@ public final class MercyPrompt {
 
     // ==================== 世界标记 ====================
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 2, stage = EventStage.AFTER_PARTICLES)
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             return;
@@ -777,7 +776,7 @@ public final class MercyPrompt {
         private Overlay() {
         }
 
-        @SubscribeEvent
+        @net.minecraftforge.eventbus.api.SubscribeEvent
         public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
             event.registerBelow(VanillaGuiOverlay.CHAT_PANEL.id(), OVERLAY_ID.getPath(), MercyPrompt::renderCard);
         }

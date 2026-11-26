@@ -17,10 +17,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
@@ -323,13 +323,13 @@ public final class RequiemSigils {
     }
 
     /** 进世界时先把四张图集载进来，免得第一次处决的那一帧才去读图、卡一下 */
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+    @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
     public static final class Preload {
 
         private Preload() {
         }
 
-        @SubscribeEvent
+        @SubscribeEvent(order = 1)
         public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
             TextureManager tm = Minecraft.getInstance().getTextureManager();
             for (ResourceLocation r : LINE_TEX) {

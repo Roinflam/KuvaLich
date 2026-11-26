@@ -18,12 +18,13 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.client.event.RenderGuiEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderGuiEvent;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.gui.requiem.GuiShapes;
 import pers.roinflam.kuvalich.client.lich.ClientLichState;
@@ -58,6 +59,7 @@ import java.lang.reflect.Field;
  */
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class MercyHudDevCommands {
 
     /** 结果名和对应的（刀数，前缀对几张） */
@@ -69,7 +71,7 @@ public final class MercyHudDevCommands {
     private MercyHudDevCommands() {
     }
 
-    @SubscribeEvent
+    @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         if (FMLEnvironment.production) {
             return;
@@ -291,7 +293,7 @@ public final class MercyHudDevCommands {
 
     // ==================== 量位置的网格 ====================
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onRenderGui(RenderGuiEvent.Post event) {
         if (!grid || FMLEnvironment.production) {
             return;

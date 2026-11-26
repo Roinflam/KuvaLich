@@ -3,14 +3,13 @@ package pers.roinflam.kuvalich.client.lich;
 import net.minecraft.Util;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.KuvaLich;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.network.packet.LichArchivePacket;
 import pers.roinflam.kuvalich.network.packet.LichArchiveRequestPacket;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 客户端缓存的玄骸档案：打开档案时向服务端要，包回来之前先用上次的，从没收到过就是空
@@ -19,7 +18,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 而请求限流和「每 5 秒刷新一次」都是按真实时间算的。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class ClientLichArchive {
 
     /** 两次请求之间的最短间隔，和服务端的限流一致 */
@@ -62,7 +61,7 @@ public final class ClientLichArchive {
     }
 
     /** 离开世界时清空 */
-    @SubscribeEvent
+    @SubscribeEvent(order = 12)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         data = null;
         receivedAtMs = 0L;

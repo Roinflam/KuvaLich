@@ -14,10 +14,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderGuiLayerEvent;
 import pers.roinflam.kuvalich.client.lich.LichVoice;
 import org.lwjgl.glfw.GLFW;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -39,6 +40,7 @@ import java.lang.reflect.Field;
  */
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class CommDevClientCommands {
 
     private static boolean cleanHud;
@@ -46,7 +48,7 @@ public final class CommDevClientCommands {
     private CommDevClientCommands() {
     }
 
-    @SubscribeEvent
+    @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         if (FMLEnvironment.production) {
             return;
@@ -134,12 +136,12 @@ public final class CommDevClientCommands {
     }
 
     /** 录宣传片：只留通讯窗和 Boss 条（原版的和各模组自己画的，按 id 里带 boss 认） */
-    @SubscribeEvent
-    public static void onRenderOverlayPre(RenderGuiOverlayEvent.Pre event) {
+    @SubscribeEvent(order = 3)
+    public static void onRenderOverlayPre(RenderGuiLayerEvent.Pre event) {
         if (!cleanHud) {
             return;
         }
-        ResourceLocation id = event.getOverlay().id();
+        ResourceLocation id = event.getName();
         if (id.equals(CommHud.OVERLAY_ID) || id.getPath().contains("boss")) {
             return;
         }

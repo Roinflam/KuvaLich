@@ -4,18 +4,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundInstance;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundPlayer;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.init.KuvaLichSounds;
 import pers.roinflam.kuvalich.nemesis.LichProfile;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
 import java.util.SplittableRandom;
@@ -42,7 +41,7 @@ import java.util.SplittableRandom;
  * <p>选项 {@code lich_mutter} 关掉时不出声，时间表照排，点头和发光照常。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class LichVoice {
 
     /**
@@ -391,9 +390,9 @@ public final class LichVoice {
 
     // ==================== 每帧放音节 ====================
 
-    @SubscribeEvent
-    public static void onRenderTick(TickEvent.RenderTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || ACTIVE.isEmpty()) {
+    @SubscribeEvent(order = 3)
+    public static void onRenderTick(RenderFrameEvent.Post event) {
+        if (ACTIVE.isEmpty()) {
             return;
         }
         if (Minecraft.getInstance().level == null) {
@@ -420,7 +419,7 @@ public final class LichVoice {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 6)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ACTIVE.clear();
     }

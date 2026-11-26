@@ -2,11 +2,10 @@ package pers.roinflam.kuvalich.client.gui.guide;
 
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.guide.GuideConfigSnapshot;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -26,7 +25,7 @@ import java.util.Map;
  * @author RoinFlam
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class GuideClientConfig {
 
     /** 服务端下发的快照；null 表示还没收到 */
@@ -84,7 +83,7 @@ public final class GuideClientConfig {
      *
      * @param event 登出事件
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 17)
     public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         synced = null;
         revision++;

@@ -12,15 +12,17 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventStage;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.lich.LichRenderState;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
@@ -42,7 +44,7 @@ import java.util.Arrays;
  * 所以视角晃动、改视野都对得上。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class ThrallMarkerOverlay {
 
     public static final ResourceLocation TEXTURE = new ResourceLocation(Reference.MOD_ID, "textures/gui/thrall_marker.png");
@@ -74,7 +76,7 @@ public final class ThrallMarkerOverlay {
     private ThrallMarkerOverlay() {
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 6, stage = EventStage.AFTER_PARTICLES)
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || !EffectsDisplayConfig.thrallMarker()) {
             return;
@@ -88,9 +90,9 @@ public final class ThrallMarkerOverlay {
         matricesValid = true;
     }
 
-    @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || ++ticks % 5 != 0) {
+    @SubscribeEvent(order = 11)
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (++ticks % 5 != 0) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -134,7 +136,7 @@ public final class ThrallMarkerOverlay {
         count = n;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 14)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         count = 0;
         matricesValid = false;
@@ -219,7 +221,7 @@ public final class ThrallMarkerOverlay {
         private MarkerRegistration() {
         }
 
-        @SubscribeEvent
+        @net.minecraftforge.eventbus.api.SubscribeEvent
         public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
             event.registerBelowAll("thrall_marker", ThrallMarkerOverlay::render);
         }

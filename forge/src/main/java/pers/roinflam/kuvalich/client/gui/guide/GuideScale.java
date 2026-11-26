@@ -11,15 +11,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.ForgeHooksClient;
-import net.minecraftforge.client.event.RenderGuiEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import org.joml.Matrix4f;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderGuiEvent;
 import pers.roinflam.kuvalich.config.GuideDisplayConfig;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nullable;
 import java.lang.reflect.Field;
@@ -53,7 +52,7 @@ import java.lang.reflect.Field;
  * @author RoinFlam
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class GuideScale {
 
     /** 窗口倍数现在是指南的（和游戏的不同） */
@@ -246,7 +245,7 @@ public final class GuideScale {
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST, order = 1)
     public static void onGuideScaleHudPre(RenderGuiEvent.Pre event) {
         if (!active) {
             return;
@@ -260,7 +259,7 @@ public final class GuideScale {
         hudSwitched = true;
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void onGuideScaleHudPost(RenderGuiEvent.Post event) {
         if (!active || !hudSwitched) {
             return;
@@ -273,9 +272,9 @@ public final class GuideScale {
     }
 
     /** 兜底：倍数是指南的、当前界面却已经不是指南（有模组直接改 {@code minecraft.screen} 绕开了 setScreen）就还原 */
-    @SubscribeEvent
-    public static void onGuideScaleClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !active) {
+    @SubscribeEvent(order = 13)
+    public static void onGuideScaleClientTick(ClientTickEvent.Post event) {
+        if (!active) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();

@@ -13,14 +13,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.lich.ClientLichState;
@@ -44,7 +45,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 选项 {@code lich_edge_pulse}（默认关）打开、且 {@code screen_effects} 开着才画。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class LichEdgePulse {
 
     /** 光晕颜色 */
@@ -81,11 +82,8 @@ public final class LichEdgePulse {
         ownedNear = near;
     }
 
-    @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    @SubscribeEvent(order = 12)
+    public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
             return;
@@ -249,7 +247,7 @@ public final class LichEdgePulse {
         vc.vertex(m, x1, y0, 0.0F).color(r, g, b, aTr).endVertex();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 8)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
         if (event.getLevel().isClientSide()) {
             int id = event.getEntity().getId();
@@ -258,7 +256,7 @@ public final class LichEdgePulse {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 16)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         FIRST_SEEN_NEAR.clear();
         NOTICED.clear();
@@ -274,7 +272,7 @@ public final class LichEdgePulse {
         private EdgePulseRegistration() {
         }
 
-        @SubscribeEvent
+        @net.minecraftforge.eventbus.api.SubscribeEvent
         public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
             event.registerBelowAll("lich_edge_pulse", LichEdgePulse::render);
         }

@@ -2,14 +2,13 @@ package pers.roinflam.kuvalich.client.lich;
 
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.nemesis.LichState;
 import pers.roinflam.kuvalich.nemesis.RageTier;
 import pers.roinflam.kuvalich.nemesis.WaitReason;
 import pers.roinflam.kuvalich.network.packet.LichStatePacket;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.Locale;
 
@@ -20,7 +19,7 @@ import java.util.Locale;
  * （比如破解完成的名字行，那个名字随包带来）。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class ClientLichState {
 
     /**
@@ -85,7 +84,7 @@ public final class ClientLichState {
     }
 
     /** 离开世界（退出、换服）时清空，免得下一个世界里短暂显示上一个世界的玄骸 */
-    @SubscribeEvent
+    @SubscribeEvent(order = 11)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         current = NONE;
     }

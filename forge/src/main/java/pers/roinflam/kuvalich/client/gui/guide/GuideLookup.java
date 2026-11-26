@@ -18,12 +18,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
-import net.minecraftforge.client.event.RenderTooltipEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderTooltipEvent;
 import pers.roinflam.kuvalich.config.TooltipConfig;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
@@ -60,7 +61,7 @@ import java.util.List;
  * @author RoinFlam
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class GuideLookup {
 
     /** 按住多久打开（毫秒） */
@@ -93,7 +94,7 @@ public final class GuideLookup {
     public record Hint(float progress, boolean withShift) implements TooltipComponent {
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void onGuideLookupGatherTooltip(RenderTooltipEvent.GatherComponents event) {
         ItemStack stack = event.getItemStack();
         Minecraft minecraft = Minecraft.getInstance();
@@ -155,9 +156,9 @@ public final class GuideLookup {
      * 松开 Ctrl 就重新允许触发。每 tick 查一次，不放在提示框里查：打开指南后提示框不画了（指南里、空白处、书里没有的物品上都不画），
      * 只在那里查的话，在这些地方松开的 Ctrl 都看不见，下一次查阅得先在提示框上按一下、松开、再按住
      */
-    @SubscribeEvent
-    public static void onGuideLookupClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && !armed && !Screen.hasControlDown()) {
+    @SubscribeEvent(order = 14)
+    public static void onGuideLookupClientTick(ClientTickEvent.Post event) {
+        if (!armed && !Screen.hasControlDown()) {
             armed = true;
             holdStart = 0L;
         }
@@ -224,7 +225,7 @@ public final class GuideLookup {
         private Registration() {
         }
 
-        @SubscribeEvent
+        @net.minecraftforge.eventbus.api.SubscribeEvent
         public static void onRegisterGuideLookupTooltip(RegisterClientTooltipComponentFactoriesEvent event) {
             event.register(Hint.class, HintRenderer::new);
         }

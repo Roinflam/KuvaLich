@@ -13,16 +13,17 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
+import pers.roinflam.kuvalich.bus.event.client.ScreenEvent;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.lich.ClientLichState;
@@ -78,7 +79,7 @@ import java.util.Locale;
  * 下半窗的青色故障这几样要在合成时做，调用期间从 {@link #currentDrawFx()} 读；肖像画不出来（返回 false）时这里画一块暗色底兜底。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class CommHud {
 
     /** 覆盖层的 id，处决运镜时用它把通讯窗放进白名单 */
@@ -502,11 +503,8 @@ public final class CommHud {
         return w.closeMs != Long.MAX_VALUE && now >= w.closeMs;
     }
 
-    @SubscribeEvent
-    public static void onRenderTick(TickEvent.RenderTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    @SubscribeEvent(order = 8)
+    public static void onRenderTick(RenderFrameEvent.Post event) {
         if (win == null && QUEUE.isEmpty()) {
             return;
         }
@@ -1139,7 +1137,7 @@ public final class CommHud {
         private Registration() {
         }
 
-        @SubscribeEvent
+        @net.minecraftforge.eventbus.api.SubscribeEvent
         public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
             // 在其它 HUD 之上、聊天栏之下
             event.registerBelow(VanillaGuiOverlay.CHAT_PANEL.id(), OVERLAY_ID.getPath(), CommHud::renderOverlay);
@@ -1155,14 +1153,14 @@ public final class CommHud {
         render(g, partialTick);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
         if (event.getScreen() instanceof DeathScreen && !Minecraft.getInstance().options.hideGui) {
             render(event.getGuiGraphics(), event.getPartialTick());
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 22)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         reset();
         frozenAt = -1L;

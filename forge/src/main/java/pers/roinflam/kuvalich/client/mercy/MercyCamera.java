@@ -21,13 +21,14 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.event.RenderPlayerEvent;
-import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderPlayerEvent;
+import pers.roinflam.kuvalich.bus.event.client.ViewportEvent;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.mercy.MercyBeats;
@@ -66,7 +67,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 奴仆处决不切镜头，{@code thrall_third_person} 开着时同样整段切第三人称背后视角。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class MercyCamera {
 
     /** 跪地特写的压暗层 */
@@ -854,11 +855,8 @@ public final class MercyCamera {
     }
 
     /** 每帧渲染之前：第一次切进非玩家镜头的机位时把视角类型改成第三人称（第一人称时本地玩家模型不画） */
-    @SubscribeEvent
-    public static void onRenderTick(TickEvent.RenderTickEvent event) {
-        if (event.phase != TickEvent.Phase.START) {
-            return;
-        }
+    @SubscribeEvent(order = 2)
+    public static void onRenderTick(RenderFrameEvent.Pre event) {
         showHead();
         MercyClient.Exec e = MercyClient.local();
         if (e != null && !e.handedBack && !e.shots.switched && takesOver(e)
@@ -868,7 +866,7 @@ public final class MercyCamera {
     }
 
     /** 弧线进机位刚起步那几帧镜头还在处决者头里，不画他的头和帽子层 */
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
         showHead();
         MercyClient.Exec e = MercyClient.local();
@@ -883,7 +881,7 @@ public final class MercyCamera {
         hiddenHead = m;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onRenderPlayerPost(RenderPlayerEvent.Post event) {
         showHead();
     }
@@ -1157,7 +1155,7 @@ public final class MercyCamera {
         return ((h & 0xFFFF) / 32767.5F) - 1.0F;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onComputeFov(ViewportEvent.ComputeFov event) {
         if (!event.usedConfiguredFov()) {
             return;
@@ -1180,7 +1178,7 @@ public final class MercyCamera {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onComputeAngles(ViewportEvent.ComputeCameraAngles event) {
         MercyClient.Exec e = MercyClient.local();
         if (e == null || e.handedBack
@@ -1275,7 +1273,7 @@ public final class MercyCamera {
         private Overlays() {
         }
 
-        @SubscribeEvent
+        @net.minecraftforge.eventbus.api.SubscribeEvent
         public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
             event.registerBelowAll(SHADE_ID.getPath(), MercyCamera::renderShade);
         }

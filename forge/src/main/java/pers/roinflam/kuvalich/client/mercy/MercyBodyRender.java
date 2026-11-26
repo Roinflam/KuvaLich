@@ -6,14 +6,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RenderPlayerEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderPlayerEvent;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 处决时把整个玩家模型挪到整身轨道算出来的位置（见 {@link MercyPose} 的说明）
@@ -24,7 +23,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * <p>这一段插在原版 {@code setupRotations} 前面，那里的坐标系 x 朝右、y 朝上、z 朝后，所以往前翻是绕 x 转负角。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class MercyBodyRender {
 
     /** 翻转绕的点离脚底多高（格） */
@@ -45,7 +44,7 @@ public final class MercyBodyRender {
      * 这里抢在前面取消，它那个不收已取消事件的监听就被跳过，到 {@link #onRenderPre} 再把取消撤掉，原版渲染器照常往下画。
      * 不能反过来在事件里自己调原版渲染器：那会再发一次 Pre，又被它接走
      */
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST, order = 1)
     public static void onRenderPreFirst(RenderPlayerEvent.Pre event) {
         forced = null;
         if (!EffectsDisplayConfig.mercyVanillaModel()) {
@@ -61,7 +60,7 @@ public final class MercyBodyRender {
     }
 
     /** 撤销和挪位放在同一个监听里，中间不留别人插手的空档 */
-    @SubscribeEvent(priority = EventPriority.LOW, receiveCanceled = true)
+    @SubscribeEvent(priority = EventPriority.LOW, receiveCanceled = true, order = 1)
     public static void onRenderPre(RenderPlayerEvent.Pre event) {
         if (event == forced) {
             event.setCanceled(false);
@@ -103,7 +102,7 @@ public final class MercyBodyRender {
      * 挪位之后又有人取消了这次渲染：Post 不会来，这里把矩阵弹回去。
      * 放行过的又被取消，说明有别的东西换了接管方式，处决期间会是它的模型站着不动，提示一次
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true, order = 1)
     public static void onRenderPreLast(RenderPlayerEvent.Pre event) {
         RenderPlayerEvent.Pre mine = forced;
         forced = null;
@@ -121,7 +120,7 @@ public final class MercyBodyRender {
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST, order = 1)
     public static void onRenderPost(RenderPlayerEvent.Post event) {
         if (pushed) {
             pushed = false;

@@ -15,11 +15,12 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
@@ -153,10 +154,7 @@ public final class MercyChoiceHud {
 
     // ==================== 读键 ====================
 
-    private static void tick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    private static void tick() {
         View v = view(0.0F);
         if (v == null) {
             if (forTarget != Integer.MIN_VALUE || pressing != NONE) {
@@ -395,21 +393,21 @@ public final class MercyChoiceHud {
         return Minecraft.getInstance();
     }
 
-    @SubscribeEvent
+    @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll(OVERLAY_ID.getPath(), MercyChoiceHud::render);
     }
 
     // 别改回 Ticker：正式环境的事件总线按「包名.__类简单名_方法名_事件名」生成监听器类，
     // 和 MercyHud.Ticker 同名时后注册的拿到先注册的那个类，两边只有一个在跑（正式 jar 里是这边不跑，选择键全读不到）
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+    @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
     public static final class ChoiceTicker {
         private ChoiceTicker() {
         }
 
-        @SubscribeEvent
-        public static void onClientTick(TickEvent.ClientTickEvent event) {
-            tick(event);
+        @SubscribeEvent(order = 7)
+        public static void onClientTick(ClientTickEvent.Post event) {
+            tick();
         }
     }
 }

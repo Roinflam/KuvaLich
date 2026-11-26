@@ -8,13 +8,13 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ContainerScreenEvent;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import pers.roinflam.kuvalich.base.item.AbstractWeaponModule;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ContainerScreenEvent;
+import pers.roinflam.kuvalich.bus.event.client.ScreenEvent;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeRivenModule;
 import pers.roinflam.kuvalich.world.inventory.RequiemWarframeTableMenu;
@@ -43,7 +43,7 @@ import java.util.Map;
  * @author RoinFlam
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public class ModuleConflictHighlighter {
 
     // ==================== 连续脉冲常量（鼠标持有时）====================
@@ -99,7 +99,7 @@ public class ModuleConflictHighlighter {
      *
      * @param event 容器屏幕前景渲染事件
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onRenderForeground(ContainerScreenEvent.Render.Foreground event) {
         AbstractContainerScreen<?> screen = event.getContainerScreen();
         AbstractContainerMenu menu = screen.getMenu();
@@ -145,7 +145,7 @@ public class ModuleConflictHighlighter {
      *
      * @param event 鼠标按键事件
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onMouseButtonPressed(ScreenEvent.MouseButtonPressed.Pre event) {
         // 仅处理 Shift + 左键
         if (event.getButton() != 0 || !Screen.hasShiftDown()) { return; }

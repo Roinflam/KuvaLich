@@ -2,14 +2,13 @@ package pers.roinflam.kuvalich.client.lich;
 
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import pers.roinflam.kuvalich.utils.Reference;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.CustomizeGuiOverlayEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderGuiLayerEvent;
 
 /**
  * 记录屏幕上 Boss 条占到了哪里，别的 HUD 据此往下避让
@@ -22,7 +21,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 不是这一帧记下的值一律当没有。读的一方（解密 HUD 等）画在 Boss 条之后，同一帧里读得到。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class BossBarTracker {
 
     private static int bottom;
@@ -45,22 +44,20 @@ public final class BossBarTracker {
         return bottomFrame >= frame - 1L ? bottom : 0;
     }
 
-    @SubscribeEvent
-    public static void onRenderTick(TickEvent.RenderTickEvent event) {
-        if (event.phase == TickEvent.Phase.START) {
-            frame++;
-        }
+    @SubscribeEvent(order = 5)
+    public static void onRenderTick(RenderFrameEvent.Pre event) {
+        frame++;
     }
 
-    @SubscribeEvent
-    public static void onOverlayPre(RenderGuiOverlayEvent.Pre event) {
-        if (event.getOverlay().id().equals(VanillaGuiOverlay.BOSS_EVENT_PROGRESS.id())) {
+    @SubscribeEvent(order = 2)
+    public static void onOverlayPre(RenderGuiLayerEvent.Pre event) {
+        if (event.getName().equals(VanillaGuiOverlay.BOSS_EVENT_PROGRESS.id())) {
             bottom = 0;
             bottomFrame = frame;
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true, order = 1)
     public static void onBossBar(CustomizeGuiOverlayEvent.BossEventProgress event) {
         int b = event.getY() + event.getIncrement();
         if (bottomFrame != frame) {

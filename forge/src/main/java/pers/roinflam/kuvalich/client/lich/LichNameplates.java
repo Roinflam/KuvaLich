@@ -17,14 +17,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventStage;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.gui.requiem.GuiShapes;
@@ -34,7 +35,6 @@ import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
 import pers.roinflam.kuvalich.mercy.MercyState;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.Arrays;
 
@@ -63,7 +63,7 @@ import java.util.Arrays;
  * 横着走过一排奴仆时不会来回换（{@link #resolve}）。名牌照常近大远小，不设最小字号。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class LichNameplates {
 
     /** 玄骸名牌的字号：原版名牌 0.025 的 0.9 倍 */
@@ -578,11 +578,8 @@ public final class LichNameplates {
     }
 
     /** 每帧开头把上一帧记的框换到 {@link #lastBoxes} 并排定谁清楚，这一帧从空的开始记 */
-    @SubscribeEvent
-    public static void onRenderTick(TickEvent.RenderTickEvent event) {
-        if (event.phase != TickEvent.Phase.START) {
-            return;
-        }
+    @SubscribeEvent(order = 4)
+    public static void onRenderTick(RenderFrameEvent.Pre event) {
         Box[] t = lastBoxes;
         lastBoxes = boxes;
         lastBoxN = boxN;
@@ -593,7 +590,7 @@ public final class LichNameplates {
     }
 
     /** 记下这一帧主镜头的投影（实体在实心方块之后画），用来认出光影阴影那一遍 */
-    @SubscribeEvent
+    @SubscribeEvent(order = 5, stage = EventStage.AFTER_SOLID_BLOCKS)
     public static void onRenderStage(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS) {
             MAIN_PROJ.set(event.getProjectionMatrix());
@@ -734,7 +731,7 @@ public final class LichNameplates {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 9)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         PLATES.clear();
         POSE_TOP.clear();

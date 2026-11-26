@@ -28,14 +28,15 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.client.event.RenderHandEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderHandEvent;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -219,12 +220,12 @@ public class ParazonLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
                 && MercyCamera.shotAt(e, t) == MercyCamera.Shot.GAME;
     }
 
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+    @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
     public static final class Hands {
         private Hands() {
         }
 
-        @SubscribeEvent
+        @SubscribeEvent(order = 1)
         public static void onRenderHand(RenderHandEvent event) {
             MercyClient.Exec e = MercyClient.local();
             if (e == null) {
@@ -336,7 +337,7 @@ public class ParazonLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         private Setup() {
         }
 
-        @SubscribeEvent
+        @net.minecraftforge.eventbus.api.SubscribeEvent
         @SuppressWarnings("unchecked")
         public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
             for (String skin : event.getSkins()) {
@@ -347,7 +348,7 @@ public class ParazonLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
             }
         }
 
-        @SubscribeEvent
+        @net.minecraftforge.eventbus.api.SubscribeEvent
         public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
             event.registerReloadListener((ResourceManagerReloadListener) manager -> {
                 baked = null;

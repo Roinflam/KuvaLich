@@ -11,12 +11,12 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.bus.event.client.CustomizeGuiOverlayEvent;
 import pers.roinflam.kuvalich.client.fx.ElementStatusRow;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -26,7 +26,6 @@ import pers.roinflam.kuvalich.client.gui.requiem.HoloShapes;
 import pers.roinflam.kuvalich.client.mercy.MercyClient;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.mercy.MercyState;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -59,7 +58,7 @@ import java.util.UUID;
  * 处决运镜中整条不画（行高照样留着，免得别的条跳位）。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class LichBossBar {
 
     /** 服务端 Boss 条名字用的语言键 */
@@ -186,7 +185,7 @@ public final class LichBossBar {
         return event.getName().getContents() instanceof TranslatableContents tc && KEY.equals(tc.getKey());
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onBossBar(CustomizeGuiOverlayEvent.BossEventProgress event) {
         LerpingBossEvent boss = event.getBossEvent();
         if (!isLichBar(boss)) {
@@ -818,7 +817,7 @@ public final class LichBossBar {
         demoDownAtMs = KuvaFxDirector.clockMs();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 10)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         BARS.clear();
     }

@@ -14,18 +14,19 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.client.event.RenderTooltipEvent;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL30;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderTooltipEvent;
+import pers.roinflam.kuvalich.bus.event.client.ScreenEvent;
 import pers.roinflam.kuvalich.config.HoverCardConfig;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -39,7 +40,7 @@ import java.util.List;
  * 不是容器界面（JEI 列表、配方页等）、不是模组卡、配置关掉时都不介入，照旧走悬浮面板。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class HoverCardController {
 
     private static final float TILT_TAU_MS = 90;
@@ -142,7 +143,7 @@ public final class HoverCardController {
 
     // ---------------------------------------------------------------- 悬停判定
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onHoverCardRenderPre(ScreenEvent.Render.Pre event) {
         Screen s = event.getScreen();
         if (!(s instanceof AbstractContainerScreen<?> acs) || !HoverCardConfig.enabled() || broken) {
@@ -283,7 +284,7 @@ public final class HoverCardController {
 
     // ---------------------------------------------------------------- 面板与状态
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onHoverCardTooltip(RenderTooltipEvent.Pre event) {
         if (hidesTooltip(event.getItemStack())) {
             event.setCanceled(true);
@@ -295,17 +296,17 @@ public final class HoverCardController {
         return screen != null && cur != null && st != null && !st.isEmpty() && cur.slot.getItem() == st;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onHoverCardScreenOpening(ScreenEvent.Opening event) {
         clear();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onHoverCardScreenClosing(ScreenEvent.Closing event) {
         clear();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onHoverCardLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         clear();
         CardPainter.release();
@@ -313,7 +314,7 @@ public final class HoverCardController {
 
     // ---------------------------------------------------------------- 绘制
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void onHoverCardRenderPost(ScreenEvent.Render.Post event) {
         if (screen == null || event.getScreen() != screen || (cur == null && closing.isEmpty())) {
             return;
@@ -552,7 +553,7 @@ public final class HoverCardController {
         private HoverCardReload() {
         }
 
-        @SubscribeEvent
+        @net.minecraftforge.eventbus.api.SubscribeEvent
         public static void onRegisterHoverCardReload(RegisterClientReloadListenersEvent event) {
             event.registerReloadListener((ResourceManagerReloadListener) rm -> {
                 CardTextures.reset();

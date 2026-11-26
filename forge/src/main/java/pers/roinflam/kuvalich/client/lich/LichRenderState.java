@@ -5,14 +5,13 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 玄骸和奴仆的渲染淡入淡出状态：渲染器每帧问一次透明度
@@ -33,7 +32,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * <p>肖像里的假实体用负数 id，这里查不到，恒为完全显形。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class LichRenderState {
 
     /** 离场同步数据变真、但没收到离场包时的淡出时长 */
@@ -159,14 +158,14 @@ public final class LichRenderState {
         return STATES.containsKey(entityId);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 7)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
         if (event.getLevel().isClientSide()) {
             STATES.remove(event.getEntity().getId());
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 7)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         STATES.clear();
     }

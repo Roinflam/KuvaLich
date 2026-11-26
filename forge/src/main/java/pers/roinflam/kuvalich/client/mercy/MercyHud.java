@@ -7,10 +7,11 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.client.comm.CommHud;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -143,7 +144,7 @@ public final class MercyHud {
     private MercyHud() {
     }
 
-    @SubscribeEvent
+    @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll(OVERLAY_ID.getPath(), MercyHud::render);
     }
@@ -523,7 +524,7 @@ public final class MercyHud {
 
     /** FORGE 总线上的逐 tick 检查（覆盖层在 F1 藏界面时不画，收窗不能挂在画里） */
     @OnlyIn(Dist.CLIENT)
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+    @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
     public static final class Ticker {
 
         /** 这一场已经收过窗（按目标 id 记；换了一场或者没有处决时清掉） */
@@ -532,11 +533,8 @@ public final class MercyHud {
         private Ticker() {
         }
 
-        @SubscribeEvent
-        public static void onClientTick(TickEvent.ClientTickEvent event) {
-            if (event.phase != TickEvent.Phase.END) {
-                return;
-            }
+        @SubscribeEvent(order = 4)
+        public static void onClientTick(ClientTickEvent.Post event) {
             MercyClient.View v = MercyClient.view();
             if (v == null || !drawsFor(v.plan()) || !succeeds(v.plan())) {
                 if (v == null) {

@@ -24,15 +24,16 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventStage;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.FxTier;
@@ -51,7 +52,6 @@ import pers.roinflam.kuvalich.init.KuvaLichSounds;
 import pers.roinflam.kuvalich.mercy.KuvaStateKind;
 import pers.roinflam.kuvalich.mercy.MercyState;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -91,7 +91,7 @@ import java.util.List;
  * <p>实体类两端都加载，不能直接引用这里：{@link #onDamageEvent}、{@link #onRegen} 由实体经 {@code DistExecutor} 的桥调用。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class KuvaStateFx {
 
     // ==================== 距离、限流 ====================
@@ -807,11 +807,8 @@ public final class KuvaStateFx {
 
     // ==================== 事件 ====================
 
-    @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    @SubscribeEvent(order = 8)
+    public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             clearAll();
@@ -835,7 +832,7 @@ public final class KuvaStateFx {
         MARKS.removeIf(m -> (now - m.start) / slow >= m.life);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 6)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
         if (!event.getLevel().isClientSide()) {
             return;
@@ -851,7 +848,7 @@ public final class KuvaStateFx {
         LAST_GUARD_SOUND.remove(id);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 5)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         clearAll();
     }
@@ -872,7 +869,7 @@ public final class KuvaStateFx {
 
     // ==================== 画 ====================
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 4, stage = EventStage.AFTER_PARTICLES)
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             return;

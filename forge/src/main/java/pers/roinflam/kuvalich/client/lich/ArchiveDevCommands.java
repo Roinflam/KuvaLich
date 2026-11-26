@@ -18,10 +18,11 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
@@ -66,6 +67,7 @@ import java.util.UUID;
  */
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class ArchiveDevCommands {
 
     /** 名牌、Boss 条按「别人在看」画 */
@@ -90,7 +92,7 @@ public final class ArchiveDevCommands {
     private ArchiveDevCommands() {
     }
 
-    @SubscribeEvent
+    @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         if (FMLEnvironment.production) {
             return;
@@ -380,9 +382,9 @@ public final class ArchiveDevCommands {
         return out;
     }
 
-    @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !pendingOpen) {
+    @SubscribeEvent(order = 9)
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (!pendingOpen) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();

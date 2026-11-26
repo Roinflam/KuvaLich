@@ -14,19 +14,22 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.InputEvent;
-import net.minecraftforge.client.event.MovementInputUpdateEvent;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.EventStage;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
+import pers.roinflam.kuvalich.bus.event.client.InputEvent;
+import pers.roinflam.kuvalich.bus.event.client.MovementInputUpdateEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderGuiLayerEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
+import pers.roinflam.kuvalich.bus.event.client.ScreenEvent;
 import pers.roinflam.kuvalich.client.KuvaKeyMappings;
 import pers.roinflam.kuvalich.client.comm.CommHud;
 import pers.roinflam.kuvalich.client.fx.FxTier;
@@ -63,7 +66,7 @@ import java.util.Set;
  * 「处决中」（或者目标已经没了）两个都满足才放开输入。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class MercyClient {
 
     /** 压混音用的 key */
@@ -570,7 +573,7 @@ public final class MercyClient {
     // ==================== 每帧 / 每 tick ====================
 
     /** 到点的演出阶段在世界渲染一开始就执行，几何当帧就画得出来 */
-    @SubscribeEvent
+    @SubscribeEvent(order = 3, stage = EventStage.AFTER_SKY)
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || BY_TARGET.isEmpty()) {
             return;
@@ -581,11 +584,8 @@ public final class MercyClient {
     }
 
     /** 本地处决者的站位缓入按帧走，转头才不会一跳一跳；落到目标身后的套路接着按帧沿路线走 */
-    @SubscribeEvent
-    public static void onRenderTick(TickEvent.RenderTickEvent event) {
-        if (event.phase != TickEvent.Phase.START) {
-            return;
-        }
+    @SubscribeEvent(order = 1)
+    public static void onRenderTick(RenderFrameEvent.Pre event) {
         Exec e = localExec;
         if (e == null) {
             return;
@@ -703,19 +703,20 @@ public final class MercyClient {
         p.yBodyRotO = yaw;
     }
 
-    @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (event.phase == TickEvent.Phase.END) {
-            if (!BY_TARGET.isEmpty()) {
-                // 不画世界的帧（窗口最小化之类）也照样推进
-                for (Exec e : BY_TARGET.values().toArray(new Exec[0])) {
-                    e.timeline.advance(e, e.elapsed());
-                    smoothTurn(e);
-                }
+    @SubscribeEvent(order = 6)
+    public static void onClientTickEnd(ClientTickEvent.Post event) {
+        if (!BY_TARGET.isEmpty()) {
+            // 不画世界的帧（窗口最小化之类）也照样推进
+            for (Exec e : BY_TARGET.values().toArray(new Exec[0])) {
+                e.timeline.advance(e, e.elapsed());
+                smoothTurn(e);
             }
-            return;
         }
+    }
+
+    @SubscribeEvent(order = 6)
+    public static void onClientTick(ClientTickEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             if (!BY_TARGET.isEmpty()) {
                 clearAll();
@@ -883,7 +884,7 @@ public final class MercyClient {
         k.setDown(false);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onMovementInput(MovementInputUpdateEvent event) {
         if (!isActive()) {
             return;
@@ -896,14 +897,14 @@ public final class MercyClient {
         in.shiftKeyDown = false;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
         if (isActive()) {
             event.setCanceled(true);
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
         if (isActive()) {
             event.setSwingHand(false);
@@ -913,29 +914,29 @@ public final class MercyClient {
 
     // ==================== HUD、处决者显隐 ====================
 
-    @SubscribeEvent(priority = EventPriority.HIGH)
-    public static void onOverlay(RenderGuiOverlayEvent.Pre event) {
-        if (hidesHud() && !HUD_ALLOW.contains(event.getOverlay().id())) {
+    @SubscribeEvent(priority = EventPriority.HIGH, order = 1)
+    public static void onOverlay(RenderGuiLayerEvent.Pre event) {
+        if (hidesHud() && !HUD_ALLOW.contains(event.getName())) {
             event.setCanceled(true);
         }
     }
 
     // ==================== 清场 ====================
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 3)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         clearAll();
         MercyFx.clearAll();
     }
 
     /** 重生、换维度时本地玩家会换一个新实体 */
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onClone(ClientPlayerNetworkEvent.Clone event) {
         clearAll();
         MercyFx.clearAll();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onScreenOpening(ScreenEvent.Opening event) {
         if (event.getNewScreen() instanceof DeathScreen && localExec != null) {
             end(localExec);
@@ -970,7 +971,7 @@ public final class MercyClient {
         private Setup() {
         }
 
-        @SubscribeEvent
+        @net.minecraftforge.eventbus.api.SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
                 MercyAnimSelector.elapsedMs = e -> MercyClient.elapsedMs(e.getId());

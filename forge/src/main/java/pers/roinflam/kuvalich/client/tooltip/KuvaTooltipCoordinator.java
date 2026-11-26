@@ -10,12 +10,13 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
-import net.minecraftforge.client.event.RenderTooltipEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderTooltipEvent;
 import pers.roinflam.kuvalich.compat.tacz.TaczGunEnhanceUtil;
 import pers.roinflam.kuvalich.config.TooltipConfig;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -44,7 +45,7 @@ import java.util.List;
  * @author RoinFlam
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class KuvaTooltipCoordinator {
 
     // ==================== 单条目 memo ====================
@@ -86,7 +87,7 @@ public final class KuvaTooltipCoordinator {
     @Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static final class Registration {
 
-        @SubscribeEvent
+        @net.minecraftforge.eventbus.api.SubscribeEvent
         public static void onRegisterTooltipFactories(RegisterClientTooltipComponentFactoriesEvent event) {
             event.register(PanelGridTooltip.class, data -> {
                 Minecraft mc = Minecraft.getInstance();
@@ -114,7 +115,7 @@ public final class KuvaTooltipCoordinator {
      *
      * <p><b>插到哪里</b>见 {@link #insertIndex}。</p>
      */
-    @SubscribeEvent(priority = EventPriority.LOW)
+    @SubscribeEvent(priority = EventPriority.LOW, order = 1)
     public static void onGatherComponents(RenderTooltipEvent.GatherComponents event) {
         ItemStack stack = event.getItemStack();
         if (stack == null || stack.isEmpty()) {
@@ -234,7 +235,7 @@ public final class KuvaTooltipCoordinator {
      * {@code WarframeEffectHandler.onPlayerLoggedOut} 里那段
      * {@code if (isClientSide())} 分支是恒假的死代码。</p>
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         clearMemo();
         LiveStackView.resetClock();
