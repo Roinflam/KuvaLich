@@ -10,13 +10,14 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventStage;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,10 +34,10 @@ import java.util.List;
  * <p><b>上限</b>：同时活跃 24 条时间轴，满了按档位挤掉最低的；远近取舍（32 格外只留核心层、64 格外不画）
  * 在粒子和几何各自生成的时候按位置判断。</p>
  *
- * <p>自己订阅事件的客户端类必须写 {@code value = Dist.CLIENT}，只写 {@code @OnlyIn} 在专用服上照样会被扫描注册而崩。</p>
+ * <p>自己订阅事件的客户端类必须写 {@code side = CLIENT}，只写 {@code @OnlyIn} 在专用服上照样会被登记而崩。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class KuvaFxDirector {
 
     /** 同时活跃的时间轴上限 */
@@ -189,11 +190,8 @@ public final class KuvaFxDirector {
     // ==================== 事件 ====================
 
     /** 每帧开头走时钟 */
-    @SubscribeEvent
-    public static void onRenderTick(TickEvent.RenderTickEvent event) {
-        if (event.phase != TickEvent.Phase.START) {
-            return;
-        }
+    @SubscribeEvent(order = 6)
+    public static void onRenderTick(RenderFrameEvent.Pre event) {
         long now = Util.getNanos();
         if (lastNanos < 0L) {
             lastNanos = now;
@@ -219,7 +217,7 @@ public final class KuvaFxDirector {
      * <p>几何不写深度，要是放在粒子阶段画，后面画的云会整片盖在光晕上（玩家在云上、或者光晕背后是云的时候很明显），
      * 所以挪到天气之后。云在光晕前面时照样靠深度测试挡住。</p>
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 7, stage = EventStage.AFTER_WEATHER)
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) {
             return;
@@ -242,13 +240,15 @@ public final class KuvaFxDirector {
         KuvaFxGeometry.render(event, now);
     }
 
+    // 原来 START、END 是同一个监听，拆开后两个 order 都照原来那一个的位置
+    @SubscribeEvent(order = 19)
+    public static void onClientTickPre(ClientTickEvent.Pre event) {
+        FxBudget.onTickStart();
+    }
+
     /** 客户端 tick 末尾清掉结束的时间轴；换世界时全部丢掉 */
-    @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.START) {
-            FxBudget.onTickStart();
-            return;
-        }
+    @SubscribeEvent(order = 19)
+    public static void onClientTickPost(ClientTickEvent.Post event) {
         if (Minecraft.getInstance().level == null) {
             if (!ACTIVE.isEmpty()) {
                 ACTIVE.clear();

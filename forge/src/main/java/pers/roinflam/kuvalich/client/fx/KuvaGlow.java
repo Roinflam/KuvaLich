@@ -8,16 +8,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.client.fx.script.LichFx;
 import pers.roinflam.kuvalich.client.lich.LichVoice;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.nemesis.LichProfile;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 玄骸发光层的亮度控制：按实体 id 记状态，渲染层每帧问一次乘子
@@ -35,7 +34,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 肖像里的假实体用负数 id，和世界里的实体不冲突。实体离开客户端世界时清掉它的记录，退出世界时全清。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class KuvaGlow {
 
     /** 发光的节奏 */
@@ -308,14 +307,14 @@ public final class KuvaGlow {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 10)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
         if (event.getLevel().isClientSide()) {
             STATES.remove(event.getEntity().getId());
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 19)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         // 肖像的假实体（负数 id）不随世界走，留着
         STATES.int2ObjectEntrySet().removeIf(e -> e.getIntKey() >= 0);

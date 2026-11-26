@@ -10,9 +10,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.FxTier;
@@ -27,7 +27,6 @@ import pers.roinflam.kuvalich.module.warframe.WarframeModuleHandler;
 import pers.roinflam.kuvalich.network.packet.DamageInfo;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.Map;
 
@@ -38,7 +37,7 @@ import java.util.Map;
  * 屏幕效果（四角括号、闪金）只给本人。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class WarframeFx {
 
     private static final RandomSource RANDOM = RandomSource.create();
@@ -159,11 +158,8 @@ public final class WarframeFx {
      * 本地玩家的吸收值从大于 0 变成 0、而且这一两 tick 刚挨了打（自然到时归零不算），并且装着护盾类战甲模组
      * （金苹果、吸收药水给的吸收不算）：四角青色括号闪一下 + 自身周围 8 片六边形碎片 + 破盾声
      */
-    @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    @SubscribeEvent(order = 15)
+    public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {

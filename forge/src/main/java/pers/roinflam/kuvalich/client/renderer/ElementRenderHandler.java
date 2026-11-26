@@ -12,16 +12,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLivingEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderLivingEvent;
 import pers.roinflam.kuvalich.client.fx.ElementTint;
 import pers.roinflam.kuvalich.client.fx.KuvaRenderTypes;
 import pers.roinflam.kuvalich.client.fx.script.ElementFx;
 import pers.roinflam.kuvalich.client.fx.script.ElementStatusFx;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 原版生物的元素整只染色、冰块装饰和病毒触发时的描边闪
@@ -37,7 +35,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 不在前后手动 flush，Post 里的复位会让这只的染色在真正绘制时丢掉（表现为「冰块出了但不变色」）。
  * flush 会打断批渲染，所以只给 64 格内、真的有元素状态的实体做。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class ElementRenderHandler {
 
     private static final String ELEM_ICE = "ice";
@@ -64,7 +62,7 @@ public final class ElementRenderHandler {
     }
 
     /** 实体渲染前：元素染色 */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void onRenderPre(RenderLivingEvent.Pre<?, ?> event) {
         if (event.isCanceled()) return;
         int rgb = ElementTint.tintRgb(event.getEntity());
@@ -77,7 +75,7 @@ public final class ElementRenderHandler {
     }
 
     /** 实体渲染后：复位染色 + 冰块装饰 + 病毒描边闪 */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void onRenderPost(RenderLivingEvent.Post<?, ?> event) {
         LivingEntity entity = event.getEntity();
         // 若 Pre 染过色，复位前必须 flush，这只的顶点才会按染色画出来。

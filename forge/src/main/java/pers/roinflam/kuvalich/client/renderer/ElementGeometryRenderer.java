@@ -12,15 +12,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventStage;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 磁力持续期间身上的横向断续光带
@@ -32,7 +31,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * <p>开着「加法发光」时走加法混合（白天露天按 {@link KuvaFxDirector#additiveScale} 压暗），关掉时走普通透明混合。
  * 深度测试照常（会被方块和实体挡住），不写深度。渲染循环里不分配。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class ElementGeometryRenderer {
 
     private static final String ELEM_MAGNETIC = "magnetic";
@@ -67,7 +66,7 @@ public final class ElementGeometryRenderer {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1, stage = EventStage.AFTER_PARTICLES)
     public static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
 

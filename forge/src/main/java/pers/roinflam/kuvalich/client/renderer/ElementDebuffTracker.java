@@ -4,12 +4,10 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import pers.roinflam.kuvalich.utils.Reference;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -43,7 +41,7 @@ import java.util.Map;
  *
  * @author RoinFlam
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class ElementDebuffTracker {
 
     /**
@@ -216,9 +214,8 @@ public final class ElementDebuffTracker {
      *
      * @param event 客户端 tick 事件
      */
-    @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+    @SubscribeEvent(order = 2)
+    public static void onClientTick(ClientTickEvent.Post event) {
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
@@ -247,7 +244,7 @@ public final class ElementDebuffTracker {
      *
      * @param event 实体离开事件
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 5)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
         if (!event.getLevel().isClientSide()) return;
         DEBUFFS.remove(event.getEntity().getId());

@@ -4,11 +4,10 @@ import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import pers.roinflam.kuvalich.utils.Reference;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 
 /**
  * 奴仆身上的描边闪：挨到固定减伤时描边短暂变亮
@@ -17,7 +16,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 一次闪前六成时间保持最亮，后四成落回。按实体 id 记，实体离开客户端世界时清掉。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class KuvaThrallRim {
 
     /** 闪的时候描边抬到的透明度 */
@@ -58,7 +57,7 @@ public final class KuvaThrallRim {
         return t < hold ? 1.0F : 1.0F - (t - hold) / (ms - hold);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 9)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
         if (event.getLevel().isClientSide()) {
             int id = event.getEntity().getId();
@@ -67,7 +66,7 @@ public final class KuvaThrallRim {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 18)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         START.clear();
         LENGTH.clear();

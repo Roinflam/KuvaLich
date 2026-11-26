@@ -13,17 +13,16 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RenderLivingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderLivingEvent;
 import pers.roinflam.kuvalich.client.fx.script.CombatFx;
 import pers.roinflam.kuvalich.client.fx.script.HitBus;
 import pers.roinflam.kuvalich.client.fx.script.LichFx;
 import pers.roinflam.kuvalich.client.fx.script.RequiemFx;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 开发环境里单独展示特效的演示项（只由调试命令 {@code /kuvafx DEV_SHOWCASE <序号> [b]} 触发，原点是准星指着的地方）
@@ -41,7 +40,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * </ul>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class FxShowcase {
 
     /** 外壳描边演示的目标和截止时刻 */
@@ -238,7 +237,7 @@ public final class FxShowcase {
     }
 
     /** 外壳描边演示：在原版生物画完以后，用同一个模型、同一套姿态按中心放大再画一遍描边 */
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onRenderLiving(RenderLivingEvent.Post<?, ?> event) {
         if (rimTarget < 0) {
             return;

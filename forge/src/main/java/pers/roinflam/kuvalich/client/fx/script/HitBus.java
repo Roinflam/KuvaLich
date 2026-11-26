@@ -2,12 +2,11 @@ package pers.roinflam.kuvalich.client.fx.script;
 
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +27,7 @@ import java.util.List;
  * <p>网络包在 tick 开头处理完，所以 tick 末尾合并不会多等一帧。tick 里只复用两张表，不按命中分配容器。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class HitBus {
 
     /** 每 tick 暴击画面的上限 */
@@ -105,9 +104,9 @@ public final class HitBus {
         PENDING.add(h);
     }
 
-    @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || PENDING.isEmpty()) {
+    @SubscribeEvent(order = 16)
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (PENDING.isEmpty()) {
             return;
         }
         int crits = 0;

@@ -12,10 +12,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -24,6 +20,7 @@ import pers.roinflam.kuvalich.client.mercy.MercyClient;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.network.packet.DamageInfo;
+import pers.roinflam.kuvalich.platform.Services;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayDeque;
@@ -118,7 +115,8 @@ public class DamageRenderer {
             synchronized (DamageRenderer.class) {
                 if (instance == null) {
                     instance = new DamageRenderer();
-                    MinecraftForge.EVENT_BUS.register(instance);
+                    // 不进自带总线，和原来一样第一次用到时才挂上，在 Forge 监听表里的位置不变
+                    Services.client().hookDamageRenderer(instance::clientTickEnd, instance::renderAfterParticles);
                 }
             }
         }
@@ -195,11 +193,7 @@ public class DamageRenderer {
         damageInfos.addLast(info);
     }
 
-    @SubscribeEvent
-    public void onClientTick(TickEvent.ClientTickEvent evt) {
-        if (evt.phase != TickEvent.Phase.END) {
-            return;
-        }
+    public void clientTickEnd() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             clear();
@@ -227,14 +221,10 @@ public class DamageRenderer {
         }
     }
 
-    @SubscribeEvent
-    public void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
-            return;
-        }
+    public void renderAfterParticles(PoseStack poseStack) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null && mc.level.isClientSide) {
-            renderDamageInfos(event.getPoseStack());
+            renderDamageInfos(poseStack);
         }
     }
 

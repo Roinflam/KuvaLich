@@ -18,14 +18,15 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.client.event.RenderGuiEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderGuiEvent;
 import pers.roinflam.kuvalich.client.fx.script.CombatFx;
 import pers.roinflam.kuvalich.client.fx.script.ElementFx;
 import pers.roinflam.kuvalich.client.fx.script.ElementStatusFx;
@@ -54,7 +55,9 @@ import java.util.List;
  * </ul>
  */
 @OnlyIn(Dist.CLIENT)
+// 开发命令照旧挂 Forge 总线，其余监听走自带总线，两个注解都要留
 @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class CombatDevCommands {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("KuvaLich/CombatDev");
@@ -81,7 +84,7 @@ public final class CombatDevCommands {
     private CombatDevCommands() {
     }
 
-    @SubscribeEvent
+    @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         if (FMLEnvironment.production) {
             return;
@@ -340,7 +343,7 @@ public final class CombatDevCommands {
         return 1;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 3)
     public static void onRenderGui(RenderGuiEvent.Post event) {
         if (!showStatusRow || FMLEnvironment.production) {
             return;
@@ -371,9 +374,9 @@ public final class CombatDevCommands {
     }
 
     /** tick 末尾读这一 tick 新生成的粒子数（tick 开头才清零，所以这时读到的是本 tick 的全部） */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || rateTicksLeft <= 0) {
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (rateTicksLeft <= 0) {
             return;
         }
         int n = FxBudget.newThisTick();

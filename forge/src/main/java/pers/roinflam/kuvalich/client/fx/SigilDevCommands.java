@@ -15,10 +15,11 @@ import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import java.lang.reflect.Field;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.client.event.RenderGuiEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderGuiEvent;
 import pers.roinflam.kuvalich.client.gui.requiem.GuiShapes;
 import pers.roinflam.kuvalich.client.gui.requiem.RequiemSigils;
 import pers.roinflam.kuvalich.client.sound.KuvaMixer;
@@ -38,7 +39,9 @@ import pers.roinflam.kuvalich.utils.Reference;
  * </ul>
  */
 @OnlyIn(Dist.CLIENT)
+// 开发命令照旧挂 Forge 总线，其余监听走自带总线，两个注解都要留
 @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class SigilDevCommands {
 
     private static final String DUCK_KEY = "debug";
@@ -52,7 +55,7 @@ public final class SigilDevCommands {
     private SigilDevCommands() {
     }
 
-    @SubscribeEvent
+    @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         if (FMLEnvironment.production) {
             return;
@@ -125,7 +128,7 @@ public final class SigilDevCommands {
         return 1;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onRenderGui(RenderGuiEvent.Post event) {
         if (!showSigils || FMLEnvironment.production) {
             return;

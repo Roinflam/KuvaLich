@@ -1,12 +1,10 @@
 package pers.roinflam.kuvalich.client;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.client.gui.codex.ModuleCodexData;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 进入世界时预热图鉴数据，把打开图鉴时的卡顿挪到看不见的时刻
@@ -29,7 +27,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  *
  * @author RoinFlam
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public class CodexPrewarmHandler {
 
     /**
@@ -37,7 +35,7 @@ public class CodexPrewarmHandler {
      *
      * @param event 客户端玩家登出事件
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 23)
     public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         pers.roinflam.kuvalich.client.gui.codex.CodexFeedback.clear();
     }
@@ -47,7 +45,7 @@ public class CodexPrewarmHandler {
      *
      * @param event 客户端玩家登入事件
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onClientLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
         try {
             long start = System.nanoTime();
