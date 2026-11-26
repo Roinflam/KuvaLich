@@ -16,7 +16,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.fx.FxId;
@@ -29,6 +28,7 @@ import pers.roinflam.kuvalich.mercy.MercyState;
 import pers.roinflam.kuvalich.nemesis.LichDirector;
 import pers.roinflam.kuvalich.nemesis.LichProfile;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -117,7 +117,7 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
         int max = ModConfig.KUVA_LICH.baseMaximumLevel.get();
         if (owner != null && this.level() instanceof ServerLevel server) {
             ServerPlayer p = server.getServer().getPlayerList().getPlayer(owner);
-            RequiemCard card = p == null ? null : p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElse(null);
+            RequiemCard card = p == null ? null : KuvaPlayerData.get().card(p);
             if (card != null) {
                 min = card.getMinimumLevelWeapon();
                 max = card.getMaximumLevelWeapon();
@@ -135,8 +135,8 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
     }
 
     @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    public void kuvaAddedToWorld() {
+        super.kuvaAddedToWorld();
         if (!this.level().isClientSide) {
             ensureSeeded();
         }
@@ -189,7 +189,7 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
         if (!(player instanceof ServerPlayer sp) || sp.isSpectator() || !sp.isAlive()) {
             return false;
         }
-        RequiemCard card = sp.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElse(null);
+        RequiemCard card = KuvaPlayerData.get().card(sp);
         return card != null && !card.hasLich();
     }
 

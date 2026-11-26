@@ -3,6 +3,7 @@ package pers.roinflam.kuvalich.base.entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.commands.KillCommand;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -564,15 +565,12 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
 
     // ==================== 在场名单（自然生成密度限制用） ====================
 
-    @Override
-    public void onAddedToWorld() {
-        super.onAddedToWorld();
+    // 平台在实体进出世界之后调（Forge 上是 Entity#onAddedToWorld / onRemovedFromWorld 末尾），子类覆写要先调 super
+    public void kuvaAddedToWorld() {
         KuvaSpawnLimiter.track(this);
     }
 
-    @Override
-    public void onRemovedFromWorld() {
-        super.onRemovedFromWorld();
+    public void kuvaRemovedFromWorld() {
         KuvaSpawnLimiter.untrack(this);
     }
 
@@ -1066,8 +1064,8 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
 
     // ==================== 致命伤先倒地 ====================
 
-    /** /kill 命令的类：运行时类名就是这个（Forge 1.17 起类名不混淆，只有方法、字段是 SRG 名） */
-    private static final String KILL_COMMAND_CLASS = "net.minecraft.server.commands.KillCommand";
+    // 取类字面量的名字，不写死字符串：Fabric 正式环境的类名是中间名，Forge 上取到的和以前写死的一样
+    private static final String KILL_COMMAND_CLASS = KillCommand.class.getName();
 
     /**
      * 能真打死它、不先倒地也不受倒地保护的只有两种：{@code /kill} 命令（见 {@link #kill()}），

@@ -42,7 +42,6 @@ import pers.roinflam.kuvalich.ephemera.EphemeraLook;
 import pers.roinflam.kuvalich.ephemera.EphemeraStateTable;
 import pers.roinflam.kuvalich.ephemera.EphemeraType;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.fx.FxId;
@@ -76,6 +75,7 @@ import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.world.inventory.RequiemGateMenu;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 import java.util.*;
 
@@ -1168,7 +1168,7 @@ public class KuvaMasterEntity extends AbstractKuva {
         }
         ServerPlayer owner = getOwnerPlayer();
         RequiemCard card = owner == null ? null
-                : owner.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElse(null);
+                : KuvaPlayerData.get().card(owner);
         if (owner == null || card == null || owner.level() != level()
                 || owner.distanceToSqr(this) > RESOLVE_RANGE * RESOLVE_RANGE) {
             LichDirector.endEncounter(owner, this, EncounterEnd.KILLED_OTHER, false);
@@ -1775,8 +1775,8 @@ public class KuvaMasterEntity extends AbstractKuva {
     }
 
     @Override
-    public void onRemovedFromWorld() {
-        super.onRemovedFromWorld();
+    public void kuvaRemovedFromWorld() {
+        super.kuvaRemovedFromWorld();
         if (!this.level().isClientSide && isOwned()) {
             LichDirector.onLichRemoved(this, this.getRemovalReason());
         }

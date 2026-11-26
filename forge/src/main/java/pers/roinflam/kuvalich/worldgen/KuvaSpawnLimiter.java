@@ -28,7 +28,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * <p>只管自然生成（{@code MobSpawnType.NATURAL}）。刷怪笼、刷怪蛋、安魂通牒、命令不受影响，
  * 但它们造出来的赤毒实体照样计入「附近同类」。</p>
  *
- * <p>在场名单由 {@link AbstractKuva#onAddedToWorld()} / {@link AbstractKuva#onRemovedFromWorld()}
+ * <p>在场名单由 {@link AbstractKuva#kuvaAddedToWorld()} / {@link AbstractKuva#kuvaRemovedFromWorld()}
  * 维护，只有几十只的量级，遍历比一次区域实体查询便宜得多（自然生成每秒会走很多次）。
  * 名单用线程安全的容器，万一有别的线程碰到也不会出错。</p>
  */
@@ -101,7 +101,7 @@ public final class KuvaSpawnLimiter {
         int nearby = 0;
         for (AbstractKuva other : live) {
             if (other.isRemoved()) {
-                // 正常都会走 onRemovedFromWorld 注销；万一有路径没走到，这里顺手清掉，免得名单只增不减
+                // 正常都会走 kuvaRemovedFromWorld 注销；万一有路径没走到，这里顺手清掉，免得名单只增不减
                 live.remove(other);
                 continue;
             }
