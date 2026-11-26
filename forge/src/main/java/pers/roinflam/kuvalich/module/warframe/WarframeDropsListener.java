@@ -7,7 +7,7 @@ import pers.roinflam.kuvalich.bus.event.LivingDropsEvent;
 
 /**
  * 战甲 / 枪械战利品倍率的订阅，全模组只挂这一处。
- * {@link WarframeEffectHandler#onLivingDrops} 留给 外部服务端模组 反射调，那边再挂上订阅就会乘两次。
+ * forge 壳的 {@code WarframeEffectHandler#onLivingDrops} 留给 外部服务端模组 反射调，那边再挂上订阅就会乘两次。
  */
 @EventBusSubscriber
 public final class WarframeDropsListener {
@@ -22,6 +22,6 @@ public final class WarframeDropsListener {
      */
     @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void onLivingDrops(LivingDropsEvent evt) {
-        WarframeEffectHandler.applyDrops(evt.getEntity(), evt.getSource(), evt.getDrops());
+        WarframeEffects.applyDrops(evt.getEntity(), evt.getSource(), evt.getDrops());
     }
 }
