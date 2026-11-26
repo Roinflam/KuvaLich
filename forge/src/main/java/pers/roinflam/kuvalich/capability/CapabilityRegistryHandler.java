@@ -9,7 +9,6 @@ import net.minecraftforge.common.capabilities.CapabilityToken;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.fml.common.Mod;
-import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -30,10 +29,10 @@ import pers.roinflam.kuvalich.utils.Reference;
  * Event bus notes:
  * - registerCapabilities: 在MOD事件总线上,通过KuvaLich主类手动注册
  * - attachCapabilities: 泛型事件，照旧挂 Forge 总线（@Mod.EventBusSubscriber）
- * - onPlayerClone: 本模组总线（@EventBusSubscriber）
+ * - onPlayerClone: 本模组总线，由 KuvaLich 构造函数手动登记。类上不标本模组的 @EventBusSubscriber：
+ *   开发环境里 forge 和 common 的类在同一个模组根下，订阅清单自检会把它当成清单漏掉的类，开发服起不来
  */
 @Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-@EventBusSubscriber
 public class CapabilityRegistryHandler {
 
     /**
