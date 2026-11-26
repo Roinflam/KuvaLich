@@ -22,7 +22,7 @@ import java.util.*;
  * 未命中还要再加一次 {@code copy()} 深拷贝存快照——而"递归遍历一遍 attributeList 取值"
  * 本身只需要一遍遍历。也就是说，命中时的缓存开销（两遍遍历）天然大于不缓存直接解析（一遍遍历），
  * 缓存在这个访问模式下无论命中与否都不可能是净赢。
- * 量级（人多的服务器上实测）：{@code WarframeEffectHandler.onPlayerTick}
+ * 量级（人多的服务器上实测）：{@code WarframeEffects.onPlayerTick}
  * 调用链下，{@code getAttributes} 里 {@code CompoundTag.hashCode} + {@code CacheEntry.matches}
  * 两帧合计约 0.02 ms/tick，约占这条链的四分之一。
  * 直接解析后 {@code getAttributes} 退化成纯函数（无副作用、无跨调用状态），

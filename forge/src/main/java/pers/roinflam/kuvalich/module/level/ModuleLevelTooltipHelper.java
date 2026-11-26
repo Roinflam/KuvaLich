@@ -4,8 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.tooltip.PanelPalette;
 import pers.roinflam.kuvalich.world.inventory.RequiemEvolveMenu;
 
@@ -22,7 +20,6 @@ import java.util.List;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class ModuleLevelTooltipHelper {
 
     private static final char BAR_FILLED = '\u2588';

@@ -14,13 +14,13 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.nemesis.LichDirector;
 import pers.roinflam.kuvalich.nemesis.LichState;
 import pers.roinflam.kuvalich.nemesis.SummonMode;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 
@@ -76,7 +76,7 @@ public class RequiemUltimatum extends Item {
      * @param preferredFeet 面前落点优先试的那一格，可以为空
      */
     public static boolean tryCall(ServerPlayer player, ItemStack stack, @Nullable BlockPos preferredFeet) {
-        RequiemCard card = player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElse(null);
+        RequiemCard card = KuvaPlayerData.get().card(player);
         if (card == null || !card.hasLich()) {
             PlayerFeedback.actionBar(player, KuvaPalette.MUTED, "message.kuvalich.ultimatum.no_lich");
             return false;

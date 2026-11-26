@@ -12,7 +12,6 @@ import pers.roinflam.kuvalich.bus.event.EntityTickEvent;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributes;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
@@ -62,7 +61,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * 此时清理是<b>更正确</b>的行为——跨维度会重建玩家实体，
  * {@code AttributeModifier} 本来就留在旧实体上已经失效，
  * 而旧的 map 记录会让 {@link #has} 误报 true、并阻止 {@link #apply} 重新施加修改器。
- * 清理后，战甲属性由 {@code WarframeEffectHandler}（每 5 tick）、
+ * 清理后，战甲属性由 {@code WarframeEffects}（每 5 tick）、
  * 武器属性由 {@code WeaponCombatHandler}（每 20 tick）自动重建，不会有可感知的丢失。</p>
  */
 @EventBusSubscriber
@@ -99,14 +98,14 @@ public class DynamicAttributeManager {
             // 性能优化（2026-09-23）：等级（amplifier）未变、且实体身上的修饰符完好时，
             //    只刷新剩余时间，不摘/不重装 AttributeModifier。
             //
-            //    背景：WarframeEffectHandler（每 5 tick）、WeaponCombatHandler（每 20 tick）
+            //    背景：WarframeEffects（每 5 tick）、WeaponCombatHandler（每 20 tick）
             //    是把这套系统当"周期性心跳刷新"用的——不管等级变没变，每次都 new 一个
             //    duration=常量 的新实例调 apply()。shouldOverride() 的判据里有一条"同级且时间更长"，
             //    旧实例的 duration 每 tick 递减，新实例带着满时长进来，于是等级完全相同时
             //    每次心跳也走"覆盖"分支：removeModifiers → instances.remove → instances.add →
             //    applyModifiers，对每个目标属性做一次真实的 removeModifier + addPermanentModifier
             //    （两次 setDirty；再加两次 getModifierUUID 的 MD5）。
-            //    量级：人多的服务器上实测，WarframeEffectHandler.onPlayerTick 下 apply() 子树
+            //    量级：人多的服务器上实测，WarframeEffects.onPlayerTick 下 apply() 子树
             //    约 0.02 ms/tick。
             //
             //    等价性：
@@ -545,9 +544,9 @@ public class DynamicAttributeManager {
      * 本模组写过的「目标属性 → 该属性下所有可能的修饰符 UUID」索引（懒加载）
      *
      * <p>用 holder 类做懒加载而不是直接写成外层的 static final：
-     * {@link DynamicAttributeManager} 带 {@code @Mod.EventBusSubscriber}，
+     * {@link DynamicAttributeManager} 是订阅类，
      * 会在 mod 构造期就被类加载；而 {@code DynamicAttributes} 的常量里有
-     * {@code ForgeMod.BLOCK_REACH.get()} 这类 RegistryObject 取值，
+     * 交互距离属性（Forge 上是 {@code ForgeMod.BLOCK_REACH.get()}）这类注册对象取值，
      * 那时候还没注册完，提前初始化会直接抛异常。
      * 放进 holder 后，索引在第一次实体入世界（此时注册表早已就绪）时才构建，构建一次后永久复用。</p>
      */

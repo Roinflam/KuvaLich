@@ -16,11 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import pers.roinflam.kuvalich.client.fx.script.ItemFx;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
 import pers.roinflam.kuvalich.KuvaLich;
@@ -169,7 +165,7 @@ public class Pennant extends AbstractKuvaWeapon {
     @Override
     public void onUseTick(@NotNull Level level, @NotNull LivingEntity entity, @NotNull ItemStack stack, int remaining) {
         if (level.isClientSide && getUseDuration(stack) - remaining == CHARGE_FULL_TICKS - 1) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ItemFx.chargeReady(entity));
+            CHARGE_READY_FX.accept(entity);
         }
     }
 

@@ -26,22 +26,19 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.server.commands.KillCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
 import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-import net.minecraftforge.fml.DistExecutor;
-import pers.roinflam.kuvalich.client.fx.script.KuvaAnimFx;
-import pers.roinflam.kuvalich.client.fx.script.LichFx;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
-import pers.roinflam.kuvalich.client.mercy.KuvaStateFx;
+import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.nemesis.LichTraits;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
@@ -203,6 +200,24 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
      */
     public static LongSupplier CLIENT_CLOCK = () -> 0L;
 
+    /** 客户端演出（登场警示、挥臂、回血、受击），同样是钩子：默认什么都不做，客户端启动完成后换成真演出 */
+    public static ClientFx CLIENT_FX = new ClientFx() {
+    };
+
+    public interface ClientFx {
+        default void entityEvent(AbstractKuva entity, byte id) {
+        }
+
+        default void swing(AbstractKuva entity) {
+        }
+
+        default void regen(AbstractKuva entity) {
+        }
+
+        default void damageEvent(AbstractKuva entity, DamageSource source) {
+        }
+    }
+
     /** 客户端字段：说话动画播到哪个演出钟时刻为止，由通讯窗的包处理写 */
     public long talkUntilMs;
 
@@ -326,12 +341,13 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
      * @param player 攻击方玩家
      */
     private static void applyPlayerDamageModifier(LivingHurtEvent event, Player player) {
-        player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).ifPresent(requiemCard -> {
+        RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+        if (requiemCard != null) {
             float reduction = (float) Math.min(0.999f, requiemCard.getKuvaLevel() * ModConfig.KUVA_LICH.reducedDamage.get());
             float damage = event.getAmount() * (1.0f - reduction);
 
             event.setAmount(damage);
-        });
+        }
     }
 
     /**
@@ -341,10 +357,11 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
      * @param player 受击方玩家
      */
     private static void applyPlayerDefense(LivingHurtEvent event, Player player) {
-        player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).ifPresent(requiemCard -> {
+        RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+        if (requiemCard != null) {
             float multiplier = (float) (1.0f + requiemCard.getKuvaLevel() * ModConfig.KUVA_LICH.increaseDamage.get());
             event.setAmount(event.getAmount() * multiplier);
-        });
+        }
     }
 
     // ==================== 抗性框架 ====================
@@ -608,7 +625,7 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
         // 登场警示、近战命中和死亡第 20 tick 的白烟都换成自制演出；原版白烟不画（不调 super）
         if (id == EV_ALERT || id == EV_HIT || id == EV_DEATH_POOF) {
             if (level().isClientSide) {
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LichFx.onEntityEvent(this, id));
+                CLIENT_FX.entityEvent(this, id);
             }
             return;
         }
@@ -1379,18 +1396,18 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
         }
     }
 
-    /** 客户端：挥臂检测、回血检测。实体类两端都加载，客户端的事只经 DistExecutor 的桥过去 */
+    /** 客户端：挥臂检测、回血检测。实体类两端都加载，客户端的事只经 {@link #CLIENT_FX} 过去 */
     private void clientTick() {
         // 挥臂包到了以后 swingTime 先是 -1，aiStep 里加到 0：这一刻就是挥臂的第一 tick，每次挥臂只成立一次
         if (this.swinging && this.swingTime == 0) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> KuvaAnimFx.onSwing(this));
+            CLIENT_FX.swing(this);
         }
         float health = this.getHealth();
         if (this.lastClientHealth >= 0.0F && health - this.lastClientHealth >= this.getMaxHealth() * 0.01F
                 && this.tickCount - this.lastRegenTick >= 20 && getMercyState() == MercyState.NONE
                 && !this.isDeadOrDying()) {
             this.lastRegenTick = this.tickCount;
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> KuvaStateFx.onRegen(this));
+            CLIENT_FX.regen(this);
         }
         this.lastClientHealth = health;
     }
@@ -1399,7 +1416,7 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
     public void handleDamageEvent(@NotNull DamageSource source) {
         super.handleDamageEvent(source);
         if (this.level().isClientSide) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> KuvaStateFx.onDamageEvent(this, source));
+            CLIENT_FX.damageEvent(this, source);
         }
     }
 

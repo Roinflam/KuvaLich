@@ -4,15 +4,14 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.mixin.SynchedEntityDataAccessor;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.ReflectionCache;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -274,14 +273,9 @@ public class LivingEntityUtil {
         try {
             SynchedEntityData entityData = entity.getEntityData();
 
-            // 反射获取所有EntityData字段 / Get all EntityData fields via reflection
-            Field itemsByIdField = ObfuscationReflectionHelper.findField(
-                    SynchedEntityData.class,
-                    "f_135345_"
-            );
-            itemsByIdField.setAccessible(true);
+            // 取所有EntityData字段 / Get all EntityData fields
             Map<Integer, SynchedEntityData.DataItem<?>> itemsById =
-                    (Map<Integer, SynchedEntityData.DataItem<?>>) itemsByIdField.get(entityData);
+                    ((SynchedEntityDataAccessor) entityData).kuvalich$getItemsById();
 
             // 遍历所有字段 / Iterate all fields
             for (SynchedEntityData.DataItem<?> item : itemsById.values()) {

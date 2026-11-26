@@ -11,6 +11,7 @@ import net.minecraft.world.item.Rarity;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.config.ModuleConfig;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import java.io.*;
@@ -46,11 +47,11 @@ public class CustomModuleManager {
      * Config file path
      */
     /**
-     * 配置文件路径改为取 Forge 的 config 目录，而不是写死相对路径 "config/..."：
+     * 配置文件路径取加载器给的 config 目录，而不是写死相对路径 "config/..."：
      * 相对路径依赖 JVM 的工作目录，部分启动器 / 面板的工作目录不是游戏目录，文件会生成到别处。
      */
     private static final java.nio.file.Path CONFIG_PATH =
-            net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("kuvalich").resolve("custom_modules.json");
+            Services.platform().configDir().resolve("kuvalich").resolve("custom_modules.json");
 
     /**
      * JSON解析器（带格式化输出）

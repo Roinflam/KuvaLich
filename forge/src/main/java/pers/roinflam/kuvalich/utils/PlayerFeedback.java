@@ -5,10 +5,9 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.network.PacketDistributor;
-import pers.roinflam.kuvalich.KuvaLich;
 import pers.roinflam.kuvalich.network.packet.NoticePacket;
+import pers.roinflam.kuvalich.platform.KuvaNet;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 玩家提示的统一出口：选通道（聊天 / 动作栏）、上 RGB 色、把句子里的值挑出来高亮
@@ -90,15 +89,15 @@ public final class PlayerFeedback {
      * @param flags {@link NoticePacket#CHAT} 或 0
      */
     private static void send(Player player, int flags, int rgb, String key, Object[] args) {
-        if (player instanceof FakePlayer) {
+        if (Services.platform().isFakePlayer(player)) {
             return;
         }
-        if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null && KuvaLich.network != null) {
+        if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null && KuvaNet.ready()) {
             Component[] raw = new Component[Math.min(args.length, NoticePacket.MAX_ARGS)];
             for (int i = 0; i < raw.length; i++) {
                 raw[i] = rawArg(args[i]);
             }
-            KuvaLich.network.send(PacketDistributor.PLAYER.with(() -> serverPlayer), new NoticePacket(flags, rgb, key, raw));
+            KuvaNet.toPlayer(serverPlayer, new NoticePacket(flags, rgb, key, raw));
             return;
         }
         Component line = translate(rgb, key, args);

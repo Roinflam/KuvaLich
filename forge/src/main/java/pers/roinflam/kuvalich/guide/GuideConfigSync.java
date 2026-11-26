@@ -2,11 +2,11 @@ package pers.roinflam.kuvalich.guide;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.server.ServerLifecycleHooks;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.network.packet.GuideConfigSyncPacket;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 /**
@@ -44,14 +44,14 @@ public final class GuideConfigSync {
      * 配置文件被改动
      *
      * <p>这个事件在 night-config 的文件监视线程上触发，不能直接发包，要切回服务端主线程。
-     * 纯客户端（连着远程服务器）改自己的 toml 时 {@code getCurrentServer()} 为 null，什么也不做 ——
+     * 纯客户端（连着远程服务器）改自己的 toml 时取到的服务端为 null，什么也不做 ——
      * 那份本地配置本来就不该影响指南显示。</p>
      */
     public static void onConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
         if (type != net.minecraftforge.fml.config.ModConfig.Type.COMMON) {
             return;
         }
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        MinecraftServer server = Services.platform().currentServer();
         if (server == null) {
             return;
         }

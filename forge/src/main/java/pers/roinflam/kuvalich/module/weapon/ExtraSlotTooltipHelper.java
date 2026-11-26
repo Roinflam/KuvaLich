@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.module.weapon;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -23,7 +21,6 @@ import java.util.Map;
  *
  * @author RoinFlam
  */
-@OnlyIn(Dist.CLIENT)
 public final class ExtraSlotTooltipHelper {
 
     // ========== 主手检测 / Main Hand Detection ==========

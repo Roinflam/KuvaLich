@@ -3,14 +3,15 @@ package pers.roinflam.kuvalich.dynamicattribute;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraftforge.common.ForgeMod;
 import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.platform.Services;
 
+import javax.annotation.Nullable;
 import java.util.Comparator;
 import java.util.List;
 
@@ -70,17 +71,24 @@ public class DynamicAttributes {
     public static final DynamicAttribute NEGATIVE_KNOCKBACK_RESISTANCE = new DynamicAttribute("negative_knockback_resistance")
             .addModifier(Attributes.KNOCKBACK_RESISTANCE, -0.1, AttributeModifier.Operation.ADDITION);
 
-    public static final DynamicAttribute REACH_DISTANCE = new DynamicAttribute("reach_distance")
-            .addModifier(ForgeMod.BLOCK_REACH.get(), 0.1, AttributeModifier.Operation.MULTIPLY_TOTAL);
+    public static final DynamicAttribute REACH_DISTANCE =
+            reach("reach_distance", Services.attributes().blockReach(), 0.1);
 
-    public static final DynamicAttribute NEGATIVE_REACH_DISTANCE = new DynamicAttribute("negative_reach_distance")
-            .addModifier(ForgeMod.BLOCK_REACH.get(), -0.1, AttributeModifier.Operation.MULTIPLY_TOTAL);
+    public static final DynamicAttribute NEGATIVE_REACH_DISTANCE =
+            reach("negative_reach_distance", Services.attributes().blockReach(), -0.1);
 
-    public static final DynamicAttribute ATTACK_RANGE = new DynamicAttribute("attack_range")
-            .addModifier(ForgeMod.ENTITY_REACH.get(), 0.05, AttributeModifier.Operation.MULTIPLY_TOTAL);
+    public static final DynamicAttribute ATTACK_RANGE =
+            reach("attack_range", Services.attributes().entityReach(), 0.05);
 
-    public static final DynamicAttribute NEGATIVE_ATTACK_RANGE = new DynamicAttribute("negative_attack_range")
-            .addModifier(ForgeMod.ENTITY_REACH.get(), -0.05, AttributeModifier.Operation.MULTIPLY_TOTAL);
+    public static final DynamicAttribute NEGATIVE_ATTACK_RANGE =
+            reach("negative_attack_range", Services.attributes().entityReach(), -0.05);
+
+    // 平台没有交互距离属性时取到 null：定义照样建（名字和登记顺序不变），只是不挂修饰
+    private static DynamicAttribute reach(String name, @Nullable Attribute attribute, double value) {
+        DynamicAttribute definition = new DynamicAttribute(name);
+        return attribute == null ? definition
+                : definition.addModifier(attribute, value, AttributeModifier.Operation.MULTIPLY_TOTAL);
+    }
 
     // ========== 持续伤害效果 ==========
 

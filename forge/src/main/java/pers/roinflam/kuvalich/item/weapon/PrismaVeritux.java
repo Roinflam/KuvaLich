@@ -7,14 +7,13 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.ForgeMod;
 import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.utils.RandomUtil;
@@ -87,33 +86,40 @@ public class PrismaVeritux extends AbstractKuvaWeapon {
 
             // 添加方块交互距离（挖掘、放置方块）
             // Add block reach (mining, placing blocks)
-            multimap.put(
-                    ForgeMod.BLOCK_REACH.get(),
-                    new AttributeModifier(
-                            REACH_DISTANCE,  // 使用基类定义的UUID
-                            Reference.MOD_ID + ":block_reach",
-                            reachBonus,
-                            AttributeModifier.Operation.ADDITION
-                    )
-            );
+            // 平台没有交互距离属性时取到 null，这一条就不加
+            Attribute blockReach = Services.attributes().blockReach();
+            if (blockReach != null) {
+                multimap.put(
+                        blockReach,
+                        new AttributeModifier(
+                                REACH_DISTANCE,  // 使用基类定义的UUID
+                                Reference.MOD_ID + ":block_reach",
+                                reachBonus,
+                                AttributeModifier.Operation.ADDITION
+                        )
+                );
+            }
 
             // 关键修复：添加实体交互距离（攻击、交互实体）
             // Critical fix: Add entity reach (attacking, interacting with entities)
-            multimap.put(
-                    ForgeMod.ENTITY_REACH.get(),
-                    new AttributeModifier(
-                            ENTITY_REACH_UUID,  // 使用独立的UUID避免冲突
-                            Reference.MOD_ID + ":entity_reach",
-                            reachBonus,
-                            AttributeModifier.Operation.ADDITION
-                    )
-            );
+            Attribute entityReach = Services.attributes().entityReach();
+            if (entityReach != null) {
+                multimap.put(
+                        entityReach,
+                        new AttributeModifier(
+                                ENTITY_REACH_UUID,  // 使用独立的UUID避免冲突
+                                Reference.MOD_ID + ":entity_reach",
+                                reachBonus,
+                                AttributeModifier.Operation.ADDITION
+                        )
+                );
+            }
         }
 
         return multimap;
     }
 
-    @Override
+    // Forge 加在 Item 上的方法，故意不写 @Override：Forge 上照样是覆写，别的加载器上由平台那边转调
     public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
         return true;
     }

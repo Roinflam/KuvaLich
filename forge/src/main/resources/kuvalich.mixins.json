@@ -9,7 +9,9 @@
     "MixinPlayerAttackStrength",
     "MixinPlayerListRemove",
     "MixinPlayerSweep",
-    "PlayerListSaveInvoker"
+    "PlayerListSaveInvoker",
+    "LivingEntityAccessor",
+    "SynchedEntityDataAccessor"
   ],
   "client": [
     "client.MixinSoundEngineMixer",

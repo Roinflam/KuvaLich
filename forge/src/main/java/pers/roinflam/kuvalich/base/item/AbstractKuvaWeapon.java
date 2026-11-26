@@ -4,17 +4,18 @@ import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.ForgeTier;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nonnull;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * 赤毒武器基类
@@ -24,15 +25,17 @@ public abstract class AbstractKuvaWeapon extends SwordItem {
 
     // 1.20.1使用Tier代替ToolMaterial
     // 1.20.1 uses Tier instead of ToolMaterial
-    public static final Tier KUVA = new ForgeTier(
+    public static final Tier KUVA = new KuvaTier(
             3,                              // 采集等级 / Harvest level
             23333,                          // 耐久度 / Durability
             100.0f,                         // 挖掘速度 / Mining speed
             23.33f,                         // 攻击伤害加成 / Attack damage bonus
-            50,                             // 附魔能力 / Enchantability
-            null,                           // 方块标签 / Block tag
-            () -> Ingredient.EMPTY          // 修复材料 / Repair ingredient
+            50                              // 附魔能力 / Enchantability
     );
+
+    /** 蓄满提示（客户端光环和提示音）；默认什么都不做，客户端启动完成后换成真演出 */
+    public static Consumer<LivingEntity> CHARGE_READY_FX = entity -> {
+    };
 
     // UUID常量 / UUID constants
     public static UUID MOVEMENT_SPEED = UUID.fromString("ea068571-91fe-da31-18c4-ca86c557bb58");
@@ -54,8 +57,10 @@ public abstract class AbstractKuvaWeapon extends SwordItem {
     /**
      * 获取属性修饰符（1.20.1新API）
      * Get attribute modifiers (1.20.1 new API)
+     * <p>
+     * 这是 Forge 加在 Item 上的方法，故意不写 @Override：同名同描述符，Forge 上照样是覆写，别的加载器上由平台那边转调。
+     * </p>
      */
-    @Override
     public @NotNull Multimap<Attribute, AttributeModifier> getAttributeModifiers(
             @NotNull EquipmentSlot slot,
             @NotNull ItemStack stack) {
@@ -185,5 +190,40 @@ public abstract class AbstractKuvaWeapon extends SwordItem {
 
         tag.put(Reference.MOD_ID + "_weaponModules", weaponModule);
         return itemStack;
+    }
+
+    // 原来是 ForgeTier，数值照抄；修复材料为空、挖掘标签为 null 也和那时一样
+    private record KuvaTier(int level, int uses, float speed, float attackDamageBonus,
+                            int enchantmentValue) implements Tier {
+
+        @Override
+        public int getUses() {
+            return uses;
+        }
+
+        @Override
+        public float getSpeed() {
+            return speed;
+        }
+
+        @Override
+        public float getAttackDamageBonus() {
+            return attackDamageBonus;
+        }
+
+        @Override
+        public int getLevel() {
+            return level;
+        }
+
+        @Override
+        public int getEnchantmentValue() {
+            return enchantmentValue;
+        }
+
+        @Override
+        public @NotNull Ingredient getRepairIngredient() {
+            return Ingredient.EMPTY;
+        }
     }
 }

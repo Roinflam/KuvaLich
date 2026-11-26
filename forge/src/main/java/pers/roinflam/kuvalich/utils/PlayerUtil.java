@@ -7,8 +7,7 @@ import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.event.entity.player.CriticalHitEvent;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 玩家实体工具类
@@ -56,19 +55,13 @@ public class PlayerUtil {
                 && targetEntity instanceof LivingEntity;
         isCriticalHit = isCriticalHit && !player.isSprinting();
 
-        // Forge暴击事件（与1.12.2完全一致）
-        // 1.20.1中ForgeHooks.getCriticalHit仍然存在
-        CriticalHitEvent hitResult = ForgeHooks.getCriticalHit(
+        // 暴击交给加载器判一遍（别的模组可以改成暴击 / 不暴击、改倍率）；不暴击时倍率是 1
+        damage *= Services.platform().criticalHit(
                 player,
                 targetEntity,
                 isCriticalHit,
                 isCriticalHit ? 1.5F : 1.0F
         );
-
-        // 应用暴击倍率（与1.12.2完全一致）
-        if (hitResult != null) {
-            damage *= hitResult.getDamageModifier();
-        }
 
         // 总伤害计算（与1.12.2完全一致）
         return damage + otherDamage;

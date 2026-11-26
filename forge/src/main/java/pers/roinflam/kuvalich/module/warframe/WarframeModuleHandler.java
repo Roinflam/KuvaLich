@@ -2,13 +2,13 @@ package pers.roinflam.kuvalich.module.warframe;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.util.FakePlayer;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.config.ModuleConfig;
 import pers.roinflam.kuvalich.module.KillStackManager;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.platform.Services;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -161,7 +161,7 @@ public class WarframeModuleHandler {
 
     /**
      * 同步包到达客户端时调用，更新本地缓存
-     * 由 WarframeModuleSyncPacket.handleClient 调用
+     * 由客户端收到 WarframeModuleSyncPacket 时调用（KuvaClientPackets.onWarframeModuleSync）
      *
      * @param modules    非空模组列表（已过滤空槽位、已copy）
      * @param killStacks 击杀叠层计数数组
@@ -237,7 +237,7 @@ public class WarframeModuleHandler {
         }
 
         // 服务端：依据没变就用上次的结果（见 ATTRIBUTE_CACHE 的说明）
-        WarframeModules wm = player.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).orElse(null);
+        WarframeModules wm = KuvaPlayerData.get().modules(player);
         if (wm == null) {
             return computeAttributes(Collections.emptyList());
         }
@@ -249,7 +249,8 @@ public class WarframeModuleHandler {
         boolean levelSystem = ModuleLevelHelper.isLevelSystemEnabled();
         int maxLevel = ModuleLevelHelper.getMaxLevel();
         UUID uuid = player.getUUID();
-        ServerAttributeCache cached = player instanceof FakePlayer ? null : ATTRIBUTE_CACHE.get(uuid);
+        boolean fakePlayer = Services.platform().isFakePlayer(player);
+        ServerAttributeCache cached = fakePlayer ? null : ATTRIBUTE_CACHE.get(uuid);
         if (cached != null && cached.stillValid(wm, slots, mask, epoch, levelSystem, maxLevel)) {
             return new HashMap<>(cached.base);
         }
@@ -258,7 +259,7 @@ public class WarframeModuleHandler {
             addIfValid(modules, stack);
         }
         HashMap<String, Double> base = computeAttributes(modules);
-        if (player instanceof FakePlayer) {
+        if (fakePlayer) {
             // 别的模组的假玩家从不登出、表项删不掉，有的还借放置者的 UUID，一律现算不存
             return base;
         }
@@ -291,7 +292,7 @@ public class WarframeModuleHandler {
      */
     public static List<ItemStack> getModules(Player player) {
         List<ItemStack> itemStacks = new ArrayList<>();
-        WarframeModules warframeModules = player.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).orElse(null);
+        WarframeModules warframeModules = KuvaPlayerData.get().modules(player);
         if (warframeModules == null) { return itemStacks; }
         addIfValid(itemStacks, warframeModules.getOne());
         addIfValid(itemStacks, warframeModules.getTwo());

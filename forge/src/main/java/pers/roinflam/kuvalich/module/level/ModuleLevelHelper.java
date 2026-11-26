@@ -6,11 +6,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
+import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.event.ModuleDiscoveryHandler;
 import pers.roinflam.kuvalich.item.module.weapon.*;
 import pers.roinflam.kuvalich.item.module.warframe.*;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -289,7 +290,8 @@ public final class ModuleLevelHelper {
         if (useMastery) {
             String masteryKey = getMasteryKey(module);
             if (!masteryKey.isEmpty()) {
-                player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).ifPresent(requiemCard -> {
+                RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+                if (requiemCard != null) {
                     // 先查新格式精通键 / Try new format mastery key first
                     int masteryLevel = requiemCard.getMasteryLevel(masteryKey);
 
@@ -307,7 +309,7 @@ public final class ModuleLevelHelper {
                     } else {
                         setModuleLevel(module, 1);
                     }
-                });
+                }
             } else {
                 setModuleLevel(module, 1);
             }

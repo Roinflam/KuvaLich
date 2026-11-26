@@ -26,8 +26,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 裂罅武器模组（1.20.1版本）
@@ -98,7 +98,7 @@ public class WeaponRivenModule extends AbstractWeaponModule {
      */
     public static boolean isTaczLoaded() {
         if (taczLoadedCache == null) {
-            taczLoadedCache = net.minecraftforge.fml.ModList.get().isLoaded("tacz");
+            taczLoadedCache = Services.platform().isModLoaded("tacz");
         }
         return taczLoadedCache;
     }

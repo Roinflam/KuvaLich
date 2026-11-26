@@ -17,9 +17,6 @@ import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import pers.roinflam.kuvalich.client.fx.script.ItemFx;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
@@ -124,7 +121,7 @@ public class ReaperPrime extends AbstractKuvaWeapon {
     @Override
     public void onUseTick(@NotNull Level level, @NotNull LivingEntity entity, @NotNull ItemStack stack, int remaining) {
         if (level.isClientSide && getUseDuration(stack) - remaining == CHARGE_FULL_TICKS - 1) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ItemFx.chargeReady(entity));
+            CHARGE_READY_FX.accept(entity);
         }
     }
 

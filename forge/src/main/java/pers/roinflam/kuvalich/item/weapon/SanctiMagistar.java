@@ -81,7 +81,7 @@ public class SanctiMagistar extends AbstractKuvaWeapon {
         }
     }
 
-    @Override
+    // Forge 加在 Item 上的方法，故意不写 @Override：Forge 上照样是覆写，别的加载器上由平台那边转调
     public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
         return true;
     }

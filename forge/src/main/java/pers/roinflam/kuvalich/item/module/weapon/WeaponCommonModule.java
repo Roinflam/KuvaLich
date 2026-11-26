@@ -20,7 +20,6 @@ import pers.roinflam.kuvalich.utils.RandomUtil;
 
 import java.util.ArrayList;
 import java.util.List;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
 
 /**

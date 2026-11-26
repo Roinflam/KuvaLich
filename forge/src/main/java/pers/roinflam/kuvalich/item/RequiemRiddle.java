@@ -11,9 +11,10 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
+import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 
@@ -49,7 +50,8 @@ public class RequiemRiddle extends Item {
         ItemStack itemstack = player.getItemInHand(hand);
 
         if (!level.isClientSide) {
-            player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).ifPresent(requiemCard -> {
+            RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+            if (requiemCard != null) {
                 if (requiemCard.getOneAnswer() == -1 ||
                         requiemCard.getTwoAnswer() == -1 ||
                         requiemCard.getThreeAnswer() == -1) {
@@ -76,7 +78,7 @@ public class RequiemRiddle extends Item {
 
                     itemstack.shrink(1);
                 }
-            });
+            }
         }
 
         return InteractionResultHolder.success(itemstack);
