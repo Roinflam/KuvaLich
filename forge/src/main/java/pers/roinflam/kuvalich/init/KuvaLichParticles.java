@@ -1,11 +1,10 @@
 package pers.roinflam.kuvalich.init;
 
-import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
-import pers.roinflam.kuvalich.utils.Reference;
+import net.minecraft.core.registries.Registries;
+import pers.roinflam.kuvalich.platform.Services;
+
+import java.util.function.Supplier;
 
 /**
  * 本模组的自制粒子类型
@@ -16,36 +15,36 @@ import pers.roinflam.kuvalich.utils.Reference;
  */
 public final class KuvaLichParticles {
 
-    public static final DeferredRegister<ParticleType<?>> PARTICLES =
-            DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, Reference.MOD_ID);
-
     private KuvaLichParticles() {
     }
 
-    private static RegistryObject<SimpleParticleType> simple(String id) {
-        return PARTICLES.register(id, () -> new SimpleParticleType(false));
+    public static void init() {
+    }
+
+    private static Supplier<SimpleParticleType> simple(String id) {
+        return Services.registry().register(Registries.PARTICLE_TYPE, id, () -> Services.registry().simpleParticle(false));
     }
 
     /** 软光点 / 光晕 */
-    public static final RegistryObject<SimpleParticleType> KL_GLOW = simple("kl_glow");
+    public static final Supplier<SimpleParticleType> KL_GLOW = simple("kl_glow");
     /** 火花（沿速度拉长） */
-    public static final RegistryObject<SimpleParticleType> KL_SPARK = simple("kl_spark");
+    public static final Supplier<SimpleParticleType> KL_SPARK = simple("kl_spark");
     /** 碎晶 */
-    public static final RegistryObject<SimpleParticleType> KL_SHARD = simple("kl_shard");
+    public static final Supplier<SimpleParticleType> KL_SHARD = simple("kl_shard");
     /** 细环 */
-    public static final RegistryObject<SimpleParticleType> KL_RING = simple("kl_ring");
+    public static final Supplier<SimpleParticleType> KL_RING = simple("kl_ring");
     /** 六边形 */
-    public static final RegistryObject<SimpleParticleType> KL_HEX = simple("kl_hex");
+    public static final Supplier<SimpleParticleType> KL_HEX = simple("kl_hex");
     /** 液滴 */
-    public static final RegistryObject<SimpleParticleType> KL_DROP = simple("kl_drop");
+    public static final Supplier<SimpleParticleType> KL_DROP = simple("kl_drop");
     /** 溅痕 */
-    public static final RegistryObject<SimpleParticleType> KL_SPLAT = simple("kl_splat");
+    public static final Supplier<SimpleParticleType> KL_SPLAT = simple("kl_splat");
     /** 雾 / 烟 */
-    public static final RegistryObject<SimpleParticleType> KL_MIST = simple("kl_mist");
+    public static final Supplier<SimpleParticleType> KL_MIST = simple("kl_mist");
     /** 泡泡 */
-    public static final RegistryObject<SimpleParticleType> KL_BUBBLE = simple("kl_bubble");
+    public static final Supplier<SimpleParticleType> KL_BUBBLE = simple("kl_bubble");
     /** 安魂序号印记 */
-    public static final RegistryObject<SimpleParticleType> KL_GLYPH = simple("kl_glyph");
+    public static final Supplier<SimpleParticleType> KL_GLYPH = simple("kl_glyph");
     /** 光尘 */
-    public static final RegistryObject<SimpleParticleType> KL_MOTE = simple("kl_mote");
+    public static final Supplier<SimpleParticleType> KL_MOTE = simple("kl_mote");
 }

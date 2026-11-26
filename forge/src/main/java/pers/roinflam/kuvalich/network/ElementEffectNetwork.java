@@ -2,9 +2,6 @@ package pers.roinflam.kuvalich.network;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -24,7 +21,7 @@ import java.util.Optional;
  * <p>为什么不复用 NetworkRegistryHandler：保持零侵入，用户仅需加入本 mod 包内
  * 的几个新文件即可启用，无需修改 mod 主类或其他网络注册代码。</p>
  *
- * <p>注册时机：在 {@link FMLCommonSetupEvent} 的 enqueueWork 中注册 packet，
+ * <p>注册时机：通用设置里（Forge 上是 FMLCommonSetupEvent 的 enqueueWork），
  * 确保在网络初始化阶段之前完成。</p>
  *
  * <p>安全修复：{@link ElementDebuffPacket} 是纯 S2C 包，注册时显式声明
@@ -34,7 +31,6 @@ import java.util.Optional;
  *
  * @author RoinFlam
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ElementEffectNetwork {
 
     /** 网络协议版本 / Protocol version */
@@ -56,21 +52,11 @@ public final class ElementEffectNetwork {
     private static int nextPacketId = 0;
 
     /**
-     * FMLCommonSetupEvent 触发时注册所有 packet
-     *
-     * @param event Forge 通用初始化事件
-     */
-    @SubscribeEvent
-    public static void onCommonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(ElementEffectNetwork::registerPackets);
-    }
-
-    /**
      * 注册所有元素特效相关的 packet
      *
      * <p>显式声明为 S2C，禁止客户端反向发送。</p>
      */
-    private static void registerPackets() {
+    public static void registerPackets() {
         CHANNEL.registerMessage(
                 nextPacketId++,
                 ElementDebuffPacket.class,

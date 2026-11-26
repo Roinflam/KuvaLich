@@ -2,6 +2,8 @@ package pers.roinflam.kuvalich;
 
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -12,24 +14,22 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.network.simple.SimpleChannel;
 
-import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.config.ClothConfigScreen;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.config.ModuleConfig;
-import pers.roinflam.kuvalich.config.custom.CustomModuleManager;
-import pers.roinflam.kuvalich.init.*;
+import pers.roinflam.kuvalich.forge.platform.ForgePlatformRegistry;
+import pers.roinflam.kuvalich.forge.platform.ForgeSpawnRules;
+import pers.roinflam.kuvalich.init.KuvaAttributes;
+import pers.roinflam.kuvalich.init.KuvaLichBiomeModifierSerializers;
+import pers.roinflam.kuvalich.init.KuvaLichLootModifiers;
+import pers.roinflam.kuvalich.init.KuvaSpawnRules;
 import pers.roinflam.kuvalich.network.NetworkRegistryHandler;
 import pers.roinflam.kuvalich.scan.KuvaSubscribers;
 import pers.roinflam.kuvalich.scan.SubscriberSide;
-import pers.roinflam.kuvalich.init.KuvaLichCreativeTabs;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
-import pers.roinflam.kuvalich.init.KuvaLichBiomeModifierSerializers;
-
-import java.util.Timer;
-import java.util.TimerTask;
 
 /**
  * 赤毒玄骸模组主类
@@ -59,38 +59,17 @@ public class KuvaLich {
             pers.roinflam.kuvalich.forge.forward.client.ClientForwarders.register();
         }
 
-        // 注册方块 / Register blocks
-        KuvaLichBlocks.BLOCKS.register(modEventBus);
-        KuvaLichLootModifiers.LOOT_MODIFIERS.register(modEventBus);
-
-        // 注册声音事件、粒子类型 / Register sound events and particle types
-        KuvaLichSounds.SOUNDS.register(modEventBus);
-        KuvaLichParticles.PARTICLES.register(modEventBus);
-
-        // 注册物品 / Register items
-        KuvaLichItems.ITEMS.register(modEventBus);
-
-        // 注册附魔 / Register enchantments
-        KuvaLichEnchantments.ENCHANTMENTS.register(modEventBus);
-
-        // 注册实体类型 / Register entity types
-        KuvaLichEntities.ENTITY_TYPES.register(modEventBus);
-
-        // 注册 MenuType / Register menu types
+        // 叠堆判定要在菜单类型声明之前注入
         pers.roinflam.kuvalich.inventory.KuvaItemHandler.setCapsCompatibility((a, b) -> a.areCapsCompatible(b));
-        KuvaLichMenuTypes.MENUS.register(modEventBus);
-
-        // 注册创造模式标签页 / Register creative tabs
-        KuvaLichCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
-
-        // 注册自定义 BiomeModifier Codec（矿石/实体生成）
-        // Register custom BiomeModifier Codec
+        KuvaLichCommon.init();
+        ForgePlatformRegistry.attach(modEventBus);
+        KuvaLichLootModifiers.LOOT_MODIFIERS.register(modEventBus);
         KuvaLichBiomeModifierSerializers.register(modEventBus);
 
-        // 注册生命周期事件
-        // Register lifecycle events
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::clientSetup);
+        modEventBus.addListener(KuvaLich::onEntityAttributeCreation);
+        modEventBus.addListener(KuvaLich::onSpawnPlacementRegister);
 
         // 注册配置文件
         // Register config files
@@ -140,34 +119,11 @@ public class KuvaLich {
 
         event.enqueueWork(() -> {
             try {
-                // 注册网络处理器
-                // Register network handler
-                NetworkRegistryHandler.register();
+                KuvaLichCommon.setup();
                 network = NetworkRegistryHandler.getChannel();
-                LogUtil.debug("网络系统初始化成功");
 
-                // 初始化自定义模组系统
-                // Initialize custom module system
-                CustomModuleManager.getInstance().initialize();
-
-                // ================================================================
-                // TACZ 兼容层注册
-                // TACZ compatibility layer registration
-                //
-                // 仅在 TACZ 已加载时注册兼容事件处理器，避免类加载异常。
-                // Only register compat handler when TACZ is loaded to prevent
-                // ClassNotFoundException at class loading time.
-                //
-                // 注意：Mixin（MixinGunShootInterval）通过独立的
-                // kuvalich.tacz.mixins.json 配置，defaultRequire=0，
-                // TACZ 不存在时会静默跳过，不会报错。
-                // Note: The Mixin (MixinGunShootInterval) uses a separate
-                // kuvalich.tacz.mixins.json with defaultRequire=0, so it
-                // silently skips when TACZ is absent.
-                // ================================================================
+                // TACZ 不在时不碰兼容处理器的类，免得类加载失败；mixin 那边的配置 defaultRequire=0，缺了静默跳过
                 if (ModList.get().isLoaded("tacz")) {
-                    // 实例化兼容处理器并手动注册到 Forge 事件总线
-                    // Instantiate compat handler and manually register to Forge event bus
                     MinecraftForge.EVENT_BUS.register(
                             new pers.roinflam.kuvalich.compat.tacz.TaczCompatEventHandler()
                     );
@@ -179,31 +135,10 @@ public class KuvaLich {
                     LogUtil.debug("未检测到 TACZ，跳过兼容层注册");
                 }
 
-                // ================================================================
-                // 冒险指南发放
-                // Guidebook give-on-first-join
-                //
-                // 自带指南界面，不再依赖帕秋莉。玩家首次进服发一本，可通过配置关闭。
-                // Built-in guide screen (no Patchouli). Given once on first join, configurable.
-                // ================================================================
+                // 首次进服发指南。这个监听一直是这时才挂上 Forge 总线的，不进本模组总线
                 MinecraftForge.EVENT_BUS.register(
                         new pers.roinflam.kuvalich.event.BookGiveHandler()
                 );
-
-                // 启动缓存清理定时器（每 5 分钟清理一次）
-                // Start cache cleanup timer (every 5 minutes)
-                Timer cacheCleanerTimer = new Timer("KuvaLich-Cache-Cleaner", true);
-                cacheCleanerTimer.scheduleAtFixedRate(new TimerTask() {
-                    @Override
-                    public void run() {
-                        try {
-                            AbstractModule.cleanExpiredCache();
-                            LogUtil.debug("缓存清理完成");
-                        } catch (Exception e) {
-                            LogUtil.error("缓存清理失败", e);
-                        }
-                    }
-                }, 300000, 300000);
 
                 LogUtil.info("赤毒玄骸模组通用设置完成");
 
@@ -212,6 +147,14 @@ public class KuvaLich {
                 throw e;
             }
         });
+    }
+
+    private static void onEntityAttributeCreation(EntityAttributeCreationEvent event) {
+        KuvaAttributes.forEach(event::put);
+    }
+
+    private static void onSpawnPlacementRegister(SpawnPlacementRegisterEvent event) {
+        KuvaSpawnRules.register(ForgeSpawnRules.sink(event));
     }
 
     /**

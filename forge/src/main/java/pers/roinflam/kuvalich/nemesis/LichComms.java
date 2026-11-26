@@ -3,8 +3,6 @@ package pers.roinflam.kuvalich.nemesis;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -19,7 +17,6 @@ import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -46,7 +43,6 @@ import java.util.UUID;
  *
  * <p>通用代码，专用服也加载，不引用任何客户端类。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class LichComms {
 
     /** 同一个发言人两句之间的最短间隔（tick），400 ms */
@@ -80,8 +76,7 @@ public final class LichComms {
     }
 
     /** 通讯窗传输层里「玄骸叫什么、长什么样」由这里回答（别处直接调 {@link KuvaComm#sayLich} 时也走它） */
-    @net.minecraftforge.eventbus.api.SubscribeEvent
-    public static void onCommonSetup(FMLCommonSetupEvent event) {
+    public static void installTransportResolver() {
         KuvaComm.setLichResolver(LichComms::resolveForTransport);
     }
 

@@ -23,7 +23,7 @@ import java.util.Set;
  *
  * <p>自然生成、刷怪笼根本刷不出来，三道关哪一道都拦得住：</p>
  * <ol>
- *   <li>落点规则（{@code KuvaLichSpawnPlacements}）：只放行刷怪蛋、命令、发射器等「有人主动造」的来源；</li>
+ *   <li>落点规则（{@code KuvaSpawnRules}）：只放行刷怪蛋、命令、发射器等「有人主动造」的来源；</li>
  *   <li>{@code MobSpawnEvent.PositionCheck}：刷怪笼的数据带自定义生成条件时，原版会跳过落点规则，
  *       Forge 在默认结果下也跳过，所以这里对刷怪笼一律 DENY。注意 Forge 47 给这个事件传的刷怪笼对象是 null，
  *       只能靠生成方式是 SPAWNER 来认；</li>

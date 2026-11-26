@@ -4,8 +4,9 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.registries.RegistryObject;
 import pers.roinflam.kuvalich.init.KuvaLichParticles;
+
+import java.util.function.Supplier;
 
 /**
  * 自制粒子的提供者注册
@@ -36,7 +37,7 @@ public final class KuvaParticleProviders {
         sprite(event, KuvaLichParticles.KL_BUBBLE, KuvaParticles.Kind.BUBBLE);
     }
 
-    private static void sprite(RegisterParticleProvidersEvent event, RegistryObject<SimpleParticleType> type,
+    private static void sprite(RegisterParticleProvidersEvent event, Supplier<SimpleParticleType> type,
                                KuvaParticles.Kind kind) {
         event.registerSpriteSet(type.get(), sprites -> {
             KuvaSprites.put(kind, sprites);

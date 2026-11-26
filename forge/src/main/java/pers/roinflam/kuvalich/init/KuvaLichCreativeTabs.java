@@ -4,14 +4,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
-
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.item.module.weapon.*;
 import pers.roinflam.kuvalich.item.module.warframe.*;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
-import pers.roinflam.kuvalich.utils.Reference;
+
+import java.util.function.Supplier;
 
 /**
  * 创造模式标签页注册类（1.20.1版本）
@@ -22,19 +21,19 @@ import pers.roinflam.kuvalich.utils.Reference;
  */
 public class KuvaLichCreativeTabs {
 
-    /**
-     * 创造标签页延迟注册器
-     * Creative tabs deferred register
-     */
-    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
-            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Reference.MOD_ID);
+    private static Supplier<CreativeModeTab> register(String name, Supplier<CreativeModeTab> factory) {
+        return Services.registry().register(Registries.CREATIVE_MODE_TAB, name, factory);
+    }
+
+    public static void init() {
+    }
 
     /**
      * 赤毒玄骸标签页
      * Kuva Lich Creative Tab
      */
-    public static final RegistryObject<CreativeModeTab> KUVA_LICH_TAB = CREATIVE_MODE_TABS.register("kuvalich_tab",
-            () -> CreativeModeTab.builder()
+    public static final Supplier<CreativeModeTab> KUVA_LICH_TAB = register("kuvalich_tab",
+            () -> Services.registry().creativeTab()
                     .title(Component.translatable("itemGroup.kuvalich_tab"))
                     .icon(() -> new ItemStack(KuvaLichItems.KUVA.get()))
                     .displayItems((parameters, output) -> {

@@ -1,12 +1,11 @@
 package pers.roinflam.kuvalich.init;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
-
 import pers.roinflam.kuvalich.enchantment.*;
-import pers.roinflam.kuvalich.utils.Reference;
+import pers.roinflam.kuvalich.platform.Services;
+
+import java.util.function.Supplier;
 
 /**
  * 附魔注册类（1.20.1版本）
@@ -17,12 +16,12 @@ import pers.roinflam.kuvalich.utils.Reference;
  */
 public class KuvaLichEnchantments {
 
-    /**
-     * 附魔延迟注册器
-     * Enchantment deferred register
-     */
-    public static final DeferredRegister<Enchantment> ENCHANTMENTS =
-            DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, Reference.MOD_ID);
+    private static <T extends Enchantment> Supplier<T> register(String name, Supplier<T> factory) {
+        return Services.registry().register(Registries.ENCHANTMENT, name, factory);
+    }
+
+    public static void init() {
+    }
 
     /**
      * 经验之运
@@ -31,8 +30,8 @@ public class KuvaLichEnchantments {
      * 效果：挖掘方块时额外获得经验
      * Effect: Gain extra experience when mining blocks
      */
-    public static final RegistryObject<Enchantment> EXPERIENCE_COLLECTOR =
-            ENCHANTMENTS.register("experience_collector", ExperienceCollectorEnchantment::new);
+    public static final Supplier<Enchantment> EXPERIENCE_COLLECTOR =
+            register("experience_collector", ExperienceCollectorEnchantment::new);
 
     /**
      * 灭骸
@@ -43,8 +42,8 @@ public class KuvaLichEnchantments {
      * 2. 增加安魂矿石的经验掉落
      * 3. 增加安魂卡片和模组的掉落几率
      */
-    public static final RegistryObject<Enchantment> REQUIEM_DESTROYED =
-            ENCHANTMENTS.register("requiem_destroyed", RequiemDestroyedEnchantment::new);
+    public static final Supplier<Enchantment> REQUIEM_DESTROYED =
+            register("requiem_destroyed", RequiemDestroyedEnchantment::new);
 
     /**
      * 斩杀
@@ -53,8 +52,8 @@ public class KuvaLichEnchantments {
      * 效果：对生命值越低的敌人造成越高的额外伤害
      * Effect: Deal more damage to enemies with lower health
      */
-    public static final RegistryObject<Enchantment> LETHAL =
-            ENCHANTMENTS.register("lethal", LethalEnchantment::new);
+    public static final Supplier<Enchantment> LETHAL =
+            register("lethal", LethalEnchantment::new);
 
     /**
      * 先攻
@@ -63,8 +62,8 @@ public class KuvaLichEnchantments {
      * 效果：对满血敌人造成额外伤害，并获得经验
      * Effect: Deal extra damage to enemies at full health and gain experience
      */
-    public static final RegistryObject<Enchantment> FIRST_STRIKE =
-            ENCHANTMENTS.register("first_strike", FirstStrikeEnchantment::new);
+    public static final Supplier<Enchantment> FIRST_STRIKE =
+            register("first_strike", FirstStrikeEnchantment::new);
 
     /**
      * 护卫
@@ -73,8 +72,8 @@ public class KuvaLichEnchantments {
      * 效果：满血时大幅减少受到的伤害
      * Effect: Greatly reduce damage taken when at full health
      */
-    public static final RegistryObject<Enchantment> ESCORT =
-            ENCHANTMENTS.register("escort", EscortEnchantment::new);
+    public static final Supplier<Enchantment> ESCORT =
+            register("escort", EscortEnchantment::new);
 
     /**
      * 死亡抵抗
@@ -83,6 +82,6 @@ public class KuvaLichEnchantments {
      * 效果：提供对致命伤害的抵抗
      * Effect: Provide resistance to lethal damage
      */
-    public static final RegistryObject<Enchantment> DEATH_RESISTANCE =
-            ENCHANTMENTS.register("death_resistance", DeathResistanceEnchantment::new);
+    public static final Supplier<Enchantment> DEATH_RESISTANCE =
+            register("death_resistance", DeathResistanceEnchantment::new);
 }

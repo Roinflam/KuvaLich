@@ -1,14 +1,15 @@
 package pers.roinflam.kuvalich.init;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
-import pers.roinflam.kuvalich.utils.Reference;
+import pers.roinflam.kuvalich.platform.Services;
+
+import java.util.function.Supplier;
 
 /**
  * 实体注册类（尺寸修正版）
@@ -16,8 +17,12 @@ import pers.roinflam.kuvalich.utils.Reference;
  */
 public class KuvaLichEntities {
 
-    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
-            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, Reference.MOD_ID);
+    private static <T extends Entity> Supplier<EntityType<T>> register(String name, Supplier<EntityType<T>> factory) {
+        return Services.registry().register(Registries.ENTITY_TYPE, name, factory);
+    }
+
+    public static void init() {
+    }
 
     /**
      * 赤毒奴仆
@@ -26,7 +31,7 @@ public class KuvaLichEntities {
      * 原代码尺寸：1.5F x 2.9F
      * Original size: 1.5F x 2.9F
      */
-    public static final RegistryObject<EntityType<KuvaSlaveEntity>> KUVA_SLAVE = ENTITY_TYPES.register("kuva_slave",
+    public static final Supplier<EntityType<KuvaSlaveEntity>> KUVA_SLAVE = register("kuva_slave",
             () -> EntityType.Builder.of(KuvaSlaveEntity::new, MobCategory.MONSTER)
                     .sized(1.5F, 2.9F)  // 修正尺寸
                     .clientTrackingRange(8)
@@ -40,7 +45,7 @@ public class KuvaLichEntities {
      * 原代码尺寸：1.75F x 3.4F
      * Original size: 1.75F x 3.4F
      */
-    public static final RegistryObject<EntityType<KuvaMasterEntity>> KUVA_MASTER = ENTITY_TYPES.register("kuva_master",
+    public static final Supplier<EntityType<KuvaMasterEntity>> KUVA_MASTER = register("kuva_master",
             () -> EntityType.Builder.of(KuvaMasterEntity::new, MobCategory.MONSTER)
                     .sized(1.75F, 3.4F)  // 修正尺寸
                     .clientTrackingRange(10)
@@ -53,7 +58,7 @@ public class KuvaLichEntities {
      * KuvaLarvlingRenderer.MODEL_SCALE），碰撞箱按缩放后的身高 1.9 格，宽比玩家多一点
      * Kuva Larvling
      */
-    public static final RegistryObject<EntityType<KuvaLarvlingEntity>> KUVA_LARVLING = ENTITY_TYPES.register("kuva_larvling",
+    public static final Supplier<EntityType<KuvaLarvlingEntity>> KUVA_LARVLING = register("kuva_larvling",
             () -> EntityType.Builder.of(KuvaLarvlingEntity::new, MobCategory.MONSTER)
                     .sized(0.7F, 1.9F)
                     .clientTrackingRange(8)
