@@ -34,9 +34,11 @@ loom {
         mixinConfig "${rootProject.mod_id}.tacz.mixins.json"
     }
     // common 不能写成 developmentForge.extendsFrom common：那样 common 的开发 jar 被当成另一个模组，
-    // 和本模组导出同一个包，开发服起不来。并进本模组的源码集
+    // 和本模组导出同一个包，开发服起不来。并进本模组的源码集。
+    // 组名必须是 main：architectury 的 platformSetupLoomIde 自己会建一个只有 forge 输出的 main 组，
+    // 另起名字就成了两个同 modid 的模组文件，Forge 挑中 main 那个时 common 的类全找不到
     mods {
-        "${rootProject.mod_id}" {
+        main {
             sourceSet sourceSets.main
             sourceSet 'main', project(':common')
         }
