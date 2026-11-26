@@ -8,7 +8,6 @@ import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.bus.event.ServerStoppedEvent;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
 import pers.roinflam.kuvalich.comm.KuvaComm;
@@ -17,6 +16,7 @@ import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.utils.LogUtil;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -273,7 +273,7 @@ public final class LichComms {
             return new Speaker(lich.getLichName(), owner.isEmpty() ? to.getGameProfile().getName() : owner,
                     new LichLook(lich.getLichSeed(), lich.getLichWeaponIndex(), (byte) -1, lich.getId()));
         }
-        RequiemCard card = to.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElse(null);
+        RequiemCard card = KuvaPlayerData.get().card(to);
         if (card == null || !card.hasLich()) {
             return null;
         }

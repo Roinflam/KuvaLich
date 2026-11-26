@@ -25,7 +25,6 @@ import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.RegisterCommandsEvent;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
@@ -37,6 +36,7 @@ import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 import pers.roinflam.kuvalich.utils.Reference;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -657,7 +657,7 @@ public final class NemesisCommand {
 
     @Nullable
     private static RequiemCard card(ServerPlayer p) {
-        return p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElse(null);
+        return KuvaPlayerData.get().card(p);
     }
 
     @Nullable

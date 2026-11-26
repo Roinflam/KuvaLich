@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.event;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -10,6 +9,7 @@ import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 import pers.roinflam.kuvalich.utils.Reference;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 /**
  * 冒险指南发放
@@ -71,10 +71,7 @@ public final class BookGive {
             return;
         }
 
-        CompoundTag persistentData = player.getPersistentData();
-        CompoundTag forgeData = persistentData.getCompound(Player.PERSISTED_NBT_TAG);
-
-        if (forgeData.getBoolean(GUIDEBOOK_GIVEN_TAG)) {
+        if (KuvaPlayerData.get().persistedRead(player).getBoolean(GUIDEBOOK_GIVEN_TAG)) {
             return;
         }
 
@@ -87,8 +84,7 @@ public final class BookGive {
         }
         InventoryUtil.giveOrDrop(player, book);
 
-        forgeData.putBoolean(GUIDEBOOK_GIVEN_TAG, true);
-        persistentData.put(Player.PERSISTED_NBT_TAG, forgeData);
+        KuvaPlayerData.get().persistedForWrite(player).putBoolean(GUIDEBOOK_GIVEN_TAG, true);
 
         PlayerFeedback.chat(player, KuvaPalette.SUCCESS, "kuvalich.guide.given");
         LogUtil.debug("已向玩家 " + player.getName().getString() + " 发放赤毒玄骸冒险指南");

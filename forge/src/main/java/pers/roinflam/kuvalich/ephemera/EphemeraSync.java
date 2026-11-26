@@ -7,11 +7,10 @@ import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-import net.minecraftforge.network.PacketDistributor;
-import pers.roinflam.kuvalich.KuvaLich;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.network.packet.EphemeraStatePacket;
+import pers.roinflam.kuvalich.platform.KuvaNet;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import java.util.HashMap;
@@ -36,7 +35,7 @@ public final class EphemeraSync {
     }
 
     public static EphemeraLook lookOf(Player player) {
-        WarframeModules wm = player.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).orElse(null);
+        WarframeModules wm = KuvaPlayerData.get().modules(player);
         return wm == null ? EphemeraLook.NONE : EphemeraLook.of(wm.getEphemera());
     }
 
@@ -49,7 +48,8 @@ public final class EphemeraSync {
             return false;
         }
         LAST_SENT.put(player.getUUID(), now);
-        send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), new EphemeraStatePacket(player.getId(), now));
+        EphemeraStatePacket msg = new EphemeraStatePacket(player.getId(), now);
+        send(() -> KuvaNet.toTrackingAndSelf(player, msg));
         return true;
     }
 
@@ -62,13 +62,13 @@ public final class EphemeraSync {
         return sent;
     }
 
-    private static void send(PacketDistributor.PacketTarget target, EphemeraStatePacket msg) {
+    private static void send(Runnable sender) {
         sent++;
-        if (KuvaLich.network == null) {
+        if (!KuvaNet.ready()) {
             return;
         }
         try {
-            KuvaLich.network.send(target, msg);
+            sender.run();
         } catch (RuntimeException e) {
             LogUtil.error("幻纹状态发送失败", e);
         }
@@ -96,7 +96,8 @@ public final class EphemeraSync {
         if (look.isNone()) {
             return false;
         }
-        send(PacketDistributor.PLAYER.with(() -> viewer), new EphemeraStatePacket(target.getId(), look));
+        EphemeraStatePacket msg = new EphemeraStatePacket(target.getId(), look);
+        send(() -> KuvaNet.toPlayer(viewer, msg));
         return true;
     }
 

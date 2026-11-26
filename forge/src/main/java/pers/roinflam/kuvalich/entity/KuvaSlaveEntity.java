@@ -20,7 +20,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.fx.FxId;
@@ -35,6 +34,7 @@ import pers.roinflam.kuvalich.item.module.weapon.*;
 import pers.roinflam.kuvalich.item.module.warframe.*;
 import pers.roinflam.kuvalich.network.packet.DecryptionHudPacket;
 import pers.roinflam.kuvalich.utils.RandomUtil;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -239,7 +239,7 @@ public class KuvaSlaveEntity extends AbstractKuva {
     }
 
     private static boolean hasLich(ServerPlayer p) {
-        RequiemCard card = p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElse(null);
+        RequiemCard card = KuvaPlayerData.get().card(p);
         return card != null && card.hasLich();
     }
 
@@ -274,7 +274,7 @@ public class KuvaSlaveEntity extends AbstractKuva {
                 ModConfig.KUVA_LICH.maxDecryptionProgress.get()
         );
         for (ServerPlayer p : sharers) {
-            RequiemCard card = p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElse(null);
+            RequiemCard card = KuvaPlayerData.get().card(p);
             if (card != null) {
                 giveDecryptionProgress(p, card, amount);
             }

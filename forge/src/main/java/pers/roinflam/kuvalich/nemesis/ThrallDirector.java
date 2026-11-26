@@ -14,7 +14,6 @@ import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.bus.event.ServerStoppedEvent;
 import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
@@ -22,6 +21,7 @@ import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.worldgen.KuvaSpawnLimiter;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -363,7 +363,7 @@ public final class ThrallDirector {
 
     @Nullable
     private static RequiemCard card(ServerPlayer player) {
-        return player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElse(null);
+        return KuvaPlayerData.get().card(player);
     }
 
     private static long now(@Nullable MinecraftServer server) {

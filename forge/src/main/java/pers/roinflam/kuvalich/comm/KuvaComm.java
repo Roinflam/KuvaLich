@@ -3,10 +3,9 @@ package pers.roinflam.kuvalich.comm;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
-import pers.roinflam.kuvalich.KuvaLich;
 import pers.roinflam.kuvalich.network.packet.KuvaCommPacket;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import java.util.function.BiFunction;
@@ -57,12 +56,12 @@ public final class KuvaComm {
      */
     public static void say(ServerPlayer to, CommSpeaker who, @Nullable Component name, Component line,
                            int flags, @Nullable LichLook look, int holdMs) {
-        if (to == null || KuvaLich.network == null) {
+        if (to == null || !KuvaNet.ready()) {
             return;
         }
         LichLook sendLook = who == CommSpeaker.LICH ? (look != null ? look : LichLook.NONE) : null;
         KuvaCommPacket packet = new KuvaCommPacket(who, flags & FLAG_MASK, name, line, sendLook, Math.max(0, holdMs));
-        KuvaLich.network.send(PacketDistributor.PLAYER.with(() -> to), packet);
+        KuvaNet.toPlayer(to, packet);
     }
 
     /**

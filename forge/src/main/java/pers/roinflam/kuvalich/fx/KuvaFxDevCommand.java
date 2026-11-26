@@ -23,12 +23,12 @@ import pers.roinflam.kuvalich.bus.event.RegisterCommandsEvent;
 import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import pers.roinflam.kuvalich.platform.Services;
 
 import java.util.Arrays;
 
 /**
- * 开发环境里的调试命令，正式版里没有（{@link FMLEnvironment#production} 为真时不注册）
+ * 开发环境里的调试命令，正式版里没有（不是开发环境时不注册）
  *
  * <ul>
  *   <li>{@code /kuvafx <效果名或编号> [a] [b]}：以准星指着的实体（16 格内）或方块为原点，
@@ -81,7 +81,7 @@ public final class KuvaFxDevCommand {
 
     @SubscribeEvent(order = 4)
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        if (FMLEnvironment.production) {
+        if (!Services.platform().isDevEnv()) {
             return;
         }
         CommandDispatcher<CommandSourceStack> d = event.getDispatcher();

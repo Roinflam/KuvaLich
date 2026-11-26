@@ -5,7 +5,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
@@ -13,6 +12,7 @@ import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.network.packet.LichArchivePacket;
 import pers.roinflam.kuvalich.network.packet.LichStatePacket;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +44,7 @@ public final class LichArchiveService {
 
     /** 组一份这个玩家的档案；拿不到他的卡（极少见，比如刚死还没重生的那一刻）返回 null */
     public static LichArchivePacket.Data build(ServerPlayer player) {
-        RequiemCard card = player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElse(null);
+        RequiemCard card = KuvaPlayerData.get().card(player);
         if (card == null) {
             return null;
         }

@@ -12,11 +12,12 @@ import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.base.item.AbstractWeaponModule;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
+import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.item.module.weapon.*;
 import pers.roinflam.kuvalich.item.module.warframe.*;
 import pers.roinflam.kuvalich.network.packet.ModuleDiscoveryPacket;
 import pers.roinflam.kuvalich.utils.LogUtil;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 /**
  * 模组发现记录事件处理器
@@ -115,7 +116,8 @@ public class ModuleDiscoveryHandler {
      */
     private static boolean scanInventory(ServerPlayer player) {
         boolean[] anyNew = {false};
-        player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).ifPresent(requiemCard -> {
+        RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+        if (requiemCard != null) {
             Inventory inv = player.getInventory();
             for (int i = 0; i < inv.getContainerSize(); i++) {
                 ItemStack stack = inv.getItem(i);
@@ -130,7 +132,7 @@ public class ModuleDiscoveryHandler {
                     anyNew[0] = true;
                 }
             }
-        });
+        }
         return anyNew[0];
     }
 

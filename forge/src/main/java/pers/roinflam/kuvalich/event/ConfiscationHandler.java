@@ -8,7 +8,6 @@ import net.minecraft.world.phys.Vec3;
 import pers.roinflam.kuvalich.bus.event.ItemEntityPickupEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.fx.FxId;
@@ -19,6 +18,7 @@ import pers.roinflam.kuvalich.nemesis.LichLine;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 import pers.roinflam.kuvalich.utils.RandomUtil;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 /**
  * 玄骸没收物品：有自己的玄骸时，捡起东西有概率被它拿走
@@ -49,7 +49,7 @@ public class ConfiscationHandler {
         if (confiscationChance <= 0) {
             return;
         }
-        RequiemCard requiemCard = player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElse(null);
+        RequiemCard requiemCard = KuvaPlayerData.get().card(player);
         if (requiemCard == null || !requiemCard.hasLich() || !requiemCard.canConfiscateMore()) {
             return;
         }

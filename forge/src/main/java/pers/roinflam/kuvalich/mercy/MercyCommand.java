@@ -26,7 +26,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -40,6 +39,7 @@ import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.nemesis.LichNames;
 import pers.roinflam.kuvalich.nemesis.LichProfile;
 import pers.roinflam.kuvalich.utils.Reference;
+import pers.roinflam.kuvalich.platform.Services;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -301,7 +301,7 @@ public final class MercyCommand {
         e.setYHeadRot(yaw);
         e.setYBodyRot(yaw);
         // 照命令召唤的样子配装备；不存盘之外再关掉随机消失，录像时走远一点也不会突然没了
-        ForgeEventFactory.onFinalizeSpawn(e, level, level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.COMMAND,
+        Services.platform().finalizeSpawn(e, level, level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.COMMAND,
                 null, null);
         e.setPersistenceRequired();
         // 先标成演示用再加进世界：加入世界的检查和存盘都认这个标记

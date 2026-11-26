@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.utils.LogUtil;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -33,15 +34,12 @@ public final class PlayerLedger {
     }
 
     private static CompoundTag read(Player player) {
-        return player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound(ROOT);
+        return KuvaPlayerData.get().persistedRead(player).getCompound(ROOT);
     }
 
-    // getCompound 取不到时给的是一份没挂上去的新 tag，所以写完要一层层 put 回去
+    // read 取不到时给的是一份没挂上去的新 tag，写回要经 persistedForWrite 挂上
     private static void write(Player player, CompoundTag root) {
-        CompoundTag data = player.getPersistentData();
-        CompoundTag persisted = data.getCompound(Player.PERSISTED_NBT_TAG);
-        persisted.put(ROOT, root);
-        data.put(Player.PERSISTED_NBT_TAG, persisted);
+        KuvaPlayerData.get().persistedForWrite(player).put(ROOT, root);
     }
 
     // ==================== 账 ====================

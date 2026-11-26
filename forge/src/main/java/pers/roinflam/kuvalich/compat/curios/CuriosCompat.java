@@ -2,7 +2,7 @@ package pers.roinflam.kuvalich.compat.curios;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.ModList;
+import pers.roinflam.kuvalich.platform.Services;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,14 +28,14 @@ public final class CuriosCompat {
     private static Boolean curiosLoaded = null;
 
     /**
-     * 检查 Curios 是否已加载（仅首次调用时查询 ModList，之后缓存结果）
-     * Check if Curios is loaded (queries ModList only on first call, caches result)
+     * 检查 Curios 是否已加载（仅首次调用时查询，之后缓存结果）
+     * Check if Curios is loaded (queried only on first call, result cached)
      *
      * @return true 表示 Curios 已加载 / true if Curios is loaded
      */
     public static boolean isCuriosLoaded() {
         if (curiosLoaded == null) {
-            curiosLoaded = ModList.get().isLoaded("curios");
+            curiosLoaded = Services.platform().isModLoaded("curios");
         }
         return curiosLoaded;
     }

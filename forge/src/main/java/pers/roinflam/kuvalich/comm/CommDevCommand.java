@@ -23,9 +23,9 @@ import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.bus.event.ServerStoppingEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
+import pers.roinflam.kuvalich.platform.Services;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -34,7 +34,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * 通讯窗的调试命令，只在开发环境注册（{@link FMLEnvironment#production} 为真时不注册），挂在 {@code /kuvafx} 下面
+ * 通讯窗的调试命令，只在开发环境注册（不是开发环境时不注册），挂在 {@code /kuvafx} 下面
  *
  * <ul>
  *   <li>{@code /kuvafx comm <lotus|ordis|lich> <语言键> [标志位]}：给自己发一句。语言值里的 %1$s 填玄骸名、%2$s 填自己的名字；
@@ -63,7 +63,7 @@ public final class CommDevCommand {
 
     @SubscribeEvent(order = 5)
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        if (FMLEnvironment.production) {
+        if (!Services.platform().isDevEnv()) {
             return;
         }
         LiteralArgumentBuilder<CommandSourceStack> comm = Commands.literal("comm")

@@ -3,6 +3,7 @@ package pers.roinflam.kuvalich.compat.tacz;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.item.LichReliquary;
+import pers.roinflam.kuvalich.platform.Services;
 
 
 /**
@@ -103,7 +104,7 @@ public final class TaczGunEnhanceUtil {
     public static boolean isTaczLoaded() {
         Boolean cached = taczLoaded;
         if (cached == null) {
-            cached = net.minecraftforge.fml.ModList.get().isLoaded("tacz");
+            cached = Services.platform().isModLoaded("tacz");
             taczLoaded = cached;
         }
         return cached;
