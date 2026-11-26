@@ -73,6 +73,7 @@ public class KuvaLich {
         KuvaLichEntities.ENTITY_TYPES.register(modEventBus);
 
         // 注册 MenuType / Register menu types
+        pers.roinflam.kuvalich.inventory.KuvaItemHandler.setCapsCompatibility((a, b) -> a.areCapsCompatible(b));
         KuvaLichMenuTypes.MENUS.register(modEventBus);
 
         // 注册创造模式标签页 / Register creative tabs
