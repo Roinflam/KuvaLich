@@ -15,8 +15,10 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import pers.roinflam.kuvalich.platform.ClientPacketRoutes;
 import pers.roinflam.kuvalich.platform.PacketTable;
 import pers.roinflam.kuvalich.platform.PlatformNetwork;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.Reference;
 
+import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -33,6 +35,13 @@ public final class ForgePlatformNetwork implements PlatformNetwork {
 
     private final Set<String> channelNames = new HashSet<>();
     private volatile Map<Class<?>, SimpleChannel> byType = Map.of();
+    private volatile Map<String, SimpleChannel> byName = Map.of();
+
+    /** 按通道名取登记过的 {@link SimpleChannel}，没登记过返回 null。给还没改走发包门面的老调用点和比对包字节的测试用。 */
+    @Nullable
+    public static SimpleChannel channel(String name) {
+        return Services.network() instanceof ForgePlatformNetwork net ? net.byName.get(name) : null;
+    }
 
     @Override
     public synchronized void register(PacketTable table) {
@@ -51,6 +60,9 @@ public final class ForgePlatformNetwork implements PlatformNetwork {
             registerEntry(channel, entry);
         }
         byType = Map.copyOf(next);
+        Map<String, SimpleChannel> names = new HashMap<>(byName);
+        names.put(table.channel(), channel);
+        byName = Map.copyOf(names);
     }
 
     private static <T> void registerEntry(SimpleChannel channel, PacketTable.Entry<T> entry) {

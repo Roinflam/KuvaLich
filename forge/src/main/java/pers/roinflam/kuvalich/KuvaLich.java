@@ -57,6 +57,7 @@ public class KuvaLich {
         pers.roinflam.kuvalich.forge.forward.Forwarders.register(modEventBus);
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             pers.roinflam.kuvalich.forge.forward.client.ClientForwarders.register();
+            pers.roinflam.kuvalich.client.network.KuvaClientPackets.register();
         }
 
         // 叠堆判定要在菜单类型声明之前注入

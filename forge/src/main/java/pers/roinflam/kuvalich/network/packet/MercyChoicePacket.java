@@ -2,11 +2,8 @@ package pers.roinflam.kuvalich.network.packet;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
-import pers.roinflam.kuvalich.KuvaLich;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.mercy.MercyServer;
-
-import java.util.function.Supplier;
 
 /**
  * 终结的选择：1 感化 / 0 消灭（客户端 → 服务器）
@@ -33,20 +30,15 @@ public class MercyChoicePacket {
         return new MercyChoicePacket(buf.readByte());
     }
 
-    public static void handle(MercyChoicePacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ServerPlayer sender = ctx.getSender();
-        ctx.enqueueWork(() -> {
-            if (sender != null) {
-                MercyServer.handleChoice(sender, msg.value);
-            }
-        });
-        ctx.setPacketHandled(true);
+    public static void handle(MercyChoicePacket msg, ServerPlayer sender) {
+        if (sender != null) {
+            MercyServer.handleChoice(sender, msg.value);
+        }
     }
 
     public static void send(boolean convert) {
-        if (KuvaLich.network != null) {
-            KuvaLich.network.sendToServer(new MercyChoicePacket(convert ? CONVERT : VANQUISH));
+        if (KuvaNet.ready()) {
+            KuvaNet.toServer(new MercyChoicePacket(convert ? CONVERT : VANQUISH));
         }
     }
 }

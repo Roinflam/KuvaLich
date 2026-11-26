@@ -1,14 +1,7 @@
 package pers.roinflam.kuvalich.capability;
 
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.common.util.INBTSerializable;
-import net.minecraftforge.common.util.LazyOptional;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * 战甲模组Capability
@@ -243,40 +236,5 @@ public class WarframeModules {
         this.ephemera = ItemStack.of(nbt.getCompound("ephemera"));
 
         markDirty();
-    }
-
-    // ==================== Provider内部类 / Provider Inner Class ====================
-
-    /**
-     * Capability Provider
-     */
-    public static class Provider implements ICapabilityProvider, INBTSerializable<CompoundTag> {
-
-        private final WarframeModules instance = new WarframeModules();
-        private final LazyOptional<WarframeModules> optional = LazyOptional.of(() -> instance);
-
-        @NotNull
-        @Override
-        public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-            return CapabilityRegistryHandler.WARFRAME_MODULES.orEmpty(cap, optional);
-        }
-
-        @Override
-        public CompoundTag serializeNBT() {
-            return instance.serializeNBT();
-        }
-
-        @Override
-        public void deserializeNBT(CompoundTag nbt) {
-            instance.deserializeNBT(nbt);
-        }
-
-        /**
-         * 使LazyOptional失效
-         * Invalidate LazyOptional
-         */
-        public void invalidate() {
-            optional.invalidate();
-        }
     }
 }

@@ -2,14 +2,7 @@ package pers.roinflam.kuvalich.network.packet;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.PacketDistributor;
-import pers.roinflam.kuvalich.KuvaLich;
-import pers.roinflam.kuvalich.client.ClientPacketHandlers;
-
-import java.util.function.Supplier;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 
 /**
  * 选择窗口开了（服务器 → 处决者本人），开窗那一刻发一次。窗口开没开、结果是什么看目标身上的同步数据，
@@ -50,16 +43,10 @@ public class MercyChoiceOpenPacket {
                 buf.readUtf(LichStatePacket.MAX_NAME));
     }
 
-    public static void handle(MercyChoiceOpenPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientPacketHandlers.onMercyChoiceOpen(msg)));
-        ctx.setPacketHandled(true);
-    }
-
     public static void send(ServerPlayer to, MercyChoiceOpenPacket msg) {
-        if (to == null || KuvaLich.network == null || to.hasDisconnected()) {
+        if (to == null || !KuvaNet.ready() || to.hasDisconnected()) {
             return;
         }
-        KuvaLich.network.send(PacketDistributor.PLAYER.with(() -> to), msg);
+        KuvaNet.toPlayer(to, msg);
     }
 }

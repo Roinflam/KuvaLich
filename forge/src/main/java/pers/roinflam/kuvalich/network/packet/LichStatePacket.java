@@ -2,16 +2,9 @@ package pers.roinflam.kuvalich.network.packet;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.PacketDistributor;
-import pers.roinflam.kuvalich.KuvaLich;
-import pers.roinflam.kuvalich.client.ClientPacketHandlers;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.nemesis.LichState;
 import pers.roinflam.kuvalich.nemesis.WaitReason;
-
-import java.util.function.Supplier;
 
 /**
  * 玩家自己的玄骸状态（服务器 → 客户端，小包）
@@ -123,22 +116,11 @@ public class LichStatePacket {
                 generation, paused, ephemera);
     }
 
-    public static void handle(LichStatePacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(msg)));
-        ctx.setPacketHandled(true);
-    }
-
-    /** 客户端处理（从主包隔离，避免专用服务端加载客户端类） */
-    private static void handleClient(LichStatePacket msg) {
-        ClientPacketHandlers.onLichState(msg);
-    }
-
     /** 发给一个玩家 */
     public static void send(ServerPlayer to, LichStatePacket msg) {
-        if (to == null || KuvaLich.network == null) {
+        if (to == null || !KuvaNet.ready()) {
             return;
         }
-        KuvaLich.network.send(PacketDistributor.PLAYER.with(() -> to), msg);
+        KuvaNet.toPlayer(to, msg);
     }
 }

@@ -2,12 +2,6 @@ package pers.roinflam.kuvalich.network.packet;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-import pers.roinflam.kuvalich.client.ClientPacketHandlers;
-
-import java.util.function.Supplier;
 
 /**
  * 一条玩家提示（服务器 → 客户端，只发给一个玩家）：{@code PlayerFeedback} 的聊天 / 动作栏两个出口都改发它
@@ -21,7 +15,7 @@ import java.util.function.Supplier;
  *  VarInt     n       参数个数（最多 {@link #MAX_ARGS}）
  *  Component  arg × n 参数，没有上色
  * </pre>
- * <p>客户端处理隔离在 {@link ClientPacketHandlers}，只经 DistExecutor 进，专用服不加载客户端类。</p>
+ * <p>客户端处理在 {@code client/network} 里登记，专用服不加载客户端类。</p>
  */
 public class NoticePacket {
 
@@ -72,16 +66,5 @@ public class NoticePacket {
             args[i] = buf.readComponent();
         }
         return new NoticePacket(flags, rgb, key, args);
-    }
-
-    public static void handle(NoticePacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(msg)));
-        ctx.setPacketHandled(true);
-    }
-
-    /** 客户端处理（从主包隔离，避免专用服务端加载客户端类） */
-    private static void handleClient(NoticePacket msg) {
-        ClientPacketHandlers.onNotice(msg);
     }
 }

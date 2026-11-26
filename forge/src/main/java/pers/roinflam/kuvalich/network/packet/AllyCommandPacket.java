@@ -5,8 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
-import pers.roinflam.kuvalich.KuvaLich;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.nemesis.AllyRoster;
 import pers.roinflam.kuvalich.nemesis.LichArchiveService;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
@@ -15,7 +14,6 @@ import pers.roinflam.kuvalich.utils.PlayerFeedback;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 /**
  * 档案里对盟友名册的操作（客户端 → 服务器）：设为出战、遣散，带名册里的代数。
@@ -61,15 +59,10 @@ public class AllyCommandPacket {
         return new AllyCommandPacket(buf.readByte(), buf.readVarInt());
     }
 
-    public static void handle(AllyCommandPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ServerPlayer sender = ctx.getSender();
-        ctx.enqueueWork(() -> {
-            if (sender != null) {
-                receive(sender, msg.action, msg.generation, Util.getMillis());
-            }
-        });
-        ctx.setPacketHandled(true);
+    public static void handle(AllyCommandPacket msg, ServerPlayer sender) {
+        if (sender != null) {
+            receive(sender, msg.action, msg.generation, Util.getMillis());
+        }
     }
 
     /** 限频之后执行，名册真改了才回一份档案 */
@@ -149,8 +142,8 @@ public class AllyCommandPacket {
     }
 
     public static void send(int action, int generation) {
-        if (KuvaLich.network != null) {
-            KuvaLich.network.sendToServer(new AllyCommandPacket(action, generation));
+        if (KuvaNet.ready()) {
+            KuvaNet.toServer(new AllyCommandPacket(action, generation));
         }
     }
 }

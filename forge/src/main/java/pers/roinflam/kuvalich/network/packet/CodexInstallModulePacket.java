@@ -4,17 +4,13 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.PacketDistributor;
-import pers.roinflam.kuvalich.network.NetworkRegistryHandler;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
 import pers.roinflam.kuvalich.base.item.AbstractWeaponModule;
 import pers.roinflam.kuvalich.event.ModuleDiscoveryHandler;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.world.inventory.RequiemWarframeTableMenu;
 import pers.roinflam.kuvalich.world.inventory.RequiemWeaponTableMenu;
-
-import java.util.function.Supplier;
 
 /**
  * 图鉴创造模式一键装配包（客户端 → 服务器）
@@ -85,71 +81,66 @@ public class CodexInstallModulePacket {
 
     // ==================== 服务端处理 ====================
 
-    public static void handle(CodexInstallModulePacket msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
-            if (player == null) return;
+    public static void handle(CodexInstallModulePacket msg, ServerPlayer player) {
+        if (player == null) return;
 
-            if (!player.isCreative()) {
-                LogUtil.debug("非创造模式玩家 " + player.getName().getString() + " 请求一键装配，已拒绝");
-                return;
-            }
-            if (msg.rarityOrder < 0 || msg.rarityOrder > 3) {
-                LogUtil.debug("一键装配收到非法品质序号 " + msg.rarityOrder + "，已丢弃");
-                return;
-            }
+        if (!player.isCreative()) {
+            LogUtil.debug("非创造模式玩家 " + player.getName().getString() + " 请求一键装配，已拒绝");
+            return;
+        }
+        if (msg.rarityOrder < 0 || msg.rarityOrder > 3) {
+            LogUtil.debug("一键装配收到非法品质序号 " + msg.rarityOrder + "，已丢弃");
+            return;
+        }
 
-            // 目标容器由服务端当前打开的菜单决定
-            AbstractContainerMenu menu = player.containerMenu;
-            if (!(menu instanceof RequiemWeaponTableMenu) && !(menu instanceof RequiemWarframeTableMenu)) {
-                LogUtil.debug("一键装配时玩家并未打开军械库，已拒绝");
+        // 目标容器由服务端当前打开的菜单决定
+        AbstractContainerMenu menu = player.containerMenu;
+        if (!(menu instanceof RequiemWeaponTableMenu) && !(menu instanceof RequiemWarframeTableMenu)) {
+            LogUtil.debug("一键装配时玩家并未打开军械库，已拒绝");
+            reject(player, msg);
+            return;
+        }
+
+        // 权威实例只从服务端列表里取
+        ItemStack found = CodexGiveItemPacket.findModule(msg.moduleType, msg.isWeapon, msg.rarityOrder);
+        if (found.isEmpty()) {
+            LogUtil.debug("一键装配找不到模组 type=" + msg.moduleType
+                    + " isWeapon=" + msg.isWeapon + " rarity=" + msg.rarityOrder);
+            reject(player, msg);
+            return;
+        }
+        ItemStack module = found.copy();
+
+        boolean installed = false;
+        if (menu instanceof RequiemWeaponTableMenu weaponMenu) {
+            // 类型与容器必须匹配：武器军械库只收武器模组
+            if (!(module.getItem() instanceof AbstractWeaponModule)) {
+                LogUtil.debug("一键装配：武器军械库收到非武器模组，已拒绝");
                 reject(player, msg);
                 return;
             }
-
-            // 权威实例只从服务端列表里取
-            ItemStack found = CodexGiveItemPacket.findModule(msg.moduleType, msg.isWeapon, msg.rarityOrder);
-            if (found.isEmpty()) {
-                LogUtil.debug("一键装配找不到模组 type=" + msg.moduleType
-                        + " isWeapon=" + msg.isWeapon + " rarity=" + msg.rarityOrder);
+            installed = weaponMenu.installFirstAvailable(module);
+        } else if (menu instanceof RequiemWarframeTableMenu warframeMenu) {
+            if (!(module.getItem() instanceof AbstractWarframeModule)) {
+                LogUtil.debug("一键装配：战甲军械库收到非战甲模组，已拒绝");
                 reject(player, msg);
                 return;
             }
-            ItemStack module = found.copy();
+            installed = warframeMenu.installFirstAvailable(player, module);
+        }
 
-            boolean installed = false;
-            if (menu instanceof RequiemWeaponTableMenu weaponMenu) {
-                // 类型与容器必须匹配：武器军械库只收武器模组
-                if (!(module.getItem() instanceof AbstractWeaponModule)) {
-                    LogUtil.debug("一键装配：武器军械库收到非武器模组，已拒绝");
-                    reject(player, msg);
-                    return;
-                }
-                installed = weaponMenu.installFirstAvailable(module);
-            } else if (menu instanceof RequiemWarframeTableMenu warframeMenu) {
-                if (!(module.getItem() instanceof AbstractWarframeModule)) {
-                    LogUtil.debug("一键装配：战甲军械库收到非战甲模组，已拒绝");
-                    reject(player, msg);
-                    return;
-                }
-                installed = warframeMenu.installFirstAvailable(player, module);
-            }
-
-            if (installed) {
-                // 一键装配直接进槽位、不经过背包，不会触发原有的「拾取时发现」路径，
-                // 漏了的话图鉴会少标一个「已发现」
-                ModuleDiscoveryHandler.tryDiscoverSingle(player, module);
-                LogUtil.debugEvent("图鉴一键装配", player.getName().getString(),
-                        (msg.isWeapon ? "武器" : "战甲") + "模组 " + msg.moduleType);
-            }
-            // 成败都要回：改造前失败是完全静默的，玩家只会觉得「点了没反应」
-            NetworkRegistryHandler.getChannel().send(
-                    PacketDistributor.PLAYER.with(() -> player),
-                    CodexActionResultPacket.of(msg.moduleType, msg.rarityOrder,
-                            installed ? CodexActionResultPacket.INSTALLED
-                                    : CodexActionResultPacket.REJECTED));
-        });
-        ctx.get().setPacketHandled(true);
+        if (installed) {
+            // 一键装配直接进槽位、不经过背包，不会触发原有的「拾取时发现」路径，
+            // 漏了的话图鉴会少标一个「已发现」
+            ModuleDiscoveryHandler.tryDiscoverSingle(player, module);
+            LogUtil.debugEvent("图鉴一键装配", player.getName().getString(),
+                    (msg.isWeapon ? "武器" : "战甲") + "模组 " + msg.moduleType);
+        }
+        // 成败都要回：改造前失败是完全静默的，玩家只会觉得「点了没反应」
+        KuvaNet.toPlayer(player,
+                CodexActionResultPacket.of(msg.moduleType, msg.rarityOrder,
+                        installed ? CodexActionResultPacket.INSTALLED
+                                : CodexActionResultPacket.REJECTED));
     }
 
     /**
@@ -159,8 +150,7 @@ public class CodexInstallModulePacket {
      * @param msg    原请求
      */
     private static void reject(ServerPlayer player, CodexInstallModulePacket msg) {
-        NetworkRegistryHandler.getChannel().send(
-                PacketDistributor.PLAYER.with(() -> player),
+        KuvaNet.toPlayer(player,
                 CodexActionResultPacket.of(msg.moduleType, msg.rarityOrder,
                         CodexActionResultPacket.REJECTED));
     }

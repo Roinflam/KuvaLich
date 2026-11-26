@@ -4,19 +4,16 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.item.module.weapon.*;
 import pers.roinflam.kuvalich.item.module.warframe.*;
-import net.minecraftforge.network.PacketDistributor;
 import pers.roinflam.kuvalich.event.ModuleDiscoveryHandler;
-import pers.roinflam.kuvalich.network.NetworkRegistryHandler;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.InventoryUtil;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * 图鉴创造模式给予物品包（客户端 → 服务器）
@@ -58,69 +55,63 @@ public class CodexGiveItemPacket {
 
     // ==================== 服务端处理 / Server Handler ====================
 
-    public static void handle(CodexGiveItemPacket msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
-            if (player == null) return;
+    public static void handle(CodexGiveItemPacket msg, ServerPlayer player) {
+        if (player == null) return;
 
-            // 安全校验：必须是创造模式
-            if (!player.isCreative()) {
-                LogUtil.warn("非创造模式玩家 " + player.getName().getString()
-                        + " 尝试通过图鉴获取物品，已拒绝");
-                return;
-            }
+        // 安全校验：必须是创造模式
+        if (!player.isCreative()) {
+            LogUtil.warn("非创造模式玩家 " + player.getName().getString()
+                    + " 尝试通过图鉴获取物品，已拒绝");
+            return;
+        }
 
-            // 安全校验：rarityOrder 合法性
-            if (msg.rarityOrder < 0 || msg.rarityOrder > 3) {
-                LogUtil.debug("图鉴给予：非法品质序号 rarityOrder=" + msg.rarityOrder);
-                return;
-            }
+        // 安全校验：rarityOrder 合法性
+        if (msg.rarityOrder < 0 || msg.rarityOrder > 3) {
+            LogUtil.debug("图鉴给予：非法品质序号 rarityOrder=" + msg.rarityOrder);
+            return;
+        }
 
-            // 查找对应模组 / Find matching module
-            ItemStack found = findModule(msg.moduleType, msg.isWeapon, msg.rarityOrder);
-            if (found.isEmpty()) {
-                LogUtil.debug("图鉴给予：未找到模组 type=" + msg.moduleType
-                        + " rarityOrder=" + msg.rarityOrder);
-                return;
-            }
+        // 查找对应模组 / Find matching module
+        ItemStack found = findModule(msg.moduleType, msg.isWeapon, msg.rarityOrder);
+        if (found.isEmpty()) {
+            LogUtil.debug("图鉴给予：未找到模组 type=" + msg.moduleType
+                    + " rarityOrder=" + msg.rarityOrder);
+            return;
+        }
 
-            // 背包满就**直接拒绝**，什么都不发生：格子红闪 + 抖动，和军械库「装不上」统一。
-            //
-            //    注意：这里**不能**写成 if (!inv.add(give))。图鉴给予是创造模式专用功能，
-            //    而创造模式下 Inventory#add 塞不下时会静默销毁物品并照样返回 true
-            //    （字节码见 InventoryUtil 类注释）—— 那个 if 一次都不会进，
-            //    等于这段拒绝逻辑完全不存在，玩家点一百次解锁一百张却一张也没拿到。
-            //    必须先问「有没有地方放」，再决定给不给。
-            ItemStack give = found.copy();
-            if (!InventoryUtil.hasRoomFor(player, give)) {
-                LogUtil.debug("图鉴给予：背包已满，已拒绝 type=" + msg.moduleType);
-                NetworkRegistryHandler.getChannel().send(
-                        PacketDistributor.PLAYER.with(() -> player),
-                        CodexActionResultPacket.of(msg.moduleType, msg.rarityOrder,
-                                CodexActionResultPacket.REJECTED));
-                return;
-            }
-            player.getInventory().add(give);
-
-            // 走到这里说明卡确实进背包了，记一次发现。
-            //
-            // 必须显式记：Inventory#add 是直接塞进背包，不触发任何拾取事件，
-            // ModuleDiscoveryHandler 那几条路径一条都不跑，不记就得等下一次周期扫描补上 ——
-            // 表现就是「点了拿到手，图鉴却迟迟不亮」。解锁动画挂在发现包的增量下发上，
-            // 所以这一行同时决定了解锁动画出不出现。
-            ModuleDiscoveryHandler.tryDiscoverSingle(player, found);
-
-            // 回一个结果，让图鉴上那个格子有反馈
-            NetworkRegistryHandler.getChannel().send(
-                    PacketDistributor.PLAYER.with(() -> player),
+        // 背包满就**直接拒绝**，什么都不发生：格子红闪 + 抖动，和军械库「装不上」统一。
+        //
+        //    注意：这里**不能**写成 if (!inv.add(give))。图鉴给予是创造模式专用功能，
+        //    而创造模式下 Inventory#add 塞不下时会静默销毁物品并照样返回 true
+        //    （字节码见 InventoryUtil 类注释）—— 那个 if 一次都不会进，
+        //    等于这段拒绝逻辑完全不存在，玩家点一百次解锁一百张却一张也没拿到。
+        //    必须先问「有没有地方放」，再决定给不给。
+        ItemStack give = found.copy();
+        if (!InventoryUtil.hasRoomFor(player, give)) {
+            LogUtil.debug("图鉴给予：背包已满，已拒绝 type=" + msg.moduleType);
+            KuvaNet.toPlayer(player,
                     CodexActionResultPacket.of(msg.moduleType, msg.rarityOrder,
-                            CodexActionResultPacket.TAKEN));
+                            CodexActionResultPacket.REJECTED));
+            return;
+        }
+        player.getInventory().add(give);
 
-            LogUtil.debugEvent("图鉴创造给予", player.getName().getString(),
-                    "type=" + msg.moduleType + " rarity=" + msg.rarityOrder
-                            + " item=" + found.getHoverName().getString());
-        });
-        ctx.get().setPacketHandled(true);
+        // 走到这里说明卡确实进背包了，记一次发现。
+        //
+        // 必须显式记：Inventory#add 是直接塞进背包，不触发任何拾取事件，
+        // ModuleDiscoveryHandler 那几条路径一条都不跑，不记就得等下一次周期扫描补上 ——
+        // 表现就是「点了拿到手，图鉴却迟迟不亮」。解锁动画挂在发现包的增量下发上，
+        // 所以这一行同时决定了解锁动画出不出现。
+        ModuleDiscoveryHandler.tryDiscoverSingle(player, found);
+
+        // 回一个结果，让图鉴上那个格子有反馈
+        KuvaNet.toPlayer(player,
+                CodexActionResultPacket.of(msg.moduleType, msg.rarityOrder,
+                        CodexActionResultPacket.TAKEN));
+
+        LogUtil.debugEvent("图鉴创造给予", player.getName().getString(),
+                "type=" + msg.moduleType + " rarity=" + msg.rarityOrder
+                        + " item=" + found.getHoverName().getString());
     }
 
     // ==================== 模组查找 / Module Lookup ====================

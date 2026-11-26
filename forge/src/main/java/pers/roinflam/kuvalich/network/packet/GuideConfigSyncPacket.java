@@ -3,17 +3,12 @@ package pers.roinflam.kuvalich.network.packet;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.PacketDistributor;
-import pers.roinflam.kuvalich.KuvaLich;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.guide.GuideConfigSnapshot;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.function.Supplier;
 
 /**
  * 服务端配置快照包（服务器 → 客户端）
@@ -24,7 +19,7 @@ import java.util.function.Supplier;
  * <p>字符串上限 {@link #MAX_VALUE_LEN}：列表类配置（禁用模组、词条范围）编码成 JSON 数组后可能较长，
  * 默认的 32767 足够，这里放宽到 2^18 留出余量。</p>
  *
- * <p><b>超限时失败在服务端编码，不在客户端解码</b>：{@code SimpleChannel.send} 当场同步调用 {@link #encode}，
+ * <p><b>超限时失败在服务端编码，不在客户端解码</b>：发包时当场同步调用 {@link #encode}，
  * 单个值超过 {@link #MAX_VALUE_LEN} 时 {@code writeUtf} 抛 {@code EncoderException}，整包超过 1 MiB 时
  * 原版自定义负载包的构造器抛 {@code IllegalArgumentException}。{@link #sendTo} 是在登录事件里调用的，
  * 异常一路穿出 {@code PlayerList.placeNewPlayer}，玩家会以「无效的玩家数据」被踢 —— 每个人都进不了服。
@@ -43,6 +38,10 @@ public class GuideConfigSyncPacket {
 
     public GuideConfigSyncPacket(Map<String, String> values) {
         this.values = values;
+    }
+
+    public Map<String, String> values() {
+        return values;
     }
 
     public static void encode(GuideConfigSyncPacket msg, FriendlyByteBuf buf) {
@@ -66,13 +65,6 @@ public class GuideConfigSyncPacket {
         return new GuideConfigSyncPacket(values);
     }
 
-    public static void handle(GuideConfigSyncPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
-                pers.roinflam.kuvalich.client.gui.guide.GuideClientConfig.accept(msg.values)));
-        ctx.setPacketHandled(true);
-    }
-
     // ==================== 服务端发送接口 ====================
 
     /**
@@ -81,12 +73,11 @@ public class GuideConfigSyncPacket {
      * @param player 目标玩家
      */
     public static void sendTo(ServerPlayer player) {
-        if (KuvaLich.network == null) {
+        if (!KuvaNet.ready()) {
             return;
         }
         try {
-            KuvaLich.network.send(PacketDistributor.PLAYER.with(() -> player),
-                    new GuideConfigSyncPacket(GuideConfigSnapshot.capture()));
+            KuvaNet.toPlayer(player, new GuideConfigSyncPacket(GuideConfigSnapshot.capture()));
         } catch (RuntimeException e) {
             // 在登录事件里抛出去会把玩家踢下线，见类注释
             LogUtil.error("冒险指南配置快照发送失败，指南将显示默认值", e);
@@ -99,12 +90,11 @@ public class GuideConfigSyncPacket {
      * @param server 服务器
      */
     public static void broadcast(MinecraftServer server) {
-        if (KuvaLich.network == null || server.getPlayerList().getPlayerCount() == 0) {
+        if (!KuvaNet.ready() || server.getPlayerList().getPlayerCount() == 0) {
             return;
         }
         try {
-            KuvaLich.network.send(PacketDistributor.ALL.noArg(),
-                    new GuideConfigSyncPacket(GuideConfigSnapshot.capture()));
+            KuvaNet.toAll(server, new GuideConfigSyncPacket(GuideConfigSnapshot.capture()));
         } catch (RuntimeException e) {
             LogUtil.error("冒险指南配置快照广播失败，指南将保留上一次的数值", e);
         }

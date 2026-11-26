@@ -2,15 +2,9 @@ package pers.roinflam.kuvalich.network.packet;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
 import org.jetbrains.annotations.Nullable;
-import pers.roinflam.kuvalich.client.ClientPacketHandlers;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
 import pers.roinflam.kuvalich.comm.LichLook;
-
-import java.util.function.Supplier;
 
 /**
  * 通讯窗的一句台词（服务器 → 客户端，只发给一个玩家）
@@ -26,7 +20,7 @@ import java.util.function.Supplier;
  *  [LichLook]             只在发言人是玄骸时有：seed(int) / weapon+1(VarInt) / element(byte) / entityId+1(VarInt)
  *  VarInt    holdMs       字幕至少停留多久，0 = 客户端自己算
  * </pre>
- * <p>客户端处理隔离在 {@link ClientPacketHandlers}，只经 DistExecutor 进，专用服不加载客户端类。</p>
+ * <p>客户端处理在 {@code client/network} 里登记，专用服不加载客户端类。</p>
  */
 public class KuvaCommPacket {
 
@@ -72,16 +66,5 @@ public class KuvaCommPacket {
         LichLook look = speaker == CommSpeaker.LICH ? LichLook.read(buf) : null;
         int holdMs = buf.readVarInt();
         return new KuvaCommPacket(speaker, flags, name, line, look, holdMs);
-    }
-
-    public static void handle(KuvaCommPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(msg)));
-        ctx.setPacketHandled(true);
-    }
-
-    /** 客户端处理（从主包隔离，避免专用服务端加载客户端类） */
-    private static void handleClient(KuvaCommPacket msg) {
-        ClientPacketHandlers.onComm(msg);
     }
 }

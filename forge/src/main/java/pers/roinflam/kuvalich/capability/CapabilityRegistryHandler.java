@@ -24,7 +24,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 1. 使用CapabilityToken替代@CapabilityInject
  * 2. 使用RegisterCapabilitiesEvent注册
  * 3. 使用LazyOptional管理Capability实例
- * 4. Provider内置于数据类中
+ * 4. 两个 Provider 是单独的类（数据类本身不碰 Forge）
  *
  * 事件总线说明：
  * Event bus notes:
@@ -184,10 +184,10 @@ public class CapabilityRegistryHandler {
 
         // 附加RequiemCard
         // Attach RequiemCard
-        event.addCapability(REQUIEM_CARD_ID, new RequiemCard.Provider());
+        event.addCapability(REQUIEM_CARD_ID, new RequiemCardProvider());
 
         // 附加WarframeModules
         // Attach WarframeModules
-        event.addCapability(WARFRAME_MODULES_ID, new WarframeModules.Provider());
+        event.addCapability(WARFRAME_MODULES_ID, new WarframeModulesProvider());
     }
 }

@@ -3,20 +3,14 @@ package pers.roinflam.kuvalich.network.packet;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.PacketDistributor;
-import pers.roinflam.kuvalich.KuvaLich;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.module.KillStackManager;
-import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.module.warframe.WarframeModuleHandler;
+import pers.roinflam.kuvalich.platform.KuvaNet;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Supplier;
 
 /**
  * 战甲模组完整同步包（服务器 → 客户端）
@@ -103,6 +97,18 @@ public class WarframeModuleSyncPacket {
         return ephemera;
     }
 
+    public ItemStack[] modules() {
+        return modules;
+    }
+
+    public int[] killStacks() {
+        return killStacks;
+    }
+
+    public int[] weaponStacks() {
+        return weaponStacks;
+    }
+
     // ==================== 编解码 ====================
 
     /**
@@ -158,40 +164,6 @@ public class WarframeModuleSyncPacket {
         return new WarframeModuleSyncPacket(modules, killStacks, weaponStacks, ephemera);
     }
 
-    /**
-     * 处理网络包
-     */
-    public static void handle(WarframeModuleSyncPacket pkt, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(pkt));
-        });
-        ctx.get().setPacketHandled(true);
-    }
-
-    /**
-     * 客户端处理：将数据交给 WarframeModuleHandler 管理
-     */
-    private static void handleClient(WarframeModuleSyncPacket pkt) {
-        // 过滤空槽位，生成计算用列表
-        List<ItemStack> validModules = new ArrayList<>();
-        for (ItemStack stack : pkt.modules) {
-            if (stack != null && !stack.isEmpty()) {
-                validModules.add(stack.copy());
-            }
-        }
-        // 交给 Handler 管理客户端缓存
-        WarframeModuleHandler.onClientSyncReceived(validModules, pkt.killStacks);
-        WarframeModuleHandler.onClientEphemeraReceived(pkt.ephemera.copy());
-
-        // 武器类叠层镜像：本地玩家 UUID 只能在客户端取，本方法已由 DistExecutor 限定在客户端执行
-        net.minecraft.client.player.LocalPlayer localPlayer = net.minecraft.client.Minecraft.getInstance().player;
-        if (localPlayer != null) {
-            KillStackManager.onClientSyncReceived(localPlayer.getUUID(), pkt.weaponStacks);
-        } else {
-            LogUtil.debug("[叠层同步] 收到同步包时本地玩家为空，已跳过武器叠层镜像更新");
-        }
-    }
-
     // ==================== 服务端发送接口 ====================
 
     /**
@@ -206,10 +178,8 @@ public class WarframeModuleSyncPacket {
         ItemStack[] modules = collectServerModules(player);
         int[] stacks = collectServerKillStacks(player);
         int[] weaponStacks = KillStackManager.collectWeaponStacks(player);
-        KuvaLich.network.send(
-                PacketDistributor.PLAYER.with(() -> player),
-                new WarframeModuleSyncPacket(modules, stacks, weaponStacks, collectServerEphemera(player))
-        );
+        KuvaNet.toPlayer(player,
+                new WarframeModuleSyncPacket(modules, stacks, weaponStacks, collectServerEphemera(player)));
         SERVER_STATE.put(player.getUUID(), new int[]{getModuleVersion(player), Arrays.hashCode(stacks),
                 Arrays.hashCode(weaponStacks)});
     }
@@ -239,10 +209,8 @@ public class WarframeModuleSyncPacket {
             return false;
         }
         ItemStack[] modules = collectServerModules(player);
-        KuvaLich.network.send(
-                PacketDistributor.PLAYER.with(() -> player),
-                new WarframeModuleSyncPacket(modules, stacks, weaponStacks, collectServerEphemera(player))
-        );
+        KuvaNet.toPlayer(player,
+                new WarframeModuleSyncPacket(modules, stacks, weaponStacks, collectServerEphemera(player)));
         SERVER_STATE.put(player.getUUID(), new int[]{version, stackHash, weaponHash});
         return true;
     }
@@ -265,7 +233,7 @@ public class WarframeModuleSyncPacket {
      * @return 版本号；capability 不可用时返回 {@link #VERSION_UNAVAILABLE}
      */
     private static int getModuleVersion(ServerPlayer player) {
-        WarframeModules wm = player.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).orElse(null);
+        WarframeModules wm = KuvaPlayerData.get().modules(player);
         return wm != null ? wm.getVersion() : VERSION_UNAVAILABLE;
     }
 
@@ -276,7 +244,7 @@ public class WarframeModuleSyncPacket {
         ItemStack[] result = new ItemStack[MODULE_SLOT_COUNT];
         Arrays.fill(result, ItemStack.EMPTY);
 
-        WarframeModules wm = player.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).orElse(null);
+        WarframeModules wm = KuvaPlayerData.get().modules(player);
         if (wm == null) return result;
 
         result[0] = safe(wm.getOne());
@@ -292,7 +260,7 @@ public class WarframeModuleSyncPacket {
     }
 
     private static ItemStack collectServerEphemera(ServerPlayer player) {
-        WarframeModules wm = player.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).orElse(null);
+        WarframeModules wm = KuvaPlayerData.get().modules(player);
         return wm == null ? ItemStack.EMPTY : safe(wm.getEphemera());
     }
 

@@ -4,8 +4,7 @@ import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
-import pers.roinflam.kuvalich.KuvaLich;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.ephemera.EphemeraItem;
 import pers.roinflam.kuvalich.ephemera.EphemeraSync;
 import pers.roinflam.kuvalich.world.inventory.RequiemWarframeTableMenu;
@@ -13,7 +12,6 @@ import pers.roinflam.kuvalich.world.inventory.RequiemWarframeTableMenu;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 /**
  * 军械库调整面板改幻纹外观（客户端 → 服务器）：两色、渐变、大小、高度，或者恢复默认。
@@ -93,15 +91,10 @@ public class EphemeraTunePacket {
         }
     }
 
-    public static void handle(EphemeraTunePacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ServerPlayer sender = ctx.getSender();
-        ctx.enqueueWork(() -> {
-            if (sender != null) {
-                receive(sender, msg, Util.getMillis());
-            }
-        });
-        ctx.setPacketHandled(true);
+    public static void handle(EphemeraTunePacket msg, ServerPlayer sender) {
+        if (sender != null) {
+            receive(sender, msg, Util.getMillis());
+        }
     }
 
     public static Result receive(ServerPlayer player, EphemeraTunePacket msg, long nowMs) {
@@ -160,8 +153,8 @@ public class EphemeraTunePacket {
     }
 
     public static void send(EphemeraTunePacket msg) {
-        if (KuvaLich.network != null) {
-            KuvaLich.network.sendToServer(msg);
+        if (KuvaNet.ready()) {
+            KuvaNet.toServer(msg);
         }
     }
 }

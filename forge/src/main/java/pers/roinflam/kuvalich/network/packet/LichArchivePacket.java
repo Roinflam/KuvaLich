@@ -5,13 +5,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
-import pers.roinflam.kuvalich.KuvaLich;
-import pers.roinflam.kuvalich.client.ClientPacketHandlers;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -19,7 +14,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * 玄骸档案的完整数据（服务器 → 客户端）
@@ -328,23 +322,12 @@ public class LichArchivePacket {
                 lastName, lastFate, List.copyOf(roster), rosterCap, inboxCount));
     }
 
-    public static void handle(LichArchivePacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(msg)));
-        ctx.setPacketHandled(true);
-    }
-
-    /** 客户端处理（从主包隔离，避免专用服务端加载客户端类） */
-    private static void handleClient(LichArchivePacket msg) {
-        ClientPacketHandlers.onArchive(msg);
-    }
-
     /** 发给一个玩家 */
     public static void send(ServerPlayer to, LichArchivePacket msg) {
-        if (to == null || KuvaLich.network == null) {
+        if (to == null || !KuvaNet.ready()) {
             return;
         }
-        KuvaLich.network.send(PacketDistributor.PLAYER.with(() -> to), msg);
+        KuvaNet.toPlayer(to, msg);
     }
 
     // ==================== 小工具 ====================

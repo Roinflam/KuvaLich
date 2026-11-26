@@ -3,16 +3,9 @@ package pers.roinflam.kuvalich.network.packet;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.PacketDistributor;
-import pers.roinflam.kuvalich.KuvaLich;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.capability.RequiemCard;
-import pers.roinflam.kuvalich.client.ClientPacketHandlers;
 import pers.roinflam.kuvalich.config.ModConfig;
-
-import java.util.function.Supplier;
 
 /**
  * 安魂解密进度顶部HUD同步包（服务器 → 客户端）
@@ -25,8 +18,7 @@ import java.util.function.Supplier;
  * <p>阈值由服务端下发（而非客户端读配置），因此 HUD 比例始终与服务端真实进度一致，
  * 不受客户端 ModConfig 是否同步影响。</p>
  *
- * <p>客户端处理逻辑隔离在 {@link #handleClient} 中，仅经 DistExecutor 在客户端调用，
- * 专用服务端不会加载客户端类（参照 ElementDebuffPacket 的做法）。</p>
+ * <p>客户端处理在 {@code client/network} 里登记，专用服务端不会加载客户端类。</p>
  *
  * <p>协议 10 起末尾追加三项：{@code revealedCard}（这次新揭示的是哪张卡，没有为 -1）、
  * {@code riddles}（三枚已揭示的密语，按显示顺序，-1 为未揭示）、{@code lichName}（只在
@@ -211,27 +203,6 @@ public class DecryptionHudPacket {
         return new DecryptionHudPacket(eventType, level, progress, threshold, added, revealedCard, riddles, lichName, usesAfter);
     }
 
-    /**
-     * 处理网络包（仅客户端实际执行渲染层更新）
-     *
-     * @param msg         收到的包
-     * @param ctxSupplier 网络事件上下文
-     */
-    public static void handle(DecryptionHudPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(msg)));
-        ctx.setPacketHandled(true);
-    }
-
-    /**
-     * 客户端处理逻辑（从主包隔离，避免专用服务端加载客户端类）
-     *
-     * @param msg 收到的包
-     */
-    private static void handleClient(DecryptionHudPacket msg) {
-        ClientPacketHandlers.onDecryptionHud(msg);
-    }
-
     // ==================== 服务端发送接口 / Server Send API ====================
 
     /**
@@ -296,9 +267,9 @@ public class DecryptionHudPacket {
      * @param packet       待发送包
      */
     private static void send(ServerPlayer serverPlayer, DecryptionHudPacket packet) {
-        if (KuvaLich.network == null) {
+        if (!KuvaNet.ready()) {
             return;
         }
-        KuvaLich.network.send(PacketDistributor.PLAYER.with(() -> serverPlayer), packet);
+        KuvaNet.toPlayer(serverPlayer, packet);
     }
 }

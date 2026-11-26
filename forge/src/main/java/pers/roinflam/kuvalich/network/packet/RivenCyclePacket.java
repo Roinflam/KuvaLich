@@ -2,10 +2,7 @@ package pers.roinflam.kuvalich.network.packet;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
 import pers.roinflam.kuvalich.world.inventory.RequiemEvolveMenu;
-
-import java.util.function.Supplier;
 
 /**
  * 安魂之融裂罅循环的操作请求（客户端 → 服务器）
@@ -46,18 +43,14 @@ public class RivenCyclePacket {
         return new RivenCyclePacket(buf.readVarInt(), buf.readByte(), buf.readVarInt(), buf.readVarInt());
     }
 
-    public static void handle(RivenCyclePacket msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
-            // 死了（界面要到移出世界时才关）或旁观的不处理
-            if (player == null || !player.isAlive() || player.isSpectator() || msg.action < ROLL || msg.action > SWAP) {
-                return;
-            }
-            if (player.containerMenu instanceof RequiemEvolveMenu menu && menu.containerId == msg.containerId
-                    && menu.stillValid(player)) {
-                menu.handleRivenRequest(player, msg.action, msg.serial, msg.arg);
-            }
-        });
-        ctx.get().setPacketHandled(true);
+    public static void handle(RivenCyclePacket msg, ServerPlayer player) {
+        // 死了（界面要到移出世界时才关）或旁观的不处理
+        if (player == null || !player.isAlive() || player.isSpectator() || msg.action < ROLL || msg.action > SWAP) {
+            return;
+        }
+        if (player.containerMenu instanceof RequiemEvolveMenu menu && menu.containerId == msg.containerId
+                && menu.stillValid(player)) {
+            menu.handleRivenRequest(player, msg.action, msg.serial, msg.arg);
+        }
     }
 }

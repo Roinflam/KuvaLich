@@ -1,15 +1,6 @@
 package pers.roinflam.kuvalich.network.packet;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-import pers.roinflam.kuvalich.client.renderer.ElementDebuffTracker;
-
-import java.util.function.Supplier;
 
 /**
  * 元素 debuff 视觉同步 Packet（S2C）
@@ -17,7 +8,7 @@ import java.util.function.Supplier;
  *
  * <p>服务端在 {@code DynamicAttributeManager.apply} 的同时立即发送本包，
  * 携带目标实体 ID、元素类型、持续 tick 数和等级。客户端收到后立即写入
- * {@link ElementDebuffTracker}，实现无延迟的染色和装饰渲染。</p>
+ * {@code ElementDebuffTracker}，实现无延迟的染色和装饰渲染。</p>
  *
  * <p>与依赖 {@code AttributeModifier} 自动同步相比，本包的优势：
  * <ol>
@@ -58,6 +49,22 @@ public class ElementDebuffPacket {
         this.amplifier = amplifier;
     }
 
+    public int entityId() {
+        return entityId;
+    }
+
+    public String element() {
+        return element;
+    }
+
+    public int durationTicks() {
+        return durationTicks;
+    }
+
+    public int amplifier() {
+        return amplifier;
+    }
+
     /**
      * 将 packet 编码到字节缓冲区
      *
@@ -83,34 +90,5 @@ public class ElementDebuffPacket {
         int durationTicks = buf.readVarInt();
         int amplifier = buf.readVarInt();
         return new ElementDebuffPacket(entityId, element, durationTicks, amplifier);
-    }
-
-    /**
-     * 处理收到的 packet（仅在客户端执行）
-     *
-     * @param msg         收到的 packet
-     * @param ctxSupplier 网络事件上下文
-     */
-    public static void handle(ElementDebuffPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(msg)));
-        ctx.setPacketHandled(true);
-    }
-
-    /**
-     * 客户端实际处理逻辑（从主包隔离，避免专用服务端加载客户端类）
-     *
-     * @param msg 收到的 packet
-     */
-    private static void handleClient(ElementDebuffPacket msg) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) {
-            return;
-        }
-        Entity entity = mc.level.getEntity(msg.entityId);
-        if (!(entity instanceof LivingEntity)) {
-            return;
-        }
-        ElementDebuffTracker.apply(msg.entityId, msg.element, msg.durationTicks, msg.amplifier);
     }
 }

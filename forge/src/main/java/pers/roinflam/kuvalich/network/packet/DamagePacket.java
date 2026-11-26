@@ -3,14 +3,9 @@ package pers.roinflam.kuvalich.network.packet;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.PacketDistributor;
-import pers.roinflam.kuvalich.KuvaLich;
+import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.network.packet.DamageInfo;
-import pers.roinflam.kuvalich.client.renderer.damage.DamageRenderer;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -18,7 +13,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Supplier;
 
 /**
  * 伤害数字显示网络包
@@ -151,6 +145,42 @@ public class DamagePacket {
         this(entityId, amount, colorCode, prefix, suffix, hitShield, mergeGroup, position, DEFAULT_DISPLAY_DURATION);
     }
 
+    public int entityId() {
+        return entityId;
+    }
+
+    public float amount() {
+        return amount;
+    }
+
+    public String colorCode() {
+        return colorCode;
+    }
+
+    public String prefix() {
+        return prefix;
+    }
+
+    public String suffix() {
+        return suffix;
+    }
+
+    public boolean hitShield() {
+        return hitShield;
+    }
+
+    public String mergeGroup() {
+        return mergeGroup;
+    }
+
+    public Vec3 position() {
+        return new Vec3(x, y, z);
+    }
+
+    public long displayDuration() {
+        return displayDuration;
+    }
+
     // ====================== 限流检查 ======================
 
     /**
@@ -260,7 +290,7 @@ public class DamagePacket {
             return;
         }
 
-        KuvaLich.network.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        KuvaNet.toPlayer(player, packet);
     }
 
     /**
@@ -310,38 +340,5 @@ public class DamagePacket {
         Vec3 position = new Vec3(x, y, z);
         return new DamagePacket(entityId, amount, colorCode, prefix, suffix, hitShield, mergeGroup,
                 position, displayDuration);
-    }
-
-    /**
-     * 处理网络包
-     */
-    public static void handle(DamagePacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
-        NetworkEvent.Context context = contextSupplier.get();
-
-        context.enqueueWork(() -> {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(packet));
-        });
-
-        context.setPacketHandled(true);
-    }
-
-    /**
-     * 客户端处理逻辑
-     *
-     * <p>数值非法（≤ 0、NaN、无穷大）或显示时长 ≤ 0 的包直接丢弃，不让一条坏包把合并槽位搞脏。</p>
-     */
-    private static void handleClient(DamagePacket packet) {
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc.level == null) {
-            return;
-        }
-        if (!(packet.amount > 0F) || !Float.isFinite(packet.amount) || packet.displayDuration <= 0L) {
-            return;
-        }
-
-        Vec3 position = new Vec3(packet.x, packet.y, packet.z);
-
-        DamageRenderer.getInstance().addDamage(packet.entityId, packet.mergeGroup, packet.amount,
-                packet.colorCode, packet.prefix, packet.suffix, packet.hitShield, position, packet.displayDuration);
     }
 }

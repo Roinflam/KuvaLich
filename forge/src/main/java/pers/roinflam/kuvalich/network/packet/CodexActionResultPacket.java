@@ -1,12 +1,7 @@
 package pers.roinflam.kuvalich.network.packet;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
 import pers.roinflam.kuvalich.event.ModuleDiscoveryHandler;
-
-import java.util.function.Supplier;
 
 /**
  * 图鉴操作结果包（服务器 → 客户端）
@@ -45,6 +40,14 @@ public class CodexActionResultPacket {
         this.result = result;
     }
 
+    public String discoveryKey() {
+        return discoveryKey;
+    }
+
+    public byte result() {
+        return result;
+    }
+
     /**
      * 用 type + 品质序号拼出发现键再构造。
      *
@@ -67,31 +70,5 @@ public class CodexActionResultPacket {
 
     public static CodexActionResultPacket decode(FriendlyByteBuf buf) {
         return new CodexActionResultPacket(buf.readUtf(256), buf.readByte());
-    }
-
-    // ==================== 客户端处理 ====================
-
-    public static void handle(CodexActionResultPacket msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() ->
-                // 反馈表是客户端专有的，用 DistExecutor 隔开，避免专用服务端 classload 到它
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
-                        pers.roinflam.kuvalich.client.gui.codex.CodexFeedback.push(
-                                msg.discoveryKey, kindOf(msg.result))));
-        ctx.get().setPacketHandled(true);
-    }
-
-    /**
-     * 把线上的结果序号翻译成客户端的动画类型。
-     *
-     * @param result 结果序号
-     * @return 动画类型
-     */
-    @net.minecraftforge.api.distmarker.OnlyIn(Dist.CLIENT)
-    private static pers.roinflam.kuvalich.client.gui.codex.CodexFeedback.Kind kindOf(byte result) {
-        switch (result) {
-            case INSTALLED: return pers.roinflam.kuvalich.client.gui.codex.CodexFeedback.Kind.INSTALLED;
-            case TAKEN: return pers.roinflam.kuvalich.client.gui.codex.CodexFeedback.Kind.TAKEN;
-            default: return pers.roinflam.kuvalich.client.gui.codex.CodexFeedback.Kind.REJECTED;
-        }
     }
 }

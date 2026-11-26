@@ -2,11 +2,8 @@ package pers.roinflam.kuvalich.network.packet;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.world.inventory.RequiemGateMenu;
-
-import java.util.function.Supplier;
 
 /**
  * 灭骸之扉一键补全答案网络包（客户端 → 服务器）
@@ -56,28 +53,24 @@ public class RequiemGateFillPacket {
     /**
      * 服务端处理：校验创造模式与当前菜单后，填入正确答案卡片
      *
-     * @param msg 收到的包
-     * @param ctx 网络事件上下文
+     * @param msg    收到的包
+     * @param player 发包的玩家
      */
-    public static void handle(RequiemGateFillPacket msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
-            if (player == null) {
-                return;
-            }
+    public static void handle(RequiemGateFillPacket msg, ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
 
-            // 安全校验：必须创造模式
-            if (!player.isCreative()) {
-                LogUtil.warn("非创造模式玩家 " + player.getName().getString()
-                        + " 尝试一键补全灭骸之扉答案，已拒绝");
-                return;
-            }
+        // 安全校验：必须创造模式
+        if (!player.isCreative()) {
+            LogUtil.warn("非创造模式玩家 " + player.getName().getString()
+                    + " 尝试一键补全灭骸之扉答案，已拒绝");
+            return;
+        }
 
-            // 当前打开的菜单必须是灭骸之扉，否则忽略
-            if (player.containerMenu instanceof RequiemGateMenu menu) {
-                menu.autoFillAnswerCards(player);
-            }
-        });
-        ctx.get().setPacketHandled(true);
+        // 当前打开的菜单必须是灭骸之扉，否则忽略
+        if (player.containerMenu instanceof RequiemGateMenu menu) {
+            menu.autoFillAnswerCards(player);
+        }
     }
 }

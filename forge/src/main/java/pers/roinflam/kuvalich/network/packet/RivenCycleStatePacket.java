@@ -2,14 +2,10 @@ package pers.roinflam.kuvalich.network.packet;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
 import pers.roinflam.kuvalich.world.inventory.RequiemEvolveMenu;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * 安魂之融裂罅循环的状态（服务器 → 客户端）：每处理完一个 {@link RivenCyclePacket} 都回一个，被拒的也回
@@ -35,6 +31,30 @@ public class RivenCycleStatePacket {
         this.paid = paid;
         this.rolled = rolled;
         this.reason = reason;
+    }
+
+    public int containerId() {
+        return containerId;
+    }
+
+    public int serial() {
+        return serial;
+    }
+
+    public List<ItemStack> candidates() {
+        return candidates;
+    }
+
+    public int paid() {
+        return paid;
+    }
+
+    public int rolled() {
+        return rolled;
+    }
+
+    public byte reason() {
+        return reason;
     }
 
     public static void encode(RivenCycleStatePacket msg, FriendlyByteBuf buf) {
@@ -64,14 +84,5 @@ public class RivenCycleStatePacket {
             list.add(buf.readItem());
         }
         return new RivenCycleStatePacket(id, serial, list, paid, rolled, reason);
-    }
-
-    public static void handle(RivenCycleStatePacket msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() ->
-                // 只在客户端有界面，用 DistExecutor 隔开，专用服务端不加载客户端类
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
-                        pers.roinflam.kuvalich.client.RivenCycleClient.accept(msg.containerId, msg.serial,
-                                msg.candidates, msg.paid, msg.rolled, msg.reason)));
-        ctx.get().setPacketHandled(true);
     }
 }

@@ -1,7 +1,5 @@
 package pers.roinflam.kuvalich.client;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.client.comm.CommHud;
 import pers.roinflam.kuvalich.client.comm.CommLine;
@@ -20,9 +18,9 @@ import pers.roinflam.kuvalich.network.packet.NoticePacket;
 /**
  * 几个服务端 → 客户端的包到了以后的客户端处理
  *
- * <p>包类里只经 {@code DistExecutor} 调到这里，专用服务端不会加载这个类和它引用的客户端类。</p>
+ * <p>只由 {@link pers.roinflam.kuvalich.client.network.KuvaClientPackets} 登记的路由调到这里，
+ * 专用服务端不会加载这个类和它引用的客户端类。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class ClientPacketHandlers {
 
     /** 正在派发的解密 HUD 包；只在 {@link #onDecryptionHud} 执行期间非空 */

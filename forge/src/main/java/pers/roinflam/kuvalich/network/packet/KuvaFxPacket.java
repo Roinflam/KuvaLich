@@ -2,12 +2,6 @@ package pers.roinflam.kuvalich.network.packet;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-import pers.roinflam.kuvalich.client.fx.KuvaFxClient;
-
-import java.util.function.Supplier;
 
 /**
  * 音画效果包（服务器 → 客户端，主通道）
@@ -16,8 +10,8 @@ import java.util.function.Supplier;
  * 声音、粒子、几何、屏幕效果全由客户端按自己的时间轴放，所以声画同帧、客户端的音量和强度选项管得到。
  * 约 20 字节，比原来一次元素触发发二十多个粒子包少一个数量级。</p>
  *
- * <p>字段含义见 {@link pers.roinflam.kuvalich.fx.FxId}。客户端处理隔离在 {@link #handleClient} 里，
- * 只经 DistExecutor 调用，专用服务端不会加载客户端类。</p>
+ * <p>字段含义见 {@link pers.roinflam.kuvalich.fx.FxId}。客户端处理在 {@code client/network} 里登记，
+ * 专用服务端不会加载客户端类。</p>
  */
 public class KuvaFxPacket {
 
@@ -69,16 +63,5 @@ public class KuvaFxPacket {
         int a = buf.readVarInt();
         int b = buf.readVarInt();
         return new KuvaFxPacket(fx, entity, x, y, z, a, b);
-    }
-
-    public static void handle(KuvaFxPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(msg)));
-        ctx.setPacketHandled(true);
-    }
-
-    /** 客户端处理（从主包隔离，避免专用服务端加载客户端类） */
-    private static void handleClient(KuvaFxPacket msg) {
-        KuvaFxClient.handle(msg);
     }
 }

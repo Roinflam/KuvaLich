@@ -2,10 +2,7 @@ package pers.roinflam.kuvalich.network.packet;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
 import pers.roinflam.kuvalich.mercy.MercyServer;
-
-import java.util.function.Supplier;
 
 /**
  * 玩家对一只倒地的玄骸或奴仆请求怜悯之击（客户端 → 服务器）
@@ -33,14 +30,9 @@ public class MercyRequestPacket {
         return new MercyRequestPacket(buf.readVarInt());
     }
 
-    public static void handle(MercyRequestPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ServerPlayer sender = ctx.getSender();
-        ctx.enqueueWork(() -> {
-            if (sender != null) {
-                MercyServer.handleRequest(sender, msg.entityId);
-            }
-        });
-        ctx.setPacketHandled(true);
+    public static void handle(MercyRequestPacket msg, ServerPlayer sender) {
+        if (sender != null) {
+            MercyServer.handleRequest(sender, msg.entityId);
+        }
     }
 }

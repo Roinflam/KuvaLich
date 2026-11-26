@@ -3,18 +3,16 @@ package pers.roinflam.kuvalich.network.packet;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.PacketDistributor;
-import pers.roinflam.kuvalich.KuvaLich;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
+import pers.roinflam.kuvalich.capability.RequiemCard;
+import pers.roinflam.kuvalich.platform.KuvaNet;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
-import java.util.function.Supplier;
 
 /**
  * 模组发现记录同步包（服务器 → 客户端）
@@ -135,33 +133,20 @@ public class ModuleDiscoveryPacket {
     }
 
     /**
-     * 处理网络包
-     *
-     * @param packet          收到的包
-     * @param contextSupplier 网络事件上下文
-     */
-    public static void handle(ModuleDiscoveryPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
-        NetworkEvent.Context context = contextSupplier.get();
-        context.enqueueWork(() -> {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(packet));
-        });
-        context.setPacketHandled(true);
-    }
-
-    /**
-     * 客户端处理：全量包整体替换，增量包做并集合并
+     * 客户端收到后更新缓存：全量包整体替换，增量包做并集合并。
      *
      * @param packet 收到的包
+     * @return 增量包里此前没见过的 key（按包里的顺序），这些才是「刚刚解锁」的；全量包返回空
      */
-    private static void handleClient(ModuleDiscoveryPacket packet) {
+    public static List<String> applyToClientCache(ModuleDiscoveryPacket packet) {
         if (packet.full) {
             // 全量包是登录/重生时的整体同步，不是「刚刚解锁」，不触发解锁动画 ——
             // 否则每次进世界都会有几百个格子一起闪。
             clientDiscoveredCache = new HashSet<>(packet.discoveredTypes);
-            return;
+            return List.of();
         }
         if (packet.discoveredTypes.isEmpty()) {
-            return;
+            return List.of();
         }
         // 写时复制：新建集合后整体替换引用，避免读线程看到中间状态
         Set<String> previous = clientDiscoveredCache;
@@ -169,21 +154,14 @@ public class ModuleDiscoveryPacket {
         merged.addAll(packet.discoveredTypes);
         clientDiscoveredCache = merged;
 
-        // 增量包里此前没见过的，才是真正「刚刚解锁」的，给它们排一段解锁动画。
-        //    服务端可能把同一个 key 重复发过来（比如反复捡同一种卡），
-        //    用 previous 做差集就能把重复的挡掉。
-        boolean anyNew = false;
+        // 服务端可能把同一个 key 重复发过来（比如反复捡同一种卡），用 previous 做差集就能把重复的挡掉
+        List<String> fresh = new ArrayList<>();
         for (String key : packet.discoveredTypes) {
             if (!previous.contains(key)) {
-                anyNew = true;
-                pers.roinflam.kuvalich.client.gui.codex.CodexFeedback.push(
-                        key, pers.roinflam.kuvalich.client.gui.codex.CodexFeedback.Kind.UNLOCKED);
+                fresh.add(key);
             }
         }
-        // 真有新模组时补一声提示（全量包在上面已经返回，登录和背包扫描不会响）
-        if (anyNew) {
-            pers.roinflam.kuvalich.client.fx.script.ItemFx.onModuleDiscovered();
-        }
+        return fresh;
     }
 
     // ==================== 客户端查询接口 / Client Query API ====================
@@ -273,13 +251,11 @@ public class ModuleDiscoveryPacket {
         if (player == null) {
             return;
         }
-        player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).ifPresent(requiemCard -> {
+        RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+        if (requiemCard != null) {
             Set<String> discovered = requiemCard.getDiscoveredModules();
-            KuvaLich.network.send(
-                    PacketDistributor.PLAYER.with(() -> player),
-                    new ModuleDiscoveryPacket(discovered, true)
-            );
-        });
+            KuvaNet.toPlayer(player, new ModuleDiscoveryPacket(discovered, true));
+        }
     }
 
     /**
@@ -296,19 +272,14 @@ public class ModuleDiscoveryPacket {
         if (player == null || discoveryKey == null || discoveryKey.isEmpty()) {
             return false;
         }
-        boolean[] isNew = {false};
-        player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).ifPresent(requiemCard -> {
-            if (requiemCard.discoverModule(discoveryKey)) {
-                isNew[0] = true;
-                // 增量同步：只发这一条新 key
-                Set<String> delta = new HashSet<>(2);
-                delta.add(discoveryKey);
-                KuvaLich.network.send(
-                        PacketDistributor.PLAYER.with(() -> player),
-                        new ModuleDiscoveryPacket(delta, false)
-                );
-            }
-        });
-        return isNew[0];
+        RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+        if (requiemCard == null || !requiemCard.discoverModule(discoveryKey)) {
+            return false;
+        }
+        // 增量同步：只发这一条新 key
+        Set<String> delta = new HashSet<>(2);
+        delta.add(discoveryKey);
+        KuvaNet.toPlayer(player, new ModuleDiscoveryPacket(delta, false));
+        return true;
     }
 }

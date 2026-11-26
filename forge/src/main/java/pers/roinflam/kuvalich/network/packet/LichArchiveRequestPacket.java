@@ -3,13 +3,11 @@ package pers.roinflam.kuvalich.network.packet;
 import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
 import pers.roinflam.kuvalich.nemesis.LichArchiveService;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 /**
  * 打开玄骸档案时向服务端要数据（客户端 → 服务器，空包）
@@ -34,15 +32,10 @@ public class LichArchiveRequestPacket {
         return new LichArchiveRequestPacket();
     }
 
-    public static void handle(LichArchiveRequestPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context ctx = ctxSupplier.get();
-        ServerPlayer sender = ctx.getSender();
-        ctx.enqueueWork(() -> {
-            if (sender != null && allow(sender.getUUID())) {
-                LichArchiveService.handleRequest(sender);
-            }
-        });
-        ctx.setPacketHandled(true);
+    public static void handle(LichArchiveRequestPacket msg, ServerPlayer sender) {
+        if (sender != null && allow(sender.getUUID())) {
+            LichArchiveService.handleRequest(sender);
+        }
     }
 
     private static boolean allow(UUID id) {
