@@ -704,7 +704,7 @@ public final class MercyClient {
     }
 
     @SubscribeEvent(order = 6)
-    public static void onClientTickEnd(ClientTickEvent.Post event) {
+    public static void onClientTickPost(ClientTickEvent.Post event) {
         if (!BY_TARGET.isEmpty()) {
             // 不画世界的帧（窗口最小化之类）也照样推进
             for (Exec e : BY_TARGET.values().toArray(new Exec[0])) {
@@ -715,7 +715,7 @@ public final class MercyClient {
     }
 
     @SubscribeEvent(order = 6)
-    public static void onClientTick(ClientTickEvent.Pre event) {
+    public static void onClientTickPre(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             if (!BY_TARGET.isEmpty()) {
