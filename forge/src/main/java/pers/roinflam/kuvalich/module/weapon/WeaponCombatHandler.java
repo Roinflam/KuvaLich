@@ -19,19 +19,19 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.player.ArrowLooseEvent;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.ArrowLooseEvent;
+import pers.roinflam.kuvalich.bus.event.AttackEntityEvent;
+import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
+import pers.roinflam.kuvalich.bus.event.EntityTickEvent;
+import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
+import pers.roinflam.kuvalich.bus.event.LivingEntityUseItemEvent;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.compat.curios.CuriosCompat;
 import pers.roinflam.kuvalich.compat.tacz.WarframeTaczBridge;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -160,7 +160,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>其余行为（多槽位加成、击杀叠层、处决、真伤等）与原版完全一致。</p>
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class WeaponCombatHandler {
 
     // ========== 溅射重入防护 / Splash Re-entry Guard ==========
@@ -555,7 +555,7 @@ public class WeaponCombatHandler {
      *
      * @param evt 玩家攻击实体事件
      */
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST, order = 1)
     public static void onAttackEntity(AttackEntityEvent evt) {
         Player player = evt.getEntity();
         if (player.level().isClientSide()) {
@@ -601,12 +601,10 @@ public class WeaponCombatHandler {
      *
      * @param evt tick 事件
      */
-    @SubscribeEvent
-    public static void onServerTickEnd(TickEvent.ServerTickEvent evt) {
-        if (evt.phase == TickEvent.Phase.END) {
-            MELEE_ATTACK_STRENGTH.remove();
-            VANILLA_ATTACK_DEPTH.get()[0] = 0;
-        }
+    @SubscribeEvent(order = 8)
+    public static void onServerTickEnd(ServerTickEvent.Post evt) {
+        MELEE_ATTACK_STRENGTH.remove();
+        VANILLA_ATTACK_DEPTH.get()[0] = 0;
     }
 
     /**
@@ -639,7 +637,7 @@ public class WeaponCombatHandler {
      * <p>非开光武器造成的伤害：交给 {@link DamageDisplayTracker#registerPlain} 登记普通白字，
      * 该方法在 {@code damageDisplay} 关闭时直接返回，默认配置下没有任何开销。</p>
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 2)
     public static void onLivingHurt(@Nonnull LivingHurtEvent evt) {
         // 溅射派生伤害不做模组结算，避免远程溅射被当成近战重复计算
         if (SPLASH_REENTRY.get()) {
@@ -1587,7 +1585,7 @@ public class WeaponCombatHandler {
      * <p>这是防泄漏的主路径：怪物几乎总在 DOT 跑完前被打死，
      * 任务自身的轮数递减逻辑永远走不到头。LOWEST 优先级，让其它模组的死亡处理先跑完。</p>
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 3)
     public static void onLivingDeathClearDot(LivingDeathEvent evt) {
         LivingEntity entity = evt.getEntity();
         if (entity == null || entity.level().isClientSide()) {
@@ -1602,7 +1600,7 @@ public class WeaponCombatHandler {
      *
      * <p>覆盖死亡之外的移除场景：区块卸载、指令 kill、跨维度传送、实体 discard。</p>
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onEntityLeaveLevelClearDot(EntityLeaveLevelEvent evt) {
         if (evt.getLevel().isClientSide()) {
             return;
@@ -1617,8 +1615,8 @@ public class WeaponCombatHandler {
     /**
      * 每秒检测一次武器攻击速度和攻击距离属性，通过动态属性系统应用
      */
-    @SubscribeEvent
-    public static void onLivingTick(@Nonnull LivingEvent.LivingTickEvent evt) {
+    @SubscribeEvent(order = 1)
+    public static void onLivingTick(@Nonnull EntityTickEvent.Pre evt) {
         LivingEntity entity = evt.getEntity();
         if (entity.level().isClientSide()) return;
         if (!entity.isAlive()) return;
@@ -1677,7 +1675,7 @@ public class WeaponCombatHandler {
     /**
      * 使用物品Tick事件：处理射速减速
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onLivingEntityUseItemTick(@Nonnull LivingEntityUseItemEvent.Tick evt) {
         LivingEntity entity = evt.getEntity();
         ItemStack usingItem = evt.getItem();
@@ -1705,9 +1703,12 @@ public class WeaponCombatHandler {
 
     /**
      * 生物Tick事件：处理射速加速
+     *
+     * <p>排在 {@link #onLivingTick} 后面：Forge 上同类两个监听的先后每次开服都可能不同，线上多数是这个顺序。
+     * 一个改攻速和攻击距离属性，一个推进物品使用进度，互不读对方的结果</p>
      */
-    @SubscribeEvent
-    public static void onLivingTickForFiringRate(@Nonnull LivingEvent.LivingTickEvent evt) {
+    @SubscribeEvent(order = 2)
+    public static void onLivingTickForFiringRate(@Nonnull EntityTickEvent.Pre evt) {
         LivingEntity entity = evt.getEntity();
         if (!entity.isUsingItem()) return;
         ItemStack usingItem = entity.getUseItem();
@@ -1776,7 +1777,7 @@ public class WeaponCombatHandler {
     /**
      * 弓箭释放事件：处理多重射击（仅Player触发）
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onArrowLoose(ArrowLooseEvent evt) {
         Player player = evt.getEntity();
         if (!evt.getEntity().level().isClientSide()) {

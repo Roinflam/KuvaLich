@@ -6,18 +6,17 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.EntityTravelToDimensionEvent;
+import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.nemesis.FinaleSettlement;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.utils.InventoryUtil;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.List;
 
@@ -42,13 +41,13 @@ import java.util.List;
  * （死亡不掉落、墓碑类模组照常接手）。这时能力数据可能已经失效，关界面那次写回不一定生效，
  * 幻纹格不丢东西靠的是每次操作当场写回。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class RequiemMenuLogoutGuard {
 
     private RequiemMenuLogoutGuard() {
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST, order = 1)
     public static void closeRequiemMenuBeforeSave(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !isRequiemMenu(player.containerMenu)) {
             return;
@@ -56,7 +55,7 @@ public final class RequiemMenuLogoutGuard {
         returnCarriedAndClose(player);
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void closeArmoryBeforeDeath(LivingDeathEvent event) {
         if (!event.isCanceled() && event.getEntity() instanceof ServerPlayer player
                 && player.containerMenu instanceof RequiemWarframeTableMenu) {
@@ -70,7 +69,7 @@ public final class RequiemMenuLogoutGuard {
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void closeArmoryBeforeTravel(EntityTravelToDimensionEvent event) {
         if (!event.isCanceled() && event.getEntity() instanceof ServerPlayer player
                 && player.containerMenu instanceof RequiemWarframeTableMenu) {

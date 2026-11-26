@@ -5,12 +5,12 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.ServerStoppedEvent;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -22,7 +22,6 @@ import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 import pers.roinflam.kuvalich.utils.RandomUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,7 +37,7 @@ import java.util.UUID;
  * 清账那一步只剩写 NBT。落定只动玩家数据和背包，不往世界里生成任何东西，所以盘上只可能是
  * 「有玄骸」「没玄骸、有账」「没账」三种之一，登录补落定不会重复发。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class FinaleSettlement {
 
     public enum Choice {
@@ -230,11 +229,8 @@ public final class FinaleSettlement {
 
     // ==================== 巡检 ====================
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    @SubscribeEvent(order = 6)
+    public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         int now = server.getTickCount();
         if (now % PATROL_PERIOD != 0) {
@@ -267,7 +263,7 @@ public final class FinaleSettlement {
         Inbox.patrol(p);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
             try {
@@ -278,7 +274,7 @@ public final class FinaleSettlement {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 6)
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
             ORPHAN_SINCE.remove(p.getUUID());
@@ -286,7 +282,7 @@ public final class FinaleSettlement {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 6)
     public static void onServerStopped(ServerStoppedEvent event) {
         ORPHAN_SINCE.clear();
         Inbox.clearAll();

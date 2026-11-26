@@ -2,9 +2,10 @@
 package pers.roinflam.kuvalich.module;
 
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerTickEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
 
 import java.util.HashMap;
@@ -16,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 击杀叠加效果管理器
  * Kill Stack Manager
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class KillStackManager {
 
     /**
@@ -356,21 +357,21 @@ public class KillStackManager {
      * <p>另一种设计是把 {@code ticksUntilDecay} 与下线时间戳一起持久化到 capability，
      * 登录时按真实流逝时间补扣层数。现状是两头不靠，所以这里选「下线即清空」。</p>
      */
-    @SubscribeEvent
-    public static void onPlayerLoggedOut(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent evt) {
+    @SubscribeEvent(order = 10)
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent evt) {
         clearStacks(evt.getEntity());
     }
 
     /**
      * 玩家Tick事件 - 处理叠层衰减
      */
-    @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent evt) {
-        if (evt.phase != TickEvent.Phase.START || evt.player.level().isClientSide()) {
+    @SubscribeEvent(order = 2)
+    public static void onPlayerTick(PlayerTickEvent.Pre evt) {
+        if (evt.getEntity().level().isClientSide()) {
             return;
         }
 
-        Player player = evt.player;
+        Player player = evt.getEntity();
         UUID playerUUID = player.getUUID();
 
         Map<StackType, StackData> playerData = PLAYER_STACKS.get(playerUUID);

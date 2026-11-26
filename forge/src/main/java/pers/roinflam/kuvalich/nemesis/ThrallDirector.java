@@ -8,12 +8,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.ServerStoppedEvent;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -21,7 +21,6 @@ import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
 import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.worldgen.KuvaSpawnLimiter;
 
 import java.util.ArrayDeque;
@@ -56,7 +55,7 @@ import java.util.function.Predicate;
  * <p>倒数只放内存，下线删掉，上线、刚诞生玄骸时从头数一整个间隔。小时额度的记录按主世界 gameTime 记，
  * 下线不删（不然重登就清零），关服清掉。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class ThrallDirector {
 
     private static final int PERIOD = 20;
@@ -94,11 +93,8 @@ public final class ThrallDirector {
     private ThrallDirector() {
     }
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    @SubscribeEvent(order = 2)
+    public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % PERIOD != 0) {
             return;
@@ -113,13 +109,13 @@ public final class ThrallDirector {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         // 小时额度不删：下线重登不能清零
         SQUADS.remove(event.getEntity().getUUID());
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onServerStopped(ServerStoppedEvent event) {
         SQUADS.clear();
         HOURLY.clear();

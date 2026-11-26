@@ -20,11 +20,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.RegisterCommandsEvent;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -63,7 +63,7 @@ import java.util.stream.Stream;
  *   <li>{@code /kuvalich director <玩家>}：玄骸、幼体、奴仆小队三边导演眼下的状态。</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class NemesisCommand {
 
     /** {@code down} 召出来的那只离玩家几格 */
@@ -86,7 +86,7 @@ public final class NemesisCommand {
     private NemesisCommand() {
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         register(event.getDispatcher());
     }

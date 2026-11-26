@@ -3,12 +3,13 @@ package pers.roinflam.kuvalich.nemesis;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.ServerStoppedEvent;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
@@ -79,7 +80,7 @@ public final class LichComms {
     }
 
     /** 通讯窗传输层里「玄骸叫什么、长什么样」由这里回答（别处直接调 {@link KuvaComm#sayLich} 时也走它） */
-    @SubscribeEvent
+    @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void onCommonSetup(FMLCommonSetupEvent event) {
         KuvaComm.setLichResolver(LichComms::resolveForTransport);
     }
@@ -315,19 +316,19 @@ public final class LichComms {
 
     // ==================== 记录的清理 ====================
 
-    /** 下线删记录、关服清空（FORGE 总线） */
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+    /** 下线删记录、关服清空 */
+    @EventBusSubscriber
     public static final class Cleanup {
 
         private Cleanup() {
         }
 
-        @SubscribeEvent
+        @SubscribeEvent(order = 4)
         public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
             MEMORY.remove(event.getEntity().getUUID());
         }
 
-        @SubscribeEvent
+        @SubscribeEvent(order = 4)
         public static void onServerStopped(ServerStoppedEvent event) {
             MEMORY.clear();
         }

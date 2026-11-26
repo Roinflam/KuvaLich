@@ -20,23 +20,23 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.event.entity.item.ItemTossEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.event.entity.player.PlayerContainerEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.AttackEntityEvent;
+import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
+import pers.roinflam.kuvalich.bus.event.ItemTossEvent;
+import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
+import pers.roinflam.kuvalich.bus.event.LivingEntityUseItemEvent;
+import pers.roinflam.kuvalich.bus.event.LivingIncomingDamageEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerContainerEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerInteractEvent;
+import pers.roinflam.kuvalich.bus.event.ServerStoppingEvent;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -62,7 +62,6 @@ import pers.roinflam.kuvalich.utils.InventoryUtil;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -90,7 +89,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * 玄骸挣开站起来（下一段满血、护盾回满）接着打；第三次全对才终结；哪一刀错了照旧升级逃走。
  * 倒地到时没人处决，玄骸把这段血回满站起来，连着三次没人处决才逃走。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class MercyServer {
 
     // ==================== 时刻（tick，从处决开始算） ====================
@@ -1293,11 +1292,8 @@ public final class MercyServer {
 
     // ==================== 每 tick 推进 ====================
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    @SubscribeEvent(order = 10)
+    public static void onServerTick(ServerTickEvent.Post event) {
         serverTicks++;
         if (!GRACE.isEmpty()) {
             GRACE.values().removeIf(until -> until < serverTicks);
@@ -1577,8 +1573,8 @@ public final class MercyServer {
     // ==================== 事件：锁定、无敌、中断 ====================
 
     /** 处决者在处决中和解锁后的余量里不受伤；绕过无敌的（/kill）挡不住 */
-    @SubscribeEvent(priority = EventPriority.HIGH)
-    public static void onLivingAttack(LivingAttackEvent event) {
+    @SubscribeEvent(priority = EventPriority.HIGH, order = 1)
+    public static void onLivingAttack(LivingIncomingDamageEvent event) {
         Entity e = event.getEntity();
         if (!(e instanceof ServerPlayer) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return;
@@ -1589,49 +1585,49 @@ public final class MercyServer {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onAttackEntity(AttackEntityEvent event) {
         if (isLocked(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         if (isLocked(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (isLocked(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         if (isLocked(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         if (isLocked(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
         if (isLocked(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onUseItemStart(LivingEntityUseItemEvent.Start event) {
         if (isLocked(event.getEntity())) {
             event.setCanceled(true);
@@ -1644,7 +1640,7 @@ public final class MercyServer {
      * 只管玩家自己扔的（Q、界面里往外扔，扔出的物品记着是谁扔的）。/give 和任务奖励这类「发东西」
      * 先把整份放进背包、再扔一个只播拾取动画的假掉落物，也走扔物事件，把它放回背包就多出一件。
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onItemToss(ItemTossEvent event) {
         Player p = event.getPlayer();
         if (!isLocked(p)) {
@@ -1698,14 +1694,14 @@ public final class MercyServer {
         return kept;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onContainerOpen(PlayerContainerEvent.Open event) {
         if (isLocked(event.getEntity()) && event.getEntity() instanceof ServerPlayer sp) {
             sp.closeContainer();
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 11)
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             onExecutorGone(sp, Gone.LOGOUT);
@@ -1714,14 +1710,14 @@ public final class MercyServer {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 3)
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             onExecutorGone(sp, Gone.DIMENSION);
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 4)
     public static void onLivingDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp && !event.isCanceled()) {
             onExecutorGone(sp, Gone.DEATH);
@@ -1731,8 +1727,10 @@ public final class MercyServer {
     /**
      * 处决收尾那一下必须真死。莱特兰「不死」词条这类复活会取消死亡事件并回满血，目标就一直站着：
      * 处决者视角回不来、进度也不加。这里最后一个处理，撤掉取消、血量压回 0，原版死亡流程照常走完
+     * <p>同档排在 {@link #onLivingDeath} 后面：Forge 按反射顺序登记同类里的监听，这两个谁先谁后每次开服都可能不同，
+     * 线上多数是这个顺序。两个管的实体不重叠（这里只管玄骸，那边只管玩家），先后不影响结果</p>
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true, order = 5)
     public static void onFinishingBlowCanceled(LivingDeathEvent event) {
         if (event.isCanceled() && event.getEntity() instanceof AbstractKuva target
                 && !target.level().isClientSide && target.isMercyFinishing()) {
@@ -1742,7 +1740,7 @@ public final class MercyServer {
     }
 
     /** 目标被别的东西直接移除（别的模组 discard、区块卸载）当中断；处决者离开世界同理 */
-    @SubscribeEvent
+    @SubscribeEvent(order = 3)
     public static void onLeaveLevel(EntityLeaveLevelEvent event) {
         if (event.getLevel().isClientSide() || ACTIVE.isEmpty()) {
             return;
@@ -1759,7 +1757,7 @@ public final class MercyServer {
     }
 
     /** 关服：已经定案的把给玩家的那部分做完（按消灭落定、进度），其余全部清掉。落定的东西随玩家数据一起存盘 */
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onServerStopping(ServerStoppingEvent event) {
         for (Exec e : new ArrayList<>(ACTIVE)) {
             if (e.finished || !e.settled) {

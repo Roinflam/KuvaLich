@@ -91,7 +91,7 @@ public final class RequiemGateTests {
         // 断线重连：下线时先关界面再存档，存档读回来，再开一次三张都在
         RequiemGateMenu beforeLogout = open(p, 3);
         p.containerMenu = beforeLogout;
-        RequiemMenuLogoutGuard.closeRequiemMenuBeforeSave(new PlayerEvent.PlayerLoggedOutEvent(p));
+        RequiemMenuLogoutGuard.closeRequiemMenuBeforeSave(new pers.roinflam.kuvalich.bus.event.PlayerEvent.PlayerLoggedOutEvent(p));
         h.assertTrue(p.containerMenu == p.inventoryMenu, "下线时扉应当先关掉");
         card.deserializeNBT(card.serializeNBT());
         RequiemGateMenu afterLogin = open(p, 4);
@@ -295,14 +295,14 @@ public final class RequiemGateTests {
                 "登录时第 3 格重复的 VOME 拿掉：" + savedNames(card));
         h.assertTrue(findCard(p, VOME) >= 0 && countCards(p) == 1, "拿掉的那张进了背包");
         // 没有重复的登录什么都不动
-        RequiemGateMenu.DuplicateCardLoginCheck.onLoggedIn(new PlayerEvent.PlayerLoggedInEvent(p));
+        RequiemGateMenu.DuplicateCardLoginCheck.onLoggedIn(new pers.roinflam.kuvalich.bus.event.PlayerEvent.PlayerLoggedInEvent(p));
         h.assertTrue(countSaved(card) == 2 && countCards(p) == 1, "没有重复时登录不该动卡");
 
         // 死着登录：先不动，开扉时再退
         p.getInventory().clearContent();
         card.setThreeCard(new ItemStack(cardItem(KHRA)));
         p.setHealth(0.0F);
-        RequiemGateMenu.DuplicateCardLoginCheck.onLoggedIn(new PlayerEvent.PlayerLoggedInEvent(p));
+        RequiemGateMenu.DuplicateCardLoginCheck.onLoggedIn(new pers.roinflam.kuvalich.bus.event.PlayerEvent.PlayerLoggedInEvent(p));
         h.assertTrue(countSaved(card) == 3 && countCards(p) == 0, "死亡界面上登录先不动：" + savedNames(card));
         p.setHealth(p.getMaxHealth());
         RequiemGateMenu menu = open(p, 1);

@@ -4,6 +4,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -21,17 +22,18 @@ import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.TridentItem;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.event.entity.living.LivingHealEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.EntityJoinLevelEvent;
+import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
+import pers.roinflam.kuvalich.bus.event.LivingEvent;
+import pers.roinflam.kuvalich.bus.event.LivingHealEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerTickEvent;
+import pers.roinflam.kuvalich.bus.event.ServerStoppedEvent;
 import pers.roinflam.kuvalich.module.KillStackManager;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributeManager;
@@ -74,7 +76,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 在 Mohist 这类混合端上被插件线程触碰时，可能在扩容时形成链表环，
  * 表现为主线程 CPU 100% 且不抛任何异常。</p>
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class WarframeEffectHandler {
 
     /**
@@ -109,7 +111,7 @@ public class WarframeEffectHandler {
 
     // ========== 实体加入世界 / Entity Join Level ==========
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onEntityJoinLevel(@Nonnull EntityJoinLevelEvent evt) {
         if (!evt.getLevel().isClientSide() && evt.getEntity() instanceof Player) {
             // 预留位置：可以在这里初始化玩家数据
@@ -122,7 +124,7 @@ public class WarframeEffectHandler {
      * 玩家登录时同步战甲模组数据到客户端
      * 延迟1tick确保 Capability 已就绪
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 5)
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
@@ -139,7 +141,7 @@ public class WarframeEffectHandler {
      * 使用 LOW 优先级确保在 CapabilityRegistryHandler 的克隆逻辑之后执行
      * 延迟1tick确保新实体的 Capability 已完全初始化
      */
-    @SubscribeEvent(priority = EventPriority.LOW)
+    @SubscribeEvent(priority = EventPriority.LOW, order = 1)
     public static void onPlayerClone(PlayerEvent.Clone event) {
         if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
@@ -157,8 +159,8 @@ public class WarframeEffectHandler {
      * - 攻击时：设置护盾冷却、击杀检测
      * 击杀时增加叠层后立即同步到客户端
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onLivingDamage(LivingDamageEvent evt) {
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 2)
+    public static void onLivingDamage(LivingDamageEvent.Pre evt) {
         if (!evt.getEntity().level().isClientSide()) {
             DamageSource damageSource = evt.getSource();
 
@@ -227,8 +229,8 @@ public class WarframeEffectHandler {
 
     // ========== 跳跃增益 / Jump Boost ==========
 
-    @SubscribeEvent
-    public static void onLivingJump(net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent evt) {
+    @SubscribeEvent(order = 1)
+    public static void onLivingJump(LivingEvent.LivingJumpEvent evt) {
         if (!evt.getEntity().level().isClientSide() && evt.getEntity() instanceof Player) {
             Player player = (Player) evt.getEntity();
 
@@ -282,31 +284,22 @@ public class WarframeEffectHandler {
      *    现有 ItemEntity 装不下的余量另起新实体，每堆不超过该物品的堆叠上限，
      *    而不再把余量堆成一个超堆叠的实体。
      *
-     * @param evt 掉落事件
+     * @param victim 死者
+     * @param source 致死的伤害来源
+     * @param drops  这次的掉落，就地增删
      */
-    /**
-     * 必须是 {@link EventPriority#LOWEST}：本方法要在<b>所有</b>改掉落数量的模组之后跑。
-     *
-     * <p>别的模组也常在同一个事件上挂一条战利品倍率，优先级 NORMAL、
-     * 在 {@code onServerStarting} 才注册。而本模组走 {@code @Mod.EventBusSubscriber} 在 mod 构造期注册，
-     * 同优先级下按注册顺序派发，
-     * 结果是本模组<b>先</b>跑。先跑的一方无论怎么钳制总量，后跑的那一方都会在钳好的结果上
-     * 再乘一次，钳制形同虚设（10 腐肉 → 本模组夹到 64 → 别家 ×5 → 320）。
-     * 改成 LOWEST 之后本模组最后跑，看到的是各家都乘完的结果，这时候钳才钳得住。</p>
-     */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onLivingDrops(LivingDropsEvent evt) {
-        if (evt.getEntity().level().isClientSide()) {
+    public static void applyDrops(LivingEntity victim, DamageSource source, Collection<ItemEntity> drops) {
+        if (victim.level().isClientSide()) {
             return;
         }
-        if (!(evt.getEntity() instanceof Animal || evt.getEntity() instanceof Monster || isCustomNpc(evt.getEntity()))) {
+        if (!(victim instanceof Animal || victim instanceof Monster || isCustomNpc(victim))) {
             return;
         }
-        Entity lastHit = evt.getSource().getEntity();
+        Entity lastHit = source.getEntity();
         Player player;
-        if (evt.getEntity().getPersistentData().hasUUID(LOOT_OWNER_KEY)) {
+        if (victim.getPersistentData().hasUUID(LOOT_OWNER_KEY)) {
             // 掉落归属玩家：按他的词条算，不看最后一击是谁；他不在线就不乘
-            player = lootOwner(evt.getEntity());
+            player = lootOwner(victim);
             if (player == null) {
                 return;
             }
@@ -326,7 +319,7 @@ public class WarframeEffectHandler {
         // 只认这次伤害来源的玩家自己的枪：掉落归属给了别人时（别人补的刀），只算归属玩家的战甲词条
         // 按 UUID 比：重生、重连后伤害来源上挂的可能还是旧的玩家对象
         if (lastHit != null && lastHit.getUUID().equals(player.getUUID())) {
-            rawModuleValue += getGunLootDropValue(evt.getSource(), player);
+            rawModuleValue += getGunLootDropValue(source, player);
         }
 
         // 应用配置中的生效倍率百分比
@@ -336,7 +329,6 @@ public class WarframeEffectHandler {
         // 最终掉落倍率 = 1 + 缩放后的模组值
         double itemDropMultiplier = 1.0 + scaledModuleValue;
 
-        Collection<ItemEntity> drops = evt.getDrops();
 
         // 倍率 <= 0 时：清除所有非装备掉落物（装备、武器、工具原样保留）
         if (itemDropMultiplier <= 0) {
@@ -448,6 +440,14 @@ public class WarframeEffectHandler {
         // 所以加进这个集合的新实体照常生成，不需要自己 addFreshEntity。
         drops.addAll(spilled);
         drops.removeIf(drop -> drop.getItem().isEmpty());
+    }
+
+    /**
+     * 外部服务端模组 按名字反射调它（世界 BOSS 自己收走掉落后补乘倍率），名字和签名别改。
+     * 这个方法和这个类都不能挂 Forge 订阅：掉落倍率只在 {@link WarframeDropsListener} 挂一处，两边都挂普通怪的战利品就乘两次。
+     */
+    public static void onLivingDrops(LivingDropsEvent evt) {
+        applyDrops(evt.getEntity(), evt.getSource(), evt.getDrops());
     }
 
     /**
@@ -576,7 +576,7 @@ public class WarframeEffectHandler {
 
     // ========== 治疗倍率 / Heal Multiplier ==========
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onLivingHeal(LivingHealEvent evt) {
         if (!evt.getEntity().level().isClientSide() && evt.getEntity() instanceof Player) {
             Player player = (Player) evt.getEntity();
@@ -605,7 +605,7 @@ public class WarframeEffectHandler {
      *
      * @param evt 挖掘速度事件
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void onBreakSpeed(PlayerEvent.BreakSpeed evt) {
         Player player = evt.getEntity();
 
@@ -694,148 +694,146 @@ public class WarframeEffectHandler {
 
     // ========== 玩家Tick / Player Tick ==========
 
-    @SubscribeEvent
-    public static void onPlayerTick(@Nonnull TickEvent.PlayerTickEvent evt) {
-        if (!evt.player.level().isClientSide()) {
-            if (evt.phase.equals(TickEvent.Phase.START)) {
-                @Nonnull Player player = evt.player;
-                if (player.isAlive()) {
+    @SubscribeEvent(order = 1)
+    public static void onPlayerTick(@Nonnull PlayerTickEvent.Pre evt) {
+        if (!evt.getEntity().level().isClientSide()) {
+            @Nonnull Player player = evt.getEntity();
+            if (player.isAlive()) {
 
-                    // ═══ 每秒：护盾恢复 ═══
-                    if (player.level().getGameTime() % 20 == 0) {
-                        if (cooldownTicks.containsKey(player.getUUID())) {
-                            if (cooldownTicks.get(player.getUUID()) > 1) {
-                                cooldownTicks.put(player.getUUID(),
-                                        cooldownTicks.get(player.getUUID()) - 1);
-                            } else {
-                                cooldownTicks.remove(player.getUUID());
-                            }
+                // ═══ 每秒：护盾恢复 ═══
+                if (player.level().getGameTime() % 20 == 0) {
+                    if (cooldownTicks.containsKey(player.getUUID())) {
+                        if (cooldownTicks.get(player.getUUID()) > 1) {
+                            cooldownTicks.put(player.getUUID(),
+                                    cooldownTicks.get(player.getUUID()) - 1);
                         } else {
-                            HashMap<String, Double> attributes = WarframeModuleHandler.getCachedAttributes(player);
-                            WarframeModuleHandler.applyWarframeKillStackEffects(player, attributes);
-
-                            double shield = attributes.getOrDefault("shield", 0.0);
-                            double fixedShield = attributes.getOrDefault("fixedShield", 0.0);
-
-                            if (fixedShield > 0) {
-                                double cappedShield = Math.max(0.0, fixedShield);
-                                if (cappedShield > 0) {
-                                    float currentShield = player.getAbsorptionAmount();
-                                    if (currentShield < cappedShield) {
-                                        double shieldRecoveryRate = 1 + attributes.getOrDefault("shieldRecoveryRate", 0.0);
-                                        player.setAbsorptionAmount((float) Math.min(
-                                                cappedShield,
-                                                currentShield + cappedShield * 0.01 * shieldRecoveryRate
-                                        ));
-                                    } else if (currentShield > cappedShield) {
-                                        player.setAbsorptionAmount((float) cappedShield);
-                                    }
-                                }
-                            } else if (shield > 0) {
-                                double shieldCap = player.getMaxHealth() * shield * ModConfig.KUVA_LICH.shieldCapMultiplier.get();
-                                float currentShield = player.getAbsorptionAmount();
-
-                                if (currentShield < shieldCap) {
-                                    double shieldRecoveryRate = 1 + attributes.getOrDefault("shieldRecoveryRate", 0.0);
-                                    player.setAbsorptionAmount((float) Math.min(
-                                            shieldCap,
-                                            currentShield + shieldCap * 0.01 * shieldRecoveryRate
-                                    ));
-                                } else if (currentShield > shieldCap) {
-                                    player.setAbsorptionAmount((float) shieldCap);
-                                }
-                            }
+                            cooldownTicks.remove(player.getUUID());
                         }
-                    }
-
-                    // ═══ 每0.25秒：属性效果 + 战甲模组同步 + 固定上限 ═══
-                    if (player.level().getGameTime() % 5 == 0) {
+                    } else {
                         HashMap<String, Double> attributes = WarframeModuleHandler.getCachedAttributes(player);
                         WarframeModuleHandler.applyWarframeKillStackEffects(player, attributes);
 
-                        // ═══ 生命值系统 ═══
-                        double fixedHealth = attributes.getOrDefault("fixedHealth", 0.0);
-                        if (fixedHealth > 0) {
-                            applyFixedHealthCap(player, fixedHealth);
-                        } else {
-                            AttributeInstance maxHealthAttribute = player.getAttribute(Attributes.MAX_HEALTH);
-                            if (maxHealthAttribute != null) {
-                                AttributeModifier oldModifier = maxHealthAttribute.getModifier(FIXED_HEALTH_MODIFIER_UUID);
-                                if (oldModifier != null) {
-                                    maxHealthAttribute.removeModifier(oldModifier);
+                        double shield = attributes.getOrDefault("shield", 0.0);
+                        double fixedShield = attributes.getOrDefault("fixedShield", 0.0);
+
+                        if (fixedShield > 0) {
+                            double cappedShield = Math.max(0.0, fixedShield);
+                            if (cappedShield > 0) {
+                                float currentShield = player.getAbsorptionAmount();
+                                if (currentShield < cappedShield) {
+                                    double shieldRecoveryRate = 1 + attributes.getOrDefault("shieldRecoveryRate", 0.0);
+                                    player.setAbsorptionAmount((float) Math.min(
+                                            cappedShield,
+                                            currentShield + cappedShield * 0.01 * shieldRecoveryRate
+                                    ));
+                                } else if (currentShield > cappedShield) {
+                                    player.setAbsorptionAmount((float) cappedShield);
                                 }
                             }
+                        } else if (shield > 0) {
+                            double shieldCap = player.getMaxHealth() * shield * ModConfig.KUVA_LICH.shieldCapMultiplier.get();
+                            float currentShield = player.getAbsorptionAmount();
 
-                            double health = attributes.getOrDefault("health", 0.0);
-                            if (health >= 0.1) {
-                                int level = (int) (health / 0.1) - 1;
-                                DynamicAttributeManager.apply(player, DynamicAttributes.HEALTH.createInstance(6, level));
-                            } else if (health <= -0.1) {
-                                int level = (int) (-health / 0.1) - 1;
-                                level = Math.min(level, 8);
-                                DynamicAttributeManager.apply(player, DynamicAttributes.NEGATIVE_HEALTH.createInstance(6, level));
+                            if (currentShield < shieldCap) {
+                                double shieldRecoveryRate = 1 + attributes.getOrDefault("shieldRecoveryRate", 0.0);
+                                player.setAbsorptionAmount((float) Math.min(
+                                        shieldCap,
+                                        currentShield + shieldCap * 0.01 * shieldRecoveryRate
+                                ));
+                            } else if (currentShield > shieldCap) {
+                                player.setAbsorptionAmount((float) shieldCap);
                             }
-
-                            limitHealthToMax(player);
                         }
+                    }
+                }
 
-                        // ═══ 护甲系统 ═══
-                        double fixedArmor = attributes.getOrDefault("fixedArmor", 0.0);
-                        if (fixedArmor > 0) {
-                            applyFixedArmorCap(player, fixedArmor);
-                        } else {
-                            AttributeInstance armorAttribute = player.getAttribute(Attributes.ARMOR);
-                            if (armorAttribute != null) {
-                                AttributeModifier oldModifier = armorAttribute.getModifier(FIXED_ARMOR_MODIFIER_UUID);
-                                if (oldModifier != null) {
-                                    armorAttribute.removeModifier(oldModifier);
-                                }
-                            }
+                // ═══ 每0.25秒：属性效果 + 战甲模组同步 + 固定上限 ═══
+                if (player.level().getGameTime() % 5 == 0) {
+                    HashMap<String, Double> attributes = WarframeModuleHandler.getCachedAttributes(player);
+                    WarframeModuleHandler.applyWarframeKillStackEffects(player, attributes);
 
-                            double armor = attributes.getOrDefault("armor", 0.0);
-                            if (armor >= 0.1) {
-                                int level = (int) (armor / 0.1) - 1;
-                                DynamicAttributeManager.apply(player, DynamicAttributes.ARMOR.createInstance(6, level));
-                            } else if (armor <= -0.1) {
-                                int level = (int) (-armor / 0.1) - 1;
-                                DynamicAttributeManager.apply(player, DynamicAttributes.NEGATIVE_ARMOR.createInstance(6, level));
+                    // ═══ 生命值系统 ═══
+                    double fixedHealth = attributes.getOrDefault("fixedHealth", 0.0);
+                    if (fixedHealth > 0) {
+                        applyFixedHealthCap(player, fixedHealth);
+                    } else {
+                        AttributeInstance maxHealthAttribute = player.getAttribute(Attributes.MAX_HEALTH);
+                        if (maxHealthAttribute != null) {
+                            AttributeModifier oldModifier = maxHealthAttribute.getModifier(FIXED_HEALTH_MODIFIER_UUID);
+                            if (oldModifier != null) {
+                                maxHealthAttribute.removeModifier(oldModifier);
                             }
                         }
 
-                        // ═══ 其他属性 ═══
-                        double sprintSpeed = attributes.getOrDefault("sprintSpeed", 0.0);
-                        if (sprintSpeed >= 0.1) {
-                            int level = (int) (sprintSpeed / 0.1) - 1;
-                            DynamicAttributeManager.apply(player, DynamicAttributes.MOVEMENT_SPEED.createInstance(6, level));
-                        } else if (sprintSpeed <= -0.1) {
-                            int level = (int) (-sprintSpeed / 0.1) - 1;
-                            DynamicAttributeManager.apply(player, DynamicAttributes.NEGATIVE_MOVEMENT_SPEED.createInstance(6, level));
+                        double health = attributes.getOrDefault("health", 0.0);
+                        if (health >= 0.1) {
+                            int level = (int) (health / 0.1) - 1;
+                            DynamicAttributeManager.apply(player, DynamicAttributes.HEALTH.createInstance(6, level));
+                        } else if (health <= -0.1) {
+                            int level = (int) (-health / 0.1) - 1;
+                            level = Math.min(level, 8);
+                            DynamicAttributeManager.apply(player, DynamicAttributes.NEGATIVE_HEALTH.createInstance(6, level));
                         }
 
-                        double knockbackResistance = attributes.getOrDefault("knockbackResistance", 0.0);
-                        if (knockbackResistance >= 0.1) {
-                            int level = (int) (knockbackResistance / 0.1) - 1;
-                            DynamicAttributeManager.apply(player, DynamicAttributes.KNOCKBACK_RESISTANCE.createInstance(6, level));
-                        } else if (knockbackResistance <= -0.1) {
-                            int level = (int) (-knockbackResistance / 0.1) - 1;
-                            DynamicAttributeManager.apply(player, DynamicAttributes.NEGATIVE_KNOCKBACK_RESISTANCE.createInstance(6, level));
+                        limitHealthToMax(player);
+                    }
+
+                    // ═══ 护甲系统 ═══
+                    double fixedArmor = attributes.getOrDefault("fixedArmor", 0.0);
+                    if (fixedArmor > 0) {
+                        applyFixedArmorCap(player, fixedArmor);
+                    } else {
+                        AttributeInstance armorAttribute = player.getAttribute(Attributes.ARMOR);
+                        if (armorAttribute != null) {
+                            AttributeModifier oldModifier = armorAttribute.getModifier(FIXED_ARMOR_MODIFIER_UUID);
+                            if (oldModifier != null) {
+                                armorAttribute.removeModifier(oldModifier);
+                            }
                         }
 
-                        double reachDistance = attributes.getOrDefault("reachDistance", 0.0);
-                        if (reachDistance >= 0.1) {
-                            int level = (int) (reachDistance / 0.1) - 1;
-                            DynamicAttributeManager.apply(player, DynamicAttributes.REACH_DISTANCE.createInstance(6, level));
-                        } else if (reachDistance <= -0.1) {
-                            int level = (int) (-reachDistance / 0.1) - 1;
-                            DynamicAttributeManager.apply(player, DynamicAttributes.NEGATIVE_REACH_DISTANCE.createInstance(6, level));
+                        double armor = attributes.getOrDefault("armor", 0.0);
+                        if (armor >= 0.1) {
+                            int level = (int) (armor / 0.1) - 1;
+                            DynamicAttributeManager.apply(player, DynamicAttributes.ARMOR.createInstance(6, level));
+                        } else if (armor <= -0.1) {
+                            int level = (int) (-armor / 0.1) - 1;
+                            DynamicAttributeManager.apply(player, DynamicAttributes.NEGATIVE_ARMOR.createInstance(6, level));
                         }
+                    }
 
-                        // 战甲模组同步（替代原 DiggingSpeedPacket）
-                        // 定期脏检测：模组槽变更、击杀叠层衰减等变化会被捕获
-                        // 击杀时的叠层增加已在 onLivingDamage 中立即同步
-                        if (player instanceof ServerPlayer serverPlayer) {
-                            WarframeModuleSyncPacket.syncIfChanged(serverPlayer);
-                        }
+                    // ═══ 其他属性 ═══
+                    double sprintSpeed = attributes.getOrDefault("sprintSpeed", 0.0);
+                    if (sprintSpeed >= 0.1) {
+                        int level = (int) (sprintSpeed / 0.1) - 1;
+                        DynamicAttributeManager.apply(player, DynamicAttributes.MOVEMENT_SPEED.createInstance(6, level));
+                    } else if (sprintSpeed <= -0.1) {
+                        int level = (int) (-sprintSpeed / 0.1) - 1;
+                        DynamicAttributeManager.apply(player, DynamicAttributes.NEGATIVE_MOVEMENT_SPEED.createInstance(6, level));
+                    }
+
+                    double knockbackResistance = attributes.getOrDefault("knockbackResistance", 0.0);
+                    if (knockbackResistance >= 0.1) {
+                        int level = (int) (knockbackResistance / 0.1) - 1;
+                        DynamicAttributeManager.apply(player, DynamicAttributes.KNOCKBACK_RESISTANCE.createInstance(6, level));
+                    } else if (knockbackResistance <= -0.1) {
+                        int level = (int) (-knockbackResistance / 0.1) - 1;
+                        DynamicAttributeManager.apply(player, DynamicAttributes.NEGATIVE_KNOCKBACK_RESISTANCE.createInstance(6, level));
+                    }
+
+                    double reachDistance = attributes.getOrDefault("reachDistance", 0.0);
+                    if (reachDistance >= 0.1) {
+                        int level = (int) (reachDistance / 0.1) - 1;
+                        DynamicAttributeManager.apply(player, DynamicAttributes.REACH_DISTANCE.createInstance(6, level));
+                    } else if (reachDistance <= -0.1) {
+                        int level = (int) (-reachDistance / 0.1) - 1;
+                        DynamicAttributeManager.apply(player, DynamicAttributes.NEGATIVE_REACH_DISTANCE.createInstance(6, level));
+                    }
+
+                    // 战甲模组同步（替代原 DiggingSpeedPacket）
+                    // 定期脏检测：模组槽变更、击杀叠层衰减等变化会被捕获
+                    // 击杀时的叠层增加已在 onLivingDamage 中立即同步
+                    if (player instanceof ServerPlayer serverPlayer) {
+                        WarframeModuleSyncPacket.syncIfChanged(serverPlayer);
                     }
                 }
             }
@@ -844,12 +842,12 @@ public class WarframeEffectHandler {
 
     // ========== 玩家退出清理 / Player Logout Cleanup ==========
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 8)
     public static void onServerStopped(ServerStoppedEvent evt) {
         WarframeModuleHandler.clearServerCache();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 9)
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent evt) {
         UUID uuid = evt.getEntity().getUUID();
         cooldownTicks.remove(uuid);

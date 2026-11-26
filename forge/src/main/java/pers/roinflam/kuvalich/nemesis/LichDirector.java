@@ -15,15 +15,15 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.ServerStoppedEvent;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -39,7 +39,6 @@ import pers.roinflam.kuvalich.network.packet.LichStatePacket;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -62,7 +61,7 @@ import java.util.UUID;
  * 换位、Boss 条血量；其余（怒气上涨、到点检查、离场条件、随机嘲讽、Boss 条成员）每 20 tick 走一遍
  * {@link #tickHunt}。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class LichDirector {
 
     // ==================== 节奏 ====================
@@ -553,9 +552,9 @@ public final class LichDirector {
 
     // ==================== 事件 ====================
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || HUNTS.isEmpty()) {
+    @SubscribeEvent(order = 4)
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (HUNTS.isEmpty()) {
             return;
         }
         MinecraftServer server = event.getServer();
@@ -578,7 +577,7 @@ public final class LichDirector {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             onLogin(player);
@@ -586,7 +585,7 @@ public final class LichDirector {
     }
 
     /** 下线：在场的那只按「主人下线」离场（演出给附近别的人看），记录删掉；卡不碰，下次登录补算 */
-    @SubscribeEvent
+    @SubscribeEvent(order = 3)
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
@@ -602,7 +601,7 @@ public final class LichDirector {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
@@ -618,7 +617,7 @@ public final class LichDirector {
         h.dirty = true;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         Hunt h = HUNTS.get(event.getEntity().getUUID());
         if (h != null) {
@@ -626,7 +625,7 @@ public final class LichDirector {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onClone(PlayerEvent.Clone event) {
         Hunt h = HUNTS.get(event.getEntity().getUUID());
         if (h != null) {
@@ -635,7 +634,7 @@ public final class LichDirector {
     }
 
     /** 主人死了：凶手是它 → 「把你打死」，别的东西 → 「你死了」；嘲讽 +0.5 秒，离场 +3 秒 */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 2)
     public static void onLivingDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
@@ -657,7 +656,7 @@ public final class LichDirector {
      * 只认有攻击者的伤害：岩浆、着火、窒息、溺水、仙人掌这类环境伤害不算交手，不然卡在火里、
      * 被沙砾闷住的玄骸永远判不成晾着。被人点着以后的持续燃烧没有攻击者，点火那一下已经记过了
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntity().level().isClientSide) {
             return;
@@ -677,7 +676,7 @@ public final class LichDirector {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 3)
     public static void onServerStopped(ServerStoppedEvent event) {
         for (Hunt h : HUNTS.values()) {
             closeBossBar(h);

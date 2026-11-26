@@ -19,17 +19,17 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.LivingChangeTargetEvent;
+import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
+import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.RegisterCommandsEvent;
+import pers.roinflam.kuvalich.bus.event.ServerStoppedEvent;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.fx.FxId;
@@ -57,7 +57,7 @@ import java.util.UUID;
  * 在场、上膛这些临时状态只放内存。在场靠实体引用核：被 /kill、虚空、区块卸载、别的模组 discard 移走时
  * 实体回调 {@link #onAllyRemoved}，每秒巡检再把已移除的清一遍。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class AllyDirector {
 
     private static final int PERIOD = 20;
@@ -341,11 +341,8 @@ public final class AllyDirector {
 
     // ==================== 巡检 ====================
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    @SubscribeEvent(order = 7)
+    public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         long now = now(server);
         if (!HIT_THIS_TICK.isEmpty()) {
@@ -430,8 +427,8 @@ public final class AllyDirector {
     // ==================== 事件 ====================
 
     /** 只记一笔，判定放到 tick 末尾。主人自己出手也记成「交手中」 */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onLivingDamage(LivingDamageEvent event) {
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
+    public static void onLivingDamage(LivingDamageEvent.Pre event) {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide) {
             return;
@@ -447,7 +444,7 @@ public final class AllyDirector {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide) {
@@ -470,7 +467,7 @@ public final class AllyDirector {
      * 盟友是 Monster，铁傀儡、守卫类模组、狼会按「敌对」去打它。不是敌对生物的、有主人的一律不许选它当目标；
      * 敌对生物照常可以回头打它
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onChangeTarget(LivingChangeTargetEvent event) {
         if (!(event.getNewTarget() instanceof KuvaMasterEntity ally) || !ally.isAlly()) {
             return;
@@ -482,14 +479,14 @@ public final class AllyDirector {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 4)
     public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
             LOGIN_AT.put(p.getUUID(), now(p.server));
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 7)
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID id = event.getEntity().getUUID();
         departOf(id, null);
@@ -499,12 +496,12 @@ public final class AllyDirector {
         HIT_THIS_TICK.remove(id);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         departOf(event.getEntity().getUUID(), null);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 7)
     public static void onServerStopped(ServerStoppedEvent event) {
         PRESENT.clear();
         TRIGGERS.clear();
@@ -515,7 +512,7 @@ public final class AllyDirector {
 
     // ==================== 管理命令 /kuvalich ally ... ====================
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         register(event.getDispatcher());
     }

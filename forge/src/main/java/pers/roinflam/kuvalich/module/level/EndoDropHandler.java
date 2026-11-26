@@ -5,9 +5,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
@@ -25,13 +25,13 @@ import javax.annotation.Nonnull;
  *
  * @author RoinFlam
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class EndoDropHandler {
 
     /**
      * 监听生物死亡事件，处理内融核心掉落
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onLivingDeath(@Nonnull LivingDeathEvent event) {
         if (!ModuleLevelHelper.isLevelSystemEnabled()) { return; }
         if (event.getEntity().level().isClientSide()) { return; }

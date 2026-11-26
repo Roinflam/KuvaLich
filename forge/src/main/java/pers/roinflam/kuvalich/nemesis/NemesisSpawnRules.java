@@ -2,18 +2,16 @@ package pers.roinflam.kuvalich.nemesis;
 
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.MobSpawnEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.EntityJoinLevelEvent;
+import pers.roinflam.kuvalich.bus.event.MobSpawnEvent;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -37,7 +35,7 @@ import java.util.Set;
  * 演示用的目标一律跳过。拦的时候都用取消事件，不在事件里 discard()：那时实体已经算进世界，
  * 会多出一帧同步包和一次「移出世界」回调。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class NemesisSpawnRules {
 
     /** 这些来源的玄骸一律不让进世界 */
@@ -66,15 +64,15 @@ public final class NemesisSpawnRules {
         return spawnType != null && BLOCKED.contains(spawnType);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onPositionCheck(MobSpawnEvent.PositionCheck event) {
         if (event.getEntity() instanceof KuvaMasterEntity
                 && (event.getSpawner() != null || event.getSpawnType() == MobSpawnType.SPAWNER)) {
-            event.setResult(Event.Result.DENY);
+            event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGH)
+    @SubscribeEvent(priority = EventPriority.HIGH, order = 1)
     public static void onJoinLevel(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof KuvaMasterEntity lich)) {
             return;
@@ -109,9 +107,9 @@ public final class NemesisSpawnRules {
         lich.markWild();
     }
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || PURGED.isEmpty()) {
+    @SubscribeEvent(order = 3)
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (PURGED.isEmpty()) {
             return;
         }
         for (Map.Entry<ChunkPos, Integer> entry : PURGED.entrySet()) {

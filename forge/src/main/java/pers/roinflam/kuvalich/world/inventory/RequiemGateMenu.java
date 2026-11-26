@@ -12,14 +12,14 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
@@ -28,7 +28,6 @@ import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.InventoryUtil;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.List;
 
@@ -501,13 +500,13 @@ public class RequiemGateMenu extends AbstractContainerMenu {
     }
 
     /** 登录时查一次存档里的重复卡。死亡界面上登录的先不动（这时放进背包，重生不保留物品栏就没了），等开扉时再查 */
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+    @EventBusSubscriber
     public static final class DuplicateCardLoginCheck {
 
         private DuplicateCardLoginCheck() {
         }
 
-        @SubscribeEvent
+        @SubscribeEvent(order = 1)
         public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
             if (event.getEntity() instanceof ServerPlayer player && player.isAlive()) {
                 returnDuplicateCards(player);

@@ -27,11 +27,11 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.RegisterCommandsEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
@@ -65,7 +65,7 @@ import java.util.function.Predicate;
  * <p>根节点 {@code /kuvalich} 和 {@code /kuvalich lich} 共用：Brigadier 合并同名节点时保留先注册那个的权限要求，
  * 两边都写权限 2，这里的 {@code mercy} 节点自己再要求一次。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class MercyCommand {
 
     /** 准星找目标的距离（格） */
@@ -120,7 +120,7 @@ public final class MercyCommand {
     private MercyCommand() {
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 3)
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         register(event.getDispatcher());
     }

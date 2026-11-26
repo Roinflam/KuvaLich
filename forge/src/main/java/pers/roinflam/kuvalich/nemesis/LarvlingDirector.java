@@ -8,12 +8,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.ServerStoppedEvent;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -23,7 +23,6 @@ import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,7 +46,7 @@ import java.util.UUID;
  *
  * <p>开销：每 20 tick 每个玩家几次比较；只有到点那一次才找落点（最多 24 次射线检测，找不到下一秒再试）。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class LarvlingDirector {
 
     /** 慢循环间隔（tick） */
@@ -89,11 +88,8 @@ public final class LarvlingDirector {
 
     // ==================== 事件 ====================
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    @SubscribeEvent(order = 5)
+    public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % PERIOD != 0) {
             return;
@@ -108,7 +104,7 @@ public final class LarvlingDirector {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 3)
     public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             track(player).loginAt = now(player.server);
@@ -116,7 +112,7 @@ public final class LarvlingDirector {
     }
 
     /** 下线：没倒地的幼体就地消散，记录删掉（计时在卡上，刷出来时已经记成 2 分钟） */
-    @SubscribeEvent
+    @SubscribeEvent(order = 5)
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         Track t = TRACKS.remove(event.getEntity().getUUID());
         if (t != null && t.larvling != null && !t.larvling.isRemoved()) {
@@ -124,7 +120,7 @@ public final class LarvlingDirector {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 5)
     public static void onServerStopped(ServerStoppedEvent event) {
         TRACKS.clear();
     }

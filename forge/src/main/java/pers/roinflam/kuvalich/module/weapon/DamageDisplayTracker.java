@@ -6,10 +6,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.network.packet.DamagePacket;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -73,7 +73,7 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * @author RoinFlam
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public final class DamageDisplayTracker {
 
     // ========== 常量 / Constants ==========
@@ -697,11 +697,8 @@ public final class DamageDisplayTracker {
      *
      * @param evt 服务端 tick 事件
      */
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent evt) {
-        if (evt.phase != TickEvent.Phase.END) {
-            return;
-        }
+    @SubscribeEvent(order = 9)
+    public static void onServerTick(ServerTickEvent.Post evt) {
         if (PENDING.isEmpty()) {
             return;
         }
@@ -725,7 +722,7 @@ public final class DamageDisplayTracker {
      *
      * @param evt 玩家下线事件（仅服务端触发）
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 8)
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent evt) {
         DamagePacket.cleanupPlayer(evt.getEntity().getUUID());
     }
