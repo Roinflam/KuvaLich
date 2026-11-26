@@ -1,3 +1,4 @@
+// Adapted from Minecraft Forge's SlotItemHandler (LGPL-2.1).
 package pers.roinflam.kuvalich.inventory;
 
 import net.minecraft.world.Container;

@@ -1,13 +1,11 @@
+// Adapted from Minecraft Forge's ItemStackHandler and ItemHandlerHelper (LGPL-2.1).
 package pers.roinflam.kuvalich.inventory;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
-import java.lang.reflect.Method;
+import java.util.function.BiPredicate;
 
 /**
  * 界面里的临时格子，两个加载器共用。行为逐条照 Forge 1.20.1 的 ItemStackHandler：
@@ -167,35 +165,18 @@ public class KuvaItemHandler {
         return (!a.hasTag() || a.getTag().equals(b.getTag())) && capsCompatible(a, b);
     }
 
-    // Forge 给 ItemStack 补的 areCapsCompatible（能力数据不同的不叠）。common 对纯原版编译、点不到它，
-    // 按名字找一次；Fabric 上没有这个方法，物品也没有能力，一律算兼容
-    private static final MethodHandle CAPS_COMPATIBLE = findCapsCompatible();
+    // 两件物品的附加数据（Forge 的能力）能不能叠，由平台在入口里注入：Forge 是 areCapsCompatible，Fabric 一律兼容。
+    // 没注入就调用直接报错，不能默认当兼容，否则能力数据不同的两件会叠成一格、后放进来那件的数据就丢了
+    private static volatile BiPredicate<ItemStack, ItemStack> capsCompatibility;
 
-    private static MethodHandle findCapsCompatible() {
-        for (Method m : ItemStack.class.getMethods()) {
-            if (m.getName().equals("areCapsCompatible") && m.getParameterCount() == 1
-                    && m.getParameterTypes()[0].isAssignableFrom(ItemStack.class)
-                    && m.getReturnType() == boolean.class) {
-                try {
-                    return MethodHandles.publicLookup().unreflect(m)
-                            .asType(MethodType.methodType(boolean.class, ItemStack.class, ItemStack.class));
-                } catch (IllegalAccessException e) {
-                    throw new IllegalStateException("ItemStack.areCapsCompatible 存在但调不到", e);
-                }
-            }
-        }
-        return null;
+    public static void setCapsCompatibility(@NotNull BiPredicate<ItemStack, ItemStack> rule) {
+        capsCompatibility = rule;
     }
 
     private static boolean capsCompatible(ItemStack a, ItemStack b) {
-        if (CAPS_COMPATIBLE == null)
-            return true;
-        try {
-            return (boolean) CAPS_COMPATIBLE.invokeExact(a, b);
-        } catch (RuntimeException | Error e) {
-            throw e;
-        } catch (Throwable t) {
-            throw new RuntimeException(t);
-        }
+        BiPredicate<ItemStack, ItemStack> rule = capsCompatibility;
+        if (rule == null)
+            throw new IllegalStateException("KuvaItemHandler.setCapsCompatibility 还没调过，平台入口里要先注入叠堆的能力比较");
+        return rule.test(a, b);
     }
 }
