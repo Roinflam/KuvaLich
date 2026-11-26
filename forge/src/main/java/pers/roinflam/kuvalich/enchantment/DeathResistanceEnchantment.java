@@ -8,10 +8,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
@@ -20,7 +20,6 @@ import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 
 import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 死亡抵抗附魔
@@ -32,7 +31,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 注意：具体的死亡抵抗逻辑需要在LivingDeathEvent中实现
  * Note: Specific death resistance logic needs to be implemented in LivingDeathEvent
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public class DeathResistanceEnchantment extends AbstractEnchantment {
 
     // 常量定义 / Constants
@@ -70,8 +69,8 @@ public class DeathResistanceEnchantment extends AbstractEnchantment {
      *
      * @param evt 伤害事件
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onLivingDamage(LivingDamageEvent evt) {
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 3)
+    public static void onLivingDamage(LivingDamageEvent.Pre evt) {
         if (!(evt.getEntity() instanceof Player player) || player.level().isClientSide()) {
             return;
         }

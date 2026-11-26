@@ -1,9 +1,6 @@
 package pers.roinflam.kuvalich.utils;
 
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.common.MinecraftForge;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import javax.annotation.Nonnull;
@@ -20,7 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * 用于在服务器tick中延迟执行或周期执行任务。
  * 使用单一全局监听器管理所有任务，避免每个任务单独注册事件总线的性能开销。
  *
- * <p>性能优化（本次）：{@code TaskManager.onServerTick} 原先每 tick 都无条件
+ * <p>性能优化（本次）：{@code TaskManager.tickStart} 原先每 tick 都无条件
  * {@code new ArrayList<>()} 来收集待删任务，即使本 tick 一个任务都没结束。
  * 元素 DOT 场景下任务数常年不为空，等于每 tick 白送一个短命对象给 GC。
  * 现改为惰性分配：只有真的有任务完成时才创建列表。</p>
@@ -201,7 +198,6 @@ public abstract class SynchronizationTask implements Runnable {
      * - 减少事件总线的遍历开销
      * - 线程安全
      */
-    @Mod.EventBusSubscriber
     private static class TaskManager {
 
         /** 任务列表（线程安全）/ Task list (thread-safe) */
@@ -238,27 +234,22 @@ public abstract class SynchronizationTask implements Runnable {
         }
 
         /**
-         * 确保已注册到事件总线（只注册一次）
+         * 第一次排任务时才接上服务端 tick（只接一次）。
+         * 不进自带总线：Forge 上这个监听一直是此刻才登记的，挪到构造期会换掉它在 tick 监听表里的位置。
          */
         private synchronized void ensureRegistered() {
             if (!registered) {
                 registered = true;
-                MinecraftForge.EVENT_BUS.register(this);
+                Services.platform().hookTaskTicker(this::tickStart);
             }
         }
 
         /**
-         * 服务器tick事件处理
+         * 服务端 tick 开头跑一轮
          *
          * <p>待删列表惰性分配：本 tick 无任务结束时不产生任何对象。</p>
          */
-        @SubscribeEvent
-        public void onServerTick(@Nonnull TickEvent.ServerTickEvent evt) {
-            // 只在START阶段处理（与原版一致）
-            if (evt.phase != TickEvent.Phase.START) {
-                return;
-            }
-
+        void tickStart() {
             // 无任务时跳过
             if (tasks.isEmpty()) {
                 return;

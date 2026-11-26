@@ -12,11 +12,11 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.BlockEvent;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 
 import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -29,7 +29,6 @@ import pers.roinflam.kuvalich.item.module.weapon.WeaponUncommonModule;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeCommonModule;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeRareModule;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeUncommonModule;
-import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.utils.RandomUtil;
 
 /**
@@ -44,7 +43,7 @@ import pers.roinflam.kuvalich.utils.RandomUtil;
  * 修复：dropModules 现在读取 moduleWeaponRatio 配置而非硬编码75
  * 修复：onBreak 使用 LOW 优先级，避免暮色森林等模组结界区方块复原时重复触发掉落
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public class RequiemDestroyedEnchantment extends AbstractEnchantment {
 
     private static final int MIN_ENCHANTABILITY = 35;
@@ -87,7 +86,7 @@ public class RequiemDestroyedEnchantment extends AbstractEnchantment {
                 "requiem_destroyed");
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onBreakSpeed(PlayerEvent.BreakSpeed evt) {
         Block block = evt.getState().getBlock();
         if (!isRequiemBlock(block)) {
@@ -127,7 +126,7 @@ public class RequiemDestroyedEnchantment extends AbstractEnchantment {
      *
      * @param evt 方块破坏事件
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void onBreak(BlockEvent.BreakEvent evt) {
         // 检查事件是否已被其他模组取消（暮色森林结界保护等）
         if (evt.isCanceled()) {

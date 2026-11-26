@@ -9,9 +9,11 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 import pers.roinflam.kuvalich.base.item.AbstractModule;
+import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.config.ClothConfigScreen;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -19,6 +21,8 @@ import pers.roinflam.kuvalich.config.ModuleConfig;
 import pers.roinflam.kuvalich.config.custom.CustomModuleManager;
 import pers.roinflam.kuvalich.init.*;
 import pers.roinflam.kuvalich.network.NetworkRegistryHandler;
+import pers.roinflam.kuvalich.scan.KuvaSubscribers;
+import pers.roinflam.kuvalich.scan.SubscriberSide;
 import pers.roinflam.kuvalich.init.KuvaLichCreativeTabs;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -115,6 +119,14 @@ public class KuvaLich {
         }
 
         modEventBus.addListener(CapabilityRegistryHandler::registerCapabilities);
+
+        // 照构建时生成的订阅清单把订阅类登记到本模组总线：先两端的，客户端再登记仅客户端的。
+        // 放在构造函数最后，和 FML 按注解登记订阅类的时机一样（模组实例建好之后）
+        int subscribers = KuvaSubscribers.register(SubscriberSide.BOTH, KuvaBus::register).size();
+        if (FMLEnvironment.dist.isClient()) {
+            subscribers += KuvaSubscribers.register(SubscriberSide.CLIENT, KuvaBus::register).size();
+        }
+        LogUtil.debug("事件订阅类登记完成，共 " + subscribers + " 个");
 
         LogUtil.info("赤毒玄骸模组构造函数执行完成");
     }

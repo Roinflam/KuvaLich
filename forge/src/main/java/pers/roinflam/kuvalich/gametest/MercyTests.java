@@ -28,9 +28,9 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.KuvaBus;
+import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -1316,7 +1316,8 @@ public final class MercyTests {
             return;
         }
         listening = true;
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, LivingDeathEvent.class, e -> {
+        // 排在同档最后，和原来 addListener 挂在 LOWEST 末尾一样：处决收尾撤掉取消之后再看
+        KuvaBus.get().on(LivingDeathEvent.class, EventPriority.LOWEST, true, Integer.MAX_VALUE, e -> {
             if (!e.isCanceled()) {
                 DIED.add(e.getEntity().getUUID());
             }

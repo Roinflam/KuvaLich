@@ -5,9 +5,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.ItemEntityPickupEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -30,7 +30,7 @@ import pers.roinflam.kuvalich.utils.RandomUtil;
  * 本人的动作栏写「谁拿走了你的什么」（每次都写）；0.25 秒后它在通讯窗里嘲讽一句
  * （通讯有限流：没收类 30 秒一句，刚说过别的话也会让开，其余的只有动作栏）。</p>
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class ConfiscationHandler {
 
     /** 演出广播半径 */
@@ -38,8 +38,8 @@ public class ConfiscationHandler {
     /** 嘲讽排在没收演出开始后多久（tick），和演出里那一下对上 */
     private static final int COMM_DELAY_TICKS = 5;
 
-    @SubscribeEvent
-    public static void onItemPickup(EntityItemPickupEvent event) {
+    @SubscribeEvent(order = 1)
+    public static void onItemPickup(ItemEntityPickupEvent.Pre event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }

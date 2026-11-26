@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.MinecraftForge;
+import pers.roinflam.kuvalich.platform.Services;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
@@ -421,7 +421,7 @@ public final class EphemeraSlotTests {
         stay.setCanceled(true);
         RequiemMenuLogoutGuard.closeArmoryBeforeTravel(stay);
         h.assertTrue(q.containerMenu == qm, "传送被取消就不动");
-        MinecraftForge.EVENT_BUS.post(new EntityTravelToDimensionEvent(q, Level.NETHER));
+        Services.testing().fireTravelToDimension(q, Level.NETHER);
         h.assertTrue(q.containerMenu == q.inventoryMenu && q.getInventory().countItem(KuvaLichItems.EPHEMERA.get()) == 1
                 && wm(q).getEphemera().isEmpty(), "跨维度前先关界面、放回背包");
         h.succeed();

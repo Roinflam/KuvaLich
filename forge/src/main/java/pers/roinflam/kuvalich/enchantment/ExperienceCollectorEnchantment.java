@@ -7,13 +7,12 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.BlockEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 
 import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 经验之运附魔
@@ -22,7 +21,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 效果：挖掘方块时额外获得经验
  * Effect: Gain extra experience when mining blocks
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public class ExperienceCollectorEnchantment extends AbstractEnchantment {
 
     // 常量定义 / Constants
@@ -39,7 +38,7 @@ public class ExperienceCollectorEnchantment extends AbstractEnchantment {
                 "experience_collector");
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onBreak(BlockEvent.BreakEvent evt) {
         if (evt.getExpToDrop() <= 0) {
             return;

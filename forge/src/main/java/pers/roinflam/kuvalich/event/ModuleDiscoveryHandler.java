@@ -4,10 +4,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.PlayerTickEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.ItemEntityPickupEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.base.item.AbstractWeaponModule;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
@@ -16,7 +17,6 @@ import pers.roinflam.kuvalich.item.module.weapon.*;
 import pers.roinflam.kuvalich.item.module.warframe.*;
 import pers.roinflam.kuvalich.network.packet.ModuleDiscoveryPacket;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 模组发现记录事件处理器
@@ -32,7 +32,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 发现记录键格式从纯 type 升级为 type:rarityOrder，
  *    同一 type 不同品质的模组独立记录。
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public class ModuleDiscoveryHandler {
 
     /** 定期扫描间隔（tick），100 = 5秒 / Periodic scan interval (ticks), 100 = 5 seconds */
@@ -55,8 +55,8 @@ public class ModuleDiscoveryHandler {
      * <p>换成拾取后事件就只有真拿到才会走到这里，
      * {@code getStack()} 给的正是实际进了背包的那份拷贝。</p>
      */
-    @SubscribeEvent
-    public static void onItemPickup(PlayerEvent.ItemPickupEvent event) {
+    @SubscribeEvent(order = 1)
+    public static void onItemPickup(ItemEntityPickupEvent.Post event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
@@ -67,7 +67,7 @@ public class ModuleDiscoveryHandler {
      * 路径2：玩家登录时扫描背包 + 同步
      * Path 2: Scan inventory on login + sync
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 7)
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
@@ -83,11 +83,10 @@ public class ModuleDiscoveryHandler {
     /**
      * 路径4：定期背包扫描（兜底）
      */
-    @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        if (event.player.level().isClientSide) return;
-        if (!(event.player instanceof ServerPlayer player)) return;
+    @SubscribeEvent(order = 4)
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (event.getEntity().level().isClientSide) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (player.tickCount % SCAN_INTERVAL != 0) return;
 
         boolean anyNew = scanInventory(player);
@@ -99,7 +98,7 @@ public class ModuleDiscoveryHandler {
     /**
      * 玩家退出时清理客户端缓存
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 13)
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity().level().isClientSide) {
             ModuleDiscoveryPacket.clearClientCache();

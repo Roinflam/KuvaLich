@@ -30,10 +30,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.common.Mod;
 import pers.roinflam.kuvalich.client.fx.script.KuvaAnimFx;
 import pers.roinflam.kuvalich.client.fx.script.LichFx;
 import org.jetbrains.annotations.NotNull;
@@ -73,7 +73,7 @@ import java.util.function.LongSupplier;
  * Contains base damage type modifiers and resistance framework,
  * subclasses override to implement specific resistance logic
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public abstract class AbstractKuva extends Monster implements GeoEntity {
 
     // ==================== 基础伤害类型倍率 ====================
@@ -264,7 +264,7 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
      *
      * @param event 生物受伤事件
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 9)
     public static void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntity() == null || event.getEntity().level().isClientSide) {
             return;

@@ -10,10 +10,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
@@ -32,14 +31,14 @@ import java.util.List;
  * 使用后可直接查看谜语答案
  * Use to directly view riddle answers
  */
-@Mod.EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public class RequiemRiddle extends Item {
 
     public RequiemRiddle(@Nonnull Item.Properties properties) {
         super(properties.stacksTo(16));
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 3)
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack itemStack = event.getItemStack();
         Item item = itemStack.getItem();

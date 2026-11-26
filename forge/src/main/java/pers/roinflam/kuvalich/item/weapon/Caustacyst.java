@@ -4,9 +4,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributeManager;
@@ -22,7 +22,7 @@ import javax.annotation.Nonnull;
  * 腐蚀镰刀（1.20.1版本，使用动态属性系统）
  * Caustacyst (1.20.1 version, using dynamic attribute system)
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class Caustacyst extends AbstractKuvaWeapon {
 
     public Caustacyst(@Nonnull Item.Properties properties) {
@@ -35,7 +35,7 @@ public class Caustacyst extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.09, 2.0, 0.37);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 6)
     public static void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity)) return;

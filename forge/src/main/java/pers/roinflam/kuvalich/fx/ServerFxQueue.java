@@ -1,13 +1,12 @@
 package pers.roinflam.kuvalich.fx;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.ServerStoppingEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -21,7 +20,7 @@ import java.util.UUID;
  * <p>任务在服务端 tick 末尾到点执行，执行时实体可能已经死了，所以任务自己记好世界、坐标、玩家。
  * 为了奖励不会因为延时丢掉：玩家下线时立刻执行他名下的全部任务（在存档之前），关服时执行全部。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class ServerFxQueue {
 
     private record Task(long runAt, @Nullable UUID owner, Runnable action) {
@@ -42,11 +41,8 @@ public final class ServerFxQueue {
         TASKS.add(new Task(ticks + Math.max(1, delayTicks), owner == null ? null : owner.getUUID(), action));
     }
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    @SubscribeEvent(order = 11)
+    public static void onServerTick(ServerTickEvent.Post event) {
         ticks++;
         if (TASKS.isEmpty()) {
             return;
@@ -63,7 +59,7 @@ public final class ServerFxQueue {
         due.forEach(ServerFxQueue::run);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 12)
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID id = event.getEntity().getUUID();
         List<Task> mine = new ArrayList<>();
@@ -78,7 +74,7 @@ public final class ServerFxQueue {
         mine.forEach(ServerFxQueue::run);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onServerStopping(ServerStoppingEvent event) {
         List<Task> all = new ArrayList<>(TASKS);
         TASKS.clear();

@@ -18,15 +18,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.RegisterCommandsEvent;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
+import pers.roinflam.kuvalich.bus.event.ServerStoppingEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -47,7 +46,7 @@ import java.util.UUID;
  *
  * <p>通用代码：命令在服务端执行，只经 {@link KuvaComm} 发包，不碰客户端类。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class CommDevCommand {
 
     /** 找准星指着的玄骸的距离 */
@@ -62,7 +61,7 @@ public final class CommDevCommand {
     private CommDevCommand() {
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 5)
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         if (FMLEnvironment.production) {
             return;
@@ -149,9 +148,9 @@ public final class CommDevCommand {
         }
     }
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || PENDING.isEmpty()) {
+    @SubscribeEvent(order = 14)
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (PENDING.isEmpty()) {
             return;
         }
         long now = event.getServer().getTickCount();
@@ -167,7 +166,7 @@ public final class CommDevCommand {
         due.forEach(Runnable::run);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 3)
     public static void onServerStopping(ServerStoppingEvent event) {
         PENDING.clear();
     }

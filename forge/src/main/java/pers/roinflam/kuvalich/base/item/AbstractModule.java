@@ -6,7 +6,6 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.common.Mod;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nonnull;
@@ -29,7 +28,6 @@ import java.util.*;
  * 直接解析后 {@code getAttributes} 退化成纯函数（无副作用、无跨调用状态），
  * 输出内容与旧实现相同（旧缓存命中时已用 equals 保证内容一致），不存在旧版两次修过的哈希碰撞类问题。</p>
  */
-@Mod.EventBusSubscriber
 public abstract class AbstractModule extends Item {
 
     /**

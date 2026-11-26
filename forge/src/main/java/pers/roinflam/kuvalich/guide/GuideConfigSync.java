@@ -2,11 +2,12 @@ package pers.roinflam.kuvalich.guide;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.server.ServerLifecycleHooks;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.network.packet.GuideConfigSyncPacket;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -28,13 +29,13 @@ public final class GuideConfigSync {
 
     private GuideConfigSync() {}
 
-    /** Forge 总线：登录 */
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+    /** 登录 */
+    @EventBusSubscriber
     public static final class ForgeEvents {
 
         private ForgeEvents() {}
 
-        @SubscribeEvent
+        @SubscribeEvent(order = 6)
         public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
             if (event.getEntity() instanceof ServerPlayer player) {
                 GuideConfigSyncPacket.sendTo(player);
@@ -57,7 +58,7 @@ public final class GuideConfigSync {
          *
          * @param event 重载事件
          */
-        @SubscribeEvent
+        @net.minecraftforge.eventbus.api.SubscribeEvent
         public static void onConfigReloading(ModConfigEvent.Reloading event) {
             if (!Reference.MOD_ID.equals(event.getConfig().getModId())
                     || event.getConfig().getType() != net.minecraftforge.fml.config.ModConfig.Type.COMMON) {

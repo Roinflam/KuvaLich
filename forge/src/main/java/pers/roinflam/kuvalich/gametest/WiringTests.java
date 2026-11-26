@@ -23,12 +23,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.KuvaBus;
+import pers.roinflam.kuvalich.bus.KuvaEventBus;
+import pers.roinflam.kuvalich.bus.event.AttackEntityEvent;
+import pers.roinflam.kuvalich.bus.event.LivingDropsEvent;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
@@ -229,11 +230,11 @@ public final class WiringTests {
                 fired[0]++;
             }
         };
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, LivingDropsEvent.class, watch);
+        KuvaEventBus.Handle watching = KuvaBus.on(LivingDropsEvent.class, EventPriority.NORMAL, false, watch);
         try {
             seen.hurt(p.damageSources().playerAttack(p), 1000.0F);
         } finally {
-            MinecraftForge.EVENT_BUS.unregister(watch);
+            watching.run();
         }
         h.assertTrue(!seen.isAlive(), "第一只应当死了");
         h.assertTrue(fired[0] == 1, "掉落事件应当收到一次，实际 " + fired[0]);
@@ -246,11 +247,11 @@ public final class WiringTests {
                 e.setCanceled(true);
             }
         };
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, LivingDropsEvent.class, cancel);
+        KuvaEventBus.Handle canceling = KuvaBus.on(LivingDropsEvent.class, EventPriority.NORMAL, false, cancel);
         try {
             stopped.hurt(p.damageSources().playerAttack(p), 1000.0F);
         } finally {
-            MinecraftForge.EVENT_BUS.unregister(cancel);
+            canceling.run();
         }
         h.assertTrue(!stopped.isAlive(), "第二只应当死了");
         h.assertTrue(diamondsNear(h, stopped) == 0, "取消后不该掉，实际 " + diamondsNear(h, stopped));
@@ -334,12 +335,12 @@ public final class WiringTests {
                 seen[0] = p.getAttackStrengthScale(0.5F);
             }
         };
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, AttackEntityEvent.class, watch);
+        KuvaEventBus.Handle watching = KuvaBus.on(AttackEntityEvent.class, EventPriority.NORMAL, false, watch);
         try {
             fullyCharge(p);
             p.attack(z);
         } finally {
-            MinecraftForge.EVENT_BUS.unregister(watch);
+            watching.run();
         }
         h.assertTrue(seen[0] >= 0.999F, "攻击事件里应当读到清零前的满蓄力，实际 " + seen[0]);
         h.assertTrue(p.getAttackStrengthScale(0.5F) < 0.5F, "攻击完蓄力应当清了，实际 " + p.getAttackStrengthScale(0.5F));

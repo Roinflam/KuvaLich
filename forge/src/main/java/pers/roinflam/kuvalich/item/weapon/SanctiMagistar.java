@@ -5,9 +5,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
@@ -24,7 +24,7 @@ import java.util.List;
  * 圣教权杖
  * Sancti Magistar
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class SanctiMagistar extends AbstractKuvaWeapon {
 
     public SanctiMagistar(@Nonnull Item.Properties properties) {
@@ -37,8 +37,8 @@ public class SanctiMagistar extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.30, 2.0, 0.20);
     }
 
-    @SubscribeEvent
-    public static void onLivingDamage(LivingDamageEvent event) {
+    @SubscribeEvent(order = 2)
+    public static void onLivingDamage(LivingDamageEvent.Pre event) {
         if (event.getEntity().level().isClientSide) return;
 
         DamageSource damageSource = event.getSource();

@@ -5,14 +5,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.PlayerTickEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeRivenModule;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 把老裂罅卡的卡名从「§ 颜色码内嵌」迁移成组件级样式
@@ -45,7 +44,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  *
  * @author RoinFlam
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public class RivenNameMigrationHandler {
 
     /** 扫描间隔（tick）。20 秒一次，存量清理不需要更快。 */
@@ -59,11 +58,10 @@ public class RivenNameMigrationHandler {
      *
      * @param event 玩家 tick 事件
      */
-    @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        if (event.player.level().isClientSide) return;
-        if (!(event.player instanceof ServerPlayer player)) return;
+    @SubscribeEvent(order = 3)
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (event.getEntity().level().isClientSide) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
         // 错开模组发现那条扫描的节拍，别让两次全背包遍历撞在同一 tick
         if ((player.tickCount + 37) % SCAN_INTERVAL != 0) return;
 

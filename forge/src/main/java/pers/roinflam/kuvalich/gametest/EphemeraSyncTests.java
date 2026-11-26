@@ -9,8 +9,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.player.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.platform.Services;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
@@ -174,19 +174,19 @@ public final class EphemeraSyncTests {
         ServerPlayer viewer = KuvaTestKit.player(h);
         ServerPlayer target = KuvaTestKit.player(h);
         int s0 = EphemeraSync.sentCount();
-        MinecraftForge.EVENT_BUS.post(new PlayerEvent.StartTracking(viewer, target));
+        Services.testing().fireStartTracking(viewer, target);
         h.assertTrue(EphemeraSync.sentCount() == s0, "对方没带不补");
 
         wm(target).setEphemera(eph(EphemeraType.WING, "poison"));
         EphemeraSync.poll(target);
         int s1 = EphemeraSync.sentCount();
-        MinecraftForge.EVENT_BUS.post(new PlayerEvent.StartTracking(viewer, target));
+        Services.testing().fireStartTracking(viewer, target);
         h.assertTrue(EphemeraSync.sentCount() == s1 + 1, "晚进视野的补发一次");
         h.assertTrue(!EphemeraSync.poll(target), "补发不算换款，不再广播");
         // 追踪的不是玩家（被追踪的是别的实体）不发
         KuvaMasterEntity lich = KuvaLichEntities.KUVA_MASTER.get().create(h.getLevel());
         h.assertTrue(lich != null, "应当能造出玄骸");
-        MinecraftForge.EVENT_BUS.post(new PlayerEvent.StartTracking(viewer, lich));
+        Services.testing().fireStartTracking(viewer, lich);
         h.assertTrue(EphemeraSync.sentCount() == s1 + 1, "玄骸走同步数据，不发状态包");
         lich.discard();
         h.succeed();

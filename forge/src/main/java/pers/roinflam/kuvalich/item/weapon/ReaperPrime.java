@@ -13,9 +13,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
@@ -35,7 +35,7 @@ import javax.annotation.Nonnull;
  * 收割者Prime
  * Reaper Prime
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class ReaperPrime extends AbstractKuvaWeapon {
 
     public ReaperPrime(@Nonnull Item.Properties properties) {
@@ -48,7 +48,7 @@ public class ReaperPrime extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.35, 2.5, 0.25);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity)) return;

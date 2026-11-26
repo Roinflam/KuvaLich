@@ -14,10 +14,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
@@ -42,14 +41,14 @@ import java.util.List;
  * 用了以后怒气直接填满、无视冷却。创造模式也能用（狩猎平时不找创造模式的玩家，通牒例外），不消耗。
  * 用完 2 秒冷却，防连点。</p>
  */
-@Mod.EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public class RequiemUltimatum extends Item {
 
     public RequiemUltimatum(@Nonnull Item.Properties properties) {
         super(properties.stacksTo(16));
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack itemStack = event.getItemStack();
         Item item = itemStack.getItem();

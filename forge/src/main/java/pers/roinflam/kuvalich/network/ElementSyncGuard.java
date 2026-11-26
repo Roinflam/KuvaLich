@@ -1,13 +1,12 @@
 package pers.roinflam.kuvalich.network;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
+import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.network.packet.ElementDebuffPacket;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -48,7 +47,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * @author RoinFlam
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class ElementSyncGuard {
 
     /** 同一 (target, element) 跨 tick 同步的最小间隔（毫秒），500ms ≈ 10 tick */
@@ -122,9 +121,8 @@ public final class ElementSyncGuard {
      *
      * @param event Forge 服务端 tick 事件
      */
-    @SubscribeEvent
-    public static void onServerTickEnd(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+    @SubscribeEvent(order = 1)
+    public static void onServerTickEnd(ServerTickEvent.Post event) {
         SENT_THIS_TICK.clear();
 
         // 显式计数器控制清理频率，替代原先基于系统时钟取模的不可靠写法
@@ -172,7 +170,7 @@ public final class ElementSyncGuard {
      *
      * @param event 实体离开事件
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
         if (event.getLevel().isClientSide()) return;
         LAST_SENT_MS.remove(event.getEntity().getId());
@@ -183,7 +181,7 @@ public final class ElementSyncGuard {
      *
      * @param event 玩家退出事件
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         LAST_SENT_MS.remove(event.getEntity().getId());
     }

@@ -19,12 +19,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.RegisterCommandsEvent;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import net.minecraftforge.fml.loading.FMLEnvironment;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.Arrays;
 
@@ -37,7 +36,7 @@ import java.util.Arrays;
  *   <li>{@code /kuvafx lag <毫秒>}：服务端每个 tick 末尾多睡这么久，用来模拟服务器掉 TPS，0 关闭。</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class KuvaFxDevCommand {
 
     /** 服务端每 tick 额外睡眠的毫秒数（只有调试命令能设，正式版里恒为 0） */
@@ -80,7 +79,7 @@ public final class KuvaFxDevCommand {
         };
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 4)
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         if (FMLEnvironment.production) {
             return;
@@ -159,10 +158,10 @@ public final class KuvaFxDevCommand {
     }
 
     /** 模拟掉 TPS：每个 tick 末尾多睡一会儿 */
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
+    @SubscribeEvent(order = 12)
+    public static void onServerTick(ServerTickEvent.Post event) {
         int ms = lagMs;
-        if (ms > 0 && event.phase == TickEvent.Phase.END) {
+        if (ms > 0) {
             try {
                 Thread.sleep(ms);
             } catch (InterruptedException e) {

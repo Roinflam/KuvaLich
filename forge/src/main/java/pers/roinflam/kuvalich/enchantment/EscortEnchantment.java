@@ -6,14 +6,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 
 import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 护卫附魔
@@ -32,7 +31,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * Level 2: multiply by (1 - 2 * 0.25) = 0.50, reduce 50%
  * Level 3: multiply by (1 - 3 * 0.25) = 0.25, reduce 75%
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public class EscortEnchantment extends AbstractEnchantment {
 
     private static final int MAX_LEVEL = 3;
@@ -54,8 +53,8 @@ public class EscortEnchantment extends AbstractEnchantment {
                 "escort");
     }
 
-    @SubscribeEvent(priority = EventPriority.LOW)
-    public static void onLivingDamage(LivingDamageEvent evt) {
+    @SubscribeEvent(priority = EventPriority.LOW, order = 1)
+    public static void onLivingDamage(LivingDamageEvent.Pre evt) {
         if (evt.getEntity() == null || evt.getEntity().level().isClientSide) {
             return;
         }

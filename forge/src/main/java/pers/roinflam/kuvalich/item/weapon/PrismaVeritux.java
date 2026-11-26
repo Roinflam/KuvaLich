@@ -8,8 +8,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
@@ -27,7 +28,7 @@ import java.util.UUID;
  * 棱晶维利图（1.20.1版本，修复攻击距离问题）
  * Prisma Veritux (1.20.1 version, fixed reach distance issue)
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class PrismaVeritux extends AbstractKuvaWeapon {
 
     /**
@@ -46,7 +47,7 @@ public class PrismaVeritux extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.30, 2.0, 0.20);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity)) return;

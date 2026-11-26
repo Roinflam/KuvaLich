@@ -6,10 +6,10 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.Comparator;
 import java.util.List;
@@ -276,7 +276,7 @@ public class DynamicAttributes {
      * 因此合并到同一个方法里按固定顺序执行，与旧方案下三个监听器的任意执行顺序等价，
      * 且省掉两次事件分发。</p>
      */
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+    @EventBusSubscriber
     public static final class ElementCombatHandler {
 
         /** 磁力：有护盾时的增伤上限等级（0→9），可后续提为配置项 */
@@ -301,7 +301,7 @@ public class DynamicAttributes {
          *
          * @param event 生物受伤事件
          */
-        @SubscribeEvent
+        @SubscribeEvent(order = 8)
         public static void onLivingHurt(LivingHurtEvent event) {
             LivingEntity victim = event.getEntity();
             if (victim == null || victim.level().isClientSide()) {

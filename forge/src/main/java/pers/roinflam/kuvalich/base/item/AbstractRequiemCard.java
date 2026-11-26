@@ -6,10 +6,9 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 
 import javax.annotation.Nonnull;
@@ -19,7 +18,7 @@ import java.util.List;
  * 安魂卡片基类
  * Requiem Card Base Class
  */
-@Mod.EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public abstract class AbstractRequiemCard extends Item {
 
     public AbstractRequiemCard(@Nonnull Item.Properties properties) {
@@ -39,7 +38,7 @@ public abstract class AbstractRequiemCard extends Item {
         return KuvaLichItems.getRequiemCard(id);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 11)
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack itemStack = event.getItemStack();
         Item item = itemStack.getItem();

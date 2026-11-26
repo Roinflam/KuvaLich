@@ -2,19 +2,17 @@ package pers.roinflam.kuvalich.ephemera;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.PlayerTickEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import net.minecraftforge.network.PacketDistributor;
 import pers.roinflam.kuvalich.KuvaLich;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.network.packet.EphemeraStatePacket;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -25,7 +23,7 @@ import java.util.UUID;
  * 不看能力的版本号，换一张模组它也会变，会给所有追踪者白发。晚进视野的由 StartTracking 单独补给那一个人；
  * 登录、重生、换维度之后忘掉「上次发的」，下一轮给本人补一次（追踪者那边会重新开始追踪，自己补）。
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class EphemeraSync {
 
     private static final int POLL_TICKS = 5;
@@ -76,16 +74,16 @@ public final class EphemeraSync {
         }
     }
 
-    @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.side != LogicalSide.SERVER
-                || !(event.player instanceof ServerPlayer player) || player.tickCount % POLL_TICKS != 0) {
+    @SubscribeEvent(order = 5)
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (event.getEntity().level().isClientSide()
+                || !(event.getEntity() instanceof ServerPlayer player) || player.tickCount % POLL_TICKS != 0) {
             return;
         }
         poll(player);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer viewer) {
             sendTo(viewer, target);
@@ -102,23 +100,23 @@ public final class EphemeraSync {
         return true;
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 8)
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         forget(event.getEntity());
     }
 
     // 排在能力克隆之后，读到的已经是新实体身上那份
-    @SubscribeEvent(priority = EventPriority.LOW)
+    @SubscribeEvent(priority = EventPriority.LOW, order = 2)
     public static void onClone(PlayerEvent.Clone event) {
         forget(event.getEntity());
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 4)
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         forget(event.getEntity());
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 14)
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         forget(event.getEntity());
     }

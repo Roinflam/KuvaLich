@@ -8,14 +8,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 
 import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 先攻附魔
@@ -24,7 +23,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 效果：对满血敌人造成额外伤害，并获得经验
  * Effect: Deal extra damage to enemies at full health and gain experience
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public class FirstStrikeEnchantment extends AbstractEnchantment {
 
     // 常量定义 / Constants
@@ -46,7 +45,7 @@ public class FirstStrikeEnchantment extends AbstractEnchantment {
                 "first_strike");
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 3)
     public static void onLivingHurt(LivingHurtEvent evt) {
         if (evt.getEntity().level().isClientSide) {
             return;

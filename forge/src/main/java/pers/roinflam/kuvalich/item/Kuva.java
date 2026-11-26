@@ -7,11 +7,10 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -26,7 +25,7 @@ import java.util.function.Consumer;
  * 赤毒（1.20.1版本，GeckoLib 3D物品渲染）
  * Kuva (1.20.1 version, GeckoLib 3D item rendering)
  */
-@Mod.EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public class Kuva extends Item implements GeoItem {
 
     /** GeckoLib动画缓存 */
@@ -76,7 +75,7 @@ public class Kuva extends Item implements GeoItem {
 
     // ==================== 原有逻辑（不变）====================
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 6)
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack itemStack = event.getItemStack();
         Item item = itemStack.getItem();

@@ -5,9 +5,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.AttackEntityEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
@@ -23,7 +23,7 @@ import javax.annotation.Nonnull;
  * 德斯特拉Prime
  * Destreza Prime
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class DestrezaPrime extends AbstractKuvaWeapon {
 
     public DestrezaPrime(@Nonnull Item.Properties properties) {
@@ -36,7 +36,7 @@ public class DestrezaPrime extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.32, 3.0, 0.20);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 3)
     public static void onAttackEntity(AttackEntityEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getTarget() instanceof LivingEntity)) return;

@@ -4,9 +4,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
@@ -20,7 +20,7 @@ import javax.annotation.Nonnull;
  * 赤毒重锤
  * Kuva Shildeg
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class KuvaShildeg extends AbstractKuvaWeapon {
 
     public KuvaShildeg(@Nonnull Item.Properties properties) {
@@ -33,7 +33,7 @@ public class KuvaShildeg extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.31, 2.7, 0.27);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 5)
     public static void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity)) return;

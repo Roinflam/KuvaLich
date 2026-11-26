@@ -5,9 +5,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.item.module.weapon.*;
@@ -38,7 +38,7 @@ import java.util.*;
  * 模组定义里普遍存在的 {@code 0.90001F} 这类"多余尾数"正是为绕开此问题而加的补丁，
  * 根因修掉之后那些尾数即可清理为整洁的 {@code 0.9F}。</p>
  */
-@Mod.EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public abstract class AbstractWeaponModule extends AbstractModule {
 
     public static final Set<String> ITEM_ATTRIBUTE_TYPES = Collections.unmodifiableSet(
@@ -72,7 +72,7 @@ public abstract class AbstractWeaponModule extends AbstractModule {
     }
 
     @net.minecraftforge.api.distmarker.OnlyIn(Dist.CLIENT)
-    @SubscribeEvent
+    @SubscribeEvent(order = 9)
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack itemStack = event.getItemStack();
         if (itemStack == null || itemStack.isEmpty()) { return; }

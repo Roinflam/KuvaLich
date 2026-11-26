@@ -9,9 +9,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TieredItem;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.LivingDropsEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
@@ -26,7 +26,7 @@ import java.util.Collection;
  * 砍刀
  * Machete
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class Machete extends AbstractKuvaWeapon {
 
     public Machete(@Nonnull Item.Properties properties) {
@@ -39,7 +39,7 @@ public class Machete extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.10, 1.5, 0.15);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onLivingDrops(LivingDropsEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getSource().getEntity() instanceof Player)) return;

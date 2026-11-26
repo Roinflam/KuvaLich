@@ -8,9 +8,10 @@ import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.CapabilityToken;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -28,9 +29,11 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 事件总线说明：
  * Event bus notes:
  * - registerCapabilities: 在MOD事件总线上,通过KuvaLich主类手动注册
- * - attachCapabilities/onPlayerClone: 在Forge事件总线上,通过@Mod.EventBusSubscriber自动注册
+ * - attachCapabilities: 泛型事件，照旧挂 Forge 总线（@Mod.EventBusSubscriber）
+ * - onPlayerClone: 本模组总线（@EventBusSubscriber）
  */
 @Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber
 public class CapabilityRegistryHandler {
 
     /**
@@ -107,7 +110,7 @@ public class CapabilityRegistryHandler {
      * 4. 移除isWasDeath()检查，修复从末地返回时数据丢失的bug
      *    Removed isWasDeath() check to fix data loss when returning from End
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onPlayerClone(PlayerEvent.Clone event) {
         // 基础检查：确保是服务端的玩家实体
         // Basic checks: ensure it's a server-side player entity
@@ -173,7 +176,7 @@ public class CapabilityRegistryHandler {
      * 注意：此方法在Forge事件总线上自动注册
      * Note: This method is automatically registered on FORGE event bus
      */
-    @SubscribeEvent
+    @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void attachCapabilities(AttachCapabilitiesEvent<Entity> event) {
         if (!(event.getObject() instanceof Player)) {
             return;

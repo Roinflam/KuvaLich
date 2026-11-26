@@ -5,11 +5,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.ServerStoppedEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.List;
 import java.util.Map;
@@ -33,7 +32,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * 维护，只有几十只的量级，遍历比一次区域实体查询便宜得多（自然生成每秒会走很多次）。
  * 名单用线程安全的容器，万一有别的线程碰到也不会出错。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class KuvaSpawnLimiter {
 
     /**
@@ -161,7 +160,7 @@ public final class KuvaSpawnLimiter {
      * 服务端关闭后清空名单。单人游戏每次进世界都是新的 ServerLevel 对象，
      * 不清的话上一局的维度会一直被名单拽着。
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onServerStopped(ServerStoppedEvent event) {
         LIVE.clear();
     }

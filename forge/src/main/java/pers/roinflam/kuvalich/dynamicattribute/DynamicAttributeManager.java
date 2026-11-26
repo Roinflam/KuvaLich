@@ -4,13 +4,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerTickEvent;
+import pers.roinflam.kuvalich.bus.event.EntityJoinLevelEvent;
+import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
+import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
+import pers.roinflam.kuvalich.bus.event.EntityTickEvent;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributes;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -64,7 +65,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * 清理后，战甲属性由 {@code WarframeEffectHandler}（每 5 tick）、
  * 武器属性由 {@code WeaponCombatHandler}（每 20 tick）自动重建，不会有可感知的丢失。</p>
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class DynamicAttributeManager {
     /**
      * 实体 UUID → 该实体身上的动态属性实例
@@ -413,21 +414,21 @@ public class DynamicAttributeManager {
      * 玩家Tick事件监听
      * 处理动态属性的时间流逝和Tick回调
      */
-    @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.START || event.player.level().isClientSide()) {
+    @SubscribeEvent(order = 6)
+    public static void onPlayerTick(PlayerTickEvent.Pre event) {
+        if (event.getEntity().level().isClientSide()) {
             return;
         }
 
-        processEntityTick(event.player);
+        processEntityTick(event.getEntity());
     }
 
     /**
      * 所有生物实体Tick事件监听（包括Mob、动物等）
      * 处理非玩家实体的动态属性
      */
-    @SubscribeEvent
-    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
+    @SubscribeEvent(order = 3)
+    public static void onLivingTick(EntityTickEvent.Pre event) {
         LivingEntity entity = event.getEntity();
 
         // 跳过玩家（玩家由onPlayerTick处理）
@@ -450,7 +451,7 @@ public class DynamicAttributeManager {
      *
      * @param event 生物死亡事件
      */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 7)
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity entity = event.getEntity();
         if (entity == null || entity.level().isClientSide()) {
@@ -467,7 +468,7 @@ public class DynamicAttributeManager {
      *
      * @param event 实体离开世界事件
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 4)
     public static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
         if (event.getLevel().isClientSide()) {
             return;
@@ -493,7 +494,7 @@ public class DynamicAttributeManager {
      *
      * @param event 实体加入世界事件
      */
-    @SubscribeEvent
+    @SubscribeEvent(order = 2)
     public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) {
             return;

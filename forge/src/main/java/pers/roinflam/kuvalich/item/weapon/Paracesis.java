@@ -5,10 +5,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
@@ -24,7 +24,7 @@ import javax.annotation.Nonnull;
  * 帕拉西斯
  * Paracesis
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class Paracesis extends AbstractKuvaWeapon {
 
     public Paracesis(@Nonnull Properties properties) {
@@ -37,7 +37,7 @@ public class Paracesis extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.31, 2.6, 0.22);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 4)
     public static void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity)) return;
@@ -58,8 +58,8 @@ public class Paracesis extends AbstractKuvaWeapon {
         }
     }
 
-    @SubscribeEvent
-    public static void onLivingDamage(LivingDamageEvent event) {
+    @SubscribeEvent(order = 3)
+    public static void onLivingDamage(LivingDamageEvent.Pre event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity)) return;
 

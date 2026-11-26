@@ -5,9 +5,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.item.module.warframe.*;
@@ -32,7 +32,7 @@ import java.util.*;
  * 把 90% 显示成 89%。模组定义里的 {@code 0.90001F} 尾数即为绕开此问题的补丁，
  * 根因修掉后可以清理。</p>
  */
-@Mod.EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public abstract class AbstractWarframeModule extends AbstractModule {
 
     public static final Set<String> WARFRAME_ATTRIBUTE_TYPES = Collections.unmodifiableSet(
@@ -61,7 +61,7 @@ public abstract class AbstractWarframeModule extends AbstractModule {
     }
 
     @net.minecraftforge.api.distmarker.OnlyIn(Dist.CLIENT)
-    @SubscribeEvent
+    @SubscribeEvent(order = 10)
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack itemStack = event.getItemStack();
         if (itemStack == null || itemStack.isEmpty()) { return; }

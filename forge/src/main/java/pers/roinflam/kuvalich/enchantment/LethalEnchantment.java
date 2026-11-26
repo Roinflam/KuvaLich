@@ -6,13 +6,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 
 import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 斩杀附魔
@@ -21,7 +20,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 效果：对生命值越低的敌人造成越高的额外伤害
  * Effect: Deal more damage to enemies with lower health
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public class LethalEnchantment extends AbstractEnchantment {
 
     // 常量定义 / Constants
@@ -37,7 +36,7 @@ public class LethalEnchantment extends AbstractEnchantment {
                 "lethal");
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 7)
     public static void onLivingHurt(LivingHurtEvent evt) {
         if (evt.getEntity().level().isClientSide) {
             return;

@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.MinecraftForge;
+import pers.roinflam.kuvalich.platform.Services;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -290,7 +290,7 @@ public final class RequiemGateTests {
         card.setTwoCard(new ItemStack(cardItem(KHRA)));
         card.setThreeCard(new ItemStack(cardItem(VOME)));
         // 第一次走事件总线发，顺带确认登录检查真的注册上了
-        MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
+        Services.testing().fireLoggedIn(p);
         h.assertTrue(card.getOneCard().is(cardItem(VOME)) && card.getTwoCard().is(cardItem(KHRA)) && card.getThreeCard().isEmpty(),
                 "登录时第 3 格重复的 VOME 拿掉：" + savedNames(card));
         h.assertTrue(findCard(p, VOME) >= 0 && countCards(p) == 1, "拿掉的那张进了背包");

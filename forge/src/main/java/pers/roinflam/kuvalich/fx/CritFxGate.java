@@ -2,10 +2,9 @@ package pers.roinflam.kuvalich.fx;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import pers.roinflam.kuvalich.utils.Reference;
+import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 
 /**
  * 暴击效果包的攻击者节流
@@ -14,7 +13,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 再按档限频：一档距上次一档至少 3 tick、二档 2 tick、三档 1 tick 才发。
  * 暴击结算时先登记，tick 末尾统一挑最高档发出去，所以「同 tick 后来居上」的高档不会被先到的低档占掉。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID)
+@EventBusSubscriber
 public final class CritFxGate {
 
     /** 每档最小间隔（tick），下标 = 档位 - 1 */
@@ -49,11 +48,8 @@ public final class CritFxGate {
         }
     }
 
-    @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+    @SubscribeEvent(order = 13)
+    public static void onServerTick(ServerTickEvent.Post event) {
         tick++;
         if (!PENDING.isEmpty()) {
             for (Int2ObjectOpenHashMap.Entry<Pending> e : PENDING.int2ObjectEntrySet()) {

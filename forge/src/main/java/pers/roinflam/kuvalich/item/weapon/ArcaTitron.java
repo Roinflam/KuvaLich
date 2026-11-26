@@ -5,11 +5,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.CriticalHitEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
+import pers.roinflam.kuvalich.bus.event.CriticalHitEvent;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributeManager;
@@ -25,7 +25,7 @@ import javax.annotation.Nonnull;
  * 阿卡提龙（1.20.1版本，使用动态属性系统）
  * Arca Titron (1.20.1 version, using dynamic attribute system)
  */
-@Mod.EventBusSubscriber
+@EventBusSubscriber
 public class ArcaTitron extends AbstractKuvaWeapon {
 
     /** 击杀叠层上限（amplifier 从 0 起算，9 即第 10 层） */
@@ -43,7 +43,7 @@ public class ArcaTitron extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.24, 2.0, 0.38);
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 6)
     public static void onLivingDeath(LivingDeathEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity)) return;
@@ -67,7 +67,7 @@ public class ArcaTitron extends AbstractKuvaWeapon {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(order = 1)
     public static void onCriticalHit(@Nonnull CriticalHitEvent event) {
         if (event.getEntity().level().isClientSide) return;
         if (!(event.getTarget() instanceof LivingEntity)) return;
