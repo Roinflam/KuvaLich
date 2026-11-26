@@ -46,15 +46,20 @@ import java.util.function.IntFunction;
  * 每一步比：返回值、全部格子、onContentsChanged 回调的次数、格子号和回调那一刻格子里的东西，
  * 以及返回的、存进去的、回调时看到的是不是同一个对象（两边各自给见过的对象按出现顺序编号，编号序列必须一样）。
  *
- * <p>种子固定，换种子加 {@code -Dkuvalich.itemDiffSeed=<数>}。每个配置的全程记录写进
- * {@code <服务端目录>/kuvalich-diff/<配置>.txt}；对不上时报种子、第几步、两边的结果和最近的操作。</p>
+ * <p>格子那两组另记 setChanged、onTake，和 onContentsChanged 排在同一个列表里比先后。</p>
+ *
+ * <p>每个配置跑一个固定种子加 4 个派生种子，换基准种子加 {@code -Dkuvalich.itemDiffSeed=<数>}。每个种子的全程记录写进
+ * {@code <服务端目录>/kuvalich-diff/<配置>-<序号>.txt}；对不上时报种子、第几步、两边的结果和最近的操作。</p>
  */
 @GameTestHolder(Reference.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class ItemHandlerDiffTests {
 
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int STEPS = 10_000;
+    // 每个配置跑 SEEDS 个种子（固定种子 + 派生的几个），每个种子 STEPS_PER_SEED 步
+    private static final int SEEDS = 5;
+    private static final int STEPS_PER_SEED = 2_000;
+    private static final int STEPS = SEEDS * STEPS_PER_SEED;
     private static final long BASE_SEED = Long.getLong("kuvalich.itemDiffSeed", 0x6b75766114L);
     private static final int RECENT = 12;
 
@@ -75,7 +80,7 @@ public final class ItemHandlerDiffTests {
                 new Config("handler_single", 1, false, Ctor.NO_ARG, false),
         };
         for (int i = 0; i < configs.length; i++) {
-            if (!runDiff(h, configs[i], BASE_SEED + i)) {
+            if (!runSeeds(h, configs[i], BASE_SEED + i)) {
                 return;
             }
         }
@@ -89,7 +94,7 @@ public final class ItemHandlerDiffTests {
                 new Config("slot_rules", 6, true, Ctor.SIZE, true),
         };
         for (int i = 0; i < configs.length; i++) {
-            if (!runDiff(h, configs[i], BASE_SEED + 100 + i)) {
+            if (!runSeeds(h, configs[i], BASE_SEED + 100 + i)) {
                 return;
             }
         }
@@ -157,20 +162,15 @@ public final class ItemHandlerDiffTests {
     }
 
     /**
-     * 叠堆判定单独比一遍：没有标签和空标签 {} 算同一种，能力数据不同不叠（自写那份是按名字找到
-     * Forge 补的 areCapsCompatible 再调，找不到就当兼容，所以先确认 Forge 上真找到了）。
+     * 叠堆判定单独比一遍：没有标签和空标签 {} 算同一种，能力数据不同不叠。能力那一项由入口注入，
+     * 先确认 Forge 上已经注入了（没注入时自写那份直接抛 IllegalStateException）。
      */
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void stackRuleMatchesForge(GameTestHelper h) {
         try {
-            Field f = KuvaItemHandler.class.getDeclaredField("CAPS_COMPATIBLE");
-            f.setAccessible(true);
-            if (f.get(null) == null) {
-                h.fail("Forge 上没找到 ItemStack.areCapsCompatible，自写的叠堆判定会忽略能力数据");
-                return;
-            }
-        } catch (ReflectiveOperationException e) {
-            h.fail("读不到 KuvaItemHandler.CAPS_COMPATIBLE：" + e);
+            KuvaItemHandler.canItemStacksStack(new ItemStack(Items.STONE), new ItemStack(Items.STONE));
+        } catch (IllegalStateException e) {
+            h.fail("Forge 入口没给 KuvaItemHandler 注入能力比较：" + e.getMessage());
             return;
         }
 
@@ -222,7 +222,17 @@ public final class ItemHandlerDiffTests {
     private record Config(String name, int size, boolean rules, Ctor ctor, boolean slots) {
     }
 
-    private static boolean runDiff(GameTestHelper h, Config c, long seed) {
+    private static boolean runSeeds(GameTestHelper h, Config c, long seed) {
+        for (int k = 0; k < SEEDS; k++) {
+            long s = k == 0 ? seed : seed ^ (k * 0x9E3779B97F4A7C15L);
+            if (!runDiff(h, c, s, c.name() + "-" + k)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean runDiff(GameTestHelper h, Config c, long seed, String tag) {
         Random r = new Random(seed);
         Player player = h.makeMockPlayer();
         Spec[] initial = new Spec[c.size()];
@@ -240,10 +250,10 @@ public final class ItemHandlerDiffTests {
         String k0 = kuva.observe(null);
         log.append("初始 | ").append(f0).append('\n');
         if (!f0.equals(k0)) {
-            return report(h, c, seed, -1, "初始状态", f0, k0, recent, log);
+            return report(h, tag, seed, -1, "初始状态", f0, k0, recent, log);
         }
 
-        for (int step = 0; step < STEPS; step++) {
+        for (int step = 0; step < STEPS_PER_SEED; step++) {
             Op op = c.slots() ? slotOp(r, forge) : handlerOp(r, forge, c);
             String fl = forge.apply(op);
             String kl = kuva.apply(op);
@@ -255,20 +265,20 @@ public final class ItemHandlerDiffTests {
             }
             if (!fl.equals(kl)) {
                 log.append("新 | ").append(kl).append('\n');
-                return report(h, c, seed, step, op.desc(), fl, kl, recent, log);
+                return report(h, tag, seed, step, op.desc(), fl, kl, recent, log);
             }
         }
-        log.append("一致，共 ").append(STEPS).append(" 步，Forge 一侧回调 ").append(forge.callbackTotal).append(" 次\n");
-        write(h.getLevel().getServer(), c.name(), log);
-        LOGGER.info("ItemHandlerDiffTests：{} 一致，{} 步，种子 {}，回调 {} 次", c.name(), STEPS, seed, forge.callbackTotal);
+        log.append("一致，共 ").append(STEPS_PER_SEED).append(" 步，Forge 一侧回调 ").append(forge.callbackTotal).append(" 次\n");
+        write(h.getLevel().getServer(), tag, log);
+        LOGGER.info("ItemHandlerDiffTests：{} 一致，{} 步，种子 {}，回调 {} 次", tag, STEPS_PER_SEED, seed, forge.callbackTotal);
         return true;
     }
 
-    private static boolean report(GameTestHelper h, Config c, long seed, int step, String desc, String fl, String kl,
+    private static boolean report(GameTestHelper h, String tag, long seed, int step, String desc, String fl, String kl,
                                   Deque<String> recent, StringBuilder log) {
-        Path file = write(h.getLevel().getServer(), c.name(), log);
+        Path file = write(h.getLevel().getServer(), tag, log);
         StringBuilder msg = new StringBuilder();
-        msg.append("和 Forge 不一致：").append(c.name()).append("，种子 ").append(seed).append("，第 ").append(step).append(" 步\n");
+        msg.append("和 Forge 不一致：").append(tag).append("，种子 ").append(seed).append("，第 ").append(step).append(" 步\n");
         msg.append("操作：").append(desc).append('\n');
         msg.append("Forge：").append(fl).append('\n');
         msg.append("新   ：").append(kl).append('\n');
@@ -363,7 +373,7 @@ public final class ItemHandlerDiffTests {
             Spec sp = r.nextInt(4) == 0 ? Spec.EMPTY : spec(r);
             return op("构造时传入的列表.set(" + i + ", " + sp + ")", s -> s.list.set(i, s.input(sp)));
         }
-        if (roll < 95) {
+        if (roll == 94) {
             int n = 1 + r.nextInt(7);
             return op("setSize(" + n + ")", s -> {
                 s.h.setSize(n);
@@ -625,10 +635,10 @@ public final class ItemHandlerDiffTests {
         void setSize(int size);
     }
 
-    // 回调那一刻格子里是哪个对象、当时是什么样
-    private record Cb(int slot, ItemStack seen, String then) {
-        static Cb of(int slot, ItemStack seen) {
-            return new Cb(slot, seen, Ids.body(seen));
+    // 回调或格子事件：事件名、格子号、那一刻格子里是哪个对象和当时的样子；onTake 另记拿走的那件
+    private record Cb(String event, int slot, ItemStack seen, String then, ItemStack extra, String extraThen) {
+        static Cb of(String event, int slot, ItemStack seen, ItemStack extra) {
+            return new Cb(event, slot, seen, seen == null ? "" : Ids.body(seen), extra, extra == null ? "" : Ids.body(extra));
         }
     }
 
@@ -696,7 +706,7 @@ public final class ItemHandlerDiffTests {
 
         @Override
         protected void onContentsChanged(int slot) {
-            cb.add(Cb.of(slot, stacks.get(slot)));
+            cb.add(Cb.of("onContentsChanged", slot, stacks.get(slot), null));
         }
 
         @Override
@@ -777,7 +787,7 @@ public final class ItemHandlerDiffTests {
 
         @Override
         protected void onContentsChanged(int slot) {
-            cb.add(Cb.of(slot, stacks.get(slot)));
+            cb.add(Cb.of("onContentsChanged", slot, stacks.get(slot), null));
         }
 
         @Override
@@ -864,8 +874,57 @@ public final class ItemHandlerDiffTests {
 
         static String body(ItemStack s) {
             CompoundTag tag = s.getTag();
-            String body = s.isEmpty() ? "空" : BuiltInRegistries.ITEM.getKey(s.getItem()).getPath() + "x" + s.getCount();
+            String body;
+            if (s == ItemStack.EMPTY) {
+                body = "EMPTY单例";
+            } else if (s.isEmpty()) {
+                // getItem() / getCount() 对空物品一律给空气和 0，-1 个和 0 个分不出来，读原始字段
+                Item raw = Raw.item(s);
+                body = "空(" + (raw == null ? "null" : BuiltInRegistries.ITEM.getKey(raw).getPath()) + "x" + Raw.count(s) + ")";
+            } else {
+                body = BuiltInRegistries.ITEM.getKey(s.getItem()).getPath() + "x" + s.getCount();
+            }
             return body + (tag == null ? "" : tag.toString());
+        }
+    }
+
+    // GameTest 只在开发环境的专用服上跑，字段是 Mojang 名
+    private static final class Raw {
+        private static Field item;
+        private static Field count;
+
+        private static void resolve() {
+            if (item != null) {
+                return;
+            }
+            try {
+                Field fi = ItemStack.class.getDeclaredField("item");
+                Field fc = ItemStack.class.getDeclaredField("count");
+                fi.setAccessible(true);
+                fc.setAccessible(true);
+                count = fc;
+                item = fi;
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                throw new IllegalStateException("读不到 ItemStack 的 item / count 字段：" + e, e);
+            }
+        }
+
+        static Item item(ItemStack s) {
+            resolve();
+            try {
+                return (Item) item.get(s);
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+
+        static int count(ItemStack s) {
+            resolve();
+            try {
+                return count.getInt(s);
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
         }
     }
 
@@ -892,14 +951,38 @@ public final class ItemHandlerDiffTests {
                 this.h = fh;
                 this.slots = new Slot[c.slots() ? fh.getSlots() : 0];
                 for (int i = 0; i < slots.length; i++) {
-                    slots[i] = new SlotItemHandler(fh, i, 0, 0);
+                    slots[i] = new SlotItemHandler(fh, i, 0, 0) {
+                        @Override
+                        public void setChanged() {
+                            slotEvent("setChanged", getContainerSlot(), null);
+                            super.setChanged();
+                        }
+
+                        @Override
+                        public void onTake(@NotNull Player p, @NotNull ItemStack stack) {
+                            slotEvent("onTake", getContainerSlot(), stack);
+                            super.onTake(p, stack);
+                        }
+                    };
                 }
             } else {
                 KuvaH kh = KuvaH.of(c, list, cb);
                 this.h = kh;
                 this.slots = new Slot[c.slots() ? kh.getSlots() : 0];
                 for (int i = 0; i < slots.length; i++) {
-                    slots[i] = new KuvaHandlerSlot(kh, i, 0, 0);
+                    slots[i] = new KuvaHandlerSlot(kh, i, 0, 0) {
+                        @Override
+                        public void setChanged() {
+                            slotEvent("setChanged", getContainerSlot(), null);
+                            super.setChanged();
+                        }
+
+                        @Override
+                        public void onTake(@NotNull Player p, @NotNull ItemStack stack) {
+                            slotEvent("onTake", getContainerSlot(), stack);
+                            super.onTake(p, stack);
+                        }
+                    };
                 }
             }
         }
@@ -910,6 +993,11 @@ public final class ItemHandlerDiffTests {
 
         static Side kuva(Config c, Spec[] initial, Player player) {
             return new Side(false, c, initial, player);
+        }
+
+        void slotEvent(String event, int slot, ItemStack extra) {
+            ItemStack seen = slot >= 0 && slot < h.getSlots() ? h.raw(slot) : null;
+            cb.add(Cb.of(event, slot, seen, extra));
         }
 
         ItemStack input(Spec sp) {
@@ -942,7 +1030,15 @@ public final class ItemHandlerDiffTests {
                     sb.append(", ");
                 }
                 Cb e = cb.get(i);
-                sb.append(e.slot()).append(':').append('#').append(ids.id(e.seen())).append(" 当时 ").append(e.then());
+                sb.append(e.event()).append(' ').append(e.slot()).append(':');
+                if (e.seen() == null) {
+                    sb.append("越界");
+                } else {
+                    sb.append('#').append(ids.id(e.seen())).append(" 当时 ").append(e.then());
+                }
+                if (e.extra() != null) {
+                    sb.append(" 拿走 #").append(ids.id(e.extra())).append(" 当时 ").append(e.extraThen());
+                }
             }
             sb.append("] 输入[");
             for (int i = 0; i < inputs.size(); i++) {
