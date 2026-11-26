@@ -19,22 +19,81 @@ import java.util.ServiceLoader;
  */
 public final class Services {
 
-    private static volatile Platform platform;
+    private static final Lazy<Platform> PLATFORM = new Lazy<>(Platform.class);
+    private static final Lazy<PlatformRegistry> REGISTRY = new Lazy<>(PlatformRegistry.class);
+    private static final Lazy<PlatformNetwork> NETWORK = new Lazy<>(PlatformNetwork.class);
+    private static final Lazy<PlatformMenus> MENUS = new Lazy<>(PlatformMenus.class);
+    private static final Lazy<PlatformEntityData> ENTITY_DATA = new Lazy<>(PlatformEntityData.class);
+    private static final Lazy<PlatformAttributes> ATTRIBUTES = new Lazy<>(PlatformAttributes.class);
+    private static final Lazy<TestPlatform> TESTING = new Lazy<>(TestPlatform.class);
 
     private Services() {
     }
 
     public static Platform platform() {
-        Platform p = platform;
-        if (p == null) {
-            synchronized (Services.class) {
-                p = platform;
-                if (p == null) {
-                    platform = p = load(Platform.class);
+        return PLATFORM.get();
+    }
+
+    public static PlatformRegistry registry() {
+        return REGISTRY.get();
+    }
+
+    /** 业务代码发包走 {@link KuvaNet}，这里只给门面和平台入口用。 */
+    public static PlatformNetwork network() {
+        return NETWORK.get();
+    }
+
+    public static PlatformMenus menus() {
+        return MENUS.get();
+    }
+
+    public static PlatformEntityData entityData() {
+        return ENTITY_DATA.get();
+    }
+
+    public static PlatformAttributes attributes() {
+        return ATTRIBUTES.get();
+    }
+
+    public static TestPlatform testing() {
+        return TESTING.get();
+    }
+
+    /**
+     * 客户端平台能力。专用服上调用直接抛异常，不去加载实现类（它引用的客户端类在专用服上不存在）。
+     */
+    public static ClientPlatform client() {
+        if (!platform().isClient()) {
+            throw new IllegalStateException("专用服上不能取客户端平台实现：调用方是只该在客户端运行的代码");
+        }
+        return ClientHolder.CLIENT.get();
+    }
+
+    // 单放一个类：Services 初始化时不碰 ClientPlatform，专用服上永远不加载它
+    private static final class ClientHolder {
+        static final Lazy<ClientPlatform> CLIENT = new Lazy<>(ClientPlatform.class);
+    }
+
+    static final class Lazy<T> {
+        private final Class<T> type;
+        private volatile T value;
+
+        Lazy(Class<T> type) {
+            this.type = type;
+        }
+
+        T get() {
+            T v = value;
+            if (v == null) {
+                synchronized (this) {
+                    v = value;
+                    if (v == null) {
+                        value = v = load(type);
+                    }
                 }
             }
+            return v;
         }
-        return p;
     }
 
     /**
