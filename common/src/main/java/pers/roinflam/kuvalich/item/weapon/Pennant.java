@@ -19,7 +19,6 @@ import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
-import pers.roinflam.kuvalich.KuvaLich;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.module.weapon.DamageDisplayTracker;

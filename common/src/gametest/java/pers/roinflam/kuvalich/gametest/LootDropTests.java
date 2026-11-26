@@ -14,11 +14,11 @@ import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
-import pers.roinflam.kuvalich.module.warframe.WarframeEffectHandler;
+import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.module.warframe.WarframeEffects;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * 战甲战利品倍率（{@code WarframeEffectHandler.onLivingDrops}）：同一种物品不同 NBT 各算各的，
+ * 战甲战利品倍率（{@code WarframeEffects.applyDrops}）：同一种物品不同 NBT 各算各的，
  * 以及死者带「掉落归属玩家」标记时按标记上的玩家算。
  *
  * <p>直接造一个掉落事件交给处理方法，不真打死怪：结果只看事件里的掉落列表。
@@ -38,7 +38,7 @@ public final class LootDropTests {
 
     private static final String BATCH = "kl_loot_drops";
 
-    /** 写标记的一方用的键名，和 WarframeEffectHandler 里写死的一致 */
+    /** 写标记的一方用的键名，和 WarframeEffects 里写死的一致 */
     private static final String LOOT_OWNER_KEY = "LootOwner";
 
     private LootDropTests() {
@@ -59,7 +59,7 @@ public final class LootDropTests {
             mt.put("attributeList", list);
         }
         ItemStack module = stack;
-        p.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).ifPresent(m -> m.setOne(module));
+        KuvaTestKit.ifPresent(KuvaPlayerData.get().modules(p), m -> m.setOne(module));
     }
 
     private static ItemStack tagged(int count, String key) {
@@ -81,9 +81,8 @@ public final class LootDropTests {
         for (ItemStack s : stacks) {
             drops.add(new ItemEntity(z.level(), z.getX(), z.getY(), z.getZ(), s));
         }
-        LivingDropsEvent evt = new LivingDropsEvent(z, source, drops, 0, true);
-        WarframeEffectHandler.onLivingDrops(evt);
-        return new ArrayList<>(evt.getDrops());
+        WarframeEffects.applyDrops(z, source, drops);
+        return drops;
     }
 
     /** 掉落里 NBT kind = key 的金粒合计（key 为 null 统计不带 NBT 的） */
@@ -168,20 +167,20 @@ public final class LootDropTests {
 
             // 标记给有词条的人，别人补刀 / 环境伤害打死：照样乘
             Zombie z1 = victim(h);
-            z1.getPersistentData().putUUID(LOOT_OWNER_KEY, owner.getUUID());
+            Services.entityData().get(z1).putUUID(LOOT_OWNER_KEY, owner.getUUID());
             h.assertTrue(count(run(z1, byOther, tagged(10, "a")), "a") == 20, "归属有词条、别人最后一击：应为 20");
             Zombie z2 = victim(h);
-            z2.getPersistentData().putUUID(LOOT_OWNER_KEY, owner.getUUID());
+            Services.entityData().get(z2).putUUID(LOOT_OWNER_KEY, owner.getUUID());
             h.assertTrue(count(run(z2, env, tagged(10, "a")), "a") == 20, "归属有词条、环境伤害打死：应为 20");
 
             // 标记给没词条的人，有词条的人最后一击：不乘
             Zombie z3 = victim(h);
-            z3.getPersistentData().putUUID(LOOT_OWNER_KEY, other.getUUID());
+            Services.entityData().get(z3).putUUID(LOOT_OWNER_KEY, other.getUUID());
             h.assertTrue(count(run(z3, byOwner, tagged(10, "a")), "a") == 10, "归属没词条、有词条的人最后一击：应为 10");
 
             // 标记上的人不在线：不乘，也不退回最后一击的人
             Zombie z4 = victim(h);
-            z4.getPersistentData().putUUID(LOOT_OWNER_KEY, UUID.randomUUID());
+            Services.entityData().get(z4).putUUID(LOOT_OWNER_KEY, UUID.randomUUID());
             h.assertTrue(count(run(z4, byOwner, tagged(10, "a")), "a") == 10, "归属玩家不在线：应为 10");
             h.succeed();
         });

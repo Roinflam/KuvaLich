@@ -231,7 +231,7 @@ public final class LichNameplates {
         if (!lineOfSight(p, player, lich, now)) {
             return false;
         }
-        boolean mine = (ally ? lich.isAllyOf(player) : lich.isOwner(player)) && !ArchiveDevCommands.forceOtherView;
+        boolean mine = (ally ? lich.isAllyOf(player) : lich.isOwner(player)) && !ArchiveDevTools.forceOtherView;
         String name = lich.getLichName();
         String owner = mine ? "" : lich.getOwnerName();
         String lang = mc.options.languageCode;
@@ -663,7 +663,7 @@ public final class LichNameplates {
             }
             // 别人的玄骸多一行「某某的玄骸」，整块往上挪一行
             boolean mine = (lich.isAlly() ? lich.isAllyOf(player) : lich.isOwner(player))
-                    && !ArchiveDevCommands.forceOtherView;
+                    && !ArchiveDevTools.forceOtherView;
             return ABOVE_HEAD + (mine ? 0.0F : 9.0F * LICH_SCALE);
         }
         // 幼体倒地后名牌不画（换成屏幕标注）

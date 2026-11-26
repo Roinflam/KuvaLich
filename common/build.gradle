@@ -45,6 +45,59 @@ test {
     useJUnitPlatform()
 }
 
+// ==================== GameTest 源码集 ====================
+// 两端共用的 GameTest 不进发布 jar，平台各自把这个源码集挂进测试运行项。
+// 测试类上的 @GameTestHolder / @PrefixGameTestTemplate 是 Forge 的注解，common 里对着 gametestStubs 的同名占位编译，
+// 占位类只在这里的编译类路径上，不进任何 jar，也不许出现在平台模块的类路径上（会和 Forge 自己的撞包）
+sourceSets {
+    gametestStubs
+    gametest {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output + sourceSets.gametestStubs.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+
+// ==================== 订阅类清单 ====================
+// 构建时扫 common 的编译输出，把带 @EventBusSubscriber 的类写进 META-INF/kuvalich/subscribers.idx，启动时照它登记。
+// 扫描代码和清单格式在 scan/ScanIndexScanner、scan/ScanIndex。平台壳里的订阅类不在清单里，由平台入口自己登记
+def scanIndexDir = layout.buildDirectory.dir('generated/scanindex')
+def scanIndexInput = sourceSets.main.output.classesDirs
+
+configurations {
+    scanIndexTool {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    scanIndexTool "org.ow2.asm:asm:${asm_version}"
+}
+
+def generateScanIndex = tasks.register('generateScanIndex', JavaExec) {
+    group = 'build'
+    description = '扫编译输出，生成事件订阅类清单'
+    inputs.files(scanIndexInput).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('classes')
+    outputs.dir(scanIndexDir).withPropertyName('scanIndex')
+
+    classpath = files(scanIndexInput, configurations.scanIndexTool)
+    mainClass = 'pers.roinflam.kuvalich.scan.ScanIndexScanner'
+    // 删掉的类不能因为旧文件留着而残留
+    doFirst {
+        scanIndexDir.get().asFile.deleteDir()
+    }
+    argumentProviders.add({
+        [scanIndexDir.get().asFile.absolutePath] + scanIndexInput.files.findAll { it.exists() }.collect { it.absolutePath }
+    } as CommandLineArgumentProvider)
+}
+
+processResources {
+    from(generateScanIndex)
+}
+
+// 测试类不进 jar，构建时照样编译一遍，免得改了业务代码测试悄悄编不过
+tasks.named('build') { dependsOn tasks.named('gametestClasses') }
+
 // ==================== 源码规则检查 ====================
 // common 的类在 Forge / Fabric 的客户端和专用服上都要能加载，下面这些编译器管不到，构建时逐个文件查（注释和字符串里的不算）：
 // 1. 客户端类（net.minecraft.client、com.mojang.blaze3d 和专用服上没有的 LWJGL 等）只许在客户端包里；
@@ -83,7 +136,8 @@ def checkSourceRules = tasks.register('checkSourceRules') {
         def clientFiles = ['config/ClothConfigScreen.java', 'platform/ClientPlatform.java']
         def configDirs = ['config/']
         // 现在就直接拿配置项当参数的几处
-        def configFiles = ['guide/GuideConfigSnapshot.java', 'client/gui/screens/inventory/RequiemRecastScreen.java']
+        def configFiles = ['guide/GuideConfigSnapshot.java', 'guide/GuideConfigSync.java', 'worldgen/KuvaOreGeneration.java',
+                           'client/gui/screens/inventory/RequiemRecastScreen.java']
         def configPrefixes = ['net.minecraftforge.common.ForgeConfigSpec', 'net.minecraftforge.fml.config.',
                               'com.electronwill.nightconfig.']
         def clothPrefix = 'me.shedaniel.'

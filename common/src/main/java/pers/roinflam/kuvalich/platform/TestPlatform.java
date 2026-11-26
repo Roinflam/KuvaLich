@@ -1,10 +1,12 @@
 package pers.roinflam.kuvalich.platform;
 
 import com.mojang.authlib.GameProfile;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
@@ -30,4 +32,18 @@ public interface TestPlatform {
 
     /** @return 没被取消，允许去 */
     boolean fireTravelToDimension(Entity entity, ResourceKey<Level> dimension);
+
+    /**
+     * 移出世界的玩家对象（下线、死亡后）上 {@link KuvaPlayerData#card} / {@link KuvaPlayerData#modules} 取到 null；
+     * 测试要读那一刻的数据、或模拟重新登录时先恢复，用完再 {@link #invalidatePlayerData} 失效回去（Forge 的 reviveCaps / invalidateCaps）。
+     */
+    void revivePlayerData(Player player);
+
+    void invalidatePlayerData(Player player);
+
+    /** 玩家存档 NBT（{@code saveWithoutId} 的结果）里死亡后还在的那棵数据，对应 {@link KuvaPlayerData#persistedRead}；没有时给空 tag。 */
+    CompoundTag persistedInSave(CompoundTag savedPlayer);
+
+    /** 只用于失败信息：实体是否已经正式加入世界（Forge 的 isAddedToWorld）。 */
+    boolean isAddedToWorld(Entity entity);
 }

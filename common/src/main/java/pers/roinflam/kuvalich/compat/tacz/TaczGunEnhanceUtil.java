@@ -5,6 +5,8 @@ import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.item.LichReliquary;
 import pers.roinflam.kuvalich.platform.Services;
 
+import java.util.function.Predicate;
+
 
 /**
  * TACZ枪械永久强化工具类
@@ -26,6 +28,9 @@ public final class TaczGunEnhanceUtil {
 
     /** TACZ 是否已加载；null 表示还没查过 */
     private static volatile Boolean taczLoaded;
+
+    /** 没装 TACZ、或平台不带 TACZ 联动时是 null */
+    private static volatile Predicate<ItemStack> gunProbe;
 
     /** 私有构造，纯工具类禁止实例化 */
     private TaczGunEnhanceUtil() {
@@ -88,8 +93,12 @@ public final class TaczGunEnhanceUtil {
         if (stack.isEmpty() || !isTaczLoaded()) {
             return false;
         }
+        Predicate<ItemStack> probe = gunProbe;
+        if (probe == null) {
+            return false;
+        }
         try {
-            return TaczTypeProbe.isGun(stack);
+            return probe.test(stack);
         } catch (LinkageError | Exception e) {
             // 装了个签名对不上的 TACZ 版本时兜底。注意必须连 LinkageError 一起接 ——
             // 改造前这里只 catch (Exception)，而类解析失败抛的是 NoClassDefFoundError，
@@ -111,25 +120,11 @@ public final class TaczGunEnhanceUtil {
     }
 
     /**
-     * 全类<b>唯一</b>触碰 TACZ 类型的地方，单独成一个内部类。
-     *
-     * <p>为什么非要拆出去：本工具类是<b>无条件</b>被加载的 —— tooltip 对每个物品都调
-     * {@code appendEnhanceLine}，面板的 {@code PanelRowGate.RANGED} 和安魂之融的槽位判定也在调。
-     * 只要 {@code IGun} 出现在本类的常量池里，没装 TACZ 的玩家就有在类解析阶段
-     * 吃 {@code NoClassDefFoundError} 的风险。
-     *
-     * <p>放进内部类之后，{@code IGun} 只存在于 {@code TaczTypeProbe.class} 的常量池，
-     * 而这个类<b>只可能</b>在 {@link #isTaczLoaded()} 返回 true 之后才被触碰，
-     * JVM 的惰性加载保证它在没装 TACZ 时根本不会被加载。</p>
+     * 判断「是不是 TACZ 枪」要用到 TACZ 的类型，那段放在平台壳里（Forge 的 {@code TaczTypeProbe}），装了 TACZ 才注入。
+     * 本工具类是无条件加载的（tooltip 对每个物品都调 {@code appendEnhanceLine}），这里不能出现任何 TACZ 类型。
      */
-    private static final class TaczTypeProbe {
-
-        static boolean isGun(ItemStack stack) {
-            return com.tacz.guns.api.item.IGun.getIGunOrNull(stack) != null;
-        }
-
-        private TaczTypeProbe() {
-        }
+    public static void setGunProbe(Predicate<ItemStack> probe) {
+        gunProbe = probe;
     }
 
     /**

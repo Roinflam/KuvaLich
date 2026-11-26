@@ -2,7 +2,7 @@ plugins {
     id 'com.github.johnrengelman.shadow'
 }
 
-// 订阅清单的扫描代码在 common，这里要用它的编译输出
+// 要用 common 的 GameTest 源码集
 evaluationDependsOn(':common')
 
 repositories {
@@ -28,19 +28,33 @@ repositories {
     mavenCentral()
 }
 
+// 引用 Forge 类的 GameTest（两端共用的在 common 的 gametest 源码集），不进发布 jar
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output +
+                project(':common').sourceSets.gametest.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output +
+                project(':common').sourceSets.gametest.output
+    }
+}
+
 loom {
     forge {
         mixinConfig "${rootProject.mod_id}.mixins.json"
+        mixinConfig "${rootProject.mod_id}.forge.mixins.json"
         mixinConfig "${rootProject.mod_id}.tacz.mixins.json"
     }
     // common 不能写成 developmentForge.extendsFrom common：那样 common 的开发 jar 被当成另一个模组，
     // 和本模组导出同一个包，开发服起不来。并进本模组的源码集。
     // 组名必须是 main：architectury 的 platformSetupLoomIde 自己会建一个只有 forge 输出的 main 组，
     // 另起名字就成了两个同 modid 的模组文件，Forge 挑中 main 那个时 common 的类全找不到
+    // 测试源码集也并进来：@GameTestHolder 靠 Forge 扫本模组的类找测试，测试类不在模组里就不会被登记
     mods {
         main {
             sourceSet sourceSets.main
             sourceSet 'main', project(':common')
+            sourceSet sourceSets.gametest
+            sourceSet 'gametest', project(':common')
         }
     }
     runs {
@@ -83,10 +97,6 @@ configurations {
         canBeResolved = true
         canBeConsumed = false
     }
-    scanIndexTool {
-        canBeResolved = true
-        canBeConsumed = false
-    }
 }
 
 dependencies {
@@ -117,8 +127,6 @@ dependencies {
     // ==================== common ====================
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionForge')
-
-    scanIndexTool "org.ow2.asm:asm:9.7.1"
 
     // ==================== 本地 jar 依赖 ====================
     // forge/dependencies/ 目录下所有 jar：加入运行时 + 注册为 JiJ 提取源
@@ -202,33 +210,6 @@ processResources {
     }
 }
 
-// ========== 订阅类清单 ==========
-// 业务代码挪进 common 之前订阅类都在这个模块里，清单从这里的编译输出扫（挪完后任务搬去 common）。
-// 扫描代码和清单格式在 common 的 scan/ScanIndexScanner、scan/ScanIndex
-def scanIndexDir = layout.buildDirectory.dir('generated/scanindex')
-def scanIndexInput = sourceSets.main.output.classesDirs
-
-def generateScanIndex = tasks.register('generateScanIndex', JavaExec) {
-    group = 'build'
-    description = '扫编译输出，生成事件订阅类清单'
-    inputs.files(scanIndexInput).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('classes')
-    outputs.dir(scanIndexDir).withPropertyName('scanIndex')
-
-    classpath = files(project(':common').sourceSets.main.output.classesDirs, configurations.scanIndexTool)
-    mainClass = 'pers.roinflam.kuvalich.scan.ScanIndexScanner'
-    // 删掉的类不能因为旧文件留着而残留
-    doFirst {
-        scanIndexDir.get().asFile.deleteDir()
-    }
-    argumentProviders.add({
-        [scanIndexDir.get().asFile.absolutePath] + scanIndexInput.files.findAll { it.exists() }.collect { it.absolutePath }
-    } as CommandLineArgumentProvider)
-}
-
-processResources {
-    from(generateScanIndex)
-}
-
 shadowJar {
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'
@@ -237,3 +218,6 @@ shadowJar {
 remapJar {
     input.set shadowJar.archiveFile
 }
+
+// 测试类不进 jar，构建时照样编译一遍，免得改了业务代码测试悄悄编不过
+tasks.named('build') { dependsOn tasks.named('gametestClasses') }

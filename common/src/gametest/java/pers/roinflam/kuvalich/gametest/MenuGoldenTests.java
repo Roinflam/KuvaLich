@@ -9,6 +9,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -18,13 +19,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -896,7 +896,7 @@ public final class MenuGoldenTests {
         @Override
         public void capText(ServerPlayer p, GoldenText g, Function<ItemStack, String> show) {
             RequiemCard c = requiem(p);
-            g.kv("能力", capState(p, CapabilityRegistryHandler.REQUIEM_CARD));
+            g.kv("能力", capState(p, KuvaPlayerData.get()::card));
             g.kv("能力 卡 1", show.apply(c.getOneCard()));
             g.kv("能力 卡 2", show.apply(c.getTwoCard()));
             g.kv("能力 卡 3", show.apply(c.getThreeCard()));
@@ -951,7 +951,7 @@ public final class MenuGoldenTests {
 
         @Override
         public void capText(ServerPlayer p, GoldenText g, Function<ItemStack, String> show) {
-            g.kv("能力", capState(p, CapabilityRegistryHandler.REQUIEM_CARD));
+            g.kv("能力", capState(p, KuvaPlayerData.get()::card));
             g.kv("能力 精通", new TreeMap<>(requiem(p).getAllMastery()));
         }
     };
@@ -1020,7 +1020,7 @@ public final class MenuGoldenTests {
         @Override
         public void capText(ServerPlayer p, GoldenText g, Function<ItemStack, String> show) {
             WarframeModules w = warframe(p);
-            g.kv("能力", capState(p, CapabilityRegistryHandler.WARFRAME_MODULES));
+            g.kv("能力", capState(p, KuvaPlayerData.get()::modules));
             ItemStack[] modules = {w.getOne(), w.getTwo(), w.getThree(), w.getFour(),
                     w.getFive(), w.getSix(), w.getSeven(), w.getEight()};
             for (int i = 0; i < modules.length; i++) {
@@ -1343,32 +1343,32 @@ public final class MenuGoldenTests {
     }
 
     /**
-     * 下线、死亡后 Forge 会让能力失效，要读那一刻的数据先临时恢复，读完再失效回去
-     * （同 CapabilityRegistryHandler 克隆玩家时的做法）
+     * 下线、死亡后玩家数据会失效，要读那一刻的数据先临时恢复，读完再失效回去
+     * （同 Forge 版克隆玩家时的做法）
      */
-    private static <T> T cap(ServerPlayer p, Capability<T> c) {
-        LazyOptional<T> live = p.getCapability(c);
-        if (live.isPresent()) {
-            return live.orElseThrow(IllegalStateException::new);
+    private static <T> T cap(ServerPlayer p, Function<Player, T> get) {
+        T live = get.apply(p);
+        if (live != null) {
+            return live;
         }
-        p.reviveCaps();
+        Services.testing().revivePlayerData(p);
         try {
-            return p.getCapability(c).orElseThrow(() -> new IllegalStateException("测试玩家没有这项能力"));
+            return KuvaTestKit.require(get.apply(p), () -> new IllegalStateException("测试玩家没有这项能力"));
         } finally {
-            p.invalidateCaps();
+            Services.testing().invalidatePlayerData(p);
         }
     }
 
-    private static String capState(ServerPlayer p, Capability<?> c) {
-        return p.getCapability(c).isPresent() ? "有效" : "已失效";
+    private static String capState(ServerPlayer p, Function<Player, ?> get) {
+        return get.apply(p) != null ? "有效" : "已失效";
     }
 
     private static RequiemCard requiem(ServerPlayer p) {
-        return cap(p, CapabilityRegistryHandler.REQUIEM_CARD);
+        return cap(p, KuvaPlayerData.get()::card);
     }
 
     private static WarframeModules warframe(ServerPlayer p) {
-        return cap(p, CapabilityRegistryHandler.WARFRAME_MODULES);
+        return cap(p, KuvaPlayerData.get()::modules);
     }
 
     private static ItemStack stable(ItemStack s) {

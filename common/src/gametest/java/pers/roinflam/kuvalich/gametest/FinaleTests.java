@@ -17,10 +17,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
+import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.bus.event.ServerStoppingEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
@@ -61,7 +62,7 @@ public final class FinaleTests {
     }
 
     private static RequiemCard card(Player p) {
-        return p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElseThrow(IllegalStateException::new);
+        return KuvaTestKit.require(KuvaPlayerData.get().card(p), IllegalStateException::new);
     }
 
     /** 背包里加收件箱里一共有几个 */
@@ -253,7 +254,7 @@ public final class FinaleTests {
         h.assertTrue(FinaleSettlement.resolveNow(p, 6, FinaleSettlement.Choice.VANQUISH), "应当落定");
         h.assertTrue(!PlayerLedger.hasFinale(p) && p.getInventory().countItem(KuvaLichItems.KUVA.get()) == 30
                 && p.getInventory().countItem(Items.DIAMOND) == 2, "读得出的照常到手");
-        ListTag inbox = p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound(PlayerLedger.ROOT)
+        ListTag inbox = KuvaPlayerData.get().persistedRead(p).getCompound(PlayerLedger.ROOT)
                 .getList("inbox", Tag.TAG_COMPOUND);
         int ghosts = 0;
         for (int i = 0; i < inbox.size(); i++) {
@@ -368,7 +369,7 @@ public final class FinaleTests {
 
             // 模拟 S1：定案后存了盘、没落定。存档里能看到这条账
             CompoundTag saved = p.saveWithoutId(new CompoundTag());
-            h.assertTrue(saved.getCompound("ForgeData").getCompound(Player.PERSISTED_NBT_TAG)
+            h.assertTrue(Services.testing().persistedInSave(saved)
                     .getCompound(PlayerLedger.ROOT).contains("finale"), "存档里应当带着账");
 
             LichDirector.onLogin(p);

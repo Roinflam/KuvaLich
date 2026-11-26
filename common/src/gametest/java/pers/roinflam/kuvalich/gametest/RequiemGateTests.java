@@ -17,12 +17,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
@@ -430,8 +430,7 @@ public final class RequiemGateTests {
     // ==================== 工具 ====================
 
     private static RequiemCard cardOf(ServerPlayer p) {
-        return p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD)
-                .orElseThrow(() -> new IllegalStateException("测试玩家没有安魂卡能力"));
+        return KuvaTestKit.require(KuvaPlayerData.get().card(p), () -> new IllegalStateException("测试玩家没有安魂卡能力"));
     }
 
     private static RequiemCard emptyCards(ServerPlayer p) {

@@ -28,15 +28,15 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
@@ -1325,8 +1325,7 @@ public final class MercyTests {
     }
 
     private static RequiemCard card(ServerPlayer p) {
-        return p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD)
-                .orElseThrow(() -> new IllegalStateException("测试玩家没有安魂卡能力"));
+        return KuvaTestKit.require(KuvaPlayerData.get().card(p), () -> new IllegalStateException("测试玩家没有安魂卡能力"));
     }
 
     /** 走正常的进度流程揭开第一条密语，再让玄骸诞生（平常要处决一只幼体，这里直接生） */
@@ -1490,7 +1489,7 @@ public final class MercyTests {
         if (e.isRemoved()) {
             return false;
         }
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(e.getItem().getItem());
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(e.getItem().getItem());
         return id != null && Reference.MOD_ID.equals(id.getNamespace());
     }
 

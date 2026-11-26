@@ -1170,7 +1170,7 @@ public final class CommHud {
 
         g.pose().popPose();
         if (frozenAt >= 0L) {
-            CommDevClientCommands.drawDebug(g, mc.font, debugView(w, now));
+            CommDevClientTools.drawDebug(g, mc.font, debugView(w, now));
         }
     }
 

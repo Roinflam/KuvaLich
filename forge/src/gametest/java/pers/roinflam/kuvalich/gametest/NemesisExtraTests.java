@@ -32,7 +32,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.network.NetworkDirection;
-import pers.roinflam.kuvalich.KuvaLich;
+import pers.roinflam.kuvalich.forge.platform.ForgePlatformNetwork;
+import pers.roinflam.kuvalich.network.KuvaPackets;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
@@ -684,7 +685,7 @@ public final class NemesisExtraTests {
 
     /** 这种包在模组通道里的序号：让通道自己编一个样本，读第一个字节 */
     private static int indexOf(Object sample) {
-        Packet<?> vanilla = KuvaLich.network.toVanillaPacket(sample, NetworkDirection.PLAY_TO_CLIENT);
+        Packet<?> vanilla = ForgePlatformNetwork.channel(KuvaPackets.MAIN.channel()).toVanillaPacket(sample, NetworkDirection.PLAY_TO_CLIENT);
         FriendlyByteBuf data = ((ClientboundCustomPayloadPacket) vanilla).getData();
         int index = data.readUnsignedByte();
         data.release();
@@ -693,7 +694,7 @@ public final class NemesisExtraTests {
 
     /** 模拟客户端发来一个「要档案」的请求，走服务端真实的收包流程 */
     private static void request(ServerPlayer p) {
-        Packet<?> c2s = KuvaLich.network.toVanillaPacket(new LichArchiveRequestPacket(), NetworkDirection.PLAY_TO_SERVER);
+        Packet<?> c2s = ForgePlatformNetwork.channel(KuvaPackets.MAIN.channel()).toVanillaPacket(new LichArchiveRequestPacket(), NetworkDirection.PLAY_TO_SERVER);
         p.connection.handleCustomPayload((ServerboundCustomPayloadPacket) c2s);
     }
 

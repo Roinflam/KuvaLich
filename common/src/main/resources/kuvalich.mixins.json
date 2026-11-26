@@ -2,13 +2,8 @@
   "required": true,
   "package": "pers.roinflam.kuvalich.mixin",
   "compatibilityLevel": "JAVA_17",
-  "refmap": "kuvalich.refmap.json",
   "mixins": [
-    "MixinEntityWorldHooks",
-    "MixinForgeHooksFinalDamage",
-    "MixinPlayerAttackStrength",
     "MixinPlayerListRemove",
-    "MixinPlayerSweep",
     "PlayerListSaveInvoker",
     "LivingEntityAccessor",
     "SynchedEntityDataAccessor"
@@ -20,7 +15,6 @@
     "client.MixinCameraMercy",
     "client.MixinMouseHandlerMercy",
     "client.MixinContainerScreenHoverCard",
-    "client.MixinGuiGraphicsHoverCard",
     "client.SlotPositionAccessor",
     "client.ContainerScreenAccessor",
     "client.GuiAccessor"

@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.ephemera.EphemeraItem;
@@ -43,11 +43,11 @@ public final class RespawnDataTests {
     }
 
     private static RequiemCard card(Player p) {
-        return p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElse(null);
+        return KuvaPlayerData.get().card(p);
     }
 
     private static WarframeModules modules(Player p) {
-        return p.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).orElse(null);
+        return KuvaPlayerData.get().modules(p);
     }
 
     private static void fill(ServerPlayer p) {
@@ -73,14 +73,11 @@ public final class RespawnDataTests {
         PlayerLedger.setAllies(p, List.of(ally));
         PlayerLedger.setActiveAlly(p, 2);
         PlayerLedger.setAllyCooldownUntil(p, 123456L);
-        CompoundTag data = p.getPersistentData();
-        CompoundTag persisted = data.getCompound(Player.PERSISTED_NBT_TAG);
-        persisted.putBoolean(GUIDE_FLAG, true);
-        data.put(Player.PERSISTED_NBT_TAG, persisted);
+        KuvaPlayerData.get().persistedForWrite(p).putBoolean(GUIDE_FLAG, true);
     }
 
     private static CompoundTag persisted(Player p) {
-        return p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).copy();
+        return KuvaPlayerData.get().persistedRead(p).copy();
     }
 
     private static CompoundTag withoutInbox(CompoundTag persisted) {

@@ -12,11 +12,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.bus.event.ServerStoppingEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
@@ -55,7 +55,7 @@ public final class ChoiceTests {
     }
 
     private static RequiemCard card(Player p) {
-        return p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElseThrow(IllegalStateException::new);
+        return KuvaTestKit.require(KuvaPlayerData.get().card(p), IllegalStateException::new);
     }
 
     private static int owned(ServerPlayer p, Item item) {

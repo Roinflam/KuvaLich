@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.jetbrains.annotations.Nullable;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
@@ -634,8 +634,7 @@ public final class LarvlingTests {
     // ==================== 工具 ====================
 
     private static RequiemCard cardOf(ServerPlayer p) {
-        return p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD)
-                .orElseThrow(() -> new IllegalStateException("测试玩家没有安魂卡能力"));
+        return KuvaTestKit.require(KuvaPlayerData.get().card(p), () -> new IllegalStateException("测试玩家没有安魂卡能力"));
     }
 
     /** 直接写上一只玄骸（不走诞生流程，不排诞生通讯） */

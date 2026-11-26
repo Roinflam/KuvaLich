@@ -31,7 +31,7 @@ import pers.roinflam.kuvalich.item.ShadowForma;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeRivenModule;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
-import pers.roinflam.kuvalich.module.level.ModuleLevelTooltipHelper;
+import pers.roinflam.kuvalich.client.tooltip.ModuleLevelTooltipHelper;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;

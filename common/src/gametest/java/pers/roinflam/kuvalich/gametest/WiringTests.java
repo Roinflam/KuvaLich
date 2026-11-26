@@ -25,12 +25,13 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.bus.KuvaEventBus;
 import pers.roinflam.kuvalich.bus.event.AttackEntityEvent;
 import pers.roinflam.kuvalich.bus.event.LivingDropsEvent;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
 import pers.roinflam.kuvalich.ephemera.EphemeraItem;
@@ -65,20 +66,20 @@ public final class WiringTests {
     }
 
     private static WarframeModules wm(Player p) {
-        return p.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).orElseThrow(IllegalStateException::new);
+        return KuvaTestKit.require(KuvaPlayerData.get().modules(p), IllegalStateException::new);
     }
 
     /** 下线后能力已失效，临时恢复一下读完再失效回去 */
     private static boolean ephemeraInCapability(Player p) {
-        WarframeModules m = p.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).orElse(null);
+        WarframeModules m = KuvaPlayerData.get().modules(p);
         if (m != null) {
             return !m.getEphemera().isEmpty();
         }
-        p.reviveCaps();
+        Services.testing().revivePlayerData(p);
         try {
             return !wm(p).getEphemera().isEmpty();
         } finally {
-            p.invalidateCaps();
+            Services.testing().invalidatePlayerData(p);
         }
     }
 

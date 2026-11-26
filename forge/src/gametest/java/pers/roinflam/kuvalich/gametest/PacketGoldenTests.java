@@ -29,8 +29,8 @@ import pers.roinflam.kuvalich.ephemera.EphemeraLook;
 import pers.roinflam.kuvalich.ephemera.EphemeraType;
 import pers.roinflam.kuvalich.nemesis.LichState;
 import pers.roinflam.kuvalich.nemesis.WaitReason;
-import pers.roinflam.kuvalich.network.ElementEffectNetwork;
-import pers.roinflam.kuvalich.network.NetworkRegistryHandler;
+import pers.roinflam.kuvalich.forge.platform.ForgePlatformNetwork;
+import pers.roinflam.kuvalich.network.KuvaPackets;
 import pers.roinflam.kuvalich.network.packet.AllyCommandPacket;
 import pers.roinflam.kuvalich.network.packet.CodexActionResultPacket;
 import pers.roinflam.kuvalich.network.packet.CodexGiveItemPacket;
@@ -140,8 +140,8 @@ public final class PacketGoldenTests {
     @GameTest(template = "empty")
     public static void packetGolden(GameTestHelper h) {
         Run r = new Run();
-        r.channels.put(MAIN, NetworkRegistryHandler.getChannel());
-        r.channels.put(ELEMENT, ElementEffectNetwork.CHANNEL);
+        r.channels.put(MAIN, ForgePlatformNetwork.channel(KuvaPackets.MAIN.channel()));
+        r.channels.put(ELEMENT, ForgePlatformNetwork.channel(KuvaPackets.ELEMENT.channel()));
         for (Map.Entry<ResourceLocation, SimpleChannel> e : r.channels.entrySet()) {
             Map<Integer, Reg> regs = registered(e.getValue());
             if (regs != null) {

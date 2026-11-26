@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
 import pers.roinflam.kuvalich.module.warframe.WarframeModuleHandler;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -72,7 +72,7 @@ public final class DamageOrderTests {
         a.putDouble("attributeValue", 0.5D);
         list.add(a);
         mt.put("attributeList", list);
-        p.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).ifPresent(m -> m.setOne(stack));
+        KuvaTestKit.ifPresent(KuvaPlayerData.get().modules(p), m -> m.setOne(stack));
     }
 
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)

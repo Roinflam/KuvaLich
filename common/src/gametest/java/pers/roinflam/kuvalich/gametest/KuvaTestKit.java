@@ -31,6 +31,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * GameTest 的公用工具
@@ -73,6 +75,20 @@ public final class KuvaTestKit {
     private static ServerLevel carvedLevel;
 
     private KuvaTestKit() {
+    }
+
+    /** 玩家数据取到 null（玩家对象已移出世界）时照原来「能力不在」的写法抛异常 */
+    public static <T> T require(@Nullable T value, Supplier<? extends RuntimeException> error) {
+        if (value == null) {
+            throw error.get();
+        }
+        return value;
+    }
+
+    public static <T> void ifPresent(@Nullable T value, Consumer<T> action) {
+        if (value != null) {
+            action.accept(value);
+        }
     }
 
     /** 同 {@link #openArena(GameTestHelper, int, int, int, int, int)}，地板在 y = -1，场地内部是 y = 0~4 */

@@ -11,7 +11,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
-import net.minecraftforge.network.simple.SimpleChannel;
 
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
@@ -25,7 +24,6 @@ import pers.roinflam.kuvalich.init.KuvaAttributes;
 import pers.roinflam.kuvalich.init.KuvaLichBiomeModifierSerializers;
 import pers.roinflam.kuvalich.init.KuvaLichLootModifiers;
 import pers.roinflam.kuvalich.init.KuvaSpawnRules;
-import pers.roinflam.kuvalich.network.NetworkRegistryHandler;
 import pers.roinflam.kuvalich.scan.KuvaSubscribers;
 import pers.roinflam.kuvalich.scan.SubscriberSide;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -43,9 +41,6 @@ public class KuvaLich {
     /** 模组实例 / Mod instance */
     public static KuvaLich instance;
 
-    /** 网络通道（通过 NetworkRegistryHandler 获取）/ Network channel */
-    public static SimpleChannel network;
-
     public KuvaLich() {
         instance = this;
 
@@ -62,6 +57,15 @@ public class KuvaLich {
 
         // 叠堆判定要在菜单类型声明之前注入
         pers.roinflam.kuvalich.inventory.KuvaItemHandler.setCapsCompatibility((a, b) -> a.areCapsCompatible(b));
+        // 引用 TACZ / Curios 类型的类留在这边，没装对应模组时不注入，那几个类连加载都不会发生
+        if (ModList.get().isLoaded("tacz")) {
+            pers.roinflam.kuvalich.compat.tacz.TaczGunEnhanceUtil.setGunProbe(
+                    pers.roinflam.kuvalich.compat.tacz.TaczTypeProbe::isGun);
+        }
+        if (ModList.get().isLoaded("curios")) {
+            pers.roinflam.kuvalich.compat.curios.CuriosCompat.setAccessor(
+                    pers.roinflam.kuvalich.compat.curios.CuriosAccessor::getEquippedCurios);
+        }
         KuvaLichCommon.init();
         ForgePlatformRegistry.attach(modEventBus);
         KuvaLichLootModifiers.LOOT_MODIFIERS.register(modEventBus);
@@ -106,6 +110,9 @@ public class KuvaLich {
         if (FMLEnvironment.dist.isClient()) {
             subscribers += KuvaSubscribers.register(SubscriberSide.CLIENT, KuvaBus::register).size();
         }
+        // 留在这边的订阅类不在 common 的清单里，自己登记；同一档里的先后看 order，不看登记先后
+        KuvaBus.register(CapabilityRegistryHandler.class);
+        subscribers++;
         LogUtil.debug("事件订阅类登记完成，共 " + subscribers + " 个");
 
         LogUtil.info("赤毒玄骸模组构造函数执行完成");
@@ -121,7 +128,6 @@ public class KuvaLich {
         event.enqueueWork(() -> {
             try {
                 KuvaLichCommon.setup();
-                network = NetworkRegistryHandler.getChannel();
 
                 // TACZ 不在时不碰兼容处理器的类，免得类加载失败；mixin 那边的配置 defaultRequire=0，缺了静默跳过
                 if (ModList.get().isLoaded("tacz")) {

@@ -17,13 +17,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.bus.event.EntityTravelToDimensionEvent;
 import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.ephemera.EphemeraItem;
 import pers.roinflam.kuvalich.ephemera.EphemeraType;
@@ -52,7 +52,7 @@ public final class EphemeraSlotTests {
     }
 
     private static WarframeModules wm(ServerPlayer p) {
-        return p.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).orElseThrow(IllegalStateException::new);
+        return KuvaTestKit.require(KuvaPlayerData.get().modules(p), IllegalStateException::new);
     }
 
     private static RequiemWarframeTableMenu open(ServerPlayer p) {

@@ -22,7 +22,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.AllyGoals;
@@ -384,8 +384,9 @@ public final class AllyTests {
             h.assertTrue(until > now && until <= now + expect, "冷却截止应当写进玩家数据，实际差 " + (until - now));
             // 冷却在 PlayerPersisted 里：搬到另一个玩家身上（相当于读回存档）照样在
             ServerPlayer copy = allyPlayer(h);
-            copy.getPersistentData().put(Player.PERSISTED_NBT_TAG,
-                    p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).copy());
+            CompoundTag moved = KuvaPlayerData.get().persistedForWrite(copy);
+            new ArrayList<>(moved.getAllKeys()).forEach(moved::remove);
+            moved.merge(KuvaPlayerData.get().persistedRead(p).copy());
             h.assertTrue(PlayerLedger.getAllyCooldownUntil(copy) == until, "冷却随玩家数据保存");
             ally.discard();
             AllyDirector.resetTrigger(p.getUUID());
@@ -438,7 +439,7 @@ public final class AllyTests {
     @GameTest(template = "empty", batch = HUNT, timeoutTicks = 120)
     public static void besideOwnedLichAndThrall(GameTestHelper h) {
         ServerPlayer p = allyPlayer(h);
-        RequiemCard card = p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElseThrow(IllegalStateException::new);
+        RequiemCard card = KuvaTestKit.require(KuvaPlayerData.get().card(p), IllegalStateException::new);
         MercyCoreTests.bornByProgress(p, card);
         KuvaMasterEntity lich = MercyCoreTests.summonFront(h, p);
         KuvaTestKit.override(ModConfig.KUVA_LICH.allyEnabled, true);
@@ -454,7 +455,7 @@ public final class AllyTests {
         ServerPlayer other = allyPlayer(h);
         KuvaMasterEntity foreign = KuvaLichEntities.KUVA_MASTER.get().create(h.getLevel());
         h.assertTrue(foreign != null, "应当能造出玄骸");
-        RequiemCard oc = other.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElseThrow(IllegalStateException::new);
+        RequiemCard oc = KuvaTestKit.require(KuvaPlayerData.get().card(other), IllegalStateException::new);
         MercyCoreTests.bornByProgress(other, oc);
         foreign.bindOwner(other, oc);
         h.assertTrue(!AllyGoals.isFoe(ally, foreign), "别人的专属玄骸不是它的敌人");
@@ -490,7 +491,7 @@ public final class AllyTests {
         ServerPlayer p = allyPlayer(h);
         KuvaTestKit.override(ModConfig.KUVA_LICH.mercyEnabled, false);
         KuvaTestKit.override(ModConfig.KUVA_LICH.slaveKuvaDropChance, 100);
-        RequiemCard card = p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElseThrow(IllegalStateException::new);
+        RequiemCard card = KuvaTestKit.require(KuvaPlayerData.get().card(p), IllegalStateException::new);
         h.assertTrue(!card.hasLich(), "前提：主人还没有玄骸");
         KuvaMasterEntity ally = summoned(h, p, "Hask Oron");
         h.runAfterDelay(KuvaMasterEntity.APPEAR_GRACE_TICKS + 2, () -> {

@@ -126,3 +126,6 @@ forge/dependencies/
 
 # GameTest 专用服的运行目录
 run-gametest/
+
+# common 单元测试启动原版引导时写的日志
+/common/logs/

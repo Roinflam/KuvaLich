@@ -86,9 +86,9 @@ class ScanIndexReaderTest {
 
     @Test
     void missingResourceThrows() {
-        // 清单由 forge 模块生成，common 单测的类路径上没有，正好验「缺文件就抛异常」
-        ScanIndex.resetForTest();
-        IllegalStateException e = assertThrows(IllegalStateException.class, ScanIndex::subscribers);
+        // 真清单现在由 common 自己生成、单测类路径上就有，换一个不存在的名字验「缺文件就抛异常」
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> ScanIndex.readResource("missing-for-test.idx"));
         assertTrue(e.getMessage().contains("找不到类清单"), e.getMessage());
     }
 

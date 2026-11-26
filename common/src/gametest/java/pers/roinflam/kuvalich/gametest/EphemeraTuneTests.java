@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.ephemera.EphemeraItem;
 import pers.roinflam.kuvalich.ephemera.EphemeraLook;
@@ -43,7 +43,7 @@ public final class EphemeraTuneTests {
     }
 
     private static WarframeModules wm(ServerPlayer p) {
-        return p.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).orElseThrow(IllegalStateException::new);
+        return KuvaTestKit.require(KuvaPlayerData.get().modules(p), IllegalStateException::new);
     }
 
     /** 装着一件幻纹打开军械库（打开时从能力装拷贝，和真开界面一样） */

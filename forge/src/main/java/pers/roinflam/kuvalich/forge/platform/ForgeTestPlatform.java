@@ -1,10 +1,12 @@
 package pers.roinflam.kuvalich.forge.platform;
 
 import com.mojang.authlib.GameProfile;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayerFactory;
@@ -38,5 +40,25 @@ public final class ForgeTestPlatform implements TestPlatform {
     @Override
     public boolean fireTravelToDimension(Entity entity, ResourceKey<Level> dimension) {
         return !MinecraftForge.EVENT_BUS.post(new EntityTravelToDimensionEvent(entity, dimension));
+    }
+
+    @Override
+    public void revivePlayerData(Player player) {
+        player.reviveCaps();
+    }
+
+    @Override
+    public void invalidatePlayerData(Player player) {
+        player.invalidateCaps();
+    }
+
+    @Override
+    public CompoundTag persistedInSave(CompoundTag savedPlayer) {
+        return savedPlayer.getCompound("ForgeData").getCompound(Player.PERSISTED_NBT_TAG);
+    }
+
+    @Override
+    public boolean isAddedToWorld(Entity entity) {
+        return entity.isAddedToWorld();
     }
 }

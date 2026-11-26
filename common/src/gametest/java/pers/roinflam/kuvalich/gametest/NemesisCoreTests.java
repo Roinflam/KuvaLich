@@ -26,7 +26,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.jetbrains.annotations.Nullable;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
@@ -358,7 +359,7 @@ public final class NemesisCoreTests {
             h.assertTrue(card.isLichEncounterOpen(), "下线时不应当动卡");
             h.assertTrue(lich.getEncounterEnd() == EncounterEnd.OWNER_LOGOUT, "结束原因应当是主人下线：" + lich.getEncounterEnd());
             // 移出玩家列表时能力已经失效；真正重新登录是新的玩家对象读存档，这里恢复能力来模拟
-            p.reviveCaps();
+            Services.testing().revivePlayerData(p);
             LichDirector.onLogin(p);
             h.assertTrue(card.getLichRage() == 0.0F && !card.isLichEncounterOpen()
                     && card.getLichCooldownUntil() > overworldTime(p), "重新登录应当按中断补结算：怒气 0、进冷却");
@@ -620,13 +621,13 @@ public final class NemesisCoreTests {
         level.addLegacyChunkEntities(Stream.of(legacy));
         h.assertTrue(!legacy.hasWildTag(), "老玄骸读回来不应当带 KuvaWild");
         h.assertTrue(level.getEntity(legacy.getUUID()) == null,
-                "没有 KuvaWild 的老玄骸读档时应当被拦下（added=" + legacy.isAddedToWorld()
+                "没有 KuvaWild 的老玄骸读档时应当被拦下（added=" + Services.testing().isAddedToWorld(legacy)
                         + "，removed=" + legacy.isRemoved() + "，wild=" + legacy.isWild() + "）");
 
         KuvaMasterEntity wild = reloaded(level, at, true);
         level.addLegacyChunkEntities(Stream.of(wild));
         h.assertTrue(level.getEntity(wild.getUUID()) == wild && wild.isWild(),
-                "带 KuvaWild 的应当留下、还是野生的（added=" + wild.isAddedToWorld() + "，removed=" + wild.isRemoved()
+                "带 KuvaWild 的应当留下、还是野生的（added=" + Services.testing().isAddedToWorld(wild) + "，removed=" + wild.isRemoved()
                         + "，tag=" + wild.hasWildTag() + "，wild=" + wild.isWild() + "，同 UUID=" + wild.getUUID().equals(legacy.getUUID())
                         + "，世界里那只=" + level.getEntity(wild.getUUID()) + "）");
         wild.discard();
@@ -761,8 +762,7 @@ public final class NemesisCoreTests {
     // ==================== 工具 ====================
 
     private static RequiemCard card(ServerPlayer p) {
-        return p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD)
-                .orElseThrow(() -> new IllegalStateException("测试玩家没有安魂卡能力"));
+        return KuvaTestKit.require(KuvaPlayerData.get().card(p), () -> new IllegalStateException("测试玩家没有安魂卡能力"));
     }
 
     /** 走正常的进度流程揭开第一条密语，再让玄骸诞生（平常要处决一只幼体，这里直接生） */

@@ -68,4 +68,7 @@ side="BOTH"
 config = "kuvalich.mixins.json"
 
 [[mixins]]
+config = "kuvalich.forge.mixins.json"
+
+[[mixins]]
 config = "kuvalich.tacz.mixins.json"

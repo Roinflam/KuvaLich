@@ -663,7 +663,7 @@ public final class LichBossBar {
         Component name = boss.getName();
         Minecraft mc = Minecraft.getInstance();
         String lang = mc.options.languageCode;
-        if (name != bar.lastName || !lang.equals(bar.restLang) || bar.otherView != ArchiveDevCommands.forceOtherView) {
+        if (name != bar.lastName || !lang.equals(bar.restLang) || bar.otherView != ArchiveDevTools.forceOtherView) {
             parse(bar, name, lang);
         }
         if (now - lastPruneMs > 1000L) {
@@ -681,7 +681,7 @@ public final class LichBossBar {
     /** 名字变了（服务端每 20 tick 重设一次，内容一样也是新对象）或者换了语言才重新解析 */
     private static void parse(Bar bar, Component name, String lang) {
         bar.lastName = name;
-        bar.otherView = ArchiveDevCommands.forceOtherView;
+        bar.otherView = ArchiveDevTools.forceOtherView;
         bar.restLang = lang;
         Object[] args = name.getContents() instanceof TranslatableContents tc ? tc.getArgs() : new Object[0];
         String upper = args.length > 0 ? argString(args[0]) : name.getString();
@@ -709,7 +709,7 @@ public final class LichBossBar {
         }
         bar.owner = owner;
         Minecraft mc = Minecraft.getInstance();
-        bar.mine = !ArchiveDevCommands.forceOtherView
+        bar.mine = !ArchiveDevTools.forceOtherView
                 && (owner == null || (mc.player != null && owner.equals(mc.player.getUUID())));
     }
 

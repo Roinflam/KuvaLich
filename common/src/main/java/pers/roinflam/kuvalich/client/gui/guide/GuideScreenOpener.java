@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screens.Screen;
 import javax.annotation.Nullable;
 
 /**
- * 打开冒险指南的入口：物品右键经 DistExecutor 调 {@link #open()}；物品提示上按住 Ctrl 查阅调 {@link #openAt}（{@link GuideLookup}）
+ * 打开冒险指南的入口：物品右键经 {@code GuideBook.OPEN_SCREEN} 钩子调 {@link #open()}（客户端启动时由 {@link pers.roinflam.kuvalich.client.KuvaClientHooks} 接上）；物品提示上按住 Ctrl 查阅调 {@link #openAt}（{@link GuideLookup}）
  *
  * @author RoinFlam
  */

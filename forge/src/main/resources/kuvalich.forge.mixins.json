@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "pers.roinflam.kuvalich.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "kuvalich.refmap.json",
+  "mixins": [
+    "MixinEntityWorldHooks",
+    "MixinForgeHooksFinalDamage",
+    "MixinPlayerAttackStrength",
+    "MixinPlayerSweep"
+  ],
+  "client": [
+    "client.MixinGuiGraphicsHoverCard"
+  ],
+  "server": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8"
+}

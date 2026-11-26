@@ -86,7 +86,7 @@ import java.util.List;
  * <p>护壁、偏转闪、裂纹是自己画的几何（{@code AFTER_PARTICLES} 阶段，加法混合、不写深度、照常做深度测试，隔墙看不见），
  * 关掉「加法发光」时改普通半透明，护壁 α 再乘 0.6。它们跟着实体走：记下生成时相对实体脚底的偏移，每帧按插值位置加回去。</p>
  *
- * <p>实体类两端都加载，不能直接引用这里：{@link #onDamageEvent}、{@link #onRegen} 由实体经 {@code DistExecutor} 的桥调用。</p>
+ * <p>实体类两端都加载，不能直接引用这里：{@link #onDamageEvent}、{@link #onRegen} 由实体经 {@code AbstractKuva.CLIENT_FX} 钩子调用（{@link pers.roinflam.kuvalich.client.KuvaClientHooks} 接上）。</p>
  */
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class KuvaStateFx {

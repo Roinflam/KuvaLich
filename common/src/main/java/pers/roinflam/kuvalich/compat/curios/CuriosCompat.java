@@ -4,21 +4,16 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.platform.Services;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.BiFunction;
 
 /**
  * Curios 饰品栏兼容工具类
  * Curios trinket slot compatibility utility
  * <p>
- * 采用延迟类加载模式：外层类不引用任何 Curios API 类，
- * 内层 CuriosAccessor 仅在 Curios 确认已加载后才被 JVM 加载。
- * 这保证了 Curios 不存在时不会触发 NoClassDefFoundError。
- * <p>
- * Uses lazy class loading: outer class has ZERO Curios imports.
- * Inner CuriosAccessor is loaded by JVM only after Curios is confirmed present.
- * Guarantees no NoClassDefFoundError when Curios is absent.
+ * 本类不引用任何 Curios API 类，真正读饰品栏的那段由平台壳在 Curios 装了时注入，
+ * 所以 Curios 不存在时不会触发 NoClassDefFoundError。
  *
  * @author RoinFlam
  */
@@ -26,6 +21,9 @@ public final class CuriosCompat {
 
     /** Curios 是否已加载（延迟初始化）/ Whether Curios is loaded (lazy init) */
     private static Boolean curiosLoaded = null;
+
+    /** 没装 Curios、或平台不带 Curios 联动时是 null */
+    private static volatile BiFunction<LivingEntity, Integer, List<ItemStack>> accessor;
 
     /**
      * 检查 Curios 是否已加载（仅首次调用时查询，之后缓存结果）
@@ -56,9 +54,8 @@ public final class CuriosCompat {
             return Collections.emptyList();
         }
         try {
-            // 延迟加载内部类，仅当 Curios 确认存在时才触发类加载
-            // Lazy-load inner class, only triggers classloading when Curios is confirmed present
-            return CuriosAccessor.getEquippedCurios(entity, maxSlots);
+            BiFunction<LivingEntity, Integer, List<ItemStack>> a = accessor;
+            return a == null ? Collections.emptyList() : a.apply(entity, maxSlots);
         } catch (Throwable e) {
             // 兜底：任何 Curios API 调用失败都安全降级为空列表
             // Fallback: any Curios API failure gracefully degrades to empty list
@@ -67,39 +64,10 @@ public final class CuriosCompat {
     }
 
     /**
-     * 内部访问器类（延迟类加载）
-     * Inner accessor class (lazy class loading)
-     * <p>
-     * 本类直接引用 Curios API 类型（top.theillusivec4.curios.api.CuriosApi）。
-     * JVM 只有在首次执行到本类方法时才会尝试加载它，
-     * 而外层 getEquippedCurios 已确保此时 Curios 一定存在。
+     * 引用 Curios 类型的那段放在平台壳里（Forge 的 {@code CuriosAccessor}），装了 Curios 才注入。
      */
-    private static final class CuriosAccessor {
-
-        /**
-         * 从 Curios 获取装备中的饰品物品
-         * Fetch equipped curios from Curios API
-         *
-         * @param entity   目标实体 / target entity
-         * @param maxSlots 最大检查槽位数 / max slots to check
-         * @return 饰品物品栈列表 / list of curios ItemStacks
-         */
-        static List<ItemStack> getEquippedCurios(LivingEntity entity, int maxSlots) {
-            List<ItemStack> result = new ArrayList<>();
-
-            top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(entity).ifPresent(handler -> {
-                var equipped = handler.getEquippedCurios();
-                int limit = Math.min(equipped.getSlots(), maxSlots);
-                for (int i = 0; i < limit; i++) {
-                    ItemStack stack = equipped.getStackInSlot(i);
-                    if (!stack.isEmpty()) {
-                        result.add(stack);
-                    }
-                }
-            });
-
-            return result;
-        }
+    public static void setAccessor(BiFunction<LivingEntity, Integer, List<ItemStack>> accessor) {
+        CuriosCompat.accessor = accessor;
     }
 
     /** 工具类禁止实例化 / Utility class, no instantiation */

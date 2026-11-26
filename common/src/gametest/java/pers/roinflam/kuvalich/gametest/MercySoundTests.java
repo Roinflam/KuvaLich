@@ -8,7 +8,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.mercy.MercyBeats;
 import pers.roinflam.kuvalich.mercy.MercySoundCues;
@@ -190,7 +190,7 @@ public final class MercySoundTests {
         }
         for (Layer l : Layer.values()) {
             h.assertTrue(l.id.startsWith("mercy."), l + " 的事件 id 没带 mercy. 前缀");
-            h.assertTrue(ForgeRegistries.SOUND_EVENTS.containsKey(new ResourceLocation(Reference.MOD_ID, l.id)),
+            h.assertTrue(BuiltInRegistries.SOUND_EVENT.containsKey(new ResourceLocation(Reference.MOD_ID, l.id)),
                     l.id + " 没注册");
             JsonObject e = sounds.getAsJsonObject(l.id);
             h.assertTrue(e != null && e.has("sounds") && e.getAsJsonArray("sounds").size() > 0, "sounds.json 缺 " + l.id);

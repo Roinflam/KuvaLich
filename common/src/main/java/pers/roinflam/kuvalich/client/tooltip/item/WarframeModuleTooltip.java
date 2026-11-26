@@ -14,7 +14,7 @@ import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
 import pers.roinflam.kuvalich.client.tooltip.LiveStackView;
 import pers.roinflam.kuvalich.item.module.warframe.*;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
-import pers.roinflam.kuvalich.module.level.ModuleLevelTooltipHelper;
+import pers.roinflam.kuvalich.client.tooltip.ModuleLevelTooltipHelper;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 
 import java.util.List;

@@ -1,10 +1,10 @@
-package pers.roinflam.kuvalich.module.level;
+package pers.roinflam.kuvalich.client.tooltip;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
-import pers.roinflam.kuvalich.client.tooltip.PanelPalette;
+import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
 import pers.roinflam.kuvalich.world.inventory.RequiemEvolveMenu;
 
 import java.util.List;

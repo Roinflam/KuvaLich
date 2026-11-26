@@ -77,10 +77,10 @@ public final class ScanIndex {
 
     // ==================== 读 ====================
 
-    private static List<String> readResource(String name) {
+    static List<String> readResource(String name) {
         InputStream found = ScanIndex.class.getResourceAsStream("/" + DIR + name);
         if (found == null) {
-            // 开发环境里清单可能在平台模块的资源里，按类相对找不到，再问类加载器
+            // 开发环境里资源目录和类目录是分开的，按类相对找不到时再问类加载器
             found = ScanIndex.class.getClassLoader().getResourceAsStream(DIR + name);
         }
         try (InputStream in = found) {
@@ -287,11 +287,5 @@ public final class ScanIndex {
             }
         }
         return root;
-    }
-
-    /** 测试用：清掉缓存，下次重新读。 */
-    static synchronized void resetForTest() {
-        subscribers = null;
-        devChecked = false;
     }
 }
