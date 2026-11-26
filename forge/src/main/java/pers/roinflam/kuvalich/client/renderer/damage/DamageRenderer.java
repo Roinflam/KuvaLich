@@ -10,8 +10,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -47,7 +45,6 @@ import java.util.Map;
  * <p>描边开销：每个彩色数字 9 次绘制；只给最新的 60 个彩色数字描边，再多的不描（满屏刷怪时看不出来）。
  * 渲染循环里不分配：字形序列和字宽都缓存在每条数字上。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public class DamageRenderer {
 
     private final ArrayDeque<DamageInfo> damageInfos = new ArrayDeque<>();

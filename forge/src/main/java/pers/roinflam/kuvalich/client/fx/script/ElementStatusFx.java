@@ -13,8 +13,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
@@ -54,7 +52,6 @@ import pers.roinflam.kuvalich.network.packet.DamageInfo;
  *
  * <p>开着「战斗声增强」时，离相机最近的两只被麻痹的实体各挂一个电流循环声，状态结束时 200 ms 淡出。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class ElementStatusFx {
 

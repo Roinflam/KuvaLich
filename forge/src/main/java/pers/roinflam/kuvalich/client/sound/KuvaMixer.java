@@ -9,8 +9,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
@@ -51,10 +49,9 @@ import java.util.WeakHashMap;
  * <p>所有声音的最终音量都在声音引擎的音量计算出口乘上 {@link #gainFor}（{@code MixinSoundEngineMixer}）。
  * 时间走导演的单调时钟，游戏暂停时曲线也停。</p>
  *
- * <p>自己订阅事件的客户端类必须写 {@code value = Dist.CLIENT}：只写 {@code @OnlyIn} 不够，
- * 专用服上照样会被扫描注册，一加载就因为被剥掉的客户端类而崩。</p>
+ * <p>自己订阅事件的客户端类必须写 {@code side = CLIENT}，不然专用服上照样会被扫描登记，
+ * 一加载就因为客户端类不存在而崩。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class KuvaMixer {
 

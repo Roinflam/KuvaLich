@@ -13,8 +13,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Vector3f;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 
@@ -33,7 +31,6 @@ import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
  *   <li>加法混合的粒子透明度再乘白天补偿（{@link KuvaFxDirector#additiveScale}），生成时按位置算一次。</li>
  * </ul>
  */
-@OnlyIn(Dist.CLIENT)
 public class KuvaParticle extends TextureSheetParticle {
 
     private static final int FULL_BRIGHT = 0xF000F0;
@@ -238,7 +235,7 @@ public class KuvaParticle extends TextureSheetParticle {
         setBoundingBox(new AABB(x - h, y - h, z - h, x + h, y + h, z + h));
     }
 
-    @Override
+    // Forge 给 Particle 加的方法，故意不写 @Override：Forge 上照常覆写，原版没有粒子剔除，别的平台上没人调也无妨
     public boolean shouldCull() {
         // 拉长的火花：中心出屏时整条还该看得见，干脆不剔除（数量本来就少）
         return orient != KuvaParticles.Orient.VELOCITY;
@@ -378,7 +375,6 @@ public class KuvaParticle extends TextureSheetParticle {
     // ==================== /particle 命令用的提供者 ====================
 
     /** 只给 {@code /particle kuvalich:kl_xxx} 调试用：按这种粒子的默认行为生成一个 */
-    @OnlyIn(Dist.CLIENT)
     public static final class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
         private final KuvaParticles.Kind kind;

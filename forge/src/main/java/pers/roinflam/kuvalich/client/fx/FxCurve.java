@@ -1,8 +1,5 @@
 package pers.roinflam.kuvalich.client.fx;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-
 /**
  * 演出用的缓动与曲线
  *
@@ -14,7 +11,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  * {@link #POP} 和 {@link #FLICKER} 是按绝对毫秒走的（弹出 90 ms、闪烁 38 ms 一格），
  * 寿命再长也不会被拉慢，所以要用 {@link #eval(float, float)} 传毫秒；只传 {@code t} 的版本按 1000 ms 寿命折算。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public enum FxCurve {
     /** 线性（只用于非视觉量，视觉上的扩散和淡出别用） */
     LINEAR,

@@ -5,8 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.gui.requiem.RequiemSigils;
 
 /**
@@ -33,7 +31,6 @@ import pers.roinflam.kuvalich.client.gui.requiem.RequiemSigils;
  * <p>演出里的粒子都从这里直接构造、直接交给粒子引擎，不经过 {@code ParticleOptions} 和网络。
  * 时间轴的阶段里生成时，档位默认取那条时间轴的档。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class KuvaParticles {
 
     private KuvaParticles() {

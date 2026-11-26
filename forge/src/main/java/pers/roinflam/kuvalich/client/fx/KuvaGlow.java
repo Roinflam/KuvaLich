@@ -6,8 +6,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -33,7 +31,6 @@ import pers.roinflam.kuvalich.nemesis.LichProfile;
  * <p>心跳的相位按实体的 {@code tickCount} 算（肖像的假实体按墙钟设它，暂停时照样在跳）；提亮、模式切换按导演的演出钟。
  * 肖像里的假实体用负数 id，和世界里的实体不冲突。实体离开客户端世界时清掉它的记录，退出世界时全清。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class KuvaGlow {
 

@@ -7,8 +7,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.FxTier;
@@ -31,7 +29,6 @@ import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
  * <p>声音：三档放一层很薄的亮边（同一个攻击者 60 ms 内只放一次）；一档、二档的声音只在「战斗声增强」打开时放。
  * 服务端照旧发三档的包，客户端要靠档位决定放不放声。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class CombatFx {
 
     /** 原来三档轻量版的编号；轻量版已经删掉，演示命令还会投这个编号，命中总线按三档处理 */

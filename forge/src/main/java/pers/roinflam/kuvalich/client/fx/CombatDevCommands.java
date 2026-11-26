@@ -19,7 +19,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -35,6 +34,7 @@ import pers.roinflam.kuvalich.client.renderer.damage.DamageRenderer;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.network.packet.DamageInfo;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.List;
@@ -86,7 +86,7 @@ public final class CombatDevCommands {
 
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
-        if (FMLEnvironment.production) {
+        if (!Services.platform().isDevEnv()) {
             return;
         }
         CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
@@ -345,7 +345,7 @@ public final class CombatDevCommands {
 
     @SubscribeEvent(order = 3)
     public static void onRenderGui(RenderGuiEvent.Post event) {
-        if (!showStatusRow || FMLEnvironment.production) {
+        if (!showStatusRow || !Services.platform().isDevEnv()) {
             return;
         }
         LivingEntity t = target();

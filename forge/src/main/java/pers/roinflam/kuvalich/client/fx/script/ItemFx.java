@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.client.fx.script;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundPlayer;
 import pers.roinflam.kuvalich.init.KuvaLichSounds;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
@@ -11,7 +9,6 @@ import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
 /**
  * 物品与模组相关的时刻：模组揭示、模组首次发现、冲刺武器蓄满
  */
-@OnlyIn(Dist.CLIENT)
 public final class ItemFx {
 
     /** 首次发现的提示音：界面放法、音量 0.5、2 秒至多一次（背包扫描一次补录好几张时只响一声） */

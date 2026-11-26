@@ -1,7 +1,5 @@
 package pers.roinflam.kuvalich.client.fx.script;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
@@ -26,7 +24,6 @@ import java.util.List;
  *
  * <p>网络包在 tick 开头处理完，所以 tick 末尾合并不会多等一帧。tick 里只复用两张表，不按命中分配容器。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class HitBus {
 

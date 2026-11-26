@@ -4,8 +4,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.KuvaClient;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -27,7 +25,6 @@ import java.util.function.Consumer;
  *
  * <p>建失败（资源出错、光影包接管）时对应的值保持 null，粒子和几何退回原版着色器的透明混合，日志记一次。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class KuvaParticleShaders {
 
     private static ShaderInstance particleAdd;

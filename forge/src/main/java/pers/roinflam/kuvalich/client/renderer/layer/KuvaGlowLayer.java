@@ -8,8 +8,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.fx.KuvaGlow;
@@ -35,7 +33,6 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
  * 只画遮罩上有亮点的那几根骨骼：在主渲染过程里按骨骼画（{@code renderForBone}），不整只再画一遍，
  * 画完把本体的缓冲接回来。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public class KuvaGlowLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
 
     /** 提亮那一遍：乘子每超出 1 叠多少 */

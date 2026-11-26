@@ -19,14 +19,11 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraftforge.fml.ModList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
@@ -44,6 +41,7 @@ import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.ephemera.EphemeraLook;
 import pers.roinflam.kuvalich.ephemera.EphemeraStateTable;
 import pers.roinflam.kuvalich.mercy.MercyState;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -57,7 +55,6 @@ import java.util.Arrays;
  * 每个按完整 / 精简档的上限裁过以后并进两批，半透明一批、加法一批各提交一次。24 格外、或开关选了精简的一律精简档。
  * 第一人称看自己只画脚下和身后，贴近镜头的淡出；潜行压到三成亮。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class EphemeraRenderer {
 
@@ -278,7 +275,7 @@ public final class EphemeraRenderer {
     /** 原版人形模型才按原版摆臂公式估手腕；YSM 这类换模型的、玄骸自己的动画一律退回包围盒估计点 */
     private static boolean humanoidArms(Minecraft mc, LivingEntity le) {
         if (ysm == null) {
-            ysm = ModList.get().isLoaded("yes_steve_model");
+            ysm = Services.platform().isModLoaded("yes_steve_model");
         }
         if (ysm) {
             return false;

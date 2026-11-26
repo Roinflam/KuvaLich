@@ -8,8 +8,6 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
@@ -52,7 +50,6 @@ import pers.roinflam.kuvalich.world.inventory.RequiemRecastMenu;
  *       <b>结果出现那一刻</b>材料格里是什么来判，这个由界面自己记下来传进来。</li>
  * </ul>
  */
-@OnlyIn(Dist.CLIENT)
 public final class ForgeOpClassifier {
 
     private ForgeOpClassifier() {

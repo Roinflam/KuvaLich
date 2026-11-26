@@ -11,8 +11,6 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
  * 自制粒子的两种渲染方式（原版的六种里没有加法混合）
@@ -30,7 +28,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  * <p>同为自定义类型时，Forge 按对象的身份哈希排先后。暗的雾应该先画、亮的光叠在它上面才显得「发光」，
  * 所以建 {@link #SOFT} 时挑一个哈希比 {@link #ADDITIVE} 小的实例。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class KuvaParticleRenderTypes {
 
     private KuvaParticleRenderTypes() {

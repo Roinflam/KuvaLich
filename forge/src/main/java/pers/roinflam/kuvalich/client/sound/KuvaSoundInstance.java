@@ -12,8 +12,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.fx.FxTier;
 
 /**
@@ -26,7 +24,6 @@ import pers.roinflam.kuvalich.client.fx.FxTier;
  * <p>衰减距离由 {@code sounds.json} 的 {@code attenuation_distance} 决定，听得见的范围是
  * {@code attenuation_distance × max(开始播放时的音量, 1)}，所以大事件把距离写在 sounds.json 里、代码音量保持 ≤ 1。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public class KuvaSoundInstance extends AbstractTickableSoundInstance {
 
     /** 一个 tick 的毫秒数 */

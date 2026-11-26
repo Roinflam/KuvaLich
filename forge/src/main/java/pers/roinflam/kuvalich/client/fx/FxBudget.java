@@ -3,8 +3,6 @@ package pers.roinflam.kuvalich.client.fx;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 
 import java.util.ArrayList;
@@ -25,7 +23,6 @@ import java.util.List;
  * <p>活跃粒子不靠 {@code remove()} 计数：粒子引擎换世界时直接清表、超量时直接挤掉最老的，都不调 {@code remove()}。
  * 这里记下自己生成的粒子，每 tick 把已经死掉或不再被 tick 的剔掉，剩下的就是活跃数。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class FxBudget {
 
     public static final int NEW_PER_TICK_FULL = 220;

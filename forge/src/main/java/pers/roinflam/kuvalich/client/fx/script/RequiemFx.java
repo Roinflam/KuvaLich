@@ -6,8 +6,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.FxTier;
@@ -28,7 +26,6 @@ import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
  * 火花换成白热橙到赤毒、去掉整屏闪白。怜悯之击那一路的界面符号和三格由处决界面画，世界里只有刀口的小火花
  * （{@link #bladeSpark}）和收尾消散。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class RequiemFx {
 
     private static final RandomSource RANDOM = RandomSource.create();

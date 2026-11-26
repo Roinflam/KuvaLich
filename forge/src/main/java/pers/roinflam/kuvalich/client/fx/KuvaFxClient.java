@@ -1,7 +1,5 @@
 package pers.roinflam.kuvalich.client.fx;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.fx.script.CombatFx;
 import pers.roinflam.kuvalich.client.fx.script.ElementFx;
 import pers.roinflam.kuvalich.client.fx.script.ItemFx;
@@ -22,7 +20,6 @@ import pers.roinflam.kuvalich.utils.LogUtil;
  * 不让一个演出的毛病带着整个网络线程的任务一起出错。{@code CRIT} 和 {@code ELEMENT_PROC} 的处理方法只往命中总线投递，
  * 真正的演出在那一 tick 末尾合并后再起。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class KuvaFxClient {
 
     private KuvaFxClient() {

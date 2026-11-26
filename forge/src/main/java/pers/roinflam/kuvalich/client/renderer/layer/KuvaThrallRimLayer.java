@@ -8,8 +8,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaRenderTypes;
 import pers.roinflam.kuvalich.client.fx.KuvaThrallRim;
@@ -33,7 +31,6 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
  *   <li>跟着本体透明度一起淡；倒地时照留；选项 {@code thrall_outline} 关掉就不画。</li>
  * </ul>
  */
-@OnlyIn(Dist.CLIENT)
 public class KuvaThrallRimLayer extends GeoRenderLayer<KuvaSlaveEntity> {
 
     /** 每个立方体往外撑多少格 */

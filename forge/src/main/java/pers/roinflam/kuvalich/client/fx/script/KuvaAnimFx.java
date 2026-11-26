@@ -4,8 +4,6 @@ import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -30,7 +28,6 @@ import pers.roinflam.kuvalich.init.KuvaLichSounds;
  * 提前 {@value #SWING_SOUND_MS} ms 起播刚好落在出手；扫击弧和命中声也在出手那一刻。
  * 改了 {@code kuva.animation.json} 里 attack 的出手帧，这里的常量要跟着改。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class KuvaAnimFx {
 
     /** 近战命中的实体事件字节：服务端 {@code doHurtTarget} 打中以后广播 */

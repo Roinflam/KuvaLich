@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.client.fx;
 
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
@@ -15,7 +13,6 @@ import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
  * <p>{@link #alphaBoost} 返回闪的强度 0~1（0 = 没在闪）：描边层按它把透明度从平时的 0.45~0.6 往 0.9 拉。
  * 一次闪前六成时间保持最亮，后四成落回。按实体 id 记，实体离开客户端世界时清掉。</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class KuvaThrallRim {
 

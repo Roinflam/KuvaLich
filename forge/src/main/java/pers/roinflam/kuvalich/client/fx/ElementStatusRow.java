@@ -8,8 +8,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.fx.script.ElementStatusFx;
 import pers.roinflam.kuvalich.network.packet.DamageInfo;
 
@@ -21,7 +19,6 @@ import pers.roinflam.kuvalich.network.packet.DamageInfo;
  *
  * <p>同一只实体的状态没变时直接用缓存好的字串和字宽，渲染里不拼字串。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class ElementStatusRow {
 
     /** 一行的颜色：白，带一点点冷 */

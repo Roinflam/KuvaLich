@@ -5,8 +5,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -14,7 +12,6 @@ import pers.roinflam.kuvalich.utils.Reference;
 /**
  * 本模组自己的渲染类型
  */
-@OnlyIn(Dist.CLIENT)
 public final class KuvaRenderTypes {
 
     /** 4×4 纯白：颜色全由顶点色给 */

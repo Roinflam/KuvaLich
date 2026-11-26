@@ -1,8 +1,5 @@
 package pers.roinflam.kuvalich.client.fx;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-
 /**
  * 世界特效统一用的颜色（0xRRGGBB）。界面已有的常量（指南的猩红、科技青、余烬等）原样搬过来，
  * 世界里的光效向它们看齐；新加的几个是同一色相的深 / 亮 / 白热档。
@@ -25,7 +22,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  * </ul>
  * <p>奴仆描边 {@link #THRALL_RIM} 和病毒差 26.7，和赤毒、科技青、其余元素都在 30 以上。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class FxPalette {
 
     private FxPalette() {

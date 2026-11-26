@@ -1,8 +1,6 @@
 package pers.roinflam.kuvalich.client.model;
 
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.base.entity.KuvaBodyAnim;
 import pers.roinflam.kuvalich.mercy.MercyState;
@@ -28,7 +26,6 @@ import org.jetbrains.annotations.Nullable;
  * 世界里的实体每帧都有待机 / 走路的关键帧盖过头骨，看不出来；冒险指南的预览实体不走 tick、开着指南时单人游戏又是暂停的，
  * 关键帧不重写头骨，头就一帧帧转个不停。所以叠加一律经 {@link Additive}：记下写进去的值，下一帧开头骨骼还是那个值就先减回去。</p>
  */
-@OnlyIn(Dist.CLIENT)
 final class KuvaPoseLayer {
 
     /** 出手那层会动到的骨骼（淡的时候整套一起淡，走路那层的骨骼也在里面，淡出时不会漏） */

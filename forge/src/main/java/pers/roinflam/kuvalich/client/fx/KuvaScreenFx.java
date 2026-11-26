@@ -3,8 +3,6 @@ package pers.roinflam.kuvalich.client.fx;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -19,7 +17,6 @@ import pers.roinflam.kuvalich.utils.Reference;
  *
  * <p>选项：{@code screen_effects} 关掉所有暗角和括号；{@code screen_flash} 关掉时闪白改成同色暗角。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class KuvaScreenFx {
 
     private static final ResourceLocation VIGNETTE = new ResourceLocation(Reference.MOD_ID, "textures/gui/fx/vignette.png");

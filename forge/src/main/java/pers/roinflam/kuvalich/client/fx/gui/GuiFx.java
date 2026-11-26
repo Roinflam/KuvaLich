@@ -11,8 +11,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.Slot;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
@@ -39,7 +37,6 @@ import pers.roinflam.kuvalich.init.KuvaLichSounds;
  *       不能跟着游戏暂停或低帧率时被截断的帧间隔走。</li>
  * </ul>
  */
-@OnlyIn(Dist.CLIENT)
 public final class GuiFx {
 
     /** 一个界面同时最多这么多个元素 */

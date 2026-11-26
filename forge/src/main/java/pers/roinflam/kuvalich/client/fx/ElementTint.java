@@ -3,8 +3,6 @@ package pers.roinflam.kuvalich.client.fx;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.renderer.ElementDebuffTracker;
 
 /**
@@ -16,7 +14,6 @@ import pers.roinflam.kuvalich.client.renderer.ElementDebuffTracker;
  * <p>算法：每种元素先按等级从白往满色插（最低级 70%，满级 100%；毒素只有一层，直接满色），多种元素等权平均。
  * 64 格外不染。零分配：遍历状态表用静态累加器，结果打成一个 int。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class ElementTint {
 
     // 满级的染色（r, g, b）

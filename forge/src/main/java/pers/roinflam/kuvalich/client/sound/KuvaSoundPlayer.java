@@ -5,8 +5,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.fx.FxTier;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 
@@ -26,7 +24,6 @@ import java.util.Map;
  * </ul>
  * <p>前三个只造实例、不播放，调用方可以接着设档位、跟随、淡出，最后 {@link #play}。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class KuvaSoundPlayer {
 
     private static final Map<String, Long> GATES = new HashMap<>();

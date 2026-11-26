@@ -1,8 +1,6 @@
 package pers.roinflam.kuvalich.client.fx;
 
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.KuvaClient;
 import pers.roinflam.kuvalich.init.KuvaLichParticles;
 
@@ -17,7 +15,6 @@ import java.util.function.Supplier;
  * <p>注册了提供者的种类必须有贴图列表（{@code particles/<id>.json}），否则粒子引擎重载时会报错。
  * 11 种现在都有贴图（{@code tools/fx/make_particles.py} 生成）。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class KuvaParticleProviders {
 
     private KuvaParticleProviders() {

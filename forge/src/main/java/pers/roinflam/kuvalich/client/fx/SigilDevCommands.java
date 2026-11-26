@@ -16,13 +16,13 @@ import java.lang.reflect.Field;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderGuiEvent;
 import pers.roinflam.kuvalich.client.gui.requiem.GuiShapes;
 import pers.roinflam.kuvalich.client.gui.requiem.RequiemSigils;
 import pers.roinflam.kuvalich.client.sound.KuvaMixer;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -57,7 +57,7 @@ public final class SigilDevCommands {
 
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
-        if (FMLEnvironment.production) {
+        if (!Services.platform().isDevEnv()) {
             return;
         }
         CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
@@ -130,7 +130,7 @@ public final class SigilDevCommands {
 
     @SubscribeEvent(order = 2)
     public static void onRenderGui(RenderGuiEvent.Post event) {
-        if (!showSigils || FMLEnvironment.production) {
+        if (!showSigils || !Services.platform().isDevEnv()) {
             return;
         }
         if (sizesCard >= 0) {

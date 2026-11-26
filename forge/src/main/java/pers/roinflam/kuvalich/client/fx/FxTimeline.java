@@ -5,8 +5,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundPlayer;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
@@ -24,7 +22,6 @@ import java.util.function.IntConsumer;
  * <p>时间轴在最后一个阶段执行完、并过了 {@link #until} 设的时刻以后结束；
  * S 级时间轴在结束之前一直算「主角」，会压低附近 B / C 级的粒子、几何和声音。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class FxTimeline {
 
     private final String name;

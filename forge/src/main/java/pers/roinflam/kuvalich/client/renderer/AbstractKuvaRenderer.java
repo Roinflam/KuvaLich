@@ -10,8 +10,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -58,7 +56,6 @@ import java.util.concurrent.ThreadLocalRandom;
  *       后面不远处有本体的地方就被挡住，只剩真正的外轮廓。</li>
  * </ul>
  */
-@OnlyIn(Dist.CLIENT)
 public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEntityRenderer<T> {
 
     /** 透明度低于它时藏头盔 */

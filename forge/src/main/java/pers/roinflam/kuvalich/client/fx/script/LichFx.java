@@ -10,9 +10,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -30,6 +27,7 @@ import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.init.KuvaLichSounds;
 import pers.roinflam.kuvalich.mercy.MercyBeats;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 /**
@@ -41,7 +39,6 @@ import pers.roinflam.kuvalich.utils.LogUtil;
  * 「赤毒晶化 → 碎裂 → 雾散」（{@link #dissolve}），只是各段长短不同。模型的淡入淡出交给 {@link LichRenderState}，
  * 发光层的提亮交给 {@link KuvaGlow}，这里只管粒子、几何和声音，再把节奏告诉那两处。</p>
  */
-@OnlyIn(Dist.CLIENT)
 public final class LichFx {
 
     private static final RandomSource RANDOM = RandomSource.create();
@@ -522,7 +519,7 @@ public final class LichFx {
         long now = KuvaFxDirector.clockMs();
         Dissolving prev = DISSOLVING.get(id);
         if (prev != null && now < prev.startMs() + prev.endMs()) {
-            if (!FMLEnvironment.production) {
+            if (Services.platform().isDevEnv()) {
                 LogUtil.info("[LichFx] dissolve " + s.kind + " ignored: entity " + id + " is already dissolving ("
                         + prev.kind() + ", " + (now - prev.startMs()) + " ms in)");
             }
