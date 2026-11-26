@@ -14,8 +14,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
@@ -28,7 +26,6 @@ import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderTooltipEvent;
 import pers.roinflam.kuvalich.bus.event.client.ScreenEvent;
 import pers.roinflam.kuvalich.config.HoverCardConfig;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -548,17 +545,10 @@ public final class HoverCardController {
 
     // ---------------------------------------------------------------- 资源重载
 
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-    public static final class HoverCardReload {
-        private HoverCardReload() {
-        }
-
-        @net.minecraftforge.eventbus.api.SubscribeEvent
-        public static void onRegisterHoverCardReload(RegisterClientReloadListenersEvent event) {
-            event.registerReloadListener((ResourceManagerReloadListener) rm -> {
-                CardTextures.reset();
-                onResourcesReloaded();
-            });
-        }
+    public static ResourceManagerReloadListener reloadListener() {
+        return rm -> {
+            CardTextures.reset();
+            onResourcesReloaded();
+        };
     }
 }

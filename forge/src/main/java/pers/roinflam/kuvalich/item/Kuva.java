@@ -1,13 +1,11 @@
 package pers.roinflam.kuvalich.item;
 
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.network.chat.Component;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -19,42 +17,24 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nonnull;
 import java.util.List;
-import java.util.function.Consumer;
 
 /**
  * 赤毒（1.20.1版本，GeckoLib 3D物品渲染）
  * Kuva (1.20.1 version, GeckoLib 3D item rendering)
+ *
+ * <p>GeckoLib 物品渲染器在两个加载器上接法不同，由各平台的子类接上；注册时经平台造实例。</p>
  */
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
-public class Kuva extends Item implements GeoItem {
+public abstract class Kuva extends Item implements GeoItem {
 
     /** GeckoLib动画缓存 */
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    public Kuva(@Nonnull Item.Properties properties) {
+    protected Kuva(@Nonnull Item.Properties properties) {
         super(properties);
     }
 
     // ==================== GeckoLib 接口实现 ====================
-
-    /**
-     * 注册客户端渲染器（GeckoLib 4.x 物品渲染核心）
-     * 通过IClientItemExtensions将自定义BEWLR绑定到物品
-     */
-    @Override
-    public void initializeClient(@Nonnull Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            private BlockEntityWithoutLevelRenderer renderer;
-
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                if (this.renderer == null) {
-                    this.renderer = new pers.roinflam.kuvalich.client.renderer.KuvaItemRenderer();
-                }
-                return this.renderer;
-            }
-        });
-    }
 
     /**
      * 注册动画控制器

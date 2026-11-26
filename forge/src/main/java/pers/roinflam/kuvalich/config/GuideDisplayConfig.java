@@ -1,10 +1,6 @@
 package pers.roinflam.kuvalich.config;
 
 import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 冒险指南的观感项：{@code kuvalich-tooltip.toml} 的 {@code [guide]} 小节（CLIENT 配置，每台电脑自己定，服务器不管、不同步）
@@ -26,7 +22,6 @@ import pers.roinflam.kuvalich.utils.Reference;
  *
  * @author RoinFlam
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class GuideDisplayConfig {
 
     /** 自动（同 {@code GuideScaleMath.AUTO}；这里是 common 类，不引用客户端包里的常量） */
@@ -127,8 +122,9 @@ public final class GuideDisplayConfig {
         guiScale.save();
     }
 
-    private static void refresh(ModConfigEvent event) {
-        if (guiScale != null && event.getConfig().getSpec() == TooltipConfig.CLIENT_CONFIG) {
+    // 只有面板显示那份是 CLIENT 配置
+    private static void refresh(net.minecraftforge.fml.config.ModConfig.Type type) {
+        if (guiScale != null && type == net.minecraftforge.fml.config.ModConfig.Type.CLIENT) {
             cachedGuiScale = guiScale.get();
             cachedIntroAnimation = introAnimation == null || introAnimation.get();
             cachedCommTypewriter = commTypewriter == null || commTypewriter.get();
@@ -137,13 +133,11 @@ public final class GuideDisplayConfig {
         }
     }
 
-    @SubscribeEvent
-    public static void onGuideDisplayConfigLoading(ModConfigEvent.Loading event) {
-        refresh(event);
+    public static void onGuideDisplayConfigLoading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+        refresh(type);
     }
 
-    @SubscribeEvent
-    public static void onGuideDisplayConfigReloading(ModConfigEvent.Reloading event) {
-        refresh(event);
+    public static void onGuideDisplayConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+        refresh(type);
     }
 }

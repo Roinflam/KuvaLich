@@ -13,10 +13,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -1132,19 +1128,7 @@ public final class CommHud {
 
     // ==================== 画 ====================
 
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-    public static final class Registration {
-        private Registration() {
-        }
-
-        @net.minecraftforge.eventbus.api.SubscribeEvent
-        public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
-            // 在其它 HUD 之上、聊天栏之下
-            event.registerBelow(VanillaGuiOverlay.CHAT_PANEL.id(), OVERLAY_ID.getPath(), CommHud::renderOverlay);
-        }
-    }
-
-    private static void renderOverlay(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
+    public static void renderOverlay(GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof DeathScreen) {
             // 死亡界面会把 HUD 整片染红，改在界面画完之后画

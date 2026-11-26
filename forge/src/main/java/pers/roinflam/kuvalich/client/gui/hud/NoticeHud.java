@@ -16,9 +16,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -31,6 +28,7 @@ import pers.roinflam.kuvalich.client.gui.requiem.HoloShapes;
 import pers.roinflam.kuvalich.client.mercy.MercyClient;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.network.packet.NoticePacket;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -463,17 +461,6 @@ public final class NoticeHud {
 
     // ==================== 注册与清场 ====================
 
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-    public static final class Registration {
-        private Registration() {
-        }
-
-        @net.minecraftforge.eventbus.api.SubscribeEvent
-        public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
-            event.registerAboveAll(OVERLAY_ID.getPath(), NoticeHud::render);
-        }
-    }
-
     @SubscribeEvent(order = 15)
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         clear();
@@ -499,7 +486,7 @@ public final class NoticeHud {
 
     // ==================== 每帧 ====================
 
-    private static void render(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
+    public static void render(GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         Level level = mc.level;
         if (lastLevelRef == null || lastLevelRef.get() != level) {
@@ -534,7 +521,7 @@ public final class NoticeHud {
         }
         dropStale(director);
 
-        int bottom = NoticeLayout.stackBottom(height, gui.leftHeight, gui.rightHeight);
+        int bottom = NoticeLayout.stackBottom(height, Services.client().hudLeftHeight(), Services.client().hudRightHeight());
         int avail = bottom - NoticeLayout.stackTop(height);
         int maxLines = NoticeLayout.maxLines(avail);
         float leftInner = Float.NaN;

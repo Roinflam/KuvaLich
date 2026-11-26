@@ -13,8 +13,8 @@ import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
-import pers.roinflam.kuvalich.item.Kuva;
-import pers.roinflam.kuvalich.item.RivenSliver;
+import pers.roinflam.kuvalich.forge.item.ForgeKuva;
+import pers.roinflam.kuvalich.forge.item.ForgeRivenSliver;
 import pers.roinflam.kuvalich.platform.PlatformRegistry;
 import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -82,8 +82,8 @@ public final class ForgePlatformRegistry implements PlatformRegistry {
     @Override
     public Item geoItem(GeoItem kind, Item.Properties properties) {
         return switch (kind) {
-            case KUVA -> new Kuva(properties);
-            case RIVEN_SLIVER -> new RivenSliver(properties);
+            case KUVA -> new ForgeKuva(properties);
+            case RIVEN_SLIVER -> new ForgeRivenSliver(properties);
         };
     }
 }

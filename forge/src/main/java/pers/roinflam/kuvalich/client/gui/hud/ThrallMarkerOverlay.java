@@ -12,9 +12,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -142,7 +139,7 @@ public final class ThrallMarkerOverlay {
         matricesValid = false;
     }
 
-    private static void render(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
+    public static void render(GuiGraphics g, float partialTick, int width, int height) {
         if (count == 0 || !matricesValid || !EffectsDisplayConfig.thrallMarker()) {
             return;
         }
@@ -212,18 +209,5 @@ public final class ThrallMarkerOverlay {
         }
         g.flush();
         RenderSystem.disableBlend();
-    }
-
-    /** 覆盖层注册在模组总线上（类名和同包的另一个覆盖层错开：Forge 按「类名_方法名_事件」生成调用类，撞名会只调其中一个） */
-    @OnlyIn(Dist.CLIENT)
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-    public static final class MarkerRegistration {
-        private MarkerRegistration() {
-        }
-
-        @net.minecraftforge.eventbus.api.SubscribeEvent
-        public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
-            event.registerBelowAll("thrall_marker", ThrallMarkerOverlay::render);
-        }
     }
 }

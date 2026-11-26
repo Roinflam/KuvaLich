@@ -3,7 +3,7 @@ package pers.roinflam.kuvalich.client.fx;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+import pers.roinflam.kuvalich.client.KuvaClient;
 import pers.roinflam.kuvalich.init.KuvaLichParticles;
 
 import java.util.function.Supplier;
@@ -23,23 +23,23 @@ public final class KuvaParticleProviders {
     private KuvaParticleProviders() {
     }
 
-    public static void register(RegisterParticleProvidersEvent event) {
-        sprite(event, KuvaLichParticles.KL_GLOW, KuvaParticles.Kind.GLOW);
-        sprite(event, KuvaLichParticles.KL_SPARK, KuvaParticles.Kind.SPARK);
-        sprite(event, KuvaLichParticles.KL_SHARD, KuvaParticles.Kind.SHARD);
-        sprite(event, KuvaLichParticles.KL_RING, KuvaParticles.Kind.RING);
-        sprite(event, KuvaLichParticles.KL_GLYPH, KuvaParticles.Kind.GLYPH);
-        sprite(event, KuvaLichParticles.KL_MOTE, KuvaParticles.Kind.MOTE);
-        sprite(event, KuvaLichParticles.KL_MIST, KuvaParticles.Kind.MIST);
-        sprite(event, KuvaLichParticles.KL_HEX, KuvaParticles.Kind.HEX);
-        sprite(event, KuvaLichParticles.KL_DROP, KuvaParticles.Kind.DROP);
-        sprite(event, KuvaLichParticles.KL_SPLAT, KuvaParticles.Kind.SPLAT);
-        sprite(event, KuvaLichParticles.KL_BUBBLE, KuvaParticles.Kind.BUBBLE);
+    public static void register(KuvaClient.ParticleSink sink) {
+        sprite(sink, KuvaLichParticles.KL_GLOW, KuvaParticles.Kind.GLOW);
+        sprite(sink, KuvaLichParticles.KL_SPARK, KuvaParticles.Kind.SPARK);
+        sprite(sink, KuvaLichParticles.KL_SHARD, KuvaParticles.Kind.SHARD);
+        sprite(sink, KuvaLichParticles.KL_RING, KuvaParticles.Kind.RING);
+        sprite(sink, KuvaLichParticles.KL_GLYPH, KuvaParticles.Kind.GLYPH);
+        sprite(sink, KuvaLichParticles.KL_MOTE, KuvaParticles.Kind.MOTE);
+        sprite(sink, KuvaLichParticles.KL_MIST, KuvaParticles.Kind.MIST);
+        sprite(sink, KuvaLichParticles.KL_HEX, KuvaParticles.Kind.HEX);
+        sprite(sink, KuvaLichParticles.KL_DROP, KuvaParticles.Kind.DROP);
+        sprite(sink, KuvaLichParticles.KL_SPLAT, KuvaParticles.Kind.SPLAT);
+        sprite(sink, KuvaLichParticles.KL_BUBBLE, KuvaParticles.Kind.BUBBLE);
     }
 
-    private static void sprite(RegisterParticleProvidersEvent event, Supplier<SimpleParticleType> type,
+    private static void sprite(KuvaClient.ParticleSink sink, Supplier<SimpleParticleType> type,
                                KuvaParticles.Kind kind) {
-        event.registerSpriteSet(type.get(), sprites -> {
+        sink.registerSpriteSet(type.get(), sprites -> {
             KuvaSprites.put(kind, sprites);
             return new KuvaParticle.Provider(sprites, kind);
         });

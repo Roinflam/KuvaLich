@@ -5,10 +5,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -24,7 +20,6 @@ import pers.roinflam.kuvalich.utils.Reference;
  * <p>选项：{@code screen_effects} 关掉所有暗角和括号；{@code screen_flash} 关掉时闪白改成同色暗角。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class KuvaScreenFx {
 
     private static final ResourceLocation VIGNETTE = new ResourceLocation(Reference.MOD_ID, "textures/gui/fx/vignette.png");
@@ -150,12 +145,7 @@ public final class KuvaScreenFx {
         BRACKETS.fire(now, rgb, 1.0F, 0, 0, ms, tier);
     }
 
-    @SubscribeEvent
-    public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
-        event.registerBelowAll("kuva_screen_fx", KuvaScreenFx::render);
-    }
-
-    private static void render(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
+    public static void render(GuiGraphics g, float partialTick, int width, int height) {
         long now = KuvaFxDirector.clockMs();
         drawVignette(g, VIG, VIG.value(now), width, height);
         drawVignette(g, PULSE, PULSE.value(now), width, height);

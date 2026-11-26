@@ -17,10 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -173,23 +169,9 @@ public final class LarvlingTag {
         SLOTS.clear();
     }
 
-    /** 覆盖层注册（MOD 总线） */
-    @OnlyIn(Dist.CLIENT)
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-    public static final class Overlay {
-
-        private Overlay() {
-        }
-
-        @net.minecraftforge.eventbus.api.SubscribeEvent
-        public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
-            event.registerBelow(VanillaGuiOverlay.CHAT_PANEL.id(), OVERLAY_ID.getPath(), LarvlingTag::render);
-        }
-    }
-
     // ==================== 每帧 ====================
 
-    private static void render(ForgeGui gui, GuiGraphics g, float pt, int width, int height) {
+    public static void render(GuiGraphics g, float pt, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         long now = KuvaFxDirector.clockMs();

@@ -10,16 +10,14 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
-import net.minecraftforge.fml.common.Mod;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderTooltipEvent;
+import pers.roinflam.kuvalich.client.KuvaClient;
 import pers.roinflam.kuvalich.compat.tacz.TaczGunEnhanceUtil;
 import pers.roinflam.kuvalich.config.TooltipConfig;
-import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 
 import java.util.ArrayList;
@@ -84,28 +82,20 @@ public final class KuvaTooltipCoordinator {
      * <p>排版在这里做而不是在构建内容时做，是因为列宽必须按<b>当前字体</b>实测，
      * 而字体随语言与资源包变化。</p>
      */
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-    public static final class Registration {
+    public static void registerTooltipFactories(KuvaClient.TooltipSink sink) {
+        sink.register(PanelGridTooltip.class, data -> {
+            Minecraft mc = Minecraft.getInstance();
+            int screenWidth = mc.getWindow().getGuiScaledWidth();
 
-        @net.minecraftforge.eventbus.api.SubscribeEvent
-        public static void onRegisterTooltipFactories(RegisterClientTooltipComponentFactoriesEvent event) {
-            event.register(PanelGridTooltip.class, data -> {
-                Minecraft mc = Minecraft.getInstance();
-                int screenWidth = mc.getWindow().getGuiScaledWidth();
+            // 四个视图共用同一个宽度上限。
+            //    曾经给功能键视图单独放宽过，想让它靠「变宽」换「变矮」而不是截断，
+            //    但宽度上限同样会影响列数：默认视图卡在两列、SHIFT 能排到三列，
+            //    于是同一把武器两种排版。一致性比那点余量重要。
+            int maxWidth = (int) (screenWidth * TooltipConfig.PANEL.widthRatio.get());
 
-                // 四个视图共用同一个宽度上限。
-                //    曾经给功能键视图单独放宽过，想让它靠「变宽」换「变矮」而不是截断，
-                //    但宽度上限同样会影响列数：默认视图卡在两列、SHIFT 能排到三列，
-                //    于是同一把武器两种排版。一致性比那点余量重要。
-                int maxWidth = (int) (screenWidth * TooltipConfig.PANEL.widthRatio.get());
-
-                // 高度也要传进去：面板超屏时原版不裁剪也不滚动，只会把顶部推到屏幕外面
-                return ClientPanelGridTooltip.layout(data, mc.font, maxWidth, mc.getWindow().getGuiScaledHeight());
-            });
-        }
-
-        private Registration() {
-        }
+            // 高度也要传进去：面板超屏时原版不裁剪也不滚动，只会把顶部推到屏幕外面
+            return ClientPanelGridTooltip.layout(data, mc.font, maxWidth, mc.getWindow().getGuiScaledHeight());
+        });
     }
 
     // ==================== 事件 ====================

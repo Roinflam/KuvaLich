@@ -20,9 +20,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -1253,7 +1250,7 @@ public final class MercyCamera {
     // ==================== 跪地特写的压暗 ====================
 
     /** 跪地特写这一段：全屏压暗 35% + 一圈深红暗角，只有晶体在发光 */
-    private static void renderShade(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
+    public static void renderShade(GuiGraphics g, float partialTick, int width, int height) {
         MercyClient.Exec e = MercyClient.local();
         if (e == null || !EffectsDisplayConfig.screenEffects() || shotAt(e, e.elapsed()) != Shot.CLOSEUP) {
             return;
@@ -1266,17 +1263,6 @@ public final class MercyCamera {
         g.blit(VIGNETTE, 0, 0, width, height, 0.0F, 0.0F, 256, 256, 256, 256);
         g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableBlend();
-    }
-
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-    public static final class Overlays {
-        private Overlays() {
-        }
-
-        @net.minecraftforge.eventbus.api.SubscribeEvent
-        public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
-            event.registerBelowAll(SHADE_ID.getPath(), MercyCamera::renderShade);
-        }
     }
 
     // ==================== 曲线 ====================

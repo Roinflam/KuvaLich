@@ -13,7 +13,6 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -26,9 +25,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -332,29 +328,11 @@ public class ParazonLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
 
     // ==================== 挂到玩家渲染器上 ====================
 
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-    public static final class Setup {
-        private Setup() {
-        }
-
-        @net.minecraftforge.eventbus.api.SubscribeEvent
-        @SuppressWarnings("unchecked")
-        public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
-            for (String skin : event.getSkins()) {
-                LivingEntityRenderer<?, ?> r = event.getSkin(skin);
-                if (r instanceof PlayerRenderer pr) {
-                    pr.addLayer(new ParazonLayer(pr, "slim".equals(skin)));
-                }
-            }
-        }
-
-        @net.minecraftforge.eventbus.api.SubscribeEvent
-        public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
-            event.registerReloadListener((ResourceManagerReloadListener) manager -> {
-                baked = null;
-                loadFailed = false;
-            });
-        }
+    public static ResourceManagerReloadListener reloadListener() {
+        return manager -> {
+            baked = null;
+            loadFailed = false;
+        };
     }
 
     // ==================== 读模型 ====================

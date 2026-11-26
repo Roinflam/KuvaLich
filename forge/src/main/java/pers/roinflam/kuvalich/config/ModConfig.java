@@ -1,14 +1,10 @@
 package pers.roinflam.kuvalich.config;
 
 import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
 import pers.roinflam.kuvalich.module.weapon.MagicDamageClassifier;
 import pers.roinflam.kuvalich.loot.OreDropRules;
 import pers.roinflam.kuvalich.item.module.warframe.*;
 import pers.roinflam.kuvalich.item.module.weapon.*;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.Arrays;
 import java.util.List;
@@ -22,7 +18,6 @@ import java.util.List;
  *
  * @author RoinFlam
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ModConfig {
 
     /** 通用配置规范 / Common config spec */
@@ -1849,10 +1844,9 @@ public final class ModConfig {
      * <p>配置加载/重载后让 {@link MagicDamageClassifier} 的解析缓存失效，
      * 下一次伤害判定时按新配置重建。</p>
      *
-     * @param event 配置变更事件
+     * <p>三份配置文件的加载、重载、卸载都会调到这里。</p>
      */
-    @SubscribeEvent
-    public static void onConfigReload(final ModConfigEvent event) {
+    public static void onConfigReload(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
         MagicDamageClassifier.invalidateCache();
         // 挖矿倍率的白/黑名单是解析成 ResourceLocation 后缓存的，配置改了要重解析
         OreDropRules.invalidateCache();
@@ -1864,7 +1858,7 @@ public final class ModConfig {
         //
         //    只在 COMMON 配置变动时重建：三份配置里只有 kuvalich-common / kuvalich-modules
         //    带这几条，kuvalich-tooltip 是纯观感项，没必要为它拆掉整个池子。
-        if (event.getConfig().getType() == net.minecraftforge.fml.config.ModConfig.Type.COMMON) {
+        if (type == net.minecraftforge.fml.config.ModConfig.Type.COMMON) {
             WeaponCommonModule.invalidateModuleList();
             WeaponUncommonModule.invalidateModuleList();
             WeaponRareModule.invalidateModuleList();

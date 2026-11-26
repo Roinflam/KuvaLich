@@ -17,18 +17,16 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderTooltipEvent;
+import pers.roinflam.kuvalich.client.KuvaClient;
 import pers.roinflam.kuvalich.config.TooltipConfig;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -218,17 +216,8 @@ public final class GuideLookup {
         return panelTaken;
     }
 
-    /** {@link Hint} 的绘制器登记（模组总线） */
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-    public static final class Registration {
-
-        private Registration() {
-        }
-
-        @net.minecraftforge.eventbus.api.SubscribeEvent
-        public static void onRegisterGuideLookupTooltip(RegisterClientTooltipComponentFactoriesEvent event) {
-            event.register(Hint.class, HintRenderer::new);
-        }
+    public static void registerTooltipFactories(KuvaClient.TooltipSink sink) {
+        sink.register(Hint.class, HintRenderer::new);
     }
 
     /**

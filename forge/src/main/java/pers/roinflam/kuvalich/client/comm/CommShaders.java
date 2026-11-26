@@ -9,10 +9,8 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterShadersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.client.KuvaClient;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -29,7 +27,6 @@ import pers.roinflam.kuvalich.utils.Reference;
  * 每次资源重载都会重新建，顺带作废肖像的离屏缓冲和假实体。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class CommShaders {
 
     /** 预乘 alpha 叠上去（缓冲里是预乘色） */
@@ -54,13 +51,10 @@ public final class CommShaders {
         return composite;
     }
 
-    @SubscribeEvent
-    public static void onRegisterShaders(RegisterShadersEvent event) {
+    public static void registerShaders(KuvaClient.ShaderSink sink) {
         composite = null;
         try {
-            ShaderInstance shader = new ShaderInstance(event.getResourceProvider(), NAME,
-                    DefaultVertexFormat.POSITION_TEX_COLOR);
-            event.registerShader(shader, s -> composite = s);
+            sink.register(NAME, DefaultVertexFormat.POSITION_TEX_COLOR, s -> composite = s);
             warned = false;
         } catch (Exception e) {
             // 资源包、光影包换掉或删了文件就会走到这里，属于降级不是故障：只记一行，不带调用栈

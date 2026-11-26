@@ -1,11 +1,7 @@
 package pers.roinflam.kuvalich.config;
 
 import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
 
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -24,7 +20,6 @@ import java.util.concurrent.atomic.AtomicInteger;
  *   - Attribute value range (min/max per single module)
  *   - Attribute total cap (sum of all equipped modules)
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ModuleConfig {
 
     public static final ForgeConfigSpec MODULE_CONFIG;
@@ -474,23 +469,17 @@ public class ModuleConfig {
      * 配置首次加载监听器
      * Config first load listener
      */
-    @SubscribeEvent
-    public static void onConfigLoading(ModConfigEvent.Loading event) {
-        if (event.getConfig().getModId().equals(Reference.MOD_ID)) {
-            configLoaded = true;
-            rebuildCache();
-        }
+    public static void onConfigLoading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+        configLoaded = true;
+        rebuildCache();
     }
 
     /**
      * 配置热重载监听器（游戏内修改后自动刷新缓存）
      * Config hot-reload listener (auto-refresh cache when modified in-game)
      */
-    @SubscribeEvent
-    public static void onConfigReloading(ModConfigEvent.Reloading event) {
-        if (event.getConfig().getModId().equals(Reference.MOD_ID)) {
-            configLoaded = true;
-            rebuildCache();
-        }
+    public static void onConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+        configLoaded = true;
+        rebuildCache();
     }
 }

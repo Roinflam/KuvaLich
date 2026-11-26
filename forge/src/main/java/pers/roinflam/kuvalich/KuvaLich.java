@@ -8,7 +8,6 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
@@ -19,6 +18,7 @@ import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.config.ClothConfigScreen;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.config.ModuleConfig;
+import pers.roinflam.kuvalich.forge.ForgeConfigEvents;
 import pers.roinflam.kuvalich.forge.platform.ForgePlatformRegistry;
 import pers.roinflam.kuvalich.forge.platform.ForgeSpawnRules;
 import pers.roinflam.kuvalich.init.KuvaAttributes;
@@ -57,7 +57,7 @@ public class KuvaLich {
         pers.roinflam.kuvalich.forge.forward.Forwarders.register(modEventBus);
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
             pers.roinflam.kuvalich.forge.forward.client.ClientForwarders.register();
-            pers.roinflam.kuvalich.client.network.KuvaClientPackets.register();
+            pers.roinflam.kuvalich.forge.ForgeClientEntry.register(modEventBus);
         }
 
         // 叠堆判定要在菜单类型声明之前注入
@@ -68,9 +68,9 @@ public class KuvaLich {
         KuvaLichBiomeModifierSerializers.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(this::clientSetup);
         modEventBus.addListener(KuvaLich::onEntityAttributeCreation);
         modEventBus.addListener(KuvaLich::onSpawnPlacementRegister);
+        modEventBus.register(ForgeConfigEvents.class);
 
         // 注册配置文件
         // Register config files
@@ -156,13 +156,5 @@ public class KuvaLich {
 
     private static void onSpawnPlacementRegister(SpawnPlacementRegisterEvent event) {
         KuvaSpawnRules.register(ForgeSpawnRules.sink(event));
-    }
-
-    /**
-     * 客户端设置阶段
-     * Client setup phase
-     */
-    private void clientSetup(final FMLClientSetupEvent event) {
-        LogUtil.debug("赤毒玄骸模组客户端设置完成");
     }
 }

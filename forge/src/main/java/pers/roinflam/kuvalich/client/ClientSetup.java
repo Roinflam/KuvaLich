@@ -1,57 +1,34 @@
 package pers.roinflam.kuvalich.client;
 
-import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import pers.roinflam.kuvalich.client.fx.KuvaParticleProviders;
 import pers.roinflam.kuvalich.client.gui.screens.inventory.*;
 import pers.roinflam.kuvalich.client.renderer.KuvaMasterRenderer;
 import pers.roinflam.kuvalich.client.renderer.KuvaLarvlingRenderer;
 import pers.roinflam.kuvalich.client.renderer.KuvaSlaveRenderer;
 import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
+import pers.roinflam.kuvalich.platform.ClientPlatform;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 客户端设置（1.20.1版本，包含实体渲染器注册）
  * Client Setup (1.20.1 version, including entity renderer registration)
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ClientSetup {
 
-    /**
-     * 客户端设置事件（1.20.1新API）
-     * Client setup event (1.20.1 new API)
-     */
-    @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
-            LogUtil.info("开始注册客户端内容...");
+    static void setup() {
+        LogUtil.info("开始注册客户端内容...");
 
-            // 注册所有Screen / Register all screens
-            registerScreens();
+        // 注册所有Screen / Register all screens
+        registerScreens();
 
-            // 注册所有实体渲染器 / Register all entity renderers
-            registerEntityRenderers();
+        // 注册所有实体渲染器 / Register all entity renderers
+        registerEntityRenderers();
 
-            // 面板描述表自检：找出「模组系统声明了、但面板不认识」的属性
-            verifyPanelCatalog();
+        // 面板描述表自检：找出「模组系统声明了、但面板不认识」的属性
+        verifyPanelCatalog();
 
-            LogUtil.info("客户端内容注册完成");
-        });
-    }
-
-    /**
-     * 注册自制粒子的提供者（只用于 {@code /particle} 调试；演出里的粒子由脚本直接生成）
-     */
-    @SubscribeEvent
-    public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
-        KuvaParticleProviders.register(event);
+        LogUtil.info("客户端内容注册完成");
     }
 
     /**
@@ -63,13 +40,9 @@ public class ClientSetup {
      *
      * <p>为何不写在 {@code ModConfig} 里：{@code ModuleCodexData} 引用了
      * {@code net.minecraft.client.Minecraft}，从两端共用的配置类去碰它会在
-     * 专用服务端上加载到客户端专有类。放在这个 {@code Dist.CLIENT}
-     * 的订阅者里就不存在这个问题。</p>
-     *
-     * @param event 配置变动事件
+     * 专用服务端上加载到客户端专有类，所以由客户端入口单独接在配置事件的最后。</p>
      */
-    @SubscribeEvent
-    public static void onConfigReload(net.minecraftforge.fml.event.config.ModConfigEvent event) {
+    static void onConfigReload() {
         pers.roinflam.kuvalich.client.gui.codex.ModuleCodexData.invalidateCache();
     }
 
@@ -99,11 +72,12 @@ public class ClientSetup {
      * Register screens (GUI interfaces)
      */
     private static void registerScreens() {
-        MenuScreens.register(KuvaLichMenuTypes.REQUIEM_GATE.get(), RequiemGateScreen::new);
-        MenuScreens.register(KuvaLichMenuTypes.REQUIEM_RECAST.get(), RequiemRecastScreen::new);
-        MenuScreens.register(KuvaLichMenuTypes.REQUIEM_EVOLVE.get(), RequiemEvolveScreen::new);
-        MenuScreens.register(KuvaLichMenuTypes.REQUIEM_WEAPON_TABLE.get(), RequiemWeaponTableScreen::new);
-        MenuScreens.register(KuvaLichMenuTypes.REQUIEM_WARFRAME_TABLE.get(), RequiemWarframeTableScreen::new);
+        ClientPlatform client = Services.client();
+        client.registerMenuScreen(KuvaLichMenuTypes.REQUIEM_GATE.get(), RequiemGateScreen::new);
+        client.registerMenuScreen(KuvaLichMenuTypes.REQUIEM_RECAST.get(), RequiemRecastScreen::new);
+        client.registerMenuScreen(KuvaLichMenuTypes.REQUIEM_EVOLVE.get(), RequiemEvolveScreen::new);
+        client.registerMenuScreen(KuvaLichMenuTypes.REQUIEM_WEAPON_TABLE.get(), RequiemWeaponTableScreen::new);
+        client.registerMenuScreen(KuvaLichMenuTypes.REQUIEM_WARFRAME_TABLE.get(), RequiemWarframeTableScreen::new);
 
         LogUtil.info("Screen注册完成");
     }
@@ -113,14 +87,15 @@ public class ClientSetup {
      * Register entity renderers (1.20.1 new method)
      */
     private static void registerEntityRenderers() {
+        ClientPlatform client = Services.client();
         // 注册赤毒奴仆渲染器 / Register Kuva Slave renderer
-        EntityRenderers.register(KuvaLichEntities.KUVA_SLAVE.get(), KuvaSlaveRenderer::new);
+        client.registerEntityRenderer(KuvaLichEntities.KUVA_SLAVE.get(), KuvaSlaveRenderer::new);
 
         // 赤毒幼体
-        EntityRenderers.register(KuvaLichEntities.KUVA_LARVLING.get(), KuvaLarvlingRenderer::new);
+        client.registerEntityRenderer(KuvaLichEntities.KUVA_LARVLING.get(), KuvaLarvlingRenderer::new);
 
         // 注册赤毒玄骸渲染器 / Register Kuva Master renderer
-        EntityRenderers.register(KuvaLichEntities.KUVA_MASTER.get(), KuvaMasterRenderer::new);
+        client.registerEntityRenderer(KuvaLichEntities.KUVA_MASTER.get(), KuvaMasterRenderer::new);
 
         LogUtil.info("实体渲染器注册完成");
     }

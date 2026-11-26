@@ -1,17 +1,12 @@
 package pers.roinflam.kuvalich.config;
 
 import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 模组卡悬浮展开卡：{@code kuvalich-tooltip.toml} 的 {@code [hover_card]} 小节（CLIENT 配置）
  *
  * <p>和 {@link EffectsDisplayConfig} 一样在 Loading / Reloading 里缓存进 volatile 字段，渲染线程每帧读缓存值。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class HoverCardConfig {
 
     private static ForgeConfigSpec.BooleanValue enabled;
@@ -55,21 +50,20 @@ public final class HoverCardConfig {
         return cachedTilt;
     }
 
-    private static void refresh(ModConfigEvent event) {
-        if (enabled != null && event.getConfig().getSpec() == TooltipConfig.CLIENT_CONFIG) {
+    // 只有面板显示那份是 CLIENT 配置
+    private static void refresh(net.minecraftforge.fml.config.ModConfig.Type type) {
+        if (enabled != null && type == net.minecraftforge.fml.config.ModConfig.Type.CLIENT) {
             cachedEnabled = enabled.get();
             cachedSizePercent = sizePercent.get();
             cachedTilt = tilt.get();
         }
     }
 
-    @SubscribeEvent
-    public static void onHoverCardConfigLoading(ModConfigEvent.Loading event) {
-        refresh(event);
+    public static void onHoverCardConfigLoading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+        refresh(type);
     }
 
-    @SubscribeEvent
-    public static void onHoverCardConfigReloading(ModConfigEvent.Reloading event) {
-        refresh(event);
+    public static void onHoverCardConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+        refresh(type);
     }
 }

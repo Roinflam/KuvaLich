@@ -18,10 +18,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.client.ClientPacketHandlers;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
@@ -65,7 +61,6 @@ import java.util.Locale;
  * 时间走演出时钟 {@link KuvaFxDirector#clockMs()}，暂停时停住。画的时候不分配对象。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class DecryptionHudOverlay {
 
     // ==================== 贴图与文字 ====================
@@ -465,11 +460,6 @@ public final class DecryptionHudOverlay {
 
     // ==================== 注册 ====================
 
-    @SubscribeEvent
-    public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
-        event.registerAboveAll("requiem_decryption_hud", DecryptionHudOverlay::render);
-    }
-
     // ==================== 画 ====================
 
     /**
@@ -478,7 +468,7 @@ public final class DecryptionHudOverlay {
      * @param width  GUI 宽
      * @param height GUI 高
      */
-    public static void render(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
+    public static void render(GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         Level level = mc.level;
         if (lastLevelRef == null || lastLevelRef.get() != level) {

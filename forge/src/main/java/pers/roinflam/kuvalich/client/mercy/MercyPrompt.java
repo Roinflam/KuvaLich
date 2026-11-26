@@ -28,11 +28,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.client.settings.KeyModifier;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -87,7 +83,7 @@ import java.util.UUID;
  * <p><b>处决键</b>：小牌显示着时按一下发一个 {@link MercyRequestPacket}，客户端每秒最多 4 个（按住不放的自动连发也算在内）；
  * 小牌没显示时按了什么都不做。能不能捅以服务端校验为准。</p>
  *
- * <p><b>和同键的别的按键</b>：处决键只在小牌亮着（或自己正在处决）时激活（{@link MercyKeyContext}），平时按 X 落不到这里。
+ * <p><b>和同键的别的按键</b>：处决键只在小牌亮着（或自己正在处决）时激活（{@link #mercyKeyActive}），平时按 X 落不到这里。
  * 激活时这一下会同时落到同键的别的映射上，所以在 Forge 的按键事件里（各映射刚分完点击，谁都还没读）当场把同键、同修饰键的
  * 别的映射这一下的点击和按下状态清掉；按住不放时一直清到松开为止。同样监听按键事件、自己直接响应的模组拦不住。</p>
  */
@@ -216,6 +212,11 @@ public final class MercyPrompt {
     /** 自己能处决的那只的小牌正亮着（处决键此时激活） */
     static boolean offering() {
         return selectedId >= 0 && selectedOwn;
+    }
+
+    /** 处决键这时归本模组：小牌亮着，或自己正在处决。别的时候同键归原版和别的模组 */
+    public static boolean mercyKeyActive() {
+        return offering() || MercyClient.isActive();
     }
 
     /** 键盘：这个事件在各绑定刚分完这一下的点击之后触发，处决键收下的话当场把同键别的绑定的清掉 */
@@ -768,21 +769,7 @@ public final class MercyPrompt {
 
     // ==================== 小牌 ====================
 
-    /** 覆盖层注册（MOD 总线） */
-    @OnlyIn(Dist.CLIENT)
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-    public static final class Overlay {
-
-        private Overlay() {
-        }
-
-        @net.minecraftforge.eventbus.api.SubscribeEvent
-        public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
-            event.registerBelow(VanillaGuiOverlay.CHAT_PANEL.id(), OVERLAY_ID.getPath(), MercyPrompt::renderCard);
-        }
-    }
-
-    private static void renderCard(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
+    public static void renderCard(GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         long now = KuvaFxDirector.clockMs();
         float dt = Mth.clamp(now - cardLastMs, 0L, 100L);

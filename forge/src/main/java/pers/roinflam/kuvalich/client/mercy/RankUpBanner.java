@@ -13,10 +13,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -59,7 +55,6 @@ import java.util.Locale;
  * 一个个消失，框线、玻璃板、中轴收回中心，菱框压扁，6100 画完。同时只有一条，新的直接顶掉旧的。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class RankUpBanner {
 
     /** 覆盖层 id */
@@ -166,11 +161,6 @@ public final class RankUpBanner {
     private RankUpBanner() {
     }
 
-    @SubscribeEvent
-    public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
-        event.registerAboveAll(OVERLAY_ID.getPath(), RankUpBanner::render);
-    }
-
     /** 升级的效果包到了：a = 新等级，b 的 bit 0 = 来自怜悯之击、bit 1~2 = 判错的是第几刀 */
     public static void onPacket(KuvaFxPacket p) {
         int id = p.entityId();
@@ -274,7 +264,7 @@ public final class RankUpBanner {
 
     // ==================== 画 ====================
 
-    private static void render(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
+    public static void render(GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         if (!active) {
             return;

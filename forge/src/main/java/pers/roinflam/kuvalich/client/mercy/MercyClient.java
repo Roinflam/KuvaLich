@@ -14,8 +14,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -966,19 +964,10 @@ public final class MercyClient {
     }
 
     /** 启动时把「处决已过多久」的钩子接到本地时间轴上（动画控制器两端都会加载，不能直接引客户端类） */
-    @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-    public static final class Setup {
-        private Setup() {
-        }
-
-        @net.minecraftforge.eventbus.api.SubscribeEvent
-        public static void onClientSetup(FMLClientSetupEvent event) {
-            event.enqueueWork(() -> {
-                MercyAnimSelector.elapsedMs = e -> MercyClient.elapsedMs(e.getId());
-                MercyAnimSelector.planBits = MercyClient::planBits;
-                MercyAnimSelector.rawElapsedMs = e -> MercyClient.rawElapsedMs(e.getId());
-                MercyAnimSelector.clipSpeed = MercyClient::clipSpeed;
-            });
-        }
+    public static void installAnimHooks() {
+        MercyAnimSelector.elapsedMs = e -> MercyClient.elapsedMs(e.getId());
+        MercyAnimSelector.planBits = MercyClient::planBits;
+        MercyAnimSelector.rawElapsedMs = e -> MercyClient.rawElapsedMs(e.getId());
+        MercyAnimSelector.clipSpeed = MercyClient::clipSpeed;
     }
 }

@@ -13,9 +13,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -42,7 +39,6 @@ import java.util.List;
  * 目标的选择状态还是「等待中」时画；结果以服务端写回目标的同步数据为准，这里不自己判。</p>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class MercyChoiceHud {
 
     public static final ResourceLocation OVERLAY_ID = new ResourceLocation(Reference.MOD_ID, "mercy_choice");
@@ -215,7 +211,7 @@ public final class MercyChoiceHud {
 
     // ==================== 画 ====================
 
-    private static void render(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
+    public static void render(GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui) {
             return;
@@ -391,11 +387,6 @@ public final class MercyChoiceHud {
 
     private static Minecraft mc() {
         return Minecraft.getInstance();
-    }
-
-    @net.minecraftforge.eventbus.api.SubscribeEvent
-    public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
-        event.registerAboveAll(OVERLAY_ID.getPath(), MercyChoiceHud::render);
     }
 
     // 别改回 Ticker：正式环境的事件总线按「包名.__类简单名_方法名_事件名」生成监听器类，

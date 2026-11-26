@@ -1,11 +1,7 @@
 package pers.roinflam.kuvalich.config;
 
 import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
 import pers.roinflam.kuvalich.mercy.MercyCameraPath;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
  * 特效与音效的观感项：{@code kuvalich-tooltip.toml} 的 {@code [effects]} 小节（CLIENT 配置，每台电脑自己定，服务器不管、不同步）
@@ -18,7 +14,6 @@ import pers.roinflam.kuvalich.utils.Reference;
  * <p>只有 ForgeConfigSpec，不引用客户端类：专用服上 CLIENT 配置永远不加载，值一直是默认值。
  * 服务端演出的强度只在客户端裁：服务端照发效果包，客户端按这些选项丢层。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class EffectsDisplayConfig {
 
     /** 特效强度 */
@@ -423,8 +418,9 @@ public final class EffectsDisplayConfig {
         return cachedEphemeraDistance;
     }
 
-    private static void refresh(ModConfigEvent event) {
-        if (intensity != null && event.getConfig().getSpec() == TooltipConfig.CLIENT_CONFIG) {
+    // 只有面板显示那份是 CLIENT 配置
+    private static void refresh(net.minecraftforge.fml.config.ModConfig.Type type) {
+        if (intensity != null && type == net.minecraftforge.fml.config.ModConfig.Type.CLIENT) {
             cachedIntensity = intensity.get();
             cachedAdditiveGlow = additiveGlow.get();
             cachedScreenEffects = screenEffects.get();
@@ -461,13 +457,11 @@ public final class EffectsDisplayConfig {
         }
     }
 
-    @SubscribeEvent
-    public static void onEffectsDisplayConfigLoading(ModConfigEvent.Loading event) {
-        refresh(event);
+    public static void onEffectsDisplayConfigLoading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+        refresh(type);
     }
 
-    @SubscribeEvent
-    public static void onEffectsDisplayConfigReloading(ModConfigEvent.Reloading event) {
-        refresh(event);
+    public static void onEffectsDisplayConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+        refresh(type);
     }
 }
