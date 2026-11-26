@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.client.fx.script;
 
-import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvent;
@@ -35,7 +35,7 @@ import java.util.List;
  * 这里先投进命中总线，同一 tick 末尾和暴击合并后再起演出：同一次命中只有排在最前的元素能画几何，声音只留一个主音。
  * 持续量对切割是流血的轮数（每轮 20 tick），对电击是麻痹的 tick 数，其余元素用不到。</p>
  *
- * <p>每种元素的爆发都按「单次粒子 ≤ 16、几何 ≤ 1」排过。颜色是降过饱和度的一套（白天加法叠在亮背景上不像荧光棒），
+ * <p>除爆炸外，每种元素的爆发都按「单次粒子 ≤ 16、几何 ≤ 1」排过。颜色是降过饱和度的一套（白天加法叠在亮背景上不像荧光棒），
  * 三种绿按色相分开（毒素偏黄绿、毒气偏青、腐蚀偏橄榄且更暗），火、爆炸、切割、赤毒四种红橙按明度和色相分开，
  * 电和磁力是青色（电是折线电弧，磁力是横向断续光带，冰是冰晶，靠形状分开）。</p>
  *
@@ -75,11 +75,21 @@ public final class ElementFx {
         return MAIN[VIRUS];
     }
 
-    /** 同一攻击者 400 ms 内再爆：只放尾音和几个火花 */
+    /**
+     * 同一攻击者打同一目标 400 ms 内再爆：只放尾音和几个火花。按目标分开算，多重射击、扫射一排时每只都完整爆；
+     * 计时只在完整爆炸时刷新，对着一只连射也每 400 ms 有一次完整的
+     */
     private static final int EXPLOSION_CHAIN_MS = 400;
+    /** 一 tick 里最多这么多处完整爆炸，一发几十颗弹丸扫倒一片时多出来的只出火花（5 × 22 粒子正好在 B 档单 tick 预算里） */
+    private static final int EXPLOSION_FULL_PER_TICK = 5;
+    /** 爆炸的烟：先带火光的橙褐，再褪成暖灰，夜里也看得出轮廓 */
+    private static final int EXPLOSION_SMOKE_LIT = 0xC07A4A;
+    private static final int EXPLOSION_SMOKE = 0x7A6E68;
 
     private static final RandomSource RANDOM = RandomSource.create();
-    private static final Int2LongOpenHashMap LAST_EXPLOSION = new Int2LongOpenHashMap();
+    private static final Long2LongOpenHashMap LAST_EXPLOSION = new Long2LongOpenHashMap();
+    private static long explosionTick = Long.MIN_VALUE;
+    private static int explosionsThisTick;
 
     // ==================== 毒气云 ====================
 
@@ -230,12 +240,21 @@ public final class ElementFx {
 
         boolean chained = false;
         if (idx == EXPLOSION) {
+            long tick = mc.level.getGameTime();
+            if (tick != explosionTick) {
+                explosionTick = tick;
+                explosionsThisTick = 0;
+            }
             long now = KuvaFxDirector.clockMs();
-            long last = LAST_EXPLOSION.getOrDefault(h.attackerId, Long.MIN_VALUE / 2);
-            chained = now - last < EXPLOSION_CHAIN_MS;
-            LAST_EXPLOSION.put(h.attackerId, now);
-            if (LAST_EXPLOSION.size() > 64) {
-                LAST_EXPLOSION.clear();
+            long key = ((long) h.attackerId << 32) | (h.victimId & 0xFFFFFFFFL);
+            long last = LAST_EXPLOSION.getOrDefault(key, Long.MIN_VALUE / 2);
+            chained = now - last < EXPLOSION_CHAIN_MS || explosionsThisTick >= EXPLOSION_FULL_PER_TICK;
+            if (!chained) {
+                explosionsThisTick++;
+                if (LAST_EXPLOSION.size() > 256) {
+                    LAST_EXPLOSION.clear();
+                }
+                LAST_EXPLOSION.put(key, now);
             }
         }
 
@@ -497,26 +516,49 @@ public final class ElementFx {
     }
 
     /**
-     * 爆炸：地面冲击环 + 中心一团热光 + 8 道放射火花 + 3 个余烬 + 4 团烟（16 / 1）；不画横向光晕。
-     * 同一个攻击者 400 ms 内连着爆：只放尾音和 6 个火花、不画地面环
+     * 爆炸：火球闪光（半径 1.35）+ 朝相机的冲击球壳 + 两圈地面冲击环 + 8 道放射火花 + 6 道贴地火星 + 4 个余烬 + 4 团暖灰烟（22 / 4）。
+     * 13 种元素里只有它是「大」的，所以几何超出其余元素的 1 个；每 tick 的完整爆炸数另有上限。
+     * 同一攻击者打同一目标 400 ms 内再爆：只放尾音和 6 个火花
      */
     private static void explosion(Entity victim, Vec3 c, boolean geo, boolean chained) {
         if (!chained) {
             Vec3 foot = victim != null ? victim.position().add(0.0D, 0.05D, 0.0D) : c;
+            boolean big = false;
             if (geo) {
-                KuvaFxGeometry.ring(foot).normal(KuvaFxGeometry.Normal.UP).radius(0.5F, 3.0F, FxCurve.OUT_QUART)
-                        .thick(0.15F, 0.02F).color(MAIN[EXPLOSION]).alpha(0.9F, FxCurve.FADE_SQ).life(340).add();
+                big = KuvaFxGeometry.flash(c).radius(1.35F, 70).core(CORE[EXPLOSION]).color(MAIN[EXPLOSION])
+                        .color2(DARK[FIRE]).alpha(1.0F, FxCurve.HOLD_THEN_FADE).life(380).add();
+                // 球体的轮廓永远是一个朝相机的圆，软边粗环扩开看起来就是一层立体的冲击壳
+                KuvaFxGeometry.ring(c).normal(KuvaFxGeometry.Normal.CAMERA).radius(0.35F, 2.1F, FxCurve.OUT_QUART)
+                        .thick(0.55F, 0.05F).color(CORE[EXPLOSION]).color2(MAIN[EXPLOSION])
+                        .alpha(0.75F, FxCurve.FADE_SQ).life(300).add();
+                KuvaFxGeometry.ring(foot).normal(KuvaFxGeometry.Normal.UP).radius(0.5F, 3.2F, FxCurve.OUT_QUART)
+                        .thick(0.4F, 0.04F).color(CORE[EXPLOSION]).color2(MAIN[EXPLOSION])
+                        .alpha(0.95F, FxCurve.FADE_SQ).life(400).add();
+                // 内圈慢一拍（OUT_CUBIC），和外圈拉开成两道
+                KuvaFxGeometry.ring(foot).normal(KuvaFxGeometry.Normal.UP).radius(0.3F, 1.8F, FxCurve.OUT_CUBIC)
+                        .thick(0.28F, 0.03F).color(MAIN[EXPLOSION]).color2(DARK[FIRE])
+                        .alpha(0.85F, FxCurve.FADE_SQ).life(360).add();
             }
-            KuvaParticles.glow(c.x, c.y, c.z).color(CORE[EXPLOSION]).color2(MAIN[EXPLOSION]).alpha(1.0F)
-                    .size(0.45F, 0.3F).life(3).spawn();
-            for (int i = 0, k = n(3); i < k; i++) {
-                KuvaParticles.glow(c.x, c.y, c.z).vel(rnd(0.08D), 0.05D + RANDOM.nextDouble() * 0.04D, rnd(0.08D))
-                        .drag(0.9F).color(MAIN[FIRE]).color2(DARK[FIRE]).size(0.16F, 0.04F)
-                        .alphaCurve(FxCurve.FLICKER).life(12).spawn();
+            if (!big) {
+                KuvaParticles.glow(c.x, c.y, c.z).color(CORE[EXPLOSION]).color2(MAIN[EXPLOSION]).alpha(1.0F)
+                        .size(0.45F, 0.3F).life(3).spawn();
             }
             for (int i = 0, k = n(4); i < k; i++) {
-                KuvaParticles.mist(c.x + rnd(0.3D), c.y + rnd(0.3D), c.z + rnd(0.3D)).vel(rnd(0.02D), 0.02D, rnd(0.02D))
-                        .color(SMOKE).alpha(0.4F).size(1.0F, 2.5F).sizeCurve(FxCurve.OUT_CUBIC).life(40).spawn();
+                KuvaParticles.glow(c.x, c.y, c.z).vel(rnd(0.1D), 0.05D + RANDOM.nextDouble() * 0.05D, rnd(0.1D))
+                        .drag(0.9F).color(MAIN[FIRE]).color2(DARK[FIRE]).size(0.2F, 0.05F)
+                        .alphaCurve(FxCurve.FLICKER).life(14).spawn();
+            }
+            for (int i = 0, k = n(6); i < k; i++) {
+                double a = (i + RANDOM.nextDouble() * 0.6D) * Math.PI * 2.0D / 6.0D;
+                double sp = 0.28D + RANDOM.nextDouble() * 0.12D;
+                KuvaParticles.spark(foot.x, foot.y + 0.1D, foot.z).vel(Math.cos(a) * sp, 0.08D + RANDOM.nextDouble() * 0.06D,
+                                Math.sin(a) * sp).gravity(0.06F).drag(0.9F).color(CORE[FIRE]).color2(MAIN[EXPLOSION])
+                        .size(0.55F, 0.12F).orient(KuvaParticles.Orient.VELOCITY).life(10 + RANDOM.nextInt(5)).spawn();
+            }
+            for (int i = 0, k = n(4); i < k; i++) {
+                KuvaParticles.mist(c.x + rnd(0.4D), c.y + 0.2D + rnd(0.3D), c.z + rnd(0.4D)).vel(rnd(0.025D), 0.03D, rnd(0.025D))
+                        .color(EXPLOSION_SMOKE_LIT).color2(EXPLOSION_SMOKE).alpha(0.7F).size(1.3F, 3.0F)
+                        .sizeCurve(FxCurve.OUT_CUBIC).life(45).spawn();
             }
         }
         for (int i = 0, k = n(chained ? 6 : 8); i < k; i++) {
