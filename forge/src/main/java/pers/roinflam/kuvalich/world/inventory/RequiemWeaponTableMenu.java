@@ -12,14 +12,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.module.ModulePlacementValidator;
 import pers.roinflam.kuvalich.base.item.AbstractWeaponModule;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
+import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
+import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -38,8 +37,8 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
     private final BlockPos pos;
     private final Player player;
 
-    public ItemStackHandler moduleHandler = null;
-    public ItemStackHandler weaponHandler = null;
+    public KuvaItemHandler moduleHandler = null;
+    public KuvaItemHandler weaponHandler = null;
 
     private boolean synchronize = false;
 
@@ -51,8 +50,8 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
         this.pos = pos;
         this.player = playerInventory.player;
 
-        this.moduleHandler = new ItemStackHandler(8);
-        this.weaponHandler = new ItemStackHandler(1);
+        this.moduleHandler = new KuvaItemHandler(8);
+        this.weaponHandler = new KuvaItemHandler(1);
 
         for (int i = 0; i < 4; i++) {
             this.addSlot(new ModuleSlot(this, i, 18 + 41 * i, 12));
@@ -181,7 +180,7 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
         if (weaponItemStack == null || weaponItemStack.isEmpty()) return;
         try {
             weaponItemStack = weaponItemStack.copy();
-            CompoundTag nbtTagCompound = weaponItemStack.serializeNBT();
+            CompoundTag nbtTagCompound = weaponItemStack.save(new CompoundTag());
             CompoundTag tag = nbtTagCompound.contains("tag") ? nbtTagCompound.getCompound("tag") : new CompoundTag();
             String weaponModuleKey = Reference.MOD_ID + "_weaponModules";
             CompoundTag weaponModule = new CompoundTag();
@@ -230,7 +229,7 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
 
     // ============================== 内部槽位类 ==============================
 
-    public static class WeaponSlot extends SlotItemHandler {
+    public static class WeaponSlot extends KuvaHandlerSlot {
         private final RequiemWeaponTableMenu menu;
 
         public WeaponSlot(RequiemWeaponTableMenu menu, int index, int xPosition, int yPosition) {
@@ -269,7 +268,7 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
                 LogUtil.debugEvent("武器放入军械库", "武器",
                         weaponItemStack.getHoverName().getString() + " (槽位限制: " + limit + ")");
 
-                CompoundTag nbtTagCompound = weaponItemStack.serializeNBT();
+                CompoundTag nbtTagCompound = weaponItemStack.save(new CompoundTag());
                 if (!nbtTagCompound.contains("tag")) { super.set(weaponItemStack); return; }
                 CompoundTag tag = nbtTagCompound.getCompound("tag");
                 String weaponModuleKey = Reference.MOD_ID + "_weaponModules";
@@ -313,7 +312,7 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
         }
     }
 
-    public static class ModuleSlot extends SlotItemHandler {
+    public static class ModuleSlot extends KuvaHandlerSlot {
         private final RequiemWeaponTableMenu menu;
         private final int slotIndex;
 
@@ -385,7 +384,7 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
             if (weaponItemStack == null || weaponItemStack.isEmpty() || !WeaponModuleHandler.hasBase(weaponItemStack)) return;
             try {
                 weaponItemStack = weaponItemStack.copy();
-                CompoundTag nbtTagCompound = weaponItemStack.serializeNBT();
+                CompoundTag nbtTagCompound = weaponItemStack.save(new CompoundTag());
                 CompoundTag tag = nbtTagCompound.contains("tag") ? nbtTagCompound.getCompound("tag") : new CompoundTag();
                 String weaponModuleKey = Reference.MOD_ID + "_weaponModules";
                 CompoundTag weaponModule = tag.contains(weaponModuleKey) ? tag.getCompound(weaponModuleKey) : new CompoundTag();

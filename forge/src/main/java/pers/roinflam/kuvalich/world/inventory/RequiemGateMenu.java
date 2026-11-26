@@ -12,18 +12,17 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
+import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
+import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
 import pers.roinflam.kuvalich.mercy.MercyServer;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.InventoryUtil;
@@ -54,7 +53,7 @@ public class RequiemGateMenu extends AbstractContainerMenu {
     private final BlockPos pos;
 
     /** 卡片槽位处理器（3个可放置槽位）/ Card slot handler (3 slots) */
-    private final ItemStackHandler cardHandler;
+    private final KuvaItemHandler cardHandler;
 
     /** 同步数据容器 / Synchronized data container */
     private final ContainerData data;
@@ -83,7 +82,7 @@ public class RequiemGateMenu extends AbstractContainerMenu {
         this.player = playerInventory.player;
         this.level = level;
         this.pos = pos;
-        this.cardHandler = new ItemStackHandler(3) {
+        this.cardHandler = new KuvaItemHandler(3) {
             @Override
             protected void onContentsChanged(int slot) {
                 mirrorCardsToCapability();
@@ -130,7 +129,8 @@ public class RequiemGateMenu extends AbstractContainerMenu {
      */
     private void loadCardsFromCapability() {
         try {
-            player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).ifPresent(requiemCard -> {
+            RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+            if (requiemCard != null) {
                 ItemStack oneCard = cardHandler.getStackInSlot(0);
                 ItemStack twoCard = cardHandler.getStackInSlot(1);
                 ItemStack threeCard = cardHandler.getStackInSlot(2);
@@ -153,7 +153,7 @@ public class RequiemGateMenu extends AbstractContainerMenu {
                     LogUtil.debugEvent("灭骸之扉菜单创建", player.getName().getString(),
                             "已加载玩家的卡片配置");
                 }
-            });
+            }
         } catch (Exception e) {
             LogUtil.error("加载玩家卡片配置时发生错误", e);
         }
@@ -171,7 +171,8 @@ public class RequiemGateMenu extends AbstractContainerMenu {
             // 槽位里的物品被原地改了数量 / NBT 时不会触发 onContentsChanged，每 tick 再对一遍
             mirrorCardsToCapability();
             try {
-                player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).ifPresent(requiemCard -> {
+                RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+                if (requiemCard != null) {
                     // 同步谜语卡片ID / Sync riddle card IDs
                     data.set(DATA_ONE_RIDDLE, requiemCard.getOneRiddle());
                     data.set(DATA_TWO_RIDDLE, requiemCard.getTwoRiddle());
@@ -180,7 +181,7 @@ public class RequiemGateMenu extends AbstractContainerMenu {
                     data.set(DATA_LEVEL, requiemCard.getUnlockedCardStatus());
                     // 同步解密进度 / Sync decryption progress
                     data.set(DATA_SCHEDULE, requiemCard.getDecryptionProgress());
-                });
+                }
             } catch (Exception e) {
                 LogUtil.error("同步解密数据到客户端时发生错误", e);
             }
@@ -199,7 +200,8 @@ public class RequiemGateMenu extends AbstractContainerMenu {
         if (level.isClientSide || closed || loading) {
             return;
         }
-        player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).ifPresent(requiemCard -> {
+        RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+        if (requiemCard != null) {
             ItemStack[] saved = {requiemCard.getOneCard(), requiemCard.getTwoCard(), requiemCard.getThreeCard()};
             for (int i = 0; i < 3; i++) {
                 ItemStack inSlot = cardHandler.getStackInSlot(i);
@@ -213,7 +215,7 @@ public class RequiemGateMenu extends AbstractContainerMenu {
                     default -> requiemCard.setThreeCard(card.copy());
                 }
             }
-        });
+        }
     }
 
     /**
@@ -287,7 +289,8 @@ public class RequiemGateMenu extends AbstractContainerMenu {
             ItemStack twoCard = cardHandler.getStackInSlot(1);
             ItemStack threeCard = cardHandler.getStackInSlot(2);
 
-            player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).ifPresent(requiemCard -> {
+            RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+            if (requiemCard != null) {
                 BlockPos blockPos = player.blockPosition();
 
                 // 处理第一张卡片 / Handle first card
@@ -321,7 +324,7 @@ public class RequiemGateMenu extends AbstractContainerMenu {
                 threeCard.setCount(0);
 
                 LogUtil.debugEvent("灭骸之扉菜单关闭", player.getName().getString(), "卡片配置已保存");
-            });
+            }
         } catch (Exception e) {
             LogUtil.error("保存卡片配置时发生错误", e);
         }
@@ -344,7 +347,8 @@ public class RequiemGateMenu extends AbstractContainerMenu {
         if (level.isClientSide) {
             return;
         }
-        serverPlayer.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).ifPresent(requiemCard -> {
+        RequiemCard requiemCard = KuvaPlayerData.get().card(serverPlayer);
+        if (requiemCard != null) {
             int oneAnswer = requiemCard.getOneAnswer();
             int twoAnswer = requiemCard.getTwoAnswer();
             int threeAnswer = requiemCard.getThreeAnswer();
@@ -368,7 +372,7 @@ public class RequiemGateMenu extends AbstractContainerMenu {
 
             LogUtil.debugEvent("灭骸之扉一键补全", serverPlayer.getName().getString(),
                     "答案: " + oneAnswer + " / " + twoAnswer + " / " + threeAnswer);
-        });
+        }
     }
 
     /**
@@ -431,8 +435,8 @@ public class RequiemGateMenu extends AbstractContainerMenu {
      * 卡片槽位类（只接受安魂卡）
      * Card slot class (only accepts Requiem Cards)
      */
-    public static class CardSlot extends SlotItemHandler {
-        public CardSlot(IItemHandler itemHandler, int index, int xPosition, int yPosition) {
+    public static class CardSlot extends KuvaHandlerSlot {
+        public CardSlot(KuvaItemHandler itemHandler, int index, int xPosition, int yPosition) {
             super(itemHandler, index, xPosition, yPosition);
         }
 
@@ -445,12 +449,12 @@ public class RequiemGateMenu extends AbstractContainerMenu {
             if (!(stack.getItem() instanceof AbstractRequiemCard) || !super.mayPlace(stack)) {
                 return false;
             }
-            return !hasSameCardElsewhere(getItemHandler(), getSlotIndex(), stack);
+            return !hasSameCardElsewhere(getItemHandler(), getContainerSlot(), stack);
         }
     }
 
     /** 卡槽里除了 {@code except} 这一格，别的格子有没有和 {@code stack} 同一种的卡 */
-    static boolean hasSameCardElsewhere(IItemHandler handler, int except, ItemStack stack) {
+    static boolean hasSameCardElsewhere(KuvaItemHandler handler, int except, ItemStack stack) {
         int id = RequiemCard.placedCardId(stack);
         if (id < 0) {
             return false;
@@ -470,7 +474,7 @@ public class RequiemGateMenu extends AbstractContainerMenu {
      * @return 退还了几张
      */
     public static int returnDuplicateCards(Player player) {
-        RequiemCard requiemCard = player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).orElse(null);
+        RequiemCard requiemCard = KuvaPlayerData.get().card(player);
         if (requiemCard == null) {
             return 0;
         }

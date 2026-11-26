@@ -10,9 +10,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.base.item.AbstractWeaponModule;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
@@ -21,6 +18,8 @@ import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
+import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
+import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
 import pers.roinflam.kuvalich.item.module.weapon.*;
 import pers.roinflam.kuvalich.item.module.warframe.*;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
@@ -58,7 +57,7 @@ public class RequiemRecastMenu extends AbstractContainerMenu {
     private final BlockPos pos;
     private final Player player;
 
-    private final ItemStackHandler cardHandler;
+    private final KuvaItemHandler cardHandler;
 
     private ItemStack lastInput0 = ItemStack.EMPTY;
     private ItemStack lastInput1 = ItemStack.EMPTY;
@@ -86,7 +85,7 @@ public class RequiemRecastMenu extends AbstractContainerMenu {
         this.level = level;
         this.pos = pos;
         this.player = playerInventory.player;
-        this.cardHandler = new ItemStackHandler(4);
+        this.cardHandler = new KuvaItemHandler(4);
 
         this.addSlot(new InputSlot(this.cardHandler, 0, 31, 54));
         this.addSlot(new InputSlot(this.cardHandler, 1, 80, 54));
@@ -588,8 +587,8 @@ public class RequiemRecastMenu extends AbstractContainerMenu {
                 player.blockPosition().distSqr(this.pos) <= 64;
     }
 
-    public static class InputSlot extends SlotItemHandler {
-        public InputSlot(IItemHandler itemHandler, int index, int xPosition, int yPosition) {
+    public static class InputSlot extends KuvaHandlerSlot {
+        public InputSlot(KuvaItemHandler itemHandler, int index, int xPosition, int yPosition) {
             super(itemHandler, index, xPosition, yPosition);
         }
 
@@ -608,10 +607,10 @@ public class RequiemRecastMenu extends AbstractContainerMenu {
         }
     }
 
-    public static class OutputSlot extends SlotItemHandler {
+    public static class OutputSlot extends KuvaHandlerSlot {
         private final RequiemRecastMenu menu;
 
-        public OutputSlot(RequiemRecastMenu menu, IItemHandler itemHandler, int index, int xPosition, int yPosition) {
+        public OutputSlot(RequiemRecastMenu menu, KuvaItemHandler itemHandler, int index, int xPosition, int yPosition) {
             super(itemHandler, index, xPosition, yPosition);
             this.menu = menu;
         }

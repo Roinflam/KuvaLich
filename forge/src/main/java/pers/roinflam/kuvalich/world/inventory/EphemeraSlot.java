@@ -2,10 +2,9 @@ package pers.roinflam.kuvalich.world.inventory;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.ephemera.EphemeraItem;
+import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 /**
@@ -13,7 +12,7 @@ import pers.roinflam.kuvalich.utils.LogUtil;
  * 这里不论什么情况都不清掉东西，绕过 mayPlace 塞进来的别的物品退回玩家背包。
  * 放入、取出、内容变化都当场写回玩家能力（写的是拷贝）
  */
-public class EphemeraSlot extends SlotItemHandler {
+public class EphemeraSlot extends KuvaHandlerSlot {
 
     private final RequiemWarframeTableMenu menu;
 
@@ -49,7 +48,7 @@ public class EphemeraSlot extends SlotItemHandler {
             return;
         }
         LogUtil.warn("幻纹格被直接放进了别的物品，退回背包：" + stack.getHoverName().getString());
-        ((IItemHandlerModifiable) getItemHandler()).setStackInSlot(0, ItemStack.EMPTY);
+        getItemHandler().setStackInSlot(0, ItemStack.EMPTY);
         menu.returnToPlayer(stack.copy());
         setChanged();
     }

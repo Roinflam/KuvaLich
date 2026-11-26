@@ -19,10 +19,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.init.KuvaLichBlocks;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.world.inventory.RequiemWeaponTableMenu;
 
 import java.util.Collections;
@@ -88,7 +88,7 @@ public class RequiemWeaponTableBlock extends HorizontalDirectionalBlock {
                                           @NotNull BlockPos pos, @NotNull Player player,
                                           @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
-            NetworkHooks.openScreen(serverPlayer,
+            Services.menus().open(serverPlayer,
                     new net.minecraft.world.SimpleMenuProvider(
                             (windowId, playerInventory, p) ->
                                     new RequiemWeaponTableMenu(windowId, playerInventory, level, pos),

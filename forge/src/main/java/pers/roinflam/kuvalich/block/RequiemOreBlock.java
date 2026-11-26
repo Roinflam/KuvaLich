@@ -74,7 +74,7 @@ public class RequiemOreBlock extends Block {
      * 其它需要掉经验的破坏走 Forge 基类的 {@code spawnAfterBreak → dropXpForBlock}，同样读这里。
      * 所以旧的 {@code spawnAfterBreak} 覆写删掉了，留着会在后一种路径里掉两份。</p>
      */
-    @Override
+    // 不写 @Override：这是 Forge 补在 Block 上的方法，Forge 上照样覆写；Fabric 没有这个口子，由那边另接
     public int getExpDrop(@NotNull BlockState state, @NotNull net.minecraft.world.level.LevelReader level,
                           @NotNull net.minecraft.util.RandomSource randomSource, @NotNull BlockPos pos,
                           int fortuneLevel, int silkTouchLevel) {

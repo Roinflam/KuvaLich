@@ -13,16 +13,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
-import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
+import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.compat.tacz.TaczGunEnhanceUtil;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
+import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
+import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
 import pers.roinflam.kuvalich.item.Endo;
 import pers.roinflam.kuvalich.item.Forma;
 import pers.roinflam.kuvalich.item.ShadowForma;
@@ -33,9 +31,10 @@ import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeRivenModule;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
-import pers.roinflam.kuvalich.network.NetworkRegistryHandler;
 import pers.roinflam.kuvalich.network.packet.RivenCyclePacket;
 import pers.roinflam.kuvalich.network.packet.RivenCycleStatePacket;
+import pers.roinflam.kuvalich.platform.KuvaNet;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.InventoryUtil;
@@ -86,9 +85,9 @@ public class RequiemEvolveMenu extends AbstractContainerMenu {
     private final BlockPos pos;
     private final Player player;
 
-    private final ItemStackHandler weaponHandler;
-    private final ItemStackHandler materialHandler;
-    private final ItemStackHandler resultHandler;
+    private final KuvaItemHandler weaponHandler;
+    private final KuvaItemHandler materialHandler;
+    private final KuvaItemHandler resultHandler;
 
     /** 武器融合预览模式 */
     private boolean evolveMode = false;
@@ -135,9 +134,9 @@ public class RequiemEvolveMenu extends AbstractContainerMenu {
         this.level = level;
         this.pos = pos;
         this.player = playerInventory.player;
-        this.weaponHandler = new ItemStackHandler(1);
-        this.materialHandler = new ItemStackHandler(1);
-        this.resultHandler = new ItemStackHandler(1);
+        this.weaponHandler = new KuvaItemHandler(1);
+        this.materialHandler = new KuvaItemHandler(1);
+        this.resultHandler = new KuvaItemHandler(1);
 
         this.addSlot(new WeaponSlot(this, this.weaponHandler, 0, 31, 32));
         this.addSlot(new MaterialSlot(this, this.materialHandler, 0, 80, 32));
@@ -663,7 +662,7 @@ public class RequiemEvolveMenu extends AbstractContainerMenu {
         for (ItemStack s : rivenCandidates) {
             copies.add(s.copy());
         }
-        NetworkRegistryHandler.getChannel().send(PacketDistributor.PLAYER.with(() -> sp),
+        KuvaNet.toPlayer(sp,
                 new RivenCycleStatePacket(this.containerId, rivenSerial, copies, paid, rolled, reason));
     }
 
@@ -782,9 +781,10 @@ public class RequiemEvolveMenu extends AbstractContainerMenu {
             int newLevel = currentLevel + 1;
             String masteryKey = ModuleLevelHelper.getMasteryKey(moduleStack);
             if (!masteryKey.isEmpty()) {
-                player.getCapability(CapabilityRegistryHandler.REQUIEM_CARD).ifPresent(requiemCard -> {
+                RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+                if (requiemCard != null) {
                     requiemCard.updateMasteryLevel(masteryKey, newLevel);
-                });
+                }
             }
 
             LogUtil.debugEvent("模组升级确认", moduleStack.getHoverName().getString(),
@@ -824,7 +824,7 @@ public class RequiemEvolveMenu extends AbstractContainerMenu {
      * 将槽位中的物品返还给玩家
      * 使用 Inventory.add() 优先填充快捷栏，满了掉脚下
      */
-    private void returnSlotToPlayer(ItemStackHandler handler, int slot, Player player) {
+    private void returnSlotToPlayer(KuvaItemHandler handler, int slot, Player player) {
         ItemStack stack = handler.getStackInSlot(slot);
         if (!stack.isEmpty()) {
             InventoryUtil.giveOrDrop(player, stack);
@@ -840,10 +840,10 @@ public class RequiemEvolveMenu extends AbstractContainerMenu {
     // ============================== 内部槽位类 ==============================
 
     /** 物品格。挑裂罅候选、有单张预览时锁住（放不进、拿不走）；客户端演出期间可以藏起来不画 */
-    public static class WeaponSlot extends SlotItemHandler {
+    public static class WeaponSlot extends KuvaHandlerSlot {
         private final RequiemEvolveMenu menu;
 
-        public WeaponSlot(RequiemEvolveMenu menu, IItemHandler itemHandler, int index, int xPosition, int yPosition) {
+        public WeaponSlot(RequiemEvolveMenu menu, KuvaItemHandler itemHandler, int index, int xPosition, int yPosition) {
             super(itemHandler, index, xPosition, yPosition);
             this.menu = menu;
         }
@@ -880,10 +880,10 @@ public class RequiemEvolveMenu extends AbstractContainerMenu {
     }
 
     /** 材料格。挑裂罅候选时同样锁住 */
-    public static class MaterialSlot extends SlotItemHandler {
+    public static class MaterialSlot extends KuvaHandlerSlot {
         private final RequiemEvolveMenu menu;
 
-        public MaterialSlot(RequiemEvolveMenu menu, IItemHandler itemHandler, int index, int xPosition, int yPosition) {
+        public MaterialSlot(RequiemEvolveMenu menu, KuvaItemHandler itemHandler, int index, int xPosition, int yPosition) {
             super(itemHandler, index, xPosition, yPosition);
             this.menu = menu;
         }
@@ -906,9 +906,9 @@ public class RequiemEvolveMenu extends AbstractContainerMenu {
         }
     }
 
-    public static class ResultSlot extends SlotItemHandler {
+    public static class ResultSlot extends KuvaHandlerSlot {
         private final RequiemEvolveMenu menu;
-        public ResultSlot(RequiemEvolveMenu menu, IItemHandler itemHandler, int index, int xPosition, int yPosition) {
+        public ResultSlot(RequiemEvolveMenu menu, KuvaItemHandler itemHandler, int index, int xPosition, int yPosition) {
             super(itemHandler, index, xPosition, yPosition);
             this.menu = menu;
         }

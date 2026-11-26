@@ -8,17 +8,16 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.module.ModulePlacementValidator;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
+import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
+import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeRivenModule;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.InventoryUtil;
 
@@ -34,7 +33,7 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
     private final BlockPos pos;
     private final Player player;
 
-    public ItemStackHandler moduleHandler = null;
+    public KuvaItemHandler moduleHandler = null;
 
     /** 槽位表：0~7 模组格，8~43 背包（先快捷栏后主背包），44 幻纹格 */
     public static final int INV_START = 8;
@@ -42,7 +41,7 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
     public static final int EPHEMERA_SLOT = 44;
 
     /** 单格、不覆写 onContentsChanged：打开时往里装东西不会触发写回，写回只走 {@link EphemeraSlot} */
-    public final ItemStackHandler ephemeraHandler = new ItemStackHandler(1);
+    public final KuvaItemHandler ephemeraHandler = new KuvaItemHandler(1);
 
     public RequiemWarframeTableMenu(int windowId, Inventory playerInventory, Level level, BlockPos pos) {
         super(KuvaLichMenuTypes.REQUIEM_WARFRAME_TABLE.get(), windowId);
@@ -51,7 +50,7 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
         this.pos = pos;
         this.player = playerInventory.player;
 
-        this.moduleHandler = new ItemStackHandler(8);
+        this.moduleHandler = new KuvaItemHandler(8);
 
         for (int i = 0; i < 4; i++) {
             this.addSlot(new ModuleSlot(this, i, 18 + 41 * i, 12));
@@ -82,8 +81,10 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
 
     private void loadEphemeraFromCapability(Player player) {
         try {
-            player.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).ifPresent(wm ->
-                    ephemeraHandler.setStackInSlot(0, wm.getEphemera().copy()));
+            WarframeModules wm = KuvaPlayerData.get().modules(player);
+            if (wm != null) {
+                ephemeraHandler.setStackInSlot(0, wm.getEphemera().copy());
+            }
         } catch (Exception e) { LogUtil.error("加载幻纹格时发生错误", e); }
     }
 
@@ -97,8 +98,10 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
             return;
         }
         try {
-            player.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).ifPresent(wm ->
-                    wm.setEphemera(ephemeraHandler.getStackInSlot(0).copy()));
+            WarframeModules wm = KuvaPlayerData.get().modules(player);
+            if (wm != null) {
+                wm.setEphemera(ephemeraHandler.getStackInSlot(0).copy());
+            }
         } catch (Exception e) { LogUtil.error("幻纹格写回时发生错误", e); }
     }
 
@@ -117,7 +120,8 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
 
     private void loadModulesFromCapability(Player player) {
         try {
-            player.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).ifPresent(warframeModules -> {
+            WarframeModules warframeModules = KuvaPlayerData.get().modules(player);
+            if (warframeModules != null) {
                 this.moduleHandler.insertItem(0, warframeModules.getOne(), false);
                 this.moduleHandler.insertItem(1, warframeModules.getTwo(), false);
                 this.moduleHandler.insertItem(2, warframeModules.getThree(), false);
@@ -127,7 +131,7 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
                 this.moduleHandler.insertItem(6, warframeModules.getSeven(), false);
                 this.moduleHandler.insertItem(7, warframeModules.getEight(), false);
                 LogUtil.debugEvent("战甲军械库菜单创建", player.getName().getString(), "已加载玩家的战甲模组配置");
-            });
+            }
         } catch (Exception e) { LogUtil.error("加载战甲模组时发生错误", e); }
     }
 
@@ -224,7 +228,8 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
      */
     private void saveModulesToCapability(Player player) {
         try {
-            player.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).ifPresent(warframeModules -> {
+            WarframeModules warframeModules = KuvaPlayerData.get().modules(player);
+            if (warframeModules != null) {
                 for (int i = 0; i < 8; i++) {
                     ItemStack stack = moduleHandler.getStackInSlot(i);
                     if (!stack.isEmpty() && !(stack.getItem() instanceof AbstractWarframeModule)) {
@@ -244,7 +249,7 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
                 warframeModules.setSeven(moduleHandler.getStackInSlot(6));
                 warframeModules.setEight(moduleHandler.getStackInSlot(7));
                 LogUtil.debugEvent("战甲军械库菜单关闭", player.getName().getString(), "战甲模组配置已保存");
-            });
+            }
         } catch (Exception e) { LogUtil.error("保存战甲模组时发生错误", e); }
     }
 
@@ -255,7 +260,7 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
 
     // ============================== 内部槽位类 ==============================
 
-    public static class ModuleSlot extends SlotItemHandler {
+    public static class ModuleSlot extends KuvaHandlerSlot {
         private final RequiemWarframeTableMenu menu;
         private final int slotIndex;
 
@@ -321,7 +326,8 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
 
         private void syncToCapability() {
             try {
-                menu.player.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).ifPresent(warframeModules -> {
+                WarframeModules warframeModules = KuvaPlayerData.get().modules(menu.player);
+                if (warframeModules != null) {
                     warframeModules.setOne(menu.moduleHandler.getStackInSlot(0));
                     warframeModules.setTwo(menu.moduleHandler.getStackInSlot(1));
                     warframeModules.setThree(menu.moduleHandler.getStackInSlot(2));
@@ -331,7 +337,7 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
                     warframeModules.setSeven(menu.moduleHandler.getStackInSlot(6));
                     warframeModules.setEight(menu.moduleHandler.getStackInSlot(7));
                     LogUtil.debug("战甲模组同步到Capability成功");
-                });
+                }
             } catch (Exception e) { LogUtil.error("同步战甲模组到Capability时发生错误", e); }
         }
     }
