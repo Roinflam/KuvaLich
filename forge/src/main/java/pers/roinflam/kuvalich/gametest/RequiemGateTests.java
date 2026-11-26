@@ -18,7 +18,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import pers.roinflam.kuvalich.platform.Services;
-import net.minecraftforge.event.entity.player.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;

@@ -18,7 +18,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import pers.roinflam.kuvalich.platform.Services;
-import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
+import pers.roinflam.kuvalich.bus.event.EntityTravelToDimensionEvent;
 import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import net.minecraftforge.gametest.GameTestHolder;
