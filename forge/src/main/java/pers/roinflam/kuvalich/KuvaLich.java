@@ -49,6 +49,12 @@ public class KuvaLich {
         // Get mod event bus
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
+        // 转发必须在构造期登记：注解订阅类在构造返回后才由 FML 登记，挪到 setup 会排到别的模组后面
+        pers.roinflam.kuvalich.forge.forward.Forwarders.register(modEventBus);
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            pers.roinflam.kuvalich.forge.forward.client.ClientForwarders.register();
+        }
+
         // 注册方块 / Register blocks
         KuvaLichBlocks.BLOCKS.register(modEventBus);
         KuvaLichLootModifiers.LOOT_MODIFIERS.register(modEventBus);
