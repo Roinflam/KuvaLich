@@ -584,7 +584,8 @@ public final class LogicGoldenTests {
         h.assertTrue(idx == loose.size(), "全套存档放不下：还剩 " + (loose.size() - idx) + " 件");
 
         CompoundTag saved = p.saveWithoutId(new CompoundTag());
-        writeSnbt(h.getLevel().getServer(), "kuvalich-golden", "SaveFixture_player.snbt", saved);
+        // structureToSnbt 会往传进去的标签里塞 data / palette，给副本
+        writeSnbt(h.getLevel().getServer(), "kuvalich-golden", "SaveFixture_player.snbt", saved.copy());
         try {
             Path d = h.getLevel().getServer().getServerDirectory().toPath().resolve("kuvalich-golden");
             NbtIo.writeCompressed(saved, d.resolve("SaveFixture_player.dat").toFile());
@@ -906,7 +907,11 @@ public final class LogicGoldenTests {
                 p.setItemInHand(InteractionHand.MAIN_HAND, tool);
                 p.gameMode.destroyBlock(abs);
                 AABB box = new AABB(abs).inflate(3.0D);
-                int xp = h.getLevel().getEntitiesOfClass(ExperienceOrb.class, box).stream().mapToInt(ExperienceOrb::getValue).sum();
+                // 同值的球会合并成一个、只加内部 count，getValue 只算一份；count 没有访问器，从存档里取
+                int xp = h.getLevel().getEntitiesOfClass(ExperienceOrb.class, box).stream().mapToInt(o -> {
+                    CompoundTag t = o.saveWithoutId(new CompoundTag());
+                    return t.getShort("Value") * Math.max(1, t.getInt("Count"));
+                }).sum();
                 out.line("安魂矿 " + LogicText.item(tool) + " | 方块还在 " + !h.getLevel().getBlockState(abs).isAir()
                         + " | 事件里 " + last[0] + " | 掉出经验 " + xp);
                 last[0] = -1;
