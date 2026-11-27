@@ -341,10 +341,13 @@ public final class RequiemMenuReturnTests {
 
     private static final Set<Item> IGNORED_ON_GROUND = Set.of(Items.STONE);
 
+    // 前面批次打死奴仆随机掉的赤毒会留在场地边上，落进 8 格内就误报；这里的测试最长 60 tick，比它老的不是这次掉的
+    private static final int LEFTOVER_AGE = 200;
+
     private static int onGround(ServerLevel level, Vec3 at) {
         int n = 0;
         for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(8.0D))) {
-            if (!IGNORED_ON_GROUND.contains(e.getItem().getItem())) {
+            if (!IGNORED_ON_GROUND.contains(e.getItem().getItem()) && e.getAge() <= LEFTOVER_AGE) {
                 n += e.getItem().getCount();
             }
         }
