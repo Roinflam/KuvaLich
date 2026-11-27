@@ -2,7 +2,6 @@ package pers.roinflam.kuvalich.base.item;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -11,6 +10,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.NotNull;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nonnull;
@@ -180,15 +180,12 @@ public abstract class AbstractKuvaWeapon extends SwordItem {
                                                double critProb,
                                                double critMult,
                                                double triggerChance) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        CompoundTag weaponModule = tag.getCompound(Reference.MOD_ID + "_weaponModules");
-
-        weaponModule.putDouble("damage", damage);
-        weaponModule.putDouble("criticalStrikeProbability", critProb);
-        weaponModule.putDouble("criticalStrikeMultiplier", critMult);
-        weaponModule.putDouble("triggerChance", triggerChance);
-
-        tag.put(Reference.MOD_ID + "_weaponModules", weaponModule);
+        KuvaItemData.updateSub(itemStack, Reference.MOD_ID + "_weaponModules", weaponModule -> {
+            weaponModule.putDouble("damage", damage);
+            weaponModule.putDouble("criticalStrikeProbability", critProb);
+            weaponModule.putDouble("criticalStrikeMultiplier", critMult);
+            weaponModule.putDouble("triggerChance", triggerChance);
+        });
         return itemStack;
     }
 

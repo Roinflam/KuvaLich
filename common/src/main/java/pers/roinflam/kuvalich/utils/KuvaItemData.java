@@ -1,0 +1,272 @@
+package pers.roinflam.kuvalich.utils;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+/**
+ * 物品上本模组数据的唯一读写入口：键值、名字、身份、比较。业务代码不直接碰物品的 tag。
+ *
+ * <p>读方法一律不建 tag：鼠标划过的每件物品都会被读，以前用会建 tag 的写法给泥土、圆石塞过空 {@code {}}，
+ * 划过和没划过的两摞从此合不拢。缺键、类型不对时给调用方传的默认值。读出去的只有值或副本，
+ * 不交出物品上的原 tag（{@link #readRaw} 除外）。</p>
+ *
+ * <p>写方法在物品原有的 tag 上改，没有就建；改空了也不去掉 tag，和以前一样。</p>
+ */
+public final class KuvaItemData {
+
+    private KuvaItemData() {
+    }
+
+    // 读：判有无
+
+    public static boolean has(ItemStack stack, String key) {
+        CompoundTag tag = stack.getTag();
+        return tag != null && tag.contains(key);
+    }
+
+    /** {@code tagType} 是 {@link Tag} 里的类型号，数值类不分具体类型时用 {@link Tag#TAG_ANY_NUMERIC} */
+    public static boolean has(ItemStack stack, String key, int tagType) {
+        CompoundTag tag = stack.getTag();
+        return tag != null && tag.contains(key, tagType);
+    }
+
+    public static boolean has(ItemStack stack, String sub, String key) {
+        CompoundTag tag = sub(stack, sub);
+        return tag != null && tag.contains(key);
+    }
+
+    public static boolean has(ItemStack stack, String sub, String key, int tagType) {
+        CompoundTag tag = sub(stack, sub);
+        return tag != null && tag.contains(key, tagType);
+    }
+
+    // 读：顶层键
+
+    public static int getInt(ItemStack stack, String key, int def) {
+        return intOf(stack.getTag(), key, def);
+    }
+
+    public static float getFloat(ItemStack stack, String key, float def) {
+        return floatOf(stack.getTag(), key, def);
+    }
+
+    public static double getDouble(ItemStack stack, String key, double def) {
+        return doubleOf(stack.getTag(), key, def);
+    }
+
+    public static boolean getBoolean(ItemStack stack, String key, boolean def) {
+        return booleanOf(stack.getTag(), key, def);
+    }
+
+    public static String getString(ItemStack stack, String key, String def) {
+        return stringOf(stack.getTag(), key, def);
+    }
+
+    // 读：子 compound 里的键（子键不存在或不是 compound 时给默认值）
+
+    public static int getInt(ItemStack stack, String sub, String key, int def) {
+        return intOf(sub(stack, sub), key, def);
+    }
+
+    public static float getFloat(ItemStack stack, String sub, String key, float def) {
+        return floatOf(sub(stack, sub), key, def);
+    }
+
+    public static double getDouble(ItemStack stack, String sub, String key, double def) {
+        return doubleOf(sub(stack, sub), key, def);
+    }
+
+    public static boolean getBoolean(ItemStack stack, String sub, String key, boolean def) {
+        return booleanOf(sub(stack, sub), key, def);
+    }
+
+    public static String getString(ItemStack stack, String sub, String key, String def) {
+        return stringOf(sub(stack, sub), key, def);
+    }
+
+    // 读：副本
+
+    /** 顶层 compound 的副本；没有就给一个新的空 compound */
+    public static CompoundTag getCompoundCopy(ItemStack stack, String key) {
+        CompoundTag tag = sub(stack, key);
+        return tag == null ? new CompoundTag() : tag.copy();
+    }
+
+    /** 顶层列表的副本，{@code elementType} 同 {@link CompoundTag#getList}；没有或元素类型不符给空列表 */
+    public static ListTag getListCopy(ItemStack stack, String key, int elementType) {
+        CompoundTag tag = stack.getTag();
+        return tag == null ? new ListTag() : tag.getList(key, elementType).copy();
+    }
+
+    public static ListTag getListCopy(ItemStack stack, String sub, String key, int elementType) {
+        CompoundTag tag = sub(stack, sub);
+        return tag == null ? new ListTag() : tag.getList(key, elementType).copy();
+    }
+
+    /*
+     * readRaw 登记表。回调拿到的是物品上的原 tag，不拷贝，只许读；只给每 tick / 每帧都要读、拷不起的地方用。
+     * 新加调用点先登记在这里，源码检查照这张表放行：
+     *   module/weapon/WeaponModuleHandler.java   getModules（射速每 tick 读 8 张卡）
+     *   ephemera/EphemeraItem.java               模型谓词和物品染色每帧调的读法
+     */
+    /**
+     * 物品没有 tag 时直接给 {@code ifAbsent}，不建。回调的返回值不许是 {@link Tag}，
+     * 别把原 tag 或它的子 tag 带出去。
+     */
+    public static <T> T readRaw(ItemStack stack, Function<CompoundTag, T> reader, T ifAbsent) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null) {
+            return ifAbsent;
+        }
+        T result = reader.apply(tag);
+        if (result instanceof Tag) {
+            throw new IllegalArgumentException("readRaw 的回调不许把 tag 带出去");
+        }
+        return result;
+    }
+
+    // 写
+
+    /** 在物品的 tag 上改（没有就建） */
+    public static void update(ItemStack stack, Consumer<CompoundTag> edit) {
+        edit.accept(stack.getOrCreateTag());
+    }
+
+    /**
+     * 改顶层 {@code sub} 这个 compound：不存在或不是 compound 时给一个新的，改完挂回去。
+     * 改空了也照样挂着，{@code kuvalich_weaponModules} 这类键是拿「有没有」当判据的。
+     */
+    public static void updateSub(ItemStack stack, String sub, Consumer<CompoundTag> edit) {
+        CompoundTag tag = stack.getOrCreateTag();
+        CompoundTag child = tag.getCompound(sub);
+        edit.accept(child);
+        tag.put(sub, child);
+    }
+
+    /** 删顶层键；物品没有 tag 就什么都不做，不建 */
+    public static void remove(ItemStack stack, String... keys) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null) {
+            return;
+        }
+        for (String key : keys) {
+            tag.remove(key);
+        }
+    }
+
+    /** 删 {@code sub} 里的键；没有 tag 或没有这个子 compound 就什么都不做 */
+    public static void removeSub(ItemStack stack, String sub, String... keys) {
+        CompoundTag tag = sub(stack, sub);
+        if (tag == null) {
+            return;
+        }
+        for (String key : keys) {
+            tag.remove(key);
+        }
+    }
+
+    /**
+     * 把物品现有的 tag 原样再 setTag 一次。setTag 会顺带把耐久归一（补上 {@code Damage}）、
+     * 跑一遍物品自己的 verifyTagAfterLoad，有几处写方法以前一直这么收尾，留着保持一样。
+     */
+    public static void reattach(ItemStack stack) {
+        stack.setTag(stack.getTag());
+    }
+
+    // 名字
+
+    public static boolean hasName(ItemStack stack) {
+        return stack.hasCustomHoverName();
+    }
+
+    /** 自定义名字；没有给 null（不会退回物品默认名） */
+    public static @Nullable Component getName(ItemStack stack) {
+        return stack.hasCustomHoverName() ? stack.getHoverName() : null;
+    }
+
+    /** 传 null 是去掉自定义名字 */
+    public static void setName(ItemStack stack, @Nullable Component name) {
+        stack.setHoverName(name);
+    }
+
+    // 身份、比较、剥离
+
+    /**
+     * 拿来当 memo 键的数据身份：同一个对象说明数据没换过。没有数据时是 null。
+     * 原地改不会换身份，用它的地方本来就靠超时兜底。
+     */
+    public static @Nullable Object identity(ItemStack stack) {
+        return stack.getTag();
+    }
+
+    /** 两件物品的数据算不算同一种：没有 tag 和空 tag 算同一种 */
+    public static boolean sameData(ItemStack a, ItemStack b) {
+        // 能力比较还在 KuvaItemHandler.canItemStacksStack 里
+        if (a.hasTag() != b.hasTag()) {
+            return false;
+        }
+        return !a.hasTag() || a.getTag().equals(b.getTag());
+    }
+
+    /** 去掉全部数据的副本 */
+    public static ItemStack withoutData(ItemStack stack) {
+        ItemStack copy = stack.copy();
+        copy.setTag(null);
+        return copy;
+    }
+
+    /** 数据按网络 / 存档格式写出来有多少字节；没有 tag 是 0 */
+    public static int dataSize(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null) {
+            return 0;
+        }
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            tag.write(new DataOutputStream(bytes));
+            return bytes.size();
+        } catch (IOException e) {
+            return Integer.MAX_VALUE;
+        }
+    }
+
+    // 内部
+
+    private static @Nullable CompoundTag sub(ItemStack stack, String sub) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null || !tag.contains(sub, Tag.TAG_COMPOUND)) {
+            return null;
+        }
+        return tag.getCompound(sub);
+    }
+
+    private static int intOf(@Nullable CompoundTag tag, String key, int def) {
+        return tag != null && tag.contains(key, Tag.TAG_ANY_NUMERIC) ? tag.getInt(key) : def;
+    }
+
+    private static float floatOf(@Nullable CompoundTag tag, String key, float def) {
+        return tag != null && tag.contains(key, Tag.TAG_ANY_NUMERIC) ? tag.getFloat(key) : def;
+    }
+
+    private static double doubleOf(@Nullable CompoundTag tag, String key, double def) {
+        return tag != null && tag.contains(key, Tag.TAG_ANY_NUMERIC) ? tag.getDouble(key) : def;
+    }
+
+    private static boolean booleanOf(@Nullable CompoundTag tag, String key, boolean def) {
+        return tag != null && tag.contains(key, Tag.TAG_ANY_NUMERIC) ? tag.getBoolean(key) : def;
+    }
+
+    private static String stringOf(@Nullable CompoundTag tag, String key, String def) {
+        return tag != null && tag.contains(key, Tag.TAG_STRING) ? tag.getString(key) : def;
+    }
+}

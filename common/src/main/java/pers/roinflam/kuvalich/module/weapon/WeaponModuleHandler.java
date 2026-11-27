@@ -1,10 +1,12 @@
 package pers.roinflam.kuvalich.module.weapon;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.config.ModuleConfig;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.utils.RandomUtil;
 
@@ -44,6 +46,7 @@ public class WeaponModuleHandler {
 
     /** Forma锁定的NBT键名 */
     private static final String FORMA_LOCK_KEY = Reference.MOD_ID + "_formaLocked";
+    private static final String WEAPON_MODULES_KEY = Reference.MOD_ID + "_weaponModules";
 
     // ========== 武器属性缓存系统 / Weapon Attribute Cache System ==========
 
@@ -131,21 +134,16 @@ public class WeaponModuleHandler {
     // ========== Forma锁定 / Forma Lock ==========
 
     public static boolean isFormaLocked(ItemStack itemStack) {
-        var nbt = itemStack.getTag();
-        if (nbt == null) { return false; }
-        return nbt.getBoolean(FORMA_LOCK_KEY);
+        return KuvaItemData.getBoolean(itemStack, FORMA_LOCK_KEY, false);
     }
 
     public static void setFormaLocked(ItemStack itemStack) {
-        var nbt = itemStack.getOrCreateTag();
-        nbt.putBoolean(FORMA_LOCK_KEY, true);
-        itemStack.setTag(nbt);
+        KuvaItemData.update(itemStack, tag -> tag.putBoolean(FORMA_LOCK_KEY, true));
+        KuvaItemData.reattach(itemStack);
     }
 
     public static void clearFormaLocked(ItemStack itemStack) {
-        var nbt = itemStack.getTag();
-        if (nbt == null) { return; }
-        nbt.remove(FORMA_LOCK_KEY);
+        KuvaItemData.remove(itemStack, FORMA_LOCK_KEY);
     }
 
     // ========== 运行时属性收集 / Runtime Attribute Collection ==========
@@ -185,35 +183,34 @@ public class WeaponModuleHandler {
     // ========== NBT 读写工具方法 / NBT Utility Methods ==========
 
     public static List<ItemStack> getModules(ItemStack weaponItemStack) {
-        List<ItemStack> itemStacks = new ArrayList<>();
-        var nbt = weaponItemStack.getTag();
-        if (nbt == null) return itemStacks;
-        var weaponModule = nbt.getCompound(Reference.MOD_ID + "_weaponModules");
-        var itemList = weaponModule.getList("modules", 10);
-        for (int i = 0; i < 8; i++) {
-            var itemTag = itemList.getCompound(i);
-            ItemStack stack = ItemStack.of(itemTag);
-            if (!stack.isEmpty()) { itemStacks.add(stack); }
-        }
-        return itemStacks;
+        List<ItemStack> modules = KuvaItemData.readRaw(weaponItemStack, nbt -> {
+            List<ItemStack> itemStacks = new ArrayList<>();
+            var weaponModule = nbt.getCompound(WEAPON_MODULES_KEY);
+            var itemList = weaponModule.getList("modules", 10);
+            for (int i = 0; i < 8; i++) {
+                var itemTag = itemList.getCompound(i);
+                ItemStack stack = ItemStack.of(itemTag);
+                if (!stack.isEmpty()) { itemStacks.add(stack); }
+            }
+            return itemStacks;
+        }, null);
+        return modules != null ? modules : new ArrayList<>();
     }
 
     public static boolean hasBase(ItemStack itemStack) {
-        var nbt = itemStack.getTag();
-        return nbt != null && nbt.contains(Reference.MOD_ID + "_weaponModules");
+        return KuvaItemData.has(itemStack, WEAPON_MODULES_KEY);
     }
 
     public static double getBaseAttribute(ItemStack itemStack, String attributeType) {
-        var nbt = itemStack.getTag();
-        if (nbt == null) return 0;
-        var kuvalichModule = nbt.getCompound(Reference.MOD_ID + "_weaponModules");
-        return kuvalichModule.getDouble(attributeType);
+        return KuvaItemData.getDouble(itemStack, WEAPON_MODULES_KEY, attributeType, 0);
     }
 
     public static void setBaseAttribute(ItemStack itemStack) {
-        var nbt = itemStack.getOrCreateTag();
-        var weaponModule = nbt.getCompound(Reference.MOD_ID + "_weaponModules");
+        KuvaItemData.updateSub(itemStack, WEAPON_MODULES_KEY, weaponModule -> rollBaseAttribute(weaponModule));
+        KuvaItemData.reattach(itemStack);
+    }
 
+    private static void rollBaseAttribute(CompoundTag weaponModule) {
         if (RandomUtil.percentageChance(0.1)) {
             weaponModule.putDouble("damage", RandomUtil.getInt(150, 200) / 100.0);
             weaponModule.putDouble("criticalStrikeProbability", RandomUtil.getInt(40, 60) / 100.0);
@@ -251,24 +248,18 @@ public class WeaponModuleHandler {
             weaponModule.putDouble("criticalStrikeMultiplier", criticalStrikeMultiplier);
             weaponModule.putDouble("triggerChance", triggerChance);
         }
-
-        nbt.put(Reference.MOD_ID + "_weaponModules", weaponModule);
-        itemStack.setTag(nbt);
     }
 
     public static boolean clearBaseAttribute(ItemStack itemStack) {
         if (isFormaLocked(itemStack)) { return false; }
-        var nbt = itemStack.getTag();
-        if (nbt == null) { return false; }
-        String key = Reference.MOD_ID + "_weaponModules";
-        if (!nbt.contains(key)) { return false; }
-        var weaponModule = nbt.getCompound(key);
-        weaponModule.remove("damage");
-        weaponModule.remove("criticalStrikeProbability");
-        weaponModule.remove("criticalStrikeMultiplier");
-        weaponModule.remove("triggerChance");
-        nbt.put(key, weaponModule);
-        itemStack.setTag(nbt);
+        if (!KuvaItemData.has(itemStack, WEAPON_MODULES_KEY)) { return false; }
+        KuvaItemData.updateSub(itemStack, WEAPON_MODULES_KEY, weaponModule -> {
+            weaponModule.remove("damage");
+            weaponModule.remove("criticalStrikeProbability");
+            weaponModule.remove("criticalStrikeMultiplier");
+            weaponModule.remove("triggerChance");
+        });
+        KuvaItemData.reattach(itemStack);
         return true;
     }
 

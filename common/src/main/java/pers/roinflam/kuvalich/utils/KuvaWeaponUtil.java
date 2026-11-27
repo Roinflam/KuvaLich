@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.utils;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -40,14 +39,10 @@ public class KuvaWeaponUtil {
     public static ItemStack getItem(Item item, String type, int number) {
         ItemStack itemStack = new ItemStack(item);
 
-        // 1.20.1：直接使用getOrCreateTag()
-        CompoundTag tag = itemStack.getOrCreateTag();
-        CompoundTag kuvalich = tag.getCompound(Reference.MOD_ID);
-
-        kuvalich.putString("Type", type);
-        kuvalich.putInt("Number", number);
-
-        tag.put(Reference.MOD_ID, kuvalich);
+        KuvaItemData.updateSub(itemStack, Reference.MOD_ID, kuvalich -> {
+            kuvalich.putString("Type", type);
+            kuvalich.putInt("Number", number);
+        });
 
         if (item instanceof AbstractKuvaWeapon) {
             ((AbstractKuvaWeapon) item).getBaseAttribute(itemStack);
@@ -61,12 +56,7 @@ public class KuvaWeaponUtil {
      * Get weapon element type
      */
     public static String getType(ItemStack itemStack) {
-        // 只读：用 getTag() 判空，不再用 getOrCreateTag() 给没有 NBT 的物品凭空塞一个空标签
-        CompoundTag tag = itemStack.getTag();
-        if (tag == null) {
-            return "";
-        }
-        return tag.getCompound(Reference.MOD_ID).getString("Type");
+        return KuvaItemData.getString(itemStack, Reference.MOD_ID, "Type", "");
     }
 
     /**
@@ -74,11 +64,7 @@ public class KuvaWeaponUtil {
      * Set weapon element type
      */
     public static void setType(ItemStack itemStack, String type) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        CompoundTag kuvalich = tag.getCompound(Reference.MOD_ID);
-
-        kuvalich.putString("Type", type);
-        tag.put(Reference.MOD_ID, kuvalich);
+        KuvaItemData.updateSub(itemStack, Reference.MOD_ID, kuvalich -> kuvalich.putString("Type", type));
     }
 
     /**
@@ -86,7 +72,6 @@ public class KuvaWeaponUtil {
      * Check if is Kuva weapon
      */
     public static boolean isElementalWeapon(ItemStack itemStack) {
-        // 只读：与 hasType 同一判定，用 getTag() 判空
         return hasType(itemStack);
     }
 
@@ -141,12 +126,7 @@ public class KuvaWeaponUtil {
      * Get weapon level
      */
     public static int getNumber(ItemStack itemStack) {
-        // 只读：用 getTag() 判空
-        CompoundTag tag = itemStack.getTag();
-        if (tag == null) {
-            return 0;
-        }
-        return tag.getCompound(Reference.MOD_ID).getInt("Number");
+        return KuvaItemData.getInt(itemStack, Reference.MOD_ID, "Number", 0);
     }
 
     /**
@@ -154,11 +134,7 @@ public class KuvaWeaponUtil {
      * Set weapon level
      */
     public static void setNumber(ItemStack itemStack, int number) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        CompoundTag kuvalich = tag.getCompound(Reference.MOD_ID);
-
-        kuvalich.putInt("Number", number);
-        tag.put(Reference.MOD_ID, kuvalich);
+        KuvaItemData.updateSub(itemStack, Reference.MOD_ID, kuvalich -> kuvalich.putInt("Number", number));
     }
 
     /**
@@ -166,14 +142,9 @@ public class KuvaWeaponUtil {
      * Check if has type tag
      */
     public static boolean hasType(ItemStack itemStack) {
-        // 只读：用 getTag() 判空。Tooltip 事件对鼠标划过的每个物品都会调本方法，
-        //    以前的 getOrCreateTag() 会给所有没有 NBT 的物品塞一个空 {} 标签
-        CompoundTag tag = itemStack.getTag();
-        if (tag == null) {
-            return false;
-        }
-        CompoundTag kuvalich = tag.getCompound(Reference.MOD_ID);
-        return kuvalich.contains("Type") && kuvalich.contains("Number");
+        // 提示框对鼠标划过的每件物品都调这里
+        return KuvaItemData.has(itemStack, Reference.MOD_ID, "Type")
+                && KuvaItemData.has(itemStack, Reference.MOD_ID, "Number");
     }
 
     /**
