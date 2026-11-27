@@ -8,6 +8,7 @@
 [![Modrinth Downloads](https://img.shields.io/modrinth/dt/kuvalich?style=for-the-badge&logo=modrinth&label=Modrinth)](https://modrinth.com/mod/kuvalich)
 [![MC Version](https://img.shields.io/badge/Minecraft-1.20.1-brightgreen?style=for-the-badge&logo=minecraft)](https://minecraft.net)
 [![Forge](https://img.shields.io/badge/Forge-47.x-orange?style=for-the-badge)](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.20.1.html)
+[![Fabric](https://img.shields.io/badge/Fabric-0.16.14+-dbd0b4?style=for-the-badge)](https://fabricmc.net)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey?style=for-the-badge)](LICENSE)
 
 [![GitHub](https://img.shields.io/badge/GitHub-Roinflam-181717?style=for-the-badge&logo=github)](https://github.com/Roinflam)
@@ -18,16 +19,26 @@
 <details open>
 <summary><h2>English</h2></summary>
 
-**Kuva Lich** is a combat and progression mod for Minecraft 1.20.1 and 1.12.2 Forge, modeled on the Kuva Lich system of *Warframe*. Every player raises a personal Lich and can only finish it by placing three Requiem cards in the right order. Mods fit any weapon: vanilla swords and bows, TACZ guns and weapons from other mods.
+**Kuva Lich** is a combat and progression mod for Minecraft 1.20.1 (Forge and Fabric) and 1.12.2 (Forge), modeled on the Kuva Lich system of *Warframe*. Every player raises a personal Lich and can only finish it by placing three Requiem cards in the right order. Mods fit any weapon: vanilla swords and bows, TACZ guns and weapons from other mods.
 
 | Minecraft | Loader / Java | Install on | Dependencies |
 |---|---|---|---|
 | 1.20.1 | Forge 47.x, Java 17 | Client and server | None (GeckoLib and Cloth Config API are bundled) |
+| 1.20.1 | Fabric Loader 0.16.14 or newer, Java 17 | Client and server | Fabric API 0.92.6 or newer (GeckoLib, Cloth Config API and Forge Config API Port are bundled) |
 | 1.12.2 | Forge 14.23.x, Java 8 | Client and server | None |
 
 The existing 1.12.2 releases remain available for download, and the new content described here will be brought to that version in later updates. All cards and screenshots on this page are from the 1.20.1 version.
 
-On 1.20.1, TACZ and Curios are optional. Without them, the gun stats and the Curios slot bonuses simply do not appear.
+On 1.20.1 Forge, TACZ and Curios are optional. Without them, the gun stats and the Curios slot bonuses do not appear.
+
+### Fabric version
+
+- Requires Fabric API. GeckoLib, Cloth Config API and Forge Config API Port, which reads the config files, are bundled and need no separate installation.
+- The TACZ and Curios integrations are not included in the first Fabric release. Guide entries about them are hidden.
+- The config files have the same names, keys and values as on Forge, so an existing Forge config folder can be used directly.
+- Fabric and Forge cannot connect to each other. Clients and servers must use the same loader.
+- Player data of this mod (decryption progress, Warframe mods, pending items and the ally roster) is stored differently on the two loaders and is not carried over when a world is opened with the other one. Items and entities are not affected.
+- The remaining differences from the Forge version are listed in the changelog.
 
 ### Mod cards
 
@@ -80,7 +91,7 @@ A Lich has a 20% chance to carry an Ephemera, granted when the Lich is finished.
 ### For server owners and modpack makers
 
 - **Config files:** `config/kuvalich-common.toml` holds the gameplay values (spawning, decryption, Lich stats, Mercy, allies, Ephemera); `config/kuvalich-modules.toml` adjusts the values of every built-in mod card and defines custom ones; `kuvalich-tooltip.toml` holds client display options.
-- **Config screen:** select Kuva Lich in the Mods list and click *Config*.
+- **Config screen:** select Kuva Lich in the Mods list and click *Config*. On Fabric, the Mods list is provided by Mod Menu.
 - **Spawning:** spawn weight, nearby limit, count radius and minimum spacing are set separately for Liches and Thralls.
 - **Toggles:** Mercy kills, conversion, allies and Lich personalities can each be turned off; the guide follows those settings.
 - **Commands:** operators can use `/kuvalich` to inspect and adjust each player's Lich, roster and pending items.
@@ -104,10 +115,12 @@ Back up your config folder first, and update the client and the server together.
 
 ### Building from source
 
+The project has three Gradle modules: `common` holds the shared code and resources, and `forge` and `fabric` hold the code specific to each loader.
+
 <details>
 <summary><b>Prerequisite: the TACZ jar</b></summary>
 
-**TACZ** (*Timeless and Classics Zero*) is a compile-time dependency: 18 source files reference `com.tacz`, so its jar is needed to compile. At runtime TACZ is optional (`mandatory=false` in `mods.toml`). It is not pulled from Maven; `forge/build.gradle` scans a local folder instead:
+**TACZ** (*Timeless and Classics Zero*) is a compile-time dependency of the `forge` module, which references `com.tacz`, so its jar is needed to compile. At runtime TACZ is optional (`mandatory=false` in `mods.toml`). It is not pulled from Maven; `forge/build.gradle` scans a local folder instead:
 
 ```groovy
 fileTree(dir: 'dependencies', include: '*.jar').each { File file ->
@@ -124,9 +137,9 @@ If that folder is empty, the build fails with `package com.tacz does not exist`.
    ```bash
    gradle build
    ```
-   The jar is written to `forge/build/libs/`.
+   The Forge jar is written to `forge/build/libs/` and the Fabric jar to `fabric/build/libs/`.
 
-Everything else (Forge, Architectury, GeckoLib, Curios, MixinExtras and so on) is resolved from Maven. Gradle must run on **JDK 21**, which Architectury Loom requires; the mod itself is still compiled for Java 17.
+Everything else (Forge, Fabric Loader, Fabric API, Architectury Loom, GeckoLib, Cloth Config API, Forge Config API Port, Curios, MixinExtras and so on) is resolved from Maven. Gradle must run on **JDK 21**, which Architectury Loom requires; the mod itself is still compiled for Java 17.
 
 </details>
 
@@ -136,8 +149,10 @@ Everything else (Forge, Architectury, GeckoLib, Curios, MixinExtras and so on) i
 
 - Licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (full text: [LICENSE](LICENSE)): free to use, modify and include in modpacks; no commercial use; redistributed or modified versions must credit the original author (Roinflam), state what was changed, and use the same license.
 - Warframe is a trademark of Digital Extremes Ltd. Kuva Lich and the other names and concepts from Warframe referenced in this mod belong to their respective owners. This is an unofficial fan-made mod and is not affiliated with or endorsed by Digital Extremes.
-- [GeckoLib](https://github.com/bernie-g/geckolib) (MIT) and [Cloth Config API](https://github.com/shedaniel/cloth-config) by shedaniel (GNU LGPLv3) are bundled unmodified as separate jar-in-jar files (under `META-INF/jars/`). They keep their own licenses and can be replaced with other compatible builds.
-- Sound sources are listed in [SOUND-SOURCES.md](SOUND-SOURCES.md); the card font license is in [`ofl.txt`](forge/src/main/resources/assets/kuvalich/font/hover_card/ofl.txt).
+- [GeckoLib](https://github.com/bernie-g/geckolib) (MIT) and [Cloth Config API](https://github.com/shedaniel/cloth-config) by shedaniel (GNU LGPLv3) are bundled unmodified as separate jar-in-jar files (under `META-INF/jars/`) in both the Forge and the Fabric jar.
+- The Fabric jar also bundles [Forge Config API Port](https://github.com/Fuzss/forgeconfigapiport) by Fuzss, unmodified, to read the config files. It is licensed under MPL-2.0. The classes it takes from Forge are licensed under LGPL-2.1-only, and the [Night Config](https://github.com/TheElectronWill/night-config) library by TheElectronWill that it includes is licensed under LGPL-3.0.
+- The bundled libraries keep their own licenses and can be replaced with other compatible builds.
+- Sound sources are listed in [SOUND-SOURCES.md](SOUND-SOURCES.md); the card font license is in [`ofl.txt`](common/src/main/resources/assets/kuvalich/font/hover_card/ofl.txt).
 - Special thanks to 白狐大小姐.
 
 </details>
@@ -145,16 +160,26 @@ Everything else (Forge, Architectury, GeckoLib, Curios, MixinExtras and so on) i
 <details>
 <summary><h2>中文</h2></summary>
 
-**赤毒玄骸**是 Minecraft 1.20.1 与 1.12.2 Forge 的战斗与成长模组，按《星际战甲》的赤毒玄骸系统制作。每名玩家会培养出一只专属玄骸，只有按正确顺序摆好三张安魂卡并依次处决，才能将其终结。模组卡可以装在任何武器上，包括原版武器、TACZ 枪械和其他模组的武器。
+**赤毒玄骸**是 Minecraft 1.20.1（Forge 与 Fabric）和 1.12.2（Forge）的战斗与成长模组，按《星际战甲》的赤毒玄骸系统制作。每名玩家会培养出一只专属玄骸，只有按正确顺序摆好三张安魂卡并依次处决，才能将其终结。模组卡可以装在任何武器上，包括原版武器、TACZ 枪械和其他模组的武器。
 
 | Minecraft | 加载器 / Java | 安装位置 | 前置 |
 |---|---|---|---|
 | 1.20.1 | Forge 47.x，Java 17 | 客户端和服务端 | 无（已内置 GeckoLib 与 Cloth Config API） |
+| 1.20.1 | Fabric Loader 0.16.14 及以上，Java 17 | 客户端和服务端 | Fabric API 0.92.6 及以上（已内置 GeckoLib、Cloth Config API 与 Forge Config API Port） |
 | 1.12.2 | Forge 14.23.x，Java 8 | 客户端和服务端 | 无 |
 
 1.12.2 版仍可下载，本页介绍的新内容将在后续更新中同步到该版本；页面中的卡片和截图均来自 1.20.1 版。
 
-1.20.1 版中，TACZ 和 Curios 为可选联动，未安装时不显示枪械词条和饰品栏加成。
+1.20.1 Forge 版中，TACZ 和 Curios 为可选联动，未安装时不显示枪械词条和饰品栏加成。
+
+### Fabric 版
+
+- 必须安装 Fabric API。GeckoLib、Cloth Config API 以及读取配置文件用的 Forge Config API Port 均已内置，无需另装。
+- Fabric 首个版本不含 TACZ 与 Curios 联动，冒险指南中的相关条目不显示。
+- 配置文件的文件名、键和取值与 Forge 版相同，现有的 Forge 版配置文件夹可直接使用。
+- Fabric 版与 Forge 版不能互相联机，客户端与服务端须使用同一加载器。
+- 本模组的玩家数据（解密进度、战甲模组、待领取物品、盟友名册）在两个加载器上的存储位置不同，同一存档换用另一加载器打开时不会保留。物品和实体不受影响。
+- 与 Forge 版的其余差异见更新日志。
 
 ### 模组卡
 
@@ -209,7 +234,7 @@ Everything else (Forge, Architectury, GeckoLib, Curios, MixinExtras and so on) i
 ### 服主与整合包作者
 
 - **配置文件**：`config/kuvalich-common.toml` 为玩法数值（生成、解密、玄骸面板、处决、盟友、幻纹等）；`config/kuvalich-modules.toml` 可统一调整全部内置模组卡的数值，也可新建自定义模组卡；`kuvalich-tooltip.toml` 为客户端显示设置；
-- **配置界面**：在「模组」列表中选中 KuvaLich，点击「配置」打开；
+- **配置界面**：在「模组」列表中选中 KuvaLich，点击「配置」打开，Fabric 版的模组列表由 Mod Menu 提供；
 - **生成**：赤毒玄骸和赤毒奴仆的生成权重、附近数量上限、统计半径和最小间距分别设置；
 - **开关**：怜悯之击、感化、盟友和玄骸性格均可单独关闭，冒险指南的内容随之变化；
 - **指令**：`/kuvalich` 系列管理指令可查看和调整每名玩家的玄骸、盟友名册和待领取物品。
@@ -233,10 +258,12 @@ Everything else (Forge, Architectury, GeckoLib, Curios, MixinExtras and so on) i
 
 ### 从源码构建
 
+项目分三个 Gradle 模块：`common` 存放两个加载器共用的代码和资源，`forge`、`fabric` 分别存放各加载器专属的代码。
+
 <details>
 <summary><b>前置：TACZ 的 jar</b></summary>
 
-**TACZ**（*Timeless and Classics Zero*）是编译期依赖：仓库里有 18 个源文件引用 `com.tacz`，编译时需要它的 jar；运行时 TACZ 是可选联动（`mods.toml` 里 `mandatory=false`）。它不从 Maven 拉取，`forge/build.gradle` 扫描本地目录：
+**TACZ**（*Timeless and Classics Zero*）是 `forge` 模块的编译期依赖：该模块引用了 `com.tacz`，编译时需要它的 jar；运行时 TACZ 是可选联动（`mods.toml` 里 `mandatory=false`）。它不从 Maven 拉取，`forge/build.gradle` 扫描本地目录：
 
 ```groovy
 fileTree(dir: 'dependencies', include: '*.jar').each { File file ->
@@ -253,9 +280,9 @@ fileTree(dir: 'dependencies', include: '*.jar').each { File file ->
    ```bash
    gradle build
    ```
-   产物位于 `forge/build/libs/`。
+   Forge 版产物位于 `forge/build/libs/`，Fabric 版产物位于 `fabric/build/libs/`。
 
-其余依赖（Forge、Architectury、GeckoLib、Curios、MixinExtras 等）都由 Gradle 从 Maven 解析。Gradle 需要运行在 **JDK 21** 上（Architectury Loom 的要求），模组本身仍按 Java 17 编译。
+其余依赖（Forge、Fabric Loader、Fabric API、Architectury Loom、GeckoLib、Cloth Config API、Forge Config API Port、Curios、MixinExtras 等）都由 Gradle 从 Maven 解析。Gradle 需要运行在 **JDK 21** 上（Architectury Loom 的要求），模组本身仍按 Java 17 编译。
 
 </details>
 
@@ -265,8 +292,10 @@ fileTree(dir: 'dependencies', include: '*.jar').each { File file ->
 
 - 本模组采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)（知识共享 署名-非商业性使用-相同方式共享 4.0 国际）协议，全文见 [LICENSE](LICENSE)：可以免费使用、修改、加入整合包；不得用于商业用途；转载或发布修改版需署名原作者 Roinflam、注明改动，并沿用同一协议；
 - 《Warframe》（星际战甲）是 Digital Extremes Ltd. 的商标。本模组中引用的赤毒玄骸等游戏名称和设定，版权归各自权利人所有。本模组为非官方同人作品，与 Digital Extremes 无关联，也未获其认可；
-- [Cloth Config API](https://github.com/shedaniel/cloth-config)（作者 shedaniel，GNU LGPLv3 许可）和 [GeckoLib](https://github.com/bernie-g/geckolib)（MIT 许可）均未作修改，以独立 jar-in-jar 的形式内嵌（位于 `META-INF/jars/`）；它们沿用各自的许可证，可自行替换为其它兼容版本；
-- 音效来源见 [SOUND-SOURCES.md](SOUND-SOURCES.md)，卡面字体许可见 [`ofl.txt`](forge/src/main/resources/assets/kuvalich/font/hover_card/ofl.txt)；
+- [Cloth Config API](https://github.com/shedaniel/cloth-config)（作者 shedaniel，GNU LGPLv3 许可）和 [GeckoLib](https://github.com/bernie-g/geckolib)（MIT 许可）均未作修改，以独立 jar-in-jar 的形式内嵌于 Forge 版和 Fabric 版的 jar（位于 `META-INF/jars/`）；
+- Fabric 版另内嵌 Fuzss 的 [Forge Config API Port](https://github.com/Fuzss/forgeconfigapiport)，未作修改，用于读取配置文件。该库采用 MPL-2.0 许可，其中取自 Forge 的类采用 LGPL-2.1-only 许可，其附带的 TheElectronWill 的 [Night Config](https://github.com/TheElectronWill/night-config) 采用 LGPL-3.0 许可；
+- 以上内嵌库沿用各自的许可证，可自行替换为其它兼容版本；
+- 音效来源见 [SOUND-SOURCES.md](SOUND-SOURCES.md)，卡面字体许可见 [`ofl.txt`](common/src/main/resources/assets/kuvalich/font/hover_card/ofl.txt)；
 - 特别鸣谢白狐大小姐。
 
 </details>
