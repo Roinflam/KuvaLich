@@ -1036,6 +1036,8 @@ public final class MenuGoldenTests {
         private final GameTestHelper h;
         private final Kind kind;
         private final GoldenText g;
+        /** 同一套步骤的逻辑值版，物品按逻辑值写，别的行和原文版一样 */
+        private final LogicText lg;
         /** 这一段开始前就在场地里的掉落物（不是这一段掉的），不算 */
         private final Set<ItemEntity> oldDrops = Collections.newSetFromMap(new IdentityHashMap<>());
         private AABB area;
@@ -1051,18 +1053,20 @@ public final class MenuGoldenTests {
             this.h = h;
             this.kind = kind;
             this.g = new GoldenText(name);
-            g.line("# " + name);
+            this.lg = new LogicText(name);
+            both("# " + name);
         }
 
         ServerPlayer newPlayer(String tag) {
             p = KuvaTestKit.player(h);
             g.alias(p.getUUID(), tag);
+            lg.alias(p.getUUID(), tag);
             menu = null;
             if (area == null) {
                 area = new AABB(p.blockPosition()).inflate(16.0D);
             }
-            g.line("");
-            g.line("## " + tag);
+            both("");
+            both("## " + tag);
             return p;
         }
 
@@ -1096,8 +1100,8 @@ public final class MenuGoldenTests {
             title = t;
             masked = mask;
             stepNo = 0;
-            g.line("");
-            g.line("== " + t + (mask ? "（掷骰，只写不变量）" : "") + " ==");
+            both("");
+            both("== " + t + (mask ? "（掷骰，只写不变量）" : "") + " ==");
         }
 
         void open() {
@@ -1230,7 +1234,7 @@ public final class MenuGoldenTests {
             Map<String, Integer> want = new TreeMap<>(before);
             delta.forEach((k, d) -> want.merge(k, d, Integer::sum));
             want.values().removeIf(v -> v == 0);
-            g.kv("合计", after);
+            both("合计 = " + after);
             discardNewDrops();
             if (!want.equals(after)) {
                 h.fail(title + "：物品总数对不上，应为 " + want + "，实际 " + after);
@@ -1239,6 +1243,12 @@ public final class MenuGoldenTests {
 
         void write() {
             g.write(h.getLevel().getServer());
+            lg.write(h.getLevel().getServer());
+        }
+
+        private void both(String line) {
+            g.line(line);
+            lg.line(line);
         }
 
         private boolean isOpen() {
@@ -1303,32 +1313,48 @@ public final class MenuGoldenTests {
             return masked ? key(s) + " x" + s.getCount() : GoldenText.stack(stable(s));
         }
 
+        private String showLogic(ItemStack s) {
+            if (s.isEmpty()) {
+                return "-";
+            }
+            return masked ? key(s) + " x" + s.getCount() : LogicText.item(s);
+        }
+
         private void snap(String label) {
-            g.line("-- " + (++stepNo) + " " + label);
-            g.kv("玩家", p.isRemoved() ? "已移出世界" : p.isAlive() ? "在场" : "已死亡");
+            String head = "-- " + (++stepNo) + " " + label;
+            g.line(snapText(head, this::show));
+            lg.line(snapText(head, this::showLogic));
+        }
+
+        private String snapText(String head, Function<ItemStack, String> show) {
+            GoldenText t = new GoldenText("");
+            t.line(head);
+            t.kv("玩家", p.isRemoved() ? "已移出世界" : p.isAlive() ? "在场" : "已死亡");
             Inventory inv = p.getInventory();
             if (isOpen()) {
                 for (Slot s : menu.slots) {
                     if (s.container != inv) {
-                        g.kv("格 " + s.index, show(s.getItem()));
+                        t.kv("格 " + s.index, show.apply(s.getItem()));
                     }
                 }
-                g.kv("光标", show(menu.getCarried()));
+                t.kv("光标", show.apply(menu.getCarried()));
             } else {
-                g.line("界面已关");
+                t.line("界面已关");
             }
             for (int i = 0; i < inv.getContainerSize(); i++) {
                 if (!inv.getItem(i).isEmpty()) {
-                    g.kv("背包 " + i, show(inv.getItem(i)));
+                    t.kv("背包 " + i, show.apply(inv.getItem(i)));
                 }
             }
             List<ItemStack> inbox = PlayerLedger.getInbox(p);
             for (int i = 0; i < inbox.size(); i++) {
-                g.kv("待领取 " + i, show(inbox.get(i)));
+                t.kv("待领取 " + i, show.apply(inbox.get(i)));
             }
             // 实体遍历顺序不保证，排序后再写
-            newDrops().stream().map(e -> show(e.getItem())).sorted().forEach(s -> g.kv("地上", s));
-            kind.capText(p, g, this::show);
+            newDrops().stream().map(e -> show.apply(e.getItem())).sorted().forEach(s -> t.kv("地上", s));
+            kind.capText(p, t, show);
+            String text = t.text();
+            return text.substring(0, text.length() - 1);
         }
     }
 
