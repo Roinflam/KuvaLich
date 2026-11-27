@@ -1,0 +1,41 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "pers.roinflam.kuvalich.mixin.logic",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "combat.BlockExperienceInvoker",
+    "combat.BowItemArrowLooseMixin",
+    "combat.EntityDropCaptureMixin",
+    "combat.ItemEntityPickupMixin",
+    "combat.KuvaWeaponAttributesMixin",
+    "combat.LivingEntityDropsMixin",
+    "combat.LivingEntityJumpMixin",
+    "combat.LivingEntityUseItemMixin",
+    "combat.PlayerAttackMixin",
+    "combat.PlayerBreakSpeedMixin",
+    "combat.PlayerShieldMixin",
+    "combat.PlayerTickEndMixin",
+    "combat.RequiemOreExperienceMixin",
+    "life.MinecraftServerInvoker",
+    "life.MixinEntitySectionManagerJoin",
+    "life.MixinLivingEntityDamage",
+    "life.MixinLivingEntityLife",
+    "life.MixinMobTarget",
+    "life.MixinPlayerDamage",
+    "life.MixinPlayerLife",
+    "life.MixinPlayerListLife",
+    "life.MixinServerEntityCallbacksLeave",
+    "life.MixinServerLevelJoin",
+    "life.MixinServerPlayerLife",
+    "life.MixinStartAttackingTarget",
+    "world.BaseSpawnerPositionCheckMixin",
+    "world.PlayerTossMixin",
+    "world.ServerPlayerContainerOpenMixin",
+    "world.ServerPlayerTossMixin",
+    "world.ServerPlayerTravelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

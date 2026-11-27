@@ -37,7 +37,10 @@ public final class KuvaLichFabric implements ModInitializer {
         FabricConfigs.register();
 
         KuvaLichCommon.init();
-        // 玩家数据、实体属性、刷怪规则、命令、矿石生成和战利品在这里接
+        // 实体要先注册好，属性和刷怪规则才登记得上；玩家数据和战利品倍率在 mixin 里，不用登记
+        pers.roinflam.kuvalich.fabric.platform.FabricWorldSetup.install();
+        pers.roinflam.kuvalich.fabric.event.logic.CloneHandler.register();
+        pers.roinflam.kuvalich.fabric.event.logic.BlockBreakEvents.register();
 
         FabricHandshake.registerServer();
 
