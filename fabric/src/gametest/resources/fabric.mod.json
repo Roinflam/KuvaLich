@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "kuvalich_gametest",
+  "version": "1.0.0",
+  "name": "KuvaLich GameTests",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["pers.roinflam.kuvalich.fabric.gametest.KuvaFabricGameTests"]
+  },
+  "depends": {
+    "kuvalich": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

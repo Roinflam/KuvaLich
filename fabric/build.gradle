@@ -7,8 +7,43 @@ architectury {
     fabric()
 }
 
+// 要用 common 的 GameTest 源码集
+evaluationDependsOn(':common')
+
+// Fabric 侧的测试登记和测试用的模组描述，不进发布 jar
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output +
+                project(':common').sourceSets.gametest.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output +
+                project(':common').sourceSets.gametest.output
+    }
+}
+
 loom {
     accessWidenerPath = file('src/main/resources/kuvalich.accesswidener')
+
+    // 测试类单独算一个模组 kuvalich_gametest：入口写在它自己的 fabric.mod.json 里，发布 jar 里的那份不能引用测试类
+    mods {
+        main {
+            sourceSet sourceSets.main
+        }
+        kuvalich_gametest {
+            sourceSet sourceSets.gametest
+            sourceSet 'gametest', project(':common')
+        }
+    }
+    runs {
+        // 跑完所有 GameTest 自己退出，退出码是失败的必过测试个数。目录和 run/ 分开
+        gametest {
+            server()
+            name "GameTest Server"
+            runDir "run-gametest"
+            source sourceSets.gametest
+            property "fabric-api.gametest"
+            property "fabric-api.gametest.report-file", file("run-gametest/gametest-report.xml").absolutePath
+        }
+    }
 }
 
 configurations {
@@ -85,3 +120,6 @@ shadowJar {
 remapJar {
     input.set shadowJar.archiveFile
 }
+
+// 测试类不进 jar，构建时照样编译一遍
+tasks.named('build') { dependsOn tasks.named('gametestClasses') }
