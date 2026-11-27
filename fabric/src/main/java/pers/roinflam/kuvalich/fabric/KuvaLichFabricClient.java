@@ -5,6 +5,10 @@ import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.client.KuvaClient;
 import pers.roinflam.kuvalich.client.network.KuvaClientPackets;
 import pers.roinflam.kuvalich.config.KuvaConfigs;
+import pers.roinflam.kuvalich.fabric.event.client.FabricClientEvents;
+import pers.roinflam.kuvalich.fabric.event.client.FabricHud;
+import pers.roinflam.kuvalich.fabric.event.client.FabricScreens;
+import pers.roinflam.kuvalich.fabric.event.client.FabricTooltips;
 import pers.roinflam.kuvalich.fabric.net.FabricClientNetwork;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
@@ -18,7 +22,10 @@ public final class KuvaLichFabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         KuvaConfigs.setClientListener((fileName, type) -> KuvaClient.onConfigEvent());
 
-        // 客户端事件的转发在这里装
+        FabricClientEvents.register();
+        FabricHud.init();
+        FabricScreens.init();
+        FabricTooltips.init();
 
         KuvaClientPackets.register();
         FabricClientNetwork.register();

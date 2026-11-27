@@ -3,6 +3,8 @@ package pers.roinflam.kuvalich.fabric;
 import net.fabricmc.api.ModInitializer;
 import pers.roinflam.kuvalich.KuvaLichCommon;
 import pers.roinflam.kuvalich.bus.KuvaBus;
+import pers.roinflam.kuvalich.fabric.event.logic.FabricLogicEvents;
+import pers.roinflam.kuvalich.fabric.event.logic.InteractEvents;
 import pers.roinflam.kuvalich.fabric.net.FabricHandshake;
 import pers.roinflam.kuvalich.fabric.platform.FabricPlatform;
 import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
@@ -25,7 +27,9 @@ public final class KuvaLichFabric implements ModInitializer {
     public void onInitialize() {
         FabricPlatform.trackServerLifecycle();
 
-        // 逻辑事件的转发（Fabric 回调和 mixin 发进本模组总线）在这里装，要早于任何订阅类登记
+        // 逻辑事件的转发（Fabric 回调和 mixin 发进本模组总线）要早于任何订阅类登记
+        FabricLogicEvents.init();
+        InteractEvents.register();
 
         // Fabric 的物品没有附加能力，只按物品和 NBT 判能不能叠
         KuvaItemHandler.setCapsCompatibility((a, b) -> true);

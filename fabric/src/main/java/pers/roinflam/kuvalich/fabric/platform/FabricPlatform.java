@@ -3,7 +3,6 @@ package pers.roinflam.kuvalich.fabric.platform;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -19,6 +18,7 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.SoundType;
 import pers.roinflam.kuvalich.fabric.event.logic.FabricCrit;
+import pers.roinflam.kuvalich.fabric.event.logic.FabricLogicEvents;
 import pers.roinflam.kuvalich.platform.Platform;
 
 import java.nio.file.Path;
@@ -34,7 +34,6 @@ public final class FabricPlatform implements Platform {
     private static volatile MinecraftServer server;
     private static boolean lifecycleHooked;
 
-    private boolean taskTickerHooked;
 
     /** 入口里调一次，开始记当前的服务端。 */
     public static synchronized void trackServerLifecycle() {
@@ -101,17 +100,10 @@ public final class FabricPlatform implements Platform {
                 fallSound.get());
     }
 
-    /**
-     * 第一次排任务时才挂，挂在开头那一段的末尾：入口登记的服务端 tick 开头处理器都排在它前面，
-     * 和 Forge 上排在构造期监听之后一样。别处不要再调延时任务的 tick，否则一 tick 跑两轮。
-     */
+    // 跑在逻辑事件那边服务端 tick 开头处理器的末尾，和 Forge 上排在构造期监听之后一样
     @Override
-    public synchronized void hookTaskTicker(Runnable tickStart) {
-        if (taskTickerHooked) {
-            throw new IllegalStateException("延时任务已经接上服务端 tick 了");
-        }
-        taskTickerHooked = true;
-        ServerTickEvents.START_SERVER_TICK.register(s -> tickStart.run());
+    public void hookTaskTicker(Runnable tickStart) {
+        FabricLogicEvents.hookTaskTicker(tickStart);
     }
 
     // 只认原版的有序合成；别的模组自己实现的有序配方在 Fabric 上没有统一的接口可认，按 3×3 摆
