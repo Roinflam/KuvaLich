@@ -11,13 +11,25 @@
   "license": "${mod_license}",
   "environment": "*",
   "entrypoints": {
-    "main": ["pers.roinflam.kuvalich.fabric.KuvaLichFabric"]
+    "main": ["pers.roinflam.kuvalich.fabric.KuvaLichFabric"],
+    "client": ["pers.roinflam.kuvalich.fabric.KuvaLichFabricClient"],
+    "modmenu": ["pers.roinflam.kuvalich.fabric.KuvaModMenu"]
   },
+  "mixins": [
+    "kuvalich.mixins.json",
+    "kuvalich.fabric.mixins.json",
+    "kuvalich.fabric.logic.mixins.json",
+    "kuvalich.fabric.client.mixins.json",
+    "kuvalich.fabric.reach.mixins.json"
+  ],
   "accessWidener": "kuvalich.accesswidener",
   "depends": {
     "fabricloader": ">=${fabric_loader_min}",
     "fabric-api": ">=${fabric_api_version}",
     "minecraft": "${minecraft_version}",
     "java": ">=17"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }

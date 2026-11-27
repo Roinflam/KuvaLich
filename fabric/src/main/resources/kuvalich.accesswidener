@@ -3,3 +3,5 @@ accessWidener v2 named
 accessible class net/minecraft/world/item/CreativeModeTab$TabVisibility
 accessible method net/minecraft/resources/ResourceLocation isValidPath (Ljava/lang/String;)Z
 accessible method net/minecraft/client/renderer/entity/LivingEntityRenderer addLayer (Lnet/minecraft/client/renderer/entity/layers/RenderLayer;)Z
+# 下面的只有 fabric 模块自己用：登录握手要认单人游戏房主的内存连接
+accessible field net/minecraft/server/network/ServerLoginPacketListenerImpl connection Lnet/minecraft/network/Connection;
