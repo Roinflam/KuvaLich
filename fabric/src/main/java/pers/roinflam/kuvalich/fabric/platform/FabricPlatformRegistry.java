@@ -15,12 +15,11 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
-import pers.roinflam.kuvalich.item.Kuva;
-import pers.roinflam.kuvalich.item.RivenSliver;
+import pers.roinflam.kuvalich.fabric.item.FabricKuva;
+import pers.roinflam.kuvalich.fabric.item.FabricRivenSliver;
 import pers.roinflam.kuvalich.platform.PlatformRegistry;
 import pers.roinflam.kuvalich.utils.Reference;
 
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -67,34 +66,11 @@ public final class FabricPlatformRegistry implements PlatformRegistry {
         return FabricParticleTypes.simple(overrideLimiter);
     }
 
-    // 先给不带渲染器的子类，物品照常注册、服务端照常能用；GeckoLib 的渲染器由客户端那边的 Fabric 子类换上
     @Override
     public Item geoItem(GeoItem kind, Item.Properties properties) {
         return switch (kind) {
-            case KUVA -> new Kuva(properties) {
-                private final Supplier<Object> renderProvider = software.bernie.geckolib.animatable.GeoItem.makeRenderer(this);
-
-                @Override
-                public void createRenderer(Consumer<Object> consumer) {
-                }
-
-                @Override
-                public Supplier<Object> getRenderProvider() {
-                    return renderProvider;
-                }
-            };
-            case RIVEN_SLIVER -> new RivenSliver(properties) {
-                private final Supplier<Object> renderProvider = software.bernie.geckolib.animatable.GeoItem.makeRenderer(this);
-
-                @Override
-                public void createRenderer(Consumer<Object> consumer) {
-                }
-
-                @Override
-                public Supplier<Object> getRenderProvider() {
-                    return renderProvider;
-                }
-            };
+            case KUVA -> new FabricKuva(properties);
+            case RIVEN_SLIVER -> new FabricRivenSliver(properties);
         };
     }
 }

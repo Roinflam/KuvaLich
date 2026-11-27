@@ -1,0 +1,41 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "pers.roinflam.kuvalich.mixin.client",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [],
+  "client": [
+    "entity.MixinItemInHandRendererHands",
+    "entity.MixinLivingEntityRendererPost",
+    "entity.MixinLivingEntityRendererPre",
+    "entity.MixinPlayerRendererPost",
+    "entity.MixinPlayerRendererPre",
+    "hud.GuiHudAccessor",
+    "hud.MixinBossHealthOverlay",
+    "hud.MixinDebugScreenOverlay",
+    "hud.MixinGuiLayers",
+    "input.MixinKeyboardHandlerKey",
+    "input.MixinLocalPlayerMovementInput",
+    "input.MixinMinecraftInteractionKeys",
+    "input.MixinMouseHandlerInput",
+    "platform.GuiGraphicsInvoker",
+    "platform.MixinKeyMappingReset",
+    "platform.PlayerModelAccessor",
+    "screen.MixinContainerScreenRender",
+    "screen.MixinMinecraftSetScreen",
+    "tooltip.MixinContainerScreenTooltip",
+    "tooltip.MixinGuiGraphicsTooltip",
+    "world.CameraAnglesAccessor",
+    "world.MixinClientPacketListenerRespawn",
+    "world.MixinGameRendererViewport",
+    "world.MixinLevelRendererStages",
+    "world.MixinMinecraftDisconnect",
+    "world.MixinMinecraftFrame",
+    "world.MixinMinecraftLevelUnload",
+    "world.MixinParticleEngineRenderOrder"
+  ],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -4,7 +4,9 @@ import net.fabricmc.api.ClientModInitializer;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.client.KuvaClient;
 import pers.roinflam.kuvalich.client.network.KuvaClientPackets;
+import pers.roinflam.kuvalich.client.renderer.damage.DamageRenderer;
 import pers.roinflam.kuvalich.config.KuvaConfigs;
+import pers.roinflam.kuvalich.fabric.client.FabricClientSetup;
 import pers.roinflam.kuvalich.fabric.event.client.FabricClientEvents;
 import pers.roinflam.kuvalich.fabric.event.client.FabricHud;
 import pers.roinflam.kuvalich.fabric.event.client.FabricScreens;
@@ -30,7 +32,9 @@ public final class KuvaLichFabricClient implements ClientModInitializer {
         KuvaClientPackets.register();
         FabricClientNetwork.register();
 
-        // 粒子、物品颜色、按键、HUD 层、着色器、提示框组件、资源重载监听、玩家渲染层的登记在这里接
+        FabricClientSetup.register();
+        // Forge 上是第一次出伤害数字时才挂；这边挂点早就在处理器末尾了，启动时接上就行
+        DamageRenderer.getInstance();
 
         KuvaClient.setup();
 
