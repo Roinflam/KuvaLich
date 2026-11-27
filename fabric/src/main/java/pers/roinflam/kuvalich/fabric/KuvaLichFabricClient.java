@@ -7,6 +7,7 @@ import pers.roinflam.kuvalich.client.network.KuvaClientPackets;
 import pers.roinflam.kuvalich.client.renderer.damage.DamageRenderer;
 import pers.roinflam.kuvalich.config.KuvaConfigs;
 import pers.roinflam.kuvalich.fabric.client.FabricClientSetup;
+import pers.roinflam.kuvalich.fabric.client.dev.FabricDevClientCommands;
 import pers.roinflam.kuvalich.fabric.event.client.FabricClientEvents;
 import pers.roinflam.kuvalich.fabric.event.client.FabricHud;
 import pers.roinflam.kuvalich.fabric.event.client.FabricScreens;
@@ -33,6 +34,7 @@ public final class KuvaLichFabricClient implements ClientModInitializer {
         FabricClientNetwork.register();
 
         FabricClientSetup.register();
+        FabricDevClientCommands.register();
         // Forge 上是第一次出伤害数字时才挂；这边挂点早就在处理器末尾了，启动时接上就行
         DamageRenderer.getInstance();
 
