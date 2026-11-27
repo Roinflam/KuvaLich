@@ -6,6 +6,7 @@ import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.fabric.event.logic.FabricLogicEvents;
 import pers.roinflam.kuvalich.fabric.event.logic.InteractEvents;
 import pers.roinflam.kuvalich.fabric.net.FabricHandshake;
+import pers.roinflam.kuvalich.fabric.platform.FabricAttributes;
 import pers.roinflam.kuvalich.fabric.platform.FabricPlatform;
 import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
 import pers.roinflam.kuvalich.platform.Services;
@@ -26,6 +27,7 @@ public final class KuvaLichFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         FabricPlatform.trackServerLifecycle();
+        FabricAttributes.register();
 
         // 逻辑事件的转发（Fabric 回调和 mixin 发进本模组总线）要早于任何订阅类登记
         FabricLogicEvents.init();
