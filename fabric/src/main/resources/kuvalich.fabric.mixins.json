@@ -9,6 +9,7 @@
     "block.SculkCatalystBlockAccessor",
     "block.ServerPlayerGameModeBreakMixin",
     "data.EntityDataMixin",
+    "data.EntityTypeBuilderMixin",
     "data.PlayerDataMixin",
     "inventory.MenuSlotLimitMixin",
     "loot.LootTableOreDropMixin",
