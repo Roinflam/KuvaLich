@@ -1406,7 +1406,7 @@ public class KuvaMasterEntity extends AbstractKuva {
         List<ItemStack> returns = card.getConfiscatedItems();
         CompoundTag finale = new Finale(generation, seed, lichName, rank, KuvaLichItems.KUVA_WEAPONS.indexOf(weapon),
                 weaponLevel, weaponType, ephemera, drops, returns, dim, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D)
-                .save();
+                .save(player.level().registryAccess());
 
         // 以下只剩改卡和写账，不能再加会抛的调用
         // 主人开着灭骸之扉（玄骸被同伴 / 别的东西打死时可能开着）：先关，不然卡槽会把扣掉的卡写回去

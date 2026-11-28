@@ -28,6 +28,7 @@ import pers.roinflam.kuvalich.utils.InventoryUtil;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 
 import java.util.List;
+import java.util.function.IntPredicate;
 
 /**
  * 灭骸之扉菜单类（1.20.1版本）
@@ -90,9 +91,9 @@ public class RequiemGateMenu extends AbstractContainerMenu {
         this.data = new SimpleContainerData(DATA_COUNT);
 
         // 添加卡片槽位（可放置）/ Add card slots (placeable)
-        this.addSlot(new CardSlot(this.cardHandler, 0, 26, 11));
-        this.addSlot(new CardSlot(this.cardHandler, 1, 80, 11));
-        this.addSlot(new CardSlot(this.cardHandler, 2, 134, 11));
+        this.addSlot(new CardSlot(this.cardHandler, 0, 26, 11, this::cardUnreadable));
+        this.addSlot(new CardSlot(this.cardHandler, 1, 80, 11, this::cardUnreadable));
+        this.addSlot(new CardSlot(this.cardHandler, 2, 134, 11, this::cardUnreadable));
 
         // 添加玩家背包槽位 / Add player inventory slots
         // 快捷栏 / Hotbar
@@ -350,9 +351,12 @@ public class RequiemGateMenu extends AbstractContainerMenu {
             returnExistingCards(serverPlayer);
 
             // 按正确顺序填入正确答案卡片
-            cardHandler.setStackInSlot(0, new ItemStack(AbstractRequiemCard.getCard(oneAnswer)));
-            cardHandler.setStackInSlot(1, new ItemStack(AbstractRequiemCard.getCard(twoAnswer)));
-            cardHandler.setStackInSlot(2, new ItemStack(AbstractRequiemCard.getCard(threeAnswer)));
+            int[] answers = {oneAnswer, twoAnswer, threeAnswer};
+            for (int i = 0; i < 3; i++) {
+                if (!requiemCard.isCardUnreadable(i)) {
+                    cardHandler.setStackInSlot(i, new ItemStack(AbstractRequiemCard.getCard(answers[i])));
+                }
+            }
 
             // 立即同步卡槽变更到客户端
             broadcastChanges();
@@ -422,9 +426,21 @@ public class RequiemGateMenu extends AbstractContainerMenu {
      * 卡片槽位类（只接受安魂卡）
      * Card slot class (only accepts Requiem Cards)
      */
+    /** 玩家数据里这一格是读不出的卡：格子空着，不让往里放，免得把原来的数据顶掉。只在服务端判 */
+    private boolean cardUnreadable(int index) {
+        if (level.isClientSide) {
+            return false;
+        }
+        RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+        return requiemCard != null && requiemCard.isCardUnreadable(index);
+    }
+
     public static class CardSlot extends KuvaHandlerSlot {
-        public CardSlot(KuvaItemHandler itemHandler, int index, int xPosition, int yPosition) {
+        private final IntPredicate unreadable;
+
+        public CardSlot(KuvaItemHandler itemHandler, int index, int xPosition, int yPosition, IntPredicate unreadable) {
             super(itemHandler, index, xPosition, yPosition);
+            this.unreadable = unreadable;
         }
 
         /**
@@ -433,7 +449,8 @@ public class RequiemGateMenu extends AbstractContainerMenu {
          */
         @Override
         public boolean mayPlace(@NotNull ItemStack stack) {
-            if (!(stack.getItem() instanceof AbstractRequiemCard) || !super.mayPlace(stack)) {
+            if (!(stack.getItem() instanceof AbstractRequiemCard) || unreadable.test(getContainerSlot())
+                    || !super.mayPlace(stack)) {
                 return false;
             }
             return !hasSameCardElsewhere(getItemHandler(), getContainerSlot(), stack);

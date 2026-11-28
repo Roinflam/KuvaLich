@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.world.inventory;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -21,9 +19,15 @@ import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
 import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.utils.InventoryUtil;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * 武器军械库菜单（1.20.1版本，已修复无限刷模组bug）
@@ -42,6 +46,11 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
 
     private boolean synchronize = false;
 
+    private static final String WEAPON_MODULES = Reference.MOD_ID + "_weaponModules";
+    private static final String MODULES = "modules";
+
+    // 武器上读不出的卡（所属模组没装）：格子空着、锁住，写回武器时这一格写原样的数据
+    private final CompoundTag[] unreadable = new CompoundTag[8];
 
     public RequiemWeaponTableMenu(int windowId, Inventory playerInventory, Level level, BlockPos pos) {
         super(KuvaLichMenuTypes.REQUIEM_WEAPON_TABLE.get(), windowId);
@@ -90,6 +99,11 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
         return slotIndex < getModuleLimit();
     }
 
+    /** 这一格是武器上一张读不出的卡，不能放也不能取 */
+    public boolean isSlotUnreadable(int slotIndex) {
+        return slotIndex >= 0 && slotIndex < unreadable.length && unreadable[slotIndex] != null;
+    }
+
     /**
      * 把一个模组装进第一个可用空槽（供图鉴的创造模式一键装配调用）
      *
@@ -107,8 +121,13 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
         if (module == null || module.isEmpty()) return false;
         if (weaponHandler.getStackInSlot(0).isEmpty()) return false;
 
-        int slot = ModulePlacementValidator.firstPlaceableWeaponSlot(
-                module, moduleHandler::getStackInSlot, getModuleLimit());
+        int slot = -1;
+        for (int i = 0; i < 8 && slot < 0; i++) {
+            if (!isSlotUnreadable(i) && ModulePlacementValidator.canPlaceWeapon(
+                    module, moduleHandler::getStackInSlot, i, getModuleLimit())) {
+                slot = i;
+            }
+        }
         if (slot < 0) return false;
 
         moduleHandler.setStackInSlot(slot, module);
@@ -180,27 +199,32 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
         if (weaponItemStack == null || weaponItemStack.isEmpty()) return;
         try {
             weaponItemStack = weaponItemStack.copy();
-            CompoundTag nbtTagCompound = weaponItemStack.save(new CompoundTag());
-            CompoundTag tag = nbtTagCompound.contains("tag") ? nbtTagCompound.getCompound("tag") : new CompoundTag();
-            String weaponModuleKey = Reference.MOD_ID + "_weaponModules";
-            CompoundTag weaponModule = new CompoundTag();
-            ListTag itemList = new ListTag();
-            for (int i = 0; i < 8; i++) {
-                CompoundTag itemTag = new CompoundTag();
-                ItemStack moduleStack = moduleHandler.getStackInSlot(i);
-                if (moduleStack != null && !moduleStack.isEmpty()) {
-                    if (moduleStack.getItem() instanceof AbstractWeaponModule) { moduleStack.save(itemTag); } else { ItemStack.EMPTY.save(itemTag); }
-                } else { ItemStack.EMPTY.save(itemTag); }
-                itemList.add(itemTag);
-            }
-            weaponModule.put("modules", itemList);
-            tag.put(weaponModuleKey, weaponModule);
-            nbtTagCompound.put("tag", tag);
-            weaponItemStack.setTag(tag);
+            KuvaItemData.writeStacks(weaponItemStack, WEAPON_MODULES, MODULES, slotsForWrite(), level.registryAccess());
             weaponHandler.setStackInSlot(0, weaponItemStack);
             this.slots.get(8).set(weaponItemStack);
             LogUtil.debug("武器模组数据同步完成（Shift转移前）");
         } catch (Exception e) { LogUtil.error("同步武器模组数据时发生错误", e); }
+    }
+
+    // 固定 8 格：不是武器模组的写成空格，读不出的写原样
+    private List<KuvaStackIO.Loaded> slotsForWrite() {
+        List<KuvaStackIO.Loaded> out = new ArrayList<>(8);
+        for (int i = 0; i < 8; i++) {
+            ItemStack moduleStack = moduleHandler.getStackInSlot(i);
+            boolean module = moduleStack != null && !moduleStack.isEmpty()
+                    && moduleStack.getItem() instanceof AbstractWeaponModule;
+            if (unreadable[i] != null) {
+                if (!module) {
+                    out.add(KuvaStackIO.Loaded.unreadable(unreadable[i]));
+                    continue;
+                }
+                // 格子锁着放不进来，走到这里是绕过了 mayPlace；两样只能存一样，留实打实的这张，原来的数据记进日志
+                LogUtil.error("武器军械库第 " + i + " 格是读不出的卡，却放进了 " + moduleStack.getHoverName().getString()
+                        + "，原来那张的数据：" + unreadable[i]);
+            }
+            out.add(KuvaStackIO.Loaded.of(module ? moduleStack : ItemStack.EMPTY));
+        }
+        return out;
     }
 
     /**
@@ -268,27 +292,25 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
                             menu.moduleHandler.setStackInSlot(i, ItemStack.EMPTY);
                         }
                     }
+                    // 上面清格子时武器可能还在格子里、会被写回一次，锁着的那几格要等写完再放掉
+                    Arrays.fill(menu.unreadable, null);
                     super.set(weaponItemStack);
                     return;
                 }
+                // 同步写回后也会走到这里，按换上去的这件重新认一遍
+                Arrays.fill(menu.unreadable, null);
 
                 // 日志用的上限也走同一套判定（NBT 显式值优先，否则按武器等级算），
                 // 只读 NBT 的话等级门槛生效时这条日志会报一个不对的数字
                 int limit = ModulePlacementValidator.readModuleLimit(weaponItemStack);
-                CompoundTag weaponTag = weaponItemStack.getTag();
 
                 LogUtil.debugEvent("武器放入军械库", "武器",
                         weaponItemStack.getHoverName().getString() + " (槽位限制: " + limit + ")");
 
-                CompoundTag nbtTagCompound = weaponItemStack.save(new CompoundTag());
-                if (!nbtTagCompound.contains("tag")) { super.set(weaponItemStack); return; }
-                CompoundTag tag = nbtTagCompound.getCompound("tag");
-                String weaponModuleKey = Reference.MOD_ID + "_weaponModules";
-                if (!tag.contains(weaponModuleKey)) { super.set(weaponItemStack); return; }
-                CompoundTag weaponModule = tag.getCompound(weaponModuleKey);
-                if (!weaponModule.contains("modules")) { super.set(weaponItemStack); return; }
+                List<KuvaStackIO.Loaded> loaded = KuvaItemData.readStacks(weaponItemStack, WEAPON_MODULES, MODULES,
+                        menu.level.registryAccess());
+                if (loaded.isEmpty()) { super.set(weaponItemStack); return; }
 
-                ListTag itemList = weaponModule.getList("modules", Tag.TAG_COMPOUND);
                 int loadedCount = 0;
                 menu.synchronize = true;
                 // 加载时**不能**按 limit 截断，必须把 8 格全读出来。
@@ -301,9 +323,13 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
                 //    槽位现在固定 8、这条路径走不到，但这个写法本身就是错的：
                 //    「上限」管的是能不能**放新的**，不该决定「已经装着的能不能读出来」。
                 //    留着截断等于给将来任何槽位限制埋一颗静默毁档的雷。
-                for (int i = 0; i < Math.min(8, itemList.size()); i++) {
-                    CompoundTag itemTag = itemList.getCompound(i);
-                    ItemStack stack = ItemStack.of(itemTag);
+                for (int i = 0; i < Math.min(8, loaded.size()); i++) {
+                    KuvaStackIO.Loaded slot = loaded.get(i);
+                    if (slot.unreadable()) {
+                        menu.unreadable[i] = slot.raw();
+                        continue;
+                    }
+                    ItemStack stack = slot.stack();
                     if (!stack.isEmpty()) {
                         menu.getSlot(i).set(stack);
                         menu.moduleHandler.setStackInSlot(i, stack);
@@ -356,6 +382,7 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
         public boolean mayPlace(@NotNull ItemStack stack) {
             if (stack == null || stack.isEmpty()) return false;
             if (menu.weaponHandler.getStackInSlot(0).isEmpty()) return false;
+            if (menu.isSlotUnreadable(slotIndex)) return false;
             if (!menu.isSlotUnlocked(slotIndex)) {
                 LogUtil.debug("槽位 " + slotIndex + " 未解锁，当前限制: " + menu.getModuleLimit());
                 return false;
@@ -396,23 +423,8 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
             if (weaponItemStack == null || weaponItemStack.isEmpty() || !WeaponModuleHandler.hasBase(weaponItemStack)) return;
             try {
                 weaponItemStack = weaponItemStack.copy();
-                CompoundTag nbtTagCompound = weaponItemStack.save(new CompoundTag());
-                CompoundTag tag = nbtTagCompound.contains("tag") ? nbtTagCompound.getCompound("tag") : new CompoundTag();
-                String weaponModuleKey = Reference.MOD_ID + "_weaponModules";
-                CompoundTag weaponModule = tag.contains(weaponModuleKey) ? tag.getCompound(weaponModuleKey) : new CompoundTag();
-                ListTag itemList = new ListTag();
-                for (int i = 0; i < 8; i++) {
-                    CompoundTag itemTag = new CompoundTag();
-                    ItemStack moduleStack = menu.moduleHandler.getStackInSlot(i);
-                    if (moduleStack != null && !moduleStack.isEmpty()) {
-                        if (moduleStack.getItem() instanceof AbstractWeaponModule) { moduleStack.save(itemTag); } else { ItemStack.EMPTY.save(itemTag); }
-                    } else { ItemStack.EMPTY.save(itemTag); }
-                    itemList.add(itemTag);
-                }
-                weaponModule.put("modules", itemList);
-                tag.put(weaponModuleKey, weaponModule);
-                nbtTagCompound.put("tag", tag);
-                weaponItemStack.setTag(tag);
+                KuvaItemData.writeStacks(weaponItemStack, WEAPON_MODULES, MODULES, menu.slotsForWrite(),
+                        menu.level.registryAccess());
                 menu.weaponHandler.setStackInSlot(0, weaponItemStack);
                 menu.slots.get(8).set(weaponItemStack);
                 if (menu.player instanceof ServerPlayer serverPlayer) { serverPlayer.containerMenu.broadcastChanges(); }

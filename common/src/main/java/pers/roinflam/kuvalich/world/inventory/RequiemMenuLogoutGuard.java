@@ -178,7 +178,7 @@ public final class RequiemMenuLogoutGuard {
         // 序列化会跑到物品自己的代码，可能抛；先做完再写待领取，写进去之后就不会再走扔地上那条，不会两边各一份
         ListTag tags;
         try {
-            tags = PlayerLedger.writeItems(List.of(stack));
+            tags = PlayerLedger.writeItems(List.of(stack), player.level().registryAccess());
         } catch (RuntimeException | LinkageError e) {
             LogUtil.error("下线时 " + player.getGameProfile().getName() + " 的物品写不进待领取，改为扔在原地", e);
             try {

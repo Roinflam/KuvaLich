@@ -93,7 +93,7 @@ public final class RequiemGateTests {
         p.containerMenu = beforeLogout;
         RequiemMenuLogoutGuard.closeRequiemMenuBeforeSave(new pers.roinflam.kuvalich.bus.event.PlayerEvent.PlayerLoggedOutEvent(p));
         h.assertTrue(p.containerMenu == p.inventoryMenu, "下线时扉应当先关掉");
-        card.deserializeNBT(card.serializeNBT());
+        card.deserializeNBT(h.getLevel().registryAccess(), card.serializeNBT(h.getLevel().registryAccess()));
         RequiemGateMenu afterLogin = open(p, 4);
         assertSlots(h, afterLogin, items, "断线重连后");
         assertCards(h, card, items, "断线重连后");

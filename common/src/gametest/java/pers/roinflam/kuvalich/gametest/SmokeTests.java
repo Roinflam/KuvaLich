@@ -328,7 +328,7 @@ public final class SmokeTests {
         h.assertTrue(card.getAttempts().length == RequiemCard.MAX_ATTEMPTS && card.getAttempts()[0] == 106,
                 "处决记录最多 5 条、最新在前");
         RequiemCard loaded = new RequiemCard();
-        loaded.deserializeNBT(card.serializeNBT());
+        loaded.deserializeNBT(h.getLevel().registryAccess(), card.serializeNBT(h.getLevel().registryAccess()));
         h.assertTrue(loaded.hasLich() && "Drokag Tuzz".equals(loaded.getLichName()) && loaded.getLichSeed() == 424242L,
                 "存读：名字和种子");
         h.assertTrue(loaded.getLichGeneration() == 1 && loaded.getLichWeapon() == 5 && loaded.getLichRage() == 0.75F,
@@ -350,19 +350,19 @@ public final class SmokeTests {
                 && "Drokag Tuzz".equals(loaded.getLastHistory().name()) && loaded.getLastHistory().rank() == 4
                 && loaded.getLastHistory().fate() == RequiemCard.FATE_VANQUISHED, "结束一轮：进历史、清空当前");
         RequiemCard afterHistory = new RequiemCard();
-        afterHistory.deserializeNBT(loaded.serializeNBT());
+        afterHistory.deserializeNBT(h.getLevel().registryAccess(), loaded.serializeNBT(h.getLevel().registryAccess()));
         h.assertTrue(afterHistory.getLastHistory() != null && afterHistory.getLastHistory().generation() == 1,
                 "存读：历史");
 
         // 老存档：去掉所有玄骸键，应当读成默认值而不是报错
-        CompoundTag old = card.serializeNBT();
+        CompoundTag old = card.serializeNBT(h.getLevel().registryAccess());
         for (String key : List.of("lichDataVersion", "lichName", "lichSeed", "lichGeneration", "lichRage",
                 "lichCooldownUntil", "lichEncounterOpen", "lichEncounters", "lichWeapon", "lichBirthBiome",
                 "lichBirthDim", "lichAttempts", "lichHistory", "lichPaused")) {
             old.remove(key);
         }
         RequiemCard legacy = new RequiemCard();
-        legacy.deserializeNBT(old);
+        legacy.deserializeNBT(h.getLevel().registryAccess(), old);
         h.assertTrue(!legacy.hasLich() && legacy.getLichDataVersion() == RequiemCard.LICH_DATA_VERSION
                 && legacy.getLichWeapon() == -1 && legacy.getLichRage() == 0.0F && legacy.getAttempts().length == 0,
                 "老存档：玄骸字段取默认值");

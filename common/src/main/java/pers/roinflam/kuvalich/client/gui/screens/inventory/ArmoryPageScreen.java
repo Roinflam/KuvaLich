@@ -265,6 +265,16 @@ public abstract class ArmoryPageScreen<M extends AbstractContainerMenu> extends 
         return List.of();
     }
 
+    /** 这一格锁着：默认是超出上限的那几格 */
+    protected boolean slotLocked(int i) {
+        return i >= moduleLimit();
+    }
+
+    /** 往锁着的格子里放时的提示 */
+    protected Component lockedReject(int i) {
+        return Component.translatable("kuvalich.armory.slot_locked");
+    }
+
     // ==================== 生命周期 ====================
 
     @Override
@@ -351,7 +361,7 @@ public abstract class ArmoryPageScreen<M extends AbstractContainerMenu> extends 
         }
         Slot hs = this.hoveredSlot;
         if (hs != null) {
-            if (!hs.hasItem() && hs.index < MODULES && hs.index >= moduleLimit()) {
+            if (!hs.hasItem() && hs.index < MODULES && slotLocked(hs.index)) {
                 List<Component> lines = lockTip(hs.index);
                 if (!lines.isEmpty()) {
                     g.renderComponentTooltip(this.font, lines, mx, my);
@@ -392,8 +402,8 @@ public abstract class ArmoryPageScreen<M extends AbstractContainerMenu> extends 
         if (!hasHost()) {
             return hostMissing();
         }
-        if (i >= moduleLimit()) {
-            return Component.translatable("kuvalich.armory.slot_locked");
+        if (slotLocked(i)) {
+            return lockedReject(i);
         }
         if (!acceptsModule(carried)) {
             return onlyModules();
@@ -808,7 +818,7 @@ public abstract class ArmoryPageScreen<M extends AbstractContainerMenu> extends 
      * 叉画多少（0~1）。上限只在武器上台、拿走时变：上台后八个叉从左上往右下一个个淡掉，拿走时一个个回来
      */
     private float lockShown(int i) {
-        boolean locked = i >= moduleLimit();
+        boolean locked = slotLocked(i);
         if (weaponSlot < 0) {
             return locked ? 1.0F : 0.0F;
         }
@@ -956,7 +966,7 @@ public abstract class ArmoryPageScreen<M extends AbstractContainerMenu> extends 
         for (int i = 0; i < MODULES; i++) {
             float x0 = bx0 + i * (segW + gap);
             float x1 = x0 + segW;
-            if (i >= moduleLimit()) {
+            if (slotLocked(i)) {
                 fill(g, x0, barY, x1, barY + 3, FxPalette.ASH, 0.08F * e);
                 continue;
             }

@@ -111,8 +111,8 @@ public final class RespawnDataTests {
             h.assertTrue(!p.isAlive(), path + "：玩家应当先死掉");
         }
         // 死亡时本模组自己的处理（关军械库等）可能动数据，所以死后再拍，只比重生这一步
-        CompoundTag cardBefore = card(p).serializeNBT();
-        CompoundTag modsBefore = modules(p).serializeNBT();
+        CompoundTag cardBefore = card(p).serializeNBT(h.getLevel().registryAccess());
+        CompoundTag modsBefore = modules(p).serializeNBT(h.getLevel().registryAccess());
         CompoundTag persBefore = persisted(p);
         ServerPlayer fresh = list.respawn(p, keepEverything);
         try {
@@ -129,10 +129,10 @@ public final class RespawnDataTests {
             RequiemCard c = card(fresh);
             WarframeModules m = modules(fresh);
             h.assertTrue(c != null && m != null, path + "：新对象上两个能力应当都在");
-            h.assertTrue(cardBefore.equals(c.serializeNBT()),
-                    path + "：安魂卡应当整份跟过来\n前 " + cardBefore + "\n后 " + c.serializeNBT());
-            h.assertTrue(modsBefore.equals(m.serializeNBT()),
-                    path + "：战甲模组应当整份跟过来\n前 " + modsBefore + "\n后 " + m.serializeNBT());
+            h.assertTrue(cardBefore.equals(c.serializeNBT(h.getLevel().registryAccess())),
+                    path + "：安魂卡应当整份跟过来\n前 " + cardBefore + "\n后 " + c.serializeNBT(h.getLevel().registryAccess()));
+            h.assertTrue(modsBefore.equals(m.serializeNBT(h.getLevel().registryAccess())),
+                    path + "：战甲模组应当整份跟过来\n前 " + modsBefore + "\n后 " + m.serializeNBT(h.getLevel().registryAccess()));
             h.assertTrue(!m.getEphemera().isEmpty(), path + "：幻纹格应当还在");
             // 重生事件里会试投一次收件箱，投进背包的从收件箱里扣掉，所以收件箱不比原样，比「收件箱 + 背包」件数守恒
             CompoundTag persAfter = persisted(fresh);

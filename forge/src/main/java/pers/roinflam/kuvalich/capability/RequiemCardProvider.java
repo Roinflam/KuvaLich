@@ -2,6 +2,7 @@ package pers.roinflam.kuvalich.capability;
 
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.INBTSerializable;
@@ -15,7 +16,12 @@ import org.jetbrains.annotations.Nullable;
 public class RequiemCardProvider implements ICapabilityProvider, INBTSerializable<CompoundTag> {
 
     private final RequiemCard instance = new RequiemCard();
+    private final Player player;
     private final LazyOptional<RequiemCard> optional = LazyOptional.of(() -> instance);
+
+    public RequiemCardProvider(Player player) {
+        this.player = player;
+    }
 
     @NotNull
     @Override
@@ -25,11 +31,11 @@ public class RequiemCardProvider implements ICapabilityProvider, INBTSerializabl
 
     @Override
     public CompoundTag serializeNBT() {
-        return instance.serializeNBT();
+        return instance.serializeNBT(player.level().registryAccess());
     }
 
     @Override
     public void deserializeNBT(CompoundTag nbt) {
-        instance.deserializeNBT(nbt);
+        instance.deserializeNBT(player.level().registryAccess(), nbt);
     }
 }

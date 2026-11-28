@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.mixin.logic.data;
 
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.player.Player;
@@ -75,8 +76,9 @@ public abstract class PlayerDataMixin implements KuvaPlayerStore {
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void kuvalich$saveData(CompoundTag tag, CallbackInfo ci) {
         CompoundTag root = new CompoundTag();
-        root.put("requiem_card", kuvalich$card.serializeNBT());
-        root.put("warframe_modules", kuvalich$modules.serializeNBT());
+        RegistryAccess regs = ((Player) (Object) this).level().registryAccess();
+        root.put("requiem_card", kuvalich$card.serializeNBT(regs));
+        root.put("warframe_modules", kuvalich$modules.serializeNBT(regs));
         if (kuvalich$persisted != null) {
             root.put("persisted", kuvalich$persisted.copy());
         }
@@ -90,11 +92,12 @@ public abstract class PlayerDataMixin implements KuvaPlayerStore {
             return;
         }
         CompoundTag root = tag.getCompound(KUVALICH$ROOT);
+        RegistryAccess regs = ((Player) (Object) this).level().registryAccess();
         if (root.contains("requiem_card", Tag.TAG_COMPOUND)) {
-            kuvalich$card.deserializeNBT(root.getCompound("requiem_card"));
+            kuvalich$card.deserializeNBT(regs, root.getCompound("requiem_card"));
         }
         if (root.contains("warframe_modules", Tag.TAG_COMPOUND)) {
-            kuvalich$modules.deserializeNBT(root.getCompound("warframe_modules"));
+            kuvalich$modules.deserializeNBT(regs, root.getCompound("warframe_modules"));
         }
         if (root.contains("persisted", Tag.TAG_COMPOUND)) {
             kuvalich$persisted = root.getCompound("persisted");

@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.capability;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -10,6 +11,8 @@ import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.item.card.OULL;
 import pers.roinflam.kuvalich.nemesis.RageTier;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
+import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.RandomUtil;
 
 import java.util.ArrayList;
@@ -55,6 +58,11 @@ public class RequiemCard {
 
     /** 被玄骸没收的物品列表 / Confiscated items list */
     private List<ItemStack> confiscatedItems;
+
+    // 读不出的（所属模组没装）原样留着、存回去照写：三格卡各一份，格子本身是空的；
+    // 没收物品里读不出的不显示、不归还、不算进上限，模组装回来以后重新读档才算回没收物品
+    private final CompoundTag[] unreadableCards = new CompoundTag[3];
+    private ListTag unreadableConfiscated = new ListTag();
 
     /**
      * 模组精通记录（模组type/精通键 → 最高等级）
@@ -184,6 +192,10 @@ public class RequiemCard {
                 this.confiscatedItems.add(item.copy());
             }
         }
+        for (int i = 0; i < 3; i++) {
+            this.unreadableCards[i] = requiemCard.unreadableCards[i] == null ? null : requiemCard.unreadableCards[i].copy();
+        }
+        this.unreadableConfiscated = requiemCard.unreadableConfiscated.copy();
 
         // 克隆精通记录 / Clone mastery records
         this.moduleMastery = new HashMap<>(requiemCard.moduleMastery);
@@ -222,13 +234,29 @@ public class RequiemCard {
     public void setDecryptionProgress(int decryptionProgress) { this.decryptionProgress = decryptionProgress; }
 
     public ItemStack getOneCard() { return oneCard; }
-    public void setOneCard(ItemStack oneCard) { this.oneCard = oneCard != null ? oneCard : ItemStack.EMPTY; }
+    public void setOneCard(ItemStack oneCard) { this.oneCard = placeCard(0, oneCard); }
 
     public ItemStack getTwoCard() { return twoCard; }
-    public void setTwoCard(ItemStack twoCard) { this.twoCard = twoCard != null ? twoCard : ItemStack.EMPTY; }
+    public void setTwoCard(ItemStack twoCard) { this.twoCard = placeCard(1, twoCard); }
 
     public ItemStack getThreeCard() { return threeCard; }
-    public void setThreeCard(ItemStack threeCard) { this.threeCard = threeCard != null ? threeCard : ItemStack.EMPTY; }
+    public void setThreeCard(ItemStack threeCard) { this.threeCard = placeCard(2, threeCard); }
+
+    /** 这一格是读不出的卡：格子是空的，扉上不让往里放 */
+    public boolean isCardUnreadable(int index) {
+        return index >= 0 && index < 3 && unreadableCards[index] != null;
+    }
+
+    // 往读不出的格子里放空的照旧留着原样；放进实打实的卡只能留一样，原来的数据记进日志
+    private ItemStack placeCard(int index, @Nullable ItemStack stack) {
+        ItemStack card = stack != null ? stack : ItemStack.EMPTY;
+        if (!card.isEmpty() && unreadableCards[index] != null) {
+            LogUtil.error("安魂卡第 " + (index + 1) + " 格是读不出的卡，被换成了 " + card.getHoverName().getString()
+                    + "，原来那张的数据：" + unreadableCards[index]);
+            unreadableCards[index] = null;
+        }
+        return card;
+    }
 
     public int getOneAnswer() { return oneAnswer; }
     public void setOneAnswer(int oneAnswer) { this.oneAnswer = oneAnswer; }
@@ -949,12 +977,12 @@ public class RequiemCard {
 
     // ==================== NBT序列化 / NBT Serialization ====================
 
-    public CompoundTag serializeNBT() {
+    public CompoundTag serializeNBT(HolderLookup.Provider regs) {
         CompoundTag nbt = new CompoundTag();
 
-        nbt.put("oneCard", (oneCard != null ? oneCard : ItemStack.EMPTY).save(new CompoundTag()));
-        nbt.put("twoCard", (twoCard != null ? twoCard : ItemStack.EMPTY).save(new CompoundTag()));
-        nbt.put("threeCard", (threeCard != null ? threeCard : ItemStack.EMPTY).save(new CompoundTag()));
+        nbt.put("oneCard", saveCard(0, oneCard, regs));
+        nbt.put("twoCard", saveCard(1, twoCard, regs));
+        nbt.put("threeCard", saveCard(2, threeCard, regs));
 
         nbt.putInt("oneRiddle", oneRiddle);
         nbt.putInt("twoRiddle", twoRiddle);
@@ -973,8 +1001,11 @@ public class RequiemCard {
         ListTag confiscatedList = new ListTag();
         for (ItemStack item : confiscatedItems) {
             if (!item.isEmpty()) {
-                confiscatedList.add(item.save(new CompoundTag()));
+                confiscatedList.add(KuvaStackIO.save(item, regs));
             }
+        }
+        for (int i = 0; i < unreadableConfiscated.size(); i++) {
+            confiscatedList.add(unreadableConfiscated.getCompound(i).copy());
         }
         nbt.put("confiscatedItems", confiscatedList);
 
@@ -1025,14 +1056,28 @@ public class RequiemCard {
         return nbt;
     }
 
-    public void deserializeNBT(CompoundTag nbt) {
+    private CompoundTag saveCard(int index, @Nullable ItemStack card, HolderLookup.Provider regs) {
+        ItemStack stack = card != null ? card : ItemStack.EMPTY;
+        if (stack.isEmpty() && unreadableCards[index] != null) {
+            return unreadableCards[index].copy();
+        }
+        return KuvaStackIO.save(stack, regs);
+    }
+
+    private ItemStack loadCard(int index, CompoundTag tag, HolderLookup.Provider regs) {
+        KuvaStackIO.Loaded r = KuvaStackIO.load(tag, regs);
+        unreadableCards[index] = r.raw();
+        return r.stack();
+    }
+
+    public void deserializeNBT(HolderLookup.Provider regs, CompoundTag nbt) {
         if (nbt == null) {
             return;
         }
 
-        this.oneCard = ItemStack.of(nbt.getCompound("oneCard"));
-        this.twoCard = ItemStack.of(nbt.getCompound("twoCard"));
-        this.threeCard = ItemStack.of(nbt.getCompound("threeCard"));
+        this.oneCard = loadCard(0, nbt.getCompound("oneCard"), regs);
+        this.twoCard = loadCard(1, nbt.getCompound("twoCard"), regs);
+        this.threeCard = loadCard(2, nbt.getCompound("threeCard"), regs);
 
         this.oneRiddle = nbt.getInt("oneRiddle");
         this.twoRiddle = nbt.getInt("twoRiddle");
@@ -1065,12 +1110,15 @@ public class RequiemCard {
 
         // 反序列化没收物品列表
         this.confiscatedItems = new ArrayList<>();
+        this.unreadableConfiscated = new ListTag();
         if (nbt.contains("confiscatedItems", Tag.TAG_LIST)) {
             ListTag confiscatedList = nbt.getList("confiscatedItems", Tag.TAG_COMPOUND);
             for (int i = 0; i < confiscatedList.size(); i++) {
-                ItemStack item = ItemStack.of(confiscatedList.getCompound(i));
-                if (!item.isEmpty()) {
-                    confiscatedItems.add(item);
+                KuvaStackIO.Loaded r = KuvaStackIO.load(confiscatedList.getCompound(i), regs);
+                if (r.unreadable()) {
+                    unreadableConfiscated.add(r.raw());
+                } else if (!r.stack().isEmpty()) {
+                    confiscatedItems.add(r.stack());
                 }
             }
         }

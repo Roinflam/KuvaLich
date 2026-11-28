@@ -2,6 +2,7 @@ package pers.roinflam.kuvalich.capability;
 
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.INBTSerializable;
@@ -15,7 +16,12 @@ import org.jetbrains.annotations.Nullable;
 public class WarframeModulesProvider implements ICapabilityProvider, INBTSerializable<CompoundTag> {
 
     private final WarframeModules instance = new WarframeModules();
+    private final Player player;
     private final LazyOptional<WarframeModules> optional = LazyOptional.of(() -> instance);
+
+    public WarframeModulesProvider(Player player) {
+        this.player = player;
+    }
 
     @NotNull
     @Override
@@ -25,11 +31,11 @@ public class WarframeModulesProvider implements ICapabilityProvider, INBTSeriali
 
     @Override
     public CompoundTag serializeNBT() {
-        return instance.serializeNBT();
+        return instance.serializeNBT(player.level().registryAccess());
     }
 
     @Override
     public void deserializeNBT(CompoundTag nbt) {
-        instance.deserializeNBT(nbt);
+        instance.deserializeNBT(player.level().registryAccess(), nbt);
     }
 }

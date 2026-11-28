@@ -177,16 +177,16 @@ public class CapabilityRegistryHandler {
      */
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void attachCapabilities(AttachCapabilitiesEvent<Entity> event) {
-        if (!(event.getObject() instanceof Player)) {
+        if (!(event.getObject() instanceof Player player)) {
             return;
         }
 
         // 附加RequiemCard
         // Attach RequiemCard
-        event.addCapability(REQUIEM_CARD_ID, new RequiemCardProvider());
+        event.addCapability(REQUIEM_CARD_ID, new RequiemCardProvider(player));
 
         // 附加WarframeModules
         // Attach WarframeModules
-        event.addCapability(WARFRAME_MODULES_ID, new WarframeModulesProvider());
+        event.addCapability(WARFRAME_MODULES_ID, new WarframeModulesProvider(player));
     }
 }

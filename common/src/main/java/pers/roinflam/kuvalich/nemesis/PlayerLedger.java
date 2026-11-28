@@ -1,11 +1,13 @@
 package pers.roinflam.kuvalich.nemesis;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
@@ -42,12 +44,16 @@ public final class PlayerLedger {
         KuvaPlayerData.get().persistedForWrite(player).put(ROOT, root);
     }
 
+    static HolderLookup.Provider regs(Player player) {
+        return player.level().registryAccess();
+    }
+
     // ==================== 账 ====================
 
     @Nullable
     public static Finale getFinale(Player player) {
         CompoundTag root = read(player);
-        return root.contains(FINALE, Tag.TAG_COMPOUND) ? Finale.load(root.getCompound(FINALE)) : null;
+        return root.contains(FINALE, Tag.TAG_COMPOUND) ? Finale.load(root.getCompound(FINALE), regs(player)) : null;
     }
 
     public static boolean hasFinale(Player player) {
@@ -59,7 +65,7 @@ public final class PlayerLedger {
         if (finale == null) {
             root.remove(FINALE);
         } else {
-            root.put(FINALE, finale.save());
+            root.put(FINALE, finale.save(regs(player)));
         }
         write(player, root);
     }
@@ -94,19 +100,21 @@ public final class PlayerLedger {
     }
 
     /**
-     * 账里 drops / returns 中读不出物品的原始条目（副本），落定时原样接进收件箱；数量 ≤ 0 的本来就是空的，不要
+     * 账里 drops / returns 中读不出物品的原始条目（副本），落定时原样接进收件箱；数量 ≤ 0 的本来就是空的，不要。
+     * 和 {@link Finale#load} 发东西用的是同一个判定，一条不会既发出去又留下
      *
      * @param withDrops false = 只取 returns（感化不给掉落）
      */
     static ListTag unreadableFinaleItems(Player player, boolean withDrops) {
         CompoundTag f = read(player).getCompound(FINALE);
+        HolderLookup.Provider regs = regs(player);
         ListTag out = new ListTag();
         for (String key : withDrops ? new String[]{"drops", "returns"} : new String[]{"returns"}) {
             ListTag list = f.getList(key, Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
-                CompoundTag tag = list.getCompound(i);
-                if (tag.getByte("Count") > 0 && ItemStack.of(tag).isEmpty()) {
-                    out.add(tag.copy());
+                KuvaStackIO.Loaded r = KuvaStackIO.load(list.getCompound(i), regs);
+                if (r.unreadable()) {
+                    out.add(r.raw());
                 }
             }
         }
@@ -116,7 +124,8 @@ public final class PlayerLedger {
     // ==================== 收件箱 ====================
 
     public static List<ItemStack> getInbox(Player player) {
-        return readItems(read(player).getList(INBOX, Tag.TAG_COMPOUND), player.getGameProfile().getName() + " 的收件箱");
+        return readItems(read(player).getList(INBOX, Tag.TAG_COMPOUND), player.getGameProfile().getName() + " 的收件箱",
+                regs(player));
     }
 
     public static void setInbox(Player player, Collection<ItemStack> items) {
@@ -125,7 +134,7 @@ public final class PlayerLedger {
         if (split.isEmpty()) {
             root.remove(INBOX);
         } else {
-            root.put(INBOX, writeItems(split));
+            root.put(INBOX, writeItems(split, regs(player)));
         }
         write(player, root);
         Inbox.inboxGrew(player);
@@ -133,7 +142,7 @@ public final class PlayerLedger {
 
     // 原样接在后面，不把已有条目读出来再写回：读不出来的（比如所属模组暂时卸了）会在重写时丢掉
     public static void addToInbox(Player player, Collection<ItemStack> items) {
-        appendToInbox(player, writeItems(items));
+        appendToInbox(player, writeItems(items, regs(player)));
     }
 
     /** 接上已经序列化好的条目（{@link #writeItems} 的结果）。只动 NBT，不跑物品代码 */
@@ -157,8 +166,9 @@ public final class PlayerLedger {
     public static int inboxCount(Player player) {
         int n = 0;
         ListTag list = read(player).getList(INBOX, Tag.TAG_COMPOUND);
+        HolderLookup.Provider regs = regs(player);
         for (int i = 0; i < list.size(); i++) {
-            ItemStack stack = ItemStack.of(list.getCompound(i));
+            ItemStack stack = KuvaStackIO.load(list.getCompound(i), regs).stack();
             n += stack.isEmpty() ? 0 : stack.getCount();
         }
         return n;
@@ -185,7 +195,7 @@ public final class PlayerLedger {
      * @param raw 账里读不出来的原始条目，原样接在后面
      */
     static void settleFinale(Player player, Collection<ItemStack> items, ListTag raw) {
-        ListTag add = writeItems(items);
+        ListTag add = writeItems(items, regs(player));
         CompoundTag root = read(player);
         ListTag inbox = root.getList(INBOX, Tag.TAG_COMPOUND).copy();
         inbox.addAll(add);
@@ -267,20 +277,20 @@ public final class PlayerLedger {
         return out;
     }
 
-    public static ListTag writeItems(Collection<ItemStack> items) {
+    public static ListTag writeItems(Collection<ItemStack> items, HolderLookup.Provider regs) {
         ListTag list = new ListTag();
         for (ItemStack stack : splitStacks(items)) {
-            list.add(stack.save(new CompoundTag()));
+            list.add(KuvaStackIO.save(stack, regs));
         }
         return list;
     }
 
     /** 读不出来的条目（数量 ≤ 0、物品已不存在）记 error，不静默跳过 */
-    public static List<ItemStack> readItems(ListTag list, String what) {
+    public static List<ItemStack> readItems(ListTag list, String what, HolderLookup.Provider regs) {
         List<ItemStack> out = new ArrayList<>(list.size());
         for (int i = 0; i < list.size(); i++) {
             CompoundTag tag = list.getCompound(i);
-            ItemStack stack = ItemStack.of(tag);
+            ItemStack stack = KuvaStackIO.load(tag, regs).stack();
             if (stack.isEmpty()) {
                 LogUtil.error(what + " 第 " + i + " 条读不出物品，已跳过：" + tag);
                 continue;

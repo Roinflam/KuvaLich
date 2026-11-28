@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.utils;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -10,6 +11,8 @@ import org.jetbrains.annotations.Nullable;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -260,6 +263,39 @@ public final class KuvaItemData {
         if (rule == null)
             throw new IllegalStateException("KuvaItemHandler.setCapsCompatibility 还没调过，平台入口里要先注入叠堆的能力比较");
         return rule.test(a, b);
+    }
+
+    // 嵌在物品里的物品列表
+
+    /**
+     * {@code sub} 里 {@code key} 这个列表逐条读出来，每条带结果；没有这个列表时给空表。
+     * 读不出的那条带着原始 tag，调用方存回去时要原样写回。
+     */
+    public static List<KuvaStackIO.Loaded> readStacks(ItemStack stack, String sub, String key,
+                                                      HolderLookup.Provider regs) {
+        CompoundTag child = sub(stack, sub);
+        if (child == null || !child.contains(key)) {
+            return List.of();
+        }
+        ListTag list = child.getList(key, Tag.TAG_COMPOUND);
+        List<KuvaStackIO.Loaded> out = new ArrayList<>(list.size());
+        for (int i = 0; i < list.size(); i++) {
+            out.add(KuvaStackIO.load(list.getCompound(i), regs));
+        }
+        return out;
+    }
+
+    /**
+     * 整个换掉 {@code sub} 里的 {@code key} 列表，同层别的键不动。先全部序列化完再改物品，中途抛了物品不变
+     */
+    public static void writeStacks(ItemStack stack, String sub, String key, List<KuvaStackIO.Loaded> slots,
+                                   HolderLookup.Provider regs) {
+        ListTag list = new ListTag();
+        for (KuvaStackIO.Loaded slot : slots) {
+            list.add(KuvaStackIO.save(slot, regs));
+        }
+        updateSub(stack, sub, child -> child.put(key, list));
+        reattach(stack);
     }
 
     // 内部

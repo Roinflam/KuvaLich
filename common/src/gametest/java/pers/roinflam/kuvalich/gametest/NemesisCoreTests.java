@@ -1,6 +1,7 @@
 package pers.roinflam.kuvalich.gametest;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -527,7 +528,7 @@ public final class NemesisCoreTests {
         ServerPlayer p = KuvaTestKit.player(h);
         RequiemCard card = card(p);
 
-        card.deserializeNBT(oldSave(2));
+        card.deserializeNBT(h.getLevel().registryAccess(), oldSave(h.getLevel().registryAccess(), 2));
         h.assertTrue(card.getLichDataVersion() == RequiemCard.LICH_DATA_VERSION && !card.hasLich(),
                 "读老存档：版本应当补上、先不生成玄骸");
         LichDirector.onLogin(p);
@@ -536,17 +537,17 @@ public final class NemesisCoreTests {
                 "补生的怒气应当是 lichMigrationRage");
         h.assertTrue(card.getUnlockedCardStatus() == 2, "谜语阶段不应当变");
 
-        card.deserializeNBT(oldSave(0));
+        card.deserializeNBT(h.getLevel().registryAccess(), oldSave(h.getLevel().registryAccess(), 0));
         LichDirector.onLogin(p);
         h.assertTrue(!card.hasLich(), "阶段 0 的老存档不应当补生");
         h.succeed();
     }
 
     /** 一份没有任何玄骸键的老存档，谜语阶段为 {@code stage} */
-    private static CompoundTag oldSave(int stage) {
+    private static CompoundTag oldSave(HolderLookup.Provider regs, int stage) {
         RequiemCard old = new RequiemCard();
         old.setUnlockedCardStatus(stage);
-        CompoundTag tag = old.serializeNBT();
+        CompoundTag tag = old.serializeNBT(regs);
         for (String key : List.copyOf(tag.getAllKeys())) {
             if (key.startsWith("lich")) {
                 tag.remove(key);
@@ -682,8 +683,8 @@ public final class NemesisCoreTests {
         h.assertTrue(copy.getHistory().equals(card.getHistory()), "历史");
         h.assertTrue(copy.isLichPaused() == card.isLichPaused(), "暂停");
         // 以后加了新字段却忘了抄：存档里所有 lich 开头的键也要一致
-        CompoundTag a = card.serializeNBT();
-        CompoundTag b = copy.serializeNBT();
+        CompoundTag a = card.serializeNBT(h.getLevel().registryAccess());
+        CompoundTag b = copy.serializeNBT(h.getLevel().registryAccess());
         for (String key : a.getAllKeys()) {
             if (key.startsWith("lich")) {
                 h.assertTrue(a.get(key).equals(b.get(key)), "克隆后存档键 " + key + " 不一致");

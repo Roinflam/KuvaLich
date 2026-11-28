@@ -142,9 +142,28 @@ public class RequiemWeaponTableScreen extends ArmoryPageScreen<RequiemWeaponTabl
                 : "kuvalich.weapon_table.only_weapons");
     }
 
+    /** 武器上读不出的卡也锁着，原样留在武器上 */
+    @Override
+    protected boolean slotLocked(int i) {
+        return super.slotLocked(i) || menu.isSlotUnreadable(i);
+    }
+
+    @Override
+    protected Component lockedReject(int i) {
+        return menu.isSlotUnreadable(i) ? Component.translatable("kuvalich.weapon_table.unreadable.reject")
+                : super.lockedReject(i);
+    }
+
     @Override
     protected List<Component> lockTip(int i) {
         List<Component> out = new ArrayList<>();
+        if (menu.isSlotUnreadable(i)) {
+            out.add(Component.translatable("kuvalich.weapon_table.unreadable")
+                    .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(FxPalette.ASH))));
+            out.add(Component.translatable("kuvalich.weapon_table.unreadable.desc")
+                    .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(KuvaPalette.MUTED))));
+            return out;
+        }
         out.add(Component.translatable("kuvalich.weapon_table.locked")
                 .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(FxPalette.ASH))));
         Component why = hasHost()

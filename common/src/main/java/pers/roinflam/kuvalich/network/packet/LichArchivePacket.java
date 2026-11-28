@@ -1,16 +1,14 @@
 package pers.roinflam.kuvalich.network.packet;
 
 import io.netty.buffer.Unpooled;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.platform.KuvaNet;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
@@ -229,7 +227,7 @@ public class LichArchivePacket {
         LichStatePacket.encode(d.state(), buf);
         buf.writeUtf(cut(d.birthBiome(), MAX_ID_LEN), MAX_ID_LEN);
         buf.writeUtf(cut(d.birthDim(), MAX_ID_LEN), MAX_ID_LEN);
-        buf.writeItem(d.weaponStack() == null ? ItemStack.EMPTY : d.weaponStack());
+        KuvaStackIO.write(buf, d.weaponStack() == null ? ItemStack.EMPTY : d.weaponStack());
         buf.writeVarInt(Math.max(0, d.weaponLvMin()));
         buf.writeVarInt(Math.max(0, d.weaponLvMax()));
         (d.stats() == null ? Stats.NONE : d.stats()).write(buf);
@@ -273,7 +271,7 @@ public class LichArchivePacket {
         LichStatePacket state = LichStatePacket.decode(buf);
         String birthBiome = buf.readUtf(MAX_ID_LEN);
         String birthDim = buf.readUtf(MAX_ID_LEN);
-        ItemStack weaponStack = buf.readItem();
+        ItemStack weaponStack = KuvaStackIO.read(buf);
         int weaponLvMin = buf.readVarInt();
         int weaponLvMax = buf.readVarInt();
         Stats stats = Stats.read(buf);
@@ -301,7 +299,7 @@ public class LichArchivePacket {
         int stackCount = Math.min(MAX_CONFISCATED, Math.max(0, buf.readVarInt()));
         List<ItemStack> confiscated = new ArrayList<>(stackCount);
         for (int i = 0; i < stackCount; i++) {
-            confiscated.add(buf.readItem());
+            confiscated.add(KuvaStackIO.read(buf));
         }
         BitSet slim = buf.readBitSet();
         if (slim.length() > stackCount) {
@@ -353,12 +351,12 @@ public class LichArchivePacket {
                 boolean stripped = (stack != original && !stack.isEmpty()) || (prevSlim != null && prevSlim.get(i));
                 int budget = MAX_CONFISCATED_BYTES - (limit - i - 1) * BARE_ITEM_BYTES;
                 int mark = tmp.writerIndex();
-                tmp.writeItem(stack);
-                if (tmp.writerIndex() > budget && stack.getTag() != null) {
+                KuvaStackIO.write(tmp, stack);
+                if (tmp.writerIndex() > budget && KuvaItemData.dataSize(stack) > 0) {
                     tmp.writerIndex(mark);
-                    stack = bare(stack);
+                    stack = KuvaItemData.withoutData(stack);
                     stripped = true;
-                    tmp.writeItem(stack);
+                    KuvaStackIO.write(tmp, stack);
                 }
                 if (tmp.writerIndex() > MAX_CONFISCATED_BYTES) {
                     tmp.writerIndex(mark);
@@ -377,12 +375,6 @@ public class LichArchivePacket {
         }
     }
 
-    private static ItemStack bare(ItemStack stack) {
-        ItemStack copy = stack.copy();
-        copy.setTag(null);
-        return copy;
-    }
-
     private static String cut(String s, int max) {
         if (s == null) {
             return "";
@@ -395,20 +387,9 @@ public class LichArchivePacket {
         if (stack == null || stack.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        CompoundTag tag = stack.getTag();
-        if (tag == null || nbtSize(tag) <= MAX_STACK_NBT) {
+        if (KuvaItemData.dataSize(stack) <= MAX_STACK_NBT) {
             return stack;
         }
-        return bare(stack);
-    }
-
-    private static int nbtSize(CompoundTag tag) {
-        try {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            tag.write(new DataOutputStream(bytes));
-            return bytes.size();
-        } catch (IOException e) {
-            return Integer.MAX_VALUE;
-        }
+        return KuvaItemData.withoutData(stack);
     }
 }

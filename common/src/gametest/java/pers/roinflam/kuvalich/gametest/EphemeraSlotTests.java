@@ -550,10 +550,10 @@ public final class EphemeraSlotTests {
                 && "poison".equals(EphemeraItem.getElement(back)), "外观参数和元素都在");
 
         // 老档没有幻纹键：读出来是空，模组不受影响
-        CompoundTag old = wm(p).serializeNBT();
+        CompoundTag old = wm(p).serializeNBT(h.getLevel().registryAccess());
         old.remove("ephemera");
         WarframeModules fresh = new WarframeModules();
-        fresh.deserializeNBT(old);
+        fresh.deserializeNBT(h.getLevel().registryAccess(), old);
         h.assertTrue(fresh.getEphemera().isEmpty() && fresh.getThree().is(KuvaLichItems.WARFRAME_COMMON_MODULE.get()),
                 "老档缺键 = 空");
 

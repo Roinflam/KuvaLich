@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.nemesis;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
@@ -30,7 +31,7 @@ public record Finale(int generation, long seed, String name, int rank, int weapo
     @Nullable
     public static volatile Runnable faultOnSave;
 
-    public CompoundTag save() {
+    public CompoundTag save(HolderLookup.Provider regs) {
         if (faultOnSave != null) {
             faultOnSave.run();
         }
@@ -43,8 +44,8 @@ public record Finale(int generation, long seed, String name, int rank, int weapo
         tag.putInt("weaponLevel", weaponLevel);
         tag.putString("weaponType", weaponType);
         tag.putString("ephemera", ephemera);
-        tag.put("drops", PlayerLedger.writeItems(drops));
-        tag.put("returns", PlayerLedger.writeItems(returns));
+        tag.put("drops", PlayerLedger.writeItems(drops, regs));
+        tag.put("returns", PlayerLedger.writeItems(returns, regs));
         tag.putString("dim", dim);
         tag.putDouble("x", x);
         tag.putDouble("y", y);
@@ -52,13 +53,13 @@ public record Finale(int generation, long seed, String name, int rank, int weapo
         return tag;
     }
 
-    public static Finale load(CompoundTag tag) {
+    public static Finale load(CompoundTag tag, HolderLookup.Provider regs) {
         String what = "终结账（第 " + tag.getInt("gen") + " 代 " + tag.getString("name") + "）";
         return new Finale(tag.getInt("gen"), tag.getLong("seed"), tag.getString("name"), tag.getInt("rank"),
                 tag.contains("weapon", Tag.TAG_ANY_NUMERIC) ? tag.getInt("weapon") : -1, tag.getInt("weaponLevel"),
                 tag.getString("weaponType"), tag.getString("ephemera"),
-                PlayerLedger.readItems(tag.getList("drops", Tag.TAG_COMPOUND), what + "的掉落"),
-                PlayerLedger.readItems(tag.getList("returns", Tag.TAG_COMPOUND), what + "的归还"),
+                PlayerLedger.readItems(tag.getList("drops", Tag.TAG_COMPOUND), what + "的掉落", regs),
+                PlayerLedger.readItems(tag.getList("returns", Tag.TAG_COMPOUND), what + "的归还", regs),
                 tag.getString("dim"), tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"));
     }
 }

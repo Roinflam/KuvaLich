@@ -381,9 +381,9 @@ public final class LogicGoldenTests {
     /** 一个玩家身上本模组的数据和背包，按逻辑值写 */
     static void exportPlayer(LogicText out, String who, Player p) {
         out.line("== " + who + " 安魂卡");
-        out.tree("", card(p).serializeNBT());
+        out.tree("", card(p).serializeNBT(p.level().registryAccess()));
         out.line("== " + who + " 战甲");
-        out.tree("", modules(p).serializeNBT());
+        out.tree("", modules(p).serializeNBT(p.level().registryAccess()));
         out.line("== " + who + " 死亡保留");
         out.tree("", KuvaPlayerData.get().persistedRead(p));
         out.line("== " + who + " 其余自定义数据");

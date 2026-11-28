@@ -27,7 +27,7 @@ public class EphemeraSlot extends KuvaHandlerSlot {
 
     @Override
     public boolean mayPlace(@NotNull ItemStack stack) {
-        return accepts(stack) && super.mayPlace(stack);
+        return accepts(stack) && !menu.slotUnreadable(8) && super.mayPlace(stack);
     }
 
     @Override

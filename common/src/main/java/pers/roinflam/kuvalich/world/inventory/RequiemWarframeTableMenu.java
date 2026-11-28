@@ -92,6 +92,15 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
         return level.isClientSide;
     }
 
+    /** 玩家数据里这一格（8 是幻纹格）是读不出的东西：格子空着，不让往里放。只在服务端判 */
+    boolean slotUnreadable(int index) {
+        if (level.isClientSide) {
+            return false;
+        }
+        WarframeModules wm = KuvaPlayerData.get().modules(player);
+        return wm != null && wm.isUnreadable(index);
+    }
+
     /** 幻纹格写回玩家能力，写的是拷贝；客户端什么都不做 */
     void writeBackEphemera() {
         if (level.isClientSide) {
@@ -211,8 +220,12 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
     public boolean installFirstAvailable(Player player, ItemStack module) {
         if (module == null || module.isEmpty()) return false;
 
-        int slot = ModulePlacementValidator.firstPlaceableWarframeSlot(
-                module, moduleHandler::getStackInSlot);
+        int slot = -1;
+        for (int i = 0; i < 8 && slot < 0; i++) {
+            if (!slotUnreadable(i) && ModulePlacementValidator.canPlaceWarframe(module, moduleHandler::getStackInSlot, i)) {
+                slot = i;
+            }
+        }
         if (slot < 0) return false;
 
         moduleHandler.setStackInSlot(slot, module);
@@ -288,6 +301,9 @@ public class RequiemWarframeTableMenu extends AbstractContainerMenu {
          */
         @Override
         public boolean mayPlace(@NotNull ItemStack stack) {
+            if (menu.slotUnreadable(slotIndex)) {
+                return false;
+            }
             if (!ModulePlacementValidator.canPlaceWarframe(
                     stack, menu.moduleHandler::getStackInSlot, slotIndex)) {
                 return false;

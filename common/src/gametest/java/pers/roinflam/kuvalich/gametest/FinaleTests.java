@@ -243,7 +243,7 @@ public final class FinaleTests {
     @GameTest(template = "empty", batch = LEDGER)
     public static void unreadableFinaleItemsKeptInInbox(GameTestHelper h) {
         ServerPlayer p = KuvaTestKit.player(h);
-        CompoundTag f = sample(6).save();
+        CompoundTag f = sample(6).save(h.getLevel().registryAccess());
         CompoundTag ghost = new CompoundTag();
         ghost.putString("id", "klmissingmod:relic");
         ghost.putByte("Count", (byte) 1);

@@ -8,6 +8,7 @@ import pers.roinflam.kuvalich.module.KillStackManager;
 import pers.roinflam.kuvalich.module.warframe.WarframeModuleHandler;
 import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -116,9 +117,9 @@ public class WarframeModuleSyncPacket {
      */
     public static void encode(WarframeModuleSyncPacket pkt, FriendlyByteBuf buf) {
         for (int i = 0; i < MODULE_SLOT_COUNT; i++) {
-            buf.writeItem(pkt.modules[i] != null ? pkt.modules[i] : ItemStack.EMPTY);
+            KuvaStackIO.write(buf, pkt.modules[i] != null ? pkt.modules[i] : ItemStack.EMPTY);
         }
-        buf.writeItem(pkt.ephemera);
+        KuvaStackIO.write(buf, pkt.ephemera);
         int stackTypeCount = WarframeModuleHandler.WARFRAME_STACK_TYPES.length;
         buf.writeVarInt(stackTypeCount);
         for (int i = 0; i < stackTypeCount; i++) {
@@ -139,9 +140,9 @@ public class WarframeModuleSyncPacket {
     public static WarframeModuleSyncPacket decode(FriendlyByteBuf buf) {
         ItemStack[] modules = new ItemStack[MODULE_SLOT_COUNT];
         for (int i = 0; i < MODULE_SLOT_COUNT; i++) {
-            modules[i] = buf.readItem();
+            modules[i] = KuvaStackIO.read(buf);
         }
-        ItemStack ephemera = buf.readItem();
+        ItemStack ephemera = KuvaStackIO.read(buf);
         int stackTypeCount = buf.readVarInt();
         // 防御性限制：叠层类型数量必须在合理范围内，避免恶意包造成巨量分配
         if (stackTypeCount < 0 || stackTypeCount > 256) {

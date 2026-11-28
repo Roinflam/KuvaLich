@@ -78,7 +78,7 @@ public final class EphemeraTests {
         // 改配置后已有玄骸不变，存读也不变
         KuvaTestKit.override(ModConfig.KUVA_LICH.lichEphemeraChance, 0.0D);
         RequiemCard loaded = new RequiemCard();
-        loaded.deserializeNBT(always.serializeNBT());
+        loaded.deserializeNBT(h.getLevel().registryAccess(), always.serializeNBT(h.getLevel().registryAccess()));
         h.assertTrue(want.equals(loaded.getLichEphemera()) && loaded.isLichEphemeraRolled(), "存读后幻纹应当还在");
         h.assertTrue(!loaded.ensureEphemeraRolled() && want.equals(loaded.getLichEphemera()),
                 "改了概率，已有玄骸不应当重掷");
@@ -118,10 +118,10 @@ public final class EphemeraTests {
 
         // 卡上存着旧 id：读出来按不带，不崩
         RequiemCard card = born(77L, "fire");
-        CompoundTag tag = card.serializeNBT();
+        CompoundTag tag = card.serializeNBT(h.getLevel().registryAccess());
         tag.putString("lichEphemera", "fire");
         RequiemCard old = new RequiemCard();
-        old.deserializeNBT(tag);
+        old.deserializeNBT(h.getLevel().registryAccess(), tag);
         h.assertTrue(old.hasLich() && old.getLichEphemera().isEmpty(), "卡上旧 id 按不带");
         CompoundTag entry = new CompoundTag();
         entry.putString(pers.roinflam.kuvalich.nemesis.AllyRoster.EPHEMERA, "poison");
@@ -154,11 +154,11 @@ public final class EphemeraTests {
     public static void backfillOnlyOnce(GameTestHelper h) {
         KuvaTestKit.override(ModConfig.KUVA_LICH.lichEphemeraChance, 1.0D);
         KuvaTestKit.override(ModConfig.KUVA_LICH.lichEphemeraBackfill, true);
-        CompoundTag old = born(4242L, "ice").serializeNBT();
+        CompoundTag old = born(4242L, "ice").serializeNBT(h.getLevel().registryAccess());
         old.remove("lichEphemera");
         old.remove("lichEphemeraRolled");
         RequiemCard legacy = new RequiemCard();
-        legacy.deserializeNBT(old);
+        legacy.deserializeNBT(h.getLevel().registryAccess(), old);
         h.assertTrue(legacy.hasLich() && !legacy.isLichEphemeraRolled() && legacy.getLichEphemera().isEmpty(),
                 "老存档读进来：玄骸在、还没掷过");
         String want = EphemeraType.roll(4242L, 1.0D);
@@ -169,7 +169,7 @@ public final class EphemeraTests {
         KuvaTestKit.override(ModConfig.KUVA_LICH.lichEphemeraChance, 1.0D);
         KuvaTestKit.override(ModConfig.KUVA_LICH.lichEphemeraBackfill, false);
         RequiemCard off = new RequiemCard();
-        off.deserializeNBT(old);
+        off.deserializeNBT(h.getLevel().registryAccess(), old);
         h.assertTrue(off.ensureEphemeraRolled() && off.isLichEphemeraRolled() && off.getLichEphemera().isEmpty(),
                 "补掷关着：只置标记，一律不带");
 
@@ -333,10 +333,10 @@ public final class EphemeraTests {
         fillLedger(p);
 
         // 旧 jar 只写自己认识的键：能力里的两个新键没了，PlayerPersisted 原样
-        CompoundTag oldCard = card.serializeNBT();
+        CompoundTag oldCard = card.serializeNBT(h.getLevel().registryAccess());
         oldCard.remove("lichEphemera");
         oldCard.remove("lichEphemeraRolled");
-        card.deserializeNBT(oldCard);
+        card.deserializeNBT(h.getLevel().registryAccess(), oldCard);
         h.assertTrue(!card.isLichEphemeraRolled(), "回退后幻纹标记应当丢了");
 
         LichDirector.onLogin(p);

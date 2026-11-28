@@ -1,7 +1,11 @@
 package pers.roinflam.kuvalich.capability;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
+import pers.roinflam.kuvalich.utils.LogUtil;
 
 /**
  * 战甲模组Capability
@@ -32,6 +36,12 @@ public class WarframeModules {
     private ItemStack eight;
     /** 幻纹格；颜色、渐变、大小这些外观参数都在物品自己的 NBT 里 */
     private ItemStack ephemera;
+
+    // 存档键，下标和 unreadable 对应
+    private static final String[] KEYS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "ephemera"};
+
+    // 读不出的（所属模组没装）原样留着、存回去照写；那一格本身是空的，军械库里不让往里放
+    private final CompoundTag[] unreadable = new CompoundTag[KEYS.length];
 
     /**
      * 数据版本号（脏标记）
@@ -89,12 +99,28 @@ public class WarframeModules {
         return !ItemStack.matches(oldStack, newStack);
     }
 
+    /** 第 {@code index} 格（0～7 是模组，8 是幻纹格）是读不出的东西 */
+    public boolean isUnreadable(int index) {
+        return index >= 0 && index < unreadable.length && unreadable[index] != null;
+    }
+
+    // 往读不出的格子里放空的照旧留着原样；放进实打实的东西只能留一样，原来的数据记进日志
+    private ItemStack place(int index, @Nullable ItemStack stack) {
+        ItemStack newStack = stack != null ? stack : ItemStack.EMPTY;
+        if (!newStack.isEmpty() && unreadable[index] != null) {
+            LogUtil.error("战甲模组 " + KEYS[index] + " 格是读不出的东西，被换成了 " + newStack.getHoverName().getString()
+                    + "，原来的数据：" + unreadable[index]);
+            unreadable[index] = null;
+        }
+        return newStack;
+    }
+
     // ==================== Getters and Setters ====================
 
     public ItemStack getOne() { return one; }
 
     public void setOne(ItemStack one) {
-        ItemStack newStack = one != null ? one : ItemStack.EMPTY;
+        ItemStack newStack = place(0, one);
         if (isChanged(this.one, newStack)) { markDirty(); }
         this.one = newStack;
     }
@@ -102,7 +128,7 @@ public class WarframeModules {
     public ItemStack getTwo() { return two; }
 
     public void setTwo(ItemStack two) {
-        ItemStack newStack = two != null ? two : ItemStack.EMPTY;
+        ItemStack newStack = place(1, two);
         if (isChanged(this.two, newStack)) { markDirty(); }
         this.two = newStack;
     }
@@ -110,7 +136,7 @@ public class WarframeModules {
     public ItemStack getThree() { return three; }
 
     public void setThree(ItemStack three) {
-        ItemStack newStack = three != null ? three : ItemStack.EMPTY;
+        ItemStack newStack = place(2, three);
         if (isChanged(this.three, newStack)) { markDirty(); }
         this.three = newStack;
     }
@@ -118,7 +144,7 @@ public class WarframeModules {
     public ItemStack getFour() { return four; }
 
     public void setFour(ItemStack four) {
-        ItemStack newStack = four != null ? four : ItemStack.EMPTY;
+        ItemStack newStack = place(3, four);
         if (isChanged(this.four, newStack)) { markDirty(); }
         this.four = newStack;
     }
@@ -126,7 +152,7 @@ public class WarframeModules {
     public ItemStack getFive() { return five; }
 
     public void setFive(ItemStack five) {
-        ItemStack newStack = five != null ? five : ItemStack.EMPTY;
+        ItemStack newStack = place(4, five);
         if (isChanged(this.five, newStack)) { markDirty(); }
         this.five = newStack;
     }
@@ -134,7 +160,7 @@ public class WarframeModules {
     public ItemStack getSix() { return six; }
 
     public void setSix(ItemStack six) {
-        ItemStack newStack = six != null ? six : ItemStack.EMPTY;
+        ItemStack newStack = place(5, six);
         if (isChanged(this.six, newStack)) { markDirty(); }
         this.six = newStack;
     }
@@ -142,7 +168,7 @@ public class WarframeModules {
     public ItemStack getSeven() { return seven; }
 
     public void setSeven(ItemStack seven) {
-        ItemStack newStack = seven != null ? seven : ItemStack.EMPTY;
+        ItemStack newStack = place(6, seven);
         if (isChanged(this.seven, newStack)) { markDirty(); }
         this.seven = newStack;
     }
@@ -150,7 +176,7 @@ public class WarframeModules {
     public ItemStack getEight() { return eight; }
 
     public void setEight(ItemStack eight) {
-        ItemStack newStack = eight != null ? eight : ItemStack.EMPTY;
+        ItemStack newStack = place(7, eight);
         if (isChanged(this.eight, newStack)) { markDirty(); }
         this.eight = newStack;
     }
@@ -162,7 +188,7 @@ public class WarframeModules {
      * 原地改了这件的 NBT 不会让版本号变，要改外观得改完拷贝一份再调这个
      */
     public void setEphemera(ItemStack ephemera) {
-        ItemStack newStack = ephemera != null ? ephemera : ItemStack.EMPTY;
+        ItemStack newStack = place(8, ephemera);
         if (isChanged(this.ephemera, newStack)) { markDirty(); }
         this.ephemera = newStack;
     }
@@ -187,6 +213,9 @@ public class WarframeModules {
         this.setSeven(warframeModules.getSeven());
         this.setEight(warframeModules.getEight());
         this.setEphemera(warframeModules.getEphemera().copy());
+        for (int i = 0; i < unreadable.length; i++) {
+            unreadable[i] = warframeModules.unreadable[i] == null ? null : warframeModules.unreadable[i].copy();
+        }
 
         markDirty();
     }
@@ -197,20 +226,33 @@ public class WarframeModules {
      * 序列化到NBT
      * Serialize to NBT
      */
-    public CompoundTag serializeNBT() {
+    public CompoundTag serializeNBT(HolderLookup.Provider regs) {
         CompoundTag nbt = new CompoundTag();
 
-        nbt.put("one", getOne().save(new CompoundTag()));
-        nbt.put("two", getTwo().save(new CompoundTag()));
-        nbt.put("three", getThree().save(new CompoundTag()));
-        nbt.put("four", getFour().save(new CompoundTag()));
-        nbt.put("five", getFive().save(new CompoundTag()));
-        nbt.put("six", getSix().save(new CompoundTag()));
-        nbt.put("seven", getSeven().save(new CompoundTag()));
-        nbt.put("eight", getEight().save(new CompoundTag()));
-        nbt.put("ephemera", getEphemera().save(new CompoundTag()));
+        nbt.put("one", saveSlot(0, getOne(), regs));
+        nbt.put("two", saveSlot(1, getTwo(), regs));
+        nbt.put("three", saveSlot(2, getThree(), regs));
+        nbt.put("four", saveSlot(3, getFour(), regs));
+        nbt.put("five", saveSlot(4, getFive(), regs));
+        nbt.put("six", saveSlot(5, getSix(), regs));
+        nbt.put("seven", saveSlot(6, getSeven(), regs));
+        nbt.put("eight", saveSlot(7, getEight(), regs));
+        nbt.put("ephemera", saveSlot(8, getEphemera(), regs));
 
         return nbt;
+    }
+
+    private CompoundTag saveSlot(int index, ItemStack stack, HolderLookup.Provider regs) {
+        if (stack.isEmpty() && unreadable[index] != null) {
+            return unreadable[index].copy();
+        }
+        return KuvaStackIO.save(stack, regs);
+    }
+
+    private ItemStack loadSlot(int index, CompoundTag nbt, HolderLookup.Provider regs) {
+        KuvaStackIO.Loaded r = KuvaStackIO.load(nbt.getCompound(KEYS[index]), regs);
+        unreadable[index] = r.raw();
+        return r.stack();
     }
 
     /**
@@ -219,21 +261,21 @@ public class WarframeModules {
      *
      * <p>无条件标记脏，保证读档后必定重新同步一次。</p>
      */
-    public void deserializeNBT(CompoundTag nbt) {
+    public void deserializeNBT(HolderLookup.Provider regs, CompoundTag nbt) {
         if (nbt == null) {
             return;
         }
 
-        this.one = ItemStack.of(nbt.getCompound("one"));
-        this.two = ItemStack.of(nbt.getCompound("two"));
-        this.three = ItemStack.of(nbt.getCompound("three"));
-        this.four = ItemStack.of(nbt.getCompound("four"));
-        this.five = ItemStack.of(nbt.getCompound("five"));
-        this.six = ItemStack.of(nbt.getCompound("six"));
-        this.seven = ItemStack.of(nbt.getCompound("seven"));
-        this.eight = ItemStack.of(nbt.getCompound("eight"));
+        this.one = loadSlot(0, nbt, regs);
+        this.two = loadSlot(1, nbt, regs);
+        this.three = loadSlot(2, nbt, regs);
+        this.four = loadSlot(3, nbt, regs);
+        this.five = loadSlot(4, nbt, regs);
+        this.six = loadSlot(5, nbt, regs);
+        this.seven = loadSlot(6, nbt, regs);
+        this.eight = loadSlot(7, nbt, regs);
         // 老档没有这个键：getCompound 给空 tag，读出来是空
-        this.ephemera = ItemStack.of(nbt.getCompound("ephemera"));
+        this.ephemera = loadSlot(8, nbt, regs);
 
         markDirty();
     }

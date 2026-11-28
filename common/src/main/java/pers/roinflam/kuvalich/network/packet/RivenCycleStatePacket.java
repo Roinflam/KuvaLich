@@ -2,6 +2,7 @@ package pers.roinflam.kuvalich.network.packet;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.world.inventory.RequiemEvolveMenu;
 
 import java.util.ArrayList;
@@ -65,7 +66,7 @@ public class RivenCycleStatePacket {
         buf.writeByte(msg.reason);
         buf.writeVarInt(msg.candidates.size());
         for (ItemStack s : msg.candidates) {
-            buf.writeItem(s);
+            KuvaStackIO.write(buf, s);
         }
     }
 
@@ -81,7 +82,7 @@ public class RivenCycleStatePacket {
         }
         List<ItemStack> list = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
-            list.add(buf.readItem());
+            list.add(KuvaStackIO.read(buf));
         }
         return new RivenCycleStatePacket(id, serial, list, paid, rolled, reason);
     }

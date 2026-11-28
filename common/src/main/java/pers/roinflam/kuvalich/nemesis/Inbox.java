@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.nemesis;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,6 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 
 import java.util.HashMap;
@@ -136,10 +138,11 @@ public final class Inbox {
         }
         scans++;
         ListTag list = PlayerLedger.inboxTag(player);
+        HolderLookup.Provider regs = PlayerLedger.regs(player);
         int moved = 0;
         int remaining = 0;
         for (int i = 0; i < list.size(); i++) {
-            ItemStack stack = ItemStack.of(list.getCompound(i));
+            ItemStack stack = KuvaStackIO.load(list.getCompound(i), regs).stack();
             if (stack.isEmpty()) {
                 // 读不出来的原样留着，等所属模组装回来
                 continue;
@@ -163,7 +166,7 @@ public final class Inbox {
                 // 从放进背包到写回收件箱之间不能再有会抛的调用，不然背包多了、箱里没少，下次再发一份
                 int left = stack.getCount() - n;
                 ItemStack rest = left > 0 ? stack.copyWithCount(left) : ItemStack.EMPTY;
-                CompoundTag restTag = left > 0 ? rest.save(new CompoundTag()) : null;
+                CompoundTag restTag = left > 0 ? KuvaStackIO.save(rest, regs) : null;
                 ItemStack piece = there.isEmpty() ? stack.copyWithCount(n) : null;
 
                 if (piece != null) {
