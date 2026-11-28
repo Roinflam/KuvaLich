@@ -21,6 +21,7 @@ import pers.roinflam.kuvalich.item.Kuva;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeRivenModule;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.network.packet.RivenCyclePacket;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.world.inventory.RequiemEvolveMenu;
 
@@ -339,7 +340,7 @@ final class RivenCycleView {
         for (Slot sl : menu.slots) {
             if (sl.container instanceof Inventory && sl.getContainerSlot() < 36) {
                 ItemStack st = sl.getItem();
-                if (!st.isEmpty() && ItemStack.isSameItemSameTags(st, like)) {
+                if (!st.isEmpty() && KuvaItemData.sameItemSameData(st, like)) {
                     n += st.getCount();
                 }
             }

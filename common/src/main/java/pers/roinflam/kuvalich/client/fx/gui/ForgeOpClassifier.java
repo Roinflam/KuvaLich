@@ -1,7 +1,6 @@
 package pers.roinflam.kuvalich.client.fx.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
@@ -30,6 +29,7 @@ import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponUncommonModule;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.world.inventory.RequiemEvolveMenu;
 import pers.roinflam.kuvalich.world.inventory.RequiemRecastMenu;
@@ -189,7 +189,7 @@ public final class ForgeOpClassifier {
                 if (carried.isEmpty()) {
                     return true;
                 }
-                return ItemStack.isSameItemSameTags(carried, out.getItem()) && carried.getCount() < carried.getMaxStackSize();
+                return KuvaItemData.sameItemSameData(carried, out.getItem()) && carried.getCount() < carried.getMaxStackSize();
             }
             case QUICK_MOVE -> {
                 return true;
@@ -266,8 +266,8 @@ public final class ForgeOpClassifier {
         @Nullable
         private final int[] pathToWeapon;
         private final Item[] items;
-        /** 上次看到的 NBT 对象和它的哈希：对象没换就不重算（CompoundTag 算哈希要遍历一遍） */
-        private final CompoundTag[] tagRef;
+        /** 上次看到的数据身份和它的哈希：对象没换就不重算（算哈希要遍历一遍） */
+        private final Object[] tagRef;
         private final int[] tagHash;
         private final int[] rarity;
         private boolean weapon;
@@ -283,7 +283,7 @@ public final class ForgeOpClassifier {
             this.weaponSlot = weaponSlot;
             this.pathToWeapon = pathToWeapon;
             this.items = new Item[modules];
-            this.tagRef = new CompoundTag[modules];
+            this.tagRef = new Object[modules];
             this.tagHash = new int[modules];
             this.rarity = new int[modules];
         }
@@ -336,13 +336,13 @@ public final class ForgeOpClassifier {
 
         private void remember(int i, ItemStack s, @Nullable Item it, int hash) {
             items[i] = it;
-            tagRef[i] = it == null ? null : s.getTag();
+            tagRef[i] = it == null ? null : KuvaItemData.identity(s);
             tagHash[i] = hash;
             rarity[i] = it == null ? -1 : ForgeOpClassifier.rarity(s);
         }
 
         private int hashOf(int i, ItemStack s) {
-            CompoundTag tag = s.isEmpty() ? null : s.getTag();
+            Object tag = s.isEmpty() ? null : KuvaItemData.identity(s);
             if (tag == null) {
                 return 0;
             }

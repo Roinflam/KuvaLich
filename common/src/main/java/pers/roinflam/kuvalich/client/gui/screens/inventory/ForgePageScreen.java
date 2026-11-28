@@ -16,6 +16,7 @@ import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.fx.gui.ForgeOpClassifier;
 import pers.roinflam.kuvalich.client.fx.gui.GuiFx;
 import pers.roinflam.kuvalich.client.gui.requiem.GuiShapes;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 
 import java.util.ArrayList;
@@ -206,7 +207,7 @@ abstract class ForgePageScreen<M extends AbstractContainerMenu> extends ArchiveP
         if (cur.isEmpty()) {
             goneRgb = resultRgb;
             event(Ev.CUSTOM, EV_RESULT_GONE, resultSeen, 0L);
-        } else if (resultSeen.isEmpty() || !ItemStack.isSameItemSameTags(cur, resultSeen)) {
+        } else if (resultSeen.isEmpty() || !KuvaItemData.sameItemSameData(cur, resultSeen)) {
             Arrival a = arrival(cur);
             resultRgb = a.rgb();
             resultPreview = a.preview();

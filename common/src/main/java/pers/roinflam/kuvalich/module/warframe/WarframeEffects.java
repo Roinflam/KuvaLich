@@ -41,6 +41,7 @@ import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributes;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
 import pers.roinflam.kuvalich.network.packet.WarframeModuleSyncPacket;
 import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 
 import javax.annotation.Nonnull;
 import java.util.*;
@@ -458,7 +459,7 @@ public class WarframeEffects {
     }
 
     /**
-     * 掉落倍率里的一组：物品和 NBT 都相同（{@link ItemStack#isSameItemSameTags}）的掉落合在一起算总数。
+     * 掉落倍率里的一组：物品和 NBT 都相同（{@link KuvaItemData#sameItemSameData}）的掉落合在一起算总数。
      */
     private static final class DropGroup {
         /** 认组用的样本（第一次见到时的副本，之后不改） */
@@ -481,7 +482,7 @@ public class WarframeEffects {
                 return null;
             }
             for (DropGroup group : groups) {
-                if (ItemStack.isSameItemSameTags(group.key, stack)) {
+                if (KuvaItemData.sameItemSameData(group.key, stack)) {
                     return group;
                 }
             }

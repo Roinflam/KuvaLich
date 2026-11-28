@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -209,13 +210,12 @@ public final class KuvaItemData {
         return stack.getTag();
     }
 
-    /** 两件物品的数据算不算同一种：没有 tag 和空 tag 算同一种 */
+    /** 两件物品的数据算不算同一种（能不能叠）：没有 tag 和空 tag 算同一种，能力也要兼容 */
     public static boolean sameData(ItemStack a, ItemStack b) {
-        // 能力比较还在 KuvaItemHandler.canItemStacksStack 里
         if (a.hasTag() != b.hasTag()) {
             return false;
         }
-        return !a.hasTag() || a.getTag().equals(b.getTag());
+        return (!a.hasTag() || a.getTag().equals(b.getTag())) && capsCompatible(a, b);
     }
 
     /** 去掉全部数据的副本 */
@@ -238,6 +238,28 @@ public final class KuvaItemData {
         } catch (IOException e) {
             return Integer.MAX_VALUE;
         }
+    }
+
+    // 比较：原版口径、能力
+
+    /** 原版 isSameItemSameTags：没有 tag 和空 tag 不算同一种，不比能力 */
+    public static boolean sameItemSameData(ItemStack a, ItemStack b) {
+        return ItemStack.isSameItemSameTags(a, b);
+    }
+
+    // 两件物品的附加数据（Forge 的能力）能不能叠，由平台在入口里注入：Forge 是 areCapsCompatible，Fabric 一律兼容。
+    // 没注入就调用直接报错，不能默认当兼容，否则能力数据不同的两件会叠成一格、后放进来那件的数据就丢了
+    private static volatile BiPredicate<ItemStack, ItemStack> capsCompatibility;
+
+    public static void setCapsCompatibility(BiPredicate<ItemStack, ItemStack> rule) {
+        capsCompatibility = rule;
+    }
+
+    private static boolean capsCompatible(ItemStack a, ItemStack b) {
+        BiPredicate<ItemStack, ItemStack> rule = capsCompatibility;
+        if (rule == null)
+            throw new IllegalStateException("KuvaItemHandler.setCapsCompatibility 还没调过，平台入口里要先注入叠堆的能力比较");
+        return rule.test(a, b);
     }
 
     // 内部

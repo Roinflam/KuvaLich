@@ -1,13 +1,13 @@
 // WarframeTaczBridge.java
 package pers.roinflam.kuvalich.compat.tacz;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.module.weapon.WeaponCombatHandler;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
 import pers.roinflam.kuvalich.module.KillStackManager;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -20,6 +20,9 @@ import java.util.Map;
  * <p>
  * 本类不引用任何 TACZ 类，无 TACZ 时也可安全加载（类加载安全）。
  * This class has ZERO TACZ imports; safe to load even without TACZ (classload-safe).
+ * <p>
+ * 外部的客户端清理模组 按名字反射 {@code cacheContextShooter}（得是 ThreadLocal）和
+ * {@code clearCacheContext()}，类名和这两个成员改了它不报错、只是清不掉，别动。
  */
 public class WarframeTaczBridge {
 
@@ -202,8 +205,8 @@ public class WarframeTaczBridge {
         /** 枪械 ItemStack 的对象身份 */
         private final int stackIdentity;
 
-        /** 枪械 NBT 的对象引用（换枪 / setTag 会换对象，直接比引用） */
-        private final CompoundTag tag;
+        /** 枪械数据的身份（换枪 / setTag 会换对象，直接比引用） */
+        private final Object tag;
 
         /** 射手的对象身份（存身份码而非引用：静态字段持有实体会把整个 Level 一起钉住） */
         private final int shooterIdentity;
@@ -214,7 +217,7 @@ public class WarframeTaczBridge {
         /** 合并后的属性表（构造后只读，不再修改） */
         private final HashMap<String, Double> result;
 
-        private AttrMemo(int stackIdentity, CompoundTag tag, int shooterIdentity,
+        private AttrMemo(int stackIdentity, Object tag, int shooterIdentity,
                          long stamp, HashMap<String, Double> result) {
             this.stackIdentity = stackIdentity;
             this.tag = tag;
@@ -251,7 +254,7 @@ public class WarframeTaczBridge {
         LivingEntity resolvedShooter = shooter != null ? shooter : cacheContextShooter.get();
 
         final int stackIdentity = System.identityHashCode(gunItem);
-        final CompoundTag tag = gunItem.getTag();
+        final Object tag = KuvaItemData.identity(gunItem);
         final int shooterIdentity = resolvedShooter == null ? 0 : System.identityHashCode(resolvedShooter);
         final long now = System.nanoTime();
 

@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -25,6 +24,7 @@ import pers.roinflam.kuvalich.client.KuvaClient;
 import pers.roinflam.kuvalich.config.TooltipConfig;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -74,7 +74,7 @@ public final class GuideLookup {
     @Nullable
     private static ItemStack panelStack;
     @Nullable
-    private static CompoundTag panelTag;
+    private static Object panelTag;
     private static boolean panelTaken;
 
     private GuideLookup() {
@@ -205,9 +205,9 @@ public final class GuideLookup {
         if (!WeaponModuleHandler.hasBase(stack) || !TooltipConfig.PANEL.enabled.get()) {
             return false;
         }
-        if (panelStack != stack || panelTag != stack.getTag()) {
+        if (panelStack != stack || panelTag != KuvaItemData.identity(stack)) {
             panelStack = stack;
-            panelTag = stack.getTag();
+            panelTag = KuvaItemData.identity(stack);
             panelTaken = !WeaponModuleHandler.getModules(stack).isEmpty();
         }
         return panelTaken;

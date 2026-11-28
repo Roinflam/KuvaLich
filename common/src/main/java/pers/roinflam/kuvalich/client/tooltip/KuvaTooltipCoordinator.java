@@ -2,7 +2,6 @@ package pers.roinflam.kuvalich.client.tooltip;
 
 import com.mojang.datafixers.util.Either;
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.entity.player.Player;
@@ -16,6 +15,7 @@ import pers.roinflam.kuvalich.bus.event.client.RenderTooltipEvent;
 import pers.roinflam.kuvalich.client.KuvaClient;
 import pers.roinflam.kuvalich.compat.tacz.TaczGunEnhanceUtil;
 import pers.roinflam.kuvalich.config.TooltipConfig;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 
 import java.util.ArrayList;
@@ -55,7 +55,7 @@ public final class KuvaTooltipCoordinator {
      * 未命中时也只是走回老路，没有任何行为风险。</p>
      */
     private static ItemStack memoStack;
-    private static CompoundTag memoTag;
+    private static Object memoTag;
     private static TooltipView memoView;
     private static int memoWidth;
     private static long memoTick = Long.MIN_VALUE;
@@ -175,7 +175,7 @@ public final class KuvaTooltipCoordinator {
 
         if (memoElements != null
                 && memoStack == stack
-                && memoTag == stack.getTag()
+                && memoTag == KuvaItemData.identity(stack)
                 && memoView == view
                 && memoWidth == width
                 && now - memoTick < MEMO_TTL_TICKS) {
@@ -206,7 +206,7 @@ public final class KuvaTooltipCoordinator {
         }
 
         memoStack = stack;
-        memoTag = stack.getTag();
+        memoTag = KuvaItemData.identity(stack);
         memoView = view;
         memoWidth = width;
         memoTick = now;

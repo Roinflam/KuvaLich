@@ -4,6 +4,7 @@ package pers.roinflam.kuvalich.inventory;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 
 import java.util.function.BiPredicate;
 
@@ -159,24 +160,14 @@ public class KuvaItemHandler {
      * 这点和原版 isSameItemSameTags 不一样，所以不能拿它代替。
      */
     public static boolean canItemStacksStack(@NotNull ItemStack a, @NotNull ItemStack b) {
-        if (a.isEmpty() || !ItemStack.isSameItem(a, b) || a.hasTag() != b.hasTag())
+        if (a.isEmpty() || !ItemStack.isSameItem(a, b))
             return false;
 
-        return (!a.hasTag() || a.getTag().equals(b.getTag())) && capsCompatible(a, b);
+        return KuvaItemData.sameData(a, b);
     }
 
-    // 两件物品的附加数据（Forge 的能力）能不能叠，由平台在入口里注入：Forge 是 areCapsCompatible，Fabric 一律兼容。
-    // 没注入就调用直接报错，不能默认当兼容，否则能力数据不同的两件会叠成一格、后放进来那件的数据就丢了
-    private static volatile BiPredicate<ItemStack, ItemStack> capsCompatibility;
-
+    // 规则本身放在 KuvaItemData，入口照旧从这里注入
     public static void setCapsCompatibility(@NotNull BiPredicate<ItemStack, ItemStack> rule) {
-        capsCompatibility = rule;
-    }
-
-    private static boolean capsCompatible(ItemStack a, ItemStack b) {
-        BiPredicate<ItemStack, ItemStack> rule = capsCompatibility;
-        if (rule == null)
-            throw new IllegalStateException("KuvaItemHandler.setCapsCompatibility 还没调过，平台入口里要先注入叠堆的能力比较");
-        return rule.test(a, b);
+        KuvaItemData.setCapsCompatibility(rule);
     }
 }

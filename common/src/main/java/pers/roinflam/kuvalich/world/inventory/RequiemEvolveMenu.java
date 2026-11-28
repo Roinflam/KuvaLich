@@ -35,6 +35,7 @@ import pers.roinflam.kuvalich.network.packet.RivenCyclePacket;
 import pers.roinflam.kuvalich.network.packet.RivenCycleStatePacket;
 import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.InventoryUtil;
@@ -610,7 +611,7 @@ public class RequiemEvolveMenu extends AbstractContainerMenu {
         int n = 0;
         for (int i = 0; i < 36; i++) {
             ItemStack s = inv.items.get(i);
-            if (!s.isEmpty() && ItemStack.isSameItemSameTags(s, like)) {
+            if (!s.isEmpty() && KuvaItemData.sameItemSameData(s, like)) {
                 n += s.getCount();
             }
         }
@@ -630,7 +631,7 @@ public class RequiemEvolveMenu extends AbstractContainerMenu {
         Inventory inv = p.getInventory();
         for (int i = 35; i >= 0 && left > 0; i--) {
             ItemStack s = inv.items.get(i);
-            if (!s.isEmpty() && ItemStack.isSameItemSameTags(s, like)) {
+            if (!s.isEmpty() && KuvaItemData.sameItemSameData(s, like)) {
                 int take = Math.min(s.getCount(), left);
                 s.shrink(take);
                 left -= take;
@@ -639,7 +640,7 @@ public class RequiemEvolveMenu extends AbstractContainerMenu {
         int room = Math.min(like.getMaxStackSize(), materialHandler.getSlotLimit(0)) - slot.getCount();
         for (int i = 35; i >= 0 && room > 0; i--) {
             ItemStack s = inv.items.get(i);
-            if (!s.isEmpty() && ItemStack.isSameItemSameTags(s, like)) {
+            if (!s.isEmpty() && KuvaItemData.sameItemSameData(s, like)) {
                 int take = Math.min(s.getCount(), room);
                 if (slot.isEmpty()) {
                     slot = like.copyWithCount(take);
