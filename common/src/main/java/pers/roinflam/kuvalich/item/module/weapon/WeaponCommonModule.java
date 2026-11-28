@@ -21,6 +21,7 @@ import pers.roinflam.kuvalich.utils.RandomUtil;
 import java.util.ArrayList;
 import java.util.List;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 
 /**
  * 青铜级武器模组（1.20.1版本）
@@ -60,7 +61,7 @@ public class WeaponCommonModule extends AbstractWeaponModule {
      */
     public static ItemStack getRandomModule() {
         ItemStack itemStack = new ItemStack(KuvaLichItems.ITEM_COMMON_MODULE.get());
-        itemStack.setHoverName(net.minecraft.network.chat.Component.translatable("kuvaweapon.item_type_random.name"));
+        KuvaItemData.setName(itemStack, net.minecraft.network.chat.Component.translatable("kuvaweapon.item_type_random.name"));
         AbstractModule.setRandom(itemStack, true);
         return itemStack;
     }

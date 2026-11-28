@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.item.module.weapon;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -17,6 +16,7 @@ import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.config.ModuleConfig;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.utils.RandomUtil;
 
@@ -49,6 +49,8 @@ import pers.roinflam.kuvalich.platform.Services;
  * Universal mode allows both melee and remote attributes in a single mixed pool
  */
 public class WeaponRivenModule extends AbstractWeaponModule {
+    private static final String MODULE_TAG = Reference.MOD_ID + "_modules";
+
     private static final String[] PREFIXES = {"Croni", "Sati", "Vexi", "Locti", "Magna", "Crita", "Geli", "Rupti", "Arma", "Venxi", "Furi", "Praesi", "Nexi", "Draco", "Spira", "Phasa", "Lunari", "Solara", "Terron", "Aquix", "Ventra", "Ignis", "Frosti", "Voltic", "Plasma", "Ethera", "Radi", "Mortal", "Divin", "Spectra", "Celest", "Infern", "Obliv", "Eclip", "Cosmi", "Stella", "Astron", "Nebula", "Galax", "Orbit", "Nova", "Lunar", "Solar", "Comet", "Astro", "Stellar", "Void", "Quantum", "Gluon", "Gravi", "Photon", "Pulsar", "Quark", "Radian", "Sigma", "Tau", "Upsilon", "Vecti", "Warp", "Xenon", "Yotta", "Zetta", "Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota", "Kappa", "Lambda", "Mu", "Nu", "Xi", "Omicron", "Pi", "Rho", "Sigma", "Tau", "Upsilon", "Phi", "Chi", "Psi", "Omega", "Axion", "Baryon", "Charm", "Dynami", "Electro", "Fluxi", "Gyro", "Halo", "Ioni", "Joule", "Kineti", "Lepto", "Mytho", "Neuro", "Omni", "Penta", "Quanta", "Retro", "Syntho", "Tri", "Umbra", "Vecta", "Wyrm", "Xero", "Yield", "Zephyr"};
 
     private static final String[] SUFFIXES = {"cron", "ata", "icor", "tis", "tron", "cak", "nus", "vex", "mira", "ton", "sera", "phix", "gara", "luxe", "moto", "zora", "fyre", "glacia", "volt", "terra", "aqua", "nebula", "stellar", "cosmo", "sol", "lunar", "astral", "void", "nether", "ether", "flux", "halo", "vortex", "quantum", "sigma", "omega", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa", "lambda", "mu", "nu", "xi", "omicron", "pi", "rho", "sigma", "tau", "upsilon", "phi", "chi", "psi", "omega", "alpha", "beta", "axion", "baryon", "charm", "dynami", "electro", "fluxi", "gyro", "halo", "ioni", "joule", "kineti", "lepto", "mytho", "neuro", "omni", "penta", "quanta", "retro", "syntho", "tri", "umbra", "vecta", "wyrm", "xero", "yield", "zephyr", "ara", "bolo", "ceta", "dome", "ergo", "foti", "glow", "hype", "ille", "juno", "kilo", "lima", "mote", "nano", "oxi", "pico", "quark", "rune", "solo", "tome", "uni", "volo", "watt", "xene", "yotta", "zetta"};
@@ -125,7 +127,7 @@ public class WeaponRivenModule extends AbstractWeaponModule {
         //    注意：已经存在于玩家背包里的老卡，NBT 里仍是 §5 的旧格式，
         //    setHoverName 是生成瞬间烘焙进 display.Name 的快照，无法也不应回溯改写；
         //    两种格式都能正常显示颜色，全树也没有任何地方拿这个名字做格式匹配（已核实）。
-        itemStack.setHoverName(Component.literal(Component.translatable("kuvaweapon.item_type_riven_random.name").getString())
+        KuvaItemData.setName(itemStack, Component.literal(Component.translatable("kuvaweapon.item_type_riven_random.name").getString())
                 .withStyle(KuvaPalette.style(KuvaPalette.rarity(4))));
         AbstractModule.setRandom(itemStack, true);
         return itemStack;
@@ -167,25 +169,15 @@ public class WeaponRivenModule extends AbstractWeaponModule {
     }
 
     public static void setRivenMode(ItemStack itemStack, int mode) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        CompoundTag kuvalichModule = tag.getCompound(Reference.MOD_ID + "_modules");
-        kuvalichModule.putInt("RivenMode", mode);
-        tag.put(Reference.MOD_ID + "_modules", kuvalichModule);
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.putInt("RivenMode", mode));
     }
 
     public static int getRivenMode(ItemStack itemStack) {
-        // 只读：必须用 getTag()。getOrCreateTag() 会给没有 NBT 的物品塞一个空 {} 标签，
-        //    而 ItemStack 比较 NBT 时 null != {}，物品会因此再也堆叠不起来。
-        CompoundTag tag = itemStack.getTag();
-        if (tag == null) {
-            return MODE_MELEE;
+        if (KuvaItemData.has(itemStack, MODULE_TAG, "RivenMode")) {
+            return KuvaItemData.getInt(itemStack, MODULE_TAG, "RivenMode", 0);
         }
-        CompoundTag kuvalichModule = tag.getCompound(Reference.MOD_ID + "_modules");
-        if (kuvalichModule.contains("RivenMode")) {
-            return kuvalichModule.getInt("RivenMode");
-        }
-        if (kuvalichModule.contains("Melee")) {
-            return kuvalichModule.getBoolean("Melee") ? MODE_MELEE : MODE_REMOTE;
+        if (KuvaItemData.has(itemStack, MODULE_TAG, "Melee")) {
+            return KuvaItemData.getBoolean(itemStack, MODULE_TAG, "Melee", false) ? MODE_MELEE : MODE_REMOTE;
         }
         return MODE_MELEE;
     }
@@ -268,7 +260,7 @@ public class WeaponRivenModule extends AbstractWeaponModule {
         }
 
         ItemStack itemStack = new ItemStack(KuvaLichItems.ITEM_RIVEN_MODULE.get());
-        itemStack.setHoverName(Component.literal(getRivenNamePrefix(rivenMode) + " " + generateRivenName())
+        KuvaItemData.setName(itemStack, Component.literal(getRivenNamePrefix(rivenMode) + " " + generateRivenName())
                 .withStyle(KuvaPalette.style(KuvaPalette.rarity(4))));
         setTrend(itemStack, trend);
         setCycle(itemStack, cycleNumber + 1);
@@ -550,37 +542,19 @@ public class WeaponRivenModule extends AbstractWeaponModule {
     }
 
     public static void setCycle(ItemStack itemStack, int cycleNumber) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        CompoundTag kuvalichModule = tag.getCompound(Reference.MOD_ID + "_modules");
-        kuvalichModule.putInt("Cycle", cycleNumber);
-        tag.put(Reference.MOD_ID + "_modules", kuvalichModule);
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.putInt("Cycle", cycleNumber));
     }
 
     public static int getCycle(ItemStack itemStack) {
-        // 只读：必须用 getTag()。getOrCreateTag() 会给没有 NBT 的物品塞一个空 {} 标签，
-        //    而 ItemStack 比较 NBT 时 null != {}，物品会因此再也堆叠不起来。
-        CompoundTag tag = itemStack.getTag();
-        if (tag == null) {
-            return 0;
-        }
-        return tag.getCompound(Reference.MOD_ID + "_modules").getInt("Cycle");
+        return KuvaItemData.getInt(itemStack, MODULE_TAG, "Cycle", 0);
     }
 
     private static void setTrend(ItemStack itemStack, int trend) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        CompoundTag kuvalichModule = tag.getCompound(Reference.MOD_ID + "_modules");
-        kuvalichModule.putInt("Trend", trend);
-        tag.put(Reference.MOD_ID + "_modules", kuvalichModule);
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.putInt("Trend", trend));
     }
 
     public static int getTrend(ItemStack itemStack) {
-        // 只读：必须用 getTag()。getOrCreateTag() 会给没有 NBT 的物品塞一个空 {} 标签，
-        //    而 ItemStack 比较 NBT 时 null != {}，物品会因此再也堆叠不起来。
-        CompoundTag tag = itemStack.getTag();
-        if (tag == null) {
-            return 0;
-        }
-        return tag.getCompound(Reference.MOD_ID + "_modules").getInt("Trend");
+        return KuvaItemData.getInt(itemStack, MODULE_TAG, "Trend", 0);
     }
 
     public static void registerCreativeTabItems(CreativeModeTab.Output output) {

@@ -4,6 +4,7 @@ import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.item.LichReliquary;
 import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 
 import java.util.function.Predicate;
 
@@ -45,10 +46,10 @@ public final class TaczGunEnhanceUtil {
      * @return 强化次数，无标签时返回0
      */
     public static int getEnhanceCount(ItemStack gunStack) {
-        if (gunStack.isEmpty() || !gunStack.hasTag()) {
+        if (gunStack.isEmpty()) {
             return 0;
         }
-        return gunStack.getTag().getInt(TAG_ENHANCE_COUNT);
+        return KuvaItemData.getInt(gunStack, TAG_ENHANCE_COUNT, 0);
     }
 
     /**
@@ -58,7 +59,7 @@ public final class TaczGunEnhanceUtil {
      * @param count    强化次数
      */
     public static void setEnhanceCount(ItemStack gunStack, int count) {
-        gunStack.getOrCreateTag().putInt(TAG_ENHANCE_COUNT, Math.max(0, count));
+        KuvaItemData.update(gunStack, tag -> tag.putInt(TAG_ENHANCE_COUNT, Math.max(0, count)));
     }
 
     // ==================== 伤害计算 ====================

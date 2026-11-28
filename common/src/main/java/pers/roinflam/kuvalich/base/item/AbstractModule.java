@@ -6,6 +6,7 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nonnull;
@@ -38,6 +39,8 @@ public abstract class AbstractModule extends Item {
         super(properties.stacksTo(1)); // 设置最大堆叠数为1 / Set max stack size to 1
     }
 
+    private static final String MODULE_TAG = Reference.MOD_ID + "_modules";
+
     public abstract boolean isWarframe();
 
     // ========== 原有方法（API已更新）==========
@@ -46,16 +49,14 @@ public abstract class AbstractModule extends Item {
         if (itemStack == null || itemStack.isEmpty()) {
             return false;
         }
-        CompoundTag tag = itemStack.getTagElement(Reference.MOD_ID + "_modules");
-        return tag != null && tag.getBoolean("Random");
+        return KuvaItemData.getBoolean(itemStack, MODULE_TAG, "Random", false);
     }
 
     public static void setRandom(ItemStack itemStack, boolean random) {
         if (itemStack == null || itemStack.isEmpty()) {
             return;
         }
-        CompoundTag kuvalichModule = itemStack.getOrCreateTagElement(Reference.MOD_ID + "_modules");
-        kuvalichModule.putBoolean("Random", random);
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.putBoolean("Random", random));
     }
 
     /**
@@ -73,23 +74,23 @@ public abstract class AbstractModule extends Item {
             return Collections.emptySet();
         }
 
-        CompoundTag moduleNbt = itemStack.getTagElement(Reference.MOD_ID + "_modules");
-        if (moduleNbt == null) {
-            return Collections.emptySet();
-        }
+        return KuvaItemData.readRaw(itemStack, tag -> {
+            if (!tag.contains(MODULE_TAG, Tag.TAG_COMPOUND)) {
+                return Collections.<Map.Entry<String, Double>>emptySet();
+            }
+            Map<String, Double> attributeMap = new LinkedHashMap<>();
+            ListTag attributeList = tag.getCompound(MODULE_TAG).getList("attributeList", Tag.TAG_COMPOUND);
 
-        Map<String, Double> attributeMap = new LinkedHashMap<>();
-        ListTag attributeList = moduleNbt.getList("attributeList", Tag.TAG_COMPOUND);
+            for (int i = 0; i < attributeList.size(); i++) {
+                CompoundTag attributeTag = attributeList.getCompound(i);
+                attributeMap.put(
+                        attributeTag.getString("attributeType"),
+                        attributeTag.getDouble("attributeValue")
+                );
+            }
 
-        for (int i = 0; i < attributeList.size(); i++) {
-            CompoundTag attributeTag = attributeList.getCompound(i);
-            attributeMap.put(
-                    attributeTag.getString("attributeType"),
-                    attributeTag.getDouble("attributeValue")
-            );
-        }
-
-        return attributeMap.entrySet();
+            return attributeMap.entrySet();
+        }, Collections.emptySet());
     }
 
     public static void addAttributes(ItemStack itemStack, String attributeType, double attributeValue) {
@@ -97,31 +98,30 @@ public abstract class AbstractModule extends Item {
             return;
         }
 
-        CompoundTag kuvalichModule = itemStack.getOrCreateTagElement(Reference.MOD_ID + "_modules");
-        ListTag attributeList = kuvalichModule.getList("attributeList", Tag.TAG_COMPOUND);
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, kuvalichModule -> {
+            ListTag attributeList = kuvalichModule.getList("attributeList", Tag.TAG_COMPOUND);
 
-        CompoundTag attributeTag = new CompoundTag();
-        attributeTag.putString("attributeType", attributeType);
-        attributeTag.putDouble("attributeValue", attributeValue);
-        attributeList.add(attributeTag);
+            CompoundTag attributeTag = new CompoundTag();
+            attributeTag.putString("attributeType", attributeType);
+            attributeTag.putDouble("attributeValue", attributeValue);
+            attributeList.add(attributeTag);
 
-        kuvalichModule.put("attributeList", attributeList);
+            kuvalichModule.put("attributeList", attributeList);
+        });
     }
 
     public static void setType(ItemStack itemStack, String type) {
         if (itemStack == null || itemStack.isEmpty()) {
             return;
         }
-        CompoundTag kuvalichModule = itemStack.getOrCreateTagElement(Reference.MOD_ID + "_modules");
-        kuvalichModule.putString("type", type);
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.putString("type", type));
     }
 
     public static String getType(ItemStack itemStack) {
         if (itemStack == null || itemStack.isEmpty()) {
             return "";
         }
-        CompoundTag kuvalichModule = itemStack.getTagElement(Reference.MOD_ID + "_modules");
-        return kuvalichModule != null ? kuvalichModule.getString("type") : "";
+        return KuvaItemData.getString(itemStack, MODULE_TAG, "type", "");
     }
 
     // ========== 冲突标签系统（API已更新）==========
@@ -131,7 +131,6 @@ public abstract class AbstractModule extends Item {
             return;
         }
 
-        CompoundTag kuvalichModule = itemStack.getOrCreateTagElement(Reference.MOD_ID + "_modules");
         ListTag tagList = new ListTag();
 
         for (String tag : tags) {
@@ -140,7 +139,7 @@ public abstract class AbstractModule extends Item {
             }
         }
 
-        kuvalichModule.put("conflictTags", tagList);
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.put("conflictTags", tagList));
     }
 
     public static void setConflictTags(ItemStack itemStack, String... tags) {
@@ -152,12 +151,11 @@ public abstract class AbstractModule extends Item {
             return Collections.emptyList();
         }
 
-        CompoundTag kuvalichModule = itemStack.getTagElement(Reference.MOD_ID + "_modules");
-        if (kuvalichModule == null || !kuvalichModule.contains("conflictTags")) {
+        if (!KuvaItemData.has(itemStack, MODULE_TAG, "conflictTags")) {
             return Collections.emptyList();
         }
 
-        ListTag tagList = kuvalichModule.getList("conflictTags", Tag.TAG_STRING);
+        ListTag tagList = KuvaItemData.getListCopy(itemStack, MODULE_TAG, "conflictTags", Tag.TAG_STRING);
         List<String> result = new ArrayList<>();
 
         for (int i = 0; i < tagList.size(); i++) {

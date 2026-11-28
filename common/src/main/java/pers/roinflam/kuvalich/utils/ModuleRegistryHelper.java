@@ -89,7 +89,7 @@ public class ModuleRegistryHelper {
         }
 
         ItemStack itemStack = new ItemStack(item);
-        itemStack.setHoverName(net.minecraft.network.chat.Component.translatable(translationKey));
+        KuvaItemData.setName(itemStack, net.minecraft.network.chat.Component.translatable(translationKey));
 
         // 分别读取两套倍率，默认均为1.0互不干扰
         // Read both multipliers separately, both default to 1.0 and are independent

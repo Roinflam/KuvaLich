@@ -20,6 +20,7 @@ import pers.roinflam.kuvalich.utils.RandomUtil;
 import java.util.ArrayList;
 import java.util.List;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 
 /**
  * 青铜级战甲模组（1.20.1版本）
@@ -36,7 +37,7 @@ public class WarframeCommonModule extends AbstractWarframeModule {
 
     public static ItemStack getRandomModule() {
         ItemStack itemStack = new ItemStack(KuvaLichItems.WARFRAME_COMMON_MODULE.get());
-        itemStack.setHoverName(net.minecraft.network.chat.Component.translatable("kuvaweapon.warframe_type_random.name"));
+        KuvaItemData.setName(itemStack, net.minecraft.network.chat.Component.translatable("kuvaweapon.warframe_type_random.name"));
         AbstractModule.setRandom(itemStack, true);
         return itemStack;
     }

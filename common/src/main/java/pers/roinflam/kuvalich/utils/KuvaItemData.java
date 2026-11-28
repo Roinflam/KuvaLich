@@ -117,7 +117,7 @@ public final class KuvaItemData {
      * readRaw 登记表。回调拿到的是物品上的原 tag，不拷贝，只许读；只给每 tick / 每帧都要读、拷不起的地方用。
      * 新加调用点先登记在这里，源码检查照这张表放行：
      *   module/weapon/WeaponModuleHandler.java   getModules（射速每 tick 读 8 张卡）
-     *   ephemera/EphemeraItem.java               模型谓词和物品染色每帧调的读法
+     *   base/item/AbstractModule.java            getAttributes（每 tick 按卡读词条列表）
      */
     /**
      * 物品没有 tag 时直接给 {@code ifAbsent}，不建。回调的返回值不许是 {@link Tag}，

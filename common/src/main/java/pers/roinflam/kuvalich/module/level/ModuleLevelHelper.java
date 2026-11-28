@@ -1,7 +1,6 @@
 package pers.roinflam.kuvalich.module.level;
 
 import pers.roinflam.kuvalich.fx.ModuleRevealFx;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -12,6 +11,7 @@ import pers.roinflam.kuvalich.event.ModuleDiscoveryHandler;
 import pers.roinflam.kuvalich.item.module.weapon.*;
 import pers.roinflam.kuvalich.item.module.warframe.*;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -54,9 +54,8 @@ public final class ModuleLevelHelper {
     public static int getModuleLevel(ItemStack moduleStack) {
         if (!isLevelSystemEnabled()) { return getMaxLevel(); }
         if (moduleStack == null || moduleStack.isEmpty()) { return 1; }
-        CompoundTag moduleTag = moduleStack.getTagElement(MODULE_TAG);
-        if (moduleTag == null || !moduleTag.contains(LEVEL_KEY)) { return 1; }
-        int level = moduleTag.getInt(LEVEL_KEY);
+        if (!KuvaItemData.has(moduleStack, MODULE_TAG, LEVEL_KEY)) { return 1; }
+        int level = KuvaItemData.getInt(moduleStack, MODULE_TAG, LEVEL_KEY, 0);
         return Math.max(1, Math.min(level, getMaxLevel()));
     }
 
@@ -66,8 +65,7 @@ public final class ModuleLevelHelper {
     public static void setModuleLevel(ItemStack moduleStack, int level) {
         if (moduleStack == null || moduleStack.isEmpty()) { return; }
         int clampedLevel = Math.max(1, Math.min(level, getMaxLevel()));
-        CompoundTag moduleTag = moduleStack.getOrCreateTagElement(MODULE_TAG);
-        moduleTag.putInt(LEVEL_KEY, clampedLevel);
+        KuvaItemData.updateSub(moduleStack, MODULE_TAG, t -> t.putInt(LEVEL_KEY, clampedLevel));
     }
 
     /**
@@ -82,8 +80,7 @@ public final class ModuleLevelHelper {
      */
     public static boolean hasLevelTag(ItemStack moduleStack) {
         if (moduleStack == null || moduleStack.isEmpty()) { return false; }
-        CompoundTag moduleTag = moduleStack.getTagElement(MODULE_TAG);
-        return moduleTag != null && moduleTag.contains(LEVEL_KEY);
+        return KuvaItemData.has(moduleStack, MODULE_TAG, LEVEL_KEY);
     }
 
     // ==================== 配置读取 ====================

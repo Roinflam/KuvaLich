@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.item.module.warframe;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -18,6 +17,7 @@ import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.config.ModuleConfig;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.utils.RandomUtil;
 
@@ -38,6 +38,8 @@ import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
  *    正面词条池不受影响，击杀叠层词条仍可正常作为正面词条洗出。
  */
 public class WarframeRivenModule extends AbstractWarframeModule {
+    private static final String MODULE_TAG = Reference.MOD_ID + "_modules";
+
     private static final String[] PREFIXES = {"Croni", "Sati", "Vexi", "Locti", "Magna", "Crita", "Geli", "Rupti", "Arma", "Venxi", "Furi", "Praesi", "Nexi", "Draco", "Spira", "Phasa", "Lunari", "Solara", "Terron", "Aquix", "Ventra", "Ignis", "Frosti", "Voltic", "Plasma", "Ethera", "Radi", "Mortal", "Divin", "Spectra", "Celest", "Infern", "Obliv", "Eclip", "Cosmi", "Stella", "Astron", "Nebula", "Galax", "Orbit", "Nova", "Lunar", "Solar", "Comet", "Astro", "Stellar", "Void", "Quantum", "Gluon", "Gravi", "Photon", "Pulsar", "Quark", "Radian", "Sigma", "Tau", "Upsilon", "Vecti", "Warp", "Xenon", "Yotta", "Zetta", "Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota", "Kappa", "Lambda", "Mu", "Nu", "Xi", "Omicron", "Pi", "Rho", "Sigma", "Tau", "Upsilon", "Phi", "Chi", "Psi", "Omega", "Axion", "Baryon", "Charm", "Dynami", "Electro", "Fluxi", "Gyro", "Halo", "Ioni", "Joule", "Kineti", "Lepto", "Mytho", "Neuro", "Omni", "Penta", "Quanta", "Retro", "Syntho", "Tri", "Umbra", "Vecta", "Wyrm", "Xero", "Yield", "Zephyr"};
 
     private static final String[] SUFFIXES = {"cron", "ata", "icor", "tis", "tron", "cak", "nus", "vex", "mira", "ton", "sera", "phix", "gara", "luxe", "moto", "zora", "fyre", "glacia", "volt", "terra", "aqua", "nebula", "stellar", "cosmo", "sol", "lunar", "astral", "void", "nether", "ether", "flux", "halo", "vortex", "quantum", "sigma", "omega", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa", "lambda", "mu", "nu", "xi", "omicron", "pi", "rho", "sigma", "tau", "upsilon", "phi", "chi", "psi", "omega", "alpha", "beta", "axion", "baryon", "charm", "dynami", "electro", "fluxi", "gyro", "halo", "ioni", "joule", "kineti", "lepto", "mytho", "neuro", "omni", "penta", "quanta", "retro", "syntho", "tri", "umbra", "vecta", "wyrm", "xero", "yield", "zephyr", "ara", "bolo", "ceta", "dome", "ergo", "foti", "glow", "hype", "ille", "juno", "kilo", "lima", "mote", "nano", "oxi", "pico", "quark", "rune", "solo", "tome", "uni", "volo", "watt", "xene", "yotta", "zetta"};
@@ -70,7 +72,7 @@ public class WarframeRivenModule extends AbstractWarframeModule {
         //    注意：已经存在于玩家背包里的老卡，NBT 里仍是 §5 的旧格式，
         //    setHoverName 是生成瞬间烘焙进 display.Name 的快照，无法也不应回溯改写；
         //    两种格式都能正常显示颜色，全树也没有任何地方拿这个名字做格式匹配（已核实）。
-        itemStack.setHoverName(Component.literal(Component.translatable("kuvaweapon.warframe_type_riven_random.name").getString())
+        KuvaItemData.setName(itemStack, Component.literal(Component.translatable("kuvaweapon.warframe_type_riven_random.name").getString())
                 .withStyle(KuvaPalette.style(KuvaPalette.rarity(4))));
         AbstractModule.setRandom(itemStack, true);
         return itemStack;
@@ -111,7 +113,7 @@ public class WarframeRivenModule extends AbstractWarframeModule {
         }
 
         ItemStack itemStack = new ItemStack(KuvaLichItems.WARFRAME_RIVEN_MODULE.get());
-        itemStack.setHoverName(Component.literal("Warframe " + generateRivenName())
+        KuvaItemData.setName(itemStack, Component.literal("Warframe " + generateRivenName())
                 .withStyle(KuvaPalette.style(KuvaPalette.rarity(4))));
         setTrend(itemStack, trend);
         setCycle(itemStack, cycleNumber + 1);
@@ -309,37 +311,19 @@ public class WarframeRivenModule extends AbstractWarframeModule {
     }
 
     public static void setCycle(ItemStack itemStack, int cycleNumber) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        CompoundTag kuvalichModule = tag.getCompound(Reference.MOD_ID + "_modules");
-        kuvalichModule.putInt("Cycle", cycleNumber);
-        tag.put(Reference.MOD_ID + "_modules", kuvalichModule);
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.putInt("Cycle", cycleNumber));
     }
 
     public static int getCycle(ItemStack itemStack) {
-        // 只读：必须用 getTag()。getOrCreateTag() 会给没有 NBT 的物品塞一个空 {} 标签，
-        //    而 ItemStack 比较 NBT 时 null != {}，物品会因此再也堆叠不起来。
-        CompoundTag tag = itemStack.getTag();
-        if (tag == null) {
-            return 0;
-        }
-        return tag.getCompound(Reference.MOD_ID + "_modules").getInt("Cycle");
+        return KuvaItemData.getInt(itemStack, MODULE_TAG, "Cycle", 0);
     }
 
     private static void setTrend(ItemStack itemStack, int trend) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        CompoundTag kuvalichModule = tag.getCompound(Reference.MOD_ID + "_modules");
-        kuvalichModule.putInt("Trend", trend);
-        tag.put(Reference.MOD_ID + "_modules", kuvalichModule);
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.putInt("Trend", trend));
     }
 
     public static int getTrend(ItemStack itemStack) {
-        // 只读：必须用 getTag()。getOrCreateTag() 会给没有 NBT 的物品塞一个空 {} 标签，
-        //    而 ItemStack 比较 NBT 时 null != {}，物品会因此再也堆叠不起来。
-        CompoundTag tag = itemStack.getTag();
-        if (tag == null) {
-            return 0;
-        }
-        return tag.getCompound(Reference.MOD_ID + "_modules").getInt("Trend");
+        return KuvaItemData.getInt(itemStack, MODULE_TAG, "Trend", 0);
     }
 
     /**

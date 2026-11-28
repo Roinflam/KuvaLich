@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 
 /**
  * 自定义模组管理器
@@ -422,8 +423,7 @@ public class CustomModuleManager {
 
         // ========== 处理颜色代码并设置显示名称 / Process color codes and set display name ==========
         String displayName = translateColorCodes(entry.name);
-        // 1.20.1中使用setHoverName
-        stack.setHoverName(Component.literal(displayName));
+        KuvaItemData.setName(stack, Component.literal(displayName));
 
         // 添加属性
         for (Map.Entry<String, Double> attr : entry.attributes.entrySet()) {

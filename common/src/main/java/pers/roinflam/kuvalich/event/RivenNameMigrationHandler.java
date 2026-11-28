@@ -12,6 +12,7 @@ import pers.roinflam.kuvalich.item.module.warframe.WarframeRivenModule;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 
 /**
  * 把老裂罅卡的卡名从「§ 颜色码内嵌」迁移成组件级样式
@@ -91,7 +92,7 @@ public class RivenNameMigrationHandler {
             return false;
         }
         // 没有自定义名字的（比如未鉴定的随机卡）不碰
-        if (!stack.hasCustomHoverName()) return false;
+        if (!KuvaItemData.hasName(stack)) return false;
 
         String raw = stack.getHoverName().getString();
         if (raw.isEmpty() || raw.charAt(0) != LEGACY_PREFIX) return false;
@@ -99,7 +100,7 @@ public class RivenNameMigrationHandler {
         String stripped = stripLegacyCodes(raw);
         if (stripped.isEmpty()) return false;
 
-        stack.setHoverName(Component.literal(stripped)
+        KuvaItemData.setName(stack, Component.literal(stripped)
                 .withStyle(KuvaPalette.style(KuvaPalette.rarity(4))));
         return true;
     }

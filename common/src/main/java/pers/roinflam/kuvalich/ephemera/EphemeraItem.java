@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 
 import java.util.ArrayList;
@@ -50,32 +51,28 @@ public class EphemeraItem extends Item {
 
     public static ItemStack create(EphemeraType type, String element, String origin) {
         ItemStack stack = new ItemStack(KuvaLichItems.EPHEMERA.get());
-        CompoundTag tag = stack.getOrCreateTag();
-        tag.putString(TAG_TYPE, type.id());
-        tag.putString(TAG_ELEMENT, EphemeraType.normalizeElement(element));
-        if (origin != null && !origin.isEmpty()) {
-            tag.putString(TAG_ORIGIN, origin);
-        }
+        KuvaItemData.update(stack, tag -> {
+            tag.putString(TAG_TYPE, type.id());
+            tag.putString(TAG_ELEMENT, EphemeraType.normalizeElement(element));
+            if (origin != null && !origin.isEmpty()) {
+                tag.putString(TAG_ORIGIN, origin);
+            }
+        });
         return stack;
     }
 
-    // 读的时候一律不 getOrCreateTag：只读处建空 tag 会让同一件物品前后 NBT 不等，堆叠和比较都出问题
-
     @Nullable
     public static EphemeraType getType(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        return tag == null ? null : EphemeraType.byId(tag.getString(TAG_TYPE));
+        return EphemeraType.byId(KuvaItemData.getString(stack, TAG_TYPE, ""));
     }
 
     /** 缺键或不认识的元素按默认元素 */
     public static String getElement(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        return EphemeraType.normalizeElement(tag == null ? null : tag.getString(TAG_ELEMENT));
+        return EphemeraType.normalizeElement(KuvaItemData.getString(stack, TAG_ELEMENT, ""));
     }
 
     public static String getOrigin(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        return tag == null ? "" : tag.getString(TAG_ORIGIN);
+        return KuvaItemData.getString(stack, TAG_ORIGIN, "");
     }
 
     public static int getColor1(ItemStack stack) {
@@ -87,50 +84,42 @@ public class EphemeraItem extends Item {
     }
 
     public static int getGradient(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        return tag == null || !tag.contains(TAG_GRADIENT, Tag.TAG_ANY_NUMERIC)
-                ? GRADIENT_OFF : clampGradient(tag.getInt(TAG_GRADIENT));
+        return KuvaItemData.has(stack, TAG_GRADIENT, Tag.TAG_ANY_NUMERIC)
+                ? clampGradient(KuvaItemData.getInt(stack, TAG_GRADIENT, 0)) : GRADIENT_OFF;
     }
 
     public static float getScale(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        return tag == null || !tag.contains(TAG_SCALE, Tag.TAG_ANY_NUMERIC) ? 1.0F : clampScale(tag.getFloat(TAG_SCALE));
+        return KuvaItemData.has(stack, TAG_SCALE, Tag.TAG_ANY_NUMERIC)
+                ? clampScale(KuvaItemData.getFloat(stack, TAG_SCALE, 0.0F)) : 1.0F;
     }
 
     public static float getYOffset(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        return tag == null || !tag.contains(TAG_Y_OFFSET, Tag.TAG_ANY_NUMERIC)
-                ? 0.0F : clampYOffset(tag.getFloat(TAG_Y_OFFSET));
+        return KuvaItemData.has(stack, TAG_Y_OFFSET, Tag.TAG_ANY_NUMERIC)
+                ? clampYOffset(KuvaItemData.getFloat(stack, TAG_Y_OFFSET, 0.0F)) : 0.0F;
     }
 
     public static void setColors(ItemStack stack, int color1, int color2) {
-        CompoundTag tag = stack.getOrCreateTag();
-        tag.putInt(TAG_COLOR1, clampColor(color1));
-        tag.putInt(TAG_COLOR2, clampColor(color2));
+        KuvaItemData.update(stack, tag -> {
+            tag.putInt(TAG_COLOR1, clampColor(color1));
+            tag.putInt(TAG_COLOR2, clampColor(color2));
+        });
     }
 
     public static void setGradient(ItemStack stack, int gradient) {
-        stack.getOrCreateTag().putInt(TAG_GRADIENT, clampGradient(gradient));
+        KuvaItemData.update(stack, tag -> tag.putInt(TAG_GRADIENT, clampGradient(gradient)));
     }
 
     public static void setScale(ItemStack stack, float scale) {
-        stack.getOrCreateTag().putFloat(TAG_SCALE, clampScale(scale));
+        KuvaItemData.update(stack, tag -> tag.putFloat(TAG_SCALE, clampScale(scale)));
     }
 
     public static void setYOffset(ItemStack stack, float yOffset) {
-        stack.getOrCreateTag().putFloat(TAG_Y_OFFSET, clampYOffset(yOffset));
+        KuvaItemData.update(stack, tag -> tag.putFloat(TAG_Y_OFFSET, clampYOffset(yOffset)));
     }
 
     /** 恢复默认：颜色、渐变、大小、高度的键全删掉，读出来就是缺省值 */
     public static void resetLook(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        if (tag != null) {
-            tag.remove(TAG_COLOR1);
-            tag.remove(TAG_COLOR2);
-            tag.remove(TAG_GRADIENT);
-            tag.remove(TAG_SCALE);
-            tag.remove(TAG_Y_OFFSET);
-        }
+        KuvaItemData.remove(stack, TAG_COLOR1, TAG_COLOR2, TAG_GRADIENT, TAG_SCALE, TAG_Y_OFFSET);
     }
 
     /**
@@ -139,22 +128,23 @@ public class EphemeraItem extends Item {
      */
     public static void applyLook(ItemStack stack, int color1, int color2, int gradient, float scale, float yOffset) {
         int def = EphemeraType.defaultColor(getElement(stack));
-        CompoundTag tag = stack.getOrCreateTag();
-        putOrRemove(tag, TAG_COLOR1, clampColor(color1), def);
-        putOrRemove(tag, TAG_COLOR2, clampColor(color2), def);
-        putOrRemove(tag, TAG_GRADIENT, clampGradient(gradient), GRADIENT_OFF);
         float s = quantize(clampScale(scale));
-        if (s == 1.0F) {
-            tag.remove(TAG_SCALE);
-        } else {
-            tag.putFloat(TAG_SCALE, s);
-        }
         float y = quantize(clampYOffset(yOffset));
-        if (y == 0.0F) {
-            tag.remove(TAG_Y_OFFSET);
-        } else {
-            tag.putFloat(TAG_Y_OFFSET, y);
-        }
+        KuvaItemData.update(stack, tag -> {
+            putOrRemove(tag, TAG_COLOR1, clampColor(color1), def);
+            putOrRemove(tag, TAG_COLOR2, clampColor(color2), def);
+            putOrRemove(tag, TAG_GRADIENT, clampGradient(gradient), GRADIENT_OFF);
+            if (s == 1.0F) {
+                tag.remove(TAG_SCALE);
+            } else {
+                tag.putFloat(TAG_SCALE, s);
+            }
+            if (y == 0.0F) {
+                tag.remove(TAG_Y_OFFSET);
+            } else {
+                tag.putFloat(TAG_Y_OFFSET, y);
+            }
+        });
     }
 
     private static void putOrRemove(CompoundTag tag, String key, int value, int def) {
@@ -172,15 +162,14 @@ public class EphemeraItem extends Item {
 
     /** 颜色、渐变、大小、高度里有调过的 */
     public static boolean isTuned(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        return tag != null && (tag.contains(TAG_COLOR1) || tag.contains(TAG_COLOR2) || tag.contains(TAG_GRADIENT)
-                || tag.contains(TAG_SCALE) || tag.contains(TAG_Y_OFFSET));
+        return KuvaItemData.has(stack, TAG_COLOR1) || KuvaItemData.has(stack, TAG_COLOR2)
+                || KuvaItemData.has(stack, TAG_GRADIENT) || KuvaItemData.has(stack, TAG_SCALE)
+                || KuvaItemData.has(stack, TAG_Y_OFFSET);
     }
 
     private static int readColor(ItemStack stack, String key) {
-        CompoundTag tag = stack.getTag();
-        if (tag != null && tag.contains(key, Tag.TAG_ANY_NUMERIC)) {
-            return clampColor(tag.getInt(key));
+        if (KuvaItemData.has(stack, key, Tag.TAG_ANY_NUMERIC)) {
+            return clampColor(KuvaItemData.getInt(stack, key, 0));
         }
         return getType(stack) == null ? KuvaPalette.LICH : EphemeraType.defaultColor(getElement(stack));
     }
