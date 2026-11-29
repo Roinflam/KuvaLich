@@ -51,6 +51,15 @@ dependencies {
     testRuntimeOnly 'org.slf4j:slf4j-api:2.0.9'
 }
 
+// 存读、网络的单测要真跑原版的编解码器（Bootstrap 后建注册表），原版和 main 的 compileOnly 依赖都要进测试类路径
+sourceSets {
+    test {
+        compileClasspath += sourceSets.main.compileClasspath
+        // 运行类路径另要 main 的：原版的语言文件等资源只在那边（Bootstrap 会读 en_us.json）
+        runtimeClasspath += sourceSets.main.compileClasspath + sourceSets.main.runtimeClasspath
+    }
+}
+
 test {
     useJUnitPlatform()
 }
