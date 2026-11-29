@@ -331,11 +331,10 @@ public final class EphemeraRenderer {
             int first = (order != null ? order[k] : k) * 4;
             for (int v = first; v < first + 4; v++) {
                 int argb = c[v];
-                vc.vertex(m, p[v * 3], p[v * 3 + 1], p[v * 3 + 2])
-                        .uv(uv[v * 2], uv[v * 2 + 1])
-                        .color((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, argb >>> 24)
-                        .uv2(0xF000F0)
-                        .endVertex();
+                vc.addVertex(m, p[v * 3], p[v * 3 + 1], p[v * 3 + 2])
+                        .setUv(uv[v * 2], uv[v * 2 + 1])
+                        .setColor((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, argb >>> 24)
+                        .setLight(0xF000F0);
             }
         }
         buffers.endBatch(type);

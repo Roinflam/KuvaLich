@@ -5,9 +5,9 @@ import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.base.entity.KuvaBodyAnim;
 import pers.roinflam.kuvalich.mercy.MercyState;
 import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
-import software.bernie.geckolib.core.animation.AnimationProcessor;
-import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.animation.AnimationProcessor;
+import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 import org.jetbrains.annotations.Nullable;
@@ -70,7 +70,7 @@ final class KuvaPoseLayer {
     static final class Additive {
         /** 转头 3 + 点头 2 + 立绘抬胳膊最多 6 */
         private static final int MAX = 12;
-        private final CoreGeoBone[] bone = new CoreGeoBone[MAX];
+        private final GeoBone[] bone = new GeoBone[MAX];
         private final int[] axis = new int[MAX];
         private final float[] written = new float[MAX];
         private final float[] delta = new float[MAX];
@@ -78,7 +78,7 @@ final class KuvaPoseLayer {
 
         void restore() {
             for (int i = this.n - 1; i >= 0; i--) {
-                CoreGeoBone b = this.bone[i];
+                GeoBone b = this.bone[i];
                 if (rot(b, this.axis[i]) == this.written[i]) {
                     setRot(b, this.axis[i], this.written[i] - this.delta[i]);
                 }
@@ -88,7 +88,7 @@ final class KuvaPoseLayer {
         }
 
         /** 给骨骼的 {@code ax} 轴转角加 {@code radians} */
-        void add(@Nullable CoreGeoBone b, int ax, float radians) {
+        void add(@Nullable GeoBone b, int ax, float radians) {
             if (b == null || radians == 0.0F) {
                 return;
             }
@@ -103,11 +103,11 @@ final class KuvaPoseLayer {
             }
         }
 
-        private static float rot(CoreGeoBone b, int ax) {
+        private static float rot(GeoBone b, int ax) {
             return ax == X ? b.getRotX() : ax == Y ? b.getRotY() : b.getRotZ();
         }
 
-        private static void setRot(CoreGeoBone b, int ax, float v) {
+        private static void setRot(GeoBone b, int ax, float v) {
             if (ax == X) {
                 b.setRotX(v);
             } else if (ax == Y) {
@@ -153,7 +153,7 @@ final class KuvaPoseLayer {
             anim.lastPose = last;
         }
         for (int i = 0; i < bones.length; i++) {
-            CoreGeoBone b = processor.getBone(bones[i]);
+            GeoBone b = processor.getBone(bones[i]);
             if (b == null) {
                 continue;
             }
@@ -177,7 +177,7 @@ final class KuvaPoseLayer {
 
     private static void look(AnimationProcessor<?> processor, AnimationState<?> state, boolean lich, Additive added) {
         EntityModelData data = state.getData(DataTickets.ENTITY_MODEL_DATA);
-        CoreGeoBone head = processor.getBone("Head");
+        GeoBone head = processor.getBone("Head");
         if (data == null || head == null) {
             return;
         }
@@ -185,7 +185,7 @@ final class KuvaPoseLayer {
         float yaw = Mth.clamp(Mth.wrapDegrees(data.netHeadYaw()), -MAX_YAW, MAX_YAW);
         float pitch = Mth.clamp(data.headPitch(), -MAX_PITCH, MAX_PITCH);
         if (lich) {
-            CoreGeoBone waist = processor.getBone("waist");
+            GeoBone waist = processor.getBone("waist");
             if (waist != null) {
                 float share = yaw * LICH_WAIST_SHARE;
                 added.add(waist, Y, share * Mth.DEG_TO_RAD);

@@ -95,7 +95,7 @@ public class PrismaVeritux extends AbstractKuvaWeapon {
                                 REACH_DISTANCE,  // 使用基类定义的UUID
                                 Reference.MOD_ID + ":block_reach",
                                 reachBonus,
-                                AttributeModifier.Operation.ADDITION
+                                AttributeModifier.Operation.ADD_VALUE
                         )
                 );
             }
@@ -110,7 +110,7 @@ public class PrismaVeritux extends AbstractKuvaWeapon {
                                 ENTITY_REACH_UUID,  // 使用独立的UUID避免冲突
                                 Reference.MOD_ID + ":entity_reach",
                                 reachBonus,
-                                AttributeModifier.Operation.ADDITION
+                                AttributeModifier.Operation.ADD_VALUE
                         )
                 );
             }
@@ -144,6 +144,6 @@ public class PrismaVeritux extends AbstractKuvaWeapon {
 
     @Override
     public AttributeModifier.Operation getMovementSpeedOperation() {
-        return AttributeModifier.Operation.MULTIPLY_BASE;
+        return AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
     }
 }

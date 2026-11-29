@@ -512,7 +512,7 @@ public class KuvaMasterEntity extends AbstractKuva {
         AttributeInstance follow = this.getAttribute(Attributes.FOLLOW_RANGE);
         if (follow != null && follow.getModifier(NEMESIS_FOLLOW_ID) == null) {
             follow.addTransientModifier(new AttributeModifier(NEMESIS_FOLLOW_ID, NEMESIS_FOLLOW_NAME, 32.0D,
-                    AttributeModifier.Operation.ADDITION));
+                    AttributeModifier.Operation.ADD_VALUE));
         }
         this.getNavigation().setMaxVisitedNodesMultiplier(1.5F);
 
@@ -543,9 +543,9 @@ public class KuvaMasterEntity extends AbstractKuva {
         this.lichSeedFull = seed;
         applyTraits(LichTraits.current(seed, rank));
         setTraitModifier(Attributes.MAX_HEALTH, ALLY_HEALTH_ID, healthScale - 1.0D,
-                AttributeModifier.Operation.MULTIPLY_TOTAL);
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         setTraitModifier(Attributes.ATTACK_DAMAGE, ALLY_ATTACK_ID, damageScale - 1.0D,
-                AttributeModifier.Operation.MULTIPLY_TOTAL);
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         this.setHealth(this.getMaxHealth());
         this.setPersistenceRequired();
         this.markAlerted();
@@ -722,15 +722,15 @@ public class KuvaMasterEntity extends AbstractKuva {
         float ratio = this.getMaxHealth() > 0.0F ? this.getHealth() / this.getMaxHealth() : 1.0F;
         this.traits = next;
         setTraitModifier(Attributes.MAX_HEALTH, TRAIT_HEALTH_ID, next.maxHealth - LichTraits.BASE_HEALTH,
-                AttributeModifier.Operation.ADDITION);
+                AttributeModifier.Operation.ADD_VALUE);
         setTraitModifier(Attributes.ATTACK_DAMAGE, TRAIT_ATTACK_ID, next.attack - LichTraits.BASE_ATTACK,
-                AttributeModifier.Operation.ADDITION);
+                AttributeModifier.Operation.ADD_VALUE);
         setTraitModifier(Attributes.ARMOR, TRAIT_ARMOR_ID, next.armor - LichTraits.BASE_ARMOR,
-                AttributeModifier.Operation.ADDITION);
+                AttributeModifier.Operation.ADD_VALUE);
         setTraitModifier(Attributes.KNOCKBACK_RESISTANCE, TRAIT_KNOCKBACK_ID,
-                next.knockbackResist - LichTraits.BASE_KNOCKBACK_RESIST, AttributeModifier.Operation.ADDITION);
+                next.knockbackResist - LichTraits.BASE_KNOCKBACK_RESIST, AttributeModifier.Operation.ADD_VALUE);
         setTraitModifier(Attributes.MOVEMENT_SPEED, TRAIT_SPEED_ID, next.speedScale - 1.0D,
-                AttributeModifier.Operation.MULTIPLY_BASE);
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         this.setHealth(Math.max(1.0F, this.getMaxHealth() * Mth.clamp(ratio, 0.0F, 1.0F)));
     }
 

@@ -741,9 +741,8 @@ public final class GuiShapes {
     }
 
     private static void vtx(float x, float y, int argb) {
-        buffer.vertex(mat, x, y, 0.0F)
-                .color((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF)
-                .endVertex();
+        buffer.addVertex(mat, x, y, 0.0F)
+                .setColor((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF);
     }
 
     /** 把 ARGB 的 α 乘上一个系数 */

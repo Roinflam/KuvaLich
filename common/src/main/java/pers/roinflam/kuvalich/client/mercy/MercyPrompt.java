@@ -700,7 +700,7 @@ public final class MercyPrompt {
 
     private static void vert(BufferBuilder buf, Matrix4f m, float x, float y, float z, int rgb, float a) {
         int alpha = Math.round(Mth.clamp(a, 0.0F, 1.0F) * 255.0F);
-        buf.vertex(m, x, y, z).color((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, alpha).endVertex();
+        buf.addVertex(m, x, y, z).setColor((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, alpha);
     }
 
     /** 光束：两端之间一条细带，宽度方向取「光束方向 × 视线」，从哪个角度看都是正面 */

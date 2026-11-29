@@ -27,10 +27,10 @@ import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
-import software.bernie.geckolib.core.object.Color;
+import software.bernie.geckolib.util.Color;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
-import software.bernie.geckolib.util.RenderUtils;
+import software.bernie.geckolib.util.RenderUtil;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -257,7 +257,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
         if (!isReRender && this.anchorWanted && bone == this.anchorBone) {
             // 父骨骼已经摆好，再按 GeckoLib 的顺序摆上这根骨骼自己的位移和转动，锚点就在它上面
             poseStack.pushPose();
-            RenderUtils.prepMatrixForBone(poseStack, bone);
+            RenderUtil.prepMatrixForBone(poseStack, bone);
             poseStack.last().pose().transformPosition(-this.anchorX / 16.0F, this.anchorY / 16.0F,
                     this.anchorZ / 16.0F, this.anchorNow);
             poseStack.popPose();
@@ -392,9 +392,9 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
         if (hc.quadCount == 0) {
             return;
         }
-        RenderUtils.translateToPivotPoint(poseStack, cube);
-        RenderUtils.rotateMatrixAroundCube(poseStack, cube);
-        RenderUtils.translateAwayFromPivotPoint(poseStack, cube);
+        RenderUtil.translateToPivotPoint(poseStack, cube);
+        RenderUtil.rotateMatrixAroundCube(poseStack, cube);
+        RenderUtil.translateAwayFromPivotPoint(poseStack, cube);
 
         Matrix4f pose = poseStack.last().pose();
         Matrix3f normalMat = poseStack.last().normal();
@@ -419,7 +419,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
                         this.scratchPos.set(x * stretch, y * stretch, z * stretch, 1.0F);
                     }
                 }
-                buffer.vertex(this.scratchPos.x(), this.scratchPos.y(), this.scratchPos.z(), red, green, blue, alpha,
+                buffer.addVertex(this.scratchPos.x(), this.scratchPos.y(), this.scratchPos.z(), red, green, blue, alpha,
                         uv[i * 2], uv[i * 2 + 1], packedOverlay, packedLight,
                         this.scratchNormal.x(), this.scratchNormal.y(), this.scratchNormal.z());
             }

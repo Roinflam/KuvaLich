@@ -234,10 +234,10 @@ public final class LichEdgePulse {
     private static void quad(VertexConsumer vc, Matrix4f m, float x0, float y0, float x1, float y1,
                              float r, float g, float b, float aTl, float aTr, float aBr, float aBl) {
         // 顶点顺序和 GuiGraphics#fill 一样：左上、左下、右下、右上
-        vc.vertex(m, x0, y0, 0.0F).color(r, g, b, aTl).endVertex();
-        vc.vertex(m, x0, y1, 0.0F).color(r, g, b, aBl).endVertex();
-        vc.vertex(m, x1, y1, 0.0F).color(r, g, b, aBr).endVertex();
-        vc.vertex(m, x1, y0, 0.0F).color(r, g, b, aTr).endVertex();
+        vc.addVertex(m, x0, y0, 0.0F).setColor(r, g, b, aTl);
+        vc.addVertex(m, x0, y1, 0.0F).setColor(r, g, b, aBl);
+        vc.addVertex(m, x1, y1, 0.0F).setColor(r, g, b, aBr);
+        vc.addVertex(m, x1, y0, 0.0F).setColor(r, g, b, aTr);
     }
 
     @SubscribeEvent(order = 8)

@@ -641,7 +641,7 @@ public final class GuiFx {
     /** 自己做矩阵变换再写顶点：带矩阵的那个重载每个顶点都要新建一个向量 */
     private void vertex(float x, float y, int r, int g, int b, int a) {
         matrix.transformPosition(x, y, 0.0F, tmp);
-        buffer.vertex(tmp.x(), tmp.y(), tmp.z()).color(r, g, b, a).endVertex();
+        buffer.addVertex(tmp.x(), tmp.y(), tmp.z()).setColor(r, g, b, a);
     }
 
     private static int alpha8(float a) {

@@ -601,10 +601,10 @@ final class CommPortraitArt {
     }
 
     static void gradient(BufferBuilder b, float x0, float y0, float x1, float y1, int top, int bottom) {
-        b.vertex(x0, y0, 0).color(top).endVertex();
-        b.vertex(x0, y1, 0).color(bottom).endVertex();
-        b.vertex(x1, y1, 0).color(bottom).endVertex();
-        b.vertex(x1, y0, 0).color(top).endVertex();
+        b.addVertex(x0, y0, 0).setColor(top);
+        b.addVertex(x0, y1, 0).setColor(bottom);
+        b.addVertex(x1, y1, 0).setColor(bottom);
+        b.addVertex(x1, y0, 0).setColor(top);
     }
 
     static void rect(BufferBuilder b, float x0, float y0, float x1, float y1, int c) {
@@ -613,17 +613,17 @@ final class CommPortraitArt {
 
     static void texQuad(BufferBuilder b, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1,
                         int c) {
-        b.vertex(x0, y0, 0).uv(u0, v0).color(c).endVertex();
-        b.vertex(x0, y1, 0).uv(u0, v1).color(c).endVertex();
-        b.vertex(x1, y1, 0).uv(u1, v1).color(c).endVertex();
-        b.vertex(x1, y0, 0).uv(u1, v0).color(c).endVertex();
+        b.addVertex(x0, y0, 0).setUv(u0, v0).setColor(c);
+        b.addVertex(x0, y1, 0).setUv(u0, v1).setColor(c);
+        b.addVertex(x1, y1, 0).setUv(u1, v1).setColor(c);
+        b.addVertex(x1, y0, 0).setUv(u1, v0).setColor(c);
     }
 
     private static void tri(BufferBuilder b, float x0, float y0, float x1, float y1, float x2, float y2,
                             int c0, int c1, int c2) {
-        b.vertex(x0, y0, 0).color(c0).endVertex();
-        b.vertex(x1, y1, 0).color(c1).endVertex();
-        b.vertex(x2, y2, 0).color(c2).endVertex();
+        b.addVertex(x0, y0, 0).setColor(c0);
+        b.addVertex(x1, y1, 0).setColor(c1);
+        b.addVertex(x2, y2, 0).setColor(c2);
     }
 
 
@@ -637,9 +637,9 @@ final class CommPortraitArt {
             double a = Math.PI * 2.0D * i / seg;
             float px1 = cx + (float) Math.cos(a) * rx;
             float py1 = cy + (float) Math.sin(a) * ry;
-            b.vertex(cx, cy, 0).uv(u0 + cx / tile, v0 + cy / tile).color(center).endVertex();
-            b.vertex(px1, py1, 0).uv(u0 + px1 / tile, v0 + py1 / tile).color(edge).endVertex();
-            b.vertex(px0, py0, 0).uv(u0 + px0 / tile, v0 + py0 / tile).color(edge).endVertex();
+            b.addVertex(cx, cy, 0).setUv(u0 + cx / tile, v0 + cy / tile).setColor(center);
+            b.addVertex(px1, py1, 0).setUv(u0 + px1 / tile, v0 + py1 / tile).setColor(edge);
+            b.addVertex(px0, py0, 0).setUv(u0 + px0 / tile, v0 + py0 / tile).setColor(edge);
             px0 = px1;
             py0 = py1;
         }

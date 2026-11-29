@@ -572,7 +572,7 @@ public class WeaponElementSystem {
                 syncVisualDebuff(hurter, "fire", duration, fireLevel);
                 ElementParticleEffects.proc(hurter, attacker, ElementParticleEffects.FIRE, fireLevel, 0);
 
-                hurter.setSecondsOnFire(6);
+                hurter.igniteForSeconds(6);
                 final float dotDamage = (float) (0.5 * coreDamage * elementValue * baneMultiplier * typeDamageMultiplier
                         * ModConfig.KUVA_LICH.elementFireDamageMultiplier.get());
                 if (dotDamage > 0) {
@@ -581,7 +581,7 @@ public class WeaponElementSystem {
                     //    重复触发取 max 并刷新轮数，而不是再起一个独立任务。
                     WeaponCombatHandler.ElementDotRegistry.apply(hurter, "fire", dotDamage,
                             (int) Math.ceil(6 * triggerTime), (t, d) -> {
-                                t.setSecondsOnFire(6);
+                                t.igniteForSeconds(6);
                                 // 按实际扣除量显示：免疫火焰、受击无敌、其他模组减伤都会如实体现
                                 hurtWithElementDisplay(t, t.damageSources().inFire(), d, dotAttacker, "fire");
                                 return true;

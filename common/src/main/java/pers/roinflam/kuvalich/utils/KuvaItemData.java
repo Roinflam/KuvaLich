@@ -247,7 +247,7 @@ public final class KuvaItemData {
 
     /** 原版 isSameItemSameTags：没有 tag 和空 tag 不算同一种，不比能力 */
     public static boolean sameItemSameData(ItemStack a, ItemStack b) {
-        return ItemStack.isSameItemSameTags(a, b);
+        return ItemStack.isSameItemSameComponents(a, b);
     }
 
     // 两件物品的附加数据（Forge 的能力）能不能叠，由平台在入口里注入：Forge 是 areCapsCompatible，Fabric 一律兼容。

@@ -79,7 +79,7 @@ public final class HoloShapes {
 
     public static void vtx(BufferBuilder buf, Matrix4f m, float x, float y, int rgb, float a) {
         int al = Math.round(Mth.clamp(a, 0.0F, 1.0F) * 255.0F);
-        buf.vertex(m, x, y, 0.0F).color((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, al).endVertex();
+        buf.addVertex(m, x, y, 0.0F).setColor((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, al);
     }
 
     /**

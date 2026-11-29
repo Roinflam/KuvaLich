@@ -649,7 +649,7 @@ public class WarframeEffects {
                     FIXED_HEALTH_MODIFIER_UUID,
                     "Warframe Fixed Health Cap",
                     operation,
-                    AttributeModifier.Operation.ADDITION
+                    AttributeModifier.Operation.ADD_VALUE
             );
 
             maxHealthAttribute.addPermanentModifier(newModifier);
@@ -681,7 +681,7 @@ public class WarframeEffects {
                     FIXED_ARMOR_MODIFIER_UUID,
                     "Warframe Fixed Armor Cap",
                     operation,
-                    AttributeModifier.Operation.ADDITION
+                    AttributeModifier.Operation.ADD_VALUE
             );
 
             armorAttribute.addPermanentModifier(newModifier);

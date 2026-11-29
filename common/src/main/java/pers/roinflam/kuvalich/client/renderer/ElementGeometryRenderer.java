@@ -166,19 +166,19 @@ public final class ElementGeometryRenderer {
             float x1 = Mth.cos(t1) * r, z1 = Mth.sin(t1) * r;
             if (soft) {
                 // 两半：沿口 0 → 中线 a → 沿口 0
-                vc.vertex(m, x0, y0, z0).color(cr, cg, cb, aEdge).endVertex();
-                vc.vertex(m, x1, y0, z1).color(cr, cg, cb, aEdge).endVertex();
-                vc.vertex(m, x1, y, z1).color(cr, cg, cb, a).endVertex();
-                vc.vertex(m, x0, y, z0).color(cr, cg, cb, a).endVertex();
-                vc.vertex(m, x0, y, z0).color(cr, cg, cb, a).endVertex();
-                vc.vertex(m, x1, y, z1).color(cr, cg, cb, a).endVertex();
-                vc.vertex(m, x1, y1, z1).color(cr, cg, cb, aEdge).endVertex();
-                vc.vertex(m, x0, y1, z0).color(cr, cg, cb, aEdge).endVertex();
+                vc.addVertex(m, x0, y0, z0).setColor(cr, cg, cb, aEdge);
+                vc.addVertex(m, x1, y0, z1).setColor(cr, cg, cb, aEdge);
+                vc.addVertex(m, x1, y, z1).setColor(cr, cg, cb, a);
+                vc.addVertex(m, x0, y, z0).setColor(cr, cg, cb, a);
+                vc.addVertex(m, x0, y, z0).setColor(cr, cg, cb, a);
+                vc.addVertex(m, x1, y, z1).setColor(cr, cg, cb, a);
+                vc.addVertex(m, x1, y1, z1).setColor(cr, cg, cb, aEdge);
+                vc.addVertex(m, x0, y1, z0).setColor(cr, cg, cb, aEdge);
             } else {
-                vc.vertex(m, x0, y0, z0).color(cr, cg, cb, a).endVertex();
-                vc.vertex(m, x1, y0, z1).color(cr, cg, cb, a).endVertex();
-                vc.vertex(m, x1, y1, z1).color(cr, cg, cb, a).endVertex();
-                vc.vertex(m, x0, y1, z0).color(cr, cg, cb, a).endVertex();
+                vc.addVertex(m, x0, y0, z0).setColor(cr, cg, cb, a);
+                vc.addVertex(m, x1, y0, z1).setColor(cr, cg, cb, a);
+                vc.addVertex(m, x1, y1, z1).setColor(cr, cg, cb, a);
+                vc.addVertex(m, x0, y1, z0).setColor(cr, cg, cb, a);
             }
         }
     }

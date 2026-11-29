@@ -180,13 +180,12 @@ public class ParazonLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
             float nx = quads[q + 20], ny = quads[q + 21], nz = quads[q + 22];
             for (int i = 0; i < 4; i++) {
                 int o = q + i * 5;
-                vc.vertex(m, quads[o], quads[o + 1], quads[o + 2])
-                        .color(bright, bright, bright, 1.0F)
-                        .uv(quads[o + 3], quads[o + 4])
-                        .overlayCoords(OverlayTexture.NO_OVERLAY)
-                        .uv2(light)
-                        .normal(n, nx, ny, nz)
-                        .endVertex();
+                vc.addVertex(m, quads[o], quads[o + 1], quads[o + 2])
+                        .setColor(bright, bright, bright, 1.0F)
+                        .setUv(quads[o + 3], quads[o + 4])
+                        .setOverlay(OverlayTexture.NO_OVERLAY)
+                        .setLight(light)
+                        .setNormal(n, nx, ny, nz);
             }
         }
     }

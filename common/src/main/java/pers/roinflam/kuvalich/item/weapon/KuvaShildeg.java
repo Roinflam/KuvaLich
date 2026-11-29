@@ -77,6 +77,6 @@ public class KuvaShildeg extends AbstractKuvaWeapon {
 
     @Override
     public AttributeModifier.Operation getMovementSpeedOperation() {
-        return AttributeModifier.Operation.MULTIPLY_BASE;
+        return AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
     }
 }

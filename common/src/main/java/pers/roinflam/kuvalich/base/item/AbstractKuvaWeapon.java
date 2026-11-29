@@ -138,13 +138,13 @@ public abstract class AbstractKuvaWeapon extends SwordItem {
     public abstract double getAttackDamageAmount(ItemStack itemStack);
 
     public AttributeModifier.Operation getAttackDamageOperation() {
-        return AttributeModifier.Operation.ADDITION;
+        return AttributeModifier.Operation.ADD_VALUE;
     }
 
     public abstract double getAttackSpeedAmount(ItemStack itemStack);
 
     public AttributeModifier.Operation getAttackSpeedOperation() {
-        return AttributeModifier.Operation.ADDITION;
+        return AttributeModifier.Operation.ADD_VALUE;
     }
 
     public double getMovementSpeedAmount(ItemStack itemStack) {
@@ -152,7 +152,7 @@ public abstract class AbstractKuvaWeapon extends SwordItem {
     }
 
     public AttributeModifier.Operation getMovementSpeedOperation() {
-        return AttributeModifier.Operation.ADDITION;
+        return AttributeModifier.Operation.ADD_VALUE;
     }
 
     public double getKnockbackResistanceAmount(ItemStack itemStack) {
@@ -160,7 +160,7 @@ public abstract class AbstractKuvaWeapon extends SwordItem {
     }
 
     public AttributeModifier.Operation getKnockbackResistanceOperation() {
-        return AttributeModifier.Operation.ADDITION;
+        return AttributeModifier.Operation.ADD_VALUE;
     }
 
     public double getMaxHealthAmount(ItemStack itemStack) {
@@ -168,7 +168,7 @@ public abstract class AbstractKuvaWeapon extends SwordItem {
     }
 
     public AttributeModifier.Operation getMaxHealthOperation() {
-        return AttributeModifier.Operation.ADDITION;
+        return AttributeModifier.Operation.ADD_VALUE;
     }
 
     /**

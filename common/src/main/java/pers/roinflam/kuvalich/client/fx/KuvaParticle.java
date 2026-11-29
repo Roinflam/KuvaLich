@@ -326,7 +326,7 @@ public class KuvaParticle extends TextureSheetParticle {
         setQ(p[3], px + d.x - side.x, py + d.y - side.y, pz + d.z - side.z, u1, v1);
         for (int i = 0; i < 4; i++) {
             float[] q = p[flip ? 3 - i : i];
-            vc.vertex(q[0], q[1], q[2]).uv(q[3], q[4]).color(rCol, gCol, bCol, alpha).uv2(light).endVertex();
+            vc.addVertex(q[0], q[1], q[2]).setUv(q[3], q[4]).setColor(rCol, gCol, bCol, alpha).setLight(light);
         }
     }
 
@@ -349,10 +349,10 @@ public class KuvaParticle extends TextureSheetParticle {
         float c = Mth.cos(r) * h, s = Mth.sin(r) * h;
         float u0 = getU0(), u1 = getU1(), v0 = getV0(), v1 = getV1();
         int light = getLightColor(pt);
-        vc.vertex(px - c - s, py, pz - s + c).uv(u0, v1).color(rCol, gCol, bCol, alpha).uv2(light).endVertex();
-        vc.vertex(px + c - s, py, pz + s + c).uv(u1, v1).color(rCol, gCol, bCol, alpha).uv2(light).endVertex();
-        vc.vertex(px + c + s, py, pz + s - c).uv(u1, v0).color(rCol, gCol, bCol, alpha).uv2(light).endVertex();
-        vc.vertex(px - c + s, py, pz - s - c).uv(u0, v0).color(rCol, gCol, bCol, alpha).uv2(light).endVertex();
+        vc.addVertex(px - c - s, py, pz - s + c).setUv(u0, v1).setColor(rCol, gCol, bCol, alpha).setLight(light);
+        vc.addVertex(px + c - s, py, pz + s + c).setUv(u1, v1).setColor(rCol, gCol, bCol, alpha).setLight(light);
+        vc.addVertex(px + c + s, py, pz + s - c).setUv(u1, v0).setColor(rCol, gCol, bCol, alpha).setLight(light);
+        vc.addVertex(px - c + s, py, pz - s - c).setUv(u0, v0).setColor(rCol, gCol, bCol, alpha).setLight(light);
     }
 
     @Override

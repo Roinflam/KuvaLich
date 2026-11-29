@@ -134,7 +134,7 @@ final class CardDraw {
     // ---------------------------------------------------------------- 纯色
 
     private static void cv(float x, float y, int rgb, float a) {
-        buf.vertex(x + ox, y + oy, 0).color((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, alpha(a)).endVertex();
+        buf.addVertex(x + ox, y + oy, 0).setColor((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, alpha(a));
     }
 
     private static int alpha(float a) {
@@ -209,15 +209,14 @@ final class CardDraw {
 
     private static void sv(float x, float y, int rgb, float a) {
         float k = Math.max(0, Math.min(1, a));
-        buf.vertex(x + ox, y + oy, 0)
-                .color(Math.round(((rgb >> 16) & 255) * k), Math.round(((rgb >> 8) & 255) * k), Math.round((rgb & 255) * k), 255)
-                .endVertex();
+        buf.addVertex(x + ox, y + oy, 0)
+                .setColor(Math.round(((rgb >> 16) & 255) * k), Math.round(((rgb >> 8) & 255) * k), Math.round((rgb & 255) * k), 255);
     }
 
     // ---------------------------------------------------------------- 贴图（先调 texture）
 
     private static void tv(float x, float y, float u, float v, int rgb, float a) {
-        buf.vertex(x + ox, y + oy, 0).uv(u, v).color((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, alpha(a)).endVertex();
+        buf.addVertex(x + ox, y + oy, 0).setUv(u, v).setColor((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, alpha(a));
     }
 
     static void blit(float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, int rgb, float a) {

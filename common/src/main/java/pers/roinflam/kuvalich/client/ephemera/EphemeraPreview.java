@@ -163,8 +163,8 @@ public final class EphemeraPreview {
                 // 竖直方向除以 cos 补回俯视压扁的那点，让身高方向和人像对齐
                 float up = (p[v * 3 + 1] * COS_P + p[v * 3 + 2] * SIN_P) / COS_P;
                 float sx = cx - p[v * 3] * unit, sy = feetY - (up + midY) * unit;
-                bb.vertex(m, sx, sy, 0).uv(uv[v * 2], uv[v * 2 + 1])
-                        .color((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, argb >>> 24).uv2(0xF000F0).endVertex();
+                bb.addVertex(m, sx, sy, 0).setUv(uv[v * 2], uv[v * 2 + 1])
+                        .setColor((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, argb >>> 24).setLight(0xF000F0);
             }
         }
         BufferUploader.drawWithShader(bb.end());

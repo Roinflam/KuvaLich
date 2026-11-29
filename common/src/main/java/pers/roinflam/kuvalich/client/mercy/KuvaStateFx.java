@@ -1000,10 +1000,9 @@ public final class KuvaStateFx {
         double cx, cy, cz;
 
         void v(double x, double y, double z, int rgb, float a) {
-            vc.vertex(m, (float) (x - cx), (float) (y - cy), (float) (z - cz))
-                    .color(((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F,
-                            Mth.clamp(a, 0.0F, 1.0F))
-                    .endVertex();
+            vc.addVertex(m, (float) (x - cx), (float) (y - cy), (float) (z - cz))
+                    .setColor(((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F,
+                            Mth.clamp(a, 0.0F, 1.0F));
         }
     }
 

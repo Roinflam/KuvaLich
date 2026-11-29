@@ -901,10 +901,10 @@ public final class DecryptionHudOverlay {
         RenderSystem.setShaderTexture(0, tex);
         BufferBuilder buf = Tesselator.getInstance().getBuilder();
         buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
-        buf.vertex(m, x0, y0, 0.0F).color(r, gr, b, a).uv(0.0F, 0.0F).endVertex();
-        buf.vertex(m, x0, y1, 0.0F).color(r, gr, b, a).uv(0.0F, 1.0F).endVertex();
-        buf.vertex(m, x1, y1, 0.0F).color(r, gr, b, a).uv(1.0F, 1.0F).endVertex();
-        buf.vertex(m, x1, y0, 0.0F).color(r, gr, b, a).uv(1.0F, 0.0F).endVertex();
+        buf.addVertex(m, x0, y0, 0.0F).setColor(r, gr, b, a).setUv(0.0F, 0.0F);
+        buf.addVertex(m, x0, y1, 0.0F).setColor(r, gr, b, a).setUv(0.0F, 1.0F);
+        buf.addVertex(m, x1, y1, 0.0F).setColor(r, gr, b, a).setUv(1.0F, 1.0F);
+        buf.addVertex(m, x1, y0, 0.0F).setColor(r, gr, b, a).setUv(1.0F, 0.0F);
         BufferUploader.drawWithShader(buf.end());
         RenderSystem.disableBlend();
     }

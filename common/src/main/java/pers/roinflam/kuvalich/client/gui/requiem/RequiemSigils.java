@@ -313,10 +313,10 @@ public final class RequiemSigils {
         int a = argb >>> 24, r = (argb >> 16) & 255, gr = (argb >> 8) & 255, b = argb & 255;
         BufferBuilder buf = Tesselator.getInstance().getBuilder();
         buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
-        buf.vertex(m, x0, y0, 0.0F).color(r, gr, b, a).uv(u0, v0).endVertex();
-        buf.vertex(m, x0, y1, 0.0F).color(r, gr, b, a).uv(u0, v1).endVertex();
-        buf.vertex(m, x1, y1, 0.0F).color(r, gr, b, a).uv(u1, v1).endVertex();
-        buf.vertex(m, x1, y0, 0.0F).color(r, gr, b, a).uv(u1, v0).endVertex();
+        buf.addVertex(m, x0, y0, 0.0F).setColor(r, gr, b, a).setUv(u0, v0);
+        buf.addVertex(m, x0, y1, 0.0F).setColor(r, gr, b, a).setUv(u0, v1);
+        buf.addVertex(m, x1, y1, 0.0F).setColor(r, gr, b, a).setUv(u1, v1);
+        buf.addVertex(m, x1, y0, 0.0F).setColor(r, gr, b, a).setUv(u1, v0);
         BufferUploader.drawWithShader(buf.end());
     }
 

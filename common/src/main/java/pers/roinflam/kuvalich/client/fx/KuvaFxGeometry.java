@@ -126,9 +126,8 @@ public final class KuvaFxGeometry {
 
         void v(double x, double y, double z, int rgb, float a) {
             float aa = Mth.clamp(a * alphaMul, 0.0F, 1.0F);
-            vc.vertex(m, (float) (x - cx), (float) (y - cy), (float) (z - cz))
-                    .color(((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F, aa)
-                    .endVertex();
+            vc.addVertex(m, (float) (x - cx), (float) (y - cy), (float) (z - cz))
+                    .setColor(((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F, aa);
         }
 
         void quad(Vec3 p0, int c0, float a0, Vec3 p1, int c1, float a1, Vec3 p2, int c2, float a2, Vec3 p3, int c3, float a3) {

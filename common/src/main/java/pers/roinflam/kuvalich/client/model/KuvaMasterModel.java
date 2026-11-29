@@ -13,11 +13,11 @@ import pers.roinflam.kuvalich.mercy.MercyState;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 import software.bernie.geckolib.cache.GeckoLibCache;
-import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
-import software.bernie.geckolib.core.animation.Animation;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.animation.Animation;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.loading.object.BakedAnimations;
 import software.bernie.geckolib.model.GeoModel;
 
@@ -127,12 +127,12 @@ public class KuvaMasterModel extends GeoModel<KuvaMasterEntity> {
         nod(getAnimationProcessor().getBone("helmet"), NOD_HELMET_DEG * envelope);
     }
 
-    private void nod(@Nullable CoreGeoBone bone, float fileDeg) {
+    private void nod(@Nullable GeoBone bone, float fileDeg) {
         this.poseAdded.add(bone, KuvaPoseLayer.ROT_X, -fileDeg * DEG_TO_RAD);
     }
 
     /** 叠一组动画文件写法的转角（度）：存进骨骼时 x、y 取反，z 不变 */
-    private void raise(@Nullable CoreGeoBone bone, float[] fileDeg) {
+    private void raise(@Nullable GeoBone bone, float[] fileDeg) {
         this.poseAdded.add(bone, KuvaPoseLayer.ROT_X, -fileDeg[0] * DEG_TO_RAD);
         this.poseAdded.add(bone, KuvaPoseLayer.ROT_Y, -fileDeg[1] * DEG_TO_RAD);
         this.poseAdded.add(bone, KuvaPoseLayer.ROT_Z, fileDeg[2] * DEG_TO_RAD);

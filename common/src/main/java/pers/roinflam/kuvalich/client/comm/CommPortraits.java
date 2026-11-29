@@ -548,10 +548,10 @@ public final class CommPortraits {
         float xe = x1 + (x1 - x0) * ext;
         int a = Math.round(clamp01(f.alpha) * 255.0F);
         BufferBuilder b = CommPortraitArt.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        b.vertex(m, x0, y0, 0.0F).uv(0.0F, 0.0F).color(255, 255, 255, a).endVertex();
-        b.vertex(m, x0, y1, 0.0F).uv(0.0F, 1.0F).color(255, 255, 255, a).endVertex();
-        b.vertex(m, xe, y1, 0.0F).uv(1.0F + ext, 1.0F).color(255, 255, 255, a).endVertex();
-        b.vertex(m, xe, y0, 0.0F).uv(1.0F + ext, 0.0F).color(255, 255, 255, a).endVertex();
+        b.addVertex(m, x0, y0, 0.0F).setUv(0.0F, 0.0F).setColor(255, 255, 255, a);
+        b.addVertex(m, x0, y1, 0.0F).setUv(0.0F, 1.0F).setColor(255, 255, 255, a);
+        b.addVertex(m, xe, y1, 0.0F).setUv(1.0F + ext, 1.0F).setColor(255, 255, 255, a);
+        b.addVertex(m, xe, y0, 0.0F).setUv(1.0F + ext, 0.0F).setColor(255, 255, 255, a);
         CommShaders.draw(b, shader, CommShaders.BLEND_PREMULT);
         RenderSystem.setShaderTexture(1, 0);
     }
@@ -602,7 +602,7 @@ public final class CommPortraits {
         float fu = smooth(Math.min(u, 1.0F - u) / FEATHER_X);
         float fv = smooth(Math.min(v, 1.0F - v) / FEATHER_Y);
         float a = clamp01(alpha * fu * fv);
-        b.vertex(m, x0 + (x1 - x0) * u, y0 + (y1 - y0) * v, 0.0F);
+        b.addVertex(m, x0 + (x1 - x0) * u, y0 + (y1 - y0) * v, 0.0F);
         if (textured) {
             // 缓冲是 GL 纹理，原点在左下，取样翻 v
             b.uv(u, 1.0F - v).color(a, a, a, a).endVertex();

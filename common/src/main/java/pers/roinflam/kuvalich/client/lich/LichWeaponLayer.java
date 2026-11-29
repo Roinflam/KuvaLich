@@ -17,7 +17,7 @@ import pers.roinflam.kuvalich.init.KuvaLichItems;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.BlockAndItemGeoLayer;
-import software.bernie.geckolib.util.RenderUtils;
+import software.bernie.geckolib.util.RenderUtil;
 
 /**
  * 玄骸手里的赤毒武器（只画出来，不真的装备，免得武器的攻击属性叠到怪身上）
@@ -128,7 +128,7 @@ public class LichWeaponLayer extends BlockAndItemGeoLayer<KuvaMasterEntity> {
             return;
         }
         poseStack.pushPose();
-        RenderUtils.translateToPivotPoint(poseStack, bone);
+        RenderUtil.translateToPivotPoint(poseStack, bone);
         int mode = animatable.getId() >= 0 ? WORLD : LichPuppet.drawingBust() ? BUST : PORTRAIT;
         float[] hold = HOLD[mode];
         poseStack.translate(gripX, gripY, gripZ);

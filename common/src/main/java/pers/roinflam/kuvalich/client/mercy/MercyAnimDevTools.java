@@ -24,9 +24,9 @@ import pers.roinflam.kuvalich.client.model.KuvaMasterModel;
 import pers.roinflam.kuvalich.mercy.MercyAnimSelector;
 import pers.roinflam.kuvalich.platform.Services;
 import software.bernie.geckolib.cache.GeckoLibCache;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.loading.object.BakedAnimations;
 
 import java.util.Collections;
