@@ -19,7 +19,9 @@ import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
+import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.world.inventory.RequiemGateMenu;
 import pers.roinflam.kuvalich.world.inventory.RequiemWarframeTableMenu;
@@ -176,7 +178,126 @@ public final class UnreadableItemTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
+    public static void airEntriesReadAsEmpty(GameTestHelper h) {
+        ServerPlayer p = KuvaTestKit.player(h);
+        p.getInventory().clearContent();
+        HolderLookup.Provider regs = h.getLevel().registryAccess();
+
+        // 旧版把读不出的存成了 air 带数量，这种当空，不锁格
+        CompoundTag blankId = airGhost("blank");
+        blankId.putString("id", "");
+        for (CompoundTag bad : new CompoundTag[]{airGhost("air"), blankId}) {
+            KuvaStackIO.Loaded r = KuvaStackIO.load(bad, regs);
+            h.assertTrue(!r.unreadable() && r.stack().isEmpty(), "id 是空或 air 的应当读成空：" + bad);
+        }
+        h.assertTrue(KuvaStackIO.load(ghost("x"), regs).unreadable(), "认不出的 id 照旧算读不出");
+
+        CompoundTag saved = new RequiemCard().serializeNBT(regs);
+        saved.put("threeCard", airGhost("card"));
+        KuvaPlayerData.get().card(p).deserializeNBT(regs, saved);
+        RequiemCard card = KuvaPlayerData.get().card(p);
+        h.assertTrue(card.getThreeCard().isEmpty() && !card.isCardUnreadable(2), "air 的卡槽是空的、不锁");
+        RequiemGateMenu gate = new RequiemGateMenu(1, p.getInventory(), p.level(), p.blockPosition());
+        p.containerMenu = gate;
+        h.assertTrue(gate.getSlot(2).mayPlace(new ItemStack(KuvaLichItems.getRequiemCard(0))), "air 的卡槽照常能放");
+        gate.removed(p);
+
+        CompoundTag ws = new WarframeModules().serializeNBT(regs);
+        ws.put("eight", airGhost("eight"));
+        WarframeModules wm = new WarframeModules();
+        wm.deserializeNBT(regs, ws);
+        h.assertTrue(wm.getEight().isEmpty() && !wm.isUnreadable(7), "air 的战甲槽是空的、不锁");
+
+        RequiemWeaponTableMenu wt = open(p, 2);
+        wt.getSlot(WEAPON_SLOT).set(weaponWith(airGhost("card")));
+        ItemStack second = module(KuvaLichItems.ITEM_UNCOMMON_MODULE.get(), "reach", "attackRange");
+        h.assertTrue(!wt.isSlotUnreadable(0) && wt.getSlot(0).mayPlace(second), "武器上 air 的那格不锁、能放");
+        wt.removed(p);
+        p.containerMenu = p.inventoryMenu;
+        h.assertTrue(inbox(p).isEmpty(), "air 的条目不该进收件箱：" + inbox(p));
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
+    public static void bypassedLockGoesToInbox(GameTestHelper h) {
+        ServerPlayer p = KuvaTestKit.player(h);
+        p.getInventory().clearContent();
+        HolderLookup.Provider regs = h.getLevel().registryAccess();
+
+        CompoundTag saved = new RequiemCard().serializeNBT(regs);
+        saved.put("threeCard", ghost("card"));
+        RequiemCard card = KuvaPlayerData.get().card(p);
+        card.deserializeNBT(regs, saved);
+        card.setThreeCard(new ItemStack(KuvaLichItems.getRequiemCard(0)));
+        h.assertTrue(!card.isCardUnreadable(2) && count(inbox(p), ghost("card")) == 1, "被挤掉的卡应当进收件箱：" + inbox(p));
+        card.setThreeCard(new ItemStack(KuvaLichItems.getRequiemCard(1)));
+        CompoundTag third = card.serializeNBT(regs).getCompound("threeCard");
+        h.assertTrue(count(inbox(p), ghost("card")) == 1 && ItemStack.of(third).is(KuvaLichItems.getRequiemCard(1)),
+                "再换一次不该再进一份，卡槽存的是新卡：" + third);
+
+        CompoundTag ws = new WarframeModules().serializeNBT(regs);
+        ws.put("eight", ghost("eight"));
+        WarframeModules wm = KuvaPlayerData.get().modules(p);
+        wm.deserializeNBT(regs, ws);
+        ItemStack mod = new ItemStack(KuvaLichItems.WARFRAME_COMMON_MODULE.get());
+        AbstractModule.setType(mod, "vitality");
+        AbstractModule.addAttributes(mod, "health", 0.4D);
+        wm.setEight(mod);
+        wm.setEight(mod.copy());
+        CompoundTag eight = wm.serializeNBT(regs).getCompound("eight");
+        h.assertTrue(!wm.isUnreadable(7) && count(inbox(p), ghost("eight")) == 1 && !eight.equals(ghost("eight")),
+                "战甲槽被挤掉的应当进收件箱、只有一份：" + inbox(p));
+
+        ItemStack weapon = weaponWith(ItemStack.EMPTY, ghost("weapon"));
+        RequiemWeaponTableMenu wt = open(p, 1);
+        wt.getSlot(WEAPON_SLOT).set(weapon);
+        // 绕过 mayPlace 直接塞进锁着的格子，再改别的格子触发写回
+        ItemStack second = module(KuvaLichItems.ITEM_UNCOMMON_MODULE.get(), "reach", "attackRange");
+        wt.moduleHandler.setStackInSlot(1, second);
+        wt.getSlot(2).set(module(KuvaLichItems.ITEM_COMMON_MODULE.get(), "pressure_point", "meleeDamage"));
+        ListTag mods = modules(wt.weaponHandler.getStackInSlot(0));
+        h.assertTrue(!wt.isSlotUnreadable(1) && ItemStack.of(mods.getCompound(1)).is(second.getItem())
+                && count(inbox(p), ghost("weapon")) == 1, "武器上被挤掉的卡应当进收件箱：" + mods + " / " + inbox(p));
+        wt.removed(p);
+        p.containerMenu = p.inventoryMenu;
+        ItemStack back = find(p, Items.IRON_SWORD);
+        h.assertTrue(count(modules(back), ghost("weapon")) == 0 && count(inbox(p), ghost("weapon")) == 1,
+                "关界面以后原数据只在收件箱里有一份：" + modules(back));
+
+        // 没绑玩家的只记日志，不出错
+        RequiemCard loose = new RequiemCard();
+        loose.deserializeNBT(regs, saved);
+        loose.setThreeCard(new ItemStack(KuvaLichItems.getRequiemCard(0)));
+        h.assertTrue(!loose.isCardUnreadable(2) && count(inbox(p), ghost("card")) == 1, "没绑玩家的不往别人收件箱里放");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
+    public static void resetClearsLockedCards(GameTestHelper h) {
+        HolderLookup.Provider regs = h.getLevel().registryAccess();
+        CompoundTag saved = new RequiemCard().serializeNBT(regs);
+        saved.put("oneCard", ghost("card"));
+        RequiemCard card = new RequiemCard();
+        card.deserializeNBT(regs, saved);
+        card.reset();
+        h.assertTrue(!card.isCardUnreadable(0) && !card.serializeNBT(regs).getCompound("oneCard").equals(ghost("card")),
+                "整套清零以后锁格也清掉");
+        h.succeed();
+    }
+
     // ==================== 工具 ====================
+
+    /** 旧版存丢以后留下的样子：id 成了 air，数量和 tag 还在 */
+    private static CompoundTag airGhost(String from) {
+        CompoundTag tag = ghost(from);
+        tag.putString("id", "minecraft:air");
+        return tag;
+    }
+
+    private static ListTag inbox(ServerPlayer p) {
+        return KuvaPlayerData.get().persistedRead(p).getCompound(PlayerLedger.ROOT).getList("inbox", Tag.TAG_COMPOUND);
+    }
 
     /** 附属模组的东西，模组没装：数量大于 0、id 认不出 */
     private static CompoundTag ghost(String from) {

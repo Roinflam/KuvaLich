@@ -16,11 +16,15 @@ import org.jetbrains.annotations.Nullable;
 public class WarframeModulesProvider implements ICapabilityProvider, INBTSerializable<CompoundTag> {
 
     private final WarframeModules instance = new WarframeModules();
-    private final Player player;
     private final LazyOptional<WarframeModules> optional = LazyOptional.of(() -> instance);
 
-    public WarframeModulesProvider(Player player) {
-        this.player = player;
+    // 外部老代码 new 的无参版本：没有玩家，存读时用不上 regs
+    public WarframeModulesProvider() {
+        this(null);
+    }
+
+    public WarframeModulesProvider(@Nullable Player player) {
+        instance.bindOwner(player);
     }
 
     @NotNull
@@ -31,11 +35,11 @@ public class WarframeModulesProvider implements ICapabilityProvider, INBTSeriali
 
     @Override
     public CompoundTag serializeNBT() {
-        return instance.serializeNBT(player.level().registryAccess());
+        return instance.serializeNBT();
     }
 
     @Override
     public void deserializeNBT(CompoundTag nbt) {
-        instance.deserializeNBT(player.level().registryAccess(), nbt);
+        instance.deserializeNBT(nbt);
     }
 }

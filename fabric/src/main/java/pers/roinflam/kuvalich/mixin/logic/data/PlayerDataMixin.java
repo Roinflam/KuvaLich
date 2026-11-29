@@ -42,13 +42,16 @@ public abstract class PlayerDataMixin implements KuvaPlayerStore {
     @Unique
     private int kuvalich$dataOverride;
 
+    // 字段初始化时拿 this 当玩家不稳，第一次取的时候再绑
     @Override
     public RequiemCard kuvalich$card() {
+        kuvalich$card.bindOwner((Player) (Object) this);
         return kuvalich$card;
     }
 
     @Override
     public WarframeModules kuvalich$modules() {
+        kuvalich$modules.bindOwner((Player) (Object) this);
         return kuvalich$modules;
     }
 

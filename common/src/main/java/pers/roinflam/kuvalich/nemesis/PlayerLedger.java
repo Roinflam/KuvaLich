@@ -158,6 +158,25 @@ public final class PlayerLedger {
         Inbox.inboxGrew(player);
     }
 
+    /**
+     * 锁着的格子（读不出的原样数据）被别的入口直接写进了东西：原来那份接进收件箱，调用方已经把它从格子上拿掉了。
+     * 拿不到玩家、在客户端或者写收件箱失败，只能记日志
+     */
+    public static void displacedToInbox(@Nullable Player player, CompoundTag raw, String what) {
+        if (player == null || player.level().isClientSide()) {
+            LogUtil.error(what + "，拿不到玩家，原来的数据：" + raw);
+            return;
+        }
+        try {
+            ListTag add = new ListTag();
+            add.add(raw.copy());
+            appendToInbox(player, add);
+            LogUtil.warn(what + "，原来的数据已放进 " + player.getGameProfile().getName() + " 的收件箱：" + raw);
+        } catch (RuntimeException e) {
+            LogUtil.error(what + "，原来的数据没能放进收件箱：" + raw, e);
+        }
+    }
+
     public static boolean hasInbox(Player player) {
         return !read(player).getList(INBOX, Tag.TAG_COMPOUND).isEmpty();
     }

@@ -19,6 +19,7 @@ import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
 import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
+import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -199,15 +200,17 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
         if (weaponItemStack == null || weaponItemStack.isEmpty()) return;
         try {
             weaponItemStack = weaponItemStack.copy();
-            KuvaItemData.writeStacks(weaponItemStack, WEAPON_MODULES, MODULES, slotsForWrite(), level.registryAccess());
+            CompoundTag[] displaced = new CompoundTag[8];
+            KuvaItemData.writeStacks(weaponItemStack, WEAPON_MODULES, MODULES, slotsForWrite(displaced), level.registryAccess());
             weaponHandler.setStackInSlot(0, weaponItemStack);
+            displacedToInbox(displaced);
             this.slots.get(8).set(weaponItemStack);
             LogUtil.debug("武器模组数据同步完成（Shift转移前）");
         } catch (Exception e) { LogUtil.error("同步武器模组数据时发生错误", e); }
     }
 
     // 固定 8 格：不是武器模组的写成空格，读不出的写原样
-    private List<KuvaStackIO.Loaded> slotsForWrite() {
+    private List<KuvaStackIO.Loaded> slotsForWrite(CompoundTag[] displaced) {
         List<KuvaStackIO.Loaded> out = new ArrayList<>(8);
         for (int i = 0; i < 8; i++) {
             ItemStack moduleStack = moduleHandler.getStackInSlot(i);
@@ -218,13 +221,24 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
                     out.add(KuvaStackIO.Loaded.unreadable(unreadable[i]));
                     continue;
                 }
-                // 格子锁着放不进来，走到这里是绕过了 mayPlace；两样只能存一样，留实打实的这张，原来的数据记进日志
-                LogUtil.error("武器军械库第 " + i + " 格是读不出的卡，却放进了 " + moduleStack.getHoverName().getString()
-                        + "，原来那张的数据：" + unreadable[i]);
+                // 格子锁着放不进来，走到这里是绕过了 mayPlace；两样只能存一样，留实打实的这张，原来的等写进武器以后挪进收件箱
+                displaced[i] = unreadable[i];
             }
             out.add(KuvaStackIO.Loaded.of(module ? moduleStack : ItemStack.EMPTY));
         }
         return out;
+    }
+
+    // 新的模组表已经换进武器格以后才调：写一半抛出时原数据还在武器上，不会两边各一份
+    private void displacedToInbox(CompoundTag[] displaced) {
+        for (int i = 0; i < 8; i++) {
+            if (displaced[i] == null) {
+                continue;
+            }
+            unreadable[i] = null;
+            PlayerLedger.displacedToInbox(player, displaced[i], "武器军械库第 " + i + " 格是读不出的卡，却放进了 "
+                    + moduleHandler.getStackInSlot(i).getHoverName().getString());
+        }
     }
 
     /**
@@ -297,9 +311,6 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
                     super.set(weaponItemStack);
                     return;
                 }
-                // 同步写回后也会走到这里，按换上去的这件重新认一遍
-                Arrays.fill(menu.unreadable, null);
-
                 // 日志用的上限也走同一套判定（NBT 显式值优先，否则按武器等级算），
                 // 只读 NBT 的话等级门槛生效时这条日志会报一个不对的数字
                 int limit = ModulePlacementValidator.readModuleLimit(weaponItemStack);
@@ -309,9 +320,11 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
 
                 List<KuvaStackIO.Loaded> loaded = KuvaItemData.readStacks(weaponItemStack, WEAPON_MODULES, MODULES,
                         menu.level.registryAccess());
-                if (loaded.isEmpty()) { super.set(weaponItemStack); return; }
+                if (loaded.isEmpty()) { Arrays.fill(menu.unreadable, null); super.set(weaponItemStack); return; }
 
                 int loadedCount = 0;
+                // 同步写回后也会走到这里，按换上去的这件重新认一遍；先读进局部的，读完再换，中途抛了不会把锁格清掉
+                CompoundTag[] found = new CompoundTag[8];
                 menu.synchronize = true;
                 // 加载时**不能**按 limit 截断，必须把 8 格全读出来。
                 //
@@ -326,7 +339,7 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
                 for (int i = 0; i < Math.min(8, loaded.size()); i++) {
                     KuvaStackIO.Loaded slot = loaded.get(i);
                     if (slot.unreadable()) {
-                        menu.unreadable[i] = slot.raw();
+                        found[i] = slot.raw();
                         continue;
                     }
                     ItemStack stack = slot.stack();
@@ -336,15 +349,20 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
                         loadedCount++;
                     }
                 }
+                System.arraycopy(found, 0, menu.unreadable, 0, found.length);
                 menu.synchronize = false;
                 LogUtil.debugEvent("模组加载完成", weaponItemStack.getHoverName().getString(),
                         "成功加载 " + loadedCount + " 个模组（限制: " + limit + "）");
             } catch (Exception e) {
                 LogUtil.error("武器放入军械库时发生错误", e);
+                // 清格子时别写回武器：写回的是清空以后的 8 格，武器上的卡会跟着没了
+                menu.synchronize = true;
                 for (int i = 0; i < 8; i++) {
                     menu.getSlot(i).set(ItemStack.EMPTY);
                     menu.moduleHandler.setStackInSlot(i, ItemStack.EMPTY);
                 }
+            } finally {
+                menu.synchronize = false;
             }
             super.set(weaponItemStack);
         }
@@ -423,9 +441,11 @@ public class RequiemWeaponTableMenu extends AbstractContainerMenu {
             if (weaponItemStack == null || weaponItemStack.isEmpty() || !WeaponModuleHandler.hasBase(weaponItemStack)) return;
             try {
                 weaponItemStack = weaponItemStack.copy();
-                KuvaItemData.writeStacks(weaponItemStack, WEAPON_MODULES, MODULES, menu.slotsForWrite(),
+                CompoundTag[] displaced = new CompoundTag[8];
+                KuvaItemData.writeStacks(weaponItemStack, WEAPON_MODULES, MODULES, menu.slotsForWrite(displaced),
                         menu.level.registryAccess());
                 menu.weaponHandler.setStackInSlot(0, weaponItemStack);
+                menu.displacedToInbox(displaced);
                 menu.slots.get(8).set(weaponItemStack);
                 if (menu.player instanceof ServerPlayer serverPlayer) { serverPlayer.containerMenu.broadcastChanges(); }
                 LogUtil.debug("武器NBT同步成功");

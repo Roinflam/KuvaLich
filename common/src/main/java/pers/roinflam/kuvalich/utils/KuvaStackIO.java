@@ -1,9 +1,12 @@
 package pers.roinflam.kuvalich.utils;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -49,13 +52,22 @@ public final class KuvaStackIO {
         return slot.unreadable() ? slot.raw().copy() : save(slot.stack(), regs);
     }
 
-    // 数量大于 0 却读成空，就是物品 id 认不出来；数量 ≤ 0 的本来就是空的
+    // 数量大于 0 却读成空，就是物品 id 认不出来；数量 ≤ 0 的本来就是空的。
+    // id 本身是空或 air 的也算空：旧版把读不出的存成过 {id:"minecraft:air",Count:2b,tag:...}，当成读不出会锁死那一格
     public static Loaded load(CompoundTag tag, HolderLookup.Provider regs) {
         ItemStack stack = ItemStack.of(tag);
-        if (stack.isEmpty() && tag.getByte("Count") > 0) {
+        if (stack.isEmpty() && tag.getByte("Count") > 0 && !airId(tag.getString("id"))) {
             return Loaded.unreadable(tag.copy());
         }
         return Loaded.of(stack);
+    }
+
+    private static boolean airId(String id) {
+        if (id.isEmpty()) {
+            return true;
+        }
+        ResourceLocation rl = ResourceLocation.tryParse(id);
+        return rl != null && rl.equals(BuiltInRegistries.ITEM.getKey(Items.AIR));
     }
 
     // Forge 下 writeItem 写的是 getShareTag 之后的 tag，换别的写法字节会变

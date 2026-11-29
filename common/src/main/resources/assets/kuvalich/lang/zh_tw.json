@@ -1592,7 +1592,7 @@
   "kuvalich.weapon_table.locked.need_weapon": "請先於左側放置武器",
   "kuvalich.weapon_table.locked.limit": "該武器最多可裝配 %s 個模組",
   "kuvalich.weapon_table.unreadable": "無法讀取",
-  "kuvalich.weapon_table.unreadable.desc": "此卡所屬的模組未安裝，卡片原樣保留在武器上",
+  "kuvalich.weapon_table.unreadable.desc": "此卡所屬的模組未安裝或資料已損毀，卡片原樣保留在武器上",
   "kuvalich.weapon_table.unreadable.reject": "該槽位的卡無法讀取",
   "kuvalich.weapon_table.only_modules": "僅可裝配武器模組",
   "kuvalich.weapon_table.only_weapons": "僅可放置可裝配模組的武器",

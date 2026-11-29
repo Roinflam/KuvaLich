@@ -1,11 +1,13 @@
 package pers.roinflam.kuvalich.capability;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.utils.KuvaStackIO;
-import pers.roinflam.kuvalich.utils.LogUtil;
 
 /**
  * 战甲模组Capability
@@ -42,6 +44,10 @@ public class WarframeModules {
 
     // 读不出的（所属模组没装）原样留着、存回去照写；那一格本身是空的，军械库里不让往里放
     private final CompoundTag[] unreadable = new CompoundTag[KEYS.length];
+
+    // 锁着的格子被绕过写进东西时，原来的数据投进这个玩家的收件箱
+    @Nullable
+    private Player owner;
 
     /**
      * 数据版本号（脏标记）
@@ -104,15 +110,22 @@ public class WarframeModules {
         return index >= 0 && index < unreadable.length && unreadable[index] != null;
     }
 
-    // 往读不出的格子里放空的照旧留着原样；放进实打实的东西只能留一样，原来的数据记进日志
+    // 往读不出的格子里放空的照旧留着原样；放进实打实的东西只能留一样，原来的挪进收件箱
     private ItemStack place(int index, @Nullable ItemStack stack) {
         ItemStack newStack = stack != null ? stack : ItemStack.EMPTY;
         if (!newStack.isEmpty() && unreadable[index] != null) {
-            LogUtil.error("战甲模组 " + KEYS[index] + " 格是读不出的东西，被换成了 " + newStack.getHoverName().getString()
-                    + "，原来的数据：" + unreadable[index]);
+            CompoundTag raw = unreadable[index];
             unreadable[index] = null;
+            PlayerLedger.displacedToInbox(owner, raw,
+                    "战甲模组 " + KEYS[index] + " 格是读不出的东西，被换成了 " + newStack.getHoverName().getString());
         }
         return newStack;
+    }
+
+    public void bindOwner(@Nullable Player player) {
+        if (this.owner == null) {
+            this.owner = player;
+        }
     }
 
     // ==================== Getters and Setters ====================
@@ -204,6 +217,10 @@ public class WarframeModules {
             return;
         }
 
+        // 锁格先照抄过来再放：那边锁着的格子是空的，放的时候不会把这边的原数据当成被挤掉
+        for (int i = 0; i < unreadable.length; i++) {
+            unreadable[i] = warframeModules.unreadable[i] == null ? null : warframeModules.unreadable[i].copy();
+        }
         this.setOne(warframeModules.getOne());
         this.setTwo(warframeModules.getTwo());
         this.setThree(warframeModules.getThree());
@@ -213,9 +230,6 @@ public class WarframeModules {
         this.setSeven(warframeModules.getSeven());
         this.setEight(warframeModules.getEight());
         this.setEphemera(warframeModules.getEphemera().copy());
-        for (int i = 0; i < unreadable.length; i++) {
-            unreadable[i] = warframeModules.unreadable[i] == null ? null : warframeModules.unreadable[i].copy();
-        }
 
         markDirty();
     }
@@ -226,6 +240,19 @@ public class WarframeModules {
      * 序列化到NBT
      * Serialize to NBT
      */
+    // 旧签名给外部的老调用留着；没绑玩家时 1.20.1 存读物品用不上 regs
+    public CompoundTag serializeNBT() {
+        return serializeNBT(fallbackRegs());
+    }
+
+    public void deserializeNBT(CompoundTag nbt) {
+        deserializeNBT(fallbackRegs(), nbt);
+    }
+
+    private HolderLookup.Provider fallbackRegs() {
+        return owner != null ? owner.level().registryAccess() : RegistryAccess.EMPTY;
+    }
+
     public CompoundTag serializeNBT(HolderLookup.Provider regs) {
         CompoundTag nbt = new CompoundTag();
 

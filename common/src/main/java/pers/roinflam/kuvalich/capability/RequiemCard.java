@@ -1,18 +1,20 @@
 package pers.roinflam.kuvalich.capability;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.item.card.OULL;
+import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.nemesis.RageTier;
 import pers.roinflam.kuvalich.utils.KuvaStackIO;
-import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.RandomUtil;
 
 import java.util.ArrayList;
@@ -63,6 +65,10 @@ public class RequiemCard {
     // 没收物品里读不出的不显示、不归还、不算进上限，模组装回来以后重新读档才算回没收物品
     private final CompoundTag[] unreadableCards = new CompoundTag[3];
     private ListTag unreadableConfiscated = new ListTag();
+
+    // 锁着的格子被绕过写进东西时，原来的数据投进这个玩家的收件箱
+    @Nullable
+    private Player owner;
 
     /**
      * 模组精通记录（模组type/精通键 → 最高等级）
@@ -161,6 +167,12 @@ public class RequiemCard {
         this.discoveredModules = new HashSet<>();
     }
 
+    public void bindOwner(@Nullable Player player) {
+        if (this.owner == null) {
+            this.owner = player;
+        }
+    }
+
     /**
      * 克隆数据
      * Clone data
@@ -170,6 +182,10 @@ public class RequiemCard {
             return;
         }
 
+        // 锁格先照抄过来再放卡：那边锁着的格子卡是空的，放卡时不会把这边的原数据当成被挤掉
+        for (int i = 0; i < 3; i++) {
+            this.unreadableCards[i] = requiemCard.unreadableCards[i] == null ? null : requiemCard.unreadableCards[i].copy();
+        }
         this.setOneCard(requiemCard.getOneCard());
         this.setTwoCard(requiemCard.getTwoCard());
         this.setThreeCard(requiemCard.getThreeCard());
@@ -191,9 +207,6 @@ public class RequiemCard {
             if (item != null && !item.isEmpty()) {
                 this.confiscatedItems.add(item.copy());
             }
-        }
-        for (int i = 0; i < 3; i++) {
-            this.unreadableCards[i] = requiemCard.unreadableCards[i] == null ? null : requiemCard.unreadableCards[i].copy();
         }
         this.unreadableConfiscated = requiemCard.unreadableConfiscated.copy();
 
@@ -247,13 +260,14 @@ public class RequiemCard {
         return index >= 0 && index < 3 && unreadableCards[index] != null;
     }
 
-    // 往读不出的格子里放空的照旧留着原样；放进实打实的卡只能留一样，原来的数据记进日志
+    // 往读不出的格子里放空的照旧留着原样；放进实打实的卡只能留一样，原来那张挪进收件箱
     private ItemStack placeCard(int index, @Nullable ItemStack stack) {
         ItemStack card = stack != null ? stack : ItemStack.EMPTY;
         if (!card.isEmpty() && unreadableCards[index] != null) {
-            LogUtil.error("安魂卡第 " + (index + 1) + " 格是读不出的卡，被换成了 " + card.getHoverName().getString()
-                    + "，原来那张的数据：" + unreadableCards[index]);
+            CompoundTag raw = unreadableCards[index];
             unreadableCards[index] = null;
+            PlayerLedger.displacedToInbox(owner, raw,
+                    "安魂卡第 " + (index + 1) + " 格是读不出的卡，被换成了 " + card.getHoverName().getString());
         }
         return card;
     }
@@ -496,11 +510,12 @@ public class RequiemCard {
         }
     }
 
-    /** 整套清零，连扉上的三张卡一起清掉（卡就此没了，调用方要先自己处理那几张卡） */
+    /** 整套清零，连扉上的三张卡和读不出的那几格一起清掉（卡就此没了，调用方要先自己处理那几张卡） */
     public void reset() {
         this.oneCard = ItemStack.EMPTY;
         this.twoCard = ItemStack.EMPTY;
         this.threeCard = ItemStack.EMPTY;
+        Arrays.fill(unreadableCards, null);
         resetKeepingCards();
     }
 
@@ -976,6 +991,19 @@ public class RequiemCard {
     }
 
     // ==================== NBT序列化 / NBT Serialization ====================
+
+    // 旧签名给外部的老调用留着；没绑玩家时 1.20.1 存读物品用不上 regs
+    public CompoundTag serializeNBT() {
+        return serializeNBT(fallbackRegs());
+    }
+
+    public void deserializeNBT(CompoundTag nbt) {
+        deserializeNBT(fallbackRegs(), nbt);
+    }
+
+    private HolderLookup.Provider fallbackRegs() {
+        return owner != null ? owner.level().registryAccess() : RegistryAccess.EMPTY;
+    }
 
     public CompoundTag serializeNBT(HolderLookup.Provider regs) {
         CompoundTag nbt = new CompoundTag();
