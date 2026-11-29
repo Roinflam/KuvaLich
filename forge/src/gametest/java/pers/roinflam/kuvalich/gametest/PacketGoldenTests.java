@@ -55,6 +55,8 @@ import pers.roinflam.kuvalich.network.packet.RequiemGateFillPacket;
 import pers.roinflam.kuvalich.network.packet.RivenCyclePacket;
 import pers.roinflam.kuvalich.network.packet.RivenCycleStatePacket;
 import pers.roinflam.kuvalich.network.packet.WarframeModuleSyncPacket;
+import pers.roinflam.kuvalich.utils.KuvaIds;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -81,8 +83,8 @@ import java.util.function.Function;
 @PrefixGameTestTemplate(false)
 public final class PacketGoldenTests {
 
-    private static final ResourceLocation MAIN = new ResourceLocation(Reference.MOD_ID, "main");
-    private static final ResourceLocation ELEMENT = new ResourceLocation(Reference.MOD_ID, "element_effect");
+    private static final ResourceLocation MAIN = KuvaIds.of(Reference.MOD_ID, "main");
+    private static final ResourceLocation ELEMENT = KuvaIds.of(Reference.MOD_ID, "element_effect");
     private static final NetworkDirection C = NetworkDirection.PLAY_TO_CLIENT;
     private static final NetworkDirection S = NetworkDirection.PLAY_TO_SERVER;
     private static final int BYTES_PER_LINE = 32;
@@ -376,16 +378,17 @@ public final class PacketGoldenTests {
 
     private static ItemStack paper() {
         ItemStack s = new ItemStack(Items.PAPER, 7);
-        CompoundTag tag = s.getOrCreateTag();
-        tag.putString("kl_note", "golden");
-        tag.putInt("kl_n", 12345);
+        KuvaItemData.update(s, tag -> {
+            tag.putString("kl_note", "golden");
+            tag.putInt("kl_n", 12345);
+        });
         return s;
     }
 
     /** NBT 超过 LichArchivePacket.MAX_STACK_NBT，档案包里会被剥成光物品 */
     private static ItemStack bulky() {
         ItemStack s = new ItemStack(Items.WRITABLE_BOOK);
-        s.getOrCreateTag().putString("blob", "k".repeat(3000));
+        KuvaItemData.update(s, t -> t.putString("blob", "k".repeat(3000)));
         return s;
     }
 

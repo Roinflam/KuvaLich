@@ -24,6 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
 import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.io.IOException;
@@ -587,9 +588,9 @@ public final class ItemHandlerDiffTests {
             switch (kind) {
                 case 0 -> s.setTag(null);
                 case 1 -> s.setTag(new CompoundTag());
-                case 2 -> s.getOrCreateTag().putInt("a", 1);
-                case 3 -> s.getOrCreateTag().putInt("a", 2);
-                default -> s.getOrCreateTagElement("kuvalich_modules").putInt("ModuleLevel", 3);
+                case 2 -> KuvaItemData.update(s, t -> t.putInt("a", 1));
+                case 3 -> KuvaItemData.update(s, t -> t.putInt("a", 2));
+                default -> KuvaItemData.updateSub(s, "kuvalich_modules", t -> t.putInt("ModuleLevel", 3));
             }
         }
 
@@ -648,7 +649,7 @@ public final class ItemHandlerDiffTests {
         if (stack.is(Items.BARRIER)) {
             return false;
         }
-        if (slot == 2 && stack.hasTag()) {
+        if (slot == 2 && KuvaItemData.hasData(stack)) {
             return false;
         }
         if (stack.is(Items.PAPER)) {

@@ -20,6 +20,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
 import pers.roinflam.kuvalich.module.warframe.WarframeModuleHandler;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -55,7 +56,7 @@ public final class DamageOrderTests {
         base.putDouble("criticalStrikeProbability", 0.0D);
         base.putDouble("criticalStrikeMultiplier", 1.0D);
         base.putDouble("triggerChance", 0.0D);
-        sword.getOrCreateTag().put(Reference.MOD_ID + "_weaponModules", base);
+        KuvaItemData.update(sword, t -> t.put(Reference.MOD_ID + "_weaponModules", base));
         if (firstStrike) {
             sword.enchant(KuvaLichEnchantments.FIRST_STRIKE.get(), 1);
         }
@@ -64,14 +65,15 @@ public final class DamageOrderTests {
 
     private static void fallModule(ServerPlayer p) {
         ItemStack stack = new ItemStack(Items.PAPER);
-        CompoundTag mt = stack.getOrCreateTagElement("kuvalich_modules");
-        mt.putInt("ModuleLevel", 10);
-        ListTag list = new ListTag();
-        CompoundTag a = new CompoundTag();
-        a.putString("attributeType", "fallProtection");
-        a.putDouble("attributeValue", 0.5D);
-        list.add(a);
-        mt.put("attributeList", list);
+        KuvaItemData.updateSub(stack, "kuvalich_modules", mt -> {
+            mt.putInt("ModuleLevel", 10);
+            ListTag list = new ListTag();
+            CompoundTag a = new CompoundTag();
+            a.putString("attributeType", "fallProtection");
+            a.putDouble("attributeValue", 0.5D);
+            list.add(a);
+            mt.put("attributeList", list);
+        });
         KuvaTestKit.ifPresent(KuvaPlayerData.get().modules(p), m -> m.setOne(stack));
     }
 

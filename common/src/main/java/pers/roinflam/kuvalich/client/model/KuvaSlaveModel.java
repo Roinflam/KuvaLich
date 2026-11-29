@@ -4,6 +4,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
 import pers.roinflam.kuvalich.mercy.MercyAnimNames;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 import software.bernie.geckolib.core.animation.Animation;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -22,17 +23,17 @@ public class KuvaSlaveModel extends GeoModel<KuvaSlaveEntity> {
 
     @Override
     public ResourceLocation getModelResource(KuvaSlaveEntity entity) {
-        return new ResourceLocation(Reference.MOD_ID, "geo/kuva_slave.geo.json");
+        return KuvaIds.of(Reference.MOD_ID, "geo/kuva_slave.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(KuvaSlaveEntity entity) {
-        return new ResourceLocation(Reference.MOD_ID, "textures/entity/kuva_slave.png");
+        return KuvaIds.of(Reference.MOD_ID, "textures/entity/kuva_slave.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(KuvaSlaveEntity entity) {
-        return new ResourceLocation(Reference.MOD_ID, "animations/kuva_slave.animation.json");
+        return KuvaIds.of(Reference.MOD_ID, "animations/kuva_slave.animation.json");
     }
 
     @Override

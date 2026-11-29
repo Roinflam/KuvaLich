@@ -7,7 +7,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -18,6 +17,7 @@ import net.minecraft.world.item.SpawnEggItem;
 import pers.roinflam.kuvalich.fabric.item.FabricKuva;
 import pers.roinflam.kuvalich.fabric.item.FabricRivenSliver;
 import pers.roinflam.kuvalich.platform.PlatformRegistry;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.function.Supplier;
@@ -30,7 +30,7 @@ public final class FabricPlatformRegistry implements PlatformRegistry {
     @Override
     public <R, T extends R> Supplier<T> register(ResourceKey<? extends Registry<R>> registry, String path,
                                                  Supplier<T> factory) {
-        T value = Registry.register(lookup(registry), new ResourceLocation(Reference.MOD_ID, path), factory.get());
+        T value = Registry.register(lookup(registry), KuvaIds.of(Reference.MOD_ID, path), factory.get());
         return () -> value;
     }
 

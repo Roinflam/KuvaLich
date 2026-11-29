@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.client.mercy;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -26,6 +25,7 @@ import pers.roinflam.kuvalich.mercy.MercyBeats;
 import pers.roinflam.kuvalich.mercy.MercyPlan;
 import pers.roinflam.kuvalich.mercy.MercySoundCues;
 import pers.roinflam.kuvalich.mercy.MercyVariant;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -603,7 +603,7 @@ public final class MercyTimeline {
             return KuvaLichSounds.MERCY_LARVLING.get();
         }
         return LAYER_EVENTS.computeIfAbsent(l, k -> BuiltInRegistries.SOUND_EVENT.get(
-                new ResourceLocation(Reference.MOD_ID, k.id)));
+                KuvaIds.of(Reference.MOD_ID, k.id)));
     }
 
     /** 定位在 {@code pos} 的世界声，S 档（不被主角压制压低） */

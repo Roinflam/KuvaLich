@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.network.ServerLoginPacketListenerImpl;
 import pers.roinflam.kuvalich.fabric.platform.FabricPlatformNetwork;
 import pers.roinflam.kuvalich.platform.PacketTable;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -27,7 +28,7 @@ import java.util.StringJoiner;
  */
 public final class FabricHandshake {
 
-    public static final ResourceLocation CHANNEL = new ResourceLocation(Reference.MOD_ID, "handshake");
+    public static final ResourceLocation CHANNEL = KuvaIds.of(Reference.MOD_ID, "handshake");
 
     // 读对面的包时卡上限，畸形包不至于让服务端分配大缓冲
     private static final int MAX_CHANNELS = 16;

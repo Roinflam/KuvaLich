@@ -298,6 +298,19 @@ public final class KuvaItemData {
         reattach(stack);
     }
 
+    // 整份数据（测试里看「有没有建 tag」、键数和体积用）
+
+    /** 物品带不带数据；空 tag 也算带 */
+    public static boolean hasData(ItemStack stack) {
+        return stack.hasTag();
+    }
+
+    /** 整份数据的副本；没有给空 compound */
+    public static CompoundTag dataCopy(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag == null ? new CompoundTag() : tag.copy();
+    }
+
     // 内部
 
     private static @Nullable CompoundTag sub(ItemStack stack, String sub) {

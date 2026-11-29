@@ -29,6 +29,7 @@ import pers.roinflam.kuvalich.comm.LichLook;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.config.GuideDisplayConfig;
 import pers.roinflam.kuvalich.init.KuvaLichSounds;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -76,7 +77,7 @@ import java.util.Locale;
 public final class CommHud {
 
     /** 覆盖层的 id，处决运镜时用它把通讯窗放进白名单 */
-    public static final ResourceLocation OVERLAY_ID = new ResourceLocation(Reference.MOD_ID, "comm");
+    public static final ResourceLocation OVERLAY_ID = KuvaIds.of(Reference.MOD_ID, "comm");
 
     /**
      * 当前这扇窗的时刻表，全是演出钟毫秒

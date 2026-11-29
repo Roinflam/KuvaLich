@@ -23,7 +23,9 @@ import pers.roinflam.kuvalich.nemesis.Finale;
 import pers.roinflam.kuvalich.nemesis.LichDirector;
 import pers.roinflam.kuvalich.nemesis.LichProfile;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -131,21 +133,21 @@ public final class EphemeraTests {
 
         // 物品上的旧 id：款式查不到、tooltip 只写一行，不崩
         ItemStack legacy = new ItemStack(KuvaLichItems.EPHEMERA.get());
-        legacy.getOrCreateTag().putString(EphemeraItem.TAG_TYPE, "fire");
+        KuvaItemData.update(legacy, t -> t.putString(EphemeraItem.TAG_TYPE, "fire"));
         h.assertTrue(EphemeraItem.getType(legacy) == null && EphemeraItem.tooltipLines(legacy).size() == 1, "物品上旧 id");
 
         // 元素 NBT 往返；坏元素按默认
         ItemStack stack = EphemeraItem.create(EphemeraType.VORTEX, "electricity", "Vesk Arru");
-        ItemStack back = ItemStack.of(stack.save(new CompoundTag()));
+        ItemStack back = KuvaStackIO.load(KuvaStackIO.save(stack, h.getLevel().registryAccess()), h.getLevel().registryAccess()).stack();
         h.assertTrue(EphemeraItem.getType(back) == EphemeraType.VORTEX && "electricity".equals(EphemeraItem.getElement(back))
                 && "Vesk Arru".equals(EphemeraItem.getOrigin(back)), "款式、元素、来历存读");
         h.assertTrue(ItemStack.matches(stack, back), "存读前后一致");
         h.assertTrue(EphemeraItem.getColor1(back) == KuvaPalette.element("electricity"), "缺省颜色跟元素");
         ItemStack bad = EphemeraItem.create(EphemeraType.SURGE, "slash", "");
-        h.assertTrue(EphemeraType.DEFAULT_ELEMENT.equals(bad.getTag().getString(EphemeraItem.TAG_ELEMENT)), "造的时候坏元素按默认写");
-        back.getOrCreateTag().putString(EphemeraItem.TAG_ELEMENT, "nonsense");
+        h.assertTrue(EphemeraType.DEFAULT_ELEMENT.equals(KuvaItemData.getString(bad, EphemeraItem.TAG_ELEMENT, "")), "造的时候坏元素按默认写");
+        KuvaItemData.update(back, t -> t.putString(EphemeraItem.TAG_ELEMENT, "nonsense"));
         h.assertTrue(EphemeraType.DEFAULT_ELEMENT.equals(EphemeraItem.getElement(back)), "读的时候坏元素按默认");
-        back.getTag().remove(EphemeraItem.TAG_ELEMENT);
+        KuvaItemData.remove(back, EphemeraItem.TAG_ELEMENT);
         h.assertTrue(EphemeraType.DEFAULT_ELEMENT.equals(EphemeraItem.getElement(back)), "缺元素键按默认");
         h.succeed();
     }
@@ -206,14 +208,16 @@ public final class EphemeraTests {
         h.assertTrue(EphemeraItem.getScale(stack) == 1.0F, "NaN 按默认");
 
         // NBT 被人直接改成越界值，读出来也夹住
-        stack.getOrCreateTag().putFloat(EphemeraItem.TAG_SCALE, 0.01F);
-        stack.getOrCreateTag().putFloat(EphemeraItem.TAG_Y_OFFSET, 9.0F);
-        stack.getOrCreateTag().putInt(EphemeraItem.TAG_GRADIENT, -2);
+        KuvaItemData.update(stack, t -> {
+            t.putFloat(EphemeraItem.TAG_SCALE, 0.01F);
+            t.putFloat(EphemeraItem.TAG_Y_OFFSET, 9.0F);
+            t.putInt(EphemeraItem.TAG_GRADIENT, -2);
+        });
         h.assertTrue(EphemeraItem.getScale(stack) == EphemeraItem.SCALE_MIN && EphemeraItem.getYOffset(stack) == EphemeraItem.Y_OFFSET_MAX
                 && EphemeraItem.getGradient(stack) == EphemeraItem.GRADIENT_OFF, "读的时候也夹范围");
 
         EphemeraItem.setGradient(stack, EphemeraItem.GRADIENT_FLOW);
-        ItemStack back = ItemStack.of(stack.save(new CompoundTag()));
+        ItemStack back = KuvaStackIO.load(KuvaStackIO.save(stack, h.getLevel().registryAccess()), h.getLevel().registryAccess()).stack();
         h.assertTrue(EphemeraItem.getGradient(back) == EphemeraItem.GRADIENT_FLOW && EphemeraItem.getColor1(back) == 0x123456,
                 "存读后外观参数还在");
         EphemeraItem.resetLook(back);
@@ -224,7 +228,7 @@ public final class EphemeraTests {
         ItemStack bare = new ItemStack(KuvaLichItems.EPHEMERA.get());
         EphemeraItem.getColor1(bare);
         EphemeraItem.getScale(bare);
-        h.assertTrue(!bare.hasTag() && EphemeraItem.getType(bare) == null, "只读不建 tag");
+        h.assertTrue(!KuvaItemData.hasData(bare) && EphemeraItem.getType(bare) == null, "只读不建 tag");
         h.succeed();
     }
 

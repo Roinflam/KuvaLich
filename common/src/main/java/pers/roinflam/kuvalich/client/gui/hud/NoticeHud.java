@@ -27,6 +27,7 @@ import pers.roinflam.kuvalich.client.mercy.MercyClient;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.network.packet.NoticePacket;
 import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -88,8 +89,8 @@ import java.util.List;
 public final class NoticeHud {
 
     /** 覆盖层 id */
-    public static final ResourceLocation OVERLAY_ID = new ResourceLocation(Reference.MOD_ID, "notice");
-    private static final ResourceLocation HUD_FONT = new ResourceLocation(Reference.MOD_ID, "hud");
+    public static final ResourceLocation OVERLAY_ID = KuvaIds.of(Reference.MOD_ID, "notice");
+    private static final ResourceLocation HUD_FONT = KuvaIds.of(Reference.MOD_ID, "hud");
     private static final Style HUD = Style.EMPTY.withFont(HUD_FONT);
     /** 原版聊天行画在 z = 50、开着深度测试，要比它高 */
     private static final float ABOVE_CHAT_Z = 200.0F;

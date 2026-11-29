@@ -107,6 +107,9 @@ tasks.named('build') { dependsOn tasks.named('gametestClasses') }
 // 3. 不用 @OnlyIn / @Environment：客户端代码靠「只放客户端包、只从客户端入口加载」隔开。
 // 4. 只登记双端的订阅类不许监听 bus.event.client 下的客户端事件（构建时扫类清单也会按字节码再查一遍）。
 // 5. kuvalich.mixins.json 里 client. 开头的只许放 "client" 组，其余不许放进 "client" 组。
+// 6. 物品的 tag（getTag、getOrCreateTag、setTag 这一类）只许 KuvaItemData、KuvaStackIO 碰，1.21.1 上这些方法都没了，
+//    别处一律走这两个类；按方法名查，CompoundTag 自己的读写不受影响。gametest 不查：金样、造坏条目要的就是原始字节。
+// 7. KuvaItemData.readRaw 只许在它上方登记表里写的「文件 方法」里调。
 // 另有一条只查 forge 壳的专项：掉落倍率全模组只许挂一处（自带总线上那个），forge 壳的 WarframeEffectHandler
 // 只给外部服务端模组反射和测试调，挂回 Forge 总线 = 普通怪的战利品乘两次。gradle.properties 的 check_drops_handler 打开它。
 // -PcheckForge 时把同一套规则对 forge/ 预跑一遍，只报不拦（业务代码挪进 common 之前看还剩多少）。
@@ -161,6 +164,29 @@ def checkSourceRules = tasks.register('checkSourceRules') {
 
         def lineOf = { String text, int index -> text.substring(0, index).count('\n') + 1 }
 
+        def itemDataFiles = ['utils/KuvaItemData.java', 'utils/KuvaStackIO.java']
+        def itemTagCall = ~/(?:\.|::)\s*(getTag|getOrCreateTag|setTag|hasTag|getTagElement|getOrCreateTagElement|removeTagKey|addTagElement)\b/
+        def readRawCall = ~/\bKuvaItemData\s*(?:\.|::)\s*readRaw\b|(?<![\w.:])readRaw\s*\(/
+        // 往前找最近的方法头；if / for 之类的关键字跳过
+        def methodHead = ~/(?:[\w$>\]]\s+)(\w+)\s*\([^;{}]*\)\s*(?:throws\s+[\w.,\s]+)?\{/
+        def notMethods = ['if', 'for', 'while', 'switch', 'catch', 'synchronized', 'return', 'new', 'else', 'try']
+        def enclosingMethod = { String code, int index ->
+            def m = methodHead.matcher(code.substring(0, index))
+            String name = null
+            while (m.find()) {
+                if (!notMethods.contains(m.group(1))) name = m.group(1)
+            }
+            name
+        }
+        def readRawAllowed = [] as Set
+        def itemDataSource = new File(sourceRulesRoot, 'utils/KuvaItemData.java')
+        if (itemDataSource.isFile()) {
+            def table = (itemDataSource.getText('UTF-8') =~ /(?s)readRaw 登记表.*?\*\//)
+            if (table.find()) {
+                (table.group() =~ /(?m)^\s*\*\s+([\w\/]+\.java)\s+(\w+)/).each { all, file, method -> readRawAllowed << "${file} ${method}".toString() }
+            }
+        }
+
         def checkTree = { File root, List<String> problems ->
             root.eachFileRecurse(groovy.io.FileType.FILES) { File f ->
                 if (!f.name.endsWith('.java')) return
@@ -206,6 +232,17 @@ def checkSourceRules = tasks.register('checkSourceRules') {
                 }
                 def m3 = sideAnnotation.matcher(code)
                 while (m3.find()) problems << "${rel}:${lineOf(code, m3.start())}: 不用 @OnlyIn / @Environment，客户端代码放客户端包"
+
+                if (!itemDataFiles.contains(rel)) {
+                    def mi = itemTagCall.matcher(code)
+                    while (mi.find()) problems << "${rel}:${lineOf(code, mi.start())}: 物品的 tag 只许 KuvaItemData / KuvaStackIO 碰，改用它们的方法：${mi.group(1)}"
+                    def mr = readRawCall.matcher(code)
+                    while (mr.find()) {
+                        def method = enclosingMethod(code, mr.start())
+                        if (readRawAllowed.contains("${rel} ${method}".toString())) continue
+                        problems << "${rel}:${lineOf(code, mr.start())}: readRaw 只许登记过的调用点用（${method ?: '?'} 不在 KuvaItemData.readRaw 上方的登记表里）"
+                    }
+                }
 
                 // 一个文件里的订阅类全是双端的才查（内部类各自定端时按文件判断不准，留给清单扫描按字节码查）
                 def subs = subscriberAnnotation.matcher(code)

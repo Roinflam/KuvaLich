@@ -31,6 +31,7 @@ import pers.roinflam.kuvalich.client.mercy.MercyPrompt;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.mercy.MercyState;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -61,7 +62,7 @@ import java.util.Map;
 public final class LarvlingTag {
 
     /** 覆盖层 id */
-    public static final ResourceLocation OVERLAY_ID = new ResourceLocation(Reference.MOD_ID, "larvling_tag");
+    public static final ResourceLocation OVERLAY_ID = KuvaIds.of(Reference.MOD_ID, "larvling_tag");
 
     /** 每 tick 收集这么远以内的幼体（比画的范围大一点，淡出那段也要跟着） */
     private static final double SCAN_RANGE = 26.0D;

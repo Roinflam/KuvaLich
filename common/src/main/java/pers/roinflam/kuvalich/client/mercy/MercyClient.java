@@ -42,6 +42,7 @@ import pers.roinflam.kuvalich.mercy.MercyState;
 import pers.roinflam.kuvalich.mercy.MercyVariant;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
 import pers.roinflam.kuvalich.network.packet.MercyChoiceOpenPacket;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -69,12 +70,12 @@ public final class MercyClient {
 
     /** 处决运镜时还留着的 HUD 层，其余一律不画（别的模组的也一样，白名单制是有意的） */
     public static final Set<ResourceLocation> HUD_ALLOW = Set.of(
-            new ResourceLocation("minecraft", "chat_panel"),
-            new ResourceLocation("minecraft", "subtitles"),
-            new ResourceLocation(Reference.MOD_ID, "mercy_hud"),
-            new ResourceLocation(Reference.MOD_ID, "rank_banner"),
-            new ResourceLocation(Reference.MOD_ID, "kuva_screen_fx"),
-            new ResourceLocation(Reference.MOD_ID, "mercy_prompt"),
+            KuvaIds.of("minecraft", "chat_panel"),
+            KuvaIds.of("minecraft", "subtitles"),
+            KuvaIds.of(Reference.MOD_ID, "mercy_hud"),
+            KuvaIds.of(Reference.MOD_ID, "rank_banner"),
+            KuvaIds.of(Reference.MOD_ID, "kuva_screen_fx"),
+            KuvaIds.of(Reference.MOD_ID, "mercy_prompt"),
             MercyCamera.SHADE_ID,
             MercyChoiceHud.OVERLAY_ID,
             CommHud.OVERLAY_ID);

@@ -42,6 +42,7 @@ import pers.roinflam.kuvalich.ephemera.EphemeraLook;
 import pers.roinflam.kuvalich.ephemera.EphemeraStateTable;
 import pers.roinflam.kuvalich.mercy.MercyState;
 import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -90,7 +91,7 @@ public final class EphemeraRenderer {
     private static RenderType typeAdd;
     private static RenderType typeTranslucent;
 
-    private static final ResourceLocation ATLAS = new ResourceLocation(Reference.MOD_ID, "ephemera_atlas");
+    private static final ResourceLocation ATLAS = KuvaIds.of(Reference.MOD_ID, "ephemera_atlas");
     private static boolean atlasReady;
     private static int[] sortIdx = new int[256];
     private static float[] sortKey = new float[256];

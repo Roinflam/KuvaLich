@@ -16,6 +16,7 @@ import pers.roinflam.kuvalich.mercy.MercySoundCues.Cue;
 import pers.roinflam.kuvalich.mercy.MercySoundCues.Layer;
 import pers.roinflam.kuvalich.mercy.MercySoundCues.Result;
 import pers.roinflam.kuvalich.mercy.MercyVariant;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.io.IOException;
@@ -190,13 +191,13 @@ public final class MercySoundTests {
         }
         for (Layer l : Layer.values()) {
             h.assertTrue(l.id.startsWith("mercy."), l + " 的事件 id 没带 mercy. 前缀");
-            h.assertTrue(BuiltInRegistries.SOUND_EVENT.containsKey(new ResourceLocation(Reference.MOD_ID, l.id)),
+            h.assertTrue(BuiltInRegistries.SOUND_EVENT.containsKey(KuvaIds.of(Reference.MOD_ID, l.id)),
                     l.id + " 没注册");
             JsonObject e = sounds.getAsJsonObject(l.id);
             h.assertTrue(e != null && e.has("sounds") && e.getAsJsonArray("sounds").size() > 0, "sounds.json 缺 " + l.id);
             for (JsonElement s : e.getAsJsonArray("sounds")) {
                 String name = s.isJsonObject() ? s.getAsJsonObject().get("name").getAsString() : s.getAsString();
-                ResourceLocation rl = new ResourceLocation(name);
+                ResourceLocation rl = KuvaIds.parse(name);
                 String path = "/assets/" + rl.getNamespace() + "/sounds/" + rl.getPath() + ".ogg";
                 try (InputStream in = MercySoundTests.class.getResourceAsStream(path)) {
                     h.assertTrue(in != null && in.read() >= 0, l.id + " 引用的 " + path + " 不存在");

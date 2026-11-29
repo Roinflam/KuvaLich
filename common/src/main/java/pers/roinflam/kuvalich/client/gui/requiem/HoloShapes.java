@@ -11,10 +11,10 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -31,7 +31,7 @@ public final class HoloShapes {
      * （原版那时把 default 整个换成 uniform，字母数字换成另一套字形，高矮、上下位置都变，按像素字算的居中就偏了）。
      * 大写字母和数字占字形格的第 0~6 行，竖直中线在顶上往下 3.5 个字像素
      */
-    public static final Style HUD = Style.EMPTY.withFont(new ResourceLocation(Reference.MOD_ID, "hud"));
+    public static final Style HUD = Style.EMPTY.withFont(KuvaIds.of(Reference.MOD_ID, "hud"));
 
     private static final float[] RING_IN = new float[16];
     private static final float[] RING_OUT = new float[16];

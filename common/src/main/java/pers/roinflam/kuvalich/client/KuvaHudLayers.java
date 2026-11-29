@@ -14,6 +14,7 @@ import pers.roinflam.kuvalich.client.mercy.MercyChoiceHud;
 import pers.roinflam.kuvalich.client.mercy.MercyHud;
 import pers.roinflam.kuvalich.client.mercy.MercyPrompt;
 import pers.roinflam.kuvalich.client.mercy.RankUpBanner;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.List;
@@ -51,7 +52,7 @@ public final class KuvaHudLayers {
     }
 
     private static ResourceLocation id(String path) {
-        return new ResourceLocation(Reference.MOD_ID, path);
+        return KuvaIds.of(Reference.MOD_ID, path);
     }
 
     public enum Anchor {

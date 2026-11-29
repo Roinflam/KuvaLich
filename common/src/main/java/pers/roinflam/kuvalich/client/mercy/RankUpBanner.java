@@ -27,6 +27,7 @@ import pers.roinflam.kuvalich.mercy.MercyBeats;
 import pers.roinflam.kuvalich.mercy.MercyPlan;
 import pers.roinflam.kuvalich.mercy.MercyVariant;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.Locale;
@@ -55,7 +56,7 @@ import java.util.Locale;
 public final class RankUpBanner {
 
     /** 覆盖层 id */
-    public static final ResourceLocation OVERLAY_ID = new ResourceLocation(Reference.MOD_ID, "rank_banner");
+    public static final ResourceLocation OVERLAY_ID = KuvaIds.of(Reference.MOD_ID, "rank_banner");
     /** 整个横幅往屏幕外抬多少：原版聊天行画在 z = 50，要比它高 */
     private static final float ABOVE_CHAT_Z = 200.0F;
 

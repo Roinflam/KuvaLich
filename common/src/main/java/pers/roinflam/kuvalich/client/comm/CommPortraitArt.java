@@ -17,6 +17,7 @@ import net.minecraft.server.packs.resources.Resource;
 import pers.roinflam.kuvalich.client.lich.LichPuppet;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.io.InputStream;
@@ -116,7 +117,7 @@ final class CommPortraitArt {
     }
 
     private static ResourceLocation tex(String name) {
-        return new ResourceLocation(Reference.MOD_ID, "textures/gui/comm/" + name + ".png");
+        return KuvaIds.of(Reference.MOD_ID, "textures/gui/comm/" + name + ".png");
     }
 
     /** 资源重载后重新查原画在不在、重算轮廓 */

@@ -10,6 +10,7 @@ import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.mercy.MercyAnimNames;
 import pers.roinflam.kuvalich.mercy.MercyAnimSelector;
 import pers.roinflam.kuvalich.mercy.MercyState;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 import software.bernie.geckolib.cache.GeckoLibCache;
 import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
@@ -31,7 +32,7 @@ public class KuvaMasterModel extends GeoModel<KuvaMasterEntity> {
 
     /** 倒地、处决用的动画文件，玄骸和奴仆共用（骨骼名不同，互不干扰） */
     public static final ResourceLocation MERCY_ANIMATIONS =
-            new ResourceLocation(Reference.MOD_ID, "animations/kuva_mercy.animation.json");
+            KuvaIds.of(Reference.MOD_ID, "animations/kuva_mercy.animation.json");
 
     private static final String TALK = "talk";
     private static final String TALK_SHOUT = "talk_shout";
@@ -49,17 +50,17 @@ public class KuvaMasterModel extends GeoModel<KuvaMasterEntity> {
 
     @Override
     public ResourceLocation getModelResource(KuvaMasterEntity entity) {
-        return new ResourceLocation(Reference.MOD_ID, "geo/kuva_master.geo.json");
+        return KuvaIds.of(Reference.MOD_ID, "geo/kuva_master.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(KuvaMasterEntity entity) {
-        return new ResourceLocation(Reference.MOD_ID, "textures/entity/kuva_master.png");
+        return KuvaIds.of(Reference.MOD_ID, "textures/entity/kuva_master.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(KuvaMasterEntity entity) {
-        return new ResourceLocation(Reference.MOD_ID, "animations/kuva.animation.json");
+        return KuvaIds.of(Reference.MOD_ID, "animations/kuva.animation.json");
     }
 
     @Override

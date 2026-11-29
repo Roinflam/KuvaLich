@@ -10,6 +10,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import javax.annotation.Nullable;
@@ -66,7 +67,7 @@ public final class MagicDamageClassifier {
      * 这里照样建一个即可。tag 在数据包里不存在时 {@link DamageSource#is(TagKey)} 只会返回 false，不会报错。</p>
      */
     public static final TagKey<DamageType> FORGE_IS_MAGIC =
-            TagKey.create(Registries.DAMAGE_TYPE, new ResourceLocation("forge", "is_magic"));
+            TagKey.create(Registries.DAMAGE_TYPE, KuvaIds.of("forge", "is_magic"));
 
     /**
      * 配置解析后的只读快照

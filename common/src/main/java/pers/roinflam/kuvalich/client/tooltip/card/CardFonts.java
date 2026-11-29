@@ -5,8 +5,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
@@ -29,8 +29,8 @@ final class CardFonts {
 
     static {
         for (int f = MIN_SIZE; f <= MAX_SIZE; f++) {
-            REGULAR[f] = Style.EMPTY.withFont(new ResourceLocation(Reference.MOD_ID, "hover_card/r" + f));
-            BOLD[f] = Style.EMPTY.withFont(new ResourceLocation(Reference.MOD_ID, "hover_card/b" + f));
+            REGULAR[f] = Style.EMPTY.withFont(KuvaIds.of(Reference.MOD_ID, "hover_card/r" + f));
+            BOLD[f] = Style.EMPTY.withFont(KuvaIds.of(Reference.MOD_ID, "hover_card/b" + f));
         }
     }
 

@@ -4,6 +4,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
 import pers.roinflam.kuvalich.mercy.MercyAnimNames;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 import software.bernie.geckolib.core.animation.Animation;
 import software.bernie.geckolib.core.animation.AnimationState;
@@ -17,10 +18,10 @@ import software.bernie.geckolib.model.GeoModel;
  */
 public class KuvaLarvlingModel extends GeoModel<KuvaLarvlingEntity> {
 
-    private static final ResourceLocation MODEL = new ResourceLocation(Reference.MOD_ID, "geo/kuva_larvling.geo.json");
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Reference.MOD_ID,
+    private static final ResourceLocation MODEL = KuvaIds.of(Reference.MOD_ID, "geo/kuva_larvling.geo.json");
+    private static final ResourceLocation TEXTURE = KuvaIds.of(Reference.MOD_ID,
             "textures/entity/kuva_larvling.png");
-    private static final ResourceLocation ANIMATION = new ResourceLocation(Reference.MOD_ID,
+    private static final ResourceLocation ANIMATION = KuvaIds.of(Reference.MOD_ID,
             "animations/kuva_slave.animation.json");
 
     private final KuvaPoseLayer.Additive poseAdded = new KuvaPoseLayer.Additive();

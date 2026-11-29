@@ -17,6 +17,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.module.warframe.WarframeModuleHandler;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.HashMap;
@@ -47,14 +48,14 @@ public final class OreDropRules {
      * 整合包要增删，覆盖这个 tag 就行，不用动配置。</p>
      */
     public static final TagKey<Block> MINING_MULTIPLIER_ORES =
-            TagKey.create(Registries.BLOCK, new ResourceLocation(Reference.MOD_ID, "mining_multiplier_ores"));
+            TagKey.create(Registries.BLOCK, KuvaIds.of(Reference.MOD_ID, "mining_multiplier_ores"));
 
     /**
      * Forge 的 {@code forge:ores}，防自我复制那道闸单独再认一次：整合包把上面的 tag 整个覆盖掉时它还在。
      * Fabric 上这个 tag 是空的，那边靠上面的 tag 里追加的 {@code #c:ores}。
      */
     public static final TagKey<Block> FORGE_ORES =
-            TagKey.create(Registries.BLOCK, new ResourceLocation("forge", "ores"));
+            TagKey.create(Registries.BLOCK, KuvaIds.of("forge", "ores"));
 
     /**
      * 配置列表解析后的缓存；配置重载时置空

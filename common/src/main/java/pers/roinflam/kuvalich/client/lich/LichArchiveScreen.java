@@ -43,6 +43,7 @@ import pers.roinflam.kuvalich.nemesis.RageTier;
 import pers.roinflam.kuvalich.network.packet.AllyCommandPacket;
 import pers.roinflam.kuvalich.network.packet.LichArchivePacket;
 import pers.roinflam.kuvalich.network.packet.LichStatePacket;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
@@ -73,8 +74,8 @@ import pers.roinflam.kuvalich.platform.Services;
  */
 public class LichArchiveScreen extends Screen {
 
-    private static final ResourceLocation SMOKE = new ResourceLocation(Reference.MOD_ID, "textures/gui/archive/smoke.png");
-    private static final ResourceLocation BACKLIGHT = new ResourceLocation(Reference.MOD_ID,
+    private static final ResourceLocation SMOKE = KuvaIds.of(Reference.MOD_ID, "textures/gui/archive/smoke.png");
+    private static final ResourceLocation BACKLIGHT = KuvaIds.of(Reference.MOD_ID,
             "textures/gui/archive/backlight.png");
 
     /**

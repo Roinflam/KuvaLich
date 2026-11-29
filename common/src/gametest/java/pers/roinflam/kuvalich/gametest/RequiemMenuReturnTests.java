@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.gametest;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -27,6 +28,7 @@ import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.world.inventory.RequiemEvolveMenu;
 import pers.roinflam.kuvalich.world.inventory.RequiemGateMenu;
@@ -86,7 +88,8 @@ public final class RequiemMenuReturnTests {
         h.assertTrue(pw.level() == nether && pw.containerMenu == pw.inventoryMenu, "武器军械库：到了下界、界面关了");
         assertSame(h, "武器军械库", before, owned(pw));
         ItemStack back = find(pw, Items.IRON_SWORD);
-        h.assertTrue(moduleCount(back) == 2, "武器军械库：退回的武器上还带着两张模组，实际 " + moduleCount(back));
+        h.assertTrue(moduleCount(back, h.getLevel().registryAccess()) == 2,
+                "武器军械库：退回的武器上还带着两张模组，实际 " + moduleCount(back, h.getLevel().registryAccess()));
 
         // 安魂之铸：两个输入格，光标上一张卡
         ServerPlayer pr = KuvaTestKit.player(h);
@@ -272,7 +275,7 @@ public final class RequiemMenuReturnTests {
         ItemStack s = new ItemStack(Items.IRON_SWORD);
         CompoundTag base = new CompoundTag();
         base.putDouble("damage", 1.0D);
-        s.getOrCreateTag().put(WEAPON_MODULES, base);
+        KuvaItemData.update(s, t -> t.put(WEAPON_MODULES, base));
         return s;
     }
 
@@ -281,19 +284,14 @@ public final class RequiemMenuReturnTests {
         ItemStack s = new ItemStack(Items.STICK, n);
         CompoundTag base = new CompoundTag();
         base.putDouble("damage", 1.0D);
-        s.getOrCreateTag().put(WEAPON_MODULES, base);
+        KuvaItemData.update(s, t -> t.put(WEAPON_MODULES, base));
         return s;
     }
 
-    private static int moduleCount(ItemStack weapon) {
-        CompoundTag tag = weapon.getTag();
-        if (tag == null) {
-            return 0;
-        }
-        ListTag list = tag.getCompound(WEAPON_MODULES).getList("modules", Tag.TAG_COMPOUND);
+    private static int moduleCount(ItemStack weapon, HolderLookup.Provider regs) {
         int n = 0;
-        for (int i = 0; i < list.size(); i++) {
-            if (!ItemStack.of(list.getCompound(i)).isEmpty()) {
+        for (var slot : KuvaItemData.readStacks(weapon, WEAPON_MODULES, "modules", regs)) {
+            if (!slot.stack().isEmpty()) {
                 n++;
             }
         }

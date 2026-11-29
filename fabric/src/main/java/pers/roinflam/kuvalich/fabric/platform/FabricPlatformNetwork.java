@@ -14,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import pers.roinflam.kuvalich.platform.PacketTable;
 import pers.roinflam.kuvalich.platform.PlatformNetwork;
 import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
@@ -50,7 +51,7 @@ public final class FabricPlatformNetwork implements PlatformNetwork {
     }
 
     public static ResourceLocation channelId(PacketTable table, PacketTable.Entry<?> entry) {
-        return new ResourceLocation(Reference.MOD_ID, table.shortName() + entry.index());
+        return KuvaIds.of(Reference.MOD_ID, table.shortName() + entry.index());
     }
 
     @Override

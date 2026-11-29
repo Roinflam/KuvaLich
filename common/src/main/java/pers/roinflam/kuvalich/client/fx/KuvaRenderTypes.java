@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -15,7 +16,7 @@ import pers.roinflam.kuvalich.utils.Reference;
 public final class KuvaRenderTypes {
 
     /** 4×4 纯白：颜色全由顶点色给 */
-    public static final ResourceLocation WHITE = new ResourceLocation(Reference.MOD_ID, "textures/misc/white.png");
+    public static final ResourceLocation WHITE = KuvaIds.of(Reference.MOD_ID, "textures/misc/white.png");
     /** 原版模型的外壳描边按中心放大的倍数（病毒描边闪、效果展示台用；玄骸 / 奴仆走每个立方体各自外撑，不用它） */
     public static final float RIM_HULL_SCALE = 1.035F;
 

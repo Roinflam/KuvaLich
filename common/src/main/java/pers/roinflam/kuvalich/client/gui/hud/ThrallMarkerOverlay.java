@@ -22,6 +22,7 @@ import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.lich.LichRenderState;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.Arrays;
@@ -41,7 +42,7 @@ import java.util.Arrays;
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class ThrallMarkerOverlay {
 
-    public static final ResourceLocation TEXTURE = new ResourceLocation(Reference.MOD_ID, "textures/gui/thrall_marker.png");
+    public static final ResourceLocation TEXTURE = KuvaIds.of(Reference.MOD_ID, "textures/gui/thrall_marker.png");
     private static final int MAX_MARKERS = 12;
     private static final double RANGE = 32.0D;
     private static final float HEAD_GAP = 0.6F;

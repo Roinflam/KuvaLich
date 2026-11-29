@@ -13,6 +13,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL30;
 import org.slf4j.Logger;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.io.Reader;
@@ -59,7 +60,7 @@ final class CardTextures {
     }
 
     static ResourceLocation rl(String path) {
-        return new ResourceLocation(Reference.MOD_ID, DIR + path);
+        return KuvaIds.of(Reference.MOD_ID, DIR + path);
     }
 
     static ResourceLocation cached(String path) {

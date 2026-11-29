@@ -23,6 +23,7 @@ import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -103,7 +104,7 @@ public final class RequiemSigils {
     }
 
     private static ResourceLocation tex(String name) {
-        return new ResourceLocation(Reference.MOD_ID, "textures/gui/requiem/" + name + ".png");
+        return KuvaIds.of(Reference.MOD_ID, "textures/gui/requiem/" + name + ".png");
     }
 
     /**

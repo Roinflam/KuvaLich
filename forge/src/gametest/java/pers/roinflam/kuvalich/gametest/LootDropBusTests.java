@@ -19,6 +19,7 @@ import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
@@ -41,14 +42,15 @@ public final class LootDropBusTests {
 
     private static void dropModule(ServerPlayer p, double raw) {
         ItemStack stack = new ItemStack(Items.PAPER);
-        CompoundTag mt = stack.getOrCreateTagElement("kuvalich_modules");
-        mt.putInt("ModuleLevel", 10);
-        ListTag list = new ListTag();
-        CompoundTag a = new CompoundTag();
-        a.putString("attributeType", "itemDropMultiplier");
-        a.putDouble("attributeValue", raw);
-        list.add(a);
-        mt.put("attributeList", list);
+        KuvaItemData.updateSub(stack, "kuvalich_modules", mt -> {
+            mt.putInt("ModuleLevel", 10);
+            ListTag list = new ListTag();
+            CompoundTag a = new CompoundTag();
+            a.putString("attributeType", "itemDropMultiplier");
+            a.putDouble("attributeValue", raw);
+            list.add(a);
+            mt.put("attributeList", list);
+        });
         p.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).ifPresent(m -> m.setOne(stack));
     }
 

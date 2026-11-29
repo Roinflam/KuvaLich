@@ -19,6 +19,7 @@ import pers.roinflam.kuvalich.mixin.client.hud.GuiHudAccessor;
 
 import java.util.ArrayList;
 import java.util.List;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 
 /**
  * HUD 那几种事件和本模组 12 层在 Fabric 上的落点，由 {@code mixin/client/hud} 里的注入调过来。只在渲染线程用。
@@ -57,7 +58,7 @@ public final class FabricHud {
 
     static {
         for (int i = 0; i < VANILLA_LAYERS.length; i++) {
-            VANILLA_IDS[i] = new ResourceLocation("minecraft", VANILLA_LAYERS[i]);
+            VANILLA_IDS[i] = KuvaIds.of("minecraft", VANILLA_LAYERS[i]);
         }
         for (KuvaHudLayers.Layer layer : KuvaHudLayers.all()) {
             switch (layer.anchor()) {

@@ -5,6 +5,7 @@ import pers.roinflam.kuvalich.ephemera.EphemeraItem;
 import pers.roinflam.kuvalich.ephemera.EphemeraType;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.List;
@@ -14,7 +15,7 @@ import java.util.List;
  */
 public final class EphemeraIconSetup {
 
-    public static final ResourceLocation STYLE_PROPERTY = new ResourceLocation(Reference.MOD_ID, "ephemera_style");
+    public static final ResourceLocation STYLE_PROPERTY = KuvaIds.of(Reference.MOD_ID, "ephemera_style");
 
     // 序号写死在这里和 models/item/ephemera.json 的 overrides 里，往款式表加款时两边一起补
     private static final List<EphemeraType> ORDER = List.of(

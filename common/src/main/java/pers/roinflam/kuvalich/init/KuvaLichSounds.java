@@ -1,11 +1,11 @@
 package pers.roinflam.kuvalich.init;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.SoundType;
 import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.List;
@@ -31,7 +31,7 @@ public final class KuvaLichSounds {
 
     /** 注册一个声音事件：id 即资源路径，射程可变（衰减距离写在 sounds.json 里） */
     private static Supplier<SoundEvent> reg(String id) {
-        return Services.registry().register(Registries.SOUND_EVENT, id, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Reference.MOD_ID, id)));
+        return Services.registry().register(Registries.SOUND_EVENT, id, () -> SoundEvent.createVariableRangeEvent(KuvaIds.of(Reference.MOD_ID, id)));
     }
 
     // ==================== 赤毒 / 玄骸 / 奴仆 ====================

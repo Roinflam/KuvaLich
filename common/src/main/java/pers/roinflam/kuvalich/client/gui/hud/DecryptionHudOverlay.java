@@ -31,6 +31,7 @@ import pers.roinflam.kuvalich.client.mercy.MercyClient;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundPlayer;
 import pers.roinflam.kuvalich.init.KuvaLichSounds;
 import pers.roinflam.kuvalich.network.packet.DecryptionHudPacket;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.lang.ref.WeakReference;
@@ -63,8 +64,8 @@ public final class DecryptionHudOverlay {
 
     // ==================== 贴图与文字 ====================
 
-    private static final ResourceLocation SMOKE = new ResourceLocation(Reference.MOD_ID, "textures/gui/hud/murmur_smoke.png");
-    private static final ResourceLocation GLOW = new ResourceLocation(Reference.MOD_ID, "textures/particle/glow.png");
+    private static final ResourceLocation SMOKE = KuvaIds.of(Reference.MOD_ID, "textures/gui/hud/murmur_smoke.png");
+    private static final ResourceLocation GLOW = KuvaIds.of(Reference.MOD_ID, "textures/particle/glow.png");
 
     private static final String KEY_LABEL = "kuvalich.hud.murmur.label";
     private static final String KEY_ALL = "kuvalich.hud.murmur.all";

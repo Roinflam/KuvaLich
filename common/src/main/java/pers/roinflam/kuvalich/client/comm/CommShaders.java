@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.client.KuvaClient;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -33,7 +34,7 @@ public final class CommShaders {
     /** 加法，只加颜色不动 alpha */
     public static final int BLEND_ADD = 2;
 
-    private static final ResourceLocation NAME = new ResourceLocation(Reference.MOD_ID, "kl_comm_composite");
+    private static final ResourceLocation NAME = KuvaIds.of(Reference.MOD_ID, "kl_comm_composite");
 
     @Nullable
     private static ShaderInstance composite;

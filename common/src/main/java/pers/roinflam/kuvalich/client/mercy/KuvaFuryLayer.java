@@ -13,6 +13,7 @@ import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.renderer.AbstractKuvaRenderer;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoRenderer;
@@ -32,7 +33,7 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 public class KuvaFuryLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
 
     /** 怒意纹路遮罩，和玄骸本体贴图同尺寸 */
-    public static final ResourceLocation FURY_MASK = new ResourceLocation(Reference.MOD_ID,
+    public static final ResourceLocation FURY_MASK = KuvaIds.of(Reference.MOD_ID,
             "textures/entity/kuva_master_furymask.png");
 
     private final RenderType additive = RenderType.eyes(FURY_MASK);

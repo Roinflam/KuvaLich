@@ -51,6 +51,7 @@ import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.mercy.MercyState;
 import pers.roinflam.kuvalich.network.packet.MercyRequestPacket;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -89,7 +90,7 @@ import pers.roinflam.kuvalich.platform.Services;
 public final class MercyPrompt {
 
     /** 覆盖层 id */
-    public static final ResourceLocation OVERLAY_ID = new ResourceLocation(Reference.MOD_ID, "mercy_prompt");
+    public static final ResourceLocation OVERLAY_ID = KuvaIds.of(Reference.MOD_ID, "mercy_prompt");
 
     /** 渲染器没记到姿势时的锚点高度（占头顶高度的比例）：玄骸胸口、奴仆头 */
     private static final double LICH_ANCHOR = 0.62D;

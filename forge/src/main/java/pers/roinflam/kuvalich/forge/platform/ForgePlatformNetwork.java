@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.forge.platform;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -16,6 +15,7 @@ import pers.roinflam.kuvalich.platform.ClientPacketRoutes;
 import pers.roinflam.kuvalich.platform.PacketTable;
 import pers.roinflam.kuvalich.platform.PlatformNetwork;
 import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nullable;
@@ -50,7 +50,7 @@ public final class ForgePlatformNetwork implements PlatformNetwork {
         }
         String protocol = table.protocol();
         SimpleChannel channel = NetworkRegistry.newSimpleChannel(
-                new ResourceLocation(Reference.MOD_ID, table.channel()),
+                KuvaIds.of(Reference.MOD_ID, table.channel()),
                 () -> protocol, protocol::equals, protocol::equals);
         Map<Class<?>, SimpleChannel> next = new HashMap<>(byType);
         for (PacketTable.Entry<?> entry : table.entries()) {

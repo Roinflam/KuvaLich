@@ -3,8 +3,8 @@ package pers.roinflam.kuvalich.client.fx;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
 import pers.roinflam.kuvalich.client.KuvaClient;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -61,7 +61,7 @@ public final class KuvaParticleShaders {
     private static void register(KuvaClient.ShaderSink sink, String name, VertexFormat format,
                                  Consumer<ShaderInstance> onLoaded) {
         try {
-            sink.register(new ResourceLocation(Reference.MOD_ID, name), format, onLoaded);
+            sink.register(KuvaIds.of(Reference.MOD_ID, name), format, onLoaded);
         } catch (Exception e) {
             LogUtil.error("特效着色器 " + name + " 没建成，退回原版透明混合", e);
         }

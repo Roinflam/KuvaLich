@@ -2,7 +2,6 @@ package pers.roinflam.kuvalich.worldgen;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
@@ -25,6 +24,7 @@ import pers.roinflam.kuvalich.init.KuvaLichBlocks;
 
 import java.util.ArrayList;
 import java.util.List;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 
 /**
  * 两种矿石的生成规则：哪些群系生成、按配置造出来的放置特征。往群系里加由平台做。
@@ -38,7 +38,7 @@ public final class KuvaOreGeneration {
 
     private static final TagKey<Biome> IS_END_TAG = TagKey.create(
             Registries.BIOME,
-            new ResourceLocation("minecraft", "is_end")
+            KuvaIds.of("minecraft", "is_end")
     );
 
     private KuvaOreGeneration() {

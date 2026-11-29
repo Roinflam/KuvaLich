@@ -7,6 +7,7 @@ import pers.roinflam.kuvalich.client.mercy.KuvaFuryLayer;
 import pers.roinflam.kuvalich.client.model.KuvaMasterModel;
 import pers.roinflam.kuvalich.client.renderer.layer.KuvaGlowLayer;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -19,7 +20,7 @@ import pers.roinflam.kuvalich.utils.Reference;
 public class KuvaMasterRenderer extends AbstractKuvaRenderer<KuvaMasterEntity> {
 
     /** 发光遮罩：只点胸口晶体和两只眼睛（tools/fx/make_glowmask.py 生成） */
-    public static final ResourceLocation GLOW_MASK = new ResourceLocation(Reference.MOD_ID,
+    public static final ResourceLocation GLOW_MASK = KuvaIds.of(Reference.MOD_ID,
             "textures/entity/kuva_master_glowmask.png");
     /** 遮罩上有亮点的骨骼，其余骨骼发光层不画 */
     private static final String[] GLOW_BONES = {"Body", "Head"};

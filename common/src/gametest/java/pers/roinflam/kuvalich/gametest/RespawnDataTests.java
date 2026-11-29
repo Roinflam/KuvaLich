@@ -20,6 +20,7 @@ import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.ephemera.EphemeraItem;
 import pers.roinflam.kuvalich.ephemera.EphemeraType;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -62,7 +63,7 @@ public final class RespawnDataTests {
         c.setMaximumLevelWeapon(40);
         WarframeModules m = modules(p);
         ItemStack mod = new ItemStack(Items.PAPER);
-        mod.getOrCreateTagElement("kuvalich_modules").putInt("ModuleLevel", 4);
+        KuvaItemData.updateSub(mod, "kuvalich_modules", t -> t.putInt("ModuleLevel", 4));
         m.setOne(mod);
         m.setFive(new ItemStack(Items.BOOK));
         m.setEphemera(EphemeraItem.create(EphemeraType.ORBIT, "ice", "Vesk Arru"));

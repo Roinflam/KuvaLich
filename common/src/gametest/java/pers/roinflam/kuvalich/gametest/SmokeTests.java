@@ -28,6 +28,7 @@ import pers.roinflam.kuvalich.network.packet.LichArchivePacket;
 import pers.roinflam.kuvalich.network.packet.LichArchiveRequestPacket;
 import pers.roinflam.kuvalich.network.packet.LichStatePacket;
 import pers.roinflam.kuvalich.network.packet.MercyRequestPacket;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
@@ -99,13 +100,9 @@ public final class SmokeTests {
 
         // ---- 档案
         ItemStack heavy = new ItemStack(Items.DIAMOND_PICKAXE);
-        CompoundTag bigTag = new CompoundTag();
-        bigTag.putString("pad", "x".repeat(3000));
-        heavy.setTag(bigTag);
+        KuvaItemData.update(heavy, t -> t.putString("pad", "x".repeat(3000)));
         ItemStack light = new ItemStack(Items.IRON_AXE);
-        CompoundTag smallTag = new CompoundTag();
-        smallTag.putInt("k", 7);
-        light.setTag(smallTag);
+        KuvaItemData.update(light, t -> t.putInt("k", 7));
         LichArchivePacket.Data data = new LichArchivePacket.Data(state, "minecraft:plains", "minecraft:overworld",
                 new ItemStack(Items.IRON_SWORD), 12, 34,
                 new LichArchivePacket.Stats(new int[]{140, 100, 85, 60}, 7, 4, 1600, 384, 165, 1275, 0x5E7, 30, 40),
@@ -137,10 +134,10 @@ public final class SmokeTests {
         h.assertTrue(d2.confiscatedCount() == 3 && d2.confiscated().size() == 3, "档案：没收物品个数");
         // 可损坏的物品读回来时原版会补一个 Damage 标签，所以只看大标签有没有被去掉
         h.assertTrue(d2.confiscated().get(0).is(Items.DIAMOND_PICKAXE)
-                        && (d2.confiscated().get(0).getTag() == null || !d2.confiscated().get(0).getTag().contains("pad")),
+                        && !KuvaItemData.has(d2.confiscated().get(0), "pad"),
                 "档案：超过 2 KB 的 NBT 应当被去掉，物品本身留下");
-        h.assertTrue(d2.confiscated().get(1).is(Items.IRON_AXE) && d2.confiscated().get(1).getTag() != null
-                && d2.confiscated().get(1).getTag().getInt("k") == 7, "档案：小 NBT 应当原样保留");
+        h.assertTrue(d2.confiscated().get(1).is(Items.IRON_AXE)
+                && KuvaItemData.getInt(d2.confiscated().get(1), "k", 0) == 7, "档案：小 NBT 应当原样保留");
         h.assertTrue(d2.confiscated().get(2).is(Items.GOLDEN_APPLE) && d2.confiscated().get(2).getCount() == 3,
                 "档案：物品个数");
         h.assertTrue(d2.confiscatedSlim().get(0) && !d2.confiscatedSlim().get(1) && !d2.confiscatedSlim().get(2),
@@ -217,10 +214,11 @@ public final class SmokeTests {
         List<ItemStack> full = new ArrayList<>();
         for (int i = 0; i < max + 76; i++) {
             ItemStack st = new ItemStack(i % 2 == 0 ? Items.DIAMOND : Items.EMERALD, i % 64 + 1);
-            CompoundTag tag = new CompoundTag();
-            tag.putInt("i", i);
-            tag.putString("pad", "x".repeat(1900));
-            st.setTag(tag);
+            int mark = i;
+            KuvaItemData.update(st, t -> {
+                t.putInt("i", mark);
+                t.putString("pad", "x".repeat(1900));
+            });
             full.add(st);
         }
         LichArchivePacket.Data data = archiveWith(state, full.size(), full);
@@ -239,10 +237,10 @@ public final class SmokeTests {
             if (!st.is(i % 2 == 0 ? Items.DIAMOND : Items.EMERALD) || st.getCount() != i % 64 + 1) {
                 ordered = false;
             }
-            boolean has = st.getTag() != null && st.getTag().contains("pad");
+            boolean has = KuvaItemData.has(st, "pad");
             tagsMatch &= has != d2.confiscatedSlim().get(i);
             if (has) {
-                tagsMatch &= st.getTag().getInt("i") == i;
+                tagsMatch &= KuvaItemData.getInt(st, "i", 0) == i;
                 tagged++;
             } else if (firstBare < 0) {
                 firstBare = i;
@@ -259,13 +257,15 @@ public final class SmokeTests {
         List<ItemStack> small = new ArrayList<>();
         for (int i = 0; i < 128; i++) {
             ItemStack st = new ItemStack(Items.IRON_SWORD);
-            st.getOrCreateTag().putInt("i", i);
+            int mark = i;
+            KuvaItemData.update(st, t -> t.putInt("i", mark));
             small.add(st);
         }
         LichArchivePacket.Data d3 = LichArchivePacket.decode(encoded(archiveWith(state, 128, small))).data();
         boolean intact = d3.confiscated().size() == 128;
         for (int i = 0; intact && i < 128; i++) {
-            intact = d3.confiscated().get(i).getTag() != null && d3.confiscated().get(i).getTag().getInt("i") == i;
+            ItemStack back = d3.confiscated().get(i);
+            intact = KuvaItemData.hasData(back) && KuvaItemData.getInt(back, "i", 0) == i;
         }
         h.assertTrue(intact && d3.confiscatedCount() == 128, "没收物品：128 件小 NBT 应当原样读回");
 

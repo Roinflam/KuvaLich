@@ -30,6 +30,7 @@ import pers.roinflam.kuvalich.ephemera.EphemeraType;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.network.packet.WarframeModuleSyncPacket;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.world.inventory.RequiemMenuLogoutGuard;
 import pers.roinflam.kuvalich.world.inventory.RequiemWarframeTableMenu;
@@ -269,7 +270,8 @@ public final class EphemeraSlotTests {
         ItemStack[] mods = new ItemStack[8];
         for (int i = 0; i < 8; i++) {
             mods[i] = new ItemStack(KuvaLichItems.WARFRAME_COMMON_MODULE.get());
-            mods[i].getOrCreateTag().putInt("kl_test_mark", i);
+            int mark = i;
+            KuvaItemData.update(mods[i], t -> t.putInt("kl_test_mark", mark));
         }
         m.setOne(mods[0].copy());
         m.setTwo(mods[1].copy());

@@ -11,6 +11,7 @@ import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.fml.common.Mod;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -55,9 +56,9 @@ public class CapabilityRegistryHandler {
     // 预创建ResourceLocation，避免重复创建
     // Pre-create ResourceLocations to avoid repeated creation
     private static final ResourceLocation REQUIEM_CARD_ID =
-            new ResourceLocation(Reference.MOD_ID, "requiem_card");
+            KuvaIds.of(Reference.MOD_ID, "requiem_card");
     private static final ResourceLocation WARFRAME_MODULES_ID =
-            new ResourceLocation(Reference.MOD_ID, "warframe_modules");
+            KuvaIds.of(Reference.MOD_ID, "warframe_modules");
 
     /**
      * 注册Capability（1.20.1新API）

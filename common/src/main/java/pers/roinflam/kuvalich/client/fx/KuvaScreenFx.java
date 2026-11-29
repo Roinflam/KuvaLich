@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -19,7 +20,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  */
 public final class KuvaScreenFx {
 
-    private static final ResourceLocation VIGNETTE = new ResourceLocation(Reference.MOD_ID, "textures/gui/fx/vignette.png");
+    private static final ResourceLocation VIGNETTE = KuvaIds.of(Reference.MOD_ID, "textures/gui/fx/vignette.png");
     /** 暗角、闪白的不透明度上限 */
     private static final float VIGNETTE_MAX = 0.35F;
     private static final float FLASH_MAX = 0.25F;

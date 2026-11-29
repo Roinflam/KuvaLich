@@ -20,6 +20,7 @@ import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.ephemera.EphemeraItem;
 import pers.roinflam.kuvalich.ephemera.EphemeraType;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.world.inventory.RequiemGateMenu;
@@ -73,7 +74,8 @@ public final class PlayerDataGoldenTests {
         ItemStack[] mods = new ItemStack[8];
         for (int i = 0; i < mods.length; i++) {
             mods[i] = new ItemStack(Items.PAPER);
-            mods[i].getOrCreateTagElement("kuvalich_modules").putInt("ModuleLevel", i + 1);
+            int level = i + 1;
+            KuvaItemData.updateSub(mods[i], "kuvalich_modules", t -> t.putInt("ModuleLevel", level));
         }
         m.setOne(mods[0]);
         m.setTwo(mods[1]);

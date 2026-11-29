@@ -63,6 +63,7 @@ import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.platform.TestPlatform;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.world.inventory.RequiemGateMenu;
@@ -165,13 +166,13 @@ public final class LogicGoldenTests {
         ItemStack s = new ItemStack(item);
         CompoundTag own = new CompoundTag();
         own.putInt("Number", level);
-        s.getOrCreateTag().put(Reference.MOD_ID, own);
+        KuvaItemData.update(s, t -> t.put(Reference.MOD_ID, own));
         CompoundTag base = new CompoundTag();
         base.putDouble("damage", 1.1D);
         base.putDouble("criticalStrikeProbability", 0.3D);
         base.putDouble("criticalStrikeMultiplier", 2.5D);
         base.putDouble("triggerChance", 0.25D);
-        s.getOrCreateTag().put(WEAPON_MODULES, base);
+        KuvaItemData.update(s, t -> t.put(WEAPON_MODULES, base));
         return s;
     }
 
@@ -188,7 +189,7 @@ public final class LogicGoldenTests {
             ItemStack m = module(KuvaLichItems.ITEM_COMMON_MODULE.get(), cards[i][0], cards[i][1], 0.1D * (i + 1), i);
             list.add(m.save(new CompoundTag()));
         }
-        s.getOrCreateTag().getCompound(WEAPON_MODULES).put("modules", list);
+        KuvaItemData.updateSub(s, WEAPON_MODULES, b -> b.put("modules", list));
         return s;
     }
 
@@ -326,7 +327,8 @@ public final class LogicGoldenTests {
         ItemStack[] mods = new ItemStack[8];
         for (int i = 0; i < mods.length; i++) {
             mods[i] = new ItemStack(Items.PAPER);
-            mods[i].getOrCreateTagElement("kuvalich_modules").putInt("ModuleLevel", i + 1);
+            int level = i + 1;
+            KuvaItemData.updateSub(mods[i], "kuvalich_modules", t -> t.putInt("ModuleLevel", level));
         }
         setModules(m, mods);
         ItemStack eph = EphemeraItem.create(EphemeraType.COIL, "poison", "Vesk Arru");
@@ -671,7 +673,7 @@ public final class LogicGoldenTests {
         base.putDouble("criticalStrikeProbability", crit);
         base.putDouble("criticalStrikeMultiplier", critMult);
         base.putDouble("triggerChance", 0.0D);
-        sword.getOrCreateTag().put(WEAPON_MODULES, base);
+        KuvaItemData.update(sword, t -> t.put(WEAPON_MODULES, base));
         return sword;
     }
 
@@ -682,15 +684,16 @@ public final class LogicGoldenTests {
         for (int i = 1; i < 8; i++) {
             list.add(ItemStack.EMPTY.save(new CompoundTag()));
         }
-        s.getOrCreateTag().getCompound(WEAPON_MODULES).put("modules", list);
+        KuvaItemData.updateSub(s, WEAPON_MODULES, b -> b.put("modules", list));
         return s;
     }
 
     private static ItemStack kuvaWeapon() {
         ItemStack s = weapon(KuvaLichItems.GRAM_PRIME.get(), 60);
-        CompoundTag base = s.getOrCreateTag().getCompound(WEAPON_MODULES);
-        base.putDouble("criticalStrikeProbability", 0.0D);
-        base.putDouble("triggerChance", 0.0D);
+        KuvaItemData.updateSub(s, WEAPON_MODULES, base -> {
+            base.putDouble("criticalStrikeProbability", 0.0D);
+            base.putDouble("triggerChance", 0.0D);
+        });
         return s;
     }
 

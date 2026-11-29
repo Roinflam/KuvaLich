@@ -2,12 +2,12 @@ package pers.roinflam.kuvalich.fabric.platform;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.player.Player;
 import pers.roinflam.kuvalich.platform.PlatformAttributes;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -36,8 +36,8 @@ public final class FabricAttributes implements PlatformAttributes {
             return;
         }
         registered = true;
-        Registry.register(BuiltInRegistries.ATTRIBUTE, new ResourceLocation(Reference.MOD_ID, "entity_reach"), ENTITY_REACH);
-        Registry.register(BuiltInRegistries.ATTRIBUTE, new ResourceLocation(Reference.MOD_ID, "block_reach"), BLOCK_REACH);
+        Registry.register(BuiltInRegistries.ATTRIBUTE, KuvaIds.of(Reference.MOD_ID, "entity_reach"), ENTITY_REACH);
+        Registry.register(BuiltInRegistries.ATTRIBUTE, KuvaIds.of(Reference.MOD_ID, "block_reach"), BLOCK_REACH);
     }
 
     @Override

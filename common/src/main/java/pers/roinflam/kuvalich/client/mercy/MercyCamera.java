@@ -30,6 +30,7 @@ import pers.roinflam.kuvalich.mercy.MercyBeats;
 import pers.roinflam.kuvalich.mercy.MercyCameraPath;
 import pers.roinflam.kuvalich.mercy.MercyPlan;
 import pers.roinflam.kuvalich.mercy.MercyVariant;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -65,8 +66,8 @@ import pers.roinflam.kuvalich.utils.Reference;
 public final class MercyCamera {
 
     /** 跪地特写的压暗层 */
-    public static final ResourceLocation SHADE_ID = new ResourceLocation(Reference.MOD_ID, "mercy_shade");
-    private static final ResourceLocation VIGNETTE = new ResourceLocation(Reference.MOD_ID, "textures/gui/fx/vignette.png");
+    public static final ResourceLocation SHADE_ID = KuvaIds.of(Reference.MOD_ID, "mercy_shade");
+    private static final ResourceLocation VIGNETTE = KuvaIds.of(Reference.MOD_ID, "textures/gui/fx/vignette.png");
 
     /** 镜头分段 */
     public enum Shot {

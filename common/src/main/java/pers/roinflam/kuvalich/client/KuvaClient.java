@@ -25,6 +25,7 @@ import pers.roinflam.kuvalich.client.mercy.MercyClient;
 import pers.roinflam.kuvalich.client.mercy.ParazonLayer;
 import pers.roinflam.kuvalich.client.tooltip.KuvaTooltipCoordinator;
 import pers.roinflam.kuvalich.client.tooltip.card.HoverCardController;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.io.IOException;
@@ -89,7 +90,7 @@ public final class KuvaClient {
     }
 
     private static ResourceLocation id(String path) {
-        return new ResourceLocation(Reference.MOD_ID, path);
+        return KuvaIds.of(Reference.MOD_ID, path);
     }
 
     @FunctionalInterface

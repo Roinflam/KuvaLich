@@ -19,6 +19,7 @@ import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.mercy.MercyBeats;
 import pers.roinflam.kuvalich.mercy.MercyPlan;
 import pers.roinflam.kuvalich.mercy.MercyVariant;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -54,7 +55,7 @@ import pers.roinflam.kuvalich.utils.Reference;
 public final class MercyHud {
 
     /** 覆盖层 id（处决运镜时藏 HUD 的白名单里认这个） */
-    public static final ResourceLocation OVERLAY_ID = new ResourceLocation(Reference.MOD_ID, "mercy_hud");
+    public static final ResourceLocation OVERLAY_ID = KuvaIds.of(Reference.MOD_ID, "mercy_hud");
     /** 整个界面往屏幕外抬多少：原版聊天行画在 z = 50、开着深度测试，处决中台词进聊天时会挡住三格的上沿 */
     private static final float ABOVE_CHAT_Z = 200.0F;
 

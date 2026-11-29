@@ -7,6 +7,7 @@ import pers.roinflam.kuvalich.client.model.KuvaSlaveModel;
 import pers.roinflam.kuvalich.client.renderer.layer.KuvaGlowLayer;
 import pers.roinflam.kuvalich.client.renderer.layer.KuvaThrallRimLayer;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -18,7 +19,7 @@ import pers.roinflam.kuvalich.utils.Reference;
 public class KuvaSlaveRenderer extends AbstractKuvaRenderer<KuvaSlaveEntity> {
 
     /** 发光遮罩：胸前罐窗、镜片和瞳点、背包罐两头（tools/fx/make_glowmask.py 生成） */
-    public static final ResourceLocation GLOW_MASK = new ResourceLocation(Reference.MOD_ID,
+    public static final ResourceLocation GLOW_MASK = KuvaIds.of(Reference.MOD_ID,
             "textures/entity/kuva_slave_glowmask.png");
     /** 遮罩上有亮点的骨骼，其余骨骼发光层不画 */
     private static final String[] GLOW_BONES = {"chestArmor", "Head", "backpack"};

@@ -18,6 +18,7 @@ import pers.roinflam.kuvalich.item.Kuva;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeRivenModule;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.network.packet.RivenCyclePacket;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.world.inventory.RequiemEvolveMenu;
 
@@ -380,7 +381,7 @@ public final class RivenCycleTests {
                 + RequiemEvolveMenu.rivenCycleCost(blank, 0));
         h.assertTrue(RequiemEvolveMenu.rivenCycleCost(blank, -50) >= 1, "负的循环次数也至少 1");
         ItemStack big = warframeRiven(3, 0);
-        big.getOrCreateTag().getCompound(Reference.MOD_ID + "_modules").putInt("Trend", Integer.MAX_VALUE);
+        KuvaItemData.updateSub(big, Reference.MOD_ID + "_modules", t -> t.putInt("Trend", Integer.MAX_VALUE));
         int c = RequiemEvolveMenu.rivenCycleCost(big, 0);
         h.assertTrue(c >= 1 && RequiemEvolveMenu.rivenCyclePrice(big, RequiemEvolveMenu.RIVEN_MAX_ROLL) > 0,
                 "倾向改成极大值不能算溢出成负价：" + c);

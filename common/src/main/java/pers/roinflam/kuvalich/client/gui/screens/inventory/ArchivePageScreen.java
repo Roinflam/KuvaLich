@@ -24,6 +24,7 @@ import pers.roinflam.kuvalich.client.gui.requiem.GuiShapes;
 import pers.roinflam.kuvalich.client.lich.SpacedText;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.mixin.client.SlotPositionAccessor;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
@@ -53,8 +54,8 @@ import java.util.function.Supplier;
  */
 public abstract class ArchivePageScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
 
-    private static final ResourceLocation SMOKE = new ResourceLocation(Reference.MOD_ID, "textures/gui/archive/smoke.png");
-    protected static final ResourceLocation BACKLIGHT = new ResourceLocation(Reference.MOD_ID,
+    private static final ResourceLocation SMOKE = KuvaIds.of(Reference.MOD_ID, "textures/gui/archive/smoke.png");
+    protected static final ResourceLocation BACKLIGHT = KuvaIds.of(Reference.MOD_ID,
             "textures/gui/archive/backlight.png");
 
     /** 墨色：格子的底、盖板 */

@@ -25,6 +25,7 @@ import pers.roinflam.kuvalich.ephemera.EphemeraLook;
 import pers.roinflam.kuvalich.ephemera.EphemeraType;
 import pers.roinflam.kuvalich.network.packet.MercyChoiceOpenPacket;
 import pers.roinflam.kuvalich.network.packet.MercyChoicePacket;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.List;
@@ -39,7 +40,7 @@ import pers.roinflam.kuvalich.platform.Services;
  */
 public final class MercyChoiceHud {
 
-    public static final ResourceLocation OVERLAY_ID = new ResourceLocation(Reference.MOD_ID, "mercy_choice");
+    public static final ResourceLocation OVERLAY_ID = KuvaIds.of(Reference.MOD_ID, "mercy_choice");
 
     static final int HOLD_MS = 600;
     private static final int FADE_IN_MS = 150;

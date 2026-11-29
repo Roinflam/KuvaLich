@@ -2,6 +2,7 @@ package pers.roinflam.kuvalich.client.tooltip.card;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.HashMap;
@@ -137,6 +138,6 @@ public final class HoverCardArt {
 
     static ResourceLocation texture(String theme) {
         return TEXTURES.computeIfAbsent(theme,
-                t -> new ResourceLocation(Reference.MOD_ID, "textures/gui/hover_card/art/" + t + ".png"));
+                t -> KuvaIds.of(Reference.MOD_ID, "textures/gui/hover_card/art/" + t + ".png"));
     }
 }

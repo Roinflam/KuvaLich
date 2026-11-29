@@ -5,7 +5,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -14,6 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
+import pers.roinflam.kuvalich.utils.KuvaIds;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
@@ -44,16 +45,17 @@ public final class WeaponAttributeGoldenTests {
         if (level < 0) {
             return s;
         }
-        CompoundTag tag = s.getOrCreateTag();
-        CompoundTag own = new CompoundTag();
-        own.putInt("Number", level);
-        tag.put(Reference.MOD_ID, own);
-        CompoundTag base = new CompoundTag();
-        base.putDouble("damage", 1.1);
-        base.putDouble("criticalStrikeProbability", 0.3);
-        base.putDouble("criticalStrikeMultiplier", 2.5);
-        base.putDouble("triggerChance", 0.25);
-        tag.put(Reference.MOD_ID + "_weaponModules", base);
+        KuvaItemData.update(s, tag -> {
+            CompoundTag own = new CompoundTag();
+            own.putInt("Number", level);
+            tag.put(Reference.MOD_ID, own);
+            CompoundTag base = new CompoundTag();
+            base.putDouble("damage", 1.1);
+            base.putDouble("criticalStrikeProbability", 0.3);
+            base.putDouble("criticalStrikeMultiplier", 2.5);
+            base.putDouble("triggerChance", 0.25);
+            tag.put(Reference.MOD_ID + "_weaponModules", base);
+        });
         return s;
     }
 
@@ -72,7 +74,7 @@ public final class WeaponAttributeGoldenTests {
     public static void weaponAttributeGolden(GameTestHelper h) {
         GoldenText out = new GoldenText("WeaponAttributeGolden");
         for (String id : WEAPONS) {
-            Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(Reference.MOD_ID, id));
+            Item item = BuiltInRegistries.ITEM.get(KuvaIds.of(Reference.MOD_ID, id));
             h.assertTrue(item instanceof AbstractKuvaWeapon, "找不到开光武器 " + id);
             for (int level : LEVELS) {
                 ItemStack s = sample(item, level);

@@ -33,6 +33,7 @@ import pers.roinflam.kuvalich.ephemera.EphemeraType;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.world.inventory.RequiemEvolveMenu;
@@ -1287,13 +1288,8 @@ public final class MenuGoldenTests {
 
         private void loose(Map<String, Integer> m, ItemStack s) {
             add(m, s);
-            CompoundTag tag = s.getTag();
-            if (tag != null && tag.contains(WEAPON_MODULES, Tag.TAG_COMPOUND)) {
-                ListTag list = tag.getCompound(WEAPON_MODULES).getList("modules", Tag.TAG_COMPOUND);
-                for (int i = 0; i < list.size(); i++) {
-                    add(m, ItemStack.of(list.getCompound(i)));
-                }
-            }
+            KuvaItemData.readStacks(s, WEAPON_MODULES, "modules", h.getLevel().registryAccess())
+                    .forEach(slot -> add(m, slot.stack()));
         }
 
         private void add(Map<String, Integer> m, ItemStack s) {
@@ -1398,12 +1394,11 @@ public final class MenuGoldenTests {
     }
 
     private static ItemStack stable(ItemStack s) {
-        CompoundTag tag = s.getTag();
-        if (tag == null || UNSTABLE_KEYS.stream().noneMatch(tag::contains)) {
+        if (UNSTABLE_KEYS.stream().noneMatch(k -> KuvaItemData.has(s, k))) {
             return s;
         }
         ItemStack copy = s.copy();
-        UNSTABLE_KEYS.forEach(copy.getOrCreateTag()::remove);
+        KuvaItemData.remove(copy, UNSTABLE_KEYS.toArray(String[]::new));
         return copy;
     }
 
@@ -1440,7 +1435,7 @@ public final class MenuGoldenTests {
         ItemStack s = new ItemStack(Items.IRON_SWORD);
         CompoundTag base = new CompoundTag();
         base.putDouble("damage", 1.0D);
-        s.getOrCreateTag().put(WEAPON_MODULES, base);
+        KuvaItemData.update(s, t -> t.put(WEAPON_MODULES, base));
         return s;
     }
 }

@@ -22,6 +22,7 @@ import pers.roinflam.kuvalich.ephemera.EphemeraType;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.network.packet.EphemeraTunePacket;
 import pers.roinflam.kuvalich.network.packet.EphemeraTunePacket.Result;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.world.inventory.RequiemWarframeTableMenu;
 
@@ -123,7 +124,7 @@ public final class EphemeraTuneTests {
         ItemStack aNow = ma.ephemeraHandler.getStackInSlot(0);
         h.assertTrue(EphemeraItem.getColor1(aNow) == 0xFF00AA && EphemeraItem.getColor2(aNow) == 0x00AAFF
                 && EphemeraItem.getGradient(aNow) == EphemeraItem.GRADIENT_VERTICAL && EphemeraItem.getScale(aNow) == 1.5F
-                && EphemeraItem.getYOffset(aNow) == 0.2F, "格里那件改了：" + aNow.getTag());
+                && EphemeraItem.getYOffset(aNow) == 0.2F, "格里那件改了：" + KuvaItemData.dataCopy(aNow));
         h.assertTrue(ItemStack.matches(mb.ephemeraHandler.getStackInSlot(0), bBefore)
                 && ItemStack.matches(wm(b).getEphemera(), bBefore), "别人的格子和能力都没动");
         h.assertTrue("wing".equals(EphemeraItem.getType(aNow).id()) && "ice".equals(EphemeraItem.getElement(aNow))
@@ -152,9 +153,9 @@ public final class EphemeraTuneTests {
         menu.ephemeraHandler.setStackInSlot(0, new ItemStack(Items.DIAMOND));
         h.assertTrue(EphemeraTunePacket.apply(p, set(menu, 0xFF0000, 0xFF0000, 1, 1.2F, 0.1F)) == Result.NO_EPHEMERA,
                 "不是幻纹丢掉");
-        h.assertTrue(!menu.ephemeraHandler.getStackInSlot(0).hasTag(), "钻石没被写上 NBT");
+        h.assertTrue(!KuvaItemData.hasData(menu.ephemeraHandler.getStackInSlot(0)), "钻石没被写上 NBT");
         ItemStack stale = new ItemStack(KuvaLichItems.EPHEMERA.get());
-        stale.getOrCreateTag().putString(EphemeraItem.TAG_TYPE, "fire");
+        KuvaItemData.update(stale, t -> t.putString(EphemeraItem.TAG_TYPE, "fire"));
         menu.ephemeraHandler.setStackInSlot(0, stale);
         h.assertTrue(EphemeraTunePacket.apply(p, EphemeraTunePacket.reset(5)) == Result.NO_EPHEMERA, "旧款式 id 丢掉");
         h.succeed();
@@ -164,19 +165,19 @@ public final class EphemeraTuneTests {
     public static void valuesClampedAndNbtBounded(GameTestHelper h) {
         ServerPlayer p = KuvaTestKit.player(h);
         RequiemWarframeTableMenu menu = openWith(p, eph(EphemeraType.COIL, "poison"), 9);
-        int baseKeys = menu.ephemeraHandler.getStackInSlot(0).getTag().size();
+        int baseKeys = KuvaItemData.dataCopy(menu.ephemeraHandler.getStackInSlot(0)).size();
 
         EphemeraTunePacket.apply(p, set(menu, 0x000000, 0xFF123456, 99, 50.0F, -3.0F));
         ItemStack st = menu.ephemeraHandler.getStackInSlot(0);
         h.assertTrue(EphemeraItem.getColor1(st) == 0x404040, "全黑提亮到下限：" + Integer.toHexString(EphemeraItem.getColor1(st)));
-        h.assertTrue(st.getTag().getInt(EphemeraItem.TAG_COLOR2) == 0x123456, "透明度那个字节去掉");
-        h.assertTrue(!st.getTag().contains(EphemeraItem.TAG_GRADIENT), "非法渐变按关闭（缺省就不存键）");
-        h.assertTrue(st.getTag().getFloat(EphemeraItem.TAG_SCALE) == EphemeraItem.SCALE_MAX
-                && st.getTag().getFloat(EphemeraItem.TAG_Y_OFFSET) == EphemeraItem.Y_OFFSET_MIN, "大小、高度夹到范围");
+        h.assertTrue(KuvaItemData.getInt(st, EphemeraItem.TAG_COLOR2, 0) == 0x123456, "透明度那个字节去掉");
+        h.assertTrue(!KuvaItemData.has(st, EphemeraItem.TAG_GRADIENT), "非法渐变按关闭（缺省就不存键）");
+        h.assertTrue(KuvaItemData.getFloat(st, EphemeraItem.TAG_SCALE, 0.0F) == EphemeraItem.SCALE_MAX
+                && KuvaItemData.getFloat(st, EphemeraItem.TAG_Y_OFFSET, 0.0F) == EphemeraItem.Y_OFFSET_MIN, "大小、高度夹到范围");
 
         EphemeraTunePacket.apply(p, set(menu, 0x00FF00, 0x00FF00, -7, Float.NaN, Float.POSITIVE_INFINITY));
         st = menu.ephemeraHandler.getStackInSlot(0);
-        h.assertTrue(!st.getTag().contains(EphemeraItem.TAG_SCALE) && !st.getTag().contains(EphemeraItem.TAG_Y_OFFSET)
+        h.assertTrue(!KuvaItemData.has(st, EphemeraItem.TAG_SCALE) && !KuvaItemData.has(st, EphemeraItem.TAG_Y_OFFSET)
                 && EphemeraItem.getScale(st) == 1.0F && EphemeraItem.getYOffset(st) == 0.0F, "NaN、无穷落回默认");
         EphemeraTunePacket.apply(p, set(menu, 0x00FF00, 0x00FF00, 2, 1.23456F, 0.33333F));
         st = menu.ephemeraHandler.getStackInSlot(0);
@@ -197,7 +198,7 @@ public final class EphemeraTuneTests {
             EphemeraTunePacket.apply(p, EphemeraTunePacket.decode(buf));
         }
         st = menu.ephemeraHandler.getStackInSlot(0);
-        CompoundTag tag = st.getTag();
+        CompoundTag tag = KuvaItemData.dataCopy(st);
         h.assertTrue(tag.size() <= baseKeys + 5, "最多多出五个键：" + tag.getAllKeys());
         h.assertTrue(tag.toString().length() < 256, "NBT 没膨胀：" + tag);
         h.assertTrue(EphemeraLook.of(st).type().equals("coil"), "款式还在");
@@ -255,7 +256,7 @@ public final class EphemeraTuneTests {
         ItemStack back = wm(again).getEphemera();
         h.assertTrue(EphemeraItem.getColor1(back) == 0xFFD700 && EphemeraItem.getColor2(back) == 0x8800FF
                 && EphemeraItem.getGradient(back) == EphemeraItem.GRADIENT_RADIAL && EphemeraItem.getScale(back) == 0.75F
-                && EphemeraItem.getYOffset(back) == -0.15F, "存盘读回还在：" + back.getTag());
+                && EphemeraItem.getYOffset(back) == -0.15F, "存盘读回还在：" + KuvaItemData.dataCopy(back));
 
         // 死亡重生（关界面那次写回不生效的路径）带过去
         ServerPlayer respawned = new ServerPlayer(level.getServer(), level, p.getGameProfile());

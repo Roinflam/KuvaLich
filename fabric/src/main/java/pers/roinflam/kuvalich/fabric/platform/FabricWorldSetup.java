@@ -14,7 +14,6 @@ import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -28,6 +27,7 @@ import pers.roinflam.kuvalich.init.KuvaAttributes;
 import pers.roinflam.kuvalich.init.KuvaSpawnRules;
 import pers.roinflam.kuvalich.mixin.logic.spawn.SpawnPlacementsInvoker;
 import pers.roinflam.kuvalich.platform.SpawnRuleSink;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.worldgen.KuvaOreGeneration;
 
@@ -78,7 +78,7 @@ public final class FabricWorldSetup {
     private static void installOres() {
         DynamicRegistrySetupCallback.EVENT.register(view ->
                 view.getOptional(Registries.PLACED_FEATURE).ifPresent(FabricWorldSetup::registerOres));
-        BiomeModifications.create(new ResourceLocation(Reference.MOD_ID, "ores"))
+        BiomeModifications.create(KuvaIds.of(Reference.MOD_ID, "ores"))
                 .add(ModificationPhase.ADDITIONS,
                         selection -> KuvaOreGeneration.shouldGenerateIn(selection.getBiomeRegistryEntry()),
                         (selection, modification) -> {
@@ -94,7 +94,7 @@ public final class FabricWorldSetup {
         List<ResourceKey<PlacedFeature>> keys = new ArrayList<>(features.size());
         for (int i = 0; i < features.size(); i++) {
             ResourceKey<PlacedFeature> key = ResourceKey.create(Registries.PLACED_FEATURE,
-                    new ResourceLocation(Reference.MOD_ID, "configured_ore_" + i));
+                    KuvaIds.of(Reference.MOD_ID, "configured_ore_" + i));
             ((WritableRegistry<PlacedFeature>) registry).register(key, features.get(i), Lifecycle.stable());
             keys.add(key);
         }
@@ -108,7 +108,7 @@ public final class FabricWorldSetup {
     private static void installTagPack() {
         FabricLoader.getInstance().getModContainer(Reference.MOD_ID).ifPresent(container ->
                 ResourceManagerHelper.registerBuiltinResourcePack(
-                        new ResourceLocation(Reference.MOD_ID, "fabric_tags"), container,
+                        KuvaIds.of(Reference.MOD_ID, "fabric_tags"), container,
                         Component.literal("Kuva Lich Fabric Tags"), ResourcePackActivationType.ALWAYS_ENABLED));
     }
 }

@@ -33,6 +33,7 @@ import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderHandEvent;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -58,9 +59,9 @@ import java.util.Optional;
  */
 public class ParazonLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
-    private static final ResourceLocation MODEL = new ResourceLocation(Reference.MOD_ID, "models/mercy/parazon.json");
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Reference.MOD_ID, "textures/mercy/parazon.png");
-    private static final ResourceLocation GLOW = new ResourceLocation(Reference.MOD_ID, "textures/mercy/parazon_glow.png");
+    private static final ResourceLocation MODEL = KuvaIds.of(Reference.MOD_ID, "models/mercy/parazon.json");
+    private static final ResourceLocation TEXTURE = KuvaIds.of(Reference.MOD_ID, "textures/mercy/parazon.png");
+    private static final ResourceLocation GLOW = KuvaIds.of(Reference.MOD_ID, "textures/mercy/parazon_glow.png");
 
     /** 拳头末端在手臂部件里的高度（像素） */
     private static final float FIST_Y = 10.0F;

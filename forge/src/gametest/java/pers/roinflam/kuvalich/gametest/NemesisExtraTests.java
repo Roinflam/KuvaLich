@@ -57,6 +57,7 @@ import pers.roinflam.kuvalich.network.packet.KuvaCommPacket;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
 import pers.roinflam.kuvalich.network.packet.LichArchivePacket;
 import pers.roinflam.kuvalich.network.packet.LichArchiveRequestPacket;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.io.InputStream;
@@ -85,7 +86,7 @@ public final class NemesisExtraTests {
     private static final String CFG_CONFISCATE = "kl_cfg_confiscateOnlyWithLich";
     private static final String CFG_ECHO = "kl_cfg_chatEchoModes";
 
-    private static final ResourceLocation CHANNEL = new ResourceLocation(Reference.MOD_ID, "main");
+    private static final ResourceLocation CHANNEL = KuvaIds.of(Reference.MOD_ID, "main");
 
     private static Difficulty savedDifficulty;
 

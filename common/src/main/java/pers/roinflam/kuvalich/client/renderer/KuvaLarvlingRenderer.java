@@ -7,6 +7,7 @@ import pers.roinflam.kuvalich.client.mercy.KuvaFuryLayer;
 import pers.roinflam.kuvalich.client.model.KuvaLarvlingModel;
 import pers.roinflam.kuvalich.client.renderer.layer.KuvaGlowLayer;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 /**
@@ -21,7 +22,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  */
 public class KuvaLarvlingRenderer extends AbstractKuvaRenderer<KuvaLarvlingEntity> {
 
-    public static final ResourceLocation GLOW_MASK = new ResourceLocation(Reference.MOD_ID,
+    public static final ResourceLocation GLOW_MASK = KuvaIds.of(Reference.MOD_ID,
             "textures/entity/kuva_larvling_glowmask.png");
     /** 遮罩上有亮点的骨骼，其余骨骼发光层不画 */
     private static final String[] GLOW_BONES = {"Head"};

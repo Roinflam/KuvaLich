@@ -19,6 +19,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.module.warframe.WarframeEffects;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
@@ -49,14 +50,15 @@ public final class LootDropTests {
         ItemStack stack = ItemStack.EMPTY;
         if (raw != 0) {
             stack = new ItemStack(Items.PAPER);
-            CompoundTag mt = stack.getOrCreateTagElement("kuvalich_modules");
-            mt.putInt("ModuleLevel", 10);
-            ListTag list = new ListTag();
-            CompoundTag a = new CompoundTag();
-            a.putString("attributeType", "itemDropMultiplier");
-            a.putDouble("attributeValue", raw);
-            list.add(a);
-            mt.put("attributeList", list);
+            KuvaItemData.updateSub(stack, "kuvalich_modules", mt -> {
+                mt.putInt("ModuleLevel", 10);
+                ListTag list = new ListTag();
+                CompoundTag a = new CompoundTag();
+                a.putString("attributeType", "itemDropMultiplier");
+                a.putDouble("attributeValue", raw);
+                list.add(a);
+                mt.put("attributeList", list);
+            });
         }
         ItemStack module = stack;
         KuvaTestKit.ifPresent(KuvaPlayerData.get().modules(p), m -> m.setOne(module));
@@ -64,7 +66,7 @@ public final class LootDropTests {
 
     private static ItemStack tagged(int count, String key) {
         ItemStack s = new ItemStack(Items.GOLD_NUGGET, count);
-        s.getOrCreateTag().putString("kind", key);
+        KuvaItemData.update(s, t -> t.putString("kind", key));
         return s;
     }
 
@@ -93,8 +95,8 @@ public final class LootDropTests {
             if (!s.is(Items.GOLD_NUGGET)) {
                 continue;
             }
-            String k = s.getTag() == null ? null : s.getTag().getString("kind");
-            if (key == null ? s.getTag() == null : key.equals(k)) {
+            String k = KuvaItemData.hasData(s) ? KuvaItemData.getString(s, "kind", "") : null;
+            if (key == null ? !KuvaItemData.hasData(s) : key.equals(k)) {
                 n += s.getCount();
             }
         }

@@ -27,6 +27,7 @@ import pers.roinflam.kuvalich.bus.event.BlockEvent;
 import pers.roinflam.kuvalich.mixin.logic.block.DropExperienceBlockAccessor;
 import pers.roinflam.kuvalich.mixin.logic.block.SculkCatalystBlockAccessor;
 import pers.roinflam.kuvalich.mixin.logic.combat.BlockExperienceInvoker;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayDeque;
@@ -48,7 +49,7 @@ import java.util.Deque;
 public final class BlockBreakEvents {
 
     // 排在默认阶段之后，领地保护这类模组先取消的话就轮不到这里
-    private static final ResourceLocation PHASE = new ResourceLocation(Reference.MOD_ID, "after_default");
+    private static final ResourceLocation PHASE = KuvaIds.of(Reference.MOD_ID, "after_default");
     private static final int UNKNOWN = -1;
 
     private static final ThreadLocal<Deque<Frame>> FRAMES = ThreadLocal.withInitial(ArrayDeque::new);
