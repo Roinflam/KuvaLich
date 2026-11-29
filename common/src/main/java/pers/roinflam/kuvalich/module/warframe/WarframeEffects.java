@@ -690,6 +690,8 @@ public class WarframeEffects {
         if (!evt.getEntity().level().isClientSide()) {
             @Nonnull Player player = evt.getEntity();
             if (player.isAlive()) {
+                // 护盾被打掉多少，本模组挂的吸收上限就跟着收多少，免得别的来源把吸收值补到这份上限
+                AbsorptionShield.afterAbsorb(player);
 
                 // ═══ 每秒：护盾恢复 ═══
                 if (player.level().getGameTime() % 20 == 0) {
@@ -713,12 +715,12 @@ public class WarframeEffects {
                                 float currentShield = player.getAbsorptionAmount();
                                 if (currentShield < cappedShield) {
                                     double shieldRecoveryRate = 1 + attributes.getOrDefault("shieldRecoveryRate", 0.0);
-                                    player.setAbsorptionAmount((float) Math.min(
+                                    AbsorptionShield.grant(player, (float) Math.min(
                                             cappedShield,
                                             currentShield + cappedShield * 0.01 * shieldRecoveryRate
                                     ));
                                 } else if (currentShield > cappedShield) {
-                                    player.setAbsorptionAmount((float) cappedShield);
+                                    AbsorptionShield.grant(player, (float) cappedShield);
                                 }
                             }
                         } else if (shield > 0) {
@@ -727,12 +729,12 @@ public class WarframeEffects {
 
                             if (currentShield < shieldCap) {
                                 double shieldRecoveryRate = 1 + attributes.getOrDefault("shieldRecoveryRate", 0.0);
-                                player.setAbsorptionAmount((float) Math.min(
+                                AbsorptionShield.grant(player, (float) Math.min(
                                         shieldCap,
                                         currentShield + shieldCap * 0.01 * shieldRecoveryRate
                                 ));
                             } else if (currentShield > shieldCap) {
-                                player.setAbsorptionAmount((float) shieldCap);
+                                AbsorptionShield.grant(player, (float) shieldCap);
                             }
                         }
                     }
