@@ -482,6 +482,12 @@ public abstract class ArchivePageScreen<M extends AbstractContainerMenu> extends
         }
     }
 
+    /** 原版在 renderBg 之前先铺一层半透明渐变，这页 renderBg 自己压暗，叠上就暗两次 */
+    @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float partialTick) {
+        this.renderBg(g, partialTick, mx, my);
+    }
+
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mx, int my) {
         long now = KuvaFxDirector.clockMs();
@@ -606,11 +612,11 @@ public abstract class ArchivePageScreen<M extends AbstractContainerMenu> extends
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double delta) {
+    public boolean mouseScrolled(double mx, double my, double dx, double delta) {
         if (scrollPage(toCanvas(mx), toCanvas(my), delta)) {
             return true;
         }
-        return super.mouseScrolled(toCanvas(mx), toCanvas(my), delta);
+        return super.mouseScrolled(toCanvas(mx), toCanvas(my), dx, delta);
     }
 
     /** 页面自己的滚动区（画布坐标）；吃掉了返回 true */

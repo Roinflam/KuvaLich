@@ -3,6 +3,7 @@ package pers.roinflam.kuvalich.client.gui.codex;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
@@ -127,7 +128,7 @@ public class ModuleCodexData {
                 if (mc != null && mc.player != null) {
                     // 获取完整Tooltip（与游戏内一致，其他模组的修改也会包含）
                     List<Component> lines = stack.getTooltipLines(
-                            mc.player, TooltipFlag.Default.NORMAL);
+                            Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.Default.NORMAL);
                     for (Component line : lines) {
                         sb.append(' ').append(line.getString().toLowerCase());
                     }

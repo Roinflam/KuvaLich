@@ -6,12 +6,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import pers.roinflam.kuvalich.client.gui.screens.EntityFigure;
 import pers.roinflam.kuvalich.client.comm.CommPortraits;
 import pers.roinflam.kuvalich.client.comm.CommText;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
@@ -1609,7 +1609,7 @@ final class GuideBlocks {
                 }
                 PoseStack.Pose top = g.pose().last();
                 try {
-                    InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx, bottom, scale, lookX, lookY, entity);
+                    EntityFigure.renderFollowingLook(g, cx, bottom, scale, lookX, lookY, entity);
                 } catch (Throwable t) {
                     // 渲染半途抛出会留下没弹掉的矩阵，帧末 PoseStack 自检会直接崩游戏 —— 先把栈恢复。
                     // clear() 为真表示只剩根矩阵：万一栈已经被多弹过、找不回 top，也不能弹空（弹空会再抛一次）

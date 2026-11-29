@@ -234,12 +234,6 @@ final class EphemeraTunePanel {
         }
     }
 
-    void tick() {
-        if (hex != null) {
-            hex.tick();
-        }
-    }
-
     /** force：界面要关了，等不到下一个间隔 */
     void flush(long now, boolean force) {
         if (!pending || (!force && (now - lastSendMs < SEND_INTERVAL_MS || sentWithin(now) >= SEND_BUDGET - 1))) {

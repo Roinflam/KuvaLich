@@ -8,13 +8,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import pers.roinflam.kuvalich.client.gui.screens.EntityFigure;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
 import pers.roinflam.kuvalich.client.ephemera.EphemeraPreview;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -175,8 +175,8 @@ public class RequiemWarframeTableScreen extends ArmoryPageScreen<RequiemWarframe
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double delta) {
-        return tune.isOpen() || super.mouseScrolled(mx, my, delta);
+    public boolean mouseScrolled(double mx, double my, double dx, double delta) {
+        return tune.isOpen() || super.mouseScrolled(mx, my, dx, delta);
     }
 
     @Override
@@ -193,12 +193,6 @@ public class RequiemWarframeTableScreen extends ArmoryPageScreen<RequiemWarframe
             return tune.charTyped(c, modifiers);
         }
         return super.charTyped(c, modifiers);
-    }
-
-    @Override
-    protected void containerTick() {
-        super.containerTick();
-        tune.tick();
     }
 
     /** 还没发出去的那次赶在关菜单的包之前发，晚了服务端那边菜单已经关了 */
@@ -457,7 +451,7 @@ public class RequiemWarframeTableScreen extends ArmoryPageScreen<RequiemWarframe
         float eye = p.getEyeHeight() * figScale;
         PoseStack.Pose root = g.pose().last();
         try {
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, lcx, feetY, figScale,
+            EntityFigure.renderFollowingLook(g, lcx, feetY, figScale,
                     lcx - mx, feetY - eye - my, p);
         } catch (Throwable e) {
             while (!g.pose().clear() && g.pose().last() != root) {

@@ -403,10 +403,6 @@ public class GuideScreen extends Screen {
     public void tick() {
         releaseCtrlLatch();
         refreshIfStale();
-        if (searchBox != null) {
-            // 光标闪烁靠输入框自己的 tick 计数，界面不转发它就一直常亮
-            searchBox.tick();
-        }
         // 兜底：窗口最小化时不渲染，收场动画走不完，这里保证界面最终会关掉
         if (closingAt != 0L && Util.getMillis() - closingAt > GuideIntro.CLOSE_MS + 250f && minecraft != null && minecraft.screen == this) {
             finishClose();
@@ -1431,8 +1427,13 @@ public class GuideScreen extends Screen {
         return super.mouseReleased(mx, my, button);
     }
 
+    /** 底板、压暗自己画，而且画在 super.render 之前；原版的模糊和菜单底纹会把它们整个盖住 */
     @Override
-    public boolean mouseScrolled(double mx, double my, double delta) {
+    public void renderBackground(GuiGraphics g, int mx, int my, float partialTick) {
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double delta) {
         if (closingAt != 0L) {
             finishClose();
             return true;
@@ -1451,12 +1452,12 @@ public class GuideScreen extends Screen {
             return true;
         }
         if (page == Page.HOME) {
-            return home.mouseScrolled(delta) || super.mouseScrolled(mx, my, delta);
+            return home.mouseScrolled(delta) || super.mouseScrolled(mx, my, dx, delta);
         }
         if (sidebar.mouseScrolled(mx, my, delta) || reader.mouseScrolled(mx, my, delta)) {
             return true;
         }
-        return super.mouseScrolled(mx, my, delta);
+        return super.mouseScrolled(mx, my, dx, delta);
     }
 
     /**

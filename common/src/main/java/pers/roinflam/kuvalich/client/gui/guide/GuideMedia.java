@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -86,14 +86,16 @@ final class GuideMedia {
         try {
             if (recipeId != null) {
                 ResourceLocation rl = ResourceLocation.tryParse(recipeId);
-                Optional<? extends Recipe<?>> r = rl == null ? Optional.empty() : manager.byKey(rl);
-                if (r.isPresent() && r.get() instanceof CraftingRecipe cr) {
+                Optional<RecipeHolder<?>> r = rl == null ? Optional.empty() : manager.byKey(rl);
+                if (r.isPresent() && r.get().value() instanceof CraftingRecipe cr) {
                     found = cr;
                 }
             } else if (itemId != null) {
                 ItemStack target = GuideView.stack(itemId);
                 if (!target.isEmpty()) {
-                    for (CraftingRecipe cr : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
+                    for (RecipeHolder<CraftingRecipe> holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
+                        CraftingRecipe cr = holder.value();
+                        ResourceLocation crId = holder.id();
                         ItemStack out;
                         try {
                             if (cr.isSpecial()) {
@@ -103,7 +105,7 @@ final class GuideMedia {
                         } catch (RuntimeException e) {
                             // 整合包里别的模组的配方实现千奇百怪：一张取产物就抛的配方只跳过它自己，
                             // 不能让它把整次查找搅黄（否则排在它后面的本模组配方也画不出来）
-                            GuideLog.warnOnce("recipeitem:" + cr.getId(), "查配方时跳过一张出错的配方 " + cr.getId() + ": " + e);
+                            GuideLog.warnOnce("recipeitem:" + crId, "查配方时跳过一张出错的配方 " + crId + ": " + e);
                             continue;
                         }
                         if (out.getItem() != target.getItem()) {
@@ -111,7 +113,7 @@ final class GuideMedia {
                         }
                         found = cr;
                         // 同一产物有多个配方时优先本模组自己的（别的模组 / 数据包可能加了兼容配方）
-                        if (Reference.MOD_ID.equals(cr.getId().getNamespace())) {
+                        if (Reference.MOD_ID.equals(crId.getNamespace())) {
                             break;
                         }
                     }

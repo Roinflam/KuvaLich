@@ -299,8 +299,13 @@ public class ModuleCodexScreen extends Screen {
     @Override
     public void onClose() { Minecraft.getInstance().setScreen(parentScreen); }
 
+    /** 底板、压暗自己画，而且画在 super.render 之前；原版的模糊和菜单底纹会把它们整个盖住 */
     @Override
-    public boolean mouseScrolled(double mx, double my, double delta) {
+    public void renderBackground(GuiGraphics g, int mx, int my, float partialTick) {
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double delta) {
         scrollOffset = clamp(scrollOffset - delta * (CELL_H + GAP) * 2);
         return true;
     }
