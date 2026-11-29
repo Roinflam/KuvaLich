@@ -1,11 +1,6 @@
 {
     "vertex": "kuvalich:kl_comm_composite",
     "fragment": "kuvalich:kl_comm_composite",
-    "attributes": [
-        "Position",
-        "UV0",
-        "Color"
-    ],
     "samplers": [
         { "name": "Sampler0" },
         { "name": "Sampler1" }

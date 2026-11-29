@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "kuvalich:kuva_slave",
+    "kuvalich:kuva_master",
+    "kuvalich:kuva_larvling"
+  ]
+}

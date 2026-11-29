@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    { "id": "#forge:ores", "required": false },
+    { "id": "#c:ores", "required": false },
     { "id": "#minecraft:coal_ores", "required": false },
     { "id": "#minecraft:copper_ores", "required": false },
     { "id": "#minecraft:diamond_ores", "required": false },

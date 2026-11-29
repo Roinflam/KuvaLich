@@ -8,20 +8,20 @@
   ],
   "key": {
     "A": {
-      "item": "kuvalich:riven_sliver"
+      "item": "kuvalich:requiem_gem"
     },
     "B": {
       "item": "minecraft:obsidian"
     },
     "C": {
-      "item": "kuvalich:requiem_evolve"
+      "item": "kuvalich:requiem_recast"
     },
     "D": {
       "item": "kuvalich:lich_reliquary"
     }
   },
   "result": {
-    "item": "kuvalich:requiem_warframe_table",
+    "id": "kuvalich:requiem_evolve",
     "count": 1
   }
 }

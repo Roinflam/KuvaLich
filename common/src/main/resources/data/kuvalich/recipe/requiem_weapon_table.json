@@ -8,20 +8,20 @@
   ],
   "key": {
     "A": {
-      "item": "kuvalich:requiem_gem"
+      "item": "kuvalich:kuva"
     },
     "B": {
       "item": "minecraft:obsidian"
     },
     "C": {
-      "item": "kuvalich:requiem_recast"
+      "item": "kuvalich:requiem_evolve"
     },
     "D": {
       "item": "kuvalich:lich_reliquary"
     }
   },
   "result": {
-    "item": "kuvalich:requiem_evolve",
+    "id": "kuvalich:requiem_weapon_table",
     "count": 1
   }
 }

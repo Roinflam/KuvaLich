@@ -8,7 +8,7 @@
   ],
   "key": {
     "A": {
-      "item": "kuvalich:kuva"
+      "item": "kuvalich:riven_sliver"
     },
     "B": {
       "item": "minecraft:obsidian"
@@ -21,7 +21,7 @@
     }
   },
   "result": {
-    "item": "kuvalich:requiem_weapon_table",
+    "id": "kuvalich:requiem_warframe_table",
     "count": 1
   }
 }
