@@ -7,7 +7,6 @@ import pers.roinflam.kuvalich.item.card.*;
 import pers.roinflam.kuvalich.item.module.weapon.*;
 import pers.roinflam.kuvalich.item.module.warframe.*;
 import pers.roinflam.kuvalich.item.weapon.*;
-import pers.roinflam.kuvalich.platform.PlatformRegistry;
 import pers.roinflam.kuvalich.platform.Services;
 
 import java.util.ArrayList;
@@ -193,10 +192,10 @@ public class KuvaLichItems {
             () -> new LichReliquary(new Item.Properties()));
 
     public static final Supplier<Item> KUVA = register("kuva",
-            () -> Services.registry().geoItem(PlatformRegistry.GeoItem.KUVA, new Item.Properties()));
+            () -> new Kuva(new Item.Properties()));
 
     public static final Supplier<Item> RIVEN_SLIVER = register("riven_sliver",
-            () -> Services.registry().geoItem(PlatformRegistry.GeoItem.RIVEN_SLIVER, new Item.Properties()));
+            () -> new RivenSliver(new Item.Properties()));
 
     // ==================== 武器模组 / Item Modules ====================
 

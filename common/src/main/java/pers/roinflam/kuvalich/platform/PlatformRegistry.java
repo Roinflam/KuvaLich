@@ -46,14 +46,6 @@ public interface PlatformRegistry {
     /** 原版的构造器不公开。 */
     SimpleParticleType simpleParticle(boolean overrideLimiter);
 
-    /** 两个 GeckoLib 物品：物品渲染的接法两个加载器不一样，由平台建各自的子类。 */
-    Item geoItem(GeoItem kind, Item.Properties properties);
-
-    enum GeoItem {
-        KUVA,
-        RIVEN_SLIVER
-    }
-
     @FunctionalInterface
     interface PosMenuFactory<T extends AbstractContainerMenu> {
         T create(int windowId, Inventory inventory, BlockPos pos);
