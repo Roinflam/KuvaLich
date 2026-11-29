@@ -642,11 +642,6 @@ public class WeaponCommonModule extends AbstractWeaponModule {
     }
 
     @Override
-    public Rarity getRarity(ItemStack stack) {
-        return Rarity.COMMON;
-    }
-
-    @Override
     public boolean isWarframe() {
         return false;
     }

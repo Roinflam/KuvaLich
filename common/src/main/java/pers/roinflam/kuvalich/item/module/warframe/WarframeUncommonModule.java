@@ -32,7 +32,7 @@ public class WarframeUncommonModule extends AbstractWarframeModule {
     private static boolean isInitialized = false;
 
     public WarframeUncommonModule(Properties properties) {
-        super(properties);
+        super(properties.rarity(Rarity.UNCOMMON));
     }
 
     public static ItemStack getRandomModule() {
@@ -195,11 +195,6 @@ public class WarframeUncommonModule extends AbstractWarframeModule {
             return InteractionResultHolder.success(itemstack);
         }
         return super.use(level, player, hand);
-    }
-
-    @Override
-    public Rarity getRarity(ItemStack stack) {
-        return Rarity.UNCOMMON;
     }
 
     @Override

@@ -1,9 +1,7 @@
 package pers.roinflam.kuvalich.item;
 
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -23,7 +21,7 @@ public abstract class Kuva extends Item implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     protected Kuva(@Nonnull Item.Properties properties) {
-        super(properties);
+        super(properties.rarity(Rarity.EPIC));
     }
 
     // ==================== GeckoLib 接口实现 ====================
@@ -46,9 +44,4 @@ public abstract class Kuva extends Item implements GeoItem {
     }
 
     // ==================== 原有逻辑（不变）====================
-
-    @Override
-    public @NotNull Rarity getRarity(@NotNull ItemStack stack) {
-        return Rarity.EPIC;
-    }
 }

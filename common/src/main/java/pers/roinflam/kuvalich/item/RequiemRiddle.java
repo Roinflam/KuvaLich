@@ -30,7 +30,7 @@ import javax.annotation.Nonnull;
 public class RequiemRiddle extends Item {
 
     public RequiemRiddle(@Nonnull Item.Properties properties) {
-        super(properties.stacksTo(16));
+        super(properties.rarity(Rarity.EPIC).stacksTo(16));
     }
 
     /**
@@ -82,10 +82,5 @@ public class RequiemRiddle extends Item {
         }
 
         return InteractionResultHolder.success(itemstack);
-    }
-
-    @Override
-    public @NotNull Rarity getRarity(@NotNull ItemStack stack) {
-        return Rarity.EPIC;
     }
 }

@@ -38,7 +38,7 @@ import javax.annotation.Nonnull;
 public class RequiemUltimatum extends Item {
 
     public RequiemUltimatum(@Nonnull Item.Properties properties) {
-        super(properties.stacksTo(16));
+        super(properties.rarity(Rarity.EPIC).stacksTo(16));
     }
 
     /** 用完以后的冷却（tick），防连点 */
@@ -119,10 +119,5 @@ public class RequiemUltimatum extends Item {
             return false;
         }
         return !MercyServer.isBusy(player);
-    }
-
-    @Override
-    public @NotNull Rarity getRarity(@NotNull ItemStack stack) {
-        return Rarity.EPIC;
     }
 }

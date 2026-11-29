@@ -51,7 +51,7 @@ public class WarframeRivenModule extends AbstractWarframeModule {
     public static final String RIVEN_TYPE = "riven_warframe_module";
 
     public WarframeRivenModule(Properties properties) {
-        super(properties);
+        super(properties.rarity(Rarity.EPIC));
     }
 
     public static String generateRivenName() {
@@ -365,11 +365,6 @@ public class WarframeRivenModule extends AbstractWarframeModule {
             return InteractionResultHolder.success(itemstack);
         }
         return super.use(level, player, hand);
-    }
-
-    @Override
-    public Rarity getRarity(ItemStack stack) {
-        return Rarity.EPIC;
     }
 
     @Override

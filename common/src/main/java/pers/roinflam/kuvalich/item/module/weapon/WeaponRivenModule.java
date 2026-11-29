@@ -106,7 +106,7 @@ public class WeaponRivenModule extends AbstractWeaponModule {
     }
 
     public WeaponRivenModule(Properties properties) {
-        super(properties);
+        super(properties.rarity(Rarity.EPIC));
     }
 
     public static String generateRivenName() {
@@ -587,11 +587,6 @@ public class WeaponRivenModule extends AbstractWeaponModule {
             return InteractionResultHolder.success(itemstack);
         }
         return super.use(level, player, hand);
-    }
-
-    @Override
-    public Rarity getRarity(ItemStack stack) {
-        return Rarity.EPIC;
     }
 
     @Override

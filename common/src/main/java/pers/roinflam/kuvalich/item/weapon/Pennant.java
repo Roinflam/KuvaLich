@@ -74,7 +74,7 @@ public class Pennant extends AbstractKuvaWeapon {
     }
 
     @Override
-    public int getUseDuration(@NotNull ItemStack stack) {
+    public int getUseDuration(@NotNull ItemStack stack, @NotNull LivingEntity entity) {
         return 72000;
     }
 
@@ -83,7 +83,7 @@ public class Pennant extends AbstractKuvaWeapon {
         if (!(entity instanceof Player)) return;
 
         Player player = (Player) entity;
-        int chargeTime = (getUseDuration(stack) - timeLeft) * 2;
+        int chargeTime = (getUseDuration(stack, entity) - timeLeft) * 2;
 
         if (chargeTime >= 40) {
             double speed = player.getAttribute(Attributes.MOVEMENT_SPEED).getValue();
@@ -163,7 +163,7 @@ public class Pennant extends AbstractKuvaWeapon {
      */
     @Override
     public void onUseTick(@NotNull Level level, @NotNull LivingEntity entity, @NotNull ItemStack stack, int remaining) {
-        if (level.isClientSide && getUseDuration(stack) - remaining == CHARGE_FULL_TICKS - 1) {
+        if (level.isClientSide && getUseDuration(stack, entity) - remaining == CHARGE_FULL_TICKS - 1) {
             CHARGE_READY_FX.accept(entity);
         }
     }

@@ -32,7 +32,7 @@ public class WarframePrimeModule extends AbstractWarframeModule {
     private static boolean isInitialized = false;
 
     public WarframePrimeModule(Properties properties) {
-        super(properties);
+        super(properties.rarity(Rarity.EPIC));
     }
 
     public static ItemStack getRandomModule() {
@@ -247,11 +247,6 @@ public class WarframePrimeModule extends AbstractWarframeModule {
             return InteractionResultHolder.success(itemstack);
         }
         return super.use(level, player, hand);
-    }
-
-    @Override
-    public Rarity getRarity(ItemStack stack) {
-        return Rarity.EPIC;
     }
 
     @Override

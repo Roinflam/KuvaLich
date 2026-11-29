@@ -1,20 +1,22 @@
 package pers.roinflam.kuvalich.base.item;
 
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.core.Holder;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
+import pers.roinflam.kuvalich.utils.KuvaAttrs;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nonnull;
-import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -37,100 +39,34 @@ public abstract class AbstractKuvaWeapon extends SwordItem {
     public static Consumer<LivingEntity> CHARGE_READY_FX = entity -> {
     };
 
-    // UUID常量 / UUID constants
-    public static UUID MOVEMENT_SPEED = UUID.fromString("ea068571-91fe-da31-18c4-ca86c557bb58");
-    public static UUID KNOCKBACK_RESISTANCE = UUID.fromString("d9bb87cf-b828-2154-215b-e8ca2b21d875");
-    public static UUID MAX_HEALTH = UUID.fromString("157634e9-f993-110e-8705-dab08f43c437");
-    public static UUID REACH_DISTANCE = UUID.fromString("e4e74f53-41a0-f8ae-41e8-8de5cfd7f2ed");
-
     public AbstractKuvaWeapon(@Nonnull Item.Properties properties) {
-        super(KUVA, 0, 0, properties);  // 攻击伤害和速度由getAttributeModifiers控制
+        super(KUVA, properties.rarity(Rarity.EPIC));  // 攻击伤害和速度由 KuvaWeaponAttributes 按物品现算
     }
 
     public abstract ItemStack getBaseAttribute(ItemStack itemStack);
 
-    @Override
-    public @NotNull Rarity getRarity(@NotNull ItemStack stack) {
-        return Rarity.EPIC;
-    }
-
     /**
-     * 获取属性修饰符（1.20.1新API）
-     * Get attribute modifiers (1.20.1 new API)
-     * <p>
-     * 这是 Forge 加在 Item 上的方法，故意不写 @Override：同名同描述符，Forge 上照样是覆写，别的加载器上由平台那边转调。
-     * </p>
+     * 主手时要加的修饰符，只给 {@link KuvaWeaponAttributes#compute} 调。攻击伤害、攻速用原版的那两个 id，
+     * 提示框才会把它们和玩家基础值合成绿字；其余的 id 固定，来回切手不会叠。
      */
-    public @NotNull Multimap<Attribute, AttributeModifier> getAttributeModifiers(
-            @NotNull EquipmentSlot slot,
-            @NotNull ItemStack stack) {
+    protected void addWeaponModifiers(ItemStack stack, BiConsumer<Holder<Attribute>, AttributeModifier> out) {
+        out.accept(Attributes.ATTACK_DAMAGE,
+                new AttributeModifier(BASE_ATTACK_DAMAGE_ID, getAttackDamageAmount(stack), getAttackDamageOperation()));
+        out.accept(Attributes.ATTACK_SPEED,
+                new AttributeModifier(BASE_ATTACK_SPEED_ID, getAttackSpeedAmount(stack), getAttackSpeedOperation()));
 
-        Multimap<Attribute, AttributeModifier> multimap = HashMultimap.create();
-
-        if (slot == EquipmentSlot.MAINHAND) {
-            // 攻击伤害 / Attack damage
-            multimap.put(
-                    Attributes.ATTACK_DAMAGE,
-                    new AttributeModifier(
-                            BASE_ATTACK_DAMAGE_UUID,
-                            Reference.MOD_ID + ":" + "attack_damage",
-                            getAttackDamageAmount(stack),
-                            getAttackDamageOperation()
-                    )
-            );
-
-            // 攻击速度 / Attack speed
-            multimap.put(
-                    Attributes.ATTACK_SPEED,
-                    new AttributeModifier(
-                            BASE_ATTACK_SPEED_UUID,
-                            Reference.MOD_ID + ":" + "attack_speed",
-                            getAttackSpeedAmount(stack),
-                            getAttackSpeedOperation()
-                    )
-            );
-
-            // 移动速度 / Movement speed
-            if (getMovementSpeedAmount(stack) != 0) {
-                multimap.put(
-                        Attributes.MOVEMENT_SPEED,
-                        new AttributeModifier(
-                                MOVEMENT_SPEED,
-                                Reference.MOD_ID + ":" + "movement_speed",
-                                getMovementSpeedAmount(stack),
-                                getMovementSpeedOperation()
-                        )
-                );
-            }
-
-            // 击退抗性 / Knockback resistance
-            if (getKnockbackResistanceAmount(stack) != 0) {
-                multimap.put(
-                        Attributes.KNOCKBACK_RESISTANCE,
-                        new AttributeModifier(
-                                KNOCKBACK_RESISTANCE,
-                                Reference.MOD_ID + ":" + "knockback_resistance",
-                                getKnockbackResistanceAmount(stack),
-                                getKnockbackResistanceOperation()
-                        )
-                );
-            }
-
-            // 最大生命值 / Max health
-            if (getMaxHealthAmount(stack) != 0) {
-                multimap.put(
-                        Attributes.MAX_HEALTH,
-                        new AttributeModifier(
-                                MAX_HEALTH,
-                                Reference.MOD_ID + ":" + "max_health",
-                                getMaxHealthAmount(stack),
-                                getMaxHealthOperation()
-                        )
-                );
-            }
+        if (getMovementSpeedAmount(stack) != 0) {
+            out.accept(Attributes.MOVEMENT_SPEED,
+                    KuvaAttrs.modifier("weapon_movement_speed", getMovementSpeedAmount(stack), getMovementSpeedOperation()));
         }
-
-        return multimap;
+        if (getKnockbackResistanceAmount(stack) != 0) {
+            out.accept(Attributes.KNOCKBACK_RESISTANCE,
+                    KuvaAttrs.modifier("weapon_knockback_resistance", getKnockbackResistanceAmount(stack), getKnockbackResistanceOperation()));
+        }
+        if (getMaxHealthAmount(stack) != 0) {
+            out.accept(Attributes.MAX_HEALTH,
+                    KuvaAttrs.modifier("weapon_max_health", getMaxHealthAmount(stack), getMaxHealthOperation()));
+        }
     }
 
     // ========== 抽象方法（子类实现）/ Abstract methods (implemented by subclass) ==========
@@ -189,7 +125,7 @@ public abstract class AbstractKuvaWeapon extends SwordItem {
         return itemStack;
     }
 
-    // 原来是 ForgeTier，数值照抄；修复材料为空、挖掘标签为 null 也和那时一样
+    // 原来是 ForgeTier，数值照抄；修复材料为空也和那时一样
     private record KuvaTier(int level, int uses, float speed, float attackDamageBonus,
                             int enchantmentValue) implements Tier {
 
@@ -208,9 +144,10 @@ public abstract class AbstractKuvaWeapon extends SwordItem {
             return attackDamageBonus;
         }
 
+        // 原来的采集等级 3 就是钻石级
         @Override
-        public int getLevel() {
-            return level;
+        public @NotNull TagKey<Block> getIncorrectBlocksForDrops() {
+            return BlockTags.INCORRECT_FOR_DIAMOND_TOOL;
         }
 
         @Override

@@ -3,9 +3,7 @@
 package pers.roinflam.kuvalich.item;
 
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 
@@ -26,7 +24,7 @@ public class Forma extends Item {
      * @param properties 物品属性（由注册处提供）
      */
     public Forma(@Nonnull Item.Properties properties) {
-        super(properties.stacksTo(16));
+        super(properties.rarity(Rarity.EPIC).stacksTo(16));
     }
 
     /**
@@ -34,9 +32,4 @@ public class Forma extends Item {
      *
      * @param stack 物品堆
      * @return 史诗稀有度
-     */
-    @Override
-    public @NotNull Rarity getRarity(@NotNull ItemStack stack) {
-        return Rarity.EPIC;
-    }
-}
+     */}

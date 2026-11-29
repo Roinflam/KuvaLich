@@ -52,7 +52,7 @@ public class WeaponUncommonModule extends AbstractWeaponModule {
     private static boolean isInitialized = false;
 
     public WeaponUncommonModule(Properties properties) {
-        super(properties);
+        super(properties.rarity(Rarity.UNCOMMON));
     }
 
     public static ItemStack getRandomModule() {
@@ -744,11 +744,6 @@ public class WeaponUncommonModule extends AbstractWeaponModule {
             return InteractionResultHolder.success(itemstack);
         }
         return super.use(level, player, hand);
-    }
-
-    @Override
-    public Rarity getRarity(ItemStack stack) {
-        return Rarity.UNCOMMON;
     }
 
     @Override

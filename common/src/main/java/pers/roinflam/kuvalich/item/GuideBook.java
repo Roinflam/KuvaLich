@@ -12,7 +12,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.List;
 
 /**
@@ -47,7 +46,7 @@ public class GuideBook extends Item {
     }
 
     @Override
-    public void appendHoverText(@Nonnull ItemStack stack, @Nullable Level level,
+    public void appendHoverText(@Nonnull ItemStack stack, @Nonnull Item.TooltipContext context,
                                 @Nonnull List<Component> tooltip, @Nonnull TooltipFlag flag) {
         tooltip.add(Component.translatable(getDescriptionId() + ".tooltip")
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));

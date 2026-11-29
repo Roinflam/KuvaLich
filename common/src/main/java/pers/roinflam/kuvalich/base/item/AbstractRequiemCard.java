@@ -15,6 +15,7 @@ public abstract class AbstractRequiemCard extends Item {
 
     public AbstractRequiemCard(@Nonnull Item.Properties properties) {
         super(properties
+                .rarity(Rarity.EPIC)   // 没用过的卡；用过的由 rarityFor 按耐久算
                 .stacksTo(1)           // 最大堆叠数1 / Max stack size 1
                 .durability(3)         // 最大耐久度3 / Max durability 3
         );
@@ -31,11 +32,10 @@ public abstract class AbstractRequiemCard extends Item {
     }
 
     /**
-     * 根据耐久度返回稀有度
+     * 根据耐久度返回稀有度。物品的稀有度组件是固定的，按耐久变的这部分由 ItemStack.getRarity 的注入转到这里
      * Get rarity based on durability
      */
-    @Override
-    public @Nonnull Rarity getRarity(@Nonnull ItemStack stack) {
+    public @Nonnull Rarity rarityFor(@Nonnull ItemStack stack) {
         if (!stack.isDamageableItem() || stack.getDamageValue() == 0) {
             return Rarity.EPIC;
         } else if (stack.getDamageValue() == 1) {
