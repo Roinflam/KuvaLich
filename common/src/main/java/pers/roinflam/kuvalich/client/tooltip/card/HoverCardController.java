@@ -4,7 +4,6 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,6 +12,7 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL30;
@@ -439,8 +439,8 @@ public final class HoverCardController {
         RenderSystem.disableDepthTest();
         RenderSystem.setShaderColor(1, 1, 1, 1);
         CardDraw.blendPremultiplied();
-        PoseStack mv = RenderSystem.getModelViewStack();
-        mv.pushPose();
+        Matrix4fStack mv = RenderSystem.getModelViewStack();
+        mv.pushMatrix();
         float inv = 1.0F / gs;
         float cx, cy;
         if (flat) {
@@ -450,7 +450,7 @@ public final class HoverCardController {
             mv.scale(inv, inv, 1);
             mv.translate(cx, cy, 0);
         } else {
-            mv.mulPoseMatrix(tiltMatrix(st, ocx, ocy, inv, 100 * u * PERSP));
+            mv.mul(tiltMatrix(st, ocx, ocy, inv, 100 * u * PERSP));
         }
         RenderSystem.applyModelViewMatrix();
         try {
@@ -460,7 +460,7 @@ public final class HoverCardController {
                     0, 1, l.cw * ss / tw, 1 - l.ch * ss / th, 0xFFFFFF, 1);
             CardDraw.flush();
         } finally {
-            mv.popPose();
+            mv.popMatrix();
             RenderSystem.applyModelViewMatrix();
             RenderSystem.disableScissor();
         }
@@ -505,8 +505,8 @@ public final class HoverCardController {
         RenderSystem.disableDepthTest();
         RenderSystem.setShaderColor(1, 1, 1, 1);
         CardDraw.blendNormal();
-        PoseStack mv = RenderSystem.getModelViewStack();
-        mv.pushPose();
+        Matrix4fStack mv = RenderSystem.getModelViewStack();
+        mv.pushMatrix();
         mv.scale(1.0F / gs, 1.0F / gs, 1);
         RenderSystem.applyModelViewMatrix();
         try {
@@ -535,7 +535,7 @@ public final class HoverCardController {
             }
             CardDraw.flush();
         } finally {
-            mv.popPose();
+            mv.popMatrix();
             RenderSystem.applyModelViewMatrix();
         }
     }

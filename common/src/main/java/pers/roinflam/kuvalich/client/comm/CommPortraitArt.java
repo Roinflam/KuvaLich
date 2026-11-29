@@ -583,9 +583,7 @@ final class CommPortraitArt {
     // ==================== 小工具 ====================
 
     static BufferBuilder begin(VertexFormat.Mode mode, VertexFormat format) {
-        BufferBuilder b = Tesselator.getInstance().getBuilder();
-        b.begin(mode, format);
-        return b;
+        return Tesselator.getInstance().begin(mode, format);
     }
 
     /** 绑定贴图并设成线性过滤（全息、烟本来就该是软的） */

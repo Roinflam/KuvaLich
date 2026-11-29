@@ -2,11 +2,11 @@ package pers.roinflam.kuvalich.client.tooltip.card;
 
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
 import pers.roinflam.kuvalich.config.HoverCardConfig;
 
 import java.util.List;
@@ -95,9 +95,9 @@ final class CardPainter {
         RenderSystem.backupProjectionMatrix();
         PROJ.setOrtho(0, target.width, target.height, 0, -1000, 1000);
         RenderSystem.setProjectionMatrix(PROJ, VertexSorting.ORTHOGRAPHIC_Z);
-        PoseStack mv = RenderSystem.getModelViewStack();
-        mv.pushPose();
-        mv.setIdentity();
+        Matrix4fStack mv = RenderSystem.getModelViewStack();
+        mv.pushMatrix();
+        mv.identity();
         mv.scale(ss, ss, 1);
         RenderSystem.applyModelViewMatrix();
         RenderSystem.disableDepthTest();
@@ -113,7 +113,7 @@ final class CardPainter {
         } finally {
             CardFonts.ss = 1;
             RenderSystem.disableScissor();
-            mv.popPose();
+            mv.popMatrix();
             RenderSystem.applyModelViewMatrix();
             RenderSystem.restoreProjectionMatrix();
             CardDraw.ox = 0;

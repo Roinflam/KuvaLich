@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
@@ -897,15 +898,17 @@ public final class DecryptionHudOverlay {
         int r = (rgb >> 16) & 255, gr = (rgb >> 8) & 255, b = rgb & 255;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, tex);
-        BufferBuilder buf = Tesselator.getInstance().getBuilder();
-        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
+        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         buf.addVertex(m, x0, y0, 0.0F).setColor(r, gr, b, a).setUv(0.0F, 0.0F);
         buf.addVertex(m, x0, y1, 0.0F).setColor(r, gr, b, a).setUv(0.0F, 1.0F);
         buf.addVertex(m, x1, y1, 0.0F).setColor(r, gr, b, a).setUv(1.0F, 1.0F);
         buf.addVertex(m, x1, y0, 0.0F).setColor(r, gr, b, a).setUv(1.0F, 0.0F);
-        BufferUploader.drawWithShader(buf.end());
+        MeshData mesh = buf.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
         RenderSystem.disableBlend();
     }
 

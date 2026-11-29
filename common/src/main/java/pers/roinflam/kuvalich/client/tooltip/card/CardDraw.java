@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.GameRenderer;
@@ -77,8 +78,7 @@ final class CardDraw {
         }
         flush();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        buf = Tesselator.getInstance().getBuilder();
-        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         batch = COLOR;
     }
 
@@ -105,15 +105,19 @@ final class CardDraw {
 
     private static void beginTex() {
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        buf = Tesselator.getInstance().getBuilder();
-        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         batch = TEX;
     }
 
     static void flush() {
         if (batch != NONE) {
-            BufferUploader.drawWithShader(buf.end());
             batch = NONE;
+            MeshData mesh = buf.build();
+            buf = null;
+            // 这一批一个四边形都没攒上时 build 给 null
+            if (mesh != null) {
+                BufferUploader.drawWithShader(mesh);
+            }
         }
     }
 
@@ -121,8 +125,13 @@ final class CardDraw {
     static void abort() {
         if (batch != NONE) {
             batch = NONE;
+            BufferBuilder b = buf;
+            buf = null;
             try {
-                buf.end().release();
+                MeshData mesh = b.build();
+                if (mesh != null) {
+                    mesh.close();
+                }
             } catch (RuntimeException ignored) {
                 // 缓冲已经坏了，下一次 begin 会重新开始
             }

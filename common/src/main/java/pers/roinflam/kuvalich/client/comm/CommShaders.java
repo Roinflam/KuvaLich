@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
@@ -75,7 +76,10 @@ public final class CommShaders {
      * 再设我们要的混合，然后画。采样器取 {@code RenderSystem} 里 0~2 号贴图，矩阵和颜色乘子取当前值。</p>
      */
     static void draw(BufferBuilder builder, ShaderInstance shader, int blend) {
-        BufferBuilder.RenderedBuffer rendered = builder.end();
+        MeshData rendered = builder.build();
+        if (rendered == null) {
+            return;
+        }
         for (int i = 0; i < SAMPLERS.length; i++) {
             shader.setSampler(SAMPLERS[i], RenderSystem.getShaderTexture(i));
         }

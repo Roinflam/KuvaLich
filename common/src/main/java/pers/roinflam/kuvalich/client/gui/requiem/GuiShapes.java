@@ -3,8 +3,10 @@ package pers.roinflam.kuvalich.client.gui.requiem;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -44,6 +46,7 @@ public final class GuiShapes {
     private static final float[] MX = new float[MAX_POINTS];
     private static final float[] MY = new float[MAX_POINTS];
 
+    private static ByteBufferBuilder bytes;
     private static BufferBuilder buffer;
     private static int depth;
     private static boolean building;
@@ -90,11 +93,11 @@ public final class GuiShapes {
     }
 
     private static void open() {
-        if (buffer == null) {
-            buffer = new BufferBuilder(4096);
+        if (bytes == null) {
+            bytes = new ByteBufferBuilder(4096);
         }
         if (!building) {
-            buffer.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+            buffer = new BufferBuilder(bytes, VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
             building = true;
         }
     }
@@ -104,7 +107,7 @@ public final class GuiShapes {
             return;
         }
         building = false;
-        BufferBuilder.RenderedBuffer rb = buffer.endOrDiscardIfEmpty();
+        MeshData rb = buffer.build();
         if (rb == null) {
             return;
         }

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.GlConst;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -18,6 +19,7 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
@@ -168,7 +170,7 @@ public final class CommPortraits {
     private static final Slot[] SLOTS = new Slot[MAX_SLOTS];
     private static final Matrix4f PROJ = new Matrix4f();
     private static final PoseStack STACK = new PoseStack();
-    private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new BufferBuilder(4096));
+    private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new ByteBufferBuilder(4096));
 
     private static long frameNo;
     private static int lastWinW = -1;
@@ -343,9 +345,9 @@ public final class CommPortraits {
 
     private static void beginOffscreen() {
         RenderSystem.backupProjectionMatrix();
-        PoseStack mv = RenderSystem.getModelViewStack();
-        mv.pushPose();
-        mv.setIdentity();
+        Matrix4fStack mv = RenderSystem.getModelViewStack();
+        mv.pushMatrix();
+        mv.identity();
         mv.translate(0.0F, 0.0F, -11000.0F);
         RenderSystem.applyModelViewMatrix();
         RenderSystem.disableDepthTest();
@@ -355,7 +357,7 @@ public final class CommPortraits {
     private static void endOffscreen(Minecraft mc) {
         mc.getMainRenderTarget().bindWrite(true);
         RenderSystem.restoreProjectionMatrix();
-        RenderSystem.getModelViewStack().popPose();
+        RenderSystem.getModelViewStack().popMatrix();
         RenderSystem.applyModelViewMatrix();
         RenderSystem.enableCull();
         RenderSystem.enableDepthTest();
@@ -605,9 +607,9 @@ public final class CommPortraits {
         b.addVertex(m, x0 + (x1 - x0) * u, y0 + (y1 - y0) * v, 0.0F);
         if (textured) {
             // 缓冲是 GL 纹理，原点在左下，取样翻 v
-            b.uv(u, 1.0F - v).color(a, a, a, a).endVertex();
+            b.setUv(u, 1.0F - v).setColor(a, a, a, a);
         } else {
-            b.color(r * a, g * a, bl * a, a).endVertex();
+            b.setColor(r * a, g * a, bl * a, a);
         }
     }
 

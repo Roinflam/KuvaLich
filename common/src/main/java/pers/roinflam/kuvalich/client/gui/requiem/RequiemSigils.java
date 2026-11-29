@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.Util;
@@ -246,7 +247,7 @@ public final class RequiemSigils {
         Matrix4f m = g.pose().last().pose();
         RenderSystem.enableBlend();
         RenderSystem.disableCull();
-        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         // 光晕垫在填的下面：卡面里面是深红，光只从外轮廓往外透；没有填的时候（判错）整块透着红
         float k = 1.0F;
         boolean additive = EffectsDisplayConfig.additiveGlow();
@@ -311,13 +312,15 @@ public final class RequiemSigils {
     private static void quad(Matrix4f m, float x0, float y0, float x1, float y1,
                              float u0, float v0, float u1, float v1, int argb) {
         int a = argb >>> 24, r = (argb >> 16) & 255, gr = (argb >> 8) & 255, b = argb & 255;
-        BufferBuilder buf = Tesselator.getInstance().getBuilder();
-        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
+        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         buf.addVertex(m, x0, y0, 0.0F).setColor(r, gr, b, a).setUv(u0, v0);
         buf.addVertex(m, x0, y1, 0.0F).setColor(r, gr, b, a).setUv(u0, v1);
         buf.addVertex(m, x1, y1, 0.0F).setColor(r, gr, b, a).setUv(u1, v1);
         buf.addVertex(m, x1, y0, 0.0F).setColor(r, gr, b, a).setUv(u1, v0);
-        BufferUploader.drawWithShader(buf.end());
+        MeshData mesh = buf.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
     }
 
     /** 进世界时先把四张图集载进来，免得第一次处决的那一帧才去读图、卡一下 */
