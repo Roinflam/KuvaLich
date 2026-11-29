@@ -3,6 +3,7 @@ package pers.roinflam.kuvalich.fabric.platform;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,8 +15,6 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
-import pers.roinflam.kuvalich.fabric.item.FabricKuva;
-import pers.roinflam.kuvalich.fabric.item.FabricRivenSliver;
 import pers.roinflam.kuvalich.platform.PlatformRegistry;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -43,10 +42,10 @@ public final class FabricPlatformRegistry implements PlatformRegistry {
         return registry;
     }
 
-    // 打开时额外数据只有一个方块坐标，打开那边写进去的也必须正好是这一个
+    // 开屏数据只有一个方块坐标，和 FabricPlatformMenus 给的一一对应
     @Override
     public <T extends AbstractContainerMenu> MenuType<T> menuType(PosMenuFactory<T> factory) {
-        return new ExtendedScreenHandlerType<>((windowId, inv, buf) -> factory.create(windowId, inv, buf.readBlockPos()));
+        return new ExtendedScreenHandlerType<>(factory::create, BlockPos.STREAM_CODEC);
     }
 
     // 原版刷怪蛋构造时就要实体类型；实体在这之前已经注册（取供应器会先把实体那一类加载完）
@@ -64,13 +63,5 @@ public final class FabricPlatformRegistry implements PlatformRegistry {
     @Override
     public SimpleParticleType simpleParticle(boolean overrideLimiter) {
         return FabricParticleTypes.simple(overrideLimiter);
-    }
-
-    @Override
-    public Item geoItem(GeoItem kind, Item.Properties properties) {
-        return switch (kind) {
-            case KUVA -> new FabricKuva(properties);
-            case RIVEN_SLIVER -> new FabricRivenSliver(properties);
-        };
     }
 }

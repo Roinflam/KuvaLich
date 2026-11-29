@@ -12,6 +12,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.bus.event.EntityTravelToDimensionEvent;
+import pers.roinflam.kuvalich.data.CommonPlayerData;
+import pers.roinflam.kuvalich.data.PlayerDataIO;
 import pers.roinflam.kuvalich.fabric.event.logic.FabricLogicEvents;
 import pers.roinflam.kuvalich.platform.TestPlatform;
 
@@ -47,17 +49,17 @@ public final class FabricTestPlatform implements TestPlatform {
 
     @Override
     public void revivePlayerData(Player player) {
-        FabricPlayerData.overrideAvailability(player, true);
+        CommonPlayerData.overrideAvailability(player, true);
     }
 
     @Override
     public void invalidatePlayerData(Player player) {
-        FabricPlayerData.overrideAvailability(player, false);
+        CommonPlayerData.overrideAvailability(player, false);
     }
 
     @Override
     public CompoundTag persistedInSave(CompoundTag savedPlayer) {
-        return savedPlayer.getCompound("KuvaLich").getCompound("persisted");
+        return savedPlayer.getCompound(PlayerDataIO.ROOT).getCompound(PlayerDataIO.PERSISTED);
     }
 
     // 只用于失败信息。Forge 的 isAddedToWorld 在开始 / 结束追踪时置、清，对应这里能不能按 UUID 在世界里查到它

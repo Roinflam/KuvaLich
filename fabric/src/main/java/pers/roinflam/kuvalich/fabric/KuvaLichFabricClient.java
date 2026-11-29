@@ -35,7 +35,7 @@ public final class KuvaLichFabricClient implements ClientModInitializer {
 
         FabricClientSetup.register();
         FabricDevClientCommands.register();
-        // Forge 上是第一次出伤害数字时才挂；这边挂点早就在处理器末尾了，启动时接上就行
+        // NeoForge 上是第一次出伤害数字时才挂；这边挂点早就在处理器末尾了，启动时接上就行
         DamageRenderer.getInstance();
 
         KuvaClient.setup();

@@ -88,7 +88,8 @@ public final class FabricPlatform implements Platform {
     public SpawnGroupData finalizeSpawn(Mob mob, ServerLevelAccessor level, DifficultyInstance difficulty,
                                         MobSpawnType spawnType, SpawnGroupData spawnData,
                                         CompoundTag spawnTag) {
-        return mob.finalizeSpawn(level, difficulty, spawnType, spawnData, spawnTag);
+        // 1.21.1 原版没有这个参数了
+        return mob.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
 
     // 这里能当场取：Fabric 的注册是声明时就做完的，调到这一步时几个声音已经注册好了

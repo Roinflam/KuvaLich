@@ -1,22 +1,19 @@
 package pers.roinflam.kuvalich.fabric.platform;
 
-import com.mojang.serialization.Lifecycle;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistrySetupCallback;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
-import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -34,7 +31,7 @@ import pers.roinflam.kuvalich.worldgen.KuvaOreGeneration;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 实体属性、刷怪规则、命令、矿石生成、标签补充包在 Fabric 上的登记，主入口在内容注册完之后调一次。 */
+/** 实体属性、刷怪规则、命令、矿石生成在 Fabric 上的登记，主入口在内容注册完之后调一次。 */
 public final class FabricWorldSetup {
 
     private static boolean installed;
@@ -53,7 +50,7 @@ public final class FabricWorldSetup {
         KuvaSpawnRules.register(new SpawnRuleSink() {
             @Override
             @SuppressWarnings("unchecked")
-            public <T extends Entity> void register(EntityType<T> type, SpawnPlacements.Type placement,
+            public <T extends Entity> void register(EntityType<T> type, SpawnPlacementType placement,
                                                     Heightmap.Types heightmap,
                                                     SpawnPlacements.SpawnPredicate<T> predicate) {
                 // 本模组登记的都是生物；原版签名要 Mob，这里只是泛型上转一下
@@ -67,7 +64,6 @@ public final class FabricWorldSetup {
         KuvaBus.provide(RegisterCommandsEvent.class);
 
         installOres();
-        installTagPack();
     }
 
     /*
@@ -95,20 +91,9 @@ public final class FabricWorldSetup {
         for (int i = 0; i < features.size(); i++) {
             ResourceKey<PlacedFeature> key = ResourceKey.create(Registries.PLACED_FEATURE,
                     KuvaIds.of(Reference.MOD_ID, "configured_ore_" + i));
-            ((WritableRegistry<PlacedFeature>) registry).register(key, features.get(i), Lifecycle.stable());
+            ((WritableRegistry<PlacedFeature>) registry).register(key, features.get(i), RegistrationInfo.BUILT_IN);
             keys.add(key);
         }
         oreKeys = List.copyOf(keys);
-    }
-
-    /*
-     * 挖矿倍率认的矿石标签要在 Fabric 上再并进 #c:ores。同一个 jar 里放不下两份同路径的标签文件（common 那份会和它撞），
-     * 所以放进模组自带的一个常开数据包里，按 replace:false 合并。
-     */
-    private static void installTagPack() {
-        FabricLoader.getInstance().getModContainer(Reference.MOD_ID).ifPresent(container ->
-                ResourceManagerHelper.registerBuiltinResourcePack(
-                        KuvaIds.of(Reference.MOD_ID, "fabric_tags"), container,
-                        Component.literal("Kuva Lich Fabric Tags"), ResourcePackActivationType.ALWAYS_ENABLED));
     }
 }
