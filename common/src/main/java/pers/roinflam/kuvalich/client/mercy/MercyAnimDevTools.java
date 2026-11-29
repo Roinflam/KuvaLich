@@ -162,7 +162,7 @@ public final class MercyAnimDevTools {
         if (Double.isNaN(f.startTick)) {
             return 1.0D;
         }
-        double now = f.tickBase + entity.tickCount + Minecraft.getInstance().getFrameTime();
+        double now = f.tickBase + entity.tickCount + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         double elapsed = now - f.startTick;
         return elapsed <= 1.0E-4D ? 0.0D : f.freezeTicks / elapsed;
     }

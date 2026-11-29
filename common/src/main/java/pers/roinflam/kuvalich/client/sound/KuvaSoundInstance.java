@@ -13,6 +13,7 @@ import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import pers.roinflam.kuvalich.client.fx.FxTier;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 
 /**
  * 本模组客户端放的每个声音都用这个实例
@@ -193,7 +194,7 @@ public class KuvaSoundInstance extends AbstractTickableSoundInstance {
     public WeighedSoundEvents resolve(SoundManager manager) {
         WeighedSoundEvents events = super.resolve(manager);
         if (events != null && variantIndex > 0) {
-            this.sound = new Sound("kuvalich:ui/comm/lich/mutter/" + variantIndex,
+            this.sound = new Sound(KuvaIds.parse("kuvalich:ui/comm/lich/mutter/" + variantIndex),
                     ConstantFloat.of(1.0F), ConstantFloat.of(1.0F), 1, Sound.Type.FILE, false, true, 16);
         }
         return events;

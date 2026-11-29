@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.renderer.AbstractKuvaRenderer;
@@ -73,12 +74,12 @@ public class KuvaFuryLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
             }
             getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, this.additive,
                     bufferSource.getBuffer(this.additive), partialTick, LightTexture.FULL_BRIGHT,
-                    OverlayTexture.NO_OVERLAY, k, k, k, 1.0F);
+                    OverlayTexture.NO_OVERLAY, FastColor.ARGB32.colorFromFloat(1.0F, k, k, k));
         } else {
             float a = Math.min(1.0F, level * 0.6F * body);
             getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, this.translucent,
                     bufferSource.getBuffer(this.translucent), partialTick, LightTexture.FULL_BRIGHT,
-                    OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, a);
+                    OverlayTexture.NO_OVERLAY, FastColor.ARGB32.colorFromFloat(a, 1.0F, 1.0F, 1.0F));
         }
     }
 }

@@ -14,7 +14,6 @@ import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderGuiEvent;
 import pers.roinflam.kuvalich.config.GuideDisplayConfig;
-import pers.roinflam.kuvalich.mixin.client.GuiAccessor;
 import pers.roinflam.kuvalich.platform.Services;
 
 /**
@@ -35,9 +34,8 @@ import pers.roinflam.kuvalich.platform.Services;
  *       同样不调 {@code resizeDisplay}，那时它会落到正被换掉的指南身上）。换界面都经过 {@code setScreen → removed()}；
  *       兜底：每 tick 查一次「倍数是指南的，但当前界面已经不是指南」就还原。只改窗口，不碰 {@code options.guiScale}，不会写进 options.txt。</li>
  *   <li><b>背后的 HUD</b>：开着界面时原版照样画 HUD、和界面共用一个投影。倍数一改，快捷栏、聊天会在开书那一帧突然缩小。
- *       {@link RenderGuiEvent.Pre}（最高优先级）里 flush → 窗口换回游戏倍数 → 按游戏倍数重设投影 → 把 {@code Gui} 记下的屏幕宽高也改回来；
- *       {@link RenderGuiEvent.Post}（最低优先级）里换回指南的。{@code ForgeGui.render} 在发 Pre <b>之前</b>就把虚拟宽高读进了自己的字段，
- *       各浮层按那两个字段摆位置，不改的话快捷栏会按指南的宽度居中、画在游戏的投影里（偏到左边）。
+ *       {@link RenderGuiEvent.Pre}（最高优先级）里 flush → 窗口换回游戏倍数 → 按游戏倍数重设投影；
+ *       {@link RenderGuiEvent.Post}（最低优先级）里换回指南的。各浮层每次都从 {@code GuiGraphics.guiWidth()} 读窗口，换回倍数后自然按游戏倍数摆。
  *       Pre 被别的模组取消时 Post 不会来：指南 {@code render()} 开头 {@link #ensure} 再核对一次。</li>
  *   <li><b>toast</b>（成就、配方提示）在界面之后画、没有事件可挂，开着指南时按指南倍数画（小一圈），不处理。</li>
  *   <li><b>别的模组</b>改写了 {@code Window#setGuiScale}：设完读回，不等于想要的就放弃这次（不改、不挂 HUD 切换），指南照游戏倍数画。</li>
@@ -183,13 +181,6 @@ public final class GuideScale {
         RenderSystem.setProjectionMatrix(PROJECTION, VertexSorting.ORTHOGRAPHIC_Z);
     }
 
-    /** {@code ForgeGui} 在发 Pre 之前记下的屏幕宽高改成游戏倍数下的（各浮层按它摆位置） */
-    private static void syncGuiSize(Minecraft mc, Window w) {
-        GuiAccessor gui = (GuiAccessor) mc.gui;
-        gui.kuvalich$setScreenWidth(w.getGuiScaledWidth());
-        gui.kuvalich$setScreenHeight(w.getGuiScaledHeight());
-    }
-
     @SubscribeEvent(priority = EventPriority.HIGHEST, order = 1)
     public static void onGuideScaleHudPre(RenderGuiEvent.Pre event) {
         if (!active) {
@@ -200,7 +191,6 @@ public final class GuideScale {
         event.getGuiGraphics().flush();
         w.setGuiScale(gameScale(mc));
         projection(w);
-        syncGuiSize(mc, w);
         hudSwitched = true;
     }
 

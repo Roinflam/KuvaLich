@@ -1,9 +1,11 @@
 package pers.roinflam.kuvalich.client;
 
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -26,6 +28,7 @@ import pers.roinflam.kuvalich.client.mercy.ParazonLayer;
 import pers.roinflam.kuvalich.client.tooltip.KuvaTooltipCoordinator;
 import pers.roinflam.kuvalich.client.tooltip.card.HoverCardController;
 import pers.roinflam.kuvalich.utils.KuvaIds;
+import pers.roinflam.kuvalich.utils.KuvaRegistries;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.io.IOException;
@@ -47,6 +50,12 @@ public final class KuvaClient {
 
     /** 客户端设置，在主线程上调一次。 */
     public static void setup() {
+        // 现取现用：没连着世界（主界面、配置阶段、断开以后）时本地玩家是空的，返回 null 让上层退回服务器或内置注册表，
+        // 不用在登入登出时各设一遍，也不会留着上一个世界的注册表
+        KuvaRegistries.setClientSource(() -> {
+            ClientPacketListener connection = Minecraft.getInstance().getConnection();
+            return connection != null ? connection.registryAccess() : null;
+        });
         MercyClient.installAnimHooks();
         KuvaClientHooks.install();
         EphemeraIconSetup.registerItemProperties();

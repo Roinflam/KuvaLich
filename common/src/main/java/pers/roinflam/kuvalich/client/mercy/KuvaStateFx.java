@@ -2,7 +2,6 @@ package pers.roinflam.kuvalich.client.mercy;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
@@ -24,6 +23,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventStage;
@@ -893,9 +893,9 @@ public final class KuvaStateFx {
         float pt = event.getPartialTick();
 
         // 粒子阶段原版可能已把相机旋转乘进全局模型视图矩阵，顶点又按事件给的姿态矩阵变换一遍就转了两次；临时换成单位阵
-        PoseStack mv = RenderSystem.getModelViewStack();
-        mv.pushPose();
-        mv.setIdentity();
+        Matrix4fStack mv = RenderSystem.getModelViewStack();
+        mv.pushMatrix();
+        mv.identity();
         RenderSystem.applyModelViewMatrix();
         try {
             if (auras) {
@@ -917,7 +917,7 @@ public final class KuvaStateFx {
             }
             buffers.endBatch(type);
         } finally {
-            mv.popPose();
+            mv.popMatrix();
             RenderSystem.applyModelViewMatrix();
         }
     }

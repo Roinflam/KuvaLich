@@ -816,8 +816,8 @@ public final class MercyCamera {
         if (t != null) {
             EntityDimensions d = t.getType().getDimensions();
             float k = t instanceof LivingEntity le ? le.getScale() : 1.0F;
-            e.shots.targetHeight = d.height * k;
-            e.shots.targetWidth = d.width * k;
+            e.shots.targetHeight = d.height() * k;
+            e.shots.targetWidth = d.width() * k;
             e.shots.unit = Mth.clamp(e.shots.targetHeight / REF_HEIGHT, 0.3D, 3.0D);
         }
         if ((e.cinematic && !e.shots.cameraOn) || (e.variant.thrall && EffectsDisplayConfig.thrallThirdPerson())) {
@@ -986,7 +986,7 @@ public final class MercyCamera {
                 x = entryProgress(e, t);
                 if (x >= 0.0F) {
                     LocalPlayer pl = Minecraft.getInstance().player;
-                    float pt = Minecraft.getInstance().getFrameTime();
+                    float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
                     fromPos = pl != null ? pl.getEyePosition(pt) : pos;
                     Vec3 view = pl != null ? pl.getViewVector(pt) : n;
                     double reach = look.distanceTo(fromPos);

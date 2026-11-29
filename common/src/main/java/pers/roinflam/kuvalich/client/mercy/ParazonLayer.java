@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -175,7 +176,6 @@ public class ParazonLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
 
     private static void emit(PoseStack.Pose pose, VertexConsumer vc, float[] quads, int light, float bright) {
         Matrix4f m = pose.pose();
-        Matrix3f n = pose.normal();
         for (int q = 0; q < quads.length; q += QUAD) {
             float nx = quads[q + 20], ny = quads[q + 21], nz = quads[q + 22];
             for (int i = 0; i < 4; i++) {
@@ -185,7 +185,7 @@ public class ParazonLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
                         .setUv(quads[o + 3], quads[o + 4])
                         .setOverlay(OverlayTexture.NO_OVERLAY)
                         .setLight(light)
-                        .setNormal(n, nx, ny, nz);
+                        .setNormal(pose, nx, ny, nz);
             }
         }
     }
@@ -242,7 +242,7 @@ public class ParazonLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
             if (event.getHand() != InteractionHand.MAIN_HAND || player.isInvisible()) {
                 return;
             }
-            boolean slim = "slim".equals(player.getModelName());
+            boolean slim = player.getSkin().model() == PlayerSkin.Model.SLIM;
             PoseStack ps = event.getPoseStack();
             MultiBufferSource buffers = event.getMultiBufferSource();
             int light = event.getPackedLight();

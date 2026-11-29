@@ -26,6 +26,7 @@ import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderGuiLayerEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.bus.event.client.ScreenEvent;
+import pers.roinflam.kuvalich.client.KuvaHudLayers;
 import pers.roinflam.kuvalich.client.KuvaKeyMappings;
 import pers.roinflam.kuvalich.client.comm.CommHud;
 import pers.roinflam.kuvalich.client.fx.FxTier;
@@ -70,8 +71,8 @@ public final class MercyClient {
 
     /** 处决运镜时还留着的 HUD 层，其余一律不画（别的模组的也一样，白名单制是有意的） */
     public static final Set<ResourceLocation> HUD_ALLOW = Set.of(
-            KuvaIds.of("minecraft", "chat_panel"),
-            KuvaIds.of("minecraft", "subtitles"),
+            KuvaHudLayers.Vanilla.CHAT,
+            KuvaHudLayers.Vanilla.SUBTITLES,
             KuvaIds.of(Reference.MOD_ID, "mercy_hud"),
             KuvaIds.of(Reference.MOD_ID, "rank_banner"),
             KuvaIds.of(Reference.MOD_ID, "kuva_screen_fx"),

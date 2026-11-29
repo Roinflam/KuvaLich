@@ -7,7 +7,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -27,6 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 import org.joml.Vector4f;
@@ -507,9 +508,9 @@ public final class MercyPrompt {
         float pt = event.getPartialTick();
         boolean additive = EffectsDisplayConfig.additiveGlow();
 
-        PoseStack mv = RenderSystem.getModelViewStack();
-        mv.pushPose();
-        mv.setIdentity();
+        Matrix4fStack mv = RenderSystem.getModelViewStack();
+        mv.pushMatrix();
+        mv.identity();
         RenderSystem.applyModelViewMatrix();
         try {
             Matrix4f m = event.getPoseStack().last().pose();
@@ -532,14 +533,13 @@ public final class MercyPrompt {
             RenderSystem.enableCull();
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableBlend();
-            mv.popPose();
+            mv.popMatrix();
             RenderSystem.applyModelViewMatrix();
         }
     }
 
     private static void drawAll(Matrix4f m, LocalPlayer player, float pt, boolean additive, boolean xray) {
-        BufferBuilder buf = Tesselator.getInstance().getBuilder();
-        buf.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         for (int i = 0, n = DOWNED.size(); i < n; i++) {
             AbstractKuva k = DOWNED.get(i);
             // 幼体的标记在屏幕标注里（LarvlingTag），世界里不画晶体、光束和圆环
@@ -603,9 +603,9 @@ public final class MercyPrompt {
                 ring(buf, m, ax, ay, az, own, left, leftA * add, 0.2F * add);
             }
         }
-        BufferBuilder.RenderedBuffer rb = buf.endOrDiscardIfEmpty();
-        if (rb != null) {
-            BufferUploader.drawWithShader(rb);
+        MeshData mesh = buf.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
         }
     }
 

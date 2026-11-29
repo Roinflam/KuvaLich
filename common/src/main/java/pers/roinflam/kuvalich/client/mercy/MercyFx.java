@@ -209,7 +209,7 @@ public final class MercyFx {
             return;
         }
         long now = KuvaFxDirector.clockMs();
-        float pt = mc.getFrameTime();
+        float pt = mc.getTimer().getGameTimeDeltaPartialTick(false);
         for (Downed d : DOWNED.values().toArray(new Downed[0])) {
             Entity e = level.getEntity(d.id);
             if (e == null || e.isRemoved()) {

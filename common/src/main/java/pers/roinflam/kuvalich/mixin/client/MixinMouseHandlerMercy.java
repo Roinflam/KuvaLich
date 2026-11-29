@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.mixin.client;
 
-import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.util.SmoothDouble;
 import org.spongepowered.asm.mixin.Final;
@@ -17,9 +16,9 @@ import pers.roinflam.kuvalich.client.mercy.MercyClient;
  * <p>{@code turnPlayer} 每帧把攒下的鼠标位移转成视角变化；处决期间开头直接取消，并把攒下的位移清零，
  * 免得交还那一刻一下子甩出去。</p>
  *
- * <p>原版每次进来先拿「距上次调用过了多久」当平滑镜头（电影视角）的插值步长，再记下这一刻。整段取消会让这个时刻
- * 停在处决开始前，交还后第一帧的步长就成了整段演出的时长，开着平滑镜头时会猛地转一下；所以取消时照样把时刻记成现在，
- * 平滑镜头里攒着的余量也清掉（关着平滑镜头时原版每帧本来就在清）。</p>
+ * <p>平滑镜头（电影视角）拿「距上次处理过了多久」当插值步长。这个时刻由外层 {@code handleAccumulatedMovement}
+ * 在调 {@code turnPlayer} 之前就记好了，取消不影响它；平滑镜头里攒着的余量要清掉，不然交还后会接着转
+ * （关着平滑镜头时原版每帧本来就在清）。</p>
  */
 @Mixin(MouseHandler.class)
 public abstract class MixinMouseHandlerMercy {
@@ -31,9 +30,6 @@ public abstract class MixinMouseHandlerMercy {
     private double accumulatedDY;
 
     @Shadow
-    private double lastMouseEventTime;
-
-    @Shadow
     @Final
     private SmoothDouble smoothTurnX;
 
@@ -41,12 +37,11 @@ public abstract class MixinMouseHandlerMercy {
     @Final
     private SmoothDouble smoothTurnY;
 
-    @Inject(method = "turnPlayer()V", at = @At("HEAD"), cancellable = true)
-    private void kuvalich$lockDuringMercy(CallbackInfo ci) {
+    @Inject(method = "turnPlayer(D)V", at = @At("HEAD"), cancellable = true)
+    private void kuvalich$lockDuringMercy(double movementTime, CallbackInfo ci) {
         if (MercyClient.isActive()) {
             this.accumulatedDX = 0.0D;
             this.accumulatedDY = 0.0D;
-            this.lastMouseEventTime = Blaze3D.getTime();
             this.smoothTurnX.reset();
             this.smoothTurnY.reset();
             ci.cancel();
