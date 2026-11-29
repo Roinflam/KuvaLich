@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.network.packet;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.capability.WarframeModules;
@@ -115,7 +115,7 @@ public class WarframeModuleSyncPacket {
     /**
      * 编码到字节缓冲
      */
-    public static void encode(WarframeModuleSyncPacket pkt, FriendlyByteBuf buf) {
+    public static void encode(WarframeModuleSyncPacket pkt, RegistryFriendlyByteBuf buf) {
         for (int i = 0; i < MODULE_SLOT_COUNT; i++) {
             KuvaStackIO.write(buf, pkt.modules[i] != null ? pkt.modules[i] : ItemStack.EMPTY);
         }
@@ -137,7 +137,7 @@ public class WarframeModuleSyncPacket {
     /**
      * 从字节缓冲解码
      */
-    public static WarframeModuleSyncPacket decode(FriendlyByteBuf buf) {
+    public static WarframeModuleSyncPacket decode(RegistryFriendlyByteBuf buf) {
         ItemStack[] modules = new ItemStack[MODULE_SLOT_COUNT];
         for (int i = 0; i < MODULE_SLOT_COUNT; i++) {
             modules[i] = KuvaStackIO.read(buf);

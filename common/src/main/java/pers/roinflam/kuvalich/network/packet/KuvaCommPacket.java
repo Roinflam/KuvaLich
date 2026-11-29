@@ -1,7 +1,8 @@
 package pers.roinflam.kuvalich.network.packet;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
 import pers.roinflam.kuvalich.comm.LichLook;
@@ -44,13 +45,13 @@ public class KuvaCommPacket {
         this.holdMs = holdMs;
     }
 
-    public static void encode(KuvaCommPacket msg, FriendlyByteBuf buf) {
+    public static void encode(KuvaCommPacket msg, RegistryFriendlyByteBuf buf) {
         buf.writeByte(msg.speaker.ordinal());
         buf.writeVarInt(msg.flags);
-        buf.writeComponent(msg.line);
+        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, msg.line);
         buf.writeBoolean(msg.name != null);
         if (msg.name != null) {
-            buf.writeComponent(msg.name);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, msg.name);
         }
         if (msg.speaker == CommSpeaker.LICH) {
             (msg.look != null ? msg.look : LichLook.NONE).write(buf);
@@ -58,11 +59,11 @@ public class KuvaCommPacket {
         buf.writeVarInt(msg.holdMs);
     }
 
-    public static KuvaCommPacket decode(FriendlyByteBuf buf) {
+    public static KuvaCommPacket decode(RegistryFriendlyByteBuf buf) {
         CommSpeaker speaker = CommSpeaker.byOrdinal(buf.readByte());
         int flags = buf.readVarInt();
-        Component line = buf.readComponent();
-        Component name = buf.readBoolean() ? buf.readComponent() : null;
+        Component line = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf);
+        Component name = buf.readBoolean() ? ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf) : null;
         LichLook look = speaker == CommSpeaker.LICH ? LichLook.read(buf) : null;
         int holdMs = buf.readVarInt();
         return new KuvaCommPacket(speaker, flags, name, line, look, holdMs);

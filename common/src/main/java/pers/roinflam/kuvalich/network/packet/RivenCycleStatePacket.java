@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.network.packet;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.world.inventory.RequiemEvolveMenu;
@@ -58,7 +58,7 @@ public class RivenCycleStatePacket {
         return reason;
     }
 
-    public static void encode(RivenCycleStatePacket msg, FriendlyByteBuf buf) {
+    public static void encode(RivenCycleStatePacket msg, RegistryFriendlyByteBuf buf) {
         buf.writeVarInt(msg.containerId);
         buf.writeVarInt(msg.serial);
         buf.writeVarInt(msg.paid);
@@ -70,7 +70,7 @@ public class RivenCycleStatePacket {
         }
     }
 
-    public static RivenCycleStatePacket decode(FriendlyByteBuf buf) {
+    public static RivenCycleStatePacket decode(RegistryFriendlyByteBuf buf) {
         int id = buf.readVarInt();
         int serial = buf.readVarInt();
         int paid = buf.readVarInt();

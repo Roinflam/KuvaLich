@@ -1,7 +1,8 @@
 package pers.roinflam.kuvalich.network.packet;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 
 /**
  * 一条玩家提示（服务器 → 客户端，只发给一个玩家）：{@code PlayerFeedback} 的聊天 / 动作栏两个出口都改发它
@@ -42,18 +43,18 @@ public class NoticePacket {
         return (flags & CHAT) != 0;
     }
 
-    public static void encode(NoticePacket msg, FriendlyByteBuf buf) {
+    public static void encode(NoticePacket msg, RegistryFriendlyByteBuf buf) {
         buf.writeByte(msg.flags);
         buf.writeInt(msg.rgb);
         buf.writeUtf(msg.key, MAX_KEY);
         int n = Math.min(msg.args.length, MAX_ARGS);
         buf.writeVarInt(n);
         for (int i = 0; i < n; i++) {
-            buf.writeComponent(msg.args[i]);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, msg.args[i]);
         }
     }
 
-    public static NoticePacket decode(FriendlyByteBuf buf) {
+    public static NoticePacket decode(RegistryFriendlyByteBuf buf) {
         int flags = buf.readByte();
         int rgb = buf.readInt();
         String key = buf.readUtf(MAX_KEY);
@@ -63,7 +64,7 @@ public class NoticePacket {
         }
         Component[] args = new Component[n];
         for (int i = 0; i < n; i++) {
-            args[i] = buf.readComponent();
+            args[i] = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf);
         }
         return new NoticePacket(flags, rgb, key, args);
     }

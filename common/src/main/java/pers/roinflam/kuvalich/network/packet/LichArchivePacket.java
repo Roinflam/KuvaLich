@@ -2,6 +2,7 @@ package pers.roinflam.kuvalich.network.packet;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -36,7 +37,7 @@ public class LichArchivePacket {
      * 也不会把包撑破，开着档案每 5 秒刷新一次也不至于太重
      */
     public static final int MAX_CONFISCATED_BYTES = 192 * 1024;
-    /** 一件不带 NBT 的物品编码后最多几个字节：有无物品 1、注册号变长整数至多 5、数量 1、空 NBT 1 */
+    /** 一件不带组件改动的物品编码后最多几个字节：数量变长整数 1（不过 127）、注册号至多 5、组件增删两个计数各 1 */
     private static final int BARE_ITEM_BYTES = 8;
     /** 处决记录最多留几条（卡里最多存 5 条，这里留余量） */
     public static final int MAX_ATTEMPTS = 16;
@@ -222,7 +223,7 @@ public class LichArchivePacket {
 
     // ==================== 编解码 ====================
 
-    public static void encode(LichArchivePacket msg, FriendlyByteBuf buf) {
+    public static void encode(LichArchivePacket msg, RegistryFriendlyByteBuf buf) {
         Data d = msg.data;
         LichStatePacket.encode(d.state(), buf);
         buf.writeUtf(cut(d.birthBiome(), MAX_ID_LEN), MAX_ID_LEN);
@@ -267,7 +268,7 @@ public class LichArchivePacket {
         buf.writeVarInt(Math.max(0, d.inboxCount()));
     }
 
-    public static LichArchivePacket decode(FriendlyByteBuf buf) {
+    public static LichArchivePacket decode(RegistryFriendlyByteBuf buf) {
         LichStatePacket state = LichStatePacket.decode(buf);
         String birthBiome = buf.readUtf(MAX_ID_LEN);
         String birthDim = buf.readUtf(MAX_ID_LEN);
@@ -339,9 +340,9 @@ public class LichArchivePacket {
      *
      * @param prevSlim 列表里已经去掉过 NBT 的下标（档案包解码后再编码时原样带上）
      */
-    private static void writeConfiscated(List<ItemStack> items, @Nullable BitSet prevSlim, FriendlyByteBuf buf) {
+    private static void writeConfiscated(List<ItemStack> items, @Nullable BitSet prevSlim, RegistryFriendlyByteBuf buf) {
         int limit = Math.min(MAX_CONFISCATED, items.size());
-        FriendlyByteBuf tmp = new FriendlyByteBuf(Unpooled.buffer());
+        RegistryFriendlyByteBuf tmp = new RegistryFriendlyByteBuf(Unpooled.buffer(), buf.registryAccess());
         BitSet slimmed = new BitSet();
         try {
             int written = 0;
