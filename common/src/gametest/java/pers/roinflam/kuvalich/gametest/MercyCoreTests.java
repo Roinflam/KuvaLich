@@ -576,6 +576,8 @@ public final class MercyCoreTests {
         h.assertTrue(p.getInventory().countItem(Items.DIRT) == 37 * 64, "背包原样");
 
         ServerPlayer again = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), p.getGameProfile(), ClientInformation.createDefault());
+        // 同 UUID 的新对象会把在线那位的进度绑走，解锁配方时往空连接发包、测试服崩掉；绑回去
+        p.getAdvancements().setPlayer(p);
         again.load(p.saveWithoutId(new CompoundTag()));
         h.assertTrue(PlayerLedger.inboxCount(again) == 2, "存盘读回后待领取里还在");
 
@@ -624,6 +626,8 @@ public final class MercyCoreTests {
 
     private static int inboxOnDisk(MinecraftServer server, ServerPlayer p) {
         ServerPlayer again = new ServerPlayer(server, p.serverLevel(), p.getGameProfile(), ClientInformation.createDefault());
+        // 同 UUID 的新对象会把在线那位的进度绑走，解锁配方时往空连接发包、测试服崩掉；绑回去
+        p.getAdvancements().setPlayer(p);
         server.getPlayerList().load(again);
         return PlayerLedger.inboxCount(again);
     }

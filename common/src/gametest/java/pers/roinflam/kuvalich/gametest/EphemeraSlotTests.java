@@ -530,6 +530,8 @@ public final class EphemeraSlotTests {
     private static ServerPlayer relog(GameTestHelper h, ServerPlayer p) {
         CompoundTag saved = p.saveWithoutId(new CompoundTag());
         ServerPlayer again = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), p.getGameProfile(), ClientInformation.createDefault());
+        // 同 UUID 的新对象会把在线那位的进度绑走，解锁配方时往空连接发包、测试服崩掉；绑回去
+        p.getAdvancements().setPlayer(p);
         again.load(saved);
         return again;
     }

@@ -253,6 +253,8 @@ public final class EphemeraTuneTests {
         CompoundTag saved = p.saveWithoutId(new CompoundTag());
         ServerLevel level = h.getLevel();
         ServerPlayer again = new ServerPlayer(level.getServer(), level, p.getGameProfile(), ClientInformation.createDefault());
+        // 同 UUID 的新对象会把在线那位的进度绑走，解锁配方时往空连接发包、测试服崩掉；绑回去
+        p.getAdvancements().setPlayer(p);
         again.load(saved);
         ItemStack back = wm(again).getEphemera();
         h.assertTrue(EphemeraItem.getColor1(back) == 0xFFD700 && EphemeraItem.getColor2(back) == 0x8800FF

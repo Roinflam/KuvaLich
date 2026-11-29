@@ -485,6 +485,8 @@ public final class LogicGoldenTests {
 
     private static CompoundTag reload(GameTestHelper h, ServerPlayer like, CompoundTag saved) {
         ServerPlayer back = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), like.getGameProfile(), ClientInformation.createDefault());
+        // 同 UUID 的新对象会把在线那位的进度绑走，解锁配方时往空连接发包、测试服崩掉；绑回去
+        like.getAdvancements().setPlayer(like);
         back.load(saved);
         return back.saveWithoutId(new CompoundTag());
     }

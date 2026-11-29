@@ -293,6 +293,8 @@ public final class EphemeraTests {
         CompoundTag saved = p.saveWithoutId(new CompoundTag());
         // 不进玩家列表：load 会把 UUID 改成和 p 一样
         ServerPlayer again = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), p.getGameProfile(), ClientInformation.createDefault());
+        // 同 UUID 的新对象会把在线那位的进度绑走，解锁配方时往空连接发包、测试服崩掉；绑回去
+        p.getAdvancements().setPlayer(p);
         again.load(saved);
         h.assertTrue(PlayerLedger.getInbox(again).stream().mapToInt(ItemStack::getCount).sum() == 200,
                 "存读后收件箱里的赤毒数量不变");
