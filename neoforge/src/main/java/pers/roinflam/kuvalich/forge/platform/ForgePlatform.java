@@ -10,19 +10,19 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.crafting.IShapedRecipe;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.common.util.ForgeSoundType;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.event.entity.player.CriticalHitEvent;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.loading.FMLEnvironment;
-import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.DeferredSoundType;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import pers.roinflam.kuvalich.platform.Platform;
 
 import javax.annotation.Nullable;
@@ -64,25 +64,27 @@ public final class ForgePlatform implements Platform {
         return ServerLifecycleHooks.getCurrentServer();
     }
 
+    // 1.20.1 不算暴击时返回 1；NeoForge 的倍率只在 isCriticalHit 为真时才乘
     @Override
     public float criticalHit(Player player, Entity target, boolean vanillaCritical, float damageModifier) {
-        CriticalHitEvent hit = ForgeHooks.getCriticalHit(player, target, vanillaCritical, damageModifier);
-        return hit == null ? 1.0F : hit.getDamageModifier();
+        CriticalHitEvent hit = CommonHooks.fireCriticalHit(player, target, vanillaCritical, damageModifier);
+        return hit.isCriticalHit() ? hit.getDamageMultiplier() : 1.0F;
     }
 
+    // 1.21.1 的 finalizeSpawn 没有 CompoundTag 参数了，spawnTag 不再往下传
     @Override
     @Nullable
     public SpawnGroupData finalizeSpawn(Mob mob, ServerLevelAccessor level, DifficultyInstance difficulty,
                                         MobSpawnType spawnType, @Nullable SpawnGroupData spawnData,
                                         @Nullable CompoundTag spawnTag) {
-        return ForgeEventFactory.onFinalizeSpawn(mob, level, difficulty, spawnType, spawnData, spawnTag);
+        return EventHooks.finalizeMobSpawn(mob, level, difficulty, spawnType, spawnData);
     }
 
     @Override
     public SoundType soundType(float volume, float pitch, Supplier<SoundEvent> breakSound, Supplier<SoundEvent> stepSound,
                                Supplier<SoundEvent> placeSound, Supplier<SoundEvent> hitSound,
                                Supplier<SoundEvent> fallSound) {
-        return new ForgeSoundType(volume, pitch, breakSound, stepSound, placeSound, hitSound, fallSound);
+        return new DeferredSoundType(volume, pitch, breakSound, stepSound, placeSound, hitSound, fallSound);
     }
 
     @Override
@@ -91,15 +93,15 @@ public final class ForgePlatform implements Platform {
             throw new IllegalStateException("延时任务已经接上服务端 tick 了");
         }
         taskTicker = new TaskTickerHook(tickStart);
-        MinecraftForge.EVENT_BUS.register(taskTicker);
+        NeoForge.EVENT_BUS.register(taskTicker);
     }
 
+    // NeoForge 1.21.1 没有 IShapedRecipe 了，只认得原版的有序合成
     @Override
     @Nullable
     public RecipeGrid shapedGrid(Recipe<?> recipe) {
-        // 认 Forge 的接口而不是原版 ShapedRecipe：别的模组的有序合成只实现这个接口
-        return recipe instanceof IShapedRecipe<?> shaped
-                ? new RecipeGrid(shaped.getRecipeWidth(), shaped.getRecipeHeight())
+        return recipe instanceof ShapedRecipe shaped
+                ? new RecipeGrid(shaped.getWidth(), shaped.getHeight())
                 : null;
     }
 }

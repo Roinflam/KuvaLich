@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.module.warframe;
 
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
 /**
  * 外部服务端模组 按全名反射这个类（世界 BOSS 自己收走掉落后补乘倍率），类名、方法名、签名和下面的常量都别改。

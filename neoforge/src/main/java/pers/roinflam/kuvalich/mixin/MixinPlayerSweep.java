@@ -1,10 +1,10 @@
 package pers.roinflam.kuvalich.mixin;
 
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.ForgeMod;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -60,7 +60,7 @@ public abstract class MixinPlayerSweep {
             return original;
         }
 
-        double reach = player.getAttributeValue(ForgeMod.ENTITY_REACH.get());
+        double reach = player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
         double ratio = reach / 3.0;
 
         // 还原为未减半的完整比例

@@ -8,13 +8,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.util.FakePlayerFactory;
-import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import pers.roinflam.kuvalich.data.CommonPlayerData;
+import pers.roinflam.kuvalich.data.PlayerDataIO;
 import pers.roinflam.kuvalich.platform.TestPlatform;
 
-/** 发的都是 Forge 总线上的原事件，经转发进自带总线，测到的就是转发本身。 */
+/** 发的都是 NeoForge 总线上的原事件，经转发进自带总线，测到的就是转发本身。 */
 public final class ForgeTestPlatform implements TestPlatform {
 
     @Override
@@ -29,36 +31,36 @@ public final class ForgeTestPlatform implements TestPlatform {
 
     @Override
     public void fireLoggedIn(ServerPlayer player) {
-        MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
     }
 
     @Override
     public void fireStartTracking(ServerPlayer viewer, Entity target) {
-        MinecraftForge.EVENT_BUS.post(new PlayerEvent.StartTracking(viewer, target));
+        NeoForge.EVENT_BUS.post(new PlayerEvent.StartTracking(viewer, target));
     }
 
     @Override
     public boolean fireTravelToDimension(Entity entity, ResourceKey<Level> dimension) {
-        return !MinecraftForge.EVENT_BUS.post(new EntityTravelToDimensionEvent(entity, dimension));
+        return !NeoForge.EVENT_BUS.post(new EntityTravelToDimensionEvent(entity, dimension)).isCanceled();
     }
 
     @Override
     public void revivePlayerData(Player player) {
-        player.reviveCaps();
+        CommonPlayerData.overrideAvailability(player, true);
     }
 
     @Override
     public void invalidatePlayerData(Player player) {
-        player.invalidateCaps();
+        CommonPlayerData.overrideAvailability(player, false);
     }
 
     @Override
     public CompoundTag persistedInSave(CompoundTag savedPlayer) {
-        return savedPlayer.getCompound("ForgeData").getCompound(Player.PERSISTED_NBT_TAG);
+        return savedPlayer.getCompound(PlayerDataIO.ROOT).getCompound(PlayerDataIO.PERSISTED);
     }
 
     @Override
     public boolean isAddedToWorld(Entity entity) {
-        return entity.isAddedToWorld();
+        return entity.isAddedToLevel();
     }
 }

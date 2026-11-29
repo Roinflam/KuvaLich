@@ -1,8 +1,9 @@
 package pers.roinflam.kuvalich.forge;
 
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import pers.roinflam.kuvalich.config.KuvaConfigType;
 import pers.roinflam.kuvalich.config.KuvaConfigs;
 
 /**
@@ -24,6 +25,7 @@ public final class ForgeConfigEvents {
             kind = KuvaConfigs.Kind.UNLOADING;
         }
         ModConfig config = event.getConfig();
-        KuvaConfigs.onConfigEvent(kind, config.getFileName(), config.getType());
+        KuvaConfigs.onConfigEvent(kind, config.getFileName(),
+                KuvaConfigType.valueOf(config.getType().name()));
     }
 }
