@@ -10,14 +10,12 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
@@ -886,13 +884,15 @@ public class WeaponCombatHandler {
 
         // ========== 克制倍率 ==========
         double baneMultiplier = 1.0;
-        if (hurter.getMobType().equals(MobType.UNDEFINED)) {
+        MobKind hurterKind = MobKind.of(hurter);
+        if (hurterKind == MobKind.UNDEFINED) {
             baneMultiplier += attributes.getOrDefault("bane_of_undefined", 0.0);
-        } else if (hurter.getMobType().equals(MobType.UNDEAD)) {
+        } else if (hurterKind == MobKind.UNDEAD) {
             baneMultiplier += attributes.getOrDefault("bane_of_undead", 0.0);
-        } else if (hurter.getMobType().equals(MobType.ARTHROPOD)) {
+        } else if (hurterKind == MobKind.ARTHROPOD) {
             baneMultiplier += attributes.getOrDefault("bane_of_arthropod", 0.0);
         } else {
+            // 水生也落在这里，1.20.1 就是这样
             baneMultiplier += attributes.getOrDefault("bane_of_illager", 0.0);
         }
 
@@ -1068,7 +1068,7 @@ public class WeaponCombatHandler {
                 double stackValue = attributes.get("killStackBaseDamage");
                 int debuffCount = 0;
                 for (MobEffectInstance effect : target.getActiveEffects()) {
-                    if (effect.getEffect().getCategory().equals(MobEffectCategory.HARMFUL)) {
+                    if (effect.getEffect().value().getCategory().equals(MobEffectCategory.HARMFUL)) {
                         debuffCount++;
                     }
                 }
@@ -1243,9 +1243,9 @@ public class WeaponCombatHandler {
         if (RandomUtil.percentageChance(fraction)) { removeCount++; }
         if (removeCount <= 0) { return; }
 
-        List<MobEffect> beneficial = new ArrayList<>();
+        List<Holder<MobEffect>> beneficial = new ArrayList<>();
         for (MobEffectInstance instance : hurter.getActiveEffects()) {
-            if (instance.getEffect().getCategory() == MobEffectCategory.BENEFICIAL) {
+            if (instance.getEffect().value().getCategory() == MobEffectCategory.BENEFICIAL) {
                 beneficial.add(instance.getEffect());
             }
         }
@@ -1826,23 +1826,12 @@ public class WeaponCombatHandler {
     private static void fireArrow(Player player, Level level, float velocity, ItemStack bow, boolean infiniteArrows) {
         ItemStack arrowStack = new ItemStack(Items.ARROW);
         ArrowItem arrowItem = (arrowStack.getItem() instanceof ArrowItem) ? (ArrowItem) arrowStack.getItem() : (ArrowItem) Items.ARROW;
-        AbstractArrow arrow = arrowItem.createArrow(level, arrowStack, player);
+        // 带上弓：力量、冲击、火矢在 1.21.1 都由箭按发射它的武器自己结算，不用再手动加
+        AbstractArrow arrow = arrowItem.createArrow(level, arrowStack, player, bow);
         arrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, velocity * 3.0F, 5.0F);
         arrow.addTag("multishot");
         if (velocity == 1.0F) arrow.setCritArrow(true);
-        applyBowEnchantments(arrow, bow);
         if (infiniteArrows) arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
         level.addFreshEntity(arrow);
-    }
-
-    /**
-     * 将弓的附魔效果应用到额外箭矢上
-     */
-    private static void applyBowEnchantments(AbstractArrow arrow, ItemStack bow) {
-        int power = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.POWER_ARROWS, bow);
-        if (power > 0) arrow.setBaseDamage(arrow.getBaseDamage() + (double) power * 0.5D + 0.5D);
-        int knockback = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PUNCH_ARROWS, bow);
-        if (knockback > 0) arrow.setKnockback(knockback);
-        if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FLAMING_ARROWS, bow) > 0) { arrow.igniteForSeconds(100); }
     }
 }

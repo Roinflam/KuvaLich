@@ -1,5 +1,8 @@
 package pers.roinflam.kuvalich.module.weapon;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -7,9 +10,12 @@ import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.config.ModuleConfig;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
+import pers.roinflam.kuvalich.utils.KuvaRegistries;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.utils.RandomUtil;
 
+import javax.annotation.Nullable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -126,7 +132,7 @@ public class WeaponModuleHandler {
             return new HashMap<>(cached.attributes);
         }
 
-        HashMap<String, Double> base = collectItemAttributes(getModules(weapon));
+        HashMap<String, Double> base = collectItemAttributes(getModules(weapon, entity.registryAccess()));
         cache.put(entityId, new CachedWeaponAttributes(weaponKey, base));
         return new HashMap<>(base);
     }
@@ -182,19 +188,72 @@ public class WeaponModuleHandler {
 
     // ========== NBT 读写工具方法 / NBT Utility Methods ==========
 
+    /** 只读显示、算属性用；手上有实体或世界的走带注册表的那个 */
     public static List<ItemStack> getModules(ItemStack weaponItemStack) {
-        List<ItemStack> modules = KuvaItemData.readRaw(weaponItemStack, nbt -> {
-            List<ItemStack> itemStacks = new ArrayList<>();
-            var weaponModule = nbt.getCompound(WEAPON_MODULES_KEY);
-            var itemList = weaponModule.getList("modules", 10);
-            for (int i = 0; i < 8; i++) {
-                var itemTag = itemList.getCompound(i);
-                ItemStack stack = ItemStack.of(itemTag);
-                if (!stack.isEmpty()) { itemStacks.add(stack); }
+        return getModules(weaponItemStack, KuvaRegistries.access());
+    }
+
+    /**
+     * 武器上装着的模组卡，每件都是副本，改了不会写回武器；读不出的那格跳过（只读，武器上的原样不动）。
+     *
+     * <p>射速路径每 tick 都要读这 8 张卡，1.21.1 解析一张卡要走编解码器，所以按武器数据对象的身份缓存解析结果：
+     * 数据对象不可变，内容一变就换成新对象，旧条目随它被回收。</p>
+     */
+    public static List<ItemStack> getModules(ItemStack weaponItemStack, HolderLookup.Provider regs) {
+        Object identity = KuvaItemData.identity(weaponItemStack);
+        if (identity == null) {
+            return new ArrayList<>();
+        }
+        ParsedModules cached = PARSED_MODULES.getIfPresent(identity);
+        List<ItemStack> parsed = cached == null ? null : cached.find(regs);
+        if (parsed == null) {
+            parsed = KuvaItemData.readRaw(weaponItemStack, nbt -> {
+                List<ItemStack> itemStacks = new ArrayList<>();
+                var weaponModule = nbt.getCompound(WEAPON_MODULES_KEY);
+                var itemList = weaponModule.getList("modules", 10);
+                for (int i = 0; i < 8; i++) {
+                    var itemTag = itemList.getCompound(i);
+                    if (itemTag.isEmpty()) { continue; }
+                    ItemStack stack;
+                    try {
+                        stack = KuvaStackIO.load(itemTag, regs).stack();
+                    } catch (RuntimeException e) {
+                        // 和以前 ItemStack.of 一样，坏的一格当没有，别让每 tick 的射速计算跟着抛
+                        continue;
+                    }
+                    if (!stack.isEmpty()) { itemStacks.add(stack); }
+                }
+                return List.copyOf(itemStacks);
+            }, List.of());
+            PARSED_MODULES.put(identity, new ParsedModules(regs, parsed, cached == null ? null : cached.alone()));
+        }
+        List<ItemStack> modules = new ArrayList<>(parsed.size());
+        for (ItemStack module : parsed) {
+            modules.add(module.copy());
+        }
+        return modules;
+    }
+
+    // 键是武器的数据对象，按身份比（weakKeys 就是 ==），不用内容哈希：CustomData 的 hashCode 每次递归整棵 tag。
+    // 单人游戏里客户端和服务端各用各的注册表解析，一个键下最多留两份，免得两端来回顶掉对方
+    private static final Cache<Object, ParsedModules> PARSED_MODULES = CacheBuilder.newBuilder()
+            .weakKeys()
+            .maximumSize(512)
+            .build();
+
+    private record ParsedModules(HolderLookup.Provider regs, List<ItemStack> modules, @Nullable ParsedModules other) {
+
+        ParsedModules alone() {
+            return other == null ? this : new ParsedModules(regs, modules, null);
+        }
+
+        @Nullable
+        List<ItemStack> find(HolderLookup.Provider wanted) {
+            if (regs == wanted) {
+                return modules;
             }
-            return itemStacks;
-        }, null);
-        return modules != null ? modules : new ArrayList<>();
+            return other != null && other.regs == wanted ? other.modules : null;
+        }
     }
 
     public static boolean hasBase(ItemStack itemStack) {

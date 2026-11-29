@@ -1,18 +1,20 @@
 package pers.roinflam.kuvalich.platform;
 
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
- * 交互距离的两个属性。Forge 上必须是 Forge 自己那两个（别的模组、饰品的距离加成都叠在上面）。
- * 返回 null 表示这个平台上没有，调用方跳过这一条加成。
+ * 交互距离的两个属性。1.21.1 原版自带，两个平台都用原版的（别的模组、饰品的距离加成也都叠在这两个上），
+ * 平台实现不用再覆写。
  */
 public interface PlatformAttributes {
 
-    @Nullable
-    Attribute entityReach();
+    default Holder<Attribute> entityReach() {
+        return Attributes.ENTITY_INTERACTION_RANGE;
+    }
 
-    @Nullable
-    Attribute blockReach();
+    default Holder<Attribute> blockReach() {
+        return Attributes.BLOCK_INTERACTION_RANGE;
+    }
 }

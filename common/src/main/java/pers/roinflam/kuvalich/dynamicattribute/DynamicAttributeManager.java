@@ -1,9 +1,12 @@
 package pers.roinflam.kuvalich.dynamicattribute;
 
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import pers.roinflam.kuvalich.bus.event.PlayerTickEvent;
 import pers.roinflam.kuvalich.bus.event.EntityJoinLevelEvent;
 import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
@@ -13,11 +16,11 @@ import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributes;
+import pers.roinflam.kuvalich.utils.KuvaAttrs;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -104,7 +107,7 @@ public class DynamicAttributeManager {
             //    旧实例的 duration 每 tick 递减，新实例带着满时长进来，于是等级完全相同时
             //    每次心跳也走"覆盖"分支：removeModifiers → instances.remove → instances.add →
             //    applyModifiers，对每个目标属性做一次真实的 removeModifier + addPermanentModifier
-            //    （两次 setDirty；再加两次 getModifierUUID 的 MD5）。
+            //    （两次 setDirty）。
             //    量级：人多的服务器上实测，WarframeEffects.onPlayerTick 下 apply() 子树
             //    约 0.02 ms/tick。
             //
@@ -112,9 +115,9 @@ public class DynamicAttributeManager {
             //    - 同级时两条旧分支的结果都是 duration = max(旧, 新)，这里一致；
             //    - ModifierConfig#calculate(amplifier) 只依赖 amplifier（DynamicAttributes 里
             //      逐条核对过：固定值 baseValue*(amplifier+1) 或只读 level 的 lambda），同级算出的值相同；
-            //    - 旧流程每次心跳都会把修饰符按 UUID 重写一遍，顺带有"自愈"效果（修饰符若被别的代码/指令
+            //    - 旧流程每次心跳都会把修饰符按 id 重写一遍，顺带有"自愈"效果（修饰符若被别的代码/指令
             //      摘掉或改值，下一次心跳就补回）。为保住这一点，modifiersIntact() 逐个核对
-            //      目标属性上同 UUID 修饰符的 operation 与数值，任何一个缺失或不符就退回原逻辑；
+            //      目标属性上同 id 修饰符的 operation 与数值，任何一个缺失或不符就退回原逻辑；
             //    - 覆盖分支会把新实例换进列表（重置 tickCounter / totalTicksTriggered / initialDuration、
             //      并把它挪到列表末尾）。这三个字段只经由 onTick 回调（EffectContext）被读取，
             //      列表顺序只影响遍历顺序，无人依赖；所以范围收窄到"无 onTick 回调"的属性。
@@ -151,9 +154,9 @@ public class DynamicAttributeManager {
      *
      * <p>供 {@link #apply} 的同级快速路径使用：只有这里返回 true，跳过"摘 + 重装"才与原逻辑
      * 结果完全一致。判据与 {@link #applyModifiers} 一一对应——目标属性不存在时同样跳过；
-     * 存在时要求同 UUID 修饰符存在、operation 相同、数值等于 {@code calculate(amplifier)}。</p>
+     * 存在时要求同 id 修饰符存在、operation 相同、数值等于 {@code calculate(amplifier)}。</p>
      *
-     * <p>成本：每个目标属性一次 {@code getAttribute} + 一次 {@code getModifier}（按 UUID 查表），
+     * <p>成本：每个目标属性一次 {@code getAttribute} + 一次 {@code getModifier}（按 id 查表），
      * 不写任何状态。</p>
      *
      * @param entity   目标实体
@@ -162,15 +165,15 @@ public class DynamicAttributeManager {
      */
     private static boolean modifiersIntact(@Nonnull LivingEntity entity, @Nonnull DynamicAttributeInstance instance) {
         DynamicAttribute attribute = instance.getAttribute();
-        for (Map.Entry<Attribute, DynamicAttribute.ModifierConfig> entry : attribute.getModifierConfigs().entrySet()) {
+        for (Map.Entry<Holder<Attribute>, DynamicAttribute.ModifierConfig> entry : attribute.getModifierConfigs().entrySet()) {
             AttributeInstance attrInstance = entity.getAttribute(entry.getKey());
             if (attrInstance == null) continue;
 
-            AttributeModifier existing = attrInstance.getModifier(getModifierUUID(attribute.getRegistryName(), entry.getKey()));
+            AttributeModifier existing = attrInstance.getModifier(attribute.getModifierId());
             DynamicAttribute.ModifierConfig config = entry.getValue();
             if (existing == null
-                    || existing.getOperation() != config.operation
-                    || Double.compare(existing.getAmount(), config.calculate(instance.getAmplifier())) != 0) {
+                    || existing.operation() != config.operation
+                    || Double.compare(existing.amount(), config.calculate(instance.getAmplifier())) != 0) {
                 return false;
             }
         }
@@ -327,33 +330,20 @@ public class DynamicAttributeManager {
     private static void applyModifiers(@Nonnull LivingEntity entity, @Nonnull DynamicAttributeInstance instance) {
         DynamicAttribute attribute = instance.getAttribute();
 
-        for (Map.Entry<Attribute, DynamicAttribute.ModifierConfig> entry : attribute.getModifierConfigs().entrySet()) {
-            Attribute targetAttr = entry.getKey();
+        ResourceLocation modifierId = attribute.getModifierId();
+        for (Map.Entry<Holder<Attribute>, DynamicAttribute.ModifierConfig> entry : attribute.getModifierConfigs().entrySet()) {
             DynamicAttribute.ModifierConfig config = entry.getValue();
 
-            AttributeInstance attrInstance = entity.getAttribute(targetAttr);
+            AttributeInstance attrInstance = entity.getAttribute(entry.getKey());
             if (attrInstance == null) continue;
 
-            UUID modifierId = getModifierUUID(attribute.getRegistryName(), targetAttr);
-
             // 移除旧修改器
-            AttributeModifier oldModifier = attrInstance.getModifier(modifierId);
-            if (oldModifier != null) {
-                attrInstance.removeModifier(oldModifier);
-            }
+            attrInstance.removeModifier(modifierId);
 
             // 计算最终值
             double finalValue = config.calculate(instance.getAmplifier());
 
-            // 添加新修改器
-            AttributeModifier newModifier = new AttributeModifier(
-                    modifierId,
-                    MODIFIER_NAME_PREFIX + attribute.getRegistryName(),
-                    finalValue,
-                    config.operation
-            );
-
-            attrInstance.addPermanentModifier(newModifier);
+            attrInstance.addPermanentModifier(new AttributeModifier(modifierId, finalValue, config.operation));
         }
     }
 
@@ -366,47 +356,12 @@ public class DynamicAttributeManager {
     private static void removeModifiers(@Nonnull LivingEntity entity, @Nonnull DynamicAttributeInstance instance) {
         DynamicAttribute attribute = instance.getAttribute();
 
-        for (Attribute targetAttr : attribute.getModifierConfigs().keySet()) {
+        for (Holder<Attribute> targetAttr : attribute.getModifierConfigs().keySet()) {
             AttributeInstance attrInstance = entity.getAttribute(targetAttr);
             if (attrInstance == null) continue;
 
-            UUID modifierId = getModifierUUID(attribute.getRegistryName(), targetAttr);
-            AttributeModifier modifier = attrInstance.getModifier(modifierId);
-
-            if (modifier != null) {
-                attrInstance.removeModifier(modifier);
-            }
+            attrInstance.removeModifier(attribute.getModifierId());
         }
-    }
-
-    /**
-     * 性能优化（2026-09-23）：UUID 结果缓存。
-     * <p>{@code UUID.nameUUIDFromBytes} 内部每次都要 {@code MessageDigest.getInstance("MD5")}
-     * 再跑一遍摘要，外加一次 {@code String.getBytes}。人多的服务器上实测，{@code getModifierUUID}
-     * 子树（{@code UUID.nameUUIDFromBytes} + {@code String.getBytes}）约 0.006 ms/tick。
-     * 输入（attributeName + targetAttr）
-     * 只有 {@code DynamicAttributes} 里那几十种固定组合，结果是确定性哈希，
-     * 缓存对新等级/新实体同样有效，不是"越攒越多"的无界缓存。</p>
-     */
-    private static final Map<String, UUID> MODIFIER_UUID_CACHE = new ConcurrentHashMap<>();
-
-    /**
-     * 使用确定性方法生成修改器UUID
-     * 基于属性名和目标属性名生成固定的UUID，确保游戏重启后UUID保持一致
-     *
-     * @param attributeName 动态属性名
-     * @param targetAttr 目标属性
-     * @return 固定的UUID
-     */
-    private static UUID getModifierUUID(String attributeName, Attribute targetAttr) {
-        // 使用命名空间作为前缀，确保唯一性
-        String namespace = "kuvalich:dynamic_attribute:";
-        String fullName = namespace + attributeName + ":" + targetAttr.getDescriptionId();
-
-        // 使用UUID.nameUUIDFromBytes生成确定性UUID，结果缓存，避免重复算MD5
-        // 相同的输入永远生成相同的UUID
-        return MODIFIER_UUID_CACHE.computeIfAbsent(fullName,
-                key -> UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)));
     }
 
     /**
@@ -477,9 +432,6 @@ public class DynamicAttributeManager {
         }
     }
 
-    /** 本系统写入实体属性的修饰符名称前缀，清理残留时按它识别 */
-    private static final String MODIFIER_NAME_PREFIX = "DynamicAttribute:";
-
     /**
      * 实体进入世界时清掉存档里残留的临时修饰符
      *
@@ -512,25 +464,22 @@ public class DynamicAttributeManager {
      * 移除实体身上所有本系统写入的残留修饰符
      *
      * <p>性能修复：本方法对<b>每一个</b>加入世界的实体各跑一次（刷怪笼、区块加载时是密集调用）。
-     * 原实现遍历 {@code ForgeRegistries.ATTRIBUTES} 的<b>全部</b>属性——整合包里轻松上百个，
+     * 原实现遍历整个属性注册表——整合包里轻松上百个，
      * 且对每个属性还要把 {@code getModifiers()} 整张表拉出来做字符串前缀比对。
-     * 而本模组真正写过的属性不到 10 个，写过的 (属性, 修饰符 UUID) 组合也就几十个，
-     * 且 UUID 是由「属性名 + 目标属性 descriptionId」<b>确定性</b>生成的（见 {@link #getModifierUUID}），
-     * 可以直接 {@code getModifier(uuid)} 精确命中，既不用扫注册表也不用扫修饰符表。</p>
+     * 而本模组真正写过的属性不到 10 个，写过的 (属性, 修饰符 id) 组合也就几十个，id 都是固定的，
+     * 可以直接按 id 精确摘，既不用扫注册表也不用扫修饰符表。</p>
      *
      * @param entity 目标实体
      */
     private static void purgeStaleModifiers(@Nonnull LivingEntity entity) {
         int removed = 0;
-        for (Map.Entry<Attribute, List<UUID>> entry : TrackedModifiers.INDEX.entrySet()) {
+        for (Map.Entry<Holder<Attribute>, List<ResourceLocation>> entry : TrackedModifiers.INDEX.entrySet()) {
             AttributeInstance attrInstance = entity.getAttribute(entry.getKey());
             if (attrInstance == null) {
                 continue;
             }
-            for (UUID modifierId : entry.getValue()) {
-                AttributeModifier modifier = attrInstance.getModifier(modifierId);
-                if (modifier != null) {
-                    attrInstance.removeModifier(modifier);
+            for (ResourceLocation modifierId : entry.getValue()) {
+                if (attrInstance.removeModifier(modifierId)) {
                     removed++;
                 }
             }
@@ -541,31 +490,37 @@ public class DynamicAttributeManager {
     }
 
     /**
-     * 本模组写过的「目标属性 → 该属性下所有可能的修饰符 UUID」索引（懒加载）
+     * 本模组写过的「目标属性 → 该属性下所有可能的修饰符 id」索引（懒加载）
      *
      * <p>用 holder 类做懒加载而不是直接写成外层的 static final：
-     * {@link DynamicAttributeManager} 是订阅类，
-     * 会在 mod 构造期就被类加载；而 {@code DynamicAttributes} 的常量里有
-     * 交互距离属性（Forge 上是 {@code ForgeMod.BLOCK_REACH.get()}）这类注册对象取值，
-     * 那时候还没注册完，提前初始化会直接抛异常。
+     * {@link DynamicAttributeManager} 是订阅类，会在 mod 构造期就被类加载，
+     * 那时候 {@code DynamicAttributes} 里取的属性不一定都注册完了。
      * 放进 holder 后，索引在第一次实体入世界（此时注册表早已就绪）时才构建，构建一次后永久复用。</p>
+     *
+     * <p>除了现在的 id，还带上 1.20.1 存下来的旧 id：旧版按 UUID 存，升上来变成 {@code minecraft:<uuid>}，
+     * 按新 id 摘不掉，不在这里清就会和新挂的那份叠成两份。战甲的固定生命、护甲上限也是旧版存进档的，一并清。</p>
      */
     private static final class TrackedModifiers {
 
-        static final Map<Attribute, List<UUID>> INDEX = build();
+        static final Map<Holder<Attribute>, List<ResourceLocation>> INDEX = build();
 
-        private static Map<Attribute, List<UUID>> build() {
+        private static Map<Holder<Attribute>, List<ResourceLocation>> build() {
             // 必须"读一个静态字段"来强制 DynamicAttributes 完成静态初始化
             //（用 .class 字面量只会加载不会初始化），否则 DynamicAttribute.getAll()
             //  可能只拿到零星几个碰巧被别处引用过的定义，索引就是残缺的。
             DynamicAttributes.HEALTH.getRegistryName();
-            Map<Attribute, List<UUID>> index = new IdentityHashMap<>();
+            Map<Holder<Attribute>, List<ResourceLocation>> index = new HashMap<>();
             for (DynamicAttribute definition : DynamicAttribute.getAll()) {
-                for (Attribute targetAttr : definition.getModifierConfigs().keySet()) {
-                    index.computeIfAbsent(targetAttr, k -> new ArrayList<>(2))
-                            .add(getModifierUUID(definition.getRegistryName(), targetAttr));
+                for (Holder<Attribute> targetAttr : definition.getModifierConfigs().keySet()) {
+                    List<ResourceLocation> ids = index.computeIfAbsent(targetAttr, k -> new ArrayList<>(4));
+                    ids.add(definition.getModifierId());
+                    ids.add(KuvaAttrs.legacyId(definition.getRegistryName(), targetAttr));
                 }
             }
+            index.computeIfAbsent(Attributes.MAX_HEALTH, k -> new ArrayList<>(1))
+                    .add(KuvaAttrs.legacyId(KuvaAttrs.LEGACY_FIXED_HEALTH));
+            index.computeIfAbsent(Attributes.ARMOR, k -> new ArrayList<>(1))
+                    .add(KuvaAttrs.legacyId(KuvaAttrs.LEGACY_FIXED_ARMOR));
             return index;
         }
 

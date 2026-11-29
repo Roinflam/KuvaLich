@@ -41,6 +41,7 @@ import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributes;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
 import pers.roinflam.kuvalich.network.packet.WarframeModuleSyncPacket;
 import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.KuvaAttrs;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
 
 import javax.annotation.Nonnull;
@@ -87,11 +88,9 @@ public class WarframeEffects {
      */
     public static final Map<UUID, Integer> cooldownTicks = new ConcurrentHashMap<>();
 
-    /**
-     * 固定属性 AttributeModifier 的 UUID
-     */
-    private static final UUID FIXED_HEALTH_MODIFIER_UUID = UUID.fromString("a1b2c3d4-1111-2222-3333-444444444444");
-    private static final UUID FIXED_ARMOR_MODIFIER_UUID = UUID.fromString("a1b2c3d4-5555-6666-7777-888888888888");
+    // 1.20.1 存进档的旧 UUID 在 KuvaAttrs.LEGACY_FIXED_*，进世界时由 DynamicAttributeManager 清掉
+    private static final ResourceLocation FIXED_HEALTH_MODIFIER_ID = KuvaAttrs.id("fixed_health_cap");
+    private static final ResourceLocation FIXED_ARMOR_MODIFIER_ID = KuvaAttrs.id("fixed_armor_cap");
 
     /**
      * TACZ 动能子弹实体类全限定名（用类名字符串判定，避免硬依赖 TACZ）
@@ -635,22 +634,14 @@ public class WarframeEffects {
         AttributeInstance maxHealthAttribute = player.getAttribute(Attributes.MAX_HEALTH);
         if (maxHealthAttribute == null) return;
 
-        AttributeModifier oldModifier = maxHealthAttribute.getModifier(FIXED_HEALTH_MODIFIER_UUID);
-        if (oldModifier != null) {
-            maxHealthAttribute.removeModifier(oldModifier);
-        }
+        maxHealthAttribute.removeModifier(FIXED_HEALTH_MODIFIER_ID);
 
         if (fixedHealth > 0) {
             double cappedHealth = Math.max(1.0, fixedHealth);
             double baseHealth = maxHealthAttribute.getBaseValue();
             double operation = cappedHealth - baseHealth;
 
-            AttributeModifier newModifier = new AttributeModifier(
-                    FIXED_HEALTH_MODIFIER_UUID,
-                    "Warframe Fixed Health Cap",
-                    operation,
-                    AttributeModifier.Operation.ADD_VALUE
-            );
+            AttributeModifier newModifier = new AttributeModifier(FIXED_HEALTH_MODIFIER_ID, operation, KuvaAttrs.ADD);
 
             maxHealthAttribute.addPermanentModifier(newModifier);
 
@@ -667,22 +658,14 @@ public class WarframeEffects {
         AttributeInstance armorAttribute = player.getAttribute(Attributes.ARMOR);
         if (armorAttribute == null) return;
 
-        AttributeModifier oldModifier = armorAttribute.getModifier(FIXED_ARMOR_MODIFIER_UUID);
-        if (oldModifier != null) {
-            armorAttribute.removeModifier(oldModifier);
-        }
+        armorAttribute.removeModifier(FIXED_ARMOR_MODIFIER_ID);
 
         if (fixedArmor > 0) {
             double cappedArmor = Math.max(0.0, fixedArmor);
             double currentTotalArmor = armorAttribute.getValue();
             double operation = cappedArmor - currentTotalArmor;
 
-            AttributeModifier newModifier = new AttributeModifier(
-                    FIXED_ARMOR_MODIFIER_UUID,
-                    "Warframe Fixed Armor Cap",
-                    operation,
-                    AttributeModifier.Operation.ADD_VALUE
-            );
+            AttributeModifier newModifier = new AttributeModifier(FIXED_ARMOR_MODIFIER_ID, operation, KuvaAttrs.ADD);
 
             armorAttribute.addPermanentModifier(newModifier);
         }
@@ -767,10 +750,7 @@ public class WarframeEffects {
                     } else {
                         AttributeInstance maxHealthAttribute = player.getAttribute(Attributes.MAX_HEALTH);
                         if (maxHealthAttribute != null) {
-                            AttributeModifier oldModifier = maxHealthAttribute.getModifier(FIXED_HEALTH_MODIFIER_UUID);
-                            if (oldModifier != null) {
-                                maxHealthAttribute.removeModifier(oldModifier);
-                            }
+                            maxHealthAttribute.removeModifier(FIXED_HEALTH_MODIFIER_ID);
                         }
 
                         double health = attributes.getOrDefault("health", 0.0);
@@ -793,10 +773,7 @@ public class WarframeEffects {
                     } else {
                         AttributeInstance armorAttribute = player.getAttribute(Attributes.ARMOR);
                         if (armorAttribute != null) {
-                            AttributeModifier oldModifier = armorAttribute.getModifier(FIXED_ARMOR_MODIFIER_UUID);
-                            if (oldModifier != null) {
-                                armorAttribute.removeModifier(oldModifier);
-                            }
+                            armorAttribute.removeModifier(FIXED_ARMOR_MODIFIER_ID);
                         }
 
                         double armor = attributes.getOrDefault("armor", 0.0);

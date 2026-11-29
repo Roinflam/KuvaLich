@@ -1,17 +1,17 @@
 package pers.roinflam.kuvalich.dynamicattribute;
 
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.KuvaAttrs;
 
-import javax.annotation.Nullable;
 import java.util.Comparator;
 import java.util.List;
 
@@ -40,36 +40,36 @@ public class DynamicAttributes {
     // ========== 基础属性 ==========
 
     public static final DynamicAttribute HEALTH = new DynamicAttribute("health")
-            .addModifier(Attributes.MAX_HEALTH, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            .addModifier(Attributes.MAX_HEALTH, 0.1, KuvaAttrs.MULTIPLY_TOTAL);
 
     public static final DynamicAttribute NEGATIVE_HEALTH = new DynamicAttribute("negative_health")
-            .addModifier(Attributes.MAX_HEALTH, -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            .addModifier(Attributes.MAX_HEALTH, -0.1, KuvaAttrs.MULTIPLY_TOTAL);
 
     public static final DynamicAttribute ARMOR = new DynamicAttribute("armor")
-            .addModifier(Attributes.ARMOR, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
-            .addModifier(Attributes.ARMOR_TOUGHNESS, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            .addModifier(Attributes.ARMOR, 0.1, KuvaAttrs.MULTIPLY_TOTAL)
+            .addModifier(Attributes.ARMOR_TOUGHNESS, 0.1, KuvaAttrs.MULTIPLY_TOTAL);
 
     public static final DynamicAttribute NEGATIVE_ARMOR = new DynamicAttribute("negative_armor")
-            .addModifier(Attributes.ARMOR, -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
-            .addModifier(Attributes.ARMOR_TOUGHNESS, -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            .addModifier(Attributes.ARMOR, -0.1, KuvaAttrs.MULTIPLY_TOTAL)
+            .addModifier(Attributes.ARMOR_TOUGHNESS, -0.1, KuvaAttrs.MULTIPLY_TOTAL);
 
     public static final DynamicAttribute MOVEMENT_SPEED = new DynamicAttribute("movement_speed")
-            .addModifier(Attributes.MOVEMENT_SPEED, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            .addModifier(Attributes.MOVEMENT_SPEED, 0.1, KuvaAttrs.MULTIPLY_TOTAL);
 
     public static final DynamicAttribute NEGATIVE_MOVEMENT_SPEED = new DynamicAttribute("negative_movement_speed")
-            .addModifier(Attributes.MOVEMENT_SPEED, -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            .addModifier(Attributes.MOVEMENT_SPEED, -0.1, KuvaAttrs.MULTIPLY_TOTAL);
 
     public static final DynamicAttribute ATTACK_SPEED = new DynamicAttribute("attack_speed")
-            .addModifier(Attributes.ATTACK_SPEED, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            .addModifier(Attributes.ATTACK_SPEED, 0.1, KuvaAttrs.MULTIPLY_TOTAL);
 
     public static final DynamicAttribute NEGATIVE_ATTACK_SPEED = new DynamicAttribute("negative_attack_speed")
-            .addModifier(Attributes.ATTACK_SPEED, -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            .addModifier(Attributes.ATTACK_SPEED, -0.1, KuvaAttrs.MULTIPLY_TOTAL);
 
     public static final DynamicAttribute KNOCKBACK_RESISTANCE = new DynamicAttribute("knockback_resistance")
-            .addModifier(Attributes.KNOCKBACK_RESISTANCE, 0.1, AttributeModifier.Operation.ADD_VALUE);
+            .addModifier(Attributes.KNOCKBACK_RESISTANCE, 0.1, KuvaAttrs.ADD);
 
     public static final DynamicAttribute NEGATIVE_KNOCKBACK_RESISTANCE = new DynamicAttribute("negative_knockback_resistance")
-            .addModifier(Attributes.KNOCKBACK_RESISTANCE, -0.1, AttributeModifier.Operation.ADD_VALUE);
+            .addModifier(Attributes.KNOCKBACK_RESISTANCE, -0.1, KuvaAttrs.ADD);
 
     public static final DynamicAttribute REACH_DISTANCE =
             reach("reach_distance", Services.attributes().blockReach(), 0.1);
@@ -83,11 +83,8 @@ public class DynamicAttributes {
     public static final DynamicAttribute NEGATIVE_ATTACK_RANGE =
             reach("negative_attack_range", Services.attributes().entityReach(), -0.05);
 
-    // 平台没有交互距离属性时取到 null：定义照样建（名字和登记顺序不变），只是不挂修饰
-    private static DynamicAttribute reach(String name, @Nullable Attribute attribute, double value) {
-        DynamicAttribute definition = new DynamicAttribute(name);
-        return attribute == null ? definition
-                : definition.addModifier(attribute, value, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+    private static DynamicAttribute reach(String name, Holder<Attribute> attribute, double value) {
+        return new DynamicAttribute(name).addModifier(attribute, value, KuvaAttrs.MULTIPLY_TOTAL);
     }
 
     // ========== 持续伤害效果 ==========
@@ -113,11 +110,11 @@ public class DynamicAttributes {
                             ));
                 }
             })
-            .addModifier(Attributes.ARMOR, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, (level) -> {
+            .addModifier(Attributes.ARMOR, KuvaAttrs.MULTIPLY_TOTAL, (level) -> {
                 double[] armorReductions = {0.15, 0.30, 0.40, 0.50};
                 return -armorReductions[Math.min(level, 3)];
             })
-            .addModifier(Attributes.ARMOR_TOUGHNESS, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, (level) -> {
+            .addModifier(Attributes.ARMOR_TOUGHNESS, KuvaAttrs.MULTIPLY_TOTAL, (level) -> {
                 double[] armorReductions = {0.15, 0.30, 0.40, 0.50};
                 return -armorReductions[Math.min(level, 3)];
             });
@@ -131,13 +128,13 @@ public class DynamicAttributes {
                 LivingEntity entity = ctx.getEntity();
                 // 持续状态的画面由客户端按元素状态同步包贴身画，这里不再发粒子
             })
-            .addModifier(Attributes.MOVEMENT_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, (level) -> {
+            .addModifier(Attributes.MOVEMENT_SPEED, KuvaAttrs.MULTIPLY_TOTAL, (level) -> {
                 return -(0.5 + Math.min(level, 8) * 0.05);
             })
-            .addModifier(Attributes.ATTACK_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, (level) -> {
+            .addModifier(Attributes.ATTACK_SPEED, KuvaAttrs.MULTIPLY_TOTAL, (level) -> {
                 return -(0.5 + Math.min(level, 8) * 0.05);
             })
-            .addModifier(Attributes.FLYING_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, (level) -> {
+            .addModifier(Attributes.FLYING_SPEED, KuvaAttrs.MULTIPLY_TOTAL, (level) -> {
                 return -(0.5 + Math.min(level, 8) * 0.05);
             });
 
@@ -156,8 +153,8 @@ public class DynamicAttributes {
      * 电击麻痹效果 - 移动速度降低99%（几乎定身）
      */
     public static final DynamicAttribute ELECTRICITY_PARALYSIS = new DynamicAttribute("electricity_paralysis")
-            .addModifier(Attributes.MOVEMENT_SPEED, -0.99, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
-            .addModifier(Attributes.FLYING_SPEED, -0.99, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+            .addModifier(Attributes.MOVEMENT_SPEED, -0.99, KuvaAttrs.MULTIPLY_BASE)
+            .addModifier(Attributes.FLYING_SPEED, -0.99, KuvaAttrs.MULTIPLY_BASE);
 
     /**
      * 磁力效果 - 有护盾时受到伤害增加（0级100% → 9级325%）
@@ -213,10 +210,10 @@ public class DynamicAttributes {
                 LivingEntity entity = ctx.getEntity();
                 // 持续状态的画面由客户端按元素状态同步包贴身画，这里不再发粒子
             })
-            .addModifier(Attributes.ARMOR, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, (level) -> {
+            .addModifier(Attributes.ARMOR, KuvaAttrs.MULTIPLY_TOTAL, (level) -> {
                 return -(0.26 + Math.min(level, 9) * 0.06);
             })
-            .addModifier(Attributes.ARMOR_TOUGHNESS, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, (level) -> {
+            .addModifier(Attributes.ARMOR_TOUGHNESS, KuvaAttrs.MULTIPLY_TOTAL, (level) -> {
                 return -(0.26 + Math.min(level, 9) * 0.06);
             });
 
@@ -234,14 +231,14 @@ public class DynamicAttributes {
             });
 
     public static final DynamicAttribute VITRICA = new DynamicAttribute("vitrica")
-            .addModifier(Attributes.ATTACK_DAMAGE, -0.075, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
-            .addModifier(Attributes.ATTACK_SPEED, -0.075, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
-            .addModifier(Attributes.ARMOR, -0.075, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
-            .addModifier(Attributes.ARMOR_TOUGHNESS, -0.075, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
-            .addModifier(Attributes.MOVEMENT_SPEED, -0.075, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            .addModifier(Attributes.ATTACK_DAMAGE, -0.075, KuvaAttrs.MULTIPLY_TOTAL)
+            .addModifier(Attributes.ATTACK_SPEED, -0.075, KuvaAttrs.MULTIPLY_TOTAL)
+            .addModifier(Attributes.ARMOR, -0.075, KuvaAttrs.MULTIPLY_TOTAL)
+            .addModifier(Attributes.ARMOR_TOUGHNESS, -0.075, KuvaAttrs.MULTIPLY_TOTAL)
+            .addModifier(Attributes.MOVEMENT_SPEED, -0.075, KuvaAttrs.MULTIPLY_TOTAL);
 
     public static final DynamicAttribute GUANDAO_PRIME = new DynamicAttribute("guandao_prime")
-            .addModifier(Attributes.ATTACK_SPEED, 0.01, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            .addModifier(Attributes.ATTACK_SPEED, 0.01, KuvaAttrs.MULTIPLY_TOTAL);
 
     public static final DynamicAttribute ARCA_TITRON = new DynamicAttribute("arca_titron");
 
@@ -254,7 +251,7 @@ public class DynamicAttributes {
                 LivingEntity entity = ctx.getEntity();
                 // 持续状态的画面由客户端按元素状态同步包贴身画，这里不再发粒子
             })
-            .addModifier(Attributes.MAX_HEALTH, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, (level) -> {
+            .addModifier(Attributes.MAX_HEALTH, KuvaAttrs.MULTIPLY_TOTAL, (level) -> {
                 return level >= 9 ? -0.5 : 0.0;
             });
 

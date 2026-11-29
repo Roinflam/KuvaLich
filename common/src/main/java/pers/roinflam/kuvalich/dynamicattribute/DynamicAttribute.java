@@ -1,7 +1,10 @@
 package pers.roinflam.kuvalich.dynamicattribute;
 
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import pers.roinflam.kuvalich.utils.KuvaAttrs;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -34,7 +37,8 @@ public class DynamicAttribute {
     private static final List<DynamicAttribute> REGISTRY = new CopyOnWriteArrayList<>();
 
     private final String registryName;
-    private final Map<Attribute, ModifierConfig> modifierConfigs = new HashMap<>();
+    private final ResourceLocation modifierId;
+    private final Map<Holder<Attribute>, ModifierConfig> modifierConfigs = new HashMap<>();
     private EffectCallback onTickCallback;
     private int tickInterval = 20;
 
@@ -49,6 +53,8 @@ public class DynamicAttribute {
             throw new IllegalArgumentException("注册名不能为空");
         }
         this.registryName = registryName;
+        // 修饰符按属性各存一份，同一个定义挂在不同属性上可以共用一个 id
+        this.modifierId = KuvaAttrs.id("dynamic_attribute/" + registryName);
         REGISTRY.add(this);
     }
 
@@ -72,7 +78,7 @@ public class DynamicAttribute {
      * @param operation 运算方式
      * @return this,支持链式调用
      */
-    public DynamicAttribute addModifier(Attribute attribute, double baseValue, AttributeModifier.Operation operation) {
+    public DynamicAttribute addModifier(Holder<Attribute> attribute, double baseValue, AttributeModifier.Operation operation) {
         modifierConfigs.put(attribute, new ModifierConfig(baseValue, operation, null));
         return this;
     }
@@ -85,7 +91,7 @@ public class DynamicAttribute {
      * @param calculator 自定义计算器,根据amplifier计算最终值
      * @return this,支持链式调用
      */
-    public DynamicAttribute addModifier(Attribute attribute, AttributeModifier.Operation operation,
+    public DynamicAttribute addModifier(Holder<Attribute> attribute, AttributeModifier.Operation operation,
                                         @Nonnull ValueCalculator calculator) {
         modifierConfigs.put(attribute, new ModifierConfig(0, operation, calculator));
         return this;
@@ -144,7 +150,12 @@ public class DynamicAttribute {
         return registryName;
     }
 
-    public Map<Attribute, ModifierConfig> getModifierConfigs() {
+    /** 挂在每个目标属性上的修饰符 id，{@code kuvalich:dynamic_attribute/<注册名>} */
+    public ResourceLocation getModifierId() {
+        return modifierId;
+    }
+
+    public Map<Holder<Attribute>, ModifierConfig> getModifierConfigs() {
         return modifierConfigs;
     }
 

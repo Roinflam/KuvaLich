@@ -5,7 +5,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Explosion;
@@ -557,8 +556,8 @@ public class WeaponElementSystem {
         switch (type) {
             case "fire": {
                 double typeDamageMultiplier = 1.0;
-                if (hurter.getMobType().equals(MobType.ARTHROPOD)) typeDamageMultiplier = 1.5;
-                else if (hurter.getMobType().equals(MobType.UNDEAD)) typeDamageMultiplier = 0.5;
+                if (MobKind.of(hurter) == MobKind.ARTHROPOD) typeDamageMultiplier = 1.5;
+                else if (MobKind.of(hurter) == MobKind.UNDEAD) typeDamageMultiplier = 0.5;
 
                 int duration = (int) (120 * triggerTime);
                 int fireLevel;
@@ -596,8 +595,8 @@ public class WeaponElementSystem {
                 ElementParticleEffects.proc(hurter, attacker, ElementParticleEffects.POISON, 0, 0);
 
                 double typeDamageMultiplier = 1.0;
-                if (hurter.getMobType().equals(MobType.ILLAGER)) typeDamageMultiplier = 1.5;
-                else if (hurter.getMobType().equals(MobType.ARTHROPOD)) typeDamageMultiplier = 0.5;
+                if (MobKind.of(hurter) == MobKind.ILLAGER) typeDamageMultiplier = 1.5;
+                else if (MobKind.of(hurter) == MobKind.ARTHROPOD) typeDamageMultiplier = 0.5;
                 final float dotDamage = (float) (0.5 * coreDamage * elementValue * baneMultiplier * typeDamageMultiplier
                         * ModConfig.KUVA_LICH.elementPoisonDamageMultiplier.get());
                 if (dotDamage > 0) {
@@ -640,7 +639,7 @@ public class WeaponElementSystem {
             }
             case "electricity": {
                 double typeDamageMultiplier = 1.0;
-                if (hurter.getMobType().equals(MobType.UNDEAD)) typeDamageMultiplier = 1.5;
+                if (MobKind.of(hurter) == MobKind.UNDEAD) typeDamageMultiplier = 1.5;
                 if (hurter.getAbsorptionAmount() > 0) typeDamageMultiplier *= 0.5;
                 float lightningDamage = (float) (0.5 * coreDamage * elementValue * baneMultiplier * typeDamageMultiplier
                         * ModConfig.KUVA_LICH.elementElectricityDamageMultiplier.get());
@@ -805,7 +804,7 @@ public class WeaponElementSystem {
             }
             case "gas": {
                 double typeDamageMultiplier = 1.0;
-                if (hurter.getMobType().equals(MobType.ARTHROPOD)) typeDamageMultiplier = 1.5;
+                if (MobKind.of(hurter) == MobKind.ARTHROPOD) typeDamageMultiplier = 1.5;
                 if (hurter.getAbsorptionAmount() > 0) typeDamageMultiplier *= 0.5;
                 final float dotDamage = (float) (0.5 * coreDamage * elementValue * baneMultiplier * typeDamageMultiplier
                         * ModConfig.KUVA_LICH.elementGasDamageMultiplier.get());

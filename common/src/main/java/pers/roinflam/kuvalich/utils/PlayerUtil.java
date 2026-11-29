@@ -1,9 +1,9 @@
 package pers.roinflam.kuvalich.utils;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -30,19 +30,12 @@ public class PlayerUtil {
         // 1.20.1: getAttributeValue(ATTACK_DAMAGE)
         float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
 
-        // 附魔额外伤害（API重命名但逻辑一致）
-        // 1.12.2: getModifierForCreature() → 1.20.1: getDamageBonus()
+        // 附魔额外伤害：照原版 Player.attack，按攻击力算出附魔后的值再减回去，剩下的就是附魔加的那部分。
+        // 附魔效果要在服务端结算，客户端上不算
         float otherDamage = 0;
-        if (targetEntity instanceof LivingEntity livingEntity) {
-            otherDamage = EnchantmentHelper.getDamageBonus(
-                    player.getMainHandItem(),
-                    livingEntity.getMobType()
-            );
-        } else {
-            otherDamage = EnchantmentHelper.getDamageBonus(
-                    player.getMainHandItem(),
-                    MobType.UNDEFINED
-            );
+        if (player.level() instanceof ServerLevel serverLevel) {
+            otherDamage = EnchantmentHelper.modifyDamage(serverLevel, player.getMainHandItem(), targetEntity,
+                    player.damageSources().playerAttack(player), damage) - damage;
         }
 
         // 暴击判定（与1.12.2完全一致）
