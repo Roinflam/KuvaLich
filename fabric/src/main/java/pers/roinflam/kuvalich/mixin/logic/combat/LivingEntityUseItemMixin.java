@@ -45,7 +45,7 @@ public abstract class LivingEntityUseItemMixin {
         if (stack.isEmpty() || self.isUsingItem()) {
             return;
         }
-        int vanilla = stack.getUseDuration();
+        int vanilla = stack.getUseDuration(self);
         LivingEntityUseItemEvent.Start event = KuvaBus.post(new LivingEntityUseItemEvent.Start(self, stack, vanilla));
         // 监听改成不到 1 的也不开始（Forge 的默认配置）；没改的照原版，时长为 0 的物品原版照样能用
         if (event.isCanceled() || event.getDuration() != vanilla && event.getDuration() <= 0) {
@@ -56,9 +56,9 @@ public abstract class LivingEntityUseItemMixin {
         posted.set(true);
     }
 
-    // startUsingItem 里只有这一次 getUseDuration（偏移 28），结果直接写进 useItemRemaining
+    // startUsingItem 里只有这一次 getUseDuration（偏移 29），结果直接写进 useItemRemaining
     @ModifyExpressionValue(method = "startUsingItem",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getUseDuration()I"))
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getUseDuration(Lnet/minecraft/world/entity/LivingEntity;)I"))
     private int kuvalich$useItemStartDuration(int vanilla,
                                               @Share("kuvalich$startDuration") LocalIntRef duration,
                                               @Share("kuvalich$startPosted") LocalBooleanRef posted) {

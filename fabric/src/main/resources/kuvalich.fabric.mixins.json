@@ -2,16 +2,11 @@
   "required": true,
   "minVersion": "0.8",
   "package": "pers.roinflam.kuvalich.mixin.logic",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "block.BlockDropExperienceMixin",
     "block.BlockPopExperienceMixin",
-    "block.DropExperienceBlockAccessor",
-    "block.SculkCatalystBlockAccessor",
-    "block.ServerPlayerGameModeBreakMixin",
-    "data.EntityDataMixin",
     "data.EntityTypeBuilderMixin",
-    "data.PlayerDataMixin",
-    "inventory.MenuSlotLimitMixin",
     "loot.LootTableOreDropMixin",
     "spawn.SpawnPlacementsInvoker"
   ],

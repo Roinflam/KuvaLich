@@ -2,11 +2,12 @@ package pers.roinflam.kuvalich.mixin.logic.combat;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,12 +16,13 @@ import org.spongepowered.asm.mixin.Unique;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.bus.event.LivingDropsEvent;
 import pers.roinflam.kuvalich.fabric.combat.DropCaptureHolder;
+import pers.roinflam.kuvalich.utils.KuvaEnchants;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 死亡掉落事件：照 Forge 在 {@code dropAllDeathLoot} 期间收下这个实体自己的掉落物，跑完发事件，没取消才放进世界。
+ * 死亡掉落事件：照 NeoForge 在 {@code dropAllDeathLoot} 期间收下这个实体自己的掉落物，跑完发事件，没取消才放进世界。
  * <p>
  * 整段包在 try / finally 里：中途抛异常时先关掉收集、把已经收下的照常放进世界，再把异常原样抛出去，
  * 不能让列表留在实体上把它以后的掉落全吞掉。嵌套进来时存旧列表、出去时恢复。
@@ -39,14 +41,14 @@ public abstract class LivingEntityDropsMixin {
 
     // @WrapMethod 包住整个方法体（含别的模组注进来的代码），这样 finally 一定走得到
     @WrapMethod(method = "dropAllDeathLoot")
-    private void kuvalich$captureDeathDrops(DamageSource source, Operation<Void> original) {
+    private void kuvalich$captureDeathDrops(ServerLevel level, DamageSource source, Operation<Void> original) {
         LivingEntity self = (LivingEntity) (Object) this;
         DropCaptureHolder holder = (DropCaptureHolder) self;
         List<ItemEntity> previous = holder.kuvalich$getCapturedDrops();
         List<ItemEntity> captured = new ArrayList<>();
         holder.kuvalich$setCapturedDrops(captured);
         try {
-            original.call(source);
+            original.call(level, source);
         } catch (Throwable t) {
             holder.kuvalich$setCapturedDrops(previous);
             kuvalich$release(self.level(), captured, t);
@@ -55,8 +57,9 @@ public abstract class LivingEntityDropsMixin {
             holder.kuvalich$setCapturedDrops(previous);
         }
 
-        // 掠夺等级和原版传给 dropCustomDeathLoot 的那个算法一样：只认玩家
-        int looting = source.getEntity() instanceof Player player ? EnchantmentHelper.getMobLooting(player) : 0;
+        // 本模组没人读掠夺等级，NeoForge 的事件里也没有了；照旧只认玩家主手
+        int looting = source.getEntity() instanceof Player player
+                ? KuvaEnchants.level(player.getMainHandItem(), Enchantments.LOOTING, level) : 0;
         LivingDropsEvent event = new LivingDropsEvent(self, source, captured, looting, lastHurtByPlayerTime > 0);
         Throwable postFailure = null;
         try {

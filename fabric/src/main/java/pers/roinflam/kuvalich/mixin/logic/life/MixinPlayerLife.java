@@ -36,11 +36,11 @@ public abstract class MixinPlayerLife {
     }
 
     /*
-     * 暴击布尔在槽 8、存两次：先存「蓄力满 + 下落 + 不在地上…」（偏移 250），再 && !isSprinting()（偏移 269）。
-     * 第二次才是 Forge 发 CriticalHitEvent 时拿到的值，按槽号选。布尔原样返回（本模组的事件改不了结果），
+     * 暴击布尔在槽 9，「蓄力满 + 下落 + 不在地上… + 不在疾跑」一次算完、只存这一次（偏移 335），
+     * 就是 NeoForge 发 CriticalHitEvent 时拿到的值。布尔原样返回（本模组的事件改不了结果），
      * 倍率经 @Share 交给下面换 1.5F 的处理器，嵌套出手互不串。
      */
-    @ModifyVariable(method = "attack", at = @At(value = "STORE", ordinal = 1), index = 8)
+    @ModifyVariable(method = "attack", at = @At("STORE"), index = 9)
     private boolean kuvalich$criticalHit(boolean vanillaCritical,
                                          @Local(argsOnly = true) Entity target,
                                          @Share("kuvalich$critMultiplier") LocalFloatRef multiplier) {
@@ -49,7 +49,7 @@ public abstract class MixinPlayerLife {
         return vanillaCritical;
     }
 
-    // 方法里只有这一个 1.5F（偏移 277），只在暴击分支里读
+    // 方法里只有这一个 1.5F（偏移 343），只在暴击分支里读
     @ModifyExpressionValue(method = "attack", at = @At(value = "CONSTANT", args = "floatValue=1.5F"))
     private float kuvalich$criticalMultiplier(float vanilla,
                                               @Share("kuvalich$critMultiplier") LocalFloatRef multiplier) {

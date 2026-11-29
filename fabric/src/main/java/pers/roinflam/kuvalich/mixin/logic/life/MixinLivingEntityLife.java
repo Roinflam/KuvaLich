@@ -10,20 +10,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pers.roinflam.kuvalich.bus.KuvaBus;
-import pers.roinflam.kuvalich.bus.event.EntityTickEvent;
 import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
 import pers.roinflam.kuvalich.bus.event.LivingHealEvent;
 
-/** {@code LivingEntity} 上的 tick、死亡、治疗，三处 Forge 都发在方法第一行。两端都发，同 Forge。 */
+/** {@code LivingEntity} 上的死亡、治疗，两处 NeoForge 都发在方法第一行。两端都发。tick 开头的在 common 的 MixinLivingEntityTick。 */
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntityLife {
-
-    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
-    private void kuvalich$livingTick(CallbackInfo ci) {
-        if (KuvaBus.post(new EntityTickEvent.Pre((LivingEntity) (Object) this)).isCanceled()) {
-            ci.cancel();
-        }
-    }
 
     /*
      * 看五档全跑完之后的取消状态：处决收尾在最低档把前面的取消撤掉（receiveCanceled），这时要照常死。

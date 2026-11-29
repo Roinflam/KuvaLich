@@ -17,12 +17,12 @@ import pers.roinflam.kuvalich.fabric.event.logic.FabricLogicEvents;
 public abstract class MixinServerPlayerLife {
 
     /*
-     * ServerPlayer.die 不调 super；Forge 在 gameEvent(ENTITY_DIE) 之后发（偏移 4），这时背包还没掉，
+     * ServerPlayer.die 不调 super；NeoForge 在 gameEvent(ENTITY_DIE) 之后发（偏移 4），这时背包还没掉，
      * 死前关军械库的监听靠这一点。取消看五档跑完后的状态。
      */
     @Inject(method = "die",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/server/level/ServerPlayer;gameEvent(Lnet/minecraft/world/level/gameevent/GameEvent;)V",
+                    target = "Lnet/minecraft/server/level/ServerPlayer;gameEvent(Lnet/minecraft/core/Holder;)V",
                     ordinal = 0, shift = At.Shift.AFTER),
             cancellable = true)
     private void kuvalich$serverPlayerDeath(DamageSource source, CallbackInfo ci) {
@@ -32,7 +32,7 @@ public abstract class MixinServerPlayerLife {
     }
 
     /*
-     * changeDimension 和跨世界 teleportTo 两处都调它，TAIL 都盖住。比 Forge 早一小段（Forge 在发完效果包之后），
+     * 只有 changeDimension 调它（跨世界的 teleportTo 也转进 changeDimension）。比 NeoForge 早一小段（NeoForge 在方法最后），
      * 这时玩家已在新世界；现有监听只清内存表、结束遭遇，不受影响。
      */
     @Inject(method = "triggerDimensionChangeTriggers", at = @At("TAIL"))

@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,9 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pers.roinflam.kuvalich.block.RequiemOreBlock;
 
 /**
- * 安魂矿石的经验。矿石的经验写在 Forge 加的 {@code getExpDrop} 里（不带 @Override），Fabric 上没人调，
- * 改成原版矿石的出法：破坏后 {@code spawnAfterBreak} 要掉经验时按它抽一个数，走 {@code popExperience} 放出来，
- * 玩家挖的时候这份会被挖方块事件那边拦下、改按事件里的数放。时运、精准采集从挖掘用的工具上读，同 Forge 的 {@code dropXpForBlock}。
+ * 安魂矿石的经验。矿石的经验写在 NeoForge 的 {@code getExpDrop} 里（不带 @Override），Fabric 上没人调，
+ * 改成原版矿石的出法：破坏后 {@code spawnAfterBreak} 要掉经验时按它抽一个数，过一遍附魔（同 NeoForge 的 BlockDropsEvent），
+ * 走 {@code popExperience} 放出来；拆方块的经验事件会把这份收下、按事件里的数再放。
  */
 @Mixin(BlockBehaviour.class)
 public abstract class RequiemOreExperienceMixin {
@@ -28,9 +27,8 @@ public abstract class RequiemOreExperienceMixin {
         if (!dropExperience || !((Object) this instanceof RequiemOreBlock ore)) {
             return;
         }
-        int fortune = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
-        int silkTouch = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool);
-        int exp = ore.getExpDrop(state, level, level.random, pos, fortune, silkTouch);
+        int exp = EnchantmentHelper.processBlockExperience(level, tool,
+                ore.getExpDrop(state, level, pos, null, null, tool));
         if (exp > 0) {
             ((BlockExperienceInvoker) ore).kuvalich$popExperience(level, pos, exp);
         }
