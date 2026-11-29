@@ -45,6 +45,7 @@ public final class KuvaFabricGameTests implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        FabricTestReport.install();
         Collection<TestFunction> functions = staticField("TEST_FUNCTIONS");
         Set<String> classNames = staticField("TEST_CLASS_NAMES");
         Map<String, Consumer<ServerLevel>> before = staticField("BEFORE_BATCH_FUNCTIONS");
@@ -75,8 +76,8 @@ public final class KuvaFabricGameTests implements ModInitializer {
         Consumer<GameTestHelper> body = invoker(method);
         return new TestFunction(gameTest.batch(), testName, structure,
                 StructureUtils.getRotationForRotationSteps(gameTest.rotationSteps()),
-                gameTest.timeoutTicks(), gameTest.setupTicks(), gameTest.required(),
-                gameTest.requiredSuccesses(), gameTest.attempts(), body);
+                gameTest.timeoutTicks(), gameTest.setupTicks(), gameTest.required(), gameTest.manualOnly(),
+                gameTest.attempts(), gameTest.requiredSuccesses(), gameTest.skyAccess(), body);
     }
 
     private static <T extends Annotation> void batchFunction(Method method, Class<T> type, Function<T, String> batchOf,
