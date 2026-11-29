@@ -18,8 +18,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.bus.event.EntityTravelToDimensionEvent;
 import pers.roinflam.kuvalich.capability.RequiemCard;
@@ -112,7 +112,7 @@ public final class RequiemMenuReturnTests {
         ev.getSlot(1).set(new ItemStack(KuvaLichItems.KUVA.get(), 12));
         ev.setCarried(new ItemStack(KuvaLichItems.ENDO.get(), 5));
         Map<Item, Integer> beforeE = Map.of(Items.DIAMOND_SWORD, 1, KuvaLichItems.KUVA.get(), 12, KuvaLichItems.ENDO.get(), 5);
-        pe.changeDimension(end);
+        KuvaTestKit.toEnd(pe);
         h.assertTrue(pe.level() == end && pe.containerMenu == pe.inventoryMenu, "安魂之融：到了末地、界面关了");
         assertSame(h, "安魂之融", beforeE, owned(pe));
 

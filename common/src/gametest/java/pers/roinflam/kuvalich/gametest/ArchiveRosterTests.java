@@ -5,13 +5,13 @@ import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.nemesis.AllyRoster;
 import pers.roinflam.kuvalich.nemesis.LichArchiveService;
 import pers.roinflam.kuvalich.nemesis.LichState;
@@ -55,7 +55,7 @@ public final class ArchiveRosterTests {
     }
 
     private static byte[] encode(LichArchivePacket.Data d) {
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        RegistryFriendlyByteBuf buf = KuvaTestKit.buf(Unpooled.buffer());
         LichArchivePacket.encode(new LichArchivePacket(d), buf);
         byte[] out = new byte[buf.readableBytes()];
         buf.readBytes(out);
@@ -63,7 +63,7 @@ public final class ArchiveRosterTests {
     }
 
     private static LichArchivePacket.Data decode(byte[] bytes) {
-        return LichArchivePacket.decode(new FriendlyByteBuf(Unpooled.wrappedBuffer(bytes))).data();
+        return LichArchivePacket.decode(KuvaTestKit.buf(Unpooled.wrappedBuffer(bytes))).data();
     }
 
     private static LichArchivePacket.Data base(LichStatePacket st) {
@@ -116,7 +116,7 @@ public final class ArchiveRosterTests {
         h.assertTrue(capped.roster().size() == LichArchivePacket.MAX_ALLIES, "名册按包的上限截断");
 
         // 上行包
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        RegistryFriendlyByteBuf buf = KuvaTestKit.buf(Unpooled.buffer());
         AllyCommandPacket.encode(new AllyCommandPacket(AllyCommandPacket.RELEASE, 300), buf);
         h.assertTrue(buf.readableBytes() == 3, "名册操作包：一个字节的动作 + 代数");
         h.succeed();

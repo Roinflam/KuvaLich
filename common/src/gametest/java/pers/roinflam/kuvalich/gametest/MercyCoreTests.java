@@ -8,6 +8,7 @@ import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -32,8 +33,8 @@ import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.capability.RequiemCard;
@@ -163,7 +164,7 @@ public final class MercyCoreTests {
         h.assertTrue(lich.getMercyState() == MercyState.DOWNED, "强制倒地应当生效");
         Vec3 at = lich.position();
         h.assertTrue(!lich.hurt(p.damageSources().playerAttack(p), 50.0F), "倒地后剑砍应当打不进去");
-        lich.setSecondsOnFire(5);
+        lich.igniteForSeconds(5);
         h.getLevel().explode(null, lich.getX() + 1.0D, lich.getY() + 0.5D, lich.getZ(), 4.0F, Level.ExplosionInteraction.NONE);
         h.runAfterDelay(40, () -> {
             h.assertTrue(lich.isAlive(), "应当还活着");
@@ -574,7 +575,7 @@ public final class MercyCoreTests {
                 && PlayerLedger.inboxCount(p) == 2, "武器和卡各一件进待领取：" + PlayerLedger.getInbox(p));
         h.assertTrue(p.getInventory().countItem(Items.DIRT) == 37 * 64, "背包原样");
 
-        ServerPlayer again = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), p.getGameProfile());
+        ServerPlayer again = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), p.getGameProfile(), ClientInformation.createDefault());
         again.load(p.saveWithoutId(new CompoundTag()));
         h.assertTrue(PlayerLedger.inboxCount(again) == 2, "存盘读回后待领取里还在");
 
@@ -622,7 +623,7 @@ public final class MercyCoreTests {
     }
 
     private static int inboxOnDisk(MinecraftServer server, ServerPlayer p) {
-        ServerPlayer again = new ServerPlayer(server, p.serverLevel(), p.getGameProfile());
+        ServerPlayer again = new ServerPlayer(server, p.serverLevel(), p.getGameProfile(), ClientInformation.createDefault());
         server.getPlayerList().load(again);
         return PlayerLedger.inboxCount(again);
     }
@@ -1010,7 +1011,7 @@ public final class MercyCoreTests {
         // 固定倍率：奴仆挨箭是弱点（发给附近），挨魔法是抗性（只发给打它的人），近战两样都不发
         KuvaSlaveEntity thrall = spawnThrall(h, h.absoluteVec(new Vec3(0.5D, 1.0D, 0.5D)));
         thrall.setNoAi(true);
-        Arrow arrow = new Arrow(h.getLevel(), p);
+        Arrow arrow = new Arrow(h.getLevel(), p, new ItemStack(Items.ARROW), null);
         arrow.setPos(thrall.getX(), thrall.getY() + 1.0D, thrall.getZ());
         long weak0 = KuvaStateServer.sentCount(KuvaStateKind.WEAK);
         long resist0 = KuvaStateServer.sentCount(KuvaStateKind.RESIST);
@@ -1343,7 +1344,7 @@ public final class MercyCoreTests {
         KuvaMasterEntity lich = KuvaLichEntities.KUVA_MASTER.get().create(level);
         h.assertTrue(lich != null, "应当能造出玄骸");
         lich.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
-        lich.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.SPAWN_EGG, null, null);
+        lich.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.SPAWN_EGG, null);
         h.assertTrue(level.addFreshEntity(lich), "刷怪蛋来源的玄骸应当加得进世界");
         return lich;
     }

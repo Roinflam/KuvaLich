@@ -6,13 +6,14 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.network.chat.contents.LiteralContents;
+import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -275,7 +276,7 @@ public final class EphemeraTests {
     }
 
     private static void swatch(GameTestHelper h, Component c, int rgb) {
-        h.assertTrue(c.getContents() instanceof LiteralContents l && "■".equals(l.text())
+        h.assertTrue(c.getContents() instanceof PlainTextContents l && "■".equals(l.text())
                 && TextColor.fromRgb(rgb).equals(c.getStyle().getColor()), "色块颜色应当是 " + Integer.toHexString(rgb));
     }
 
@@ -291,7 +292,7 @@ public final class EphemeraTests {
         // 整份玩家数据存读一遍
         CompoundTag saved = p.saveWithoutId(new CompoundTag());
         // 不进玩家列表：load 会把 UUID 改成和 p 一样
-        ServerPlayer again = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), p.getGameProfile());
+        ServerPlayer again = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), p.getGameProfile(), ClientInformation.createDefault());
         again.load(saved);
         h.assertTrue(PlayerLedger.getInbox(again).stream().mapToInt(ItemStack::getCount).sum() == 200,
                 "存读后收件箱里的赤毒数量不变");
@@ -384,7 +385,7 @@ public final class EphemeraTests {
     /** 照原版重生 / 换维度的做法：新玩家对象 restoreFrom 旧的 */
     private static ServerPlayer cloneOf(GameTestHelper h, ServerPlayer old, boolean wasDeath) {
         ServerLevel level = h.getLevel();
-        ServerPlayer fresh = new ServerPlayer(level.getServer(), level, old.getGameProfile());
+        ServerPlayer fresh = new ServerPlayer(level.getServer(), level, old.getGameProfile(), ClientInformation.createDefault());
         // 原版重生时新对象接手旧连接，Clone 事件里有处理器会给新玩家发包
         fresh.connection = old.connection;
         // restoreFrom 里 Forge 自己会发 Clone 事件，能力就是在那里抄过去的

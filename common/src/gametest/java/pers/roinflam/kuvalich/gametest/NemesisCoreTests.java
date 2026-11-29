@@ -24,8 +24,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.platform.Services;
@@ -164,7 +164,7 @@ public final class NemesisCoreTests {
         KuvaMasterEntity direct = type.create(level);
         h.assertTrue(direct != null, "应当能造出实体");
         direct.moveTo(center.getX() + 0.5D, center.getY(), center.getZ() + 0.5D, 0.0F, 0.0F);
-        direct.finalizeSpawn(level, level.getCurrentDifficultyAt(center), MobSpawnType.SPAWNER, null, null);
+        direct.finalizeSpawn(level, level.getCurrentDifficultyAt(center), MobSpawnType.SPAWNER, null);
         h.assertTrue(!level.addFreshEntity(direct), "刷怪笼来源的玄骸不应当加得进世界");
 
         // ③ 两个刷玄骸的刷怪笼：一个普通、一个带自定义生成条件（亮度 0~15），旁边站一个玩家，跑 400 tick
@@ -516,7 +516,7 @@ public final class NemesisCoreTests {
         h.assertTrue(wild.shouldBeSaved(), "无主的应当存盘");
         CompoundTag tag = wild.saveWithoutId(new CompoundTag());
         h.assertTrue(tag.getBoolean("KuvaWild"), "无主的存档里应当有 KuvaWild");
-        h.assertTrue(!owned.canChangeDimensions(), "有主的不应当走传送门");
+        h.assertTrue(!owned.canChangeDimensions(h.getLevel(), h.getLevel().getServer().getLevel(Level.NETHER)), "有主的不应当走传送门");
         h.assertTrue(card.getLichName().equals(owned.getName().getString()), "有主的名字应当是玄骸名");
         h.succeed();
     }

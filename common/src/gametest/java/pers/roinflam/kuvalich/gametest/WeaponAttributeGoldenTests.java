@@ -1,25 +1,24 @@
 package pers.roinflam.kuvalich.gametest;
 
-import com.google.common.collect.Multimap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
+import pers.roinflam.kuvalich.base.item.KuvaWeaponAttributes;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 13 把开光武器在几种固定 NBT 下的主手 / 副手属性修饰符写成文本。
@@ -59,12 +58,16 @@ public final class WeaponAttributeGoldenTests {
         return s;
     }
 
-    private static List<String> lines(Multimap<Attribute, AttributeModifier> map) {
+    /** 1.21.1 的修饰符没有 UUID 和名字，只剩 id；每行是「属性 id 数值 运算」 */
+    private static List<String> lines(ItemAttributeModifiers mods, EquipmentSlot slot) {
         List<String> out = new ArrayList<>();
-        for (Map.Entry<Attribute, AttributeModifier> e : map.entries()) {
-            AttributeModifier m = e.getValue();
-            out.add(BuiltInRegistries.ATTRIBUTE.getKey(e.getKey()) + " " + m.getId() + " " + m.getName()
-                    + " " + m.getAmount() + " " + m.getOperation());
+        for (ItemAttributeModifiers.Entry e : mods.modifiers()) {
+            if (!e.slot().test(slot)) {
+                continue;
+            }
+            AttributeModifier m = e.modifier();
+            out.add(e.attribute().unwrapKey().map(k -> k.location().toString()).orElse("?") + " " + m.id()
+                    + " " + m.amount() + " " + m.operation());
         }
         out.sort(null);
         return out;
@@ -80,11 +83,11 @@ public final class WeaponAttributeGoldenTests {
                 ItemStack s = sample(item, level);
                 out.line("== " + id + (level < 0 ? " 无 NBT" : " Number=" + level));
                 for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
-                    List<String> ls = lines(s.getAttributeModifiers(slot));
+                    List<String> ls = lines(KuvaWeaponAttributes.compute(s), slot);
                     out.line(slot.getName() + " " + ls.size());
                     ls.forEach(l -> out.line("  " + l));
                 }
-                h.assertTrue(!s.getAttributeModifiers(EquipmentSlot.MAINHAND).isEmpty(), id + " 主手应当有修饰符");
+                h.assertTrue(!lines(KuvaWeaponAttributes.compute(s), EquipmentSlot.MAINHAND).isEmpty(), id + " 主手应当有修饰符");
             }
         }
         out.write(h.getLevel().getServer());

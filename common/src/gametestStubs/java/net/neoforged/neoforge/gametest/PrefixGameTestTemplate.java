@@ -1,4 +1,4 @@
-package net.minecraftforge.gametest;
+package net.neoforged.neoforge.gametest;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

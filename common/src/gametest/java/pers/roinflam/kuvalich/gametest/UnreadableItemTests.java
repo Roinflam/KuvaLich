@@ -13,14 +13,15 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.world.inventory.RequiemGateMenu;
@@ -61,7 +62,7 @@ public final class UnreadableItemTests {
         ListTag mods = modules(wt.weaponHandler.getStackInSlot(0));
         h.assertTrue(mods.size() == 8 && mods.getCompound(1).equals(ghost("card")),
                 "放进第 3 格之后第 2 格应当原样写回：" + mods);
-        h.assertTrue(ItemStack.of(mods.getCompound(2)).is(second.getItem()), "第 3 格应当是新放的卡");
+        h.assertTrue(of(mods.getCompound(2)).is(second.getItem()), "第 3 格应当是新放的卡");
 
         // 取走第 1 格的卡，再关界面
         wt.clicked(0, 0, ClickType.QUICK_MOVE, p);
@@ -71,7 +72,7 @@ public final class UnreadableItemTests {
         h.assertTrue(!back.isEmpty(), "武器应当退回背包");
         mods = modules(back);
         h.assertTrue(mods.getCompound(1).equals(ghost("card")), "关界面后读不出的卡应当原样留在武器上：" + mods);
-        h.assertTrue(ItemStack.of(mods.getCompound(0)).isEmpty(), "取走的那张不该还在武器上");
+        h.assertTrue(of(mods.getCompound(0)).isEmpty(), "取走的那张不该还在武器上");
         h.assertTrue(base(back).getDouble("damage") == 1.0D, "基础词条应当还在");
         h.assertTrue(count(mods, ghost("card")) == 1, "读不出的卡只能有一份");
 
@@ -100,7 +101,7 @@ public final class UnreadableItemTests {
                 "一键装配之后基础词条应当还在：" + sub);
         ListTag mods = modules(after);
         h.assertTrue(mods.getCompound(0).equals(ghost("card")), "锁住的第 1 格应当跳过、原样写回：" + mods);
-        h.assertTrue(ItemStack.of(mods.getCompound(1)).is(card.getItem()), "应当装进第 2 格：" + mods);
+        h.assertTrue(of(mods.getCompound(1)).is(card.getItem()), "应当装进第 2 格：" + mods);
         wt.removed(p);
         p.containerMenu = p.inventoryMenu;
         h.succeed();
@@ -113,7 +114,7 @@ public final class UnreadableItemTests {
 
         CompoundTag saved = new RequiemCard().serializeNBT(regs);
         ListTag conf = new ListTag();
-        conf.add(new ItemStack(Items.DIAMOND, 3).save(new CompoundTag()));
+        conf.add(KuvaStackIO.save(new ItemStack(Items.DIAMOND, 3), regs));
         conf.add(ghost("confiscated"));
         saved.put("confiscatedItems", conf);
         saved.put("threeCard", ghost("card"));
@@ -173,7 +174,7 @@ public final class UnreadableItemTests {
         table.removed(p);
         p.containerMenu = p.inventoryMenu;
         CompoundTag wsAfter = KuvaPlayerData.get().modules(p).serializeNBT(regs);
-        h.assertTrue(wsAfter.getCompound("eight").equals(ghost("eight")) && !ItemStack.of(wsAfter.getCompound("one")).isEmpty(),
+        h.assertTrue(wsAfter.getCompound("eight").equals(ghost("eight")) && !of(wsAfter.getCompound("one")).isEmpty(),
                 "关军械库之后读不出的还在、新装的在第 1 格：" + wsAfter);
         h.succeed();
     }
@@ -233,7 +234,7 @@ public final class UnreadableItemTests {
         h.assertTrue(!card.isCardUnreadable(2) && count(inbox(p), ghost("card")) == 1, "被挤掉的卡应当进收件箱：" + inbox(p));
         card.setThreeCard(new ItemStack(KuvaLichItems.getRequiemCard(1)));
         CompoundTag third = card.serializeNBT(regs).getCompound("threeCard");
-        h.assertTrue(count(inbox(p), ghost("card")) == 1 && ItemStack.of(third).is(KuvaLichItems.getRequiemCard(1)),
+        h.assertTrue(count(inbox(p), ghost("card")) == 1 && of(third).is(KuvaLichItems.getRequiemCard(1)),
                 "再换一次不该再进一份，卡槽存的是新卡：" + third);
 
         CompoundTag ws = new WarframeModules().serializeNBT(regs);
@@ -257,7 +258,7 @@ public final class UnreadableItemTests {
         wt.moduleHandler.setStackInSlot(1, second);
         wt.getSlot(2).set(module(KuvaLichItems.ITEM_COMMON_MODULE.get(), "pressure_point", "meleeDamage"));
         ListTag mods = modules(wt.weaponHandler.getStackInSlot(0));
-        h.assertTrue(!wt.isSlotUnreadable(1) && ItemStack.of(mods.getCompound(1)).is(second.getItem())
+        h.assertTrue(!wt.isSlotUnreadable(1) && of(mods.getCompound(1)).is(second.getItem())
                 && count(inbox(p), ghost("weapon")) == 1, "武器上被挤掉的卡应当进收件箱：" + mods + " / " + inbox(p));
         wt.removed(p);
         p.containerMenu = p.inventoryMenu;
@@ -326,13 +327,13 @@ public final class UnreadableItemTests {
         sub.putDouble("criticalStrikeProbability", 0.25D);
         ListTag list = new ListTag();
         for (Object o : slots) {
-            list.add(o instanceof ItemStack stack ? stack.save(new CompoundTag()) : ((CompoundTag) o).copy());
+            list.add(o instanceof ItemStack stack ? KuvaStackIO.save(stack, KuvaTestKit.registries()) : ((CompoundTag) o).copy());
         }
         while (list.size() < 8) {
-            list.add(ItemStack.EMPTY.save(new CompoundTag()));
+            list.add(KuvaStackIO.save(ItemStack.EMPTY, KuvaTestKit.registries()));
         }
         sub.put("modules", list);
-        s.getOrCreateTag().put(WEAPON_MODULES, sub);
+        KuvaItemData.update(s, t -> t.put(WEAPON_MODULES, sub));
         return s;
     }
 
@@ -343,7 +344,7 @@ public final class UnreadableItemTests {
     }
 
     private static CompoundTag base(ItemStack weapon) {
-        return weapon.getTag() == null ? new CompoundTag() : weapon.getTag().getCompound(WEAPON_MODULES);
+        return KuvaItemData.getCompoundCopy(weapon, WEAPON_MODULES);
     }
 
     private static ListTag modules(ItemStack weapon) {
@@ -358,6 +359,11 @@ public final class UnreadableItemTests {
             }
         }
         return n;
+    }
+
+    /** 同 1.20.1 的 {@code ItemStack.of}：读不出的给空物品 */
+    private static ItemStack of(CompoundTag tag) {
+        return KuvaStackIO.load(tag, KuvaTestKit.registries()).stack();
     }
 
     private static ItemStack find(ServerPlayer p, Item item) {

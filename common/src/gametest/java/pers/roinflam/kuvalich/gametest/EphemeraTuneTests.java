@@ -6,13 +6,14 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.ephemera.EphemeraItem;
@@ -251,7 +252,7 @@ public final class EphemeraTuneTests {
         // 不经过关界面那次写回：直接存盘读回
         CompoundTag saved = p.saveWithoutId(new CompoundTag());
         ServerLevel level = h.getLevel();
-        ServerPlayer again = new ServerPlayer(level.getServer(), level, p.getGameProfile());
+        ServerPlayer again = new ServerPlayer(level.getServer(), level, p.getGameProfile(), ClientInformation.createDefault());
         again.load(saved);
         ItemStack back = wm(again).getEphemera();
         h.assertTrue(EphemeraItem.getColor1(back) == 0xFFD700 && EphemeraItem.getColor2(back) == 0x8800FF
@@ -259,7 +260,7 @@ public final class EphemeraTuneTests {
                 && EphemeraItem.getYOffset(back) == -0.15F, "存盘读回还在：" + KuvaItemData.dataCopy(back));
 
         // 死亡重生（关界面那次写回不生效的路径）带过去
-        ServerPlayer respawned = new ServerPlayer(level.getServer(), level, p.getGameProfile());
+        ServerPlayer respawned = new ServerPlayer(level.getServer(), level, p.getGameProfile(), ClientInformation.createDefault());
         respawned.connection = p.connection;
         respawned.restoreFrom(p, true);
         h.assertTrue(ItemStack.matches(wm(respawned).getEphemera(), inCap), "重生后还是调过的");

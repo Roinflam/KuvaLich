@@ -32,8 +32,8 @@ import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
@@ -1077,8 +1077,8 @@ public final class MercyTests {
         MinecraftServer server = h.getLevel().getServer();
         CommandSourceStack source = server.createCommandSourceStack().withSuppressedOutput().withPermission(4);
         String name = p.getGameProfile().getName();
-        int ran = server.getCommands().performPrefixedCommand(source, "give " + name + " minecraft:diamond 1")
-                + server.getCommands().performPrefixedCommand(source, "give " + name + " minecraft:diamond_sword 1");
+        int ran = KuvaTestKit.command(source, "give " + name + " minecraft:diamond 1")
+                + KuvaTestKit.command(source, "give " + name + " minecraft:diamond_sword 1");
         int diamond = inv.countItem(Items.DIAMOND);
         int sword = inv.countItem(Items.DIAMOND_SWORD);
         MercyServer.onExecutorGone(p, MercyServer.Gone.LOGOUT);
@@ -1472,7 +1472,7 @@ public final class MercyTests {
         KuvaMasterEntity lich = KuvaLichEntities.KUVA_MASTER.get().create(level);
         h.assertTrue(lich != null, "应当能造出玄骸");
         lich.moveTo(at.x, at.y, at.z, 0.0F, 0.0F);
-        lich.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.SPAWN_EGG, null, null);
+        lich.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.SPAWN_EGG, null);
         h.assertTrue(level.addFreshEntity(lich), "刷怪蛋来源的玄骸应当加得进世界");
         return lich;
     }

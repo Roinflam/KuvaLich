@@ -61,7 +61,7 @@ public final class LogicText {
     }
 
     public static Path dir(MinecraftServer server) {
-        return server.getServerDirectory().toPath().resolve("kuvalich-logic");
+        return server.getServerDirectory().resolve("kuvalich-logic");
     }
 
     public void write(MinecraftServer server) {

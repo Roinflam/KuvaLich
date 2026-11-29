@@ -23,8 +23,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.bus.EventPriority;
@@ -149,7 +149,7 @@ public final class WiringTests {
         h.assertTrue(end != null, "测试服应当有末地");
         ServerPlayer b = KuvaTestKit.player(h);
         armoryWithEphemeraOnCursor(h, b);
-        b.changeDimension(end);
+        KuvaTestKit.toEnd(b);
         h.assertTrue(b.level() == end, "changeDimension 应当到了末地");
         h.assertTrue(ephemeraOwned(b) == 1, "changeDimension：光标上的幻纹应当还在，实际 " + ephemeraOwned(b) + " 件");
         h.succeed();
@@ -266,7 +266,7 @@ public final class WiringTests {
         }
 
         @Override
-        protected void dropCustomDeathLoot(DamageSource source, int looting, boolean hitByPlayer) {
+        protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean hitByPlayer) {
             throw new IllegalStateException("测试用：掉落途中抛异常");
         }
     }

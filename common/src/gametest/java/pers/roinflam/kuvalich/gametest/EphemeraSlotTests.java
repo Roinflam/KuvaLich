@@ -6,8 +6,9 @@ import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -22,8 +23,8 @@ import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.bus.event.EntityTravelToDimensionEvent;
 import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.ephemera.EphemeraItem;
 import pers.roinflam.kuvalich.ephemera.EphemeraType;
@@ -528,7 +529,7 @@ public final class EphemeraSlotTests {
     /** 整份玩家数据存盘再读进一个新玩家对象（不进玩家列表） */
     private static ServerPlayer relog(GameTestHelper h, ServerPlayer p) {
         CompoundTag saved = p.saveWithoutId(new CompoundTag());
-        ServerPlayer again = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), p.getGameProfile());
+        ServerPlayer again = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), p.getGameProfile(), ClientInformation.createDefault());
         again.load(saved);
         return again;
     }
@@ -570,7 +571,7 @@ public final class EphemeraSlotTests {
         ItemStack[] mods = new ItemStack[8];
         java.util.Arrays.fill(mods, ItemStack.EMPTY);
         mods[2] = new ItemStack(KuvaLichItems.WARFRAME_COMMON_MODULE.get());
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        RegistryFriendlyByteBuf buf = KuvaTestKit.buf(Unpooled.buffer());
         WarframeModuleSyncPacket.encode(new WarframeModuleSyncPacket(mods, new int[0], new int[0], e1), buf);
         WarframeModuleSyncPacket read = WarframeModuleSyncPacket.decode(buf);
         h.assertTrue(ItemStack.matches(read.ephemera(), e1) && buf.readableBytes() == 0, "同步包带着幻纹、读完不剩字节");
@@ -579,7 +580,7 @@ public final class EphemeraSlotTests {
 
     private static ServerPlayer cloneOf(GameTestHelper h, ServerPlayer old, boolean wasDeath) {
         ServerLevel level = h.getLevel();
-        ServerPlayer fresh = new ServerPlayer(level.getServer(), level, old.getGameProfile());
+        ServerPlayer fresh = new ServerPlayer(level.getServer(), level, old.getGameProfile(), ClientInformation.createDefault());
         fresh.connection = old.connection;
         fresh.restoreFrom(old, wasDeath);
         return fresh;
@@ -619,7 +620,7 @@ public final class EphemeraSlotTests {
     private static int run(GameTestHelper h, String command) {
         MinecraftServer server = h.getLevel().getServer();
         CommandSourceStack source = server.createCommandSourceStack().withSuppressedOutput().withPermission(4);
-        return server.getCommands().performPrefixedCommand(source, command);
+        return KuvaTestKit.command(source, command);
     }
 
     @AfterBatch(batch = BATCH)

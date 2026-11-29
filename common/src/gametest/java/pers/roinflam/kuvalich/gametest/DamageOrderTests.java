@@ -15,8 +15,8 @@ import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
 import pers.roinflam.kuvalich.module.warframe.WarframeModuleHandler;
@@ -58,7 +58,7 @@ public final class DamageOrderTests {
         base.putDouble("triggerChance", 0.0D);
         KuvaItemData.update(sword, t -> t.put(Reference.MOD_ID + "_weaponModules", base));
         if (firstStrike) {
-            sword.enchant(KuvaLichEnchantments.FIRST_STRIKE.get(), 1);
+            KuvaTestKit.enchant(sword, KuvaLichEnchantments.FIRST_STRIKE, 1);
         }
         return sword;
     }
@@ -110,7 +110,7 @@ public final class DamageOrderTests {
         ServerPlayer p = KuvaTestKit.player(h);
         fallModule(p);
         ItemStack boots = new ItemStack(Items.LEATHER_BOOTS);
-        boots.enchant(KuvaLichEnchantments.DEATH_RESISTANCE.get(), 3);
+        KuvaTestKit.enchant(boots, KuvaLichEnchantments.DEATH_RESISTANCE, 3);
         p.setItemSlot(EquipmentSlot.FEET, boots);
         p.giveExperiencePoints(5000);
         // 新进服的玩家前 60 tick 不吃伤害

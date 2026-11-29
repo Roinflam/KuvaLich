@@ -1,27 +1,39 @@
 package pers.roinflam.kuvalich.gametest;
 
 import com.mojang.authlib.GameProfile;
+import io.netty.buffer.ByteBuf;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EndPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.utils.KuvaEnchants;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import java.lang.reflect.Field;
@@ -152,8 +164,8 @@ public final class KuvaTestKit {
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         GameProfile profile = new GameProfile(UUID.randomUUID(), "kl_test_" + (++counter));
-        ServerPlayer player = new ServerPlayer(server, level, profile);
-        server.getPlayerList().placeNewPlayer(connection, player);
+        ServerPlayer player = new ServerPlayer(server, level, profile, ClientInformation.createDefault());
+        server.getPlayerList().placeNewPlayer(connection, player, CommonListenerCookie.createInitial(profile, false));
         // 测试一造出来就要能收东西，不等登录后的 10 秒
         pers.roinflam.kuvalich.nemesis.Inbox.skipLoginDelay(player);
         pers.roinflam.kuvalich.nemesis.AllyDirector.skipLoginDelay(player);
@@ -205,7 +217,7 @@ public final class KuvaTestKit {
      * 每次重读还会在监视线程上发一遍配置重载事件，和测试线程抢着重建缓存。测试只要 {@code get()} 读到这个值，
      * 所以直接写 {@code ConfigValue} 的缓存；改回时清掉缓存，下次 {@code get()} 重新读没动过的配置。</p>
      */
-    public static <T> void override(ForgeConfigSpec.ConfigValue<T> v, T value) {
+    public static <T> void override(ModConfigSpec.ConfigValue<T> v, T value) {
         RESTORES.add(v::clearCache);
         try {
             CACHED_VALUE.set(v, value);
@@ -217,12 +229,12 @@ public final class KuvaTestKit {
         }
     }
 
-    /** {@code ForgeConfigSpec.ConfigValue} 的缓存字段，{@link #override} 用 */
+    /** {@code ModConfigSpec.ConfigValue} 的缓存字段，{@link #override} 用 */
     private static final Field CACHED_VALUE;
 
     static {
         try {
-            CACHED_VALUE = ForgeConfigSpec.ConfigValue.class.getDeclaredField("cachedValue");
+            CACHED_VALUE = ModConfigSpec.ConfigValue.class.getDeclaredField("cachedValue");
             CACHED_VALUE.setAccessible(true);
         } catch (NoSuchFieldException e) {
             throw new ExceptionInInitializerError(e);
@@ -236,7 +248,47 @@ public final class KuvaTestKit {
     public static int killCommand(GameTestHelper h, Entity target) {
         MinecraftServer server = h.getLevel().getServer();
         CommandSourceStack source = server.createCommandSourceStack().withSuppressedOutput().withPermission(4);
-        return server.getCommands().performPrefixedCommand(source, "kill " + target.getStringUUID());
+        return command(source, "kill " + target.getStringUUID());
+    }
+
+    /**
+     * 跑一条命令，返回结果数；出错或没成功是 0。1.21.1 的 performPrefixedCommand 不再返回结果，结果只从命令源的回调拿
+     */
+    public static int command(CommandSourceStack source, String command) {
+        int[] result = {0};
+        source.getServer().getCommands().performPrefixedCommand(
+                source.withCallback((success, r) -> result[0] += success ? r : 0), command);
+        return result[0];
+    }
+
+    /**
+     * 玩家照走进末地传送门那样去末地（1.20.1 的 {@code changeDimension(end)}）：出生平台、落点都按原版传送门算
+     */
+    public static void toEnd(ServerPlayer p) {
+        DimensionTransition t = ((EndPortalBlock) Blocks.END_PORTAL).getPortalDestination(p.serverLevel(), p, p.blockPosition());
+        p.changeDimension(Objects.requireNonNull(t, "去不了末地"));
+    }
+
+    /** 当前服务器的注册表。造物品、存读物品、编码带物品的包都用这份，内置注册表里没有附魔 */
+    public static RegistryAccess registries() {
+        MinecraftServer server = Objects.requireNonNull(pers.roinflam.kuvalich.platform.Services.platform().currentServer(),
+                "没有在跑的服务器");
+        return server.registryAccess();
+    }
+
+    /** 带注册表的缓冲（三个带物品的包只认它） */
+    public static RegistryFriendlyByteBuf buf(ByteBuf raw) {
+        return new RegistryFriendlyByteBuf(raw, registries());
+    }
+
+    public static Holder<Enchantment> enchantment(ResourceKey<Enchantment> key) {
+        return KuvaEnchants.holder(registries(), key).orElseThrow(() -> new IllegalStateException("注册表里没有附魔 " + key));
+    }
+
+    /** 同 1.20.1 的 {@code ItemStack.enchant(Enchantment, int)} */
+    public static ItemStack enchant(ItemStack s, ResourceKey<Enchantment> key, int level) {
+        s.enchant(enchantment(key), level);
+        return s;
     }
 
     /**

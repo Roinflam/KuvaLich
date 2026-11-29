@@ -1,7 +1,8 @@
 package pers.roinflam.kuvalich.gametest;
 
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
@@ -53,8 +54,15 @@ public final class GoldenText {
             return "-";
         }
         String id = String.valueOf(BuiltInRegistries.ITEM.getKey(s.getItem()));
-        CompoundTag tag = s.getTag();
-        return id + " x" + s.getCount() + (tag == null ? "" : " " + tag);
+        // 1.20.1 写的是物品的 tag；1.21.1 对应的是组件补丁，按存档里的写法编成 NBT
+        DataComponentPatch patch = s.getComponentsPatch();
+        if (patch.isEmpty()) {
+            return id + " x" + s.getCount();
+        }
+        Tag tag = DataComponentPatch.CODEC
+                .encodeStart(KuvaTestKit.registries().createSerializationContext(NbtOps.INSTANCE), patch)
+                .getOrThrow();
+        return id + " x" + s.getCount() + " " + tag;
     }
 
     public static String tag(Tag t) {
@@ -70,7 +78,7 @@ public final class GoldenText {
     }
 
     public void write(MinecraftServer server) {
-        Path dir = server.getServerDirectory().toPath().resolve("kuvalich-golden");
+        Path dir = server.getServerDirectory().resolve("kuvalich-golden");
         try {
             Files.createDirectories(dir);
             Files.writeString(dir.resolve(name + ".txt"), text(), StandardCharsets.UTF_8);

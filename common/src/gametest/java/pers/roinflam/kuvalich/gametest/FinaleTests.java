@@ -6,6 +6,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -20,8 +21,8 @@ import net.minecraft.world.phys.AABB;
 import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.bus.event.ServerStoppingEvent;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
@@ -228,14 +229,14 @@ public final class FinaleTests {
         LichDirector.onLogin(p);
         FinaleSettlement.patrol(p, p.server.getTickCount());
         h.assertTrue(inboxTotal(p) == 12, "登录 10 秒内巡检不投");
-        int early = p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack(), "kuvalich inbox");
+        int early = KuvaTestKit.command(p.createCommandSourceStack(), "kuvalich inbox");
         h.assertTrue(early == 0 && inboxTotal(p) == 12 && p.getInventory().countItem(KuvaLichItems.KUVA.get()) == 0,
                 "登录 10 秒内 /kuvalich inbox 也不投：" + early);
         Inbox.skipLoginDelay(p);
-        int rc = p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack(), "kuvalich inbox");
+        int rc = KuvaTestKit.command(p.createCommandSourceStack(), "kuvalich inbox");
         h.assertTrue(rc == 12 && !PlayerLedger.hasInbox(p) && p.getInventory().countItem(KuvaLichItems.KUVA.get()) == 12,
                 "等待过后普通玩家用 /kuvalich inbox 应当马上收到：" + rc);
-        int denied = p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack(), "kuvalich lich info " + p.getGameProfile().getName());
+        int denied = KuvaTestKit.command(p.createCommandSourceStack(), "kuvalich lich info " + p.getGameProfile().getName());
         h.assertTrue(denied == 0, "管理子命令对普通玩家仍然不可用");
         h.succeed();
     }
@@ -300,23 +301,23 @@ public final class FinaleTests {
         PlayerLedger.setFinale(p, sample(8));
         net.minecraft.commands.CommandSourceStack op = p.server.createCommandSourceStack().withSuppressedOutput();
         net.minecraft.commands.Commands cmds = p.server.getCommands();
-        h.assertTrue(cmds.performPrefixedCommand(p.createCommandSourceStack(), "kuvalich ledger show " + name) == 0,
+        h.assertTrue(KuvaTestKit.command(p.createCommandSourceStack(), "kuvalich ledger show " + name) == 0,
                 "普通玩家用不了");
-        h.assertTrue(cmds.performPrefixedCommand(op, "kuvalich ledger show " + name) == 1, "管理员能查看");
+        h.assertTrue(KuvaTestKit.command(op, "kuvalich ledger show " + name) == 1, "管理员能查看");
         FinaleSettlement.faultBeforeCommit = () -> {
             throw new IllegalStateException("测试注入");
         };
         int failed;
         try {
-            failed = cmds.performPrefixedCommand(op, "kuvalich ledger settle " + name);
+            failed = KuvaTestKit.command(op, "kuvalich ledger settle " + name);
         } finally {
             FinaleSettlement.faultBeforeCommit = null;
         }
         h.assertTrue(failed == 0 && PlayerLedger.hasFinale(p) && !PlayerLedger.hasInbox(p)
                 && p.getInventory().countItem(KuvaLichItems.KUVA.get()) == 0, "落定抛了：命令报失败，账原样留着");
-        h.assertTrue(cmds.performPrefixedCommand(op, "kuvalich ledger settle " + name) == 1 && !PlayerLedger.hasFinale(p)
+        h.assertTrue(KuvaTestKit.command(op, "kuvalich ledger settle " + name) == 1 && !PlayerLedger.hasFinale(p)
                 && p.getInventory().countItem(KuvaLichItems.KUVA.get()) == 30, "修好后重跑：落定、东西到手");
-        h.assertTrue(cmds.performPrefixedCommand(op, "kuvalich ledger settle " + name) == 0
+        h.assertTrue(KuvaTestKit.command(op, "kuvalich ledger settle " + name) == 0
                 && p.getInventory().countItem(KuvaLichItems.KUVA.get()) == 30, "没有账了：不做事、不多发");
         h.succeed();
     }
@@ -583,7 +584,7 @@ public final class FinaleTests {
             h.assertTrue(!p.isAlive(), "处决者应当死了");
             h.assertTrue(!PlayerLedger.hasFinale(p) && owned(p, KuvaLichItems.LICH_RELIQUARY.get()) == 1
                     && p.getInventory().countItem(KuvaLichItems.LICH_RELIQUARY.get()) == 0, "死了：落定进收件箱、不往死人背包里放");
-            ServerPlayer fresh = new ServerPlayer(p.server, h.getLevel(), p.getGameProfile());
+            ServerPlayer fresh = new ServerPlayer(p.server, h.getLevel(), p.getGameProfile(), ClientInformation.createDefault());
             fresh.connection = p.connection;
             fresh.restoreFrom(p, true);
             respawned.add(fresh);

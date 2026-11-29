@@ -20,8 +20,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -132,7 +132,7 @@ public final class AllyTests {
         h.assertTrue(!ally.isRemoved() && ally.isAlive(), "进世界时不该被拦掉");
         h.assertTrue(ally.isAlly() && ally.isAllyOf(p), "应当是这个玩家的盟友");
         h.assertTrue(!ally.isOwned() && !ally.isWild(), "盟友不能有主、也不能是野生");
-        h.assertTrue(!ally.shouldBeSaved() && !ally.canChangeDimensions(), "盟友不存盘、不走传送门");
+        h.assertTrue(!ally.shouldBeSaved() && !ally.canChangeDimensions(h.getLevel(), h.getLevel().getServer().getLevel(net.minecraft.world.level.Level.NETHER)), "盟友不存盘、不走传送门");
         h.assertTrue("Vor Halcyon".equals(ally.getLichName()) && ally.getAllyGeneration() == 7, "名字、代数照名册");
         h.assertTrue(ally.combatTraits() != null, "盟友应当有按种子算的面板");
         h.assertTrue(!ally.canBeExecutedBy(p), "盟友不能被处决");
@@ -180,7 +180,7 @@ public final class AllyTests {
             h.assertTrue(!ally.hurt(p.damageSources().playerAttack(p), 20.0F), "主人打不动");
             ally.invulnerableTime = 0;
             h.assertTrue(!ally.hurt(other.damageSources().playerAttack(other), 20.0F), "别的玩家打不动");
-            Arrow arrow = new Arrow(h.getLevel(), other);
+            Arrow arrow = new Arrow(h.getLevel(), other, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
             ally.invulnerableTime = 0;
             h.assertTrue(!ally.hurt(ally.damageSources().arrow(arrow, other), 20.0F), "玩家射的箭打不动");
             Wolf wolf = EntityType.WOLF.create(h.getLevel());

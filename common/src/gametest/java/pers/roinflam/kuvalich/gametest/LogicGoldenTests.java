@@ -1,21 +1,27 @@
 package pers.roinflam.kuvalich.gametest;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
@@ -25,7 +31,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -33,18 +38,24 @@ import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.bus.KuvaEventBus;
-import pers.roinflam.kuvalich.bus.event.BlockEvent;
+import pers.roinflam.kuvalich.bus.event.BlockExperienceEvent;
 import pers.roinflam.kuvalich.bus.event.EntityTickEvent;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.capability.WarframeModules;
@@ -64,6 +75,7 @@ import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.platform.TestPlatform;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.world.inventory.RequiemGateMenu;
@@ -153,10 +165,8 @@ public final class LogicGoldenTests {
         out.add(new ItemStack(KuvaLichItems.ENDO.get(), 64));
         out.addAll(enchanted());
         out.add(named());
-        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
-        net.minecraft.world.item.EnchantedBookItem.addEnchantment(book,
-                new net.minecraft.world.item.enchantment.EnchantmentInstance(KuvaLichEnchantments.LETHAL.get(), 2));
-        out.add(book);
+        out.add(net.minecraft.world.item.EnchantedBookItem.createForEnchantment(
+                new net.minecraft.world.item.enchantment.EnchantmentInstance(KuvaTestKit.enchantment(KuvaLichEnchantments.LETHAL), 2)));
         out.add(withUnknownModule());
         out.add(withUnknownEnchant(new ItemStack(Items.IRON_SWORD)));
         return out;
@@ -187,7 +197,7 @@ public final class LogicGoldenTests {
         ListTag list = new ListTag();
         for (int i = 0; i < cards.length; i++) {
             ItemStack m = module(KuvaLichItems.ITEM_COMMON_MODULE.get(), cards[i][0], cards[i][1], 0.1D * (i + 1), i);
-            list.add(m.save(new CompoundTag()));
+            list.add(KuvaStackIO.save(m, KuvaTestKit.registries()));
         }
         KuvaItemData.updateSub(s, WEAPON_MODULES, b -> b.put("modules", list));
         return s;
@@ -210,7 +220,7 @@ public final class LogicGoldenTests {
         AbstractModule.addAttributes(s, "meleeCriticalStrikeProbability", 0.9D);
         AbstractModule.addAttributes(s, "attackSpeed", -0.2D);
         WeaponRivenModule.setCycle(s, 3);
-        s.setHoverName(Component.literal("Crita-visican"));
+        KuvaItemData.setName(s, Component.literal("Crita-visican"));
         return s;
     }
 
@@ -232,53 +242,60 @@ public final class LogicGoldenTests {
     /** 六个附魔各一件 */
     static List<ItemStack> enchanted() {
         List<ItemStack> out = new ArrayList<>();
-        out.add(enchant(Items.DIAMOND_PICKAXE, KuvaLichEnchantments.EXPERIENCE_COLLECTOR.get(), 3));
-        out.add(enchant(Items.DIAMOND_PICKAXE, KuvaLichEnchantments.REQUIEM_DESTROYED.get(), 1));
-        out.add(enchant(Items.IRON_SWORD, KuvaLichEnchantments.LETHAL.get(), 3));
-        out.add(enchant(Items.IRON_SWORD, KuvaLichEnchantments.FIRST_STRIKE.get(), 2));
-        out.add(enchant(Items.IRON_CHESTPLATE, KuvaLichEnchantments.ESCORT.get(), 2));
-        out.add(enchant(Items.IRON_BOOTS, KuvaLichEnchantments.DEATH_RESISTANCE.get(), 3));
+        out.add(enchant(Items.DIAMOND_PICKAXE, KuvaLichEnchantments.EXPERIENCE_COLLECTOR, 3));
+        out.add(enchant(Items.DIAMOND_PICKAXE, KuvaLichEnchantments.REQUIEM_DESTROYED, 1));
+        out.add(enchant(Items.IRON_SWORD, KuvaLichEnchantments.LETHAL, 3));
+        out.add(enchant(Items.IRON_SWORD, KuvaLichEnchantments.FIRST_STRIKE, 2));
+        out.add(enchant(Items.IRON_CHESTPLATE, KuvaLichEnchantments.ESCORT, 2));
+        out.add(enchant(Items.IRON_BOOTS, KuvaLichEnchantments.DEATH_RESISTANCE, 3));
         return out;
     }
 
-    static ItemStack enchant(Item item, Enchantment e, int level) {
-        ItemStack s = new ItemStack(item);
-        s.enchant(e, level);
-        return s;
+    static ItemStack enchant(Item item, ResourceKey<Enchantment> e, int level) {
+        return KuvaTestKit.enchant(new ItemStack(item), e, level);
     }
 
     /** 原版那几项都占上：改名（带颜色、去斜体）、描述、耐久、修理费、不毁、隐藏、模型、原版附魔 */
     static ItemStack named() {
         ItemStack s = new ItemStack(Items.IRON_SWORD);
-        s.setHoverName(Component.translatable("item.kuvalich.gram_prime").withStyle(st -> st.withColor(0xFF5500).withItalic(false))
+        KuvaItemData.setName(s, Component.translatable("item.kuvalich.gram_prime").withStyle(st -> st.withColor(0xFF5500).withItalic(false))
                 .append(Component.literal(" +3").withStyle(st -> st.withBold(true))));
-        ListTag lore = new ListTag();
-        lore.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal("第一行"))));
-        lore.add(StringTag.valueOf(Component.Serializer.toJson(Component.translatable("kuvalich.test.lore", 7))));
-        s.getOrCreateTagElement("display").put("Lore", lore);
+        s.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("第一行"), Component.translatable("kuvalich.test.lore", 7))));
         s.setDamageValue(37);
-        s.setRepairCost(5);
-        s.getOrCreateTag().putBoolean("Unbreakable", true);
-        s.getOrCreateTag().putInt("HideFlags", 3);
-        s.getOrCreateTag().putInt("CustomModelData", 12);
-        s.enchant(Enchantments.SHARPNESS, 4);
-        s.enchant(Enchantments.UNBREAKING, 2);
+        s.set(DataComponents.REPAIR_COST, 5);
+        s.set(DataComponents.UNBREAKABLE, new Unbreakable(true));
+        s.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(12));
+        KuvaTestKit.enchant(s, Enchantments.SHARPNESS, 4);
+        KuvaTestKit.enchant(s, Enchantments.UNBREAKING, 2);
+        // HideFlags 3：附魔和属性修饰符不进提示框，1.21.1 拆成这两个组件各自的开关
+        s.set(DataComponents.ENCHANTMENTS, s.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).withTooltip(false));
+        s.set(DataComponents.ATTRIBUTE_MODIFIERS,
+                s.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).withTooltip(false));
         return s;
     }
 
     /** 武器里有一张卡的 id 没注册（装着这张卡的模组被卸了），另一张带着没注册的附魔 */
     static ItemStack withUnknownModule() {
         ItemStack s = fullWeapon();
-        ListTag list = s.getOrCreateTag().getCompound(WEAPON_MODULES).getList("modules", Tag.TAG_COMPOUND);
+        ListTag list = KuvaItemData.getListCopy(s, WEAPON_MODULES, "modules", Tag.TAG_COMPOUND);
         list.set(7, unknownItem());
         CompoundTag partial = list.getCompound(6);
-        addUnknownEnchant(partial.getCompound("tag"));
+        CompoundTag components = partial.getCompound("components");
+        partial.put("components", components);
+        addUnknownEnchant(components);
+        KuvaItemData.updateSub(s, WEAPON_MODULES, b -> b.put("modules", list));
         return s;
     }
 
+    /**
+     * 1.21.1 的物品上放不下没注册的附魔，这里照原版读背包那样读一遍带着它的存档写法（读的时候没注册的附魔被剥掉）
+     */
     static ItemStack withUnknownEnchant(ItemStack s) {
-        addUnknownEnchant(s.getOrCreateTag());
-        return s;
+        CompoundTag saved = KuvaStackIO.save(s, KuvaTestKit.registries());
+        CompoundTag components = saved.getCompound("components");
+        saved.put("components", components);
+        addUnknownEnchant(components);
+        return ItemStack.parseOptional(KuvaTestKit.registries(), saved);
     }
 
     static CompoundTag unknownItem() {
@@ -292,13 +309,13 @@ public final class LogicGoldenTests {
         return t;
     }
 
-    static void addUnknownEnchant(CompoundTag tag) {
-        ListTag list = tag.getList("Enchantments", Tag.TAG_COMPOUND);
-        CompoundTag e = new CompoundTag();
-        e.putString("id", "othermod:ench");
-        e.putShort("lvl", (short) 2);
-        list.add(e);
-        tag.put("Enchantments", list);
+    /** 往物品的组件里加一条 {@code othermod:ench} 2 级（1.21.1 的写法：{@code minecraft:enchantments.levels}） */
+    static void addUnknownEnchant(CompoundTag components) {
+        CompoundTag ench = components.getCompound("minecraft:enchantments");
+        CompoundTag levels = ench.getCompound("levels");
+        levels.putInt("othermod:ench", 2);
+        ench.put("levels", levels);
+        components.put("minecraft:enchantments", ench);
     }
 
     private static void pinModuleLevels() {
@@ -444,7 +461,7 @@ public final class LogicGoldenTests {
             h.assertTrue(same(saved, again, "KuvaLich"),
                     "存档读回再存，KuvaLich 子树应当不变\n前 " + saved.get("KuvaLich") + "\n后 " + again.get("KuvaLich"));
         }
-        Path base = server.getServerDirectory().toPath().resolve("kuvalich-golden-base");
+        Path base = server.getServerDirectory().resolve("kuvalich-golden-base");
         for (String f : new String[]{"PlayerDataGolden_full.snbt", "PlayerDataGolden_empty.snbt"}) {
             Path old = base.resolve(f);
             if (!Files.exists(old)) {
@@ -467,7 +484,7 @@ public final class LogicGoldenTests {
     }
 
     private static CompoundTag reload(GameTestHelper h, ServerPlayer like, CompoundTag saved) {
-        ServerPlayer back = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), like.getGameProfile());
+        ServerPlayer back = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), like.getGameProfile(), ClientInformation.createDefault());
         back.load(saved);
         return back.saveWithoutId(new CompoundTag());
     }
@@ -480,7 +497,7 @@ public final class LogicGoldenTests {
 
     private static void writeSnbt(MinecraftServer server, String dir, String file, CompoundTag tag) {
         try {
-            Path d = server.getServerDirectory().toPath().resolve(dir);
+            Path d = server.getServerDirectory().resolve(dir);
             Files.createDirectories(d);
             Files.writeString(d.resolve(file), NbtUtils.structureToSnbt(tag), StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -557,8 +574,8 @@ public final class LogicGoldenTests {
         loose.add(named());
         BuiltInRegistries.ITEM.keySet().stream().filter(id -> id.getNamespace().equals(Reference.MOD_ID)).sorted()
                 .forEach(id -> loose.add(BuiltInRegistries.ITEM.get(id).getDefaultInstance()));
-        p.setItemSlot(EquipmentSlot.CHEST, enchant(Items.IRON_CHESTPLATE, KuvaLichEnchantments.ESCORT.get(), 2));
-        p.setItemSlot(EquipmentSlot.FEET, enchant(Items.IRON_BOOTS, KuvaLichEnchantments.DEATH_RESISTANCE.get(), 3));
+        p.setItemSlot(EquipmentSlot.CHEST, enchant(Items.IRON_CHESTPLATE, KuvaLichEnchantments.ESCORT, 2));
+        p.setItemSlot(EquipmentSlot.FEET, enchant(Items.IRON_BOOTS, KuvaLichEnchantments.DEATH_RESISTANCE, 3));
         p.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(KuvaLichItems.KUVA.get(), 5));
         int next = 0;
         int idx = 0;
@@ -571,16 +588,12 @@ public final class LogicGoldenTests {
             p.getEnderChestInventory().setItem(ender++, loose.get(idx++));
         }
         if (idx < loose.size()) {
-            ListTag items = new ListTag();
+            List<ItemStack> items = new ArrayList<>();
             for (int slot = 0; idx < loose.size() && slot < 27; slot++) {
-                CompoundTag t = loose.get(idx++).save(new CompoundTag());
-                t.putByte("Slot", (byte) slot);
-                items.add(t);
+                items.add(loose.get(idx++));
             }
             ItemStack box = new ItemStack(Items.SHULKER_BOX);
-            CompoundTag bet = new CompoundTag();
-            bet.put("Items", items);
-            box.getOrCreateTag().put("BlockEntityTag", bet);
+            box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
             p.getEnderChestInventory().setItem(ender, box);
         }
         h.assertTrue(idx == loose.size(), "全套存档放不下：还剩 " + (loose.size() - idx) + " 件");
@@ -589,8 +602,8 @@ public final class LogicGoldenTests {
         // structureToSnbt 会往传进去的标签里塞 data / palette，给副本
         writeSnbt(h.getLevel().getServer(), "kuvalich-golden", "SaveFixture_player.snbt", saved.copy());
         try {
-            Path d = h.getLevel().getServer().getServerDirectory().toPath().resolve("kuvalich-golden");
-            NbtIo.writeCompressed(saved, d.resolve("SaveFixture_player.dat").toFile());
+            Path d = h.getLevel().getServer().getServerDirectory().resolve("kuvalich-golden");
+            NbtIo.writeCompressed(saved, d.resolve("SaveFixture_player.dat"));
         } catch (IOException e) {
             throw new IllegalStateException("写不了 SaveFixture_player.dat", e);
         }
@@ -608,7 +621,7 @@ public final class LogicGoldenTests {
     @GameTest(template = "empty", batch = SAVES, timeoutTicks = 40)
     public static void saveReadback(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
-        Path in = server.getServerDirectory().toPath().resolve("kuvalich-saves-in");
+        Path in = server.getServerDirectory().resolve("kuvalich-saves-in");
         if (!Files.isDirectory(in)) {
             h.succeed();
             return;
@@ -624,11 +637,11 @@ public final class LogicGoldenTests {
             String name = f.getFileName().toString().replaceAll("\\.(snbt|dat)$", "");
             CompoundTag tag;
             try {
-                tag = f.toString().endsWith(".dat") ? NbtIo.readCompressed(f.toFile()) : readSnbt(h, f);
+                tag = f.toString().endsWith(".dat") ? NbtIo.readCompressed(f, NbtAccounter.unlimitedHeap()) : readSnbt(h, f);
             } catch (IOException e) {
                 throw new IllegalStateException("读不了 " + f, e);
             }
-            ServerPlayer first = loaded(h, tag);
+            ServerPlayer first = loaded(h, upgraded(tag));
             LogicText a = new LogicText("save_" + name).alias(first.getUUID(), "玩家");
             exportPlayer(a, "玩家", first);
             a.write(server);
@@ -644,10 +657,19 @@ public final class LogicGoldenTests {
         h.succeed();
     }
 
+    /**
+     * 原版读玩家档那样过一遍修复器。这个目录只放 1.20.1 存的档，档里没写版本的按 1.20.1 算；
+     * 读进来再存出来的那份不经过这里（saveWithoutId 不写版本，再修一遍会把新格式当旧的改）
+     */
+    private static CompoundTag upgraded(CompoundTag tag) {
+        int version = NbtUtils.getDataVersion(tag, KuvaStackIO.LEGACY_DATA_VERSION);
+        return DataFixTypes.PLAYER.updateToCurrentVersion(DataFixers.getDataFixer(), tag, version);
+    }
+
     private static ServerPlayer loaded(GameTestHelper h, CompoundTag tag) {
         // 档里的 UUID 原样用，别名才对得上
         java.util.UUID id = tag.hasUUID("UUID") ? tag.getUUID("UUID") : java.util.UUID.randomUUID();
-        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), new com.mojang.authlib.GameProfile(id, "kl_save"));
+        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), new com.mojang.authlib.GameProfile(id, "kl_save"), ClientInformation.createDefault());
         p.load(tag);
         return p;
     }
@@ -680,9 +702,9 @@ public final class LogicGoldenTests {
     private static ItemStack panelWithCard() {
         ItemStack s = panel(0.0D, 1.0D);
         ListTag list = new ListTag();
-        list.add(module(KuvaLichItems.ITEM_COMMON_MODULE.get(), "pressure_point", "meleeDamage", 1.2D, 0).save(new CompoundTag()));
+        list.add(KuvaStackIO.save(module(KuvaLichItems.ITEM_COMMON_MODULE.get(), "pressure_point", "meleeDamage", 1.2D, 0), KuvaTestKit.registries()));
         for (int i = 1; i < 8; i++) {
-            list.add(ItemStack.EMPTY.save(new CompoundTag()));
+            list.add(KuvaStackIO.save(ItemStack.EMPTY, KuvaTestKit.registries()));
         }
         KuvaItemData.updateSub(s, WEAPON_MODULES, b -> b.put("modules", list));
         return s;
@@ -734,12 +756,12 @@ public final class LogicGoldenTests {
                     new Weapon("面板×3", () -> panel(0.0D, 1.0D), false),
                     new Weapon("面板+先攻I", () -> {
                         ItemStack s = panel(0.0D, 1.0D);
-                        s.enchant(KuvaLichEnchantments.FIRST_STRIKE.get(), 1);
+                        KuvaTestKit.enchant(s, KuvaLichEnchantments.FIRST_STRIKE, 1);
                         return s;
                     }, false),
                     new Weapon("面板+致命III 目标半血", () -> {
                         ItemStack s = panel(0.0D, 1.0D);
-                        s.enchant(KuvaLichEnchantments.LETHAL.get(), 3);
+                        KuvaTestKit.enchant(s, KuvaLichEnchantments.LETHAL, 3);
                         return s;
                     }, true),
                     new Weapon("面板必暴击×2", () -> panel(1.0D, 2.0D), false),
@@ -791,7 +813,7 @@ public final class LogicGoldenTests {
             out.line("通用伤害 → 猪 | " + hit(g, g.damageSources().generic(), 10.0F));
             g.discard();
             LivingEntity shot = dummy(h, EntityType.PIG, at);
-            Arrow arrow = new Arrow(h.getLevel(), p);
+            Arrow arrow = new Arrow(h.getLevel(), p, new ItemStack(Items.ARROW), null);
             out.line("玩家的箭（手持面板剑）→ 猪 | " + hit(shot, p.damageSources().arrow(arrow, p), 10.0F));
             shot.discard();
             arrow.discard();
@@ -800,7 +822,7 @@ public final class LogicGoldenTests {
             for (boolean fullHp : new boolean[]{true, false}) {
                 p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 LivingEntity e = dummy(h, EntityType.ZOMBIE, at);
-                e.setItemSlot(EquipmentSlot.CHEST, enchant(Items.IRON_CHESTPLATE, KuvaLichEnchantments.ESCORT.get(), 3));
+                e.setItemSlot(EquipmentSlot.CHEST, enchant(Items.IRON_CHESTPLATE, KuvaLichEnchantments.ESCORT, 3));
                 if (!fullHp) {
                     e.setHealth(HP - 1.0F);
                 }
@@ -820,7 +842,7 @@ public final class LogicGoldenTests {
             shielded.invulnerableTime = 0;
             shielded.setAbsorptionAmount(0.0F);
             out.line("摔落 → 玩家（摔落减免卡）| " + hit(shielded, shielded.damageSources().fall(), 8.0F));
-            resist.setItemSlot(EquipmentSlot.FEET, enchant(Items.IRON_BOOTS, KuvaLichEnchantments.DEATH_RESISTANCE.get(), 3));
+            resist.setItemSlot(EquipmentSlot.FEET, enchant(Items.IRON_BOOTS, KuvaLichEnchantments.DEATH_RESISTANCE, 3));
             resist.giveExperiencePoints(5000);
             resist.setHealth(10.0F);
             int xp0 = resist.totalExperience;
@@ -866,9 +888,9 @@ public final class LogicGoldenTests {
             h.assertTrue(e != null, "造不出 " + type);
             float half = e.getMaxHealth() / 2.0F;
             e.setHealth(half);
-            MobEffects.HEAL.applyInstantenousEffect(null, null, e, 0, 1.0D);
+            MobEffects.HEAL.value().applyInstantenousEffect(null, null, e, 0, 1.0D);
             float healed = e.getHealth() - half;
-            out.line(BuiltInRegistries.ENTITY_TYPE.getKey(type) + " | 亡灵 " + (e.getMobType() == MobType.UNDEAD)
+            out.line(BuiltInRegistries.ENTITY_TYPE.getKey(type) + " | 亡灵 " + e.getType().is(EntityTypeTags.UNDEAD)
                     + " | 水下呼吸 " + e.canBreatheUnderwater()
                     + " | 瞬间治疗 " + (healed > 0 ? "加血" : healed < 0 ? "扣血" : "不变"));
             e.discard();
@@ -881,29 +903,29 @@ public final class LogicGoldenTests {
         BlockPos abs = h.absolutePos(rel);
         int[] last = {-1};
         // 钉在 HIGH 档最前面：开发环境的 Curios 在 Forge 的 HIGHEST 档按时运把经验重抽一遍，钉在 HIGHEST 会被它盖掉
-        KuvaEventBus.Handle pin = KuvaBus.get().on(BlockEvent.BreakEvent.class, EventPriority.HIGH, false, -1000, e -> {
-            if (e.getPos().equals(abs) && e.getExpToDrop() > 0) {
-                e.setExpToDrop(60);
+        KuvaEventBus.Handle pin = KuvaBus.get().on(BlockExperienceEvent.class, EventPriority.HIGH, false, -1000, e -> {
+            if (e.getPos().equals(abs) && e.getDroppedExperience() > 0) {
+                e.setDroppedExperience(60);
             }
         });
         // 事件里最后的数：排在灭骸附魔（LOWEST、order 1）之后
-        KuvaEventBus.Handle probe = KuvaBus.get().on(BlockEvent.BreakEvent.class, EventPriority.LOWEST, true, 1000, e -> {
+        KuvaEventBus.Handle probe = KuvaBus.get().on(BlockExperienceEvent.class, EventPriority.LOWEST, true, 1000, e -> {
             if (e.getPos().equals(abs)) {
-                last[0] = e.getExpToDrop();
+                last[0] = e.getDroppedExperience();
             }
         });
         try {
             out.kv("expMultiplier", ModConfig.KUVA_LICH.expMultiplier.get());
             List<ItemStack> tools = new ArrayList<>();
             tools.add(new ItemStack(Items.DIAMOND_PICKAXE));
-            tools.add(enchant(Items.DIAMOND_PICKAXE, KuvaLichEnchantments.REQUIEM_DESTROYED.get(), 1));
-            tools.add(enchant(Items.DIAMOND_PICKAXE, KuvaLichEnchantments.EXPERIENCE_COLLECTOR.get(), 1));
-            tools.add(enchant(Items.DIAMOND_PICKAXE, KuvaLichEnchantments.EXPERIENCE_COLLECTOR.get(), 3));
-            ItemStack both = enchant(Items.DIAMOND_PICKAXE, KuvaLichEnchantments.REQUIEM_DESTROYED.get(), 1);
-            both.enchant(KuvaLichEnchantments.EXPERIENCE_COLLECTOR.get(), 2);
+            tools.add(enchant(Items.DIAMOND_PICKAXE, KuvaLichEnchantments.REQUIEM_DESTROYED, 1));
+            tools.add(enchant(Items.DIAMOND_PICKAXE, KuvaLichEnchantments.EXPERIENCE_COLLECTOR, 1));
+            tools.add(enchant(Items.DIAMOND_PICKAXE, KuvaLichEnchantments.EXPERIENCE_COLLECTOR, 3));
+            ItemStack both = enchant(Items.DIAMOND_PICKAXE, KuvaLichEnchantments.REQUIEM_DESTROYED, 1);
+            KuvaTestKit.enchant(both, KuvaLichEnchantments.EXPERIENCE_COLLECTOR, 2);
             tools.add(both);
             ItemStack silk = enchant(Items.DIAMOND_PICKAXE, Enchantments.SILK_TOUCH, 1);
-            silk.enchant(KuvaLichEnchantments.EXPERIENCE_COLLECTOR.get(), 2);
+            KuvaTestKit.enchant(silk, KuvaLichEnchantments.EXPERIENCE_COLLECTOR, 2);
             tools.add(silk);
             for (ItemStack tool : tools) {
                 h.setBlock(rel, KuvaLichBlocks.REQUIEM_ORE.get());

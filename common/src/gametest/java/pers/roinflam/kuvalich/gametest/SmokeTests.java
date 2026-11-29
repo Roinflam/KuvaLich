@@ -5,15 +5,15 @@ import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
 import pers.roinflam.kuvalich.comm.LichLook;
@@ -75,10 +75,10 @@ public final class SmokeTests {
         // ---- 玄骸状态
         LichStatePacket state = new LichStatePacket(LichState.PRESENT, WaitReason.BUSY, "Drokag Tuzz", -123456, 7, 4,
                 640, 2, 3, 95, 5, true);
-        FriendlyByteBuf buf = newBuf();
+        RegistryFriendlyByteBuf buf = newBuf();
         LichStatePacket.encode(state, buf);
         byte[] stateBytes = bytes(buf);
-        LichStatePacket state2 = LichStatePacket.decode(new FriendlyByteBuf(Unpooled.wrappedBuffer(stateBytes)));
+        LichStatePacket state2 = LichStatePacket.decode(KuvaTestKit.buf(Unpooled.wrappedBuffer(stateBytes)));
         h.assertTrue(state2.state == LichState.PRESENT && state2.waitReason == WaitReason.BUSY, "状态包：状态和等待原因");
         h.assertTrue("Drokag Tuzz".equals(state2.name) && state2.seed == -123456, "状态包：名字和种子");
         h.assertTrue(state2.weapon == 7 && state2.rank == 4 && state2.ragePermille == 640, "状态包：武器、等级、怒气");
@@ -115,7 +115,7 @@ public final class SmokeTests {
         buf = newBuf();
         LichArchivePacket.encode(new LichArchivePacket(data), buf);
         byte[] archiveBytes = bytes(buf);
-        LichArchivePacket.Data d2 = LichArchivePacket.decode(new FriendlyByteBuf(Unpooled.wrappedBuffer(archiveBytes))).data();
+        LichArchivePacket.Data d2 = LichArchivePacket.decode(KuvaTestKit.buf(Unpooled.wrappedBuffer(archiveBytes))).data();
         h.assertTrue("Drokag Tuzz".equals(d2.state().name) && d2.state().rank == 4, "档案：内嵌的状态");
         h.assertTrue("minecraft:plains".equals(d2.birthBiome()) && "minecraft:overworld".equals(d2.birthDim()), "档案：出生地");
         h.assertTrue(d2.weaponStack().is(Items.IRON_SWORD) && d2.weaponLvMin() == 12 && d2.weaponLvMax() == 34, "档案：武器");
@@ -154,7 +154,7 @@ public final class SmokeTests {
         buf = newBuf();
         KuvaCommPacket.encode(lichLine, buf);
         byte[] commBytes = bytes(buf);
-        KuvaCommPacket c2 = KuvaCommPacket.decode(new FriendlyByteBuf(Unpooled.wrappedBuffer(commBytes)));
+        KuvaCommPacket c2 = KuvaCommPacket.decode(KuvaTestKit.buf(Unpooled.wrappedBuffer(commBytes)));
         h.assertTrue(c2.speaker == CommSpeaker.LICH && c2.flags == 9 && c2.holdMs == 2500, "通讯：发言人、标志、停留");
         h.assertTrue(c2.name != null && "Drokag Tuzz".equals(c2.name.getString()), "通讯：名牌");
         h.assertTrue(lichLine.line.getString().equals(c2.line.getString()), "通讯：台词");
@@ -222,7 +222,7 @@ public final class SmokeTests {
             full.add(st);
         }
         LichArchivePacket.Data data = archiveWith(state, full.size(), full);
-        FriendlyByteBuf buf = encoded(data);
+        RegistryFriendlyByteBuf buf = encoded(data);
         int size = buf.readableBytes();
         h.assertTrue(size < LichArchivePacket.MAX_CONFISCATED_BYTES + 4096, "没收物品：整包应当在字节预算以内，实际 " + size);
         LichArchivePacket.Data d2 = LichArchivePacket.decode(buf).data();
@@ -369,30 +369,30 @@ public final class SmokeTests {
         h.succeed();
     }
 
-    private static FriendlyByteBuf newBuf() {
-        return new FriendlyByteBuf(Unpooled.buffer());
+    private static RegistryFriendlyByteBuf newBuf() {
+        return KuvaTestKit.buf(Unpooled.buffer());
     }
 
-    private static byte[] bytes(FriendlyByteBuf buf) {
+    private static byte[] bytes(RegistryFriendlyByteBuf buf) {
         byte[] out = new byte[buf.readableBytes()];
         buf.getBytes(buf.readerIndex(), out);
         return out;
     }
 
-    private static FriendlyByteBuf encodedState(LichStatePacket msg) {
-        FriendlyByteBuf buf = newBuf();
+    private static RegistryFriendlyByteBuf encodedState(LichStatePacket msg) {
+        RegistryFriendlyByteBuf buf = newBuf();
         LichStatePacket.encode(msg, buf);
         return buf;
     }
 
-    private static FriendlyByteBuf encoded(LichArchivePacket.Data data) {
-        FriendlyByteBuf buf = newBuf();
+    private static RegistryFriendlyByteBuf encoded(LichArchivePacket.Data data) {
+        RegistryFriendlyByteBuf buf = newBuf();
         LichArchivePacket.encode(new LichArchivePacket(data), buf);
         return buf;
     }
 
-    private static FriendlyByteBuf encodedComm(KuvaCommPacket msg) {
-        FriendlyByteBuf buf = newBuf();
+    private static RegistryFriendlyByteBuf encodedComm(KuvaCommPacket msg) {
+        RegistryFriendlyByteBuf buf = newBuf();
         KuvaCommPacket.encode(msg, buf);
         return buf;
     }
