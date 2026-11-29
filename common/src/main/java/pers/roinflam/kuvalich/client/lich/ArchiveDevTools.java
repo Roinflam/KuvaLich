@@ -26,6 +26,7 @@ import pers.roinflam.kuvalich.nemesis.WaitReason;
 import pers.roinflam.kuvalich.network.packet.CodexGiveItemPacket;
 import pers.roinflam.kuvalich.network.packet.LichArchivePacket;
 import pers.roinflam.kuvalich.network.packet.LichStatePacket;
+import pers.roinflam.kuvalich.utils.KuvaEnchants;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.platform.Services;
 
@@ -423,8 +424,9 @@ public final class ArchiveDevTools {
         } else {
             for (int i = 0; i < demoTaken; i++) {
                 ItemStack s = pool[i % pool.length].copy();
-                if (i % 5 == 1 && s.isEnchantable()) {
-                    s.enchant(Enchantments.UNBREAKING, 3);
+                if (i % 5 == 1 && s.isEnchantable() && Minecraft.getInstance().level != null) {
+                    KuvaEnchants.holder(Minecraft.getInstance().level.registryAccess(), Enchantments.UNBREAKING)
+                            .ifPresent(h -> s.enchant(h, 3));
                 }
                 taken.add(s);
             }

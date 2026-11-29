@@ -373,7 +373,8 @@ public final class LichNameplates {
         ps.pushPose();
         ps.translate(0.0F, lift, 0.0F);
         Matrix4f proj = RenderSystem.getProjectionMatrix();
-        PROJ_POSE.set(proj).mul(ps.last().pose());
+        // 1.21.1 实体渲染的姿势矩阵不带相机旋转，旋转在模型视图里
+        PROJ_POSE.set(proj).mul(RenderSystem.getModelViewMatrix()).mul(ps.last().pose());
         ps.popPose();
         CLIP.set(0.0F, 0.0F, 0.0F, 1.0F).mul(PROJ_POSE);
         if (CLIP.w <= 0.05F) {
@@ -416,7 +417,8 @@ public final class LichNameplates {
 
     /** 脚底往上 {@code lift} 格那一点投到屏幕上的 y（GUI 像素）；在镜头后面时当作屏幕最下沿 */
     private static float screenY(PoseStack ps, Minecraft mc, float lift) {
-        CLIP_Y.set(0.0F, lift, 0.0F, 1.0F).mul(ps.last().pose()).mul(RenderSystem.getProjectionMatrix());
+        CLIP_Y.set(0.0F, lift, 0.0F, 1.0F).mul(ps.last().pose()).mul(RenderSystem.getModelViewMatrix())
+                .mul(RenderSystem.getProjectionMatrix());
         float gh = mc.getWindow().getGuiScaledHeight();
         return CLIP_Y.w <= 0.05F ? gh : (0.5F - CLIP_Y.y / CLIP_Y.w * 0.5F) * gh;
     }
@@ -612,7 +614,7 @@ public final class LichNameplates {
         if (e instanceof KuvaSlaveEntity && !(e instanceof KuvaLarvlingEntity)) {
             return THRALL_HEAD_TOP * e.getScale();
         }
-        return e.getType().getDimensions().height * e.getScale();
+        return e.getType().getDimensions().height() * e.getScale();
     }
 
     /**

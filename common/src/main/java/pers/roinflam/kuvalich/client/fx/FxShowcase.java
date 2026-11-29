@@ -264,9 +264,9 @@ public final class FxShowcase {
         ps.translate(0.0F, cy, 0.0F);
         ps.scale(KuvaRenderTypes.RIM_HULL_SCALE, KuvaRenderTypes.RIM_HULL_SCALE, KuvaRenderTypes.RIM_HULL_SCALE);
         ps.translate(0.0F, -cy, 0.0F);
-        float r = ((rimRgb >> 16) & 0xFF) / 255.0F, g = ((rimRgb >> 8) & 0xFF) / 255.0F, b = (rimRgb & 0xFF) / 255.0F;
+        int argb = (Mth.clamp(Math.round(alpha * 255.0F), 0, 255) << 24) | (rimRgb & 0xFFFFFF);
         model.renderToBuffer(ps, event.getMultiBufferSource().getBuffer(KuvaRenderTypes.rimHull()), 0xF000F0,
-                OverlayTexture.NO_OVERLAY, r, g, b, alpha);
+                OverlayTexture.NO_OVERLAY, argb);
         ps.popPose();
     }
 }

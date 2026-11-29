@@ -104,7 +104,7 @@ public final class KuvaFxDirector {
         if (level == null) {
             return 1.0F;
         }
-        float pt = Minecraft.getInstance().getFrameTime();
+        float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         // getSkyDarken(pt) 名字是「变暗」，实际是天空亮度：正午 1.0、夜里 0.2
         float day = Mth.clamp((level.getSkyDarken(pt) - 0.2F) / 0.8F, 0.0F, 1.0F);
         if (day <= 0.0F) {

@@ -22,10 +22,11 @@ import net.minecraft.client.renderer.texture.TextureManager;
  *       雾团互相叠也不出硬边。</li>
  * </ul>
  *
- * <p>{@code end} 里一定要把混合函数和深度写入还原：Forge 把自定义类型排在原版之后画，状态会漏给后面的东西。
+ * <p>1.21.1 的粒子类型没有 {@code end}：粒子引擎画完会关混合、开深度写入，混合函数留着不管，
+ * 由 {@code LevelStageShim} 在粒子阶段一开头还原。着色器 json 也不再带混合方式，混合全靠这里设。
  * 粒子引擎在每个类型 {@code begin} 之前设一次原版粒子着色器，我们在自己的 {@code begin} 里覆盖掉。</p>
  *
- * <p>同为自定义类型时，Forge 按对象的身份哈希排先后。暗的雾应该先画、亮的光叠在它上面才显得「发光」，
+ * <p>同为自定义类型时，NeoForge 按对象的身份哈希排先后。暗的雾应该先画、亮的光叠在它上面才显得「发光」，
  * 所以建 {@link #SOFT} 时挑一个哈希比 {@link #ADDITIVE} 小的实例。</p>
  */
 public final class KuvaParticleRenderTypes {
@@ -45,7 +46,7 @@ public final class KuvaParticleRenderTypes {
         return s;
     }
 
-    private static void begin(BufferBuilder buffer, ShaderInstance shader, boolean additive) {
+    private static BufferBuilder begin(Tesselator tesselator, ShaderInstance shader, boolean additive) {
         // 资源重载时着色器没建成：已经生成的粒子退回原版粒子着色器画完余下的寿命
         ShaderInstance sh = shader != null ? shader : GameRenderer.getParticleShader();
         RenderSystem.setShader(() -> sh);
@@ -57,24 +58,13 @@ public final class KuvaParticleRenderTypes {
         } else {
             RenderSystem.defaultBlendFunc();
         }
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-    }
-
-    private static void end(Tesselator tesselator) {
-        tesselator.end();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.depthMask(true);
+        return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
     }
 
     private static final class Additive implements ParticleRenderType {
         @Override
-        public void begin(BufferBuilder buffer, TextureManager textureManager) {
-            KuvaParticleRenderTypes.begin(buffer, KuvaParticleShaders.additive(), true);
-        }
-
-        @Override
-        public void end(Tesselator tesselator) {
-            KuvaParticleRenderTypes.end(tesselator);
+        public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
+            return KuvaParticleRenderTypes.begin(tesselator, KuvaParticleShaders.additive(), true);
         }
 
         @Override
@@ -85,13 +75,8 @@ public final class KuvaParticleRenderTypes {
 
     private static final class Soft implements ParticleRenderType {
         @Override
-        public void begin(BufferBuilder buffer, TextureManager textureManager) {
-            KuvaParticleRenderTypes.begin(buffer, KuvaParticleShaders.soft(), false);
-        }
-
-        @Override
-        public void end(Tesselator tesselator) {
-            KuvaParticleRenderTypes.end(tesselator);
+        public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
+            return KuvaParticleRenderTypes.begin(tesselator, KuvaParticleShaders.soft(), false);
         }
 
         @Override

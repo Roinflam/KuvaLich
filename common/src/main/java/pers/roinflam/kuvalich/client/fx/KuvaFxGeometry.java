@@ -2,18 +2,18 @@ package pers.roinflam.kuvalich.client.fx;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
 import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
+import pers.roinflam.kuvalich.client.LevelStageShim;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 
 import java.util.ArrayList;
@@ -142,11 +142,10 @@ public final class KuvaFxGeometry {
         if (ACTIVE.isEmpty()) {
             return;
         }
-        Minecraft mc = Minecraft.getInstance();
         Camera cam = event.getCamera();
         boolean additive = EffectsDisplayConfig.additiveGlow() && KuvaParticleShaders.geometry() != null;
         RenderType type = additive ? typeAdd() : typeTranslucent();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buffers = LevelStageShim.buffers();
 
         Ctx ctx = CTX;
         ctx.vc = buffers.getBuffer(type);
@@ -164,9 +163,9 @@ public final class KuvaFxGeometry {
 
         // 天气阶段里原版已经把相机旋转乘进了全局模型视图矩阵（画云时压的栈，画完边界才弹），
         // 顶点又按事件给的姿态矩阵变换一遍就转了两次；这里临时把全局的换成单位阵，哪个阶段调都一样
-        PoseStack mv = RenderSystem.getModelViewStack();
-        mv.pushPose();
-        mv.setIdentity();
+        Matrix4fStack mv = RenderSystem.getModelViewStack();
+        mv.pushMatrix();
+        mv.identity();
         RenderSystem.applyModelViewMatrix();
         try {
             double cull2 = KuvaFxDirector.LOD_CULL_DIST * KuvaFxDirector.LOD_CULL_DIST;
@@ -187,7 +186,7 @@ public final class KuvaFxGeometry {
             }
             buffers.endBatch(type);
         } finally {
-            mv.popPose();
+            mv.popMatrix();
             RenderSystem.applyModelViewMatrix();
         }
     }

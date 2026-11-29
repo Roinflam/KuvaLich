@@ -351,12 +351,12 @@ public class LichArchiveScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double delta) {
+    public boolean mouseScrolled(double mx, double my, double scrollX, double delta) {
         if (dossier.takenOpen) {
             dossier.panelScroll(delta);
             return true;
         }
-        return super.mouseScrolled(mx, my, delta);
+        return super.mouseScrolled(mx, my, scrollX, delta);
     }
 
     /** 开、关「查看全部」的轻响，和冒险指南点按的那一声相同 */

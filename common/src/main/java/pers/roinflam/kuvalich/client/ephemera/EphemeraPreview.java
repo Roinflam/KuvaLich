@@ -1,9 +1,11 @@
 package pers.roinflam.kuvalich.client.ephemera;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
@@ -120,9 +122,9 @@ public final class EphemeraPreview {
         try {
             // 半透明的托底先画，加法的光再叠上去；同一批里离镜头远的先画
             draw(m, STAGING.layer(EphemeraStaging.TRANSLUCENT), behind[EphemeraStaging.TRANSLUCENT], front, cx, feetY, unit,
-                    KuvaParticleShaders.soft());
+                    KuvaParticleShaders.soft(), false);
             draw(m, STAGING.layer(EphemeraStaging.ADDITIVE), behind[EphemeraStaging.ADDITIVE], front, cx, feetY, unit,
-                    KuvaParticleShaders.additive());
+                    KuvaParticleShaders.additive(), true);
         } finally {
             mc.gameRenderer.lightTexture().turnOffLightLayer();
             RenderSystem.depthMask(true);
@@ -133,7 +135,7 @@ public final class EphemeraPreview {
     }
 
     private static void draw(Matrix4f m, EphemeraStaging.Layer l, boolean[] back, boolean front, float cx, float feetY, float unit,
-                             ShaderInstance shader) {
+                             ShaderInstance shader, boolean additive) {
         int n = l.quads();
         if (n == 0) {
             return;
@@ -149,8 +151,13 @@ public final class EphemeraPreview {
         }
         ShaderInstance s = shader != null ? shader : GameRenderer.getParticleShader();
         RenderSystem.setShader(() -> s);
-        BufferBuilder bb = Tesselator.getInstance().getBuilder();
-        bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+        // 1.20.1 的混合方式写在着色器 json 里，1.21.1 不读了；退回原版着色器时照旧按普通透明画
+        if (additive && shader != null) {
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        } else {
+            RenderSystem.defaultBlendFunc();
+        }
+        BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
         float[] p = l.positions();
         int[] c = l.colors();
         float[] uv = l.uvs();
@@ -167,7 +174,10 @@ public final class EphemeraPreview {
                         .setColor((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, argb >>> 24).setLight(0xF000F0);
             }
         }
-        BufferUploader.drawWithShader(bb.end());
+        MeshData mesh = bb.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
     }
 
     /** 站在原点、面朝屏幕不动的假宿主 */

@@ -20,8 +20,8 @@ import java.util.function.Consumer;
  *   <li>{@code kl_fx_add}：几何图元（位置 + 颜色）的加法着色器，写法同原版闪电。</li>
  * </ul>
  *
- * <p>混合方式写在各自的 json 里：着色器每次应用都会套一遍 json 里的混合方式（和上一次不同时），
- * 所以只靠渲染状态设 {@code blendFunc} 不可靠，混合必须和着色器一致。</p>
+ * <p>1.21.1 的着色器 json 不再带混合方式，混合由用它的地方给：粒子在 {@link KuvaParticleRenderTypes} 的 {@code begin} 里设，
+ * 几何走渲染类型的透明状态（加法用 {@code LIGHTNING_TRANSPARENCY}），界面预览自己设。</p>
  *
  * <p>建失败（资源出错、光影包接管）时对应的值保持 null，粒子和几何退回原版着色器的透明混合，日志记一次。</p>
  */

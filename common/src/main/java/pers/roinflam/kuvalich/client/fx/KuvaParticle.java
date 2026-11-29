@@ -235,10 +235,18 @@ public class KuvaParticle extends TextureSheetParticle {
         setBoundingBox(new AABB(x - h, y - h, z - h, x + h, y + h, z + h));
     }
 
-    // Forge 给 Particle 加的方法，故意不写 @Override：Forge 上照常覆写，原版没有粒子剔除，别的平台上没人调也无妨
-    public boolean shouldCull() {
-        // 拉长的火花：中心出屏时整条还该看得见，干脆不剔除（数量本来就少）
-        return orient != KuvaParticles.Orient.VELOCITY;
+    private static final AABB NEVER_CULL = new AABB(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY,
+            Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
+
+    // NeoForge 给 Particle 加的剔除框，故意不写 @Override：原版没有粒子剔除，Fabric 上没人调也无妨。
+    // 不是拉长火花时照抄 SingleQuadParticle 的写法，那里没法调 super
+    public AABB getRenderBoundingBox(float partialTicks) {
+        // 拉长的火花：中心出屏时整条还该看得见，干脆不剔除（数量本来就少）。六个分量全是无穷时视锥判定直接放行
+        if (orient == KuvaParticles.Orient.VELOCITY) {
+            return NEVER_CULL;
+        }
+        float size = getQuadSize(partialTicks);
+        return new AABB(x - size, y - size, z - size, x + size, y + size, z + size);
     }
 
     // ==================== 外观 ====================

@@ -232,7 +232,7 @@ public final class LichPuppet {
      * 原版物品栏画人物也是只缩放位置矩阵；这里法线另外只翻 z，灯的方向就还是按「z 朝观众」写
      */
     private static void mirrorScale(PoseStack ps, float s) {
-        ps.mulPoseMatrix(new Matrix4f().scaling(s, s, -s));
+        ps.last().pose().mul(new Matrix4f().scaling(s, s, -s));
         ps.last().normal().scale(1.0F, 1.0F, -1.0F);
     }
 
@@ -388,7 +388,7 @@ public final class LichPuppet {
          */
         @Override
         public double getTick(Object entity) {
-            return wallTicks() - Minecraft.getInstance().getFrameTime();
+            return wallTicks() - Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         }
     }
 }

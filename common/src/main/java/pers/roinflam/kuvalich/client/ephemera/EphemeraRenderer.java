@@ -25,6 +25,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -35,6 +36,7 @@ import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.bus.event.client.LevelEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
+import pers.roinflam.kuvalich.client.LevelStageShim;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.fx.KuvaParticleShaders;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
@@ -298,12 +300,12 @@ public final class EphemeraRenderer {
         if (trans.quads() == 0 && add.quads() == 0) {
             return;
         }
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buffers = LevelStageShim.buffers();
         Matrix4f m = poseStack.last().pose();
         // 同 KuvaStateFx：粒子阶段全局模型视图矩阵里可能已经乘了相机旋转，临时换成单位阵，免得转两次
-        PoseStack mv = RenderSystem.getModelViewStack();
-        mv.pushPose();
-        mv.setIdentity();
+        Matrix4fStack mv = RenderSystem.getModelViewStack();
+        mv.pushMatrix();
+        mv.identity();
         RenderSystem.applyModelViewMatrix();
         try {
             flush(buffers, typeTranslucent(), trans, m, backToFront(trans));
@@ -311,7 +313,7 @@ public final class EphemeraRenderer {
                 flush(buffers, typeAdd(), add, m, null);
             }
         } finally {
-            mv.popPose();
+            mv.popMatrix();
             RenderSystem.applyModelViewMatrix();
         }
     }
