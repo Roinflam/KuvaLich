@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import pers.roinflam.kuvalich.mercy.MercyCameraPath;
 
 /**
@@ -11,7 +11,7 @@ import pers.roinflam.kuvalich.mercy.MercyCameraPath;
  * 配置还没加载时直接 {@code get()} 会抛异常，缓存的默认值保证任何时候都能读。
  * 改文件后 Forge 的文件监视触发 Reloading，不用重启。</p>
  *
- * <p>只有 ForgeConfigSpec，不引用客户端类：专用服上 CLIENT 配置永远不加载，值一直是默认值。
+ * <p>只有 ModConfigSpec，不引用客户端类：专用服上 CLIENT 配置永远不加载，值一直是默认值。
  * 服务端演出的强度只在客户端裁：服务端照发效果包，客户端按这些选项丢层。</p>
  */
 public final class EffectsDisplayConfig {
@@ -44,39 +44,39 @@ public final class EffectsDisplayConfig {
         OFF
     }
 
-    private static ForgeConfigSpec.EnumValue<Intensity> intensity;
-    private static ForgeConfigSpec.BooleanValue additiveGlow;
-    private static ForgeConfigSpec.BooleanValue screenEffects;
-    private static ForgeConfigSpec.BooleanValue screenFlash;
-    private static ForgeConfigSpec.DoubleValue uiVolume;
-    private static ForgeConfigSpec.BooleanValue lichAlert;
-    private static ForgeConfigSpec.BooleanValue damageNumberPop;
-    private static ForgeConfigSpec.BooleanValue commHud;
-    private static ForgeConfigSpec.BooleanValue commChatCopy;
-    private static ForgeConfigSpec.DoubleValue commGhost;
-    private static ForgeConfigSpec.BooleanValue commStatic;
-    private static ForgeConfigSpec.BooleanValue combatSoundPlus;
-    private static ForgeConfigSpec.BooleanValue thrallAlert;
-    private static ForgeConfigSpec.BooleanValue thrallOutline;
-    private static ForgeConfigSpec.BooleanValue thrallMarker;
-    private static ForgeConfigSpec.BooleanValue lichEdgePulse;
-    private static ForgeConfigSpec.BooleanValue lichMutter;
-    private static ForgeConfigSpec.BooleanValue lichNameplates;
-    private static ForgeConfigSpec.BooleanValue archiveIntro;
-    private static ForgeConfigSpec.BooleanValue mercyCamera;
-    private static ForgeConfigSpec.EnumValue<MercyCameraPath.Motion> mercyCameraMotion;
-    private static ForgeConfigSpec.BooleanValue thrallThirdPerson;
-    private static ForgeConfigSpec.BooleanValue thrallPushIn;
-    private static ForgeConfigSpec.BooleanValue mercyShortOutro;
-    private static ForgeConfigSpec.BooleanValue mercyHitstop;
-    private static ForgeConfigSpec.DoubleValue mercyShake;
-    private static ForgeConfigSpec.BooleanValue mercyVanillaModel;
-    private static ForgeConfigSpec.BooleanValue mercyRankupSound;
-    private static ForgeConfigSpec.BooleanValue kuvaStateFx;
-    private static ForgeConfigSpec.BooleanValue hudNotices;
-    private static ForgeConfigSpec.EnumValue<EphemeraMode> ephemera;
-    private static ForgeConfigSpec.IntValue ephemeraMaxVisible;
-    private static ForgeConfigSpec.IntValue ephemeraDistance;
+    private static ModConfigSpec.EnumValue<Intensity> intensity;
+    private static ModConfigSpec.BooleanValue additiveGlow;
+    private static ModConfigSpec.BooleanValue screenEffects;
+    private static ModConfigSpec.BooleanValue screenFlash;
+    private static ModConfigSpec.DoubleValue uiVolume;
+    private static ModConfigSpec.BooleanValue lichAlert;
+    private static ModConfigSpec.BooleanValue damageNumberPop;
+    private static ModConfigSpec.BooleanValue commHud;
+    private static ModConfigSpec.BooleanValue commChatCopy;
+    private static ModConfigSpec.DoubleValue commGhost;
+    private static ModConfigSpec.BooleanValue commStatic;
+    private static ModConfigSpec.BooleanValue combatSoundPlus;
+    private static ModConfigSpec.BooleanValue thrallAlert;
+    private static ModConfigSpec.BooleanValue thrallOutline;
+    private static ModConfigSpec.BooleanValue thrallMarker;
+    private static ModConfigSpec.BooleanValue lichEdgePulse;
+    private static ModConfigSpec.BooleanValue lichMutter;
+    private static ModConfigSpec.BooleanValue lichNameplates;
+    private static ModConfigSpec.BooleanValue archiveIntro;
+    private static ModConfigSpec.BooleanValue mercyCamera;
+    private static ModConfigSpec.EnumValue<MercyCameraPath.Motion> mercyCameraMotion;
+    private static ModConfigSpec.BooleanValue thrallThirdPerson;
+    private static ModConfigSpec.BooleanValue thrallPushIn;
+    private static ModConfigSpec.BooleanValue mercyShortOutro;
+    private static ModConfigSpec.BooleanValue mercyHitstop;
+    private static ModConfigSpec.DoubleValue mercyShake;
+    private static ModConfigSpec.BooleanValue mercyVanillaModel;
+    private static ModConfigSpec.BooleanValue mercyRankupSound;
+    private static ModConfigSpec.BooleanValue kuvaStateFx;
+    private static ModConfigSpec.BooleanValue hudNotices;
+    private static ModConfigSpec.EnumValue<EphemeraMode> ephemera;
+    private static ModConfigSpec.IntValue ephemeraMaxVisible;
+    private static ModConfigSpec.IntValue ephemeraDistance;
 
     private static volatile Intensity cachedIntensity = Intensity.FULL;
     private static volatile boolean cachedAdditiveGlow = true;
@@ -118,7 +118,7 @@ public final class EffectsDisplayConfig {
     /**
      * 往 CLIENT 配置的 builder 里加 {@code [effects]} 小节（{@link TooltipConfig} 的静态块调）
      */
-    static void define(ForgeConfigSpec.Builder builder) {
+    static void define(ModConfigSpec.Builder builder) {
         builder.comment("Effects and sounds (only affect what you see and hear)",
                 "特效与音效（只影响自己的画面和声音）").push("effects");
         intensity = builder.comment(
@@ -419,8 +419,8 @@ public final class EffectsDisplayConfig {
     }
 
     // 只有面板显示那份是 CLIENT 配置
-    private static void refresh(net.minecraftforge.fml.config.ModConfig.Type type) {
-        if (intensity != null && type == net.minecraftforge.fml.config.ModConfig.Type.CLIENT) {
+    private static void refresh(KuvaConfigType type) {
+        if (intensity != null && type == KuvaConfigType.CLIENT) {
             cachedIntensity = intensity.get();
             cachedAdditiveGlow = additiveGlow.get();
             cachedScreenEffects = screenEffects.get();
@@ -457,11 +457,11 @@ public final class EffectsDisplayConfig {
         }
     }
 
-    public static void onEffectsDisplayConfigLoading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onEffectsDisplayConfigLoading(String fileName, KuvaConfigType type) {
         refresh(type);
     }
 
-    public static void onEffectsDisplayConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onEffectsDisplayConfigReloading(String fileName, KuvaConfigType type) {
         refresh(type);
     }
 }

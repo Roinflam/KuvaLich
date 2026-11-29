@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import pers.roinflam.kuvalich.module.weapon.MagicDamageClassifier;
 import pers.roinflam.kuvalich.loot.OreDropRules;
 import pers.roinflam.kuvalich.item.module.warframe.*;
@@ -13,7 +13,7 @@ import java.util.List;
  * 赤毒玄骸模组配置类
  * <p>
  * 管理所有模组配置项，包括赤毒玄骸系统、赤毒武器属性和矿石生成。
- * 使用 Forge 配置规范（ForgeConfigSpec）实现持久化。
+ * 使用 Forge 配置规范（ModConfigSpec）实现持久化。
  * </p>
  *
  * @author RoinFlam
@@ -21,7 +21,7 @@ import java.util.List;
 public final class ModConfig {
 
     /** 通用配置规范 / Common config spec */
-    public static final ForgeConfigSpec COMMON_CONFIG;
+    public static final ModConfigSpec COMMON_CONFIG;
 
     /** 赤毒玄骸系统配置 / Kuva Lich system config */
     public static final KuvaLichConfig KUVA_LICH;
@@ -33,7 +33,7 @@ public final class ModConfig {
     public static final OreGenConfig ORE_GEN;
 
     static {
-        ForgeConfigSpec.Builder COMMON_BUILDER = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder COMMON_BUILDER = new ModConfigSpec.Builder();
 
         KUVA_LICH = new KuvaLichConfig(COMMON_BUILDER);
         KUVA_WEAPON = new KuvaWeaponConfig(COMMON_BUILDER);
@@ -52,210 +52,210 @@ public final class ModConfig {
     public static class KuvaLichConfig {
 
         // ===== 调试 / Debug =====
-        public final ForgeConfigSpec.BooleanValue enableDetailedLogging;
+        public final ModConfigSpec.BooleanValue enableDetailedLogging;
 
         // ===== 护盾系统 / Shield System =====
-        public final ForgeConfigSpec.DoubleValue shieldCapMultiplier;
+        public final ModConfigSpec.DoubleValue shieldCapMultiplier;
 
         // ===== 物品没收系统 / Confiscation System =====
-        public final ForgeConfigSpec.DoubleValue confiscationChance;
-        public final ForgeConfigSpec.IntValue maxConfiscatedItems;
-        public final ForgeConfigSpec.IntValue inboxLoginDelayTicks;
-        public final ForgeConfigSpec.DoubleValue requiemUltimatumDropChance;
+        public final ModConfigSpec.DoubleValue confiscationChance;
+        public final ModConfigSpec.IntValue maxConfiscatedItems;
+        public final ModConfigSpec.IntValue inboxLoginDelayTicks;
+        public final ModConfigSpec.DoubleValue requiemUltimatumDropChance;
 
         // ===== 解密进度系统 / Decryption Progress =====
-        public final ForgeConfigSpec.IntValue minDecryptionProgress;
-        public final ForgeConfigSpec.IntValue maxDecryptionProgress;
-        public final ForgeConfigSpec.IntValue firstStage;
-        public final ForgeConfigSpec.IntValue secondStage;
-        public final ForgeConfigSpec.IntValue thirdStage;
-        public final ForgeConfigSpec.DoubleValue masterPotionMultiplier;
+        public final ModConfigSpec.IntValue minDecryptionProgress;
+        public final ModConfigSpec.IntValue maxDecryptionProgress;
+        public final ModConfigSpec.IntValue firstStage;
+        public final ModConfigSpec.IntValue secondStage;
+        public final ModConfigSpec.IntValue thirdStage;
+        public final ModConfigSpec.DoubleValue masterPotionMultiplier;
 
         // ===== 怜悯之击 / Mercy =====
-        public final ForgeConfigSpec.BooleanValue mercyEnabled;
-        public final ForgeConfigSpec.BooleanValue mercyThralls;
-        public final ForgeConfigSpec.IntValue mercyDownedSeconds;
-        public final ForgeConfigSpec.DoubleValue mercyReach;
-        public final ForgeConfigSpec.IntValue mercyResumeFloorSeconds;
-        public final ForgeConfigSpec.IntValue oullDropChance;
+        public final ModConfigSpec.BooleanValue mercyEnabled;
+        public final ModConfigSpec.BooleanValue mercyThralls;
+        public final ModConfigSpec.IntValue mercyDownedSeconds;
+        public final ModConfigSpec.DoubleValue mercyReach;
+        public final ModConfigSpec.IntValue mercyResumeFloorSeconds;
+        public final ModConfigSpec.IntValue oullDropChance;
         // ===== 玄骸护盾 / Lich Shield =====
-        public final ForgeConfigSpec.DoubleValue lichShieldRatio;
-        public final ForgeConfigSpec.IntValue lichShieldDelaySeconds;
-        public final ForgeConfigSpec.DoubleValue lichShieldBrokenDelayMultiplier;
-        public final ForgeConfigSpec.DoubleValue lichShieldRegenPercent;
+        public final ModConfigSpec.DoubleValue lichShieldRatio;
+        public final ModConfigSpec.IntValue lichShieldDelaySeconds;
+        public final ModConfigSpec.DoubleValue lichShieldBrokenDelayMultiplier;
+        public final ModConfigSpec.DoubleValue lichShieldRegenPercent;
 
         // ===== 伤害系统 / Damage System =====
-        public final ForgeConfigSpec.BooleanValue damageDisplay;
-        public final ForgeConfigSpec.BooleanValue enableDamageNumbers;
+        public final ModConfigSpec.BooleanValue damageDisplay;
+        public final ModConfigSpec.BooleanValue enableDamageNumbers;
         /** 是否把短时间内同一只怪身上的多条伤害数字合并成一条（客户端读取） */
-        public final ForgeConfigSpec.BooleanValue mergeDamageNumbers;
+        public final ModConfigSpec.BooleanValue mergeDamageNumbers;
         /** 合并窗口（毫秒）：从一条数字出现起，这段时间内到来的同组数字并入它 */
-        public final ForgeConfigSpec.IntValue mergeDamageWindowMs;
-        public final ForgeConfigSpec.DoubleValue damageNumberScale;
-        public final ForgeConfigSpec.BooleanValue enableTrueDamage;
-        public final ForgeConfigSpec.DoubleValue battleBoost;
-        public final ForgeConfigSpec.DoubleValue reducedDamage;
-        public final ForgeConfigSpec.DoubleValue increaseDamage;
+        public final ModConfigSpec.IntValue mergeDamageWindowMs;
+        public final ModConfigSpec.DoubleValue damageNumberScale;
+        public final ModConfigSpec.BooleanValue enableTrueDamage;
+        public final ModConfigSpec.DoubleValue battleBoost;
+        public final ModConfigSpec.DoubleValue reducedDamage;
+        public final ModConfigSpec.DoubleValue increaseDamage;
 
         // ===== 元素伤害倍率 / Element Damage Multipliers =====
-        public final ForgeConfigSpec.DoubleValue elementFireDamageMultiplier;
-        public final ForgeConfigSpec.DoubleValue elementPoisonDamageMultiplier;
-        public final ForgeConfigSpec.DoubleValue elementSlashDamageMultiplier;
-        public final ForgeConfigSpec.DoubleValue elementGasDamageMultiplier;
-        public final ForgeConfigSpec.DoubleValue elementElectricityDamageMultiplier;
-        public final ForgeConfigSpec.DoubleValue elementExplosionDamageMultiplier;
+        public final ModConfigSpec.DoubleValue elementFireDamageMultiplier;
+        public final ModConfigSpec.DoubleValue elementPoisonDamageMultiplier;
+        public final ModConfigSpec.DoubleValue elementSlashDamageMultiplier;
+        public final ModConfigSpec.DoubleValue elementGasDamageMultiplier;
+        public final ModConfigSpec.DoubleValue elementElectricityDamageMultiplier;
+        public final ModConfigSpec.DoubleValue elementExplosionDamageMultiplier;
 
         // ===== 武器等级系统 / Weapon Level System =====
-        public final ForgeConfigSpec.IntValue benchmarkLevel;
-        public final ForgeConfigSpec.IntValue baseMinimumLevel;
-        public final ForgeConfigSpec.IntValue baseMaximumLevel;
-        public final ForgeConfigSpec.IntValue minimumLevelCapIncrease;
-        public final ForgeConfigSpec.IntValue maximumLevelCapIncrease;
-        public final ForgeConfigSpec.IntValue minimumLevel;
-        public final ForgeConfigSpec.IntValue maximumLevel;
-        public final ForgeConfigSpec.DoubleValue upgradeMultiplier;
-        public final ForgeConfigSpec.IntValue upgradeLimit;
+        public final ModConfigSpec.IntValue benchmarkLevel;
+        public final ModConfigSpec.IntValue baseMinimumLevel;
+        public final ModConfigSpec.IntValue baseMaximumLevel;
+        public final ModConfigSpec.IntValue minimumLevelCapIncrease;
+        public final ModConfigSpec.IntValue maximumLevelCapIncrease;
+        public final ModConfigSpec.IntValue minimumLevel;
+        public final ModConfigSpec.IntValue maximumLevel;
+        public final ModConfigSpec.DoubleValue upgradeMultiplier;
+        public final ModConfigSpec.IntValue upgradeLimit;
 
         // ===== 模组属性倍率 / Module Attribute Multipliers =====
-        public final ForgeConfigSpec.DoubleValue moduleAttributeMultiplier;
-        public final ForgeConfigSpec.DoubleValue keyAttributeMultiplier;
+        public final ModConfigSpec.DoubleValue moduleAttributeMultiplier;
+        public final ModConfigSpec.DoubleValue keyAttributeMultiplier;
 
         // ===== 塑形块锁定 / Forma Lock =====
-        public final ForgeConfigSpec.BooleanValue formaLockEnabled;
-        public final ForgeConfigSpec.DoubleValue formaLockChance;
+        public final ModConfigSpec.BooleanValue formaLockEnabled;
+        public final ModConfigSpec.DoubleValue formaLockChance;
 
         // ===== 武器击杀叠层 / Weapon Kill Stack =====
-        public final ForgeConfigSpec.IntValue weaponStackDecayTicks;
-        public final ForgeConfigSpec.IntValue maxStacksBaseDamage;
-        public final ForgeConfigSpec.IntValue maxStacksMultishot;
-        public final ForgeConfigSpec.IntValue maxStacksMeleeCritMult;
-        public final ForgeConfigSpec.IntValue maxStacksTriggerChance;
-        public final ForgeConfigSpec.IntValue maxStacksAttackRange;
-        public final ForgeConfigSpec.IntValue maxStacksAttackSpeed;
-        public final ForgeConfigSpec.IntValue maxStacksBurstingRadius;
-        public final ForgeConfigSpec.IntValue maxStacksFiringRate;
+        public final ModConfigSpec.IntValue weaponStackDecayTicks;
+        public final ModConfigSpec.IntValue maxStacksBaseDamage;
+        public final ModConfigSpec.IntValue maxStacksMultishot;
+        public final ModConfigSpec.IntValue maxStacksMeleeCritMult;
+        public final ModConfigSpec.IntValue maxStacksTriggerChance;
+        public final ModConfigSpec.IntValue maxStacksAttackRange;
+        public final ModConfigSpec.IntValue maxStacksAttackSpeed;
+        public final ModConfigSpec.IntValue maxStacksBurstingRadius;
+        public final ModConfigSpec.IntValue maxStacksFiringRate;
 
         // ===== 战甲击杀叠层 / Warframe Kill Stack =====
-        public final ForgeConfigSpec.IntValue warframeStackDecayTicks;
-        public final ForgeConfigSpec.IntValue maxStacksHealth;
-        public final ForgeConfigSpec.IntValue maxStacksShield;
-        public final ForgeConfigSpec.IntValue maxStacksArmor;
-        public final ForgeConfigSpec.IntValue maxStacksSprintSpeed;
-        public final ForgeConfigSpec.IntValue maxStacksShieldRecoveryRate;
-        public final ForgeConfigSpec.IntValue maxStacksShieldRecoveryDelay;
-        public final ForgeConfigSpec.IntValue maxStacksFireProtection;
-        public final ForgeConfigSpec.IntValue maxStacksElectricProtection;
-        public final ForgeConfigSpec.IntValue maxStacksHomologousProtection;
-        public final ForgeConfigSpec.IntValue maxStacksResponseRate;
-        public final ForgeConfigSpec.IntValue maxStacksItemDropMultiplier;
-        public final ForgeConfigSpec.IntValue maxStacksDiggingSpeed;
+        public final ModConfigSpec.IntValue warframeStackDecayTicks;
+        public final ModConfigSpec.IntValue maxStacksHealth;
+        public final ModConfigSpec.IntValue maxStacksShield;
+        public final ModConfigSpec.IntValue maxStacksArmor;
+        public final ModConfigSpec.IntValue maxStacksSprintSpeed;
+        public final ModConfigSpec.IntValue maxStacksShieldRecoveryRate;
+        public final ModConfigSpec.IntValue maxStacksShieldRecoveryDelay;
+        public final ModConfigSpec.IntValue maxStacksFireProtection;
+        public final ModConfigSpec.IntValue maxStacksElectricProtection;
+        public final ModConfigSpec.IntValue maxStacksHomologousProtection;
+        public final ModConfigSpec.IntValue maxStacksResponseRate;
+        public final ModConfigSpec.IntValue maxStacksItemDropMultiplier;
+        public final ModConfigSpec.IntValue maxStacksDiggingSpeed;
 
         // ===== 实体生成 / Entity Spawning =====
-        public final ForgeConfigSpec.IntValue kuvaLichSpawnWeight;
-        public final ForgeConfigSpec.IntValue kuvaLichMinSpawnCount;
-        public final ForgeConfigSpec.IntValue kuvaLichMaxSpawnCount;
-        public final ForgeConfigSpec.IntValue kuvaSlaveSpawnWeight;
-        public final ForgeConfigSpec.IntValue kuvaSlaveMinSpawnCount;
-        public final ForgeConfigSpec.IntValue kuvaSlaveMaxSpawnCount;
+        public final ModConfigSpec.IntValue kuvaLichSpawnWeight;
+        public final ModConfigSpec.IntValue kuvaLichMinSpawnCount;
+        public final ModConfigSpec.IntValue kuvaLichMaxSpawnCount;
+        public final ModConfigSpec.IntValue kuvaSlaveSpawnWeight;
+        public final ModConfigSpec.IntValue kuvaSlaveMinSpawnCount;
+        public final ModConfigSpec.IntValue kuvaSlaveMaxSpawnCount;
 
         // ===== 生成密度限制 / Spawn Crowding =====
-        public final ForgeConfigSpec.IntValue kuvaLichMaxNearby;
-        public final ForgeConfigSpec.IntValue kuvaLichNearbyRadius;
-        public final ForgeConfigSpec.IntValue kuvaLichMinSpacing;
-        public final ForgeConfigSpec.IntValue kuvaSlaveMaxNearby;
-        public final ForgeConfigSpec.IntValue kuvaSlaveNearbyRadius;
-        public final ForgeConfigSpec.IntValue kuvaSlaveMinSpacing;
+        public final ModConfigSpec.IntValue kuvaLichMaxNearby;
+        public final ModConfigSpec.IntValue kuvaLichNearbyRadius;
+        public final ModConfigSpec.IntValue kuvaLichMinSpacing;
+        public final ModConfigSpec.IntValue kuvaSlaveMaxNearby;
+        public final ModConfigSpec.IntValue kuvaSlaveNearbyRadius;
+        public final ModConfigSpec.IntValue kuvaSlaveMinSpacing;
 
         // ===== 矿石掉落概率 / Ore Drop Chances =====
-        public final ForgeConfigSpec.IntValue cardDropChanceWithEnchant;
-        public final ForgeConfigSpec.IntValue baseCardDropChance;
-        public final ForgeConfigSpec.DoubleValue fortuneReductionPerLevel;
-        public final ForgeConfigSpec.IntValue minCardDropChance;
-        public final ForgeConfigSpec.IntValue commonModuleDropChance;
-        public final ForgeConfigSpec.IntValue uncommonModuleDropChance;
-        public final ForgeConfigSpec.IntValue rareModuleDropChance;
-        public final ForgeConfigSpec.IntValue expMultiplier;
+        public final ModConfigSpec.IntValue cardDropChanceWithEnchant;
+        public final ModConfigSpec.IntValue baseCardDropChance;
+        public final ModConfigSpec.DoubleValue fortuneReductionPerLevel;
+        public final ModConfigSpec.IntValue minCardDropChance;
+        public final ModConfigSpec.IntValue commonModuleDropChance;
+        public final ModConfigSpec.IntValue uncommonModuleDropChance;
+        public final ModConfigSpec.IntValue rareModuleDropChance;
+        public final ModConfigSpec.IntValue expMultiplier;
 
         // ===== 赤毒奴仆掉落 / Kuva Slave Drops =====
-        public final ForgeConfigSpec.IntValue slaveKuvaDropChance;
-        public final ForgeConfigSpec.IntValue slaveKuvaMinAmount;
-        public final ForgeConfigSpec.IntValue slaveKuvaMaxAmount;
-        public final ForgeConfigSpec.IntValue slaveRivenSliverDropChance;
-        public final ForgeConfigSpec.IntValue slaveRequiemGemBaseChance;
-        public final ForgeConfigSpec.DoubleValue slaveRequiemGemLootingBonus;
+        public final ModConfigSpec.IntValue slaveKuvaDropChance;
+        public final ModConfigSpec.IntValue slaveKuvaMinAmount;
+        public final ModConfigSpec.IntValue slaveKuvaMaxAmount;
+        public final ModConfigSpec.IntValue slaveRivenSliverDropChance;
+        public final ModConfigSpec.IntValue slaveRequiemGemBaseChance;
+        public final ModConfigSpec.DoubleValue slaveRequiemGemLootingBonus;
 
         // ===== 赤毒玄骸掉落 / Kuva Master Drops =====
-        public final ForgeConfigSpec.IntValue masterKuvaMinAmount;
-        public final ForgeConfigSpec.IntValue masterKuvaMaxAmount;
-        public final ForgeConfigSpec.IntValue masterRivenSliverMinAmount;
-        public final ForgeConfigSpec.IntValue masterRivenSliverMaxAmount;
-        public final ForgeConfigSpec.IntValue masterPrimeModuleChance;
+        public final ModConfigSpec.IntValue masterKuvaMinAmount;
+        public final ModConfigSpec.IntValue masterKuvaMaxAmount;
+        public final ModConfigSpec.IntValue masterRivenSliverMinAmount;
+        public final ModConfigSpec.IntValue masterRivenSliverMaxAmount;
+        public final ModConfigSpec.IntValue masterPrimeModuleChance;
 
         // ===== 通用掉落 / Common Drops =====
-        public final ForgeConfigSpec.IntValue moduleWeaponRatio;
+        public final ModConfigSpec.IntValue moduleWeaponRatio;
 
         // ===== 战利品效果倍率 / Item Drop Effect Multiplier =====
-        public final ForgeConfigSpec.DoubleValue itemDropEffectMultiplier;
+        public final ModConfigSpec.DoubleValue itemDropEffectMultiplier;
 
         // ===== 冒险指南 / Field Guide =====
-        public final ForgeConfigSpec.BooleanValue enableGuidebook;
+        public final ModConfigSpec.BooleanValue enableGuidebook;
 
         // ===== 挖矿倍率 / Ore Drop Multiplier =====
-        public final ForgeConfigSpec.BooleanValue enableOreDropMultiplier;
-        public final ForgeConfigSpec.DoubleValue oreDropEffectMultiplier;
-        public final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> oreDropWhitelist;
-        public final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> oreDropBlacklist;
+        public final ModConfigSpec.BooleanValue enableOreDropMultiplier;
+        public final ModConfigSpec.DoubleValue oreDropEffectMultiplier;
+        public final ModConfigSpec.ConfigValue<java.util.List<? extends String>> oreDropWhitelist;
+        public final ModConfigSpec.ConfigValue<java.util.List<? extends String>> oreDropBlacklist;
 
         // ===== 多槽位装备模组系统 / Multi-Slot Equipment Module System =====
-        public final ForgeConfigSpec.BooleanValue enableOffhandModule;
-        public final ForgeConfigSpec.BooleanValue enableHelmetModule;
-        public final ForgeConfigSpec.BooleanValue enableChestplateModule;
-        public final ForgeConfigSpec.BooleanValue enableLeggingsModule;
-        public final ForgeConfigSpec.BooleanValue enableBootsModule;
-        public final ForgeConfigSpec.BooleanValue enableCuriosModule;
-        public final ForgeConfigSpec.IntValue curiosModuleMaxSlots;
-        public final ForgeConfigSpec.DoubleValue offhandEffectMultiplier;
-        public final ForgeConfigSpec.DoubleValue armorEffectMultiplier;
-        public final ForgeConfigSpec.DoubleValue curiosEffectMultiplier;
+        public final ModConfigSpec.BooleanValue enableOffhandModule;
+        public final ModConfigSpec.BooleanValue enableHelmetModule;
+        public final ModConfigSpec.BooleanValue enableChestplateModule;
+        public final ModConfigSpec.BooleanValue enableLeggingsModule;
+        public final ModConfigSpec.BooleanValue enableBootsModule;
+        public final ModConfigSpec.BooleanValue enableCuriosModule;
+        public final ModConfigSpec.IntValue curiosModuleMaxSlots;
+        public final ModConfigSpec.DoubleValue offhandEffectMultiplier;
+        public final ModConfigSpec.DoubleValue armorEffectMultiplier;
+        public final ModConfigSpec.DoubleValue curiosEffectMultiplier;
 
         // ===== 三合一合成系统 / Recast Crafting System =====
-        public final ForgeConfigSpec.BooleanValue enablePrimeModuleRecast;
-        public final ForgeConfigSpec.BooleanValue enableRivenModuleRecast;
-        public final ForgeConfigSpec.BooleanValue enableCrossTierRecast;
-        public final ForgeConfigSpec.BooleanValue enableWarframeModuleRecast;
-        public final ForgeConfigSpec.BooleanValue enableWarframePrimeModuleRecast;
-        public final ForgeConfigSpec.BooleanValue enableWarframeRivenModuleRecast;
-        public final ForgeConfigSpec.BooleanValue enableWarframeCrossTierRecast;
+        public final ModConfigSpec.BooleanValue enablePrimeModuleRecast;
+        public final ModConfigSpec.BooleanValue enableRivenModuleRecast;
+        public final ModConfigSpec.BooleanValue enableCrossTierRecast;
+        public final ModConfigSpec.BooleanValue enableWarframeModuleRecast;
+        public final ModConfigSpec.BooleanValue enableWarframePrimeModuleRecast;
+        public final ModConfigSpec.BooleanValue enableWarframeRivenModuleRecast;
+        public final ModConfigSpec.BooleanValue enableWarframeCrossTierRecast;
 
         // ===== TACZ枪械永久强化 / TACZ Gun Permanent Enhancement =====
 
         /** 是否启用TACZ枪械永久强化功能 */
-        public final ForgeConfigSpec.BooleanValue taczGunEnhanceEnable;
+        public final ModConfigSpec.BooleanValue taczGunEnhanceEnable;
         /** 每次强化增加的伤害百分比（基于初始值，线性叠加） */
-        public final ForgeConfigSpec.DoubleValue taczGunEnhancePercent;
+        public final ModConfigSpec.DoubleValue taczGunEnhancePercent;
         /** 最大强化次数（-1 = 无限制） */
-        public final ForgeConfigSpec.IntValue taczGunEnhanceMaxCount;
+        public final ModConfigSpec.IntValue taczGunEnhanceMaxCount;
 
         // ===== 模组等级系统 / Module Level System =====
-        public final ForgeConfigSpec.BooleanValue enableModuleLevelSystem;
-        public final ForgeConfigSpec.IntValue moduleMaxLevel;
-        public final ForgeConfigSpec.DoubleValue endoDropChance;
-        public final ForgeConfigSpec.IntValue endoLastLevelCost;
-        public final ForgeConfigSpec.DoubleValue endoCostExponent;
-        public final ForgeConfigSpec.IntValue endoDropMinAmount;
-        public final ForgeConfigSpec.IntValue endoDropMaxAmount;
-        public final ForgeConfigSpec.BooleanValue enableMasteryOnReveal;
+        public final ModConfigSpec.BooleanValue enableModuleLevelSystem;
+        public final ModConfigSpec.IntValue moduleMaxLevel;
+        public final ModConfigSpec.DoubleValue endoDropChance;
+        public final ModConfigSpec.IntValue endoLastLevelCost;
+        public final ModConfigSpec.DoubleValue endoCostExponent;
+        public final ModConfigSpec.IntValue endoDropMinAmount;
+        public final ModConfigSpec.IntValue endoDropMaxAmount;
+        public final ModConfigSpec.BooleanValue enableMasteryOnReveal;
 
         // ===== 第三方魔法识别 / Third-party Magic Recognition =====
 
         /** 是否把第三方魔法模组的法术伤害识别为魔法伤害（总开关） */
-        public final ForgeConfigSpec.BooleanValue enableThirdPartyMagicRecognition;
+        public final ModConfigSpec.BooleanValue enableThirdPartyMagicRecognition;
         /** 按命名空间整体算魔法的模组 id 列表 */
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> magicDamageNamespaces;
+        public final ModConfigSpec.ConfigValue<List<? extends String>> magicDamageNamespaces;
         /** 精确算魔法的伤害类型 id 列表 */
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> magicDamageTypeWhitelist;
+        public final ModConfigSpec.ConfigValue<List<? extends String>> magicDamageTypeWhitelist;
         /** 精确不算魔法的伤害类型 id 列表（优先级最高） */
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> magicDamageTypeBlacklist;
+        public final ModConfigSpec.ConfigValue<List<? extends String>> magicDamageTypeBlacklist;
 
         /** 命名空间默认值：目前确认过伤害源结构的五个魔法模组 */
         public static final List<String> DEFAULT_MAGIC_DAMAGE_NAMESPACES = Arrays.asList(
@@ -269,68 +269,68 @@ public final class ModConfig {
                 "goety:summon", "goety:sword", "goety:loot_explode", "goety:loot_explode_owned", "goety:dismissed");
 
         // ===== 专属玄骸 / Personal Kuva Lich =====
-        public final ForgeConfigSpec.DoubleValue lichRageOnlineMinutes;
-        public final ForgeConfigSpec.DoubleValue lichRagePerThrallExecution;
-        public final ForgeConfigSpec.DoubleValue lichRagePerProgressPoint;
-        public final ForgeConfigSpec.DoubleValue lichRagePerClueRevealed;
-        public final ForgeConfigSpec.DoubleValue lichBirthRage;
-        public final ForgeConfigSpec.DoubleValue lichMigrationRage;
-        public final ForgeConfigSpec.IntValue lichArrivalDelayMinSeconds;
-        public final ForgeConfigSpec.IntValue lichArrivalDelayMaxSeconds;
-        public final ForgeConfigSpec.DoubleValue lichCooldownMinutes;
-        public final ForgeConfigSpec.IntValue lichCommLeadTicks;
-        public final ForgeConfigSpec.IntValue lichSpawnMinDistance;
-        public final ForgeConfigSpec.IntValue lichSpawnMaxDistance;
-        public final ForgeConfigSpec.IntValue lichLeashDistance;
-        public final ForgeConfigSpec.IntValue lichIdleDepartSeconds;
-        public final ForgeConfigSpec.IntValue lichRepositionSeconds;
-        public final ForgeConfigSpec.IntValue lichRepositionMax;
-        public final ForgeConfigSpec.IntValue lichLoginGraceSeconds;
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> lichHuntDimensions;
-        public final ForgeConfigSpec.BooleanValue lichHuntCreative;
-        public final ForgeConfigSpec.DoubleValue lichRandomTauntMinutes;
-        public final ForgeConfigSpec.DoubleValue lichRandomTauntChance;
-        public final ForgeConfigSpec.EnumValue<LichCommEcho> lichCommChatEcho;
-        public final ForgeConfigSpec.BooleanValue lichVariedTraits;
-        public final ForgeConfigSpec.DoubleValue lichRankHealthStep;
-        public final ForgeConfigSpec.BooleanValue lichWildAllowed;
-        public final ForgeConfigSpec.BooleanValue lichPurgeLegacy;
-        public final ForgeConfigSpec.DoubleValue lichEphemeraChance;
-        public final ForgeConfigSpec.BooleanValue lichEphemeraBackfill;
-        public final ForgeConfigSpec.BooleanValue convertEnabled;
-        public final ForgeConfigSpec.IntValue convertChoiceSeconds;
-        public final ForgeConfigSpec.IntValue allyRosterSize;
-        public final ForgeConfigSpec.BooleanValue allyEnabled;
-        public final ForgeConfigSpec.DoubleValue allyAssistChance;
-        public final ForgeConfigSpec.DoubleValue allyTriggerHealthRatio;
-        public final ForgeConfigSpec.IntValue allyRetrySeconds;
-        public final ForgeConfigSpec.IntValue allyCooldownMinutes;
-        public final ForgeConfigSpec.IntValue allyMaxStaySeconds;
-        public final ForgeConfigSpec.IntValue allyMaxActive;
-        public final ForgeConfigSpec.DoubleValue allyHealthScale;
-        public final ForgeConfigSpec.DoubleValue allyDamageScale;
+        public final ModConfigSpec.DoubleValue lichRageOnlineMinutes;
+        public final ModConfigSpec.DoubleValue lichRagePerThrallExecution;
+        public final ModConfigSpec.DoubleValue lichRagePerProgressPoint;
+        public final ModConfigSpec.DoubleValue lichRagePerClueRevealed;
+        public final ModConfigSpec.DoubleValue lichBirthRage;
+        public final ModConfigSpec.DoubleValue lichMigrationRage;
+        public final ModConfigSpec.IntValue lichArrivalDelayMinSeconds;
+        public final ModConfigSpec.IntValue lichArrivalDelayMaxSeconds;
+        public final ModConfigSpec.DoubleValue lichCooldownMinutes;
+        public final ModConfigSpec.IntValue lichCommLeadTicks;
+        public final ModConfigSpec.IntValue lichSpawnMinDistance;
+        public final ModConfigSpec.IntValue lichSpawnMaxDistance;
+        public final ModConfigSpec.IntValue lichLeashDistance;
+        public final ModConfigSpec.IntValue lichIdleDepartSeconds;
+        public final ModConfigSpec.IntValue lichRepositionSeconds;
+        public final ModConfigSpec.IntValue lichRepositionMax;
+        public final ModConfigSpec.IntValue lichLoginGraceSeconds;
+        public final ModConfigSpec.ConfigValue<List<? extends String>> lichHuntDimensions;
+        public final ModConfigSpec.BooleanValue lichHuntCreative;
+        public final ModConfigSpec.DoubleValue lichRandomTauntMinutes;
+        public final ModConfigSpec.DoubleValue lichRandomTauntChance;
+        public final ModConfigSpec.EnumValue<LichCommEcho> lichCommChatEcho;
+        public final ModConfigSpec.BooleanValue lichVariedTraits;
+        public final ModConfigSpec.DoubleValue lichRankHealthStep;
+        public final ModConfigSpec.BooleanValue lichWildAllowed;
+        public final ModConfigSpec.BooleanValue lichPurgeLegacy;
+        public final ModConfigSpec.DoubleValue lichEphemeraChance;
+        public final ModConfigSpec.BooleanValue lichEphemeraBackfill;
+        public final ModConfigSpec.BooleanValue convertEnabled;
+        public final ModConfigSpec.IntValue convertChoiceSeconds;
+        public final ModConfigSpec.IntValue allyRosterSize;
+        public final ModConfigSpec.BooleanValue allyEnabled;
+        public final ModConfigSpec.DoubleValue allyAssistChance;
+        public final ModConfigSpec.DoubleValue allyTriggerHealthRatio;
+        public final ModConfigSpec.IntValue allyRetrySeconds;
+        public final ModConfigSpec.IntValue allyCooldownMinutes;
+        public final ModConfigSpec.IntValue allyMaxStaySeconds;
+        public final ModConfigSpec.IntValue allyMaxActive;
+        public final ModConfigSpec.DoubleValue allyHealthScale;
+        public final ModConfigSpec.DoubleValue allyDamageScale;
 
         // ===== 赤毒幼体 / Kuva Larvling =====
-        public final ForgeConfigSpec.BooleanValue larvlingEnabled;
-        public final ForgeConfigSpec.DoubleValue larvlingIntervalMinMinutes;
-        public final ForgeConfigSpec.DoubleValue larvlingIntervalMaxMinutes;
-        public final ForgeConfigSpec.IntValue larvlingDownedSeconds;
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> larvlingDimensions;
+        public final ModConfigSpec.BooleanValue larvlingEnabled;
+        public final ModConfigSpec.DoubleValue larvlingIntervalMinMinutes;
+        public final ModConfigSpec.DoubleValue larvlingIntervalMaxMinutes;
+        public final ModConfigSpec.IntValue larvlingDownedSeconds;
+        public final ModConfigSpec.ConfigValue<List<? extends String>> larvlingDimensions;
 
         // ===== 奴仆小队 / Thrall Squads =====
-        public final ForgeConfigSpec.BooleanValue thrallSquadEnabled;
-        public final ForgeConfigSpec.IntValue thrallSquadIntervalMinSeconds;
-        public final ForgeConfigSpec.IntValue thrallSquadIntervalMaxSeconds;
-        public final ForgeConfigSpec.IntValue thrallSquadSizeMin;
-        public final ForgeConfigSpec.IntValue thrallSquadSizeMax;
-        public final ForgeConfigSpec.IntValue thrallSquadMaxNearby;
-        public final ForgeConfigSpec.IntValue thrallSquadRadius;
-        public final ForgeConfigSpec.IntValue thrallSquadMaxPerHour;
-        public final ForgeConfigSpec.IntValue thrallSquadSpawnSafeRadius;
-        public final ForgeConfigSpec.IntValue thrallSquadResumeDelaySeconds;
-        public final ForgeConfigSpec.IntValue thrallSquadRetrySeconds;
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> thrallSquadDimensions;
-        public final ForgeConfigSpec.IntValue thrallProgressShareRange;
+        public final ModConfigSpec.BooleanValue thrallSquadEnabled;
+        public final ModConfigSpec.IntValue thrallSquadIntervalMinSeconds;
+        public final ModConfigSpec.IntValue thrallSquadIntervalMaxSeconds;
+        public final ModConfigSpec.IntValue thrallSquadSizeMin;
+        public final ModConfigSpec.IntValue thrallSquadSizeMax;
+        public final ModConfigSpec.IntValue thrallSquadMaxNearby;
+        public final ModConfigSpec.IntValue thrallSquadRadius;
+        public final ModConfigSpec.IntValue thrallSquadMaxPerHour;
+        public final ModConfigSpec.IntValue thrallSquadSpawnSafeRadius;
+        public final ModConfigSpec.IntValue thrallSquadResumeDelaySeconds;
+        public final ModConfigSpec.IntValue thrallSquadRetrySeconds;
+        public final ModConfigSpec.ConfigValue<List<? extends String>> thrallSquadDimensions;
+        public final ModConfigSpec.IntValue thrallProgressShareRange;
 
         /** 玄骸的通讯台词要不要同时进聊天栏 */
         public enum LichCommEcho {
@@ -347,7 +347,7 @@ public final class ModConfig {
          *
          * @param builder Forge 配置规范构建器
          */
-        public KuvaLichConfig(ForgeConfigSpec.Builder builder) {
+        public KuvaLichConfig(ModConfigSpec.Builder builder) {
             builder.comment("═══════════════════════════════════════════════════════════════")
                     .comment("Kuva Lich System Configuration")
                     .comment("赤毒玄骸系统配置")
@@ -1616,21 +1616,21 @@ public final class ModConfig {
      */
     public static class OreGenConfig {
 
-        public final ForgeConfigSpec.IntValue requiemOreVeinCount;
-        public final ForgeConfigSpec.IntValue requiemOreVeinSize;
-        public final ForgeConfigSpec.IntValue requiemOreMinHeight;
-        public final ForgeConfigSpec.IntValue requiemOreMaxHeight;
-        public final ForgeConfigSpec.IntValue experienceOreVeinCount;
-        public final ForgeConfigSpec.IntValue experienceOreVeinSize;
-        public final ForgeConfigSpec.IntValue experienceOreMinHeight;
-        public final ForgeConfigSpec.IntValue experienceOreMaxHeight;
+        public final ModConfigSpec.IntValue requiemOreVeinCount;
+        public final ModConfigSpec.IntValue requiemOreVeinSize;
+        public final ModConfigSpec.IntValue requiemOreMinHeight;
+        public final ModConfigSpec.IntValue requiemOreMaxHeight;
+        public final ModConfigSpec.IntValue experienceOreVeinCount;
+        public final ModConfigSpec.IntValue experienceOreVeinSize;
+        public final ModConfigSpec.IntValue experienceOreMinHeight;
+        public final ModConfigSpec.IntValue experienceOreMaxHeight;
 
         /**
          * 构造矿石生成配置
          *
          * @param builder Forge 配置规范构建器
          */
-        public OreGenConfig(ForgeConfigSpec.Builder builder) {
+        public OreGenConfig(ModConfigSpec.Builder builder) {
             builder.comment("")
                     .comment("═══════════════════════════════════════════════════════════════")
                     .comment("Ore Generation Configuration")
@@ -1697,66 +1697,66 @@ public final class ModConfig {
     public static class KuvaWeaponConfig {
 
         /** 武器属性全局倍率 / Global weapon attribute multiplier */
-        public final ForgeConfigSpec.DoubleValue attributeMultiplier;
+        public final ModConfigSpec.DoubleValue attributeMultiplier;
 
-        public final ForgeConfigSpec.DoubleValue attackDamageKuvaShildeg;
-        public final ForgeConfigSpec.DoubleValue attackSpeedKuvaShildeg;
-        public final ForgeConfigSpec.DoubleValue movementSpeedKuvaShildeg;
+        public final ModConfigSpec.DoubleValue attackDamageKuvaShildeg;
+        public final ModConfigSpec.DoubleValue attackSpeedKuvaShildeg;
+        public final ModConfigSpec.DoubleValue movementSpeedKuvaShildeg;
 
-        public final ForgeConfigSpec.DoubleValue attackDamagePennant;
-        public final ForgeConfigSpec.DoubleValue attackSpeedPennant;
-        public final ForgeConfigSpec.DoubleValue movementSpeedPennant;
+        public final ModConfigSpec.DoubleValue attackDamagePennant;
+        public final ModConfigSpec.DoubleValue attackSpeedPennant;
+        public final ModConfigSpec.DoubleValue movementSpeedPennant;
 
-        public final ForgeConfigSpec.DoubleValue attackDamageGuandaoPrime;
-        public final ForgeConfigSpec.DoubleValue attackSpeedGuandaoPrime;
-        public final ForgeConfigSpec.DoubleValue movementSpeedGuandaoPrime;
+        public final ModConfigSpec.DoubleValue attackDamageGuandaoPrime;
+        public final ModConfigSpec.DoubleValue attackSpeedGuandaoPrime;
+        public final ModConfigSpec.DoubleValue movementSpeedGuandaoPrime;
 
-        public final ForgeConfigSpec.DoubleValue attackDamageParacesis;
-        public final ForgeConfigSpec.DoubleValue attackSpeedParacesis;
-        public final ForgeConfigSpec.DoubleValue movementSpeedParacesis;
+        public final ModConfigSpec.DoubleValue attackDamageParacesis;
+        public final ModConfigSpec.DoubleValue attackSpeedParacesis;
+        public final ModConfigSpec.DoubleValue movementSpeedParacesis;
 
-        public final ForgeConfigSpec.DoubleValue attackDamageArcaTitron;
-        public final ForgeConfigSpec.DoubleValue attackSpeedArcaTitron;
-        public final ForgeConfigSpec.DoubleValue movementSpeedArcaTitron;
+        public final ModConfigSpec.DoubleValue attackDamageArcaTitron;
+        public final ModConfigSpec.DoubleValue attackSpeedArcaTitron;
+        public final ModConfigSpec.DoubleValue movementSpeedArcaTitron;
 
-        public final ForgeConfigSpec.DoubleValue attackDamageReaperPrime;
-        public final ForgeConfigSpec.DoubleValue attackSpeedReaperPrime;
-        public final ForgeConfigSpec.DoubleValue movementSpeedReaperPrime;
+        public final ModConfigSpec.DoubleValue attackDamageReaperPrime;
+        public final ModConfigSpec.DoubleValue attackSpeedReaperPrime;
+        public final ModConfigSpec.DoubleValue movementSpeedReaperPrime;
 
-        public final ForgeConfigSpec.DoubleValue attackDamageVitrica;
-        public final ForgeConfigSpec.DoubleValue attackSpeedVitrica;
-        public final ForgeConfigSpec.DoubleValue movementSpeedVitrica;
+        public final ModConfigSpec.DoubleValue attackDamageVitrica;
+        public final ModConfigSpec.DoubleValue attackSpeedVitrica;
+        public final ModConfigSpec.DoubleValue movementSpeedVitrica;
 
-        public final ForgeConfigSpec.DoubleValue attackDamageGramPrime;
-        public final ForgeConfigSpec.DoubleValue attackSpeedGramPrime;
-        public final ForgeConfigSpec.DoubleValue movementSpeedGramPrime;
+        public final ModConfigSpec.DoubleValue attackDamageGramPrime;
+        public final ModConfigSpec.DoubleValue attackSpeedGramPrime;
+        public final ModConfigSpec.DoubleValue movementSpeedGramPrime;
 
-        public final ForgeConfigSpec.DoubleValue attackDamageSanctiMagistar;
-        public final ForgeConfigSpec.DoubleValue attackSpeedSanctiMagistar;
-        public final ForgeConfigSpec.DoubleValue movementSpeedSanctiMagistar;
+        public final ModConfigSpec.DoubleValue attackDamageSanctiMagistar;
+        public final ModConfigSpec.DoubleValue attackSpeedSanctiMagistar;
+        public final ModConfigSpec.DoubleValue movementSpeedSanctiMagistar;
 
-        public final ForgeConfigSpec.DoubleValue attackDamageDestrezaPrime;
-        public final ForgeConfigSpec.DoubleValue attackSpeedDestrezaPrime;
-        public final ForgeConfigSpec.DoubleValue movementSpeedDestrezaPrime;
+        public final ModConfigSpec.DoubleValue attackDamageDestrezaPrime;
+        public final ModConfigSpec.DoubleValue attackSpeedDestrezaPrime;
+        public final ModConfigSpec.DoubleValue movementSpeedDestrezaPrime;
 
-        public final ForgeConfigSpec.DoubleValue attackDamagePrismaVeritux;
-        public final ForgeConfigSpec.DoubleValue attackSpeedPrismaVeritux;
-        public final ForgeConfigSpec.DoubleValue movementSpeedPrismaVeritux;
+        public final ModConfigSpec.DoubleValue attackDamagePrismaVeritux;
+        public final ModConfigSpec.DoubleValue attackSpeedPrismaVeritux;
+        public final ModConfigSpec.DoubleValue movementSpeedPrismaVeritux;
 
-        public final ForgeConfigSpec.DoubleValue attackDamageMachete;
-        public final ForgeConfigSpec.DoubleValue attackSpeedMachete;
-        public final ForgeConfigSpec.DoubleValue movementSpeedMachete;
+        public final ModConfigSpec.DoubleValue attackDamageMachete;
+        public final ModConfigSpec.DoubleValue attackSpeedMachete;
+        public final ModConfigSpec.DoubleValue movementSpeedMachete;
 
-        public final ForgeConfigSpec.DoubleValue attackDamageCaustacyst;
-        public final ForgeConfigSpec.DoubleValue attackSpeedCaustacyst;
-        public final ForgeConfigSpec.DoubleValue movementSpeedCaustacyst;
+        public final ModConfigSpec.DoubleValue attackDamageCaustacyst;
+        public final ModConfigSpec.DoubleValue attackSpeedCaustacyst;
+        public final ModConfigSpec.DoubleValue movementSpeedCaustacyst;
 
         /**
          * 构造赤毒武器属性配置
          *
          * @param builder Forge 配置规范构建器
          */
-        public KuvaWeaponConfig(ForgeConfigSpec.Builder builder) {
+        public KuvaWeaponConfig(ModConfigSpec.Builder builder) {
             builder.comment("")
                     .comment("═══════════════════════════════════════════════════════════════")
                     .comment("Kuva Weapon Base Attributes Configuration")
@@ -1846,7 +1846,7 @@ public final class ModConfig {
      *
      * <p>三份配置文件的加载、重载、卸载都会调到这里。</p>
      */
-    public static void onConfigReload(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onConfigReload(String fileName, KuvaConfigType type) {
         MagicDamageClassifier.invalidateCache();
         // 挖矿倍率的白/黑名单是解析成 ResourceLocation 后缓存的，配置改了要重解析
         OreDropRules.invalidateCache();
@@ -1854,11 +1854,11 @@ public final class ModConfig {
         // 模组原型池：ModuleRegistryHelper#register 在建表时就把
         //    moduleAttributeMultiplier / keyAttributeMultiplier 乘进了每个原型的 NBT，
         //    disabledModuleTypes 也是那时做的取舍。不重建的话这三条配置改完要重启才生效，
-        //    而其余配置靠 ForgeConfigSpec.ConfigValue#get() 本身就是热的（重载时 Forge 会清掉 cachedValue）。
+        //    而其余配置靠 ModConfigSpec.ConfigValue#get() 本身就是热的（重载时 Forge 会清掉 cachedValue）。
         //
         //    只在 COMMON 配置变动时重建：三份配置里只有 kuvalich-common / kuvalich-modules
         //    带这几条，kuvalich-tooltip 是纯观感项，没必要为它拆掉整个池子。
-        if (type == net.minecraftforge.fml.config.ModConfig.Type.COMMON) {
+        if (type == KuvaConfigType.COMMON) {
             WeaponCommonModule.invalidateModuleList();
             WeaponUncommonModule.invalidateModuleList();
             WeaponRareModule.invalidateModuleList();

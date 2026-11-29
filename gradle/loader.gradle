@@ -1,0 +1,63 @@
+// 平台模块（neoforge / fabric）共用：把 common 的源码、资源直接编进本模块，
+// 每个平台只出一个 jar，玩家不用另装 common。
+// common 的源码在每个平台上各编一次，所以 common 里用到的配置类（ModConfigSpec 等）、GeckoLib
+// 链接的是本平台自己的那份（NeoForge 自带的、Fabric 上 Forge Config API Port 提供的）。
+configurations {
+    commonJava {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    commonResources {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    // 事件订阅类清单：common 的 generateScanIndex 扫 common 的编译输出生成，见 common/build.gradle
+    commonScanIndex {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    // 只给编辑器和类型检查用；真正进 jar 的是下面重新编译的源码
+    compileOnly(project(':common')) { transitive = false }
+    commonJava project(path: ':common', configuration: 'commonJava')
+    commonResources project(path: ':common', configuration: 'commonResources')
+    commonScanIndex project(path: ':common', configuration: 'scanIndexElements')
+
+    // common 的源码在这里重新编译，它用的注解库平台的编译类路径上不一定有（Fabric 上就没有 jsr305），
+    // 跟 common/build.gradle 写同样的版本。只是编译期注解，不进 jar
+    compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+    compileOnly "org.jetbrains:annotations:24.1.0"
+    // MixinExtras 两个加载器运行期都自带（NeoForge 21.1.265 带 0.5.5，Fabric Loader 0.18.4 带 0.5.0），只要注解
+    compileOnly "io.github.llamalad7:mixinextras-common:${rootProject.mixinextras_version}"
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn configurations.commonJava
+    source configurations.commonJava
+    // 客户端包、配置库只许在 config/ 这些规则放在 common（见 common/build.gradle 的 checkSourceRules），
+    // 平台模块编 common 的源码之前先过一遍，开发运行、测试、出包都会带上
+    dependsOn ':common:checkSourceRules'
+}
+
+tasks.named('processResources', ProcessResources) {
+    dependsOn configurations.commonResources
+    from configurations.commonResources
+    from configurations.commonScanIndex
+}
+
+// ==================== GameTest ====================
+// common 的 gametest 源码也在平台上重编一遍，和本模块自己的 src/gametest 放进同一个源码集，不进发布 jar。
+// 平台上编的时候 common 的类来自本模块 main（就是重编进 jar 的那份）
+sourceSets {
+    gametest {
+        java.srcDir(project(':common').file('src/gametest/java'))
+        resources.srcDir(project(':common').file('src/gametest/resources'))
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+
+// 测试类不进 jar，构建时照样编译一遍，免得改了业务代码测试悄悄编不过
+tasks.named('build') { dependsOn tasks.named('gametestClasses') }

@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.config;
 
-import net.minecraftforge.fml.config.ModConfig.Type;
 import pers.roinflam.kuvalich.guide.GuideConfigSync;
 
 import java.util.List;
@@ -48,7 +47,7 @@ public final class KuvaConfigs {
     /**
      * @param fileName 配置文件名（如 {@code kuvalich-common.toml}）
      */
-    public static void onConfigEvent(Kind kind, String fileName, Type type) {
+    public static void onConfigEvent(Kind kind, String fileName, KuvaConfigType type) {
         List<Listener> specific = switch (kind) {
             case LOADING -> ON_LOADING;
             case RELOADING -> ON_RELOADING;
@@ -71,7 +70,7 @@ public final class KuvaConfigs {
         }
     }
 
-    private static RuntimeException run(Listener listener, String fileName, Type type, RuntimeException failure) {
+    private static RuntimeException run(Listener listener, String fileName, KuvaConfigType type, RuntimeException failure) {
         try {
             listener.on(fileName, type);
         } catch (RuntimeException e) {
@@ -91,6 +90,6 @@ public final class KuvaConfigs {
 
     @FunctionalInterface
     public interface Listener {
-        void on(String fileName, Type type);
+        void on(String fileName, KuvaConfigType type);
     }
 }

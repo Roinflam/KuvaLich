@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * 模组卡悬浮展开卡：{@code kuvalich-tooltip.toml} 的 {@code [hover_card]} 小节（CLIENT 配置）
@@ -9,9 +9,9 @@ import net.minecraftforge.common.ForgeConfigSpec;
  */
 public final class HoverCardConfig {
 
-    private static ForgeConfigSpec.BooleanValue enabled;
-    private static ForgeConfigSpec.IntValue sizePercent;
-    private static ForgeConfigSpec.BooleanValue tilt;
+    private static ModConfigSpec.BooleanValue enabled;
+    private static ModConfigSpec.IntValue sizePercent;
+    private static ModConfigSpec.BooleanValue tilt;
 
     private static volatile boolean cachedEnabled = true;
     private static volatile int cachedSizePercent = 45;
@@ -20,7 +20,7 @@ public final class HoverCardConfig {
     private HoverCardConfig() {
     }
 
-    static void define(ForgeConfigSpec.Builder builder) {
+    static void define(ModConfigSpec.Builder builder) {
         builder.comment("Module card hover view", "模组卡悬停展开卡").push("hover_card");
         enabled = builder.comment(
                         "When the pointer rests on a module in an inventory slot, the icon unfolds into a full card in place. When off, the regular tooltip panel is shown instead",
@@ -51,19 +51,19 @@ public final class HoverCardConfig {
     }
 
     // 只有面板显示那份是 CLIENT 配置
-    private static void refresh(net.minecraftforge.fml.config.ModConfig.Type type) {
-        if (enabled != null && type == net.minecraftforge.fml.config.ModConfig.Type.CLIENT) {
+    private static void refresh(KuvaConfigType type) {
+        if (enabled != null && type == KuvaConfigType.CLIENT) {
             cachedEnabled = enabled.get();
             cachedSizePercent = sizePercent.get();
             cachedTilt = tilt.get();
         }
     }
 
-    public static void onHoverCardConfigLoading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onHoverCardConfigLoading(String fileName, KuvaConfigType type) {
         refresh(type);
     }
 
-    public static void onHoverCardConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onHoverCardConfigReloading(String fileName, KuvaConfigType type) {
         refresh(type);
     }
 }

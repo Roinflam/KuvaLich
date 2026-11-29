@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * 冒险指南的观感项：{@code kuvalich-tooltip.toml} 的 {@code [guide]} 小节（CLIENT 配置，每台电脑自己定，服务器不管、不同步）
@@ -16,7 +16,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
  * <p>指南顶栏的「Aa」按钮、Ctrl + 滚轮、Ctrl − / = / 0 改的也是这一项（{@link #set}），会写回文件。</p>
  * <p>同一小节里还有 {@code intro_animation}：开场、收场动画开不开（默认开），顶栏「Aa」左边那颗按钮切换（{@link #setIntroAnimation}），也写回文件。</p>
  *
- * <p>只有 ForgeConfigSpec，不引用客户端类：专用服上 CLIENT 配置永远不加载，值一直是默认值。
+ * <p>只有 ModConfigSpec，不引用客户端类：专用服上 CLIENT 配置永远不加载，值一直是默认值。
  * 读值在 {@code ModConfigEvent.Loading / Reloading} 里缓存进 volatile 字段 —— 打开指南时配置万一还没加载，
  * 直接 {@code get()} 会抛异常。改文件后 Forge 的文件监视触发 Reloading，不用重启。</p>
  *
@@ -31,11 +31,11 @@ public final class GuideDisplayConfig {
     /** 指定倍数的上限 */
     public static final int MAX_FIXED = 10;
 
-    private static ForgeConfigSpec.IntValue guiScale;
-    private static ForgeConfigSpec.BooleanValue introAnimation;
-    private static ForgeConfigSpec.BooleanValue commTypewriter;
-    private static ForgeConfigSpec.BooleanValue commSound;
-    private static ForgeConfigSpec.BooleanValue guideSounds;
+    private static ModConfigSpec.IntValue guiScale;
+    private static ModConfigSpec.BooleanValue introAnimation;
+    private static ModConfigSpec.BooleanValue commTypewriter;
+    private static ModConfigSpec.BooleanValue commSound;
+    private static ModConfigSpec.BooleanValue guideSounds;
     private static volatile int cachedGuiScale = AUTO;
     private static volatile boolean cachedIntroAnimation = true;
     private static volatile boolean cachedCommTypewriter = true;
@@ -48,7 +48,7 @@ public final class GuideDisplayConfig {
     /**
      * 往 CLIENT 配置的 builder 里加 {@code [guide]} 小节（{@link TooltipConfig} 的静态块调）
      */
-    static void define(ForgeConfigSpec.Builder builder) {
+    static void define(ModConfigSpec.Builder builder) {
         builder.comment("═══════════════ 冒险指南 / Adventure Guide ═══════════════").push("guide");
         guiScale = builder.comment(
                         "Adventure guide size. 0 = auto, -1 = always follow the game's GUI scale, 1-10 = fixed (never larger than the game's GUI scale).",
@@ -123,8 +123,8 @@ public final class GuideDisplayConfig {
     }
 
     // 只有面板显示那份是 CLIENT 配置
-    private static void refresh(net.minecraftforge.fml.config.ModConfig.Type type) {
-        if (guiScale != null && type == net.minecraftforge.fml.config.ModConfig.Type.CLIENT) {
+    private static void refresh(KuvaConfigType type) {
+        if (guiScale != null && type == KuvaConfigType.CLIENT) {
             cachedGuiScale = guiScale.get();
             cachedIntroAnimation = introAnimation == null || introAnimation.get();
             cachedCommTypewriter = commTypewriter == null || commTypewriter.get();
@@ -133,11 +133,11 @@ public final class GuideDisplayConfig {
         }
     }
 
-    public static void onGuideDisplayConfigLoading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onGuideDisplayConfigLoading(String fileName, KuvaConfigType type) {
         refresh(type);
     }
 
-    public static void onGuideDisplayConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onGuideDisplayConfigReloading(String fileName, KuvaConfigType type) {
         refresh(type);
     }
 }

@@ -1,96 +1,40 @@
 plugins {
-    // Architectury Loom：基于 Fabric Loom 的多平台 Minecraft 构建工具
-    // apply false 表示声明但不立即应用，由子项目自行决定
-    id 'dev.architectury.loom' version '1.13-SNAPSHOT' apply false
-
-    // Architectury 插件：提供 common/forge/fabric 多平台项目结构支持
-    id 'architectury-plugin' version '3.4-SNAPSHOT'
-
-    // 应用 Mixin 插件（GeckoLib 必需）
-    id 'org.spongepowered.mixin' version '0.7.+' apply false
-
-    // 把 common 的类并进两个平台的 jar
-    id 'com.github.johnrengelman.shadow' version '8.1.1' apply false
+    // 两个加载器的构建插件在根项目一起声明（apply false），由子项目各自应用；
+    // 放在同一个类加载器里，配置阶段不会出现两个版本的同名类
+    id 'fabric-loom' version '1.10-SNAPSHOT' apply false
+    id 'net.neoforged.moddev' version '2.0.148' apply false
 }
 
-// 设置 Architectury 的目标 Minecraft 版本
-architectury {
-    minecraft = project.minecraft_version
-}
-
-// allprojects：对根项目和所有子项目都生效的配置
-allprojects {
-    group = rootProject.maven_group      // Maven 坐标中的 groupId
-    version = rootProject.mod_version    // 项目版本号，会用于 jar 文件名和 mods.toml
-}
-
-// subprojects：只对子项目（common、forge、fabric）生效，根项目不受影响
 subprojects {
-    // 应用必要的插件
-    apply plugin: 'dev.architectury.loom'    // Loom 构建工具，处理 Minecraft 相关构建
-    apply plugin: 'architectury-plugin'       // Architectury 跨平台支持
-    apply plugin: 'maven-publish'             // Maven 发布功能（可选）
+    apply plugin: 'java-library'
+
+    version = rootProject.mod_version
+    group = rootProject.maven_group
 
     base {
-        // 设置构建输出的 jar 文件名格式
-        // 最终格式：archives_name-平台名-mc版本.jar
-        // 示例：examplemod-forge-1.20.1.jar
-        archivesName = "$rootProject.mod_name-$project.name-$rootProject.minecraft_version"
+        // 产物：KuvaLich-<平台>-1.21.1-<版本>.jar；common 的 jar 只给平台模块做类型检查，不发布
+        archivesName = "${rootProject.mod_name}-${project.name}-${rootProject.minecraft_version}"
     }
 
-    // Maven 仓库配置：Gradle 从这些地址下载依赖
+    // Minecraft 1.21.1 需要 Java 21
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
     repositories {
-        maven { url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }  // GeckoLib（新增）
-        maven { url "https://maven.theillusivec4.top/" }
-        maven { url "https://maven.shedaniel.me/" }
-        maven { url 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' } // Forge Config API Port
-        mavenCentral()
-    }
-
-    // 所有子项目共有的依赖
-    dependencies {
-        // Minecraft 游戏本体
-        minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
-
-        // 混淆映射表：使用 Mojang 官方映射，让代码能用正常的类名和方法名
-        mappings loom.officialMojangMappings()
-    }
-
-    // Loom 构建工具的配置
-    loom {
-        // 配置运行任务（runClient、runServer 等）
-        runConfigs.configureEach {
-            // 添加 JVM 参数解决控制台中文乱码问题
-            vmArgs "-Dfile.encoding=UTF-8",
-                    "-Dconsole.encoding=UTF-8",
-                    "-Dstdout.encoding=UTF-8",
-                    "-Dstderr.encoding=UTF-8"
-        }
-    }
-
-    // Java 编译相关配置
-    java {
-        // 生成源码 jar，方便其他开发者查看你的代码
-        withSourcesJar()
-
-        // Java 版本设置：Minecraft 1.20.1 需要 Java 17
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    // 配置所有 Java 编译任务
-    tasks.withType(JavaCompile).configureEach {
-        it.options.release = 17           // 生成的字节码兼容 Java 17
-        it.options.encoding = "UTF-8"     // 源代码文件使用 UTF-8 编码
-    }
-
-    // Maven 发布配置（如果需要发布到 Maven 仓库）
-    publishing {
-        publications {
-            mavenJava(MavenPublication) {
-                artifactId = base.archivesName.get()
-                from components.java
+        mavenCentral()                                                                     // MixinExtras、注解库、JUnit
+        maven { url 'https://repo.spongepowered.org/repository/maven-public/' }            // Mixin 注解
+        maven { url 'https://maven.shedaniel.me/' }                                        // Cloth Config
+        maven { url 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' }   // Forge Config API Port
+        maven {
+            name = 'GeckoLib'
+            url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+            content {
+                includeGroupByRegex('software\\.bernie.*')
+                includeGroup('com.eliotlash.mclib')
             }
         }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
     }
 }

@@ -119,10 +119,9 @@ runs/
 !gradle-wrapper.jar
 
 # ==================== 本地编译期依赖 ====================
-# forge/dependencies/ 下的 TACZ jar 是编译期硬依赖（forge/build.gradle 会把它加入类路径），
-# 但第三方 jar 不入库。新克隆的仓库需要手动下载放入，否则会报
-# "package com.tacz does not exist" —— 具体步骤见 README 「从源码构建」一节。
-forge/dependencies/
+# neoforge/libs/ 下的 TACZ jar 是可选联动的编译期依赖（neoforge/build.gradle 里 compileOnly），
+# 第三方 jar 不入库。新克隆的仓库要自己下载放进去，否则会报 "package com.tacz does not exist"。
+neoforge/libs/
 
 # GameTest 专用服的运行目录
 run-gametest/

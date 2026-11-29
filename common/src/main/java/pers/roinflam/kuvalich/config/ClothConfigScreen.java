@@ -811,7 +811,7 @@ public class ClothConfigScreen {
     /** 服务端配置的布尔开关：名字和提示取 {@code config.kuvalich.<name>} / {@code .tooltip} */
     private static me.shedaniel.clothconfig2.api.AbstractConfigListEntry<Boolean> bool(
             ConfigEntryBuilder entryBuilder, String name,
-            net.minecraftforge.common.ForgeConfigSpec.BooleanValue value, boolean defaultValue) {
+            net.neoforged.neoforge.common.ModConfigSpec.BooleanValue value, boolean defaultValue) {
         return entryBuilder.startBooleanToggle(Component.translatable("config.kuvalich." + name), value.get())
                 .setDefaultValue(defaultValue)
                 .setTooltip(Component.translatable("config.kuvalich." + name + ".tooltip"))
@@ -822,7 +822,7 @@ public class ClothConfigScreen {
     /** 维度列表（默认只有主世界） */
     private static me.shedaniel.clothconfig2.api.AbstractConfigListEntry<java.util.List<String>> dimensions(
             ConfigEntryBuilder entryBuilder, String name,
-            net.minecraftforge.common.ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> value) {
+            net.neoforged.neoforge.common.ModConfigSpec.ConfigValue<java.util.List<? extends String>> value) {
         return entryBuilder.startStrList(Component.translatable("config.kuvalich." + name),
                         new java.util.ArrayList<String>(value.get()))
                 .setDefaultValue(java.util.List.of("minecraft:overworld"))
@@ -834,7 +834,7 @@ public class ClothConfigScreen {
     /** 服务端配置的整数项，范围和配置文件里的一致 */
     private static me.shedaniel.clothconfig2.api.AbstractConfigListEntry<Integer> intIn(
             ConfigEntryBuilder entryBuilder, String name,
-            net.minecraftforge.common.ForgeConfigSpec.IntValue value, int defaultValue, int min, int max) {
+            net.neoforged.neoforge.common.ModConfigSpec.IntValue value, int defaultValue, int min, int max) {
         return entryBuilder.startIntField(Component.translatable("config.kuvalich." + name), value.get())
                 .setDefaultValue(defaultValue)
                 .setMin(min)
@@ -847,7 +847,7 @@ public class ClothConfigScreen {
     /** 服务端配置的小数项，范围和配置文件里的一致 */
     private static me.shedaniel.clothconfig2.api.AbstractConfigListEntry<Double> dblIn(
             ConfigEntryBuilder entryBuilder, String name,
-            net.minecraftforge.common.ForgeConfigSpec.DoubleValue value, double defaultValue, double min, double max) {
+            net.neoforged.neoforge.common.ModConfigSpec.DoubleValue value, double defaultValue, double min, double max) {
         return entryBuilder.startDoubleField(Component.translatable("config.kuvalich." + name), value.get())
                 .setDefaultValue(defaultValue)
                 .setMin(min)
@@ -860,7 +860,7 @@ public class ClothConfigScreen {
     /** 布尔开关的样板收敛：一条配置项从 6 行降到 1 行 */
     private static me.shedaniel.clothconfig2.api.AbstractConfigListEntry<Boolean> toggle(
             ConfigEntryBuilder entryBuilder, String name,
-            net.minecraftforge.common.ForgeConfigSpec.BooleanValue value, boolean defaultValue) {
+            net.neoforged.neoforge.common.ModConfigSpec.BooleanValue value, boolean defaultValue) {
         return entryBuilder.startBooleanToggle(
                         Component.translatable("config.kuvalich.panel." + name), value.get())
                 .setDefaultValue(defaultValue)

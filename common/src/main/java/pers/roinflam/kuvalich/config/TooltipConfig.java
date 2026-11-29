@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * 面板（tooltip）显示配置 —— 纯客户端
@@ -20,13 +20,13 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public final class TooltipConfig {
 
     /** 客户端配置规范 */
-    public static final ForgeConfigSpec CLIENT_CONFIG;
+    public static final ModConfigSpec CLIENT_CONFIG;
 
     /** 面板显示配置 */
     public static final PanelConfig PANEL;
 
     static {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         PANEL = new PanelConfig(builder);
         GuideDisplayConfig.define(builder);
         EffectsDisplayConfig.define(builder);
@@ -90,59 +90,59 @@ public final class TooltipConfig {
          * <p>整合包如果用自己的 HUD / 属性展示方案，可以在这里整体关掉，
          * 而不必去动每一个子开关。</p>
          */
-        public final ForgeConfigSpec.BooleanValue enabled;
+        public final ModConfigSpec.BooleanValue enabled;
 
         /** 面板在 tooltip 里的位置 */
-        public final ForgeConfigSpec.EnumValue<Position> position;
+        public final ModConfigSpec.EnumValue<Position> position;
         /** 面板密度；CLASSIC 是与其它 tooltip 模组冲突时的总退路 */
-        public final ForgeConfigSpec.EnumValue<Density> density;
+        public final ModConfigSpec.EnumValue<Density> density;
         /** 一个物品的 KuvaLich 面板最多占多少行（硬上限兜底） */
-        public final ForgeConfigSpec.IntValue maxLines;
+        public final ModConfigSpec.IntValue maxLines;
         /** 面板占屏宽的比例上限 */
-        public final ForgeConfigSpec.DoubleValue widthRatio;
+        public final ModConfigSpec.DoubleValue widthRatio;
         /** 面板每行的高度（像素） */
-        public final ForgeConfigSpec.IntValue rowHeight;
+        public final ModConfigSpec.IntValue rowHeight;
         /** 是否显示行首的分组装订线 */
-        public final ForgeConfigSpec.BooleanValue showGutter;
+        public final ModConfigSpec.BooleanValue showGutter;
         /** 面板符号字符集 */
-        public final ForgeConfigSpec.EnumValue<SymbolStyle> symbolStyle;
+        public final ModConfigSpec.EnumValue<SymbolStyle> symbolStyle;
         /** 是否按武器类型隐藏无关词条组（近战武器不显示枪械词条等） */
-        public final ForgeConfigSpec.BooleanValue hideIrrelevantGroups;
+        public final ModConfigSpec.BooleanValue hideIrrelevantGroups;
 
         // ========== 分组开关（与 PanelGroup 一一对应）==========
 
         /** 伤害增益组 */
-        public final ForgeConfigSpec.BooleanValue showDamageGroup;
+        public final ModConfigSpec.BooleanValue showDamageGroup;
         /** 枪械专属组 */
-        public final ForgeConfigSpec.BooleanValue showGunGroup;
+        public final ModConfigSpec.BooleanValue showGunGroup;
         /** 稀有效果组 */
-        public final ForgeConfigSpec.BooleanValue showRareGroup;
+        public final ModConfigSpec.BooleanValue showRareGroup;
         /** 描述表不认识的属性（整合包自定义词条） */
-        public final ForgeConfigSpec.BooleanValue showUnknownAttributes;
+        public final ModConfigSpec.BooleanValue showUnknownAttributes;
 
         // ========== 叠层 ==========
 
         /** 是否显示击杀叠层区块 */
-        public final ForgeConfigSpec.BooleanValue showStacks;
+        public final ModConfigSpec.BooleanValue showStacks;
         /** 叠层进度的显示方式 */
-        public final ForgeConfigSpec.EnumValue<StackStyle> stackStyle;
+        public final ModConfigSpec.EnumValue<StackStyle> stackStyle;
         /** 是否显示衰减倒计时 */
-        public final ForgeConfigSpec.BooleanValue showDecayTimer;
+        public final ModConfigSpec.BooleanValue showDecayTimer;
         /** 是否给分组加淡背景条 */
-        public final ForgeConfigSpec.BooleanValue showGroupBands;
+        public final ModConfigSpec.BooleanValue showGroupBands;
 
         // ========== 区块开关 ==========
 
         /** 是否显示元素伤害行 */
-        public final ForgeConfigSpec.BooleanValue showElements;
+        public final ModConfigSpec.BooleanValue showElements;
         /** 是否显示额外装备槽位加成 */
-        public final ForgeConfigSpec.BooleanValue showExtraSlots;
+        public final ModConfigSpec.BooleanValue showExtraSlots;
         /** 是否显示已装备的模组卡名单 */
-        public final ForgeConfigSpec.BooleanValue showModuleList;
+        public final ModConfigSpec.BooleanValue showModuleList;
         /** 是否在词条被配置上限截断时给出提示（改造前是静默裁剪，面板会显示高于实际生效的值） */
-        public final ForgeConfigSpec.BooleanValue showClampWarning;
+        public final ModConfigSpec.BooleanValue showClampWarning;
 
-        PanelConfig(ForgeConfigSpec.Builder builder) {
+        PanelConfig(ModConfigSpec.Builder builder) {
             builder.comment("═══════════════ 面板显示 / Tooltip Panel ═══════════════")
                     .push("panel");
 

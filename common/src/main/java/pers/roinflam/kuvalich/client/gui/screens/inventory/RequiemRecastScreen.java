@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
@@ -600,7 +600,7 @@ public class RequiemRecastScreen extends ForgePageScreen<RequiemRecastMenu> {
     }
 
     /** 开关取同步下来的值；快照里没有这一项时退回本机配置 */
-    private boolean on(ForgeConfigSpec.BooleanValue spec) {
+    private boolean on(ModConfigSpec.BooleanValue spec) {
         String v = cfg.get(String.join(".", spec.getPath()));
         if (v == null) {
             try {

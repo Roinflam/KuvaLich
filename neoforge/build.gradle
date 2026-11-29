@@ -1,0 +1,104 @@
+plugins {
+    // NeoForge 官方构建插件；1.20.5 起运行期就是 Mojang 映射，不再需要重映射和 refmap
+    id 'net.neoforged.moddev'
+}
+
+apply from: rootProject.file('gradle/loader.gradle')
+
+repositories {
+    maven {
+        name = 'Curios'
+        url = 'https://maven.theillusivec4.top/'
+        content {
+            includeGroup 'top.theillusivec4.curios'
+        }
+    }
+}
+
+neoForge {
+    version = rootProject.neo_version
+
+    runs {
+        // 客户端、服务端各用自己的游戏目录：测试客户端要往 mods 里放只给客户端用的开发 jar，
+        // 和专用服共用一个目录时专用服会因为加载到客户端类起不来
+        client {
+            client()
+            gameDirectory = file('run/client')
+        }
+        server {
+            server()
+            gameDirectory = file('run/server')
+            programArgument '--nogui'
+        }
+        // 跑完所有 GameTest 自己退出，退出码是失败的必过测试个数
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('run-gametest')
+            sourceSet = sourceSets.gametest
+            systemProperty 'neoforge.enabledGameTestNamespaces', rootProject.mod_id
+            // 结果另写一份 JUnit 格式的报告（gametest 源码集里接 RegisterGameTestsEvent 换掉原版的报告器），同 Fabric
+            systemProperty 'kuvalich.gametest.report', file('run-gametest/gametest-report.xml').absolutePath
+        }
+        configureEach {
+            // 控制台中文不乱码
+            jvmArguments.addAll('-Dfile.encoding=UTF-8', '-Dconsole.encoding=UTF-8',
+                    '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8')
+        }
+    }
+
+    // 测试类也算进本模组：@GameTestHolder 靠 NeoForge 扫本模组的类找测试，不在模组里就不会被登记
+    mods {
+        "${rootProject.mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
+        }
+    }
+}
+
+dependencies {
+    // GeckoLib、Cloth Config 都以 jar-in-jar 内嵌，玩家不用另装
+    jarJar(implementation("software.bernie.geckolib:geckolib-neoforge-1.21.1:${rootProject.geckolib_version}")) {
+        version {
+            strictly "[${rootProject.geckolib_version},)"
+            prefer rootProject.geckolib_version
+        }
+    }
+    jarJar(api("me.shedaniel.cloth:cloth-config-neoforge:${rootProject.cloth_version}")) {
+        version {
+            strictly "[${rootProject.cloth_version},)"
+            prefer rootProject.cloth_version
+        }
+    }
+
+    // Curios（可选联动，饰品栏 API）：只编译，玩家装了才生效
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${rootProject.curios_version}"
+
+    // TACZ（可选联动）不在 Maven 上，jar 不进仓库：从 Modrinth 下 1.21.1 NeoForge 版放进 neoforge/libs/。
+    // 只编译；开发环境要带着 TACZ 跑时手工拷进 run/*/mods
+    compileOnly files("libs/${rootProject.tacz_jar}")
+}
+
+// IDE 里起开发运行时，MDG 生成的运行配置只先跑 prepareXxxRun；让它带上编译和资源处理，订阅类清单跟着重新生成
+tasks.matching { it.name.startsWith('prepare') && it.name.endsWith('Run') }.configureEach {
+    dependsOn 'classes'
+}
+
+// 只对 neoforge.mods.toml 做占位符替换
+processResources {
+    var props = [
+            mod_id                 : rootProject.mod_id,
+            mod_name               : rootProject.mod_name,
+            version                : project.version,
+            mod_author             : rootProject.mod_author,
+            mod_license            : rootProject.mod_license,
+            minecraft_version_range: rootProject.minecraft_version_range,
+            neo_version_range      : rootProject.neo_version_range,
+            loader_version_range   : rootProject.loader_version_range,
+            geckolib_version       : rootProject.geckolib_version,
+            cloth_version          : rootProject.cloth_version
+    ]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand props
+    }
+}

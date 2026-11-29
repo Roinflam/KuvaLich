@@ -1,54 +1,81 @@
-architectury {
-    common rootProject.enabled_platforms.split(',')
+plugins {
+    // 只要原版：neoFormVersion 模式下类路径上只有 Mojang 映射的原版和它的库，
+    // 写了 NeoForge / Fabric 的类就编译不过，平台代码漏进 common 当场就能发现
+    id 'net.neoforged.moddev'
 }
 
-// 两个加载器都已替所有模组放开的原版成员，common 对纯原版编译时照样放开；只给编译用，不进 jar
-loom {
-    accessWidenerPath = file('compile.accesswidener')
-}
-
-repositories {
-    maven { url 'https://repo.spongepowered.org/repository/maven-public/' }
+neoForge {
+    neoFormVersion = rootProject.neo_form_version
+    // 两个加载器都已替所有模组放开的原版成员，common 对纯原版编译时照样放开；只给编译用，不进 jar
+    accessTransformers.from(file('accesstransformer.cfg'))
+    // 条目写错（类名、描述符打错）直接构建失败，不静默忽略
+    validateAccessTransformers = true
 }
 
 def asm_version = '9.7.1'
 
+configurations {
+    scanIndexTool {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
 dependencies {
-    // 不依赖 Fabric Loader 和 Architectury API：写了加载器的类当场编译不过
-
-    // Mixin、MixinExtras 只要注解
+    // Mixin、MixinExtras 两个加载器运行期都自带，这里只要注解
     compileOnly "org.spongepowered:mixin:${rootProject.mixin_version}"
-    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${rootProject.mixinextras_version}"))
+    compileOnly "io.github.llamalad7:mixinextras-common:${rootProject.mixinextras_version}"
+    annotationProcessor "io.github.llamalad7:mixinextras-common:${rootProject.mixinextras_version}"
 
-    // ForgeConfigSpec 两边类名相同（Forge 自带，Fabric 由 Forge Config API Port 提供）
-    compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-common:${rootProject.fcap_version}"
-    modCompileOnly("me.shedaniel.cloth:cloth-config:${rootProject.cloth_version}") { transitive = false }
-    // GeckoLib 没有给 common 用的中立构件，对着 Fabric 版编译；Forge 版的签名差异见设计 A.7 的链接检查
-    modCompileOnly("software.bernie.geckolib:geckolib-fabric-1.20.1:${rootProject.geckolib_version}") { transitive = false }
+    // 配置：NeoForge 自带 net.neoforged.neoforge.common.ModConfigSpec，Fabric 上由 Forge Config API Port 提供同名类。
+    // 它的「NeoForge API」构件只有 ModConfigSpec 一族和 Night Config，没有 ModConfig.Type（common 用自己的 KuvaConfigType）
+    compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:${rootProject.fcap_version}"
+    // Cloth Config 没有不带加载器的 Mojang 映射构件，NeoForge 版本来就是 Mojang 映射，只拿来编 common 的配置界面
+    compileOnly("me.shedaniel.cloth:cloth-config-neoforge:${rootProject.cloth_version}") { transitive = false }
+    // GeckoLib 1.21.1 有不带加载器的 common 构件
+    compileOnly("software.bernie.geckolib:geckolib-common-1.21.1:${rootProject.geckolib_version}") { transitive = false }
 
     compileOnly "com.google.code.findbugs:jsr305:3.0.2"
     compileOnly "org.jetbrains:annotations:24.1.0"
 
     // 订阅类清单的扫描（scan/ScanIndexScanner）；两个加载器运行期都自带 ASM
     compileOnly "org.ow2.asm:asm:${asm_version}"
+    scanIndexTool "org.ow2.asm:asm:${asm_version}"
     testImplementation "org.ow2.asm:asm:${asm_version}"
 
     testImplementation platform('org.junit:junit-bom:5.10.5')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    // 原版的 Guava、slf4j 只在编译类路径上，总线的弱键表和出错日志在单测里要真跑；版本跟 1.20.1 原版一致
-    testRuntimeOnly 'com.google.guava:guava:31.1-jre'
-    testRuntimeOnly 'org.slf4j:slf4j-api:2.0.1'
+    // 原版的 Guava、slf4j 只在编译类路径上，总线的弱键表和出错日志在单测里要真跑；版本跟 1.21.1 原版一致
+    testRuntimeOnly 'com.google.guava:guava:32.1.2-jre'
+    testRuntimeOnly 'org.slf4j:slf4j-api:2.0.9'
 }
 
 test {
     useJUnitPlatform()
 }
 
+// 把源码目录和资源目录作为构件交给平台模块（见 gradle/loader.gradle）
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    commonResources sourceSets.main.resources.sourceDirectories.singleFile
+}
+
 // ==================== GameTest 源码集 ====================
-// 两端共用的 GameTest 不进发布 jar，平台各自把这个源码集挂进测试运行项。
-// 测试类上的 @GameTestHolder / @PrefixGameTestTemplate 是 Forge 的注解，common 里对着 gametestStubs 的同名占位编译，
-// 占位类只在这里的编译类路径上，不进任何 jar，也不许出现在平台模块的类路径上（会和 Forge 自己的撞包）
+// 两端共用的 GameTest 不进发布 jar；平台模块把这里的源码重编进各自的 gametest 源码集（gradle/loader.gradle）。
+// 测试类上的 @GameTestHolder / @PrefixGameTestTemplate 是 NeoForge 的注解，common 里对着 gametestStubs 的同名占位编译，
+// 占位类只在 common 和 Fabric 的 gametest 编译类路径上，不进任何 jar，也不许出现在 NeoForge 的类路径上（会和真的撞包）
 sourceSets {
     gametestStubs
     gametest {
@@ -59,20 +86,11 @@ sourceSets {
 
 // ==================== 订阅类清单 ====================
 // 构建时扫 common 的编译输出，把带 @EventBusSubscriber 的类写进 META-INF/kuvalich/subscribers.idx，启动时照它登记。
-// 扫描代码和清单格式在 scan/ScanIndexScanner、scan/ScanIndex。平台壳里的订阅类不在清单里，由平台入口自己登记
+// 扫描代码和清单格式在 scan/ScanIndexScanner、scan/ScanIndex。平台壳里的订阅类不在清单里，由平台入口自己登记。
+// 平台模块重编同一批源码，类名一样，清单经 scanIndexElements 交给两个平台各自打进资源（gradle/loader.gradle）。
+// 扫描器的类路径只取编译输出不取资源，别改成 sourceSets.main.output：哪天 processResources 依赖这个任务就成环
 def scanIndexDir = layout.buildDirectory.dir('generated/scanindex')
 def scanIndexInput = sourceSets.main.output.classesDirs
-
-configurations {
-    scanIndexTool {
-        canBeResolved = true
-        canBeConsumed = false
-    }
-}
-
-dependencies {
-    scanIndexTool "org.ow2.asm:asm:${asm_version}"
-}
 
 def generateScanIndex = tasks.register('generateScanIndex', JavaExec) {
     group = 'build'
@@ -91,39 +109,47 @@ def generateScanIndex = tasks.register('generateScanIndex', JavaExec) {
     } as CommandLineArgumentProvider)
 }
 
-processResources {
-    from(generateScanIndex)
+configurations {
+    scanIndexElements {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+artifacts {
+    scanIndexElements(scanIndexDir) {
+        builtBy generateScanIndex
+    }
 }
 
 // 测试类不进 jar，构建时照样编译一遍，免得改了业务代码测试悄悄编不过
 tasks.named('build') { dependsOn tasks.named('gametestClasses') }
 
 // ==================== 源码规则检查 ====================
-// common 的类在 Forge / Fabric 的客户端和专用服上都要能加载，下面这些编译器管不到，构建时逐个文件查（注释和字符串里的不算）：
+// common 的类在 NeoForge / Fabric 的客户端和专用服上都要能加载，下面这些编译器管不到，构建时逐个文件查（注释和字符串里的不算）：
 // 1. 客户端类（net.minecraft.client、com.mojang.blaze3d 和专用服上没有的 LWJGL 等）只许在客户端包里；
 //    非客户端包也不许经本模组的客户端包间接用到（已知安全的写进 clientPackageExceptions，写明为什么专用服上不会加载）。
-// 2. 配置库（ForgeConfigSpec、Night Config）只许在 config/ 和 configFiles 列的几处；Cloth 只许 config/ClothConfigScreen；
-//    GeckoLib 只许在 geckoDirs 列的包里；加载器自己的类（Forge、Fabric、Architectury）哪都不许，平台差异走 platform/ 接口。
+// 2. 配置库（ModConfigSpec、Night Config）只许在 config/ 和 configFiles 列的几处；Cloth 只许 config/ClothConfigScreen；
+//    GeckoLib 只许在 geckoDirs 列的包里；加载器自己的类（NeoForge、Forge、Fabric、Architectury）哪都不许，平台差异走 platform/ 接口。
 // 3. 不用 @OnlyIn / @Environment：客户端代码靠「只放客户端包、只从客户端入口加载」隔开。
 // 4. 只登记双端的订阅类不许监听 bus.event.client 下的客户端事件（构建时扫类清单也会按字节码再查一遍）。
 // 5. kuvalich.mixins.json 里 client. 开头的只许放 "client" 组，其余不许放进 "client" 组。
 // 6. 物品的 tag（getTag、getOrCreateTag、setTag 这一类）只许 KuvaItemData、KuvaStackIO 碰，1.21.1 上这些方法都没了，
 //    别处一律走这两个类；按方法名查，CompoundTag 自己的读写不受影响。gametest 不查：金样、造坏条目要的就是原始字节。
 // 7. KuvaItemData.readRaw 只许在它上方登记表里写的「文件 方法」里调。
-// 另有一条只查 forge 壳的专项：掉落倍率全模组只许挂一处（自带总线上那个），forge 壳的 WarframeEffectHandler
-// 只给外部服务端模组反射和测试调，挂回 Forge 总线 = 普通怪的战利品乘两次。gradle.properties 的 check_drops_handler 打开它。
-// -PcheckForge 时把同一套规则对 forge/ 预跑一遍，只报不拦（业务代码挪进 common 之前看还剩多少）。
+// 另有一条只查 neoforge 壳的专项：掉落倍率全模组只许挂一处（自带总线上那个），neoforge 壳的 WarframeEffectHandler
+// 只给外部服务端模组反射和测试调，挂回加载器的总线 = 普通怪的战利品乘两次。gradle.properties 的 check_drops_handler 打开它。
+// -PcheckForge 时把同一套规则对 neoforge/ 预跑一遍，只报不拦（业务代码挪进 common 之前看还剩多少）。
 def sourceRulesRoot = file('src/main/java/pers/roinflam/kuvalich')
 def sourceRulesMixins = file('src/main/resources/kuvalich.mixins.json')
-def forgeRoot = file('../forge/src/main/java/pers/roinflam/kuvalich')
-def dropsHandler = file('../forge/src/main/java/pers/roinflam/kuvalich/module/warframe/WarframeEffectHandler.java')
+def forgeRoot = file('../neoforge/src/main/java/pers/roinflam/kuvalich')
+def dropsHandler = file('../neoforge/src/main/java/pers/roinflam/kuvalich/module/warframe/WarframeEffectHandler.java')
 def checkDropsHandler = rootProject.findProperty('check_drops_handler') == 'true'
 def checkForge = project.hasProperty('checkForge')
 def sourceRulesMarker = layout.buildDirectory.file('checkSourceRules/ok.txt')
 
 def checkSourceRules = tasks.register('checkSourceRules') {
     group = 'verification'
-    description = '查 common 源码：客户端类只在客户端包、配置库只在 config/、不用 @OnlyIn；forge 壳掉落处理类不挂订阅'
+    description = '查 common 源码：客户端类只在客户端包、配置库只在 config/、不用 @OnlyIn；neoforge 壳掉落处理类不挂订阅'
     inputs.dir(sourceRulesRoot).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('sources').optional()
     inputs.files(sourceRulesMixins).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('mixinConfig')
     inputs.files(dropsHandler).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('dropsHandler')
@@ -141,7 +167,7 @@ def checkSourceRules = tasks.register('checkSourceRules') {
         // 现在就直接拿配置项当参数的几处
         def configFiles = ['guide/GuideConfigSnapshot.java', 'guide/GuideConfigSync.java', 'worldgen/KuvaOreGeneration.java',
                            'client/gui/screens/inventory/RequiemRecastScreen.java']
-        def configPrefixes = ['net.minecraftforge.common.ForgeConfigSpec', 'net.minecraftforge.fml.config.',
+        def configPrefixes = ['net.neoforged.neoforge.common.ModConfigSpec', 'net.neoforged.fml.config.',
                               'com.electronwill.nightconfig.']
         def clothPrefix = 'me.shedaniel.'
         def clothFiles = ['config/ClothConfigScreen.java']
@@ -278,20 +304,21 @@ def checkSourceRules = tasks.register('checkSourceRules') {
         if (checkDropsHandler) {
             def raw = dropsHandler.getText('UTF-8')
             def code = raw.replaceAll(stripper) { String s -> s.replaceAll(/[^\n]/, ' ') }
-            def imp = ~/\bnet\.minecraftforge\.(?:eventbus\.api\.SubscribeEvent|fml\.common\.Mod)\b/
+            // 壳移植完之前还是 Forge 的包名，两套都拦
+            def imp = ~/\bnet\.(?:minecraftforge\.(?:eventbus\.api\.SubscribeEvent|fml\.common\.Mod)|neoforged\.(?:bus\.api\.SubscribeEvent|fml\.common\.(?:Mod|EventBusSubscriber)))\b/
             def mi = imp.matcher(code)
-            while (mi.find()) problems << "forge 壳 WarframeEffectHandler.java:${lineOf(code, mi.start())}: 这个类不许挂 Forge 订阅（掉落倍率只挂自带总线一处）：${mi.group()}"
+            while (mi.find()) problems << "neoforge 壳 WarframeEffectHandler.java:${lineOf(code, mi.start())}: 这个类不许挂加载器的订阅（掉落倍率只挂自带总线一处）：${mi.group()}"
             // 参数是 LivingDropsEvent 的方法上不许有任何注解
             def method = ~/((?:@\s*[\w.]+(?:\s*\([^)]*\))?\s*)+)(?:public|protected|private|static|final|\s)*\s+[\w<>\[\]]+\s+\w+\s*\(\s*(?:final\s+)?(?:[\w.]+\.)?LivingDropsEvent\b/
             def mm = method.matcher(code)
-            while (mm.find()) problems << "forge 壳 WarframeEffectHandler.java:${lineOf(code, mm.start())}: 参数是 LivingDropsEvent 的方法上不许有注解：${mm.group(1).trim()}"
+            while (mm.find()) problems << "neoforge 壳 WarframeEffectHandler.java:${lineOf(code, mm.start())}: 参数是 LivingDropsEvent 的方法上不许有注解：${mm.group(1).trim()}"
         }
 
         if (checkForge && forgeRoot.isDirectory()) {
             def forgeProblems = []
             checkTree(forgeRoot, forgeProblems)
-            forgeProblems.sort().each { logger.warn("[forge 预跑] " + it) }
-            logger.warn("[forge 预跑] 共 ${forgeProblems.size()} 处（只报不拦）")
+            forgeProblems.sort().each { logger.warn("[neoforge 预跑] " + it) }
+            logger.warn("[neoforge 预跑] 共 ${forgeProblems.size()} 处（只报不拦）")
         }
 
         def out = sourceRulesMarker.get().asFile

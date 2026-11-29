@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.guide.GuideConfigSnapshot;
 import pers.roinflam.kuvalich.init.KuvaLichBlocks;
@@ -72,7 +72,7 @@ public final class KuvaOreGeneration {
      * <p>这里的值只在服务端启动时读一次、烘焙进世界生成，热重载改 toml 要重启才生效。
      * 登记后指南显示的是这次启动实际用上的值，而不是热重载后还没生效的新值。</p>
      */
-    private static <T> T pinned(ForgeConfigSpec.ConfigValue<T> spec) {
+    private static <T> T pinned(ModConfigSpec.ConfigValue<T> spec) {
         T value = spec.get();
         GuideConfigSnapshot.pinStartupValue(spec, value);
         return value;

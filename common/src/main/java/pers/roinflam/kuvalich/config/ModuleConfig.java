@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 
 import java.util.*;
@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class ModuleConfig {
 
-    public static final ForgeConfigSpec MODULE_CONFIG;
+    public static final ModConfigSpec MODULE_CONFIG;
 
     // ========== 禁用模组类型 / Disabled Module Types ==========
 
@@ -30,7 +30,7 @@ public class ModuleConfig {
      * 禁用的模组类型列表
      * Disabled module types list
      */
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DISABLED_MODULE_TYPES;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED_MODULE_TYPES;
 
     // ========== 词条单值范围 / Attribute Value Range ==========
 
@@ -56,7 +56,7 @@ public class ModuleConfig {
      *   - 超出范围的值会被 clamp 到边界，不会报错
      *   - 不在列表中的词条不受限制
      */
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ATTRIBUTE_VALUE_RANGES;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> ATTRIBUTE_VALUE_RANGES;
 
     // ========== 词条总值上限 / Attribute Total Cap ==========
 
@@ -86,7 +86,7 @@ public class ModuleConfig {
      *   - 不在列表中的词条不受限制
      *   - 此限制发生在 hitKillStack 效果叠加之前（仅限基础模组叠加阶段）
      */
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ATTRIBUTE_TOTAL_CAPS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> ATTRIBUTE_TOTAL_CAPS;
 
     // ========== 缓存 / Caches ==========
 
@@ -129,7 +129,7 @@ public class ModuleConfig {
     // ========== 静态初始化 / Static Initialization ==========
 
     static {
-        ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
         BUILDER.comment("═══════════════════════════════════════════════════════════════")
                 .comment("Module Management Configuration")
@@ -469,7 +469,7 @@ public class ModuleConfig {
      * 配置首次加载监听器
      * Config first load listener
      */
-    public static void onConfigLoading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onConfigLoading(String fileName, KuvaConfigType type) {
         configLoaded = true;
         rebuildCache();
     }
@@ -478,7 +478,7 @@ public class ModuleConfig {
      * 配置热重载监听器（游戏内修改后自动刷新缓存）
      * Config hot-reload listener (auto-refresh cache when modified in-game)
      */
-    public static void onConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onConfigReloading(String fileName, KuvaConfigType type) {
         configLoaded = true;
         rebuildCache();
     }

@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.config.KuvaConfigType;
 import pers.roinflam.kuvalich.network.packet.GuideConfigSyncPacket;
 import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -47,8 +48,8 @@ public final class GuideConfigSync {
      * 纯客户端（连着远程服务器）改自己的 toml 时取到的服务端为 null，什么也不做 ——
      * 那份本地配置本来就不该影响指南显示。</p>
      */
-    public static void onConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
-        if (type != net.minecraftforge.fml.config.ModConfig.Type.COMMON) {
+    public static void onConfigReloading(String fileName, KuvaConfigType type) {
+        if (type != KuvaConfigType.COMMON) {
             return;
         }
         MinecraftServer server = Services.platform().currentServer();

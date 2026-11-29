@@ -2,7 +2,7 @@ package pers.roinflam.kuvalich.guide;
 
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.google.gson.Gson;
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.config.ModuleConfig;
 
@@ -35,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>列表：JSON 数组字符串（Gson），客户端按需解析</li>
  * </ul>
  *
- * <p>遍历 {@code ForgeConfigSpec.getValues()} 而不是手写 170 多项：以后加配置项不用回来改这里。</p>
+ * <p>遍历 {@code ModConfigSpec.getValues()} 而不是手写 170 多项：以后加配置项不用回来改这里。</p>
  *
  * <h3>只在启动时生效的项</h3>
  * <p>矿物生成（{@code ore_gen.*}）和刷怪权重 / 数量是 {@code KuvaLichBiomeModifier} 在服务端启动时读一次、
@@ -64,7 +64,7 @@ public final class GuideConfigSnapshot {
      * @param spec  配置项（用它的路径当键，和 {@link #capture()} 的键一致）
      * @param value 实际用上的值
      */
-    public static void pinStartupValue(@Nonnull ForgeConfigSpec.ConfigValue<?> spec, Object value) {
+    public static void pinStartupValue(@Nonnull ModConfigSpec.ConfigValue<?> spec, Object value) {
         STARTUP_PINNED.put(String.join(".", spec.getPath()), encode(value));
     }
 
@@ -86,7 +86,7 @@ public final class GuideConfigSnapshot {
         return out;
     }
 
-    private static void collect(ForgeConfigSpec spec, Map<String, String> out) {
+    private static void collect(ModConfigSpec spec, Map<String, String> out) {
         if (spec == null) {
             return;
         }
@@ -97,7 +97,7 @@ public final class GuideConfigSnapshot {
         for (Object node : config.valueMap().values()) {
             if (node instanceof UnmodifiableConfig sub) {
                 walk(sub, out);
-            } else if (node instanceof ForgeConfigSpec.ConfigValue<?> value) {
+            } else if (node instanceof ModConfigSpec.ConfigValue<?> value) {
                 try {
                     out.put(String.join(".", value.getPath()), encode(value.get()));
                 } catch (RuntimeException ignored) {

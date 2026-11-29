@@ -1,27 +1,61 @@
 plugins {
-    id 'com.github.johnrengelman.shadow'
+    id 'fabric-loom'
 }
 
-architectury {
-    platformSetupLoomIde()
-    fabric()
-}
+apply from: rootProject.file('gradle/loader.gradle')
 
-// 要用 common 的 GameTest 源码集
+// gametest 的编译类路径要用 common 的 gametestStubs
 evaluationDependsOn(':common')
 
-// Fabric 侧的测试登记和测试用的模组描述，不进发布 jar
+repositories {
+    maven { url 'https://maven.terraformersmc.com/releases/' } // Mod Menu
+}
+
+// common 的测试类上写的是 NeoForge 的 @GameTestHolder，Fabric 上对着占位编译；运行期缺注解类不影响加载
 sourceSets {
     gametest {
-        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output +
-                project(':common').sourceSets.gametest.output
-        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output +
-                project(':common').sourceSets.gametest.output
+        compileClasspath += project(':common').sourceSets.gametestStubs.output
     }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+
+    // 三个库都 jar-in-jar 内嵌，玩家只需另装 Fabric API
+    modImplementation("software.bernie.geckolib:geckolib-fabric-1.21.1:${rootProject.geckolib_version}") {
+        exclude group: 'net.fabricmc.fabric-api'
+        exclude group: 'net.fabricmc'
+    }
+    include "software.bernie.geckolib:geckolib-fabric-1.21.1:${rootProject.geckolib_version}"
+
+    modApi("me.shedaniel.cloth:cloth-config-fabric:${rootProject.cloth_version}") {
+        exclude group: 'net.fabricmc.fabric-api'
+        exclude group: 'net.fabricmc'
+    }
+    include "me.shedaniel.cloth:cloth-config-fabric:${rootProject.cloth_version}"
+
+    // 提供 ModConfigSpec 和配置登记接口，配置文件名、格式和 NeoForge 版一样
+    modImplementation("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${rootProject.fcap_version}") {
+        exclude group: 'net.fabricmc.fabric-api'
+        exclude group: 'net.fabricmc'
+    }
+    include "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${rootProject.fcap_version}"
+
+    // 只编译配置界面入口，不打包
+    modCompileOnly("com.terraformersmc:modmenu:${rootProject.modmenu_version}") { transitive = false }
 }
 
 loom {
     accessWidenerPath = file('src/main/resources/kuvalich.accesswidener')
+
+    mixin {
+        // 不用 refmap：remapJar 时直接把 mixin 注解里的名字改写成 intermediary，
+        // common 的 mixins.json 也就不用写 "refmap"（写了 Loom 也不会给从 common 来的那份注入，正式环境会找不到注入点）
+        useLegacyMixinAp = false
+    }
 
     // 测试类单独算一个模组 kuvalich_gametest：入口写在它自己的 fabric.mod.json 里，发布 jar 里的那份不能引用测试类
     mods {
@@ -30,68 +64,30 @@ loom {
         }
         kuvalich_gametest {
             sourceSet sourceSets.gametest
-            sourceSet 'gametest', project(':common')
         }
     }
     runs {
+        // 客户端、服务端各用自己的游戏目录（同 neoforge 模块）
+        client {
+            runDir 'run/client'
+            vmArgs '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8'
+        }
+        server {
+            runDir 'run/server'
+            programArgs '--nogui'
+            vmArgs '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8'
+        }
         // 跑完所有 GameTest 自己退出，退出码是失败的必过测试个数。目录和 run/ 分开
         gametest {
             server()
-            name "GameTest Server"
-            runDir "run-gametest"
+            name 'GameTest Server'
+            runDir 'run-gametest'
             source sourceSets.gametest
-            property "fabric-api.gametest"
-            property "fabric-api.gametest.report-file", file("run-gametest/gametest-report.xml").absolutePath
+            property 'fabric-api.gametest'
+            property 'fabric-api.gametest.report-file', file('run-gametest/gametest-report.xml').absolutePath
+            vmArgs '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8'
         }
     }
-}
-
-configurations {
-    common {
-        canBeResolved = true
-        canBeConsumed = false
-    }
-    compileClasspath.extendsFrom common
-    runtimeClasspath.extendsFrom common
-    developmentFabric.extendsFrom common
-    // 打进 jar 的 common 代码走这里
-    shadowBundle {
-        canBeResolved = true
-        canBeConsumed = false
-    }
-}
-
-repositories {
-    maven { url 'https://maven.terraformersmc.com/releases/' } // Mod Menu
-}
-
-dependencies {
-    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
-
-    // 三个库都 jar-in-jar 内嵌，玩家只需另装 Fabric API
-    modImplementation("software.bernie.geckolib:geckolib-fabric-1.20.1:${rootProject.geckolib_version}") {
-        exclude group: 'net.fabricmc.fabric-api'
-        exclude group: 'net.fabricmc'
-    }
-    include "software.bernie.geckolib:geckolib-fabric-1.20.1:${rootProject.geckolib_version}"
-
-    modApi("me.shedaniel.cloth:cloth-config-fabric:${rootProject.cloth_version}") {
-        exclude group: 'net.fabricmc.fabric-api'
-    }
-    include "me.shedaniel.cloth:cloth-config-fabric:${rootProject.cloth_version}"
-
-    // 提供 net.minecraftforge.common.ForgeConfigSpec，配置文件名、格式和 Forge 版一样
-    modImplementation("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${rootProject.fcap_version}") {
-        exclude group: 'net.fabricmc.fabric-api'
-    }
-    include "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${rootProject.fcap_version}"
-
-    // 只编译配置界面入口，不打包
-    modCompileOnly("com.terraformersmc:modmenu:${rootProject.modmenu_version}") { transitive = false }
-
-    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
-    shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 }
 
 processResources {
@@ -111,15 +107,3 @@ processResources {
         expand props
     }
 }
-
-shadowJar {
-    configurations = [project.configurations.shadowBundle]
-    archiveClassifier = 'dev-shadow'
-}
-
-remapJar {
-    input.set shadowJar.archiveFile
-}
-
-// 测试类不进 jar，构建时照样编译一遍
-tasks.named('build') { dependsOn tasks.named('gametestClasses') }
