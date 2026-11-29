@@ -1,9 +1,9 @@
 package pers.roinflam.kuvalich.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +40,8 @@ public class RequiemEvolveBlock extends HorizontalDirectionalBlock {
     /** 碰撞箱形状：高度0.9格（14.4像素） */
     private static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 14.4D, 16.0D);
 
+    public static final MapCodec<RequiemEvolveBlock> CODEC = simpleCodec(RequiemEvolveBlock::new);
+
     /**
      * 构造函数，默认朝向为北（兼容旧存档中无facing属性的方块）
      *
@@ -48,6 +50,11 @@ public class RequiemEvolveBlock extends HorizontalDirectionalBlock {
     public RequiemEvolveBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected @NotNull MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return CODEC;
     }
 
     /** 注册FACING属性 */
@@ -83,9 +90,9 @@ public class RequiemEvolveBlock extends HorizontalDirectionalBlock {
 
     /** 方块被右键点击（打开GUI） */
     @Override
-    public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level,
-                                          @NotNull BlockPos pos, @NotNull Player player,
-                                          @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
+    protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, @NotNull Level level,
+                                                        @NotNull BlockPos pos, @NotNull Player player,
+                                                        @NotNull BlockHitResult hit) {
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
             Services.menus().open(serverPlayer,
                     new net.minecraft.world.SimpleMenuProvider(

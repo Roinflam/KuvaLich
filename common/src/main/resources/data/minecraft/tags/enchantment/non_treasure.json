@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "kuvalich:death_resistance",
+    "kuvalich:escort",
+    "kuvalich:experience_collector",
+    "kuvalich:first_strike",
+    "kuvalich:lethal",
+    "kuvalich:requiem_destroyed"
+  ]
+}

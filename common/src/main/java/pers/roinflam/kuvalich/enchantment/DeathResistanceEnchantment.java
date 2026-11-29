@@ -1,13 +1,9 @@
 package pers.roinflam.kuvalich.enchantment;
 
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -15,11 +11,10 @@ import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
+import pers.roinflam.kuvalich.utils.KuvaEnchants;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
-
-import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
 
 /**
  * 死亡抵抗附魔
@@ -32,12 +27,7 @@ import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
  * Note: Specific death resistance logic needs to be implemented in LivingDeathEvent
  */
 @EventBusSubscriber
-public class DeathResistanceEnchantment extends AbstractEnchantment {
-
-    // 常量定义 / Constants
-    private static final int MAX_LEVEL = 3;
-    private static final int BASE_ENCHANTABILITY = 25;
-    private static final int ENCHANTABILITY_PER_LEVEL = 25;
+public final class DeathResistanceEnchantment {
 
     // 以下三个数值是本次补实现时定的，语言文件只写了"牺牲经验值抵抗致命伤害,牺牲的数值基于附魔等级与伤害值"，
     //    没有给出公式，按需调整即可
@@ -46,16 +36,7 @@ public class DeathResistanceEnchantment extends AbstractEnchantment {
     /** 抵抗成功后保留的生命值 */
     private static final float HEALTH_LEFT_AFTER_RESIST = 1.0F;
 
-    public DeathResistanceEnchantment() {
-        super(Rarity.VERY_RARE,
-                EnchantmentCategory.ARMOR,
-                new EquipmentSlot[]{
-                        EquipmentSlot.HEAD,
-                        EquipmentSlot.CHEST,
-                        EquipmentSlot.LEGS,
-                        EquipmentSlot.FEET
-                },
-                "death_resistance");
+    private DeathResistanceEnchantment() {
     }
 
     /**
@@ -112,8 +93,8 @@ public class DeathResistanceEnchantment extends AbstractEnchantment {
             if (armor == null || armor.isEmpty()) {
                 continue;
             }
-            maxLevel = Math.max(maxLevel, EnchantmentHelper.getItemEnchantmentLevel(
-                    KuvaLichEnchantments.DEATH_RESISTANCE.get(), armor));
+            maxLevel = Math.max(maxLevel,
+                    KuvaEnchants.level(armor, KuvaLichEnchantments.DEATH_RESISTANCE, entity.level()));
         }
         return maxLevel;
     }
@@ -149,15 +130,5 @@ public class DeathResistanceEnchantment extends AbstractEnchantment {
             return 37 + (lvl - 15) * 5;
         }
         return 7 + lvl * 2;
-    }
-
-    @Override
-    public int getMaxLevel() {
-        return MAX_LEVEL;
-    }
-
-    @Override
-    public int getMinCost(int enchantmentLevel) {
-        return BASE_ENCHANTABILITY + (enchantmentLevel - 1) * ENCHANTABILITY_PER_LEVEL;
     }
 }

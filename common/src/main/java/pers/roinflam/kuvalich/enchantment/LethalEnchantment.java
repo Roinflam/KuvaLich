@@ -1,17 +1,13 @@
 package pers.roinflam.kuvalich.enchantment;
 
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 
-import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
+import pers.roinflam.kuvalich.utils.KuvaEnchants;
 
 /**
  * 斩杀附魔
@@ -21,19 +17,12 @@ import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
  * Effect: Deal more damage to enemies with lower health
  */
 @EventBusSubscriber
-public class LethalEnchantment extends AbstractEnchantment {
+public final class LethalEnchantment {
 
     // 常量定义 / Constants
-    private static final int MAX_LEVEL = 5;
-    private static final int BASE_ENCHANTABILITY = 10;
-    private static final int ENCHANTABILITY_PER_LEVEL = 10;
     private static final float DAMAGE_BONUS_PER_LEVEL = 0.15f;
 
-    public LethalEnchantment() {
-        super(Enchantment.Rarity.VERY_RARE,
-                EnchantmentCategory.WEAPON,
-                new EquipmentSlot[]{EquipmentSlot.MAINHAND},
-                "lethal");
+    private LethalEnchantment() {
     }
 
     @SubscribeEvent(order = 7)
@@ -53,8 +42,7 @@ public class LethalEnchantment extends AbstractEnchantment {
             return;
         }
 
-        int enchantLevel = EnchantmentHelper.getItemEnchantmentLevel(
-                KuvaLichEnchantments.LETHAL.get(), weapon);
+        int enchantLevel = KuvaEnchants.level(weapon, KuvaLichEnchantments.LETHAL, attacker.level());
         if (enchantLevel <= 0) {
             return;
         }
@@ -70,20 +58,5 @@ public class LethalEnchantment extends AbstractEnchantment {
         float bonusDamage = evt.getAmount() * healthPercent * DAMAGE_BONUS_PER_LEVEL * enchantLevel;
 
         evt.setAmount(evt.getAmount() + bonusDamage);
-    }
-
-    @Override
-    public int getMaxLevel() {
-        return MAX_LEVEL;
-    }
-
-    @Override
-    public int getMinCost(int enchantmentLevel) {
-        return BASE_ENCHANTABILITY + (enchantmentLevel - 1) * ENCHANTABILITY_PER_LEVEL;
-    }
-
-    @Override
-    protected boolean checkCompatibility(Enchantment ench) {
-        return super.checkCompatibility(ench) && ench != KuvaLichEnchantments.FIRST_STRIKE.get();
     }
 }

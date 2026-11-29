@@ -1,87 +1,31 @@
 package pers.roinflam.kuvalich.init;
 
-import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.enchantment.Enchantment;
-import pers.roinflam.kuvalich.enchantment.*;
-import pers.roinflam.kuvalich.platform.Services;
-
-import java.util.function.Supplier;
+import pers.roinflam.kuvalich.utils.KuvaEnchants;
 
 /**
- * 附魔注册类（1.20.1版本）
- * Enchantment registration class (1.20.1 version)
- *
- * 注意：所有附魔类的构造函数都是无参的，参数在各自类内部定义
- * Note: All enchantment classes have parameterless constructors, parameters are defined internally
+ * 本模组的六个附魔。1.21.1 的附魔是数据包注册表里的条目（data/kuvalich/enchantment/*.json），这里只留键；
+ * 效果逻辑在 enchantment 包里各自的事件监听里。
+ * 键名就是旧存档里物品上存的附魔 id，不能改，改了旧物品上的附魔第一次读档就丢。
  */
-public class KuvaLichEnchantments {
+public final class KuvaLichEnchantments {
 
-    private static <T extends Enchantment> Supplier<T> register(String name, Supplier<T> factory) {
-        return Services.registry().register(Registries.ENCHANTMENT, name, factory);
+    private KuvaLichEnchantments() {
     }
 
     public static void init() {
     }
 
-    /**
-     * 经验之运
-     * Experience Collector
-     *
-     * 效果：挖掘方块时额外获得经验
-     * Effect: Gain extra experience when mining blocks
-     */
-    public static final Supplier<Enchantment> EXPERIENCE_COLLECTOR =
-            register("experience_collector", ExperienceCollectorEnchantment::new);
+    public static final ResourceKey<Enchantment> EXPERIENCE_COLLECTOR = KuvaEnchants.key("experience_collector");
 
-    /**
-     * 灭骸
-     * Requiem Destroyed
-     *
-     * 效果：
-     * 1. 大幅加快安魂方块的挖掘速度
-     * 2. 增加安魂矿石的经验掉落
-     * 3. 增加安魂卡片和模组的掉落几率
-     */
-    public static final Supplier<Enchantment> REQUIEM_DESTROYED =
-            register("requiem_destroyed", RequiemDestroyedEnchantment::new);
+    public static final ResourceKey<Enchantment> REQUIEM_DESTROYED = KuvaEnchants.key("requiem_destroyed");
 
-    /**
-     * 斩杀
-     * Lethal
-     *
-     * 效果：对生命值越低的敌人造成越高的额外伤害
-     * Effect: Deal more damage to enemies with lower health
-     */
-    public static final Supplier<Enchantment> LETHAL =
-            register("lethal", LethalEnchantment::new);
+    public static final ResourceKey<Enchantment> LETHAL = KuvaEnchants.key("lethal");
 
-    /**
-     * 先攻
-     * First Strike
-     *
-     * 效果：对满血敌人造成额外伤害，并获得经验
-     * Effect: Deal extra damage to enemies at full health and gain experience
-     */
-    public static final Supplier<Enchantment> FIRST_STRIKE =
-            register("first_strike", FirstStrikeEnchantment::new);
+    public static final ResourceKey<Enchantment> FIRST_STRIKE = KuvaEnchants.key("first_strike");
 
-    /**
-     * 护卫
-     * Escort
-     *
-     * 效果：满血时大幅减少受到的伤害
-     * Effect: Greatly reduce damage taken when at full health
-     */
-    public static final Supplier<Enchantment> ESCORT =
-            register("escort", EscortEnchantment::new);
+    public static final ResourceKey<Enchantment> ESCORT = KuvaEnchants.key("escort");
 
-    /**
-     * 死亡抵抗
-     * Death Resistance
-     *
-     * 效果：提供对致命伤害的抵抗
-     * Effect: Provide resistance to lethal damage
-     */
-    public static final Supplier<Enchantment> DEATH_RESISTANCE =
-            register("death_resistance", DeathResistanceEnchantment::new);
+    public static final ResourceKey<Enchantment> DEATH_RESISTANCE = KuvaEnchants.key("death_resistance");
 }

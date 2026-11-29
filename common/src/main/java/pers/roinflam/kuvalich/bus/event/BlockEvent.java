@@ -34,31 +34,20 @@ public abstract class BlockEvent extends Event {
     }
 
     /**
-     * Forge：BlockEvent.BreakEvent；NeoForge 1.21.1：BlockEvent.BreakEvent（掉落经验挪去了 BlockDropsEvent）。
-     * 取消则不破坏。经验初值由发事件的一方算好传进来（Forge 在构造时按工具、时运、精准采集算）。
+     * Forge：BlockEvent.BreakEvent；NeoForge 1.21.1：BlockEvent.BreakEvent。
+     * 取消则不破坏。掉落经验不在这里，见 {@link BlockExperienceEvent}。
      */
     public static class BreakEvent extends BlockEvent implements ICancellableEvent {
 
         private final Player player;
-        private int exp;
 
-        public BreakEvent(Level level, BlockPos pos, BlockState state, Player player, int expToDrop) {
+        public BreakEvent(Level level, BlockPos pos, BlockState state, Player player) {
             super(level, pos, state);
             this.player = player;
-            this.exp = expToDrop;
         }
 
         public Player getPlayer() {
             return player;
-        }
-
-        /** 取消后读到 0，同 Forge。 */
-        public int getExpToDrop() {
-            return isCanceled() ? 0 : exp;
-        }
-
-        public void setExpToDrop(int exp) {
-            this.exp = exp;
         }
     }
 }

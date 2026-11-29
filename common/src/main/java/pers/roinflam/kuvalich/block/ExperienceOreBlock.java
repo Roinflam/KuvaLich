@@ -1,10 +1,10 @@
 package pers.roinflam.kuvalich.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -14,6 +14,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
+import pers.roinflam.kuvalich.utils.KuvaEnchants;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import java.util.Collections;
@@ -57,6 +58,8 @@ public class ExperienceOreBlock extends Block {
     /** 内融核心最大掉落数量 / Endo max drop amount */
     private static final int ENDO_MAX_AMOUNT = 2;
 
+    public static final MapCodec<ExperienceOreBlock> CODEC = simpleCodec(ExperienceOreBlock::new);
+
     public ExperienceOreBlock(Properties properties) {
         super(properties);
 
@@ -64,6 +67,11 @@ public class ExperienceOreBlock extends Block {
                 "经验矿石注册完成 - 硬度:%.1f, 抗性:%.1f, 需要:石镐",
                 3.0f, 3.0f
         ));
+    }
+
+    @Override
+    protected @NotNull MapCodec<? extends Block> codec() {
+        return CODEC;
     }
 
     /**
@@ -109,7 +117,7 @@ public class ExperienceOreBlock extends Block {
         }
 
         // 精准采集时不掉落经验和内融核心 / Silk Touch: no drops
-        int silkTouch = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool);
+        int silkTouch = KuvaEnchants.level(tool, Enchantments.SILK_TOUCH, serverLevel);
         if (silkTouch > 0) {
             return;
         }
@@ -117,7 +125,7 @@ public class ExperienceOreBlock extends Block {
         // ========== 经验掉落 / XP drop ==========
 
         // 获取时运等级 / Get fortune level
-        int fortune = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
+        int fortune = KuvaEnchants.level(tool, Enchantments.FORTUNE, serverLevel);
 
         // 计算总经验：基础经验 + 时运等级 / Total XP: base + fortune
         int baseExp = serverLevel.random.nextInt(MIN_EXP, MAX_EXP + 1);

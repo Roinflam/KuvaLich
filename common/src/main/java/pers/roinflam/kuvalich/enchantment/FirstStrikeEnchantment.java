@@ -1,20 +1,16 @@
 // FirstStrikeEnchantment.java
 package pers.roinflam.kuvalich.enchantment;
 
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 
-import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
+import pers.roinflam.kuvalich.utils.KuvaEnchants;
 
 /**
  * 先攻附魔
@@ -24,12 +20,9 @@ import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
  * Effect: Deal extra damage to enemies at full health and gain experience
  */
 @EventBusSubscriber
-public class FirstStrikeEnchantment extends AbstractEnchantment {
+public final class FirstStrikeEnchantment {
 
     // 常量定义 / Constants
-    private static final int MAX_LEVEL = 3;
-    private static final int BASE_ENCHANTABILITY = 25;
-    private static final int ENCHANTABILITY_PER_LEVEL = 10;
     private static final float BASE_DAMAGE_MULTIPLIER = 2.0f;
     private static final float DAMAGE_MULTIPLIER_PER_LEVEL = 0.5f;
     private static final float MAX_DAMAGE_CAP = 0.99f;
@@ -38,11 +31,7 @@ public class FirstStrikeEnchantment extends AbstractEnchantment {
     /** 经验绝对上限 / Absolute experience cap */
     private static final int MAX_EXPERIENCE_ABSOLUTE = 1000;
 
-    public FirstStrikeEnchantment() {
-        super(Enchantment.Rarity.VERY_RARE,
-                EnchantmentCategory.WEAPON,
-                new EquipmentSlot[]{EquipmentSlot.MAINHAND},
-                "first_strike");
+    private FirstStrikeEnchantment() {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST, order = 3)
@@ -62,8 +51,7 @@ public class FirstStrikeEnchantment extends AbstractEnchantment {
             return;
         }
 
-        int enchantLevel = EnchantmentHelper.getItemEnchantmentLevel(
-                KuvaLichEnchantments.FIRST_STRIKE.get(), weapon);
+        int enchantLevel = KuvaEnchants.level(weapon, KuvaLichEnchantments.FIRST_STRIKE, attacker.level());
         if (enchantLevel <= 0) {
             return;
         }
@@ -110,15 +98,5 @@ public class FirstStrikeEnchantment extends AbstractEnchantment {
         // 取血量比例上限和绝对上限中的较小值 / Take the smaller of health-based cap and absolute cap
         int experience = (int) Math.min(MAX_EXPERIENCE_ABSOLUTE, Math.min(maxExp, baseExp * EXPERIENCE_MULTIPLIER));
         player.giveExperiencePoints(experience);
-    }
-
-    @Override
-    public int getMaxLevel() {
-        return MAX_LEVEL;
-    }
-
-    @Override
-    public int getMinCost(int enchantmentLevel) {
-        return BASE_ENCHANTABILITY + (enchantmentLevel - 1) * ENCHANTABILITY_PER_LEVEL;
     }
 }

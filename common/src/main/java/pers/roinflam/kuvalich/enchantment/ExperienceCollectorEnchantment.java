@@ -1,18 +1,12 @@
 package pers.roinflam.kuvalich.enchantment;
 
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
-import pers.roinflam.kuvalich.bus.event.BlockEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-
-import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
+import pers.roinflam.kuvalich.bus.event.BlockExperienceEvent;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
+import pers.roinflam.kuvalich.utils.KuvaEnchants;
 
 /**
  * 经验之运附魔
@@ -20,64 +14,40 @@ import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
  *
  * 效果：挖掘方块时额外获得经验
  * Effect: Gain extra experience when mining blocks
+ *
+ * 定义（等级、花费、和精准采集互斥）在 data/kuvalich/enchantment/experience_collector.json。
  */
 @EventBusSubscriber
-public class ExperienceCollectorEnchantment extends AbstractEnchantment {
+public final class ExperienceCollectorEnchantment {
 
-    // 常量定义 / Constants
-    private static final int MAX_LEVEL = 5;
-    private static final int BASE_ENCHANTABILITY = 15;
-    private static final int ENCHANTABILITY_PER_LEVEL = 10;
     private static final int BASE_EXP_BONUS = 1;
     private static final float EXP_BONUS_PER_LEVEL = 1.5f;
 
-    public ExperienceCollectorEnchantment() {
-        super(Enchantment.Rarity.RARE,
-                EnchantmentCategory.DIGGER,
-                new EquipmentSlot[]{EquipmentSlot.MAINHAND},
-                "experience_collector");
+    private ExperienceCollectorEnchantment() {
     }
 
     @SubscribeEvent(order = 1)
-    public static void onBreak(BlockEvent.BreakEvent evt) {
-        if (evt.getExpToDrop() <= 0) {
+    public static void onDropExperience(BlockExperienceEvent evt) {
+        if (evt.getDroppedExperience() <= 0) {
             return;
         }
 
-        Player player = evt.getPlayer();
-        if (player == null) {
+        // 1.20.1 只在玩家挖的时候发，这里非玩家拆的也会来
+        if (!(evt.getBreaker() instanceof Player)) {
             return;
         }
 
-        // 1.20.1中使用getMainHandItem()
-        ItemStack tool = player.getMainHandItem();
+        ItemStack tool = evt.getTool();
         if (tool.isEmpty()) {
             return;
         }
 
-        int enchantLevel = EnchantmentHelper.getItemEnchantmentLevel(
-                KuvaLichEnchantments.EXPERIENCE_COLLECTOR.get(), tool);
+        int enchantLevel = KuvaEnchants.level(tool, KuvaLichEnchantments.EXPERIENCE_COLLECTOR, evt.getLevel());
         if (enchantLevel <= 0) {
             return;
         }
 
-        // 计算经验加成 / Calculate experience bonus
         int bonusExp = (int) (BASE_EXP_BONUS + enchantLevel * EXP_BONUS_PER_LEVEL);
-        evt.setExpToDrop(evt.getExpToDrop() + bonusExp);
-    }
-
-    @Override
-    public int getMaxLevel() {
-        return MAX_LEVEL;
-    }
-
-    @Override
-    public int getMinCost(int enchantmentLevel) {
-        return BASE_ENCHANTABILITY + (enchantmentLevel - 1) * ENCHANTABILITY_PER_LEVEL;
-    }
-
-    @Override
-    protected boolean checkCompatibility(Enchantment ench) {
-        return super.checkCompatibility(ench) && ench != Enchantments.SILK_TOUCH;
+        evt.setDroppedExperience(evt.getDroppedExperience() + bonusExp);
     }
 }

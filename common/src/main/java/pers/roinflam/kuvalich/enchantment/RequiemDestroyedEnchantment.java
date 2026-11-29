@@ -6,19 +6,15 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.bus.event.BlockEvent;
+import pers.roinflam.kuvalich.bus.event.BlockExperienceEvent;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-
-import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.init.KuvaLichBlocks;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
@@ -29,6 +25,7 @@ import pers.roinflam.kuvalich.item.module.weapon.WeaponUncommonModule;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeCommonModule;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeRareModule;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeUncommonModule;
+import pers.roinflam.kuvalich.utils.KuvaEnchants;
 import pers.roinflam.kuvalich.utils.RandomUtil;
 
 /**
@@ -42,11 +39,12 @@ import pers.roinflam.kuvalich.utils.RandomUtil;
  *
  * 修复：dropModules 现在读取 moduleWeaponRatio 配置而非硬编码75
  * 修复：onBreak 使用 LOW 优先级，避免暮色森林等模组结界区方块复原时重复触发掉落
+ *
+ * 定义（等级、花费）在 data/kuvalich/enchantment/requiem_destroyed.json。
  */
 @EventBusSubscriber
-public class RequiemDestroyedEnchantment extends AbstractEnchantment {
+public final class RequiemDestroyedEnchantment {
 
-    private static final int MIN_ENCHANTABILITY = 35;
     private static final float FAST_BREAK_SPEED = 300.0f;
     private static final float SLOW_BREAK_SPEED = 1.0f;
 
@@ -79,11 +77,7 @@ public class RequiemDestroyedEnchantment extends AbstractEnchantment {
 
     private static Item[] REQUIEM_CARDS = null;
 
-    public RequiemDestroyedEnchantment() {
-        super(Enchantment.Rarity.VERY_RARE,
-                EnchantmentCategory.DIGGER,
-                new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.MAINHAND},
-                "requiem_destroyed");
+    private RequiemDestroyedEnchantment() {
     }
 
     @SubscribeEvent(order = 1)
@@ -103,8 +97,7 @@ public class RequiemDestroyedEnchantment extends AbstractEnchantment {
             return;
         }
 
-        int enchantLevel = EnchantmentHelper.getItemEnchantmentLevel(
-                KuvaLichEnchantments.REQUIEM_DESTROYED.get(), tool);
+        int enchantLevel = KuvaEnchants.level(tool, KuvaLichEnchantments.REQUIEM_DESTROYED, player.level());
 
         if (enchantLevel > 0) {
             evt.setNewSpeed(FAST_BREAK_SPEED);
@@ -148,18 +141,12 @@ public class RequiemDestroyedEnchantment extends AbstractEnchantment {
             return;
         }
 
-        if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0) {
+        if (KuvaEnchants.level(tool, Enchantments.SILK_TOUCH, player.level()) > 0) {
             return;
         }
 
-        int enchantLevel = EnchantmentHelper.getItemEnchantmentLevel(
-                KuvaLichEnchantments.REQUIEM_DESTROYED.get(), tool);
-        int fortuneLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
-
-        if (enchantLevel > 0) {
-            int multiplier = ModConfig.KUVA_LICH.expMultiplier.get();
-            evt.setExpToDrop(evt.getExpToDrop() * multiplier);
-        }
+        int enchantLevel = KuvaEnchants.level(tool, KuvaLichEnchantments.REQUIEM_DESTROYED, player.level());
+        int fortuneLevel = KuvaEnchants.level(tool, Enchantments.FORTUNE, player.level());
 
         if (shouldDropCard(enchantLevel, fortuneLevel)) {
             ServerLevel world = (ServerLevel) player.level();
@@ -169,6 +156,35 @@ public class RequiemDestroyedEnchantment extends AbstractEnchantment {
             dropModules(world, pos);
             dropKuvaResources(world, pos);
         }
+    }
+
+    /**
+     * 带灭骸挖安魂矿石，经验乘配置的倍率。1.20.1 在 BreakEvent 里乘，1.21.1 经验挪到了方块拆掉之后，跟着挪过来；
+     * 仍是最低优先级，在经验之运加完之后乘，结果是（原经验 + 加成）× 倍率。条件和 onBreak 那边一致。
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
+    public static void onDropExperience(BlockExperienceEvent evt) {
+        if (!evt.getState().is(KuvaLichBlocks.REQUIEM_ORE.get())) {
+            return;
+        }
+        if (!(evt.getBreaker() instanceof Player)) {
+            return;
+        }
+
+        ItemStack tool = evt.getTool();
+        if (tool.isEmpty()) {
+            return;
+        }
+        ServerLevel level = evt.getLevel();
+        if (KuvaEnchants.level(tool, Enchantments.SILK_TOUCH, level) > 0) {
+            return;
+        }
+        if (KuvaEnchants.level(tool, KuvaLichEnchantments.REQUIEM_DESTROYED, level) <= 0) {
+            return;
+        }
+
+        int multiplier = ModConfig.KUVA_LICH.expMultiplier.get();
+        evt.setDroppedExperience(evt.getDroppedExperience() * multiplier);
     }
 
     private static boolean shouldDropCard(int enchantLevel, int fortuneLevel) {
@@ -252,10 +268,5 @@ public class RequiemDestroyedEnchantment extends AbstractEnchantment {
                 || block.equals(KuvaLichBlocks.REQUIEM_GATE.get())
                 || block.equals(KuvaLichBlocks.REQUIEM_RECAST.get())
                 || block.equals(KuvaLichBlocks.REQUIEM_EVOLVE.get());
-    }
-
-    @Override
-    public int getMinCost(int enchantmentLevel) {
-        return MIN_ENCHANTABILITY;
     }
 }

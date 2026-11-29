@@ -1,12 +1,19 @@
 package pers.roinflam.kuvalich.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import pers.roinflam.kuvalich.utils.KuvaEnchants;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import java.util.Collections;
@@ -33,6 +40,8 @@ public class RequiemOreBlock extends Block {
     /** 经验范围（getExpDrop 按它抽） */
     private static final UniformInt EXP_RANGE = UniformInt.of(MIN_EXP, MAX_EXP);
 
+    public static final MapCodec<RequiemOreBlock> CODEC = simpleCodec(RequiemOreBlock::new);
+
     /**
      * 构造函数（1.20.1只接收Properties）
      * Constructor (1.20.1 only accepts Properties)
@@ -49,6 +58,11 @@ public class RequiemOreBlock extends Block {
         ));
     }
 
+    @Override
+    protected @NotNull MapCodec<? extends Block> codec() {
+        return CODEC;
+    }
+
     /**
      * 获取掉落物（不掉落任何物品）
      * Get drops (no item drops)
@@ -62,22 +76,15 @@ public class RequiemOreBlock extends Block {
     }
 
     /**
-     * 挖掘经验：50-100，精准采集为 0
-     *
-     * <p>2026-09-25 修复：原先在 {@code spawnAfterBreak} 里判 {@code dropExperience} 再自己 popExperience。
-     * 但 Forge 1.20.1 玩家挖方块走的是 {@code playerDestroy → dropResources(..., false)}，这个参数恒为 false，
-     * 经验改由 {@code ServerPlayerGameMode.destroyBlock} 按 {@code BreakEvent} 里的数值掉 ——
-     * 而事件的初值来自本方法，没覆写就是 0。结果玩家挖安魂矿石一点经验都没有，
-     * 灭骸附魔的「经验 × expMultiplier」乘的也是 0（Mohist 系混合端走的也是同一条路径，已核对源码）。</p>
-     *
-     * <p>改成覆写本方法后：玩家挖掘走 BreakEvent（灭骸附魔在那里乘倍率）；
-     * 其它需要掉经验的破坏走 Forge 基类的 {@code spawnAfterBreak → dropXpForBlock}，同样读这里。
-     * 所以旧的 {@code spawnAfterBreak} 覆写删掉了，留着会在后一种路径里掉两份。</p>
+     * 挖掘经验：50-100，工具带精准采集为 0。NeoForge 在方块拆掉、能收获时按它取经验初值，灭骸附魔的倍率在那之后乘；
+     * 物品不走战利品表（见 getDrops），只有这一处掉经验。
      */
-    // 不写 @Override：这是 Forge 补在 Block 上的方法，Forge 上照样覆写；Fabric 没有这个口子，由那边另接
-    public int getExpDrop(@NotNull BlockState state, @NotNull net.minecraft.world.level.LevelReader level,
-                          @NotNull net.minecraft.util.RandomSource randomSource, @NotNull BlockPos pos,
-                          int fortuneLevel, int silkTouchLevel) {
-        return silkTouchLevel == 0 ? EXP_RANGE.sample(randomSource) : 0;
+    // 不写 @Override：这是 NeoForge 补在 Block 上的方法，NeoForge 上照样覆写；Fabric 没有这个口子，由那边另接
+    public int getExpDrop(@NotNull BlockState state, @NotNull LevelAccessor level, @NotNull BlockPos pos,
+                          @Nullable BlockEntity blockEntity, @Nullable Entity breaker, @NotNull ItemStack tool) {
+        if (KuvaEnchants.level(tool, Enchantments.SILK_TOUCH, level.registryAccess()) > 0) {
+            return 0;
+        }
+        return EXP_RANGE.sample(level.getRandom());
     }
 }
