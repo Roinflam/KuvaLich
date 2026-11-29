@@ -13,6 +13,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import pers.roinflam.kuvalich.client.LevelStageShim;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.mercy.MercyClient;
@@ -245,7 +246,7 @@ public class DamageRenderer {
         long now = now();
         Vec3 cameraPos = camera.getPosition();
         Font font = mc.font;
-        MultiBufferSource.BufferSource shared = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource shared = LevelStageShim.buffers();
         MultiBufferSource bufferSource = type -> {
             if (!this.usedTypes.contains(type)) {
                 this.usedTypes.add(type);

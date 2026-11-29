@@ -32,6 +32,7 @@ import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
+import pers.roinflam.kuvalich.client.LevelStageShim;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.FxTier;
@@ -882,7 +883,7 @@ public final class KuvaStateFx {
         long now = KuvaFxDirector.clockMs();
         boolean additive = EffectsDisplayConfig.additiveGlow() && KuvaParticleShaders.geometry() != null;
         RenderType type = additive ? typeAdd() : typeTranslucent();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buffers = LevelStageShim.buffers();
         Draw d = DRAW;
         d.vc = buffers.getBuffer(type);
         d.m = event.getPoseStack().last().pose();

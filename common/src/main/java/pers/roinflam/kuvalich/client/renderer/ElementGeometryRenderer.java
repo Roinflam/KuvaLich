@@ -17,6 +17,7 @@ import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventStage;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
+import pers.roinflam.kuvalich.client.LevelStageShim;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
@@ -79,7 +80,7 @@ public final class ElementGeometryRenderer {
         boolean firstPerson = mc.options.getCameraType().isFirstPerson();
         boolean additive = EffectsDisplayConfig.additiveGlow();
         RenderType type = additive ? BANDS_ADD : BANDS_ALPHA;
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buffers = LevelStageShim.buffers();
         VertexConsumer vc = null;
         float timeMs = (float) (KuvaFxDirector.clockMs() % 3_600_000L);
 

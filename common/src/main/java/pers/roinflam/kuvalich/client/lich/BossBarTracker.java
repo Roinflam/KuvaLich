@@ -7,7 +7,7 @@ import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.CustomizeGuiOverlayEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderGuiLayerEvent;
-import pers.roinflam.kuvalich.utils.KuvaIds;
+import pers.roinflam.kuvalich.client.KuvaHudLayers;
 
 /**
  * 记录屏幕上 Boss 条占到了哪里，别的 HUD 据此往下避让
@@ -22,7 +22,7 @@ import pers.roinflam.kuvalich.utils.KuvaIds;
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class BossBarTracker {
 
-    private static final ResourceLocation BOSS_LAYER = KuvaIds.of("minecraft", "boss_event_progress");
+    private static final ResourceLocation BOSS_LAYER = KuvaHudLayers.Vanilla.BOSS_BAR;
 
     private static int bottom;
     private static long bottomFrame = -1L;
