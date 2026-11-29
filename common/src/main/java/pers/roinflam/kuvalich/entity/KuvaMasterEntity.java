@@ -1,6 +1,7 @@
 package pers.roinflam.kuvalich.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -69,6 +70,7 @@ import pers.roinflam.kuvalich.mercy.MercyState;
 import pers.roinflam.kuvalich.item.module.weapon.*;
 import pers.roinflam.kuvalich.item.module.warframe.*;
 import pers.roinflam.kuvalich.network.packet.DecryptionHudPacket;
+import pers.roinflam.kuvalich.utils.KuvaAttrs;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.RandomUtil;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
@@ -213,18 +215,16 @@ public class KuvaMasterEntity extends AbstractKuva {
     private static final int UNKNOWN_CARD = 15;
 
     /** 专属面板的属性修饰符：生命、攻击、护甲、击退抗性、移速（只在内存里，有主玄骸不存盘） */
-    private static final UUID TRAIT_HEALTH_ID = UUID.fromString("0f5a8d7e-2c41-4f3b-9e6d-5a1c7b3e8d21");
-    private static final UUID TRAIT_ATTACK_ID = UUID.fromString("7b2e4c9a-8d13-4a6f-b5e2-1c9d3f7a6e42");
-    private static final UUID TRAIT_ARMOR_ID = UUID.fromString("c3d81f6b-5a27-4e9c-8b4d-2e6f1a9c7d53");
-    private static final UUID TRAIT_KNOCKBACK_ID = UUID.fromString("9e6c2a4d-1b58-4d7e-a3f9-6b2d8e1c5f64");
-    private static final UUID TRAIT_SPEED_ID = UUID.fromString("4a9f7e1c-6d32-4b8a-9c5e-3f7b2d6a1e75");
-    private static final String TRAIT_MODIFIER_NAME = "kuvalich:lich_traits";
-    private static final UUID ALLY_HEALTH_ID = UUID.fromString("5d2b8e14-7a3c-4f91-b6e0-8c4a1f2d9e37");
-    private static final UUID ALLY_ATTACK_ID = UUID.fromString("e81c4a6f-2d95-4b3e-a7f1-3b6d0c9e5a48");
+    private static final String TRAIT_HEALTH_ID = "lich_trait_health";
+    private static final String TRAIT_ATTACK_ID = "lich_trait_attack";
+    private static final String TRAIT_ARMOR_ID = "lich_trait_armor";
+    private static final String TRAIT_KNOCKBACK_ID = "lich_trait_knockback";
+    private static final String TRAIT_SPEED_ID = "lich_trait_speed";
+    private static final String ALLY_HEALTH_ID = "ally_health";
+    private static final String ALLY_ATTACK_ID = "ally_attack";
 
     /** 有主玄骸的追踪距离加成：64 + 32 = 96 */
-    private static final UUID NEMESIS_FOLLOW_ID = UUID.fromString("6c1d7f0e-3b52-4b7a-9a43-2f5e8d1c0b96");
-    private static final String NEMESIS_FOLLOW_NAME = "kuvalich:nemesis_follow";
+    private static final String NEMESIS_FOLLOW_ID = "nemesis_follow";
 
     /** 显形剩余 tick，0 = 不在显形。只在内存里：有主玄骸不存盘 */
     private int appearGraceTicks;
@@ -294,21 +294,21 @@ public class KuvaMasterEntity extends AbstractKuva {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(OWNER, Optional.empty());
-        this.entityData.define(OWNER_NAME, "");
-        this.entityData.define(LICH_NAME, "");
-        this.entityData.define(LICH_RANK, 0);
-        this.entityData.define(LICH_SEED, 0);
-        this.entityData.define(LICH_WEAPON, -1);
-        this.entityData.define(DEPARTING, false);
-        this.entityData.define(WILD, false);
-        this.entityData.define(SHIELD, 0.0F);
-        this.entityData.define(SHIELD_MAX, 0.0F);
-        this.entityData.define(LICH_PHASE, (byte) 0);
-        this.entityData.define(ALLY_OF, Optional.empty());
-        this.entityData.define(LICH_EPHEMERA, new CompoundTag());
+    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(OWNER, Optional.empty());
+        builder.define(OWNER_NAME, "");
+        builder.define(LICH_NAME, "");
+        builder.define(LICH_RANK, 0);
+        builder.define(LICH_SEED, 0);
+        builder.define(LICH_WEAPON, -1);
+        builder.define(DEPARTING, false);
+        builder.define(WILD, false);
+        builder.define(SHIELD, 0.0F);
+        builder.define(SHIELD_MAX, 0.0F);
+        builder.define(LICH_PHASE, (byte) 0);
+        builder.define(ALLY_OF, Optional.empty());
+        builder.define(LICH_EPHEMERA, new CompoundTag());
     }
 
     public EphemeraLook getEphemeraLook() {
@@ -510,9 +510,8 @@ public class KuvaMasterEntity extends AbstractKuva {
         this.targetSelector.addGoal(1, new OwnerHuntGoal(this));
 
         AttributeInstance follow = this.getAttribute(Attributes.FOLLOW_RANGE);
-        if (follow != null && follow.getModifier(NEMESIS_FOLLOW_ID) == null) {
-            follow.addTransientModifier(new AttributeModifier(NEMESIS_FOLLOW_ID, NEMESIS_FOLLOW_NAME, 32.0D,
-                    AttributeModifier.Operation.ADD_VALUE));
+        if (follow != null && follow.getModifier(KuvaAttrs.id(NEMESIS_FOLLOW_ID)) == null) {
+            follow.addTransientModifier(KuvaAttrs.modifier(NEMESIS_FOLLOW_ID, 32.0D, KuvaAttrs.ADD));
         }
         this.getNavigation().setMaxVisitedNodesMultiplier(1.5F);
 
@@ -543,9 +542,9 @@ public class KuvaMasterEntity extends AbstractKuva {
         this.lichSeedFull = seed;
         applyTraits(LichTraits.current(seed, rank));
         setTraitModifier(Attributes.MAX_HEALTH, ALLY_HEALTH_ID, healthScale - 1.0D,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                KuvaAttrs.MULTIPLY_TOTAL);
         setTraitModifier(Attributes.ATTACK_DAMAGE, ALLY_ATTACK_ID, damageScale - 1.0D,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+                KuvaAttrs.MULTIPLY_TOTAL);
         this.setHealth(this.getMaxHealth());
         this.setPersistenceRequired();
         this.markAlerted();
@@ -647,8 +646,8 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 护盾就是原版的吸收值：伤害先扣它、磁力伤害认它；改了顺手写进同步数据 */
     @Override
-    public void setAbsorptionAmount(float amount) {
-        super.setAbsorptionAmount(amount);
+    protected void internalSetAbsorptionAmount(float amount) {
+        super.internalSetAbsorptionAmount(amount);
         if (!this.level().isClientSide) {
             this.entityData.set(SHIELD, this.getAbsorptionAmount());
         }
@@ -722,26 +721,26 @@ public class KuvaMasterEntity extends AbstractKuva {
         float ratio = this.getMaxHealth() > 0.0F ? this.getHealth() / this.getMaxHealth() : 1.0F;
         this.traits = next;
         setTraitModifier(Attributes.MAX_HEALTH, TRAIT_HEALTH_ID, next.maxHealth - LichTraits.BASE_HEALTH,
-                AttributeModifier.Operation.ADD_VALUE);
+                KuvaAttrs.ADD);
         setTraitModifier(Attributes.ATTACK_DAMAGE, TRAIT_ATTACK_ID, next.attack - LichTraits.BASE_ATTACK,
-                AttributeModifier.Operation.ADD_VALUE);
+                KuvaAttrs.ADD);
         setTraitModifier(Attributes.ARMOR, TRAIT_ARMOR_ID, next.armor - LichTraits.BASE_ARMOR,
-                AttributeModifier.Operation.ADD_VALUE);
+                KuvaAttrs.ADD);
         setTraitModifier(Attributes.KNOCKBACK_RESISTANCE, TRAIT_KNOCKBACK_ID,
-                next.knockbackResist - LichTraits.BASE_KNOCKBACK_RESIST, AttributeModifier.Operation.ADD_VALUE);
+                next.knockbackResist - LichTraits.BASE_KNOCKBACK_RESIST, KuvaAttrs.ADD);
         setTraitModifier(Attributes.MOVEMENT_SPEED, TRAIT_SPEED_ID, next.speedScale - 1.0D,
-                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                KuvaAttrs.MULTIPLY_BASE);
         this.setHealth(Math.max(1.0F, this.getMaxHealth() * Mth.clamp(ratio, 0.0F, 1.0F)));
     }
 
-    private void setTraitModifier(Attribute attribute, UUID id, double amount, AttributeModifier.Operation op) {
+    private void setTraitModifier(Holder<Attribute> attribute, String key, double amount, AttributeModifier.Operation op) {
         AttributeInstance instance = this.getAttribute(attribute);
         if (instance == null) {
             return;
         }
-        instance.removeModifier(id);
+        instance.removeModifier(KuvaAttrs.id(key));
         if (Math.abs(amount) > 1.0E-6D) {
-            instance.addTransientModifier(new AttributeModifier(id, TRAIT_MODIFIER_NAME, amount, op));
+            instance.addTransientModifier(KuvaAttrs.modifier(key, amount, op));
         }
     }
 
@@ -833,7 +832,9 @@ public class KuvaMasterEntity extends AbstractKuva {
                 .add(Attributes.KNOCKBACK_RESISTANCE, LichTraits.BASE_KNOCKBACK_RESIST)
                 .add(Attributes.MOVEMENT_SPEED, 0.35)
                 .add(Attributes.FOLLOW_RANGE, 64.0)
-                .add(Attributes.ARMOR, LichTraits.BASE_ARMOR);
+                .add(Attributes.ARMOR, LichTraits.BASE_ARMOR)
+                // 1.21.1 的吸收值被夹在这个属性以内，默认是 0，不给就没有护盾；取属性允许的最大值，和 1.20.1 不夹一样
+                .add(Attributes.MAX_ABSORPTION, 2048.0);
     }
 
     // ==================== 三层动态抗性 ====================
@@ -1652,11 +1653,10 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     @Override
     public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty,
-                                        @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData groupData,
-                                        @Nullable CompoundTag tag) {
+                                        @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData groupData) {
         // 记下生成方式，加入世界时据此拦掉刷怪笼、自然生成等来源
         this.freshSpawnType = spawnType;
-        return super.finalizeSpawn(level, difficulty, spawnType, groupData, tag);
+        return super.finalizeSpawn(level, difficulty, spawnType, groupData);
     }
 
     @Override
@@ -1796,8 +1796,8 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 有主的、盟友不走传送门 */
     @Override
-    public boolean canChangeDimensions() {
-        return !isOwned() && !isAlly() && super.canChangeDimensions();
+    public boolean canChangeDimensions(@NotNull Level from, @NotNull Level to) {
+        return !isOwned() && !isAlly() && super.canChangeDimensions(from, to);
     }
 
     /** 有主的叫它自己的名字：原版死亡消息「被 Drokag Tuzz 杀死了」就自动换成名字 */

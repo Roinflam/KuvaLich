@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.init;
 
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.levelgen.Heightmap;
 import pers.roinflam.kuvalich.config.ModConfig;
@@ -45,7 +45,7 @@ public final class KuvaSpawnRules {
         // Kuva Slave: same light rules as a zombie (needs darkness); natural spawns also respect the crowding limit
         sink.register(
                 KuvaLichEntities.KUVA_SLAVE.get(),
-                SpawnPlacements.Type.ON_GROUND,
+                SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (type, level, spawnType, pos, random) ->
                         Monster.checkMonsterSpawnRules(type, level, spawnType, pos, random)
@@ -62,7 +62,7 @@ public final class KuvaSpawnRules {
         // Kuva Master: never spawns naturally or from spawners; only player-made sources use the zombie light rules
         sink.register(
                 KuvaLichEntities.KUVA_MASTER.get(),
-                SpawnPlacements.Type.ON_GROUND,
+                SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (type, level, spawnType, pos, random) ->
                         NemesisSpawnRules.placementAllows(spawnType)

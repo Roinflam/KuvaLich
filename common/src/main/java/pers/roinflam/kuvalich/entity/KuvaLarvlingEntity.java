@@ -95,11 +95,11 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_WEAPON, -1);
-        this.entityData.define(DATA_WEAPON_LEVEL, 0);
-        this.entityData.define(DATA_WEAPON_TYPE, -1);
+    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_WEAPON, -1);
+        builder.define(DATA_WEAPON_LEVEL, 0);
+        builder.define(DATA_WEAPON_TYPE, -1);
     }
 
     // ==================== 种子与武器 ====================
@@ -169,7 +169,7 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
 
     /** 武器物品，下标无效返回 null */
     @Nullable
-    public Item getWeaponItem() {
+    public Item getRolledWeapon() {
         int i = getWeaponIndex();
         return i >= 0 && i < KuvaLichItems.KUVA_WEAPONS.size() ? KuvaLichItems.KUVA_WEAPONS.get(i) : null;
     }

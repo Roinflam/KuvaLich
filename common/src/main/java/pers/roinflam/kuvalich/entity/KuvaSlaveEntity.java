@@ -13,7 +13,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -33,6 +32,7 @@ import pers.roinflam.kuvalich.nemesis.LichDirector;
 import pers.roinflam.kuvalich.item.module.weapon.*;
 import pers.roinflam.kuvalich.item.module.warframe.*;
 import pers.roinflam.kuvalich.network.packet.DecryptionHudPacket;
+import pers.roinflam.kuvalich.utils.KuvaEnchants;
 import pers.roinflam.kuvalich.utils.RandomUtil;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
@@ -348,7 +348,7 @@ public class KuvaSlaveEntity extends AbstractKuva {
             spawnItem(pos, new ItemStack(KuvaLichItems.RIVEN_SLIVER.get(), 1));
         }
 
-        int lootingLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MOB_LOOTING, player.getMainHandItem());
+        int lootingLevel = KuvaEnchants.level(player.getMainHandItem(), Enchantments.LOOTING, this.level());
         double gemChance = ModConfig.KUVA_LICH.slaveRequiemGemBaseChance.get()
                 + ModConfig.KUVA_LICH.slaveRequiemGemLootingBonus.get() * lootingLevel;
         if (RandomUtil.percentageChance(gemChance)) {

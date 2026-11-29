@@ -61,14 +61,15 @@ public class KuvaMeleeGoal extends MeleeAttackGoal {
     }
 
     @Override
-    protected void checkAndPerformAttack(LivingEntity target, double distSqr) {
+    protected void checkAndPerformAttack(LivingEntity target) {
         if (this.strikeIn > 0) {
             if (--this.strikeIn == 0) {
                 land();
             }
             return;
         }
-        double reachSqr = this.getAttackReachSqr(target);
+        double distSqr = this.mob.distanceToSqr(target.position());
+        double reachSqr = reachSqr(target);
         double near = Math.sqrt(reachSqr) + READY_MARGIN;
         boolean ready = distSqr <= near * near && this.getTicksUntilNextAttack() <= this.readyLead;
         this.readyTicks = ready ? this.readyTicks + 1 : 0;
@@ -91,9 +92,15 @@ public class KuvaMeleeGoal extends MeleeAttackGoal {
         if (target == null || !target.isAlive() || !this.kuva.isAlive()) {
             return;
         }
-        double reach = Math.sqrt(this.getAttackReachSqr(target)) + HIT_SLACK;
-        if (this.mob.getPerceivedTargetDistanceSquareForMeleeAttack(target) <= reach * reach) {
+        double reach = Math.sqrt(reachSqr(target)) + HIT_SLACK;
+        if (this.mob.distanceToSqr(target.position()) <= reach * reach) {
             this.mob.doHurtTarget(target);
         }
+    }
+
+    // 1.21.1 原版改成攻击判定框相交、还要求看得见目标；这里照 1.20.1 按两边宽度算距离，够得着的范围和出手时机不变
+    private double reachSqr(LivingEntity target) {
+        float width = this.mob.getBbWidth();
+        return width * 2.0F * width * 2.0F + target.getBbWidth();
     }
 }

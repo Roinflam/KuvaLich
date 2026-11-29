@@ -551,7 +551,7 @@ public final class NemesisCommand {
         if (larvling == null) {
             return fail(ctx, "no room for a larvling near " + p.getGameProfile().getName());
         }
-        Item weapon = larvling.getWeaponItem();
+        Item weapon = larvling.getRolledWeapon();
         RequiemCard card = card(p);
         String warn = card != null && card.hasLich() ? " (warning: " + p.getGameProfile().getName()
                 + " already has a lich and cannot execute it)" : "";

@@ -274,11 +274,14 @@ public class LivingEntityUtil {
             SynchedEntityData entityData = entity.getEntityData();
 
             // 取所有EntityData字段 / Get all EntityData fields
-            Map<Integer, SynchedEntityData.DataItem<?>> itemsById =
+            SynchedEntityData.DataItem<?>[] itemsById =
                     ((SynchedEntityDataAccessor) entityData).kuvalich$getItemsById();
 
             // 遍历所有字段 / Iterate all fields
-            for (SynchedEntityData.DataItem<?> item : itemsById.values()) {
+            for (SynchedEntityData.DataItem<?> item : itemsById) {
+                if (item == null) {
+                    continue;
+                }
                 Object value = item.getValue();
 
                 // 只检查Float和Double类型 / Only check Float and Double types

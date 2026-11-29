@@ -17,7 +17,6 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -27,6 +26,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
@@ -490,11 +490,6 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
     // ==================== 动画 ====================
 
     @Override
-    public @NotNull MobType getMobType() {
-        return MobType.UNDEAD;
-    }
-
-    @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<AbstractKuva> main = new AnimationController<>(this, "controller", 0, state -> {
             // 怜悯之击的片段之间不插值；走、跑、待机的过渡在 locomotion 里另设
@@ -632,17 +627,17 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(HAS_TARGET, false);
-        this.entityData.define(DATA_MERCY_STATE, (byte) 0);
-        this.entityData.define(DATA_MERCY_ACTOR, -1);
-        this.entityData.define(DATA_MERCY_TIMER, 0);
-        this.entityData.define(DATA_MERCY_PLAN, 0);
-        this.entityData.define(DATA_MERCY_CHOICE, (byte) 0);
-        this.entityData.define(ADAPT_PACKED, 0);
-        this.entityData.define(FURY_PERMILLE, 0);
-        this.entityData.define(STRIKE_READY, false);
+    protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(HAS_TARGET, false);
+        builder.define(DATA_MERCY_STATE, (byte) 0);
+        builder.define(DATA_MERCY_ACTOR, -1);
+        builder.define(DATA_MERCY_TIMER, 0);
+        builder.define(DATA_MERCY_PLAN, 0);
+        builder.define(DATA_MERCY_CHOICE, (byte) 0);
+        builder.define(ADAPT_PACKED, 0);
+        builder.define(FURY_PERMILLE, 0);
+        builder.define(STRIKE_READY, false);
     }
 
     @Override
@@ -664,10 +659,10 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
     protected abstract float downedHeightScale();
 
     @Override
-    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
-        EntityDimensions base = super.getDimensions(pose);
-        // 构造早期同步数据还没定义完时按站姿算
-        if (this.entityData == null || !this.entityData.hasItem(DATA_MERCY_STATE)) {
+    protected @NotNull EntityDimensions getDefaultDimensions(@NotNull Pose pose) {
+        EntityDimensions base = super.getDefaultDimensions(pose);
+        // 构造早期同步数据还没建好时按站姿算
+        if (this.entityData == null) {
             return base;
         }
         return getMercyState() == MercyState.NONE ? base : base.scale(1.0F, downedHeightScale());
@@ -688,8 +683,8 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
     }
 
     @Override
-    public boolean ignoreExplosion() {
-        return getMercyState() != MercyState.NONE || super.ignoreExplosion();
+    public boolean ignoreExplosion(@NotNull Explosion explosion) {
+        return getMercyState() != MercyState.NONE || super.ignoreExplosion(explosion);
     }
 
     @Override

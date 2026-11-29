@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.mixin;
 
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.network.syncher.SynchedEntityData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -12,5 +11,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface SynchedEntityDataAccessor {
 
     @Accessor("itemsById")
-    Int2ObjectMap<SynchedEntityData.DataItem<?>> kuvalich$getItemsById();
+    SynchedEntityData.DataItem<?>[] kuvalich$getItemsById();
 }
