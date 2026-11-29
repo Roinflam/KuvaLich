@@ -1,13 +1,13 @@
 package pers.roinflam.kuvalich.fabric.event.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Camera;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.Mth;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.world.InteractionHand;
@@ -15,6 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
@@ -108,6 +109,10 @@ public final class FabricClientEvents {
         damageTickEnd = clientTickEnd;
     }
 
+    static boolean hasDamageAfterParticles() {
+        return damageAfterParticles != null;
+    }
+
     static void damageAfterParticles(PoseStack poseStack) {
         Consumer<PoseStack> c = damageAfterParticles;
         if (c != null) {
@@ -188,20 +193,37 @@ public final class FabricClientEvents {
     }
 
     /**
-     * 照 Forge：只改相机记的两个角度、不重算朝向向量，再往姿态栈上乘滚转。
-     * 朝向向量跟着改的话，朝着相机的贴片会带上震屏。
+     * 照 1.20.1：只改相机记的两个角度、不重算朝向向量和相机四元数，返回生成视图矩阵要用的旋转；角度和滚转都没变时返回 null，
+     * 原版照旧（别的模组改过的相机四元数也原样留着）。朝向向量跟着改的话，朝着相机的贴片会带上震屏。
      */
-    public static void computeCameraAngles(Camera camera, PoseStack poseStack) {
+    @Nullable
+    public static Quaternionf computeCameraAngles(Camera camera) {
         if (!KuvaBus.hasListeners(CameraAngles.class)) {
-            return;
+            return null;
         }
-        CameraAngles e = KuvaBus.post(new CameraAngles(camera, camera.getYRot(), camera.getXRot()));
-        CameraAnglesAccessor acc = (CameraAnglesAccessor) camera;
-        acc.kuvalich$setYRot(e.getYaw());
-        acc.kuvalich$setXRot(e.getPitch());
-        if (e.getRoll() != 0.0F) {
-            poseStack.mulPose(Axis.ZP.rotationDegrees(e.getRoll()));
+        float yaw = camera.getYRot();
+        float pitch = camera.getXRot();
+        CameraAngles e = KuvaBus.post(new CameraAngles(camera, yaw, pitch));
+        boolean turned = e.getYaw() != yaw || e.getPitch() != pitch;
+        float roll = e.getRoll();
+        if (!turned && roll == 0.0F) {
+            return null;
         }
+        Quaternionf q;
+        if (turned) {
+            CameraAnglesAccessor acc = (CameraAnglesAccessor) camera;
+            acc.kuvalich$setYRot(e.getYaw());
+            acc.kuvalich$setXRot(e.getPitch());
+            // 和原版 Camera#setRotation 同一个式子
+            q = new Quaternionf().rotationYXZ(Mth.PI - e.getYaw() * Mth.DEG_TO_RAD,
+                    -e.getPitch() * Mth.DEG_TO_RAD, 0.0F);
+        } else {
+            q = new Quaternionf(camera.rotation());
+        }
+        if (roll != 0.0F) {
+            q.rotateZ(-roll * Mth.DEG_TO_RAD);
+        }
+        return q;
     }
 
     public static void movementInput(Input input) {

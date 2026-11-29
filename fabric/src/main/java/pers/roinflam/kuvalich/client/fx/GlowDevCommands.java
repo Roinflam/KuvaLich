@@ -108,7 +108,7 @@ public final class GlowDevCommands {
         if (e == null) {
             return 0;
         }
-        float pt = Minecraft.getInstance().getFrameTime();
+        float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         String s = String.format(Locale.ROOT, "id %d: glow x%.3f (%s), alpha %.3f%s", e.getId(),
                 KuvaGlow.multiplier(e, pt), KuvaGlow.modeOf(e.getId()), LichRenderState.alpha(e, pt),
                 LichRenderState.tracked(e.getId()) ? " (fading)" : "");

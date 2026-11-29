@@ -39,7 +39,7 @@ public final class FabricTooltips {
                 RenderTooltipEvent.GatherComponents.class,
                 RenderTooltipEvent.Pre.class);
 
-        ItemTooltipCallback.EVENT.register((s, flag, lines) -> {
+        ItemTooltipCallback.EVENT.register((s, context, flag, lines) -> {
             if (KuvaBus.hasListeners(ItemTooltip.class)) {
                 KuvaBus.post(new ItemTooltip(s, lines, Minecraft.getInstance().player));
             }
