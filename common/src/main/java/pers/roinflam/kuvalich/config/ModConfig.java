@@ -1039,7 +1039,7 @@ public final class ModConfig {
             oreDropWhitelist = builder
                     .comment("Extra block ids treated as ore, beyond the kuvalich:mining_multiplier_ores tag")
                     .comment("额外视为矿石的方块 id（在 kuvalich:mining_multiplier_ores 标签之外再加）")
-                    .comment("不少模组的矿石用了原版时运公式却不在 forge:ores，")
+                    .comment("不少模组的矿石用了原版时运公式却不在 c:ores，")
                     .comment("标签里已预置了能查到的那些；漏网的写在这里。")
                     .defineList("oreDropWhitelist", java.util.List.of(), o -> o instanceof String);
 

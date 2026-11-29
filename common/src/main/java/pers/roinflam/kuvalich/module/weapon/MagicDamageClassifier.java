@@ -61,13 +61,13 @@ import java.util.Set;
 public final class MagicDamageClassifier {
 
     /**
-     * 社区约定的"魔法伤害"tag：{@code forge:is_magic}
+     * 社区约定的"魔法伤害"tag：{@code c:is_magic}（1.21.1 两个加载器的公共标签都在 c: 下）
      *
      * <p>Forge 47 本身没有这个常量，Ars Nouveau 和 Goety 都是自己 {@code TagKey.create} 出来的，
      * 这里照样建一个即可。tag 在数据包里不存在时 {@link DamageSource#is(TagKey)} 只会返回 false，不会报错。</p>
      */
     public static final TagKey<DamageType> FORGE_IS_MAGIC =
-            TagKey.create(Registries.DAMAGE_TYPE, KuvaIds.of("forge", "is_magic"));
+            TagKey.create(Registries.DAMAGE_TYPE, KuvaIds.of("c", "is_magic"));
 
     /**
      * 配置解析后的只读快照

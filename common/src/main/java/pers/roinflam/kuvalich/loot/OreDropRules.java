@@ -44,18 +44,18 @@ public final class OreDropRules {
     /**
      * 本模组自己的矿石 tag
      *
-     * <p>随包的 json 默认 include {@code forge:ores}，再单独补上那些没进 forge tag 的矿。
+     * <p>随包的 json 默认 include {@code c:ores}，再单独补上那些没进这个 tag 的矿。
      * 整合包要增删，覆盖这个 tag 就行，不用动配置。</p>
      */
     public static final TagKey<Block> MINING_MULTIPLIER_ORES =
             TagKey.create(Registries.BLOCK, KuvaIds.of(Reference.MOD_ID, "mining_multiplier_ores"));
 
     /**
-     * Forge 的 {@code forge:ores}，防自我复制那道闸单独再认一次：整合包把上面的 tag 整个覆盖掉时它还在。
-     * Fabric 上这个 tag 是空的，那边靠上面的 tag 里追加的 {@code #c:ores}。
+     * 公共约定的 {@code c:ores}，防自我复制那道闸单独再认一次：整合包把上面的 tag 整个覆盖掉时它还在。
+     * 1.21.1 两个加载器都用 {@code c:} 这套，1.20.1 Forge 的 {@code forge:ores} 在这里是空的。
      */
     public static final TagKey<Block> FORGE_ORES =
-            TagKey.create(Registries.BLOCK, KuvaIds.of("forge", "ores"));
+            TagKey.create(Registries.BLOCK, KuvaIds.of("c", "ores"));
 
     /**
      * 配置列表解析后的缓存；配置重载时置空
