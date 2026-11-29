@@ -7,6 +7,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
@@ -22,8 +23,10 @@ import pers.roinflam.kuvalich.platform.Services;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -103,6 +106,8 @@ public class DamageRenderer {
     private static final int FULL_BRIGHT = 15728880;
 
     private final RandomSource random = RandomSource.create();
+    /** 这一遍文字用到的渲染类型；共享缓冲里可能还有同一阶段别人留着等统一冲的东西，只冲自己的 */
+    private final List<RenderType> usedTypes = new ArrayList<>();
 
     private DamageRenderer() {
     }
@@ -240,7 +245,13 @@ public class DamageRenderer {
         long now = now();
         Vec3 cameraPos = camera.getPosition();
         Font font = mc.font;
-        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource shared = mc.renderBuffers().bufferSource();
+        MultiBufferSource bufferSource = type -> {
+            if (!this.usedTypes.contains(type)) {
+                this.usedTypes.add(type);
+            }
+            return shared.getBuffer(type);
+        };
         float yaw = -camera.getYRot();
         float pitch = camera.getXRot();
 
@@ -258,12 +269,15 @@ public class DamageRenderer {
         // 同一批里描边、阴影和正文谁先谁后说不准，正文会被压成零星几个点
         for (int pass = 0; pass < 2; pass++) {
             renderPass(poseStack, bufferSource, font, now, cameraPos, yaw, pitch, outlineFrom, pass == 0);
-            bufferSource.endBatch();
+            for (RenderType type : this.usedTypes) {
+                shared.endBatch(type);
+            }
+            this.usedTypes.clear();
         }
         RenderSystem.enableDepthTest();
     }
 
-    private void renderPass(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, Font font, long now,
+    private void renderPass(PoseStack poseStack, MultiBufferSource bufferSource, Font font, long now,
                             Vec3 cameraPos, float yaw, float pitch, int outlineFrom, boolean back) {
         int coloredIndex = 0;
         float userScale = ModConfig.KUVA_LICH.damageNumberScale.get().floatValue();

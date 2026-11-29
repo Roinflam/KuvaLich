@@ -8,6 +8,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -123,8 +124,7 @@ public final class ElementRenderHandler {
         ps.scale(KuvaRenderTypes.RIM_HULL_SCALE, KuvaRenderTypes.RIM_HULL_SCALE, KuvaRenderTypes.RIM_HULL_SCALE);
         ps.translate(0.0F, -cy, 0.0F);
         model.renderToBuffer(ps, event.getMultiBufferSource().getBuffer(KuvaRenderTypes.rimHull()), 0xF000F0,
-                OverlayTexture.NO_OVERLAY, ((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F,
-                (rgb & 0xFF) / 255.0F, a);
+                OverlayTexture.NO_OVERLAY, FastColor.ARGB32.color(FastColor.as8BitChannel(a), rgb));
         ps.popPose();
     }
 

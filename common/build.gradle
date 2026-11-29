@@ -176,7 +176,11 @@ def checkSourceRules = tasks.register('checkSourceRules') {
         def geckoDirs = ['base/entity', 'client/lich', 'client/mercy', 'client/model', 'client/renderer',
                          'client/renderer/layer', 'item', 'mercy']
         // 非客户端包引用客户端包的已知安全处：文件 -> 被引用的类
-        def clientPackageExceptions = [:]
+        // 两个 GeckoLib 物品的 createGeoRenderer：GeckoLib 先判 isPhysicalClient 才调，专用服上走不到，渲染器类不加载
+        def clientPackageExceptions = [
+                'item/Kuva.java'       : ['pers.roinflam.kuvalich.client.renderer.KuvaItemRenderer'],
+                'item/RivenSliver.java': ['pers.roinflam.kuvalich.client.renderer.RivenSliverItemRenderer'],
+        ]
 
         def stripper = ~/(?s)\/\*.*?\*\/|\/\/[^\n]*|"""(?:\\.|(?!""").)*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/
         def clientNs = /(?:net\.minecraft\.client|com\.mojang\.blaze3d|com\.mojang\.realmsclient|com\.mojang\.text2speech|org\.lwjgl)/

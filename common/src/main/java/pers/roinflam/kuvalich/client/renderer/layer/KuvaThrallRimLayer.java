@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaRenderTypes;
@@ -89,7 +90,7 @@ public class KuvaThrallRimLayer extends GeoRenderLayer<KuvaSlaveEntity> {
         try {
             getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, hull, bufferSource.getBuffer(hull),
                     partialTick, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                    ((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F, a);
+                    FastColor.ARGB32.color(FastColor.as8BitChannel(a), rgb));
         } finally {
             this.kuvaRenderer.setHull(0.0F, 0.0F);
         }

@@ -85,11 +85,12 @@ public class KuvaMasterModel extends GeoModel<KuvaMasterEntity> {
     }
 
     @Override
-    public void handleAnimations(KuvaMasterEntity animatable, long instanceId, AnimationState<KuvaMasterEntity> state) {
+    public void handleAnimations(KuvaMasterEntity animatable, long instanceId, AnimationState<KuvaMasterEntity> state,
+                                 float partialTick) {
         if (animatable.getMercyState() != MercyState.NONE) {
             muteTalk(animatable, instanceId);
         }
-        super.handleAnimations(animatable, instanceId, state);
+        super.handleAnimations(animatable, instanceId, state, partialTick);
     }
 
     /**

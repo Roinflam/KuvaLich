@@ -237,8 +237,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
     @Override
     public void renderRecursively(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
-                                  float partialTick, int packedLight, int packedOverlay, float red, float green,
-                                  float blue, float alpha) {
+                                  float partialTick, int packedLight, int packedOverlay, int colour) {
         GeoBone h = this.head;
         if (!isReRender && h != null) {
             if (!this.neckRestSeen && bone.getParent() == null) {
@@ -264,7 +263,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
             this.anchorSeen = true;
         }
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
-                packedLight, packedOverlay, red, green, blue, alpha);
+                packedLight, packedOverlay, colour);
     }
 
     @Override
@@ -302,7 +301,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
      * 致命那一下的受伤红闪也不画，否则倒下后头 10 tick 还是整只通红
      */
     @Override
-    public int getPackedOverlay(T animatable, float u) {
+    public int getPackedOverlay(T animatable, float u, float partialTick) {
         return OverlayTexture.pack(OverlayTexture.u(u),
                 OverlayTexture.v(animatable.hurtTime > 0 && !animatable.isDeadOrDying()));
     }
@@ -325,9 +324,9 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
     @Override
     public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource,
                           VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                          float red, float green, float blue, float alpha) {
+                          int colour) {
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight,
-                packedOverlay, red, green, blue, alpha);
+                packedOverlay, colour);
         if (!isReRender) {
             if (model != this.headOf) {
                 this.headOf = model;
@@ -348,9 +347,9 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
     @Override
     public void postRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource,
                            VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
-                           float red, float green, float blue, float alpha) {
+                           int colour) {
         super.postRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight,
-                packedOverlay, red, green, blue, alpha);
+                packedOverlay, colour);
         if (!isReRender && this.helmetHiddenByUs) {
             // 烘焙模型是共用的，藏了就得在这一只画完时放回去
             if (this.helmet != null) {
@@ -371,13 +370,12 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
 
     @Override
     public void renderCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight, int packedOverlay,
-                           float red, float green, float blue, float alpha) {
+                           int colour) {
         if (this.hullInflate <= 0.0F) {
-            super.renderCube(poseStack, cube, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            super.renderCube(poseStack, cube, buffer, packedLight, packedOverlay, colour);
             return;
         }
-        renderHullCube(poseStack, cube, buffer, packedLight, packedOverlay, red, green, blue, alpha, this.hullInflate,
-                this.hullPush);
+        renderHullCube(poseStack, cube, buffer, packedLight, packedOverlay, colour, this.hullInflate, this.hullPush);
     }
 
     /**
@@ -387,7 +385,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
      * 往哪边推、顶点按什么顺序发只和模型有关，按立方体算一次存在 {@link #hullCache} 里，每帧只做变换
      */
     private void renderHullCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight,
-                                int packedOverlay, float red, float green, float blue, float alpha, float t, float push) {
+                                int packedOverlay, int colour, float t, float push) {
         HullCube hc = this.hullCache.computeIfAbsent(cube, AbstractKuvaRenderer::bakeHull);
         if (hc.quadCount == 0) {
             return;
@@ -419,7 +417,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
                         this.scratchPos.set(x * stretch, y * stretch, z * stretch, 1.0F);
                     }
                 }
-                buffer.addVertex(this.scratchPos.x(), this.scratchPos.y(), this.scratchPos.z(), red, green, blue, alpha,
+                buffer.addVertex(this.scratchPos.x(), this.scratchPos.y(), this.scratchPos.z(), colour,
                         uv[i * 2], uv[i * 2 + 1], packedOverlay, packedLight,
                         this.scratchNormal.x(), this.scratchNormal.y(), this.scratchNormal.z());
             }

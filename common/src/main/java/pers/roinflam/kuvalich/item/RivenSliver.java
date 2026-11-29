@@ -2,7 +2,9 @@ package pers.roinflam.kuvalich.item;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import pers.roinflam.kuvalich.client.renderer.RivenSliverItemRenderer;
 import software.bernie.geckolib.animatable.GeoItem;
+import software.bernie.geckolib.animatable.client.GeoRenderProvider;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -11,14 +13,15 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nonnull;
+import java.util.function.Consumer;
 
 /**
  * 裂罅碎块（1.20.1版本，GeckoLib 3D物品渲染 + idle动画）
  * Riven Sliver (1.20.1 version, GeckoLib 3D item rendering + idle animation)
  *
- * <p>GeckoLib 物品渲染器在两个加载器上接法不同，由各平台的子类接上；注册时经平台造实例。</p>
+ * <p>GeckoLib 只在物理客户端调 {@link #createGeoRenderer}，专用服上不会碰渲染器类。</p>
  */
-public abstract class RivenSliver extends Item implements GeoItem {
+public class RivenSliver extends Item implements GeoItem {
 
     /** idle浮动动画（循环播放） */
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -26,7 +29,7 @@ public abstract class RivenSliver extends Item implements GeoItem {
     /** GeckoLib动画缓存 */
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    protected RivenSliver(@Nonnull Item.Properties properties) {
+    public RivenSliver(@Nonnull Item.Properties properties) {
         super(properties.rarity(Rarity.EPIC));
     }
 
@@ -42,6 +45,11 @@ public abstract class RivenSliver extends Item implements GeoItem {
             state.getController().setAnimation(IDLE_ANIM);
             return PlayState.CONTINUE;
         }));
+    }
+
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(RivenSliverItemRenderer.provider());
     }
 
     /**

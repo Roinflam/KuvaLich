@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.fx.KuvaGlow;
@@ -95,11 +96,11 @@ public class KuvaGlowLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
         }
         float c = this.coverLevel;
         getRenderer().renderCubesOfBone(poseStack, bone, bufferSource.getBuffer(this.cover), LightTexture.FULL_BRIGHT,
-                OverlayTexture.NO_OVERLAY, c, c, c, this.coverAlpha);
+                OverlayTexture.NO_OVERLAY, FastColor.ARGB32.colorFromFloat(this.coverAlpha, c, c, c));
         float a = this.addLevel;
         if (a > 0.004F) {
             getRenderer().renderCubesOfBone(poseStack, bone, bufferSource.getBuffer(this.add), LightTexture.FULL_BRIGHT,
-                    OverlayTexture.NO_OVERLAY, a, a, a, 1.0F);
+                    OverlayTexture.NO_OVERLAY, FastColor.ARGB32.colorFromFloat(1.0F, a, a, a));
         }
         // 立即模式的缓冲源换渲染类型时会把共用的缓冲交掉，接着画本体之前要按本体的类型再要一次
         bufferSource.getBuffer(renderType);

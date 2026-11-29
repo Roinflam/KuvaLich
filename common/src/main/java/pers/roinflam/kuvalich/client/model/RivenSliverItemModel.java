@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.client.model;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import pers.roinflam.kuvalich.item.RivenSliver;
 import pers.roinflam.kuvalich.utils.KuvaIds;
@@ -27,16 +26,5 @@ public class RivenSliverItemModel extends GeoModel<RivenSliver> {
     @Override
     public ResourceLocation getAnimationResource(RivenSliver item) {
         return KuvaIds.of(Reference.MOD_ID, "animations/riven_sliver.animation.json");
-    }
-
-    /**
-     * 没进世界时（标题画面打开冒险指南）GeckoLib 给 Molang 查询赋值会直接引用 {@code mc.level} 而空指针。
-     * 这个物品的动画不读任何 Molang 查询，没有世界时干脆不赋值，图标照样画得出来；进了世界照常走父类
-     */
-    @Override
-    public void applyMolangQueries(RivenSliver animatable, double animTime) {
-        if (Minecraft.getInstance().level != null) {
-            super.applyMolangQueries(animatable, animTime);
-        }
     }
 }
