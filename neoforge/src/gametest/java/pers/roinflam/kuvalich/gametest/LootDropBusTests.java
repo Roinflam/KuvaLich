@@ -13,12 +13,12 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * 掉落事件经 Forge 总线真发一次：战利品倍率只乘一次；被别人取消了就不乘。
+ * 掉落事件经 NeoForge 总线真发一次：战利品倍率只乘一次；被别人取消了就不乘。
  *
  * <p>{@code LootDropTests} 是直接调处理方法的，换了总线接法以后挂两次、挂漏都看不出来，这里补上。</p>
  */
@@ -51,7 +51,7 @@ public final class LootDropBusTests {
             list.add(a);
             mt.put("attributeList", list);
         });
-        p.getCapability(CapabilityRegistryHandler.WARFRAME_MODULES).ifPresent(m -> m.setOne(stack));
+        KuvaTestKit.ifPresent(KuvaPlayerData.get().modules(p), m -> m.setOne(stack));
     }
 
     private static Zombie victim(GameTestHelper h) {
@@ -64,8 +64,8 @@ public final class LootDropBusTests {
     private static LivingDropsEvent post(GameTestHelper h, Zombie z, ServerPlayer killer, int nuggets) {
         List<ItemEntity> drops = new ArrayList<>();
         drops.add(new ItemEntity(z.level(), z.getX(), z.getY(), z.getZ(), new ItemStack(Items.GOLD_NUGGET, nuggets)));
-        LivingDropsEvent evt = new LivingDropsEvent(z, h.getLevel().damageSources().playerAttack(killer), drops, 0, true);
-        MinecraftForge.EVENT_BUS.post(evt);
+        LivingDropsEvent evt = new LivingDropsEvent(z, h.getLevel().damageSources().playerAttack(killer), drops, true);
+        NeoForge.EVENT_BUS.post(evt);
         return evt;
     }
 
@@ -103,12 +103,12 @@ public final class LootDropBusTests {
                     e.setCanceled(true);
                 }
             };
-            MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, false, LivingDropsEvent.class, cancel);
+            NeoForge.EVENT_BUS.addListener(EventPriority.LOW, false, LivingDropsEvent.class, cancel);
             LivingDropsEvent evt;
             try {
                 evt = post(h, z, p, 10);
             } finally {
-                MinecraftForge.EVENT_BUS.unregister(cancel);
+                NeoForge.EVENT_BUS.unregister(cancel);
             }
             h.assertTrue(evt.isCanceled(), "LOW 那条应当把事件取消了");
             h.assertTrue(nuggets(evt) == 10, "取消后不该再乘：应为 10，实际 " + nuggets(evt));

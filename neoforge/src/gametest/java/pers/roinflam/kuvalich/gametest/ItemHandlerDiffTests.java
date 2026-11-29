@@ -2,6 +2,7 @@ package pers.roinflam.kuvalich.gametest;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -15,11 +16,12 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
@@ -108,7 +110,7 @@ public final class ItemHandlerDiffTests {
      */
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void sameInventoryMatrixMatchesForge(GameTestHelper h) {
-        Player player = h.makeMockPlayer();
+        Player player = h.makeMockPlayer(GameType.SURVIVAL);
         Inventory inv = player.getInventory();
         SimpleContainer box = new SimpleContainer(2);
         SimpleContainer box2 = new SimpleContainer(1);
@@ -163,8 +165,8 @@ public final class ItemHandlerDiffTests {
     }
 
     /**
-     * 叠堆判定单独比一遍：没有标签和空标签 {} 算同一种，能力数据不同不叠。能力那一项由入口注入，
-     * 先确认 Forge 上已经注入了（没注入时自写那份直接抛 IllegalStateException）。
+     * 叠堆判定单独比一遍，对照 NeoForge 的 ItemStackHandler 用的 {@code isSameItemSameComponents}。
+     * 自写那份没初始化好时会抛 IllegalStateException，先单独确认一次。
      */
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void stackRuleMatchesForge(GameTestHelper h) {
@@ -211,7 +213,8 @@ public final class ItemHandlerDiffTests {
     private static String compareStackRule(Spec sa, Spec sb) {
         ItemStack a = sa.build();
         ItemStack b = sb.build();
-        boolean forge = ItemHandlerHelper.canItemStacksStack(a, b);
+        // NeoForge 1.21.1 删了 ItemHandlerHelper.canItemStacksStack，ItemStackHandler 叠堆时是先看格子非空、再比这个
+        boolean forge = !a.isEmpty() && ItemStack.isSameItemSameComponents(a, b);
         boolean kuva = KuvaItemHandler.canItemStacksStack(a, b);
         return forge == kuva ? null : "叠堆判定不一样：" + sa + " 对 " + sb + "，Forge " + forge + "，新 " + kuva;
     }
@@ -235,7 +238,7 @@ public final class ItemHandlerDiffTests {
 
     private static boolean runDiff(GameTestHelper h, Config c, long seed, String tag) {
         Random r = new Random(seed);
-        Player player = h.makeMockPlayer();
+        Player player = h.makeMockPlayer(GameType.SURVIVAL);
         Spec[] initial = new Spec[c.size()];
         for (int i = 0; i < initial.length; i++) {
             initial[i] = c.ctor() == Ctor.LIST ? spec(r) : Spec.EMPTY;
@@ -294,7 +297,7 @@ public final class ItemHandlerDiffTests {
     }
 
     private static Path write(MinecraftServer server, String name, StringBuilder log) {
-        Path dir = server.getServerDirectory().toPath().resolve("kuvalich-diff");
+        Path dir = server.getServerDirectory().resolve("kuvalich-diff");
         Path file = dir.resolve(name + ".txt");
         try {
             Files.createDirectories(dir);
@@ -583,11 +586,11 @@ public final class ItemHandlerDiffTests {
             return s;
         }
 
-        // 0 没有标签，1 空标签 {}（Forge 叠堆判定当成没有标签，原版 isSameItemSameTags 不当），其余是几种不同内容
+        // 0 没有自定义数据，1 挂着一份空的自定义数据组件，其余是几种不同内容
         static void applyTag(ItemStack s, int kind) {
             switch (kind) {
-                case 0 -> s.setTag(null);
-                case 1 -> s.setTag(new CompoundTag());
+                case 0 -> s.remove(DataComponents.CUSTOM_DATA);
+                case 1 -> s.set(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
                 case 2 -> KuvaItemData.update(s, t -> t.putInt("a", 1));
                 case 3 -> KuvaItemData.update(s, t -> t.putInt("a", 2));
                 default -> KuvaItemData.updateSub(s, "kuvalich_modules", t -> t.putInt("ModuleLevel", 3));
@@ -874,7 +877,8 @@ public final class ItemHandlerDiffTests {
         }
 
         static String body(ItemStack s) {
-            CompoundTag tag = s.getTag();
+            CustomData data = s.get(DataComponents.CUSTOM_DATA);
+            CompoundTag tag = data == null ? null : data.copyTag();
             String body;
             if (s == ItemStack.EMPTY) {
                 body = "EMPTY单例";

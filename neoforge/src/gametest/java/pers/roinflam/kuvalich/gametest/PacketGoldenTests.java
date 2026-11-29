@@ -2,25 +2,24 @@ package pers.roinflam.kuvalich.gametest;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
-import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.network.ICustomPacket;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.simple.IndexedMessageCodec;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
 import pers.roinflam.kuvalich.comm.LichLook;
@@ -29,7 +28,6 @@ import pers.roinflam.kuvalich.ephemera.EphemeraLook;
 import pers.roinflam.kuvalich.ephemera.EphemeraType;
 import pers.roinflam.kuvalich.nemesis.LichState;
 import pers.roinflam.kuvalich.nemesis.WaitReason;
-import pers.roinflam.kuvalich.forge.platform.ForgePlatformNetwork;
 import pers.roinflam.kuvalich.network.KuvaPackets;
 import pers.roinflam.kuvalich.network.packet.AllyCommandPacket;
 import pers.roinflam.kuvalich.network.packet.CodexActionResultPacket;
@@ -55,12 +53,12 @@ import pers.roinflam.kuvalich.network.packet.RequiemGateFillPacket;
 import pers.roinflam.kuvalich.network.packet.RivenCyclePacket;
 import pers.roinflam.kuvalich.network.packet.RivenCycleStatePacket;
 import pers.roinflam.kuvalich.network.packet.WarframeModuleSyncPacket;
+import pers.roinflam.kuvalich.platform.KuvaPayload;
+import pers.roinflam.kuvalich.platform.PacketTable;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
-import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
@@ -69,15 +67,15 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Function;
 
 /**
- * 每个包造几份固定样本，经真实通道编成原版的自定义负载包，整包字节（通道名 + 序号字节 + 负载）写进基准文本
+ * 每个包造几份固定样本，经原版自定义负载包的编解码器编成整包字节（负载 id + 负载），写进基准文本
  * {@code PacketGolden}，再从这份字节解回来、重编一遍比字节。换网络层实现以后重跑，文本要逐字节相同。
  *
- * <p>只比 encode 出来的负载的话，包表里两项对调、方向写错都比不出来，所以一定要走 {@code toVanillaPacket}。</p>
+ * <p>只比包类自己 encode 出来的字节的话，包表里两项对调、方向写错都比不出来，所以一定要走原版包的编解码器：
+ * 它按负载 id 去 NeoForge 的登记表里找编解码，方向登记反了就找不到。</p>
  */
 @GameTestHolder(Reference.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -85,11 +83,11 @@ public final class PacketGoldenTests {
 
     private static final ResourceLocation MAIN = KuvaIds.of(Reference.MOD_ID, "main");
     private static final ResourceLocation ELEMENT = KuvaIds.of(Reference.MOD_ID, "element_effect");
-    private static final NetworkDirection C = NetworkDirection.PLAY_TO_CLIENT;
-    private static final NetworkDirection S = NetworkDirection.PLAY_TO_SERVER;
+    private static final PacketTable.Direction C = PacketTable.Direction.TO_CLIENT;
+    private static final PacketTable.Direction S = PacketTable.Direction.TO_SERVER;
     private static final int BYTES_PER_LINE = 32;
 
-    /** 照 NetworkRegistryHandler / ElementEffectNetwork 的登记顺序和方向抄的，开测时再和通道里实际登记的对一遍 */
+    /** 照 KuvaPackets 的登记顺序和方向抄的，开测时再和包表、NeoForge 里实际登记的对一遍 */
     private static final List<Entry> TABLE = List.of(
             new Entry(MAIN, 0, DamagePacket.class, C),
             new Entry(MAIN, 1, ModuleDiscoveryPacket.class, C),
@@ -117,19 +115,19 @@ public final class PacketGoldenTests {
             new Entry(ELEMENT, 0, ElementDebuffPacket.class, C)
     );
 
-    private record Entry(ResourceLocation channel, int index, Class<?> type, NetworkDirection dir) {
-    }
-
-    private record Reg(int index, Class<?> type, Optional<NetworkDirection> dir,
-                       Optional<Function<FriendlyByteBuf, ?>> decoder) {
+    private record Entry(ResourceLocation channel, int index, Class<?> type, PacketTable.Direction dir) {
+        // 包表那一段的文本沿用 1.20.1 的方向名，两版的基准文本这一段能直接比
+        String dirName() {
+            return dir == C ? "PLAY_TO_CLIENT" : "PLAY_TO_SERVER";
+        }
     }
 
     private static final class Run {
         final GoldenText out = new GoldenText("PacketGolden");
         final List<String> failures = new ArrayList<>();
-        final Map<ResourceLocation, SimpleChannel> channels = new HashMap<>();
-        /** 通道里实际登记的（序号 → 登记项）；反射读不到时没有这一项 */
-        final Map<ResourceLocation, Map<Integer, Reg>> regs = new HashMap<>();
+        final Map<ResourceLocation, PacketTable> tables = new HashMap<>();
+        /** 包表里实际登记的（序号 → 登记项） */
+        final Map<ResourceLocation, Map<Integer, PacketTable.Entry<?>>> regs = new HashMap<>();
 
         void fail(String why) {
             failures.add(why);
@@ -142,13 +140,14 @@ public final class PacketGoldenTests {
     @GameTest(template = "empty")
     public static void packetGolden(GameTestHelper h) {
         Run r = new Run();
-        r.channels.put(MAIN, ForgePlatformNetwork.channel(KuvaPackets.MAIN.channel()));
-        r.channels.put(ELEMENT, ForgePlatformNetwork.channel(KuvaPackets.ELEMENT.channel()));
-        for (Map.Entry<ResourceLocation, SimpleChannel> e : r.channels.entrySet()) {
-            Map<Integer, Reg> regs = registered(e.getValue());
-            if (regs != null) {
-                r.regs.put(e.getKey(), regs);
+        r.tables.put(MAIN, KuvaPackets.MAIN);
+        r.tables.put(ELEMENT, KuvaPackets.ELEMENT);
+        for (Map.Entry<ResourceLocation, PacketTable> e : r.tables.entrySet()) {
+            Map<Integer, PacketTable.Entry<?>> regs = new TreeMap<>();
+            for (PacketTable.Entry<?> entry : e.getValue().entries()) {
+                regs.put(entry.index(), entry);
             }
+            r.regs.put(e.getKey(), regs);
         }
 
         table(r);
@@ -161,60 +160,42 @@ public final class PacketGoldenTests {
         h.succeed();
     }
 
-    // 文本只照 TABLE 写，通道里读到的只拿来核对：这样换了网络层、反射读不到了，这一段文本也不会跟着变
+    // 文本只照 TABLE 写，包表和 NeoForge 登记表里读到的只拿来核对
     private static void table(Run r) {
         r.out.line("包表");
         for (ResourceLocation ch : List.of(MAIN, ELEMENT)) {
-            Map<Integer, Reg> regs = r.regs.get(ch);
+            Map<Integer, PacketTable.Entry<?>> regs = r.regs.get(ch);
+            PacketTable table = r.tables.get(ch);
             int n = 0;
             for (Entry e : TABLE) {
                 if (!e.channel().equals(ch)) {
                     continue;
                 }
                 n++;
-                r.out.line(ch + " " + e.index() + " " + e.type().getSimpleName() + " " + e.dir().name());
-                if (regs == null) {
+                r.out.line(ch + " " + e.index() + " " + e.type().getSimpleName() + " " + e.dirName());
+                PacketTable.Entry<?> g = regs.get(e.index());
+                if (g == null || g.type() != e.type() || g.direction() != e.dir()) {
+                    r.fail(ch + " 序号 " + e.index() + " 应为 " + e.type().getSimpleName() + " " + e.dir() + "，包表里是 "
+                            + (g == null ? "空" : g.type().getSimpleName() + " " + g.direction()));
                     continue;
                 }
-                Reg g = regs.get(e.index());
-                if (g == null || g.type() != e.type() || !g.dir().equals(Optional.of(e.dir()))) {
-                    r.fail(ch + " 序号 " + e.index() + " 应为 " + e.type().getSimpleName() + " " + e.dir() + "，通道里是 "
-                            + (g == null ? "空" : g.type().getSimpleName() + " " + g.dir().map(Enum::name).orElse("双向")));
+                ResourceLocation id = KuvaIds.of(Reference.MOD_ID, table.shortName() + e.index());
+                if (!g.id().equals(id)) {
+                    r.fail(ch + " 序号 " + e.index() + " 的负载 id 应为 " + id + "，包表里是 " + g.id());
+                }
+                PacketFlow flow = e.dir() == C ? PacketFlow.CLIENTBOUND : PacketFlow.SERVERBOUND;
+                PacketFlow other = e.dir() == C ? PacketFlow.SERVERBOUND : PacketFlow.CLIENTBOUND;
+                if (NetworkRegistry.getCodec(g.id(), ConnectionProtocol.PLAY, flow) == null) {
+                    r.fail(g.id() + " 没有按 " + flow + " 登记进 NeoForge");
+                } else if (NetworkRegistry.getCodec(g.id(), ConnectionProtocol.PLAY, other) != null) {
+                    r.fail(g.id() + " 反方向 " + other + " 也收得下");
                 }
             }
-            if (regs != null && regs.size() != n) {
-                r.fail(ch + " 通道里登记了 " + regs.size() + " 个包，表里是 " + n + " 个");
+            if (regs.size() != n) {
+                r.fail(ch + " 包表里登记了 " + regs.size() + " 个包，表里是 " + n + " 个");
             }
         }
         r.out.line("");
-    }
-
-    @Nullable
-    @SuppressWarnings("unchecked")
-    private static Map<Integer, Reg> registered(SimpleChannel ch) {
-        try {
-            Object codec = field(SimpleChannel.class, ch, "indexedCodec");
-            Map<?, ?> byIndex = (Map<?, ?>) field(IndexedMessageCodec.class, codec, "indicies");
-            Map<Integer, Reg> out = new TreeMap<>();
-            for (Object handler : byIndex.values()) {
-                Class<?> hc = handler.getClass();
-                int index = (Integer) field(hc, handler, "index");
-                out.put(index & 0xff, new Reg(index,
-                        (Class<?>) field(hc, handler, "messageType"),
-                        (Optional<NetworkDirection>) field(hc, handler, "networkDirection"),
-                        (Optional<Function<FriendlyByteBuf, ?>>) field(hc, handler, "decoder")));
-            }
-            return out;
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            LogUtil.warn("PacketGolden：读不到通道里的登记表，只按写死的包表核对、用包类自己的 decode 解：" + e);
-            return null;
-        }
-    }
-
-    private static Object field(Class<?> owner, Object target, String name) throws ReflectiveOperationException {
-        Field f = owner.getDeclaredField(name);
-        f.setAccessible(true);
-        return f.get(target);
     }
 
     private static void samples(Run r) {
@@ -371,8 +352,8 @@ public final class PacketGoldenTests {
     private static ItemStack sword() {
         ItemStack s = new ItemStack(Items.DIAMOND_SWORD);
         s.setDamageValue(25);
-        s.enchant(Enchantments.SHARPNESS, 3);
-        s.setHoverName(Component.literal("Kuva Bramma"));
+        KuvaTestKit.enchant(s, Enchantments.SHARPNESS, 3);
+        s.set(DataComponents.CUSTOM_NAME, Component.literal("Kuva Bramma"));
         return s;
     }
 
@@ -401,19 +382,23 @@ public final class PacketGoldenTests {
         throw new IllegalArgumentException("包表里没有 " + type.getName());
     }
 
-    private static <M> void sample(Run r, Class<M> type, Function<FriendlyByteBuf, M> decode, List<M> samples) {
+    private static <M> void sample(Run r, Class<M> type, Function<RegistryFriendlyByteBuf, M> decode, List<M> samples) {
         Entry e = entry(type);
-        SimpleChannel ch = r.channels.get(e.channel());
+        PacketTable.Entry<?> reg = r.regs.get(e.channel()).get(e.index());
         for (int i = 0; i < samples.size(); i++) {
             String head = e.channel() + " " + e.index() + " " + type.getSimpleName() + " 样本" + (i + 1);
             r.out.line(head);
             String bad;
-            try {
-                byte[] bytes = wire(ch, samples.get(i), e.dir());
-                hex(r.out, bytes);
-                bad = roundTrip(r, e, ch, bytes, decode);
-            } catch (RuntimeException ex) {
-                bad = ex.toString();
+            if (reg == null || reg.type() != type) {
+                bad = "包表里序号 " + e.index() + " 不是这个包";
+            } else {
+                try {
+                    byte[] bytes = wire(reg, samples.get(i), e.dir());
+                    hex(r.out, bytes);
+                    bad = roundTrip(e, reg, bytes, decode);
+                } catch (RuntimeException ex) {
+                    bad = ex.toString();
+                }
             }
             if (bad == null) {
                 r.out.line("往返 ok");
@@ -425,15 +410,15 @@ public final class PacketGoldenTests {
         }
     }
 
-    private static byte[] wire(SimpleChannel ch, Object msg, NetworkDirection dir) {
-        Packet<?> p = ch.toVanillaPacket(msg, dir);
-        boolean right = dir == C ? p instanceof ClientboundCustomPayloadPacket : p instanceof ServerboundCustomPayloadPacket;
-        if (!right) {
-            throw new IllegalStateException(dir + " 编出来的是 " + p.getClass().getSimpleName());
-        }
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+    private static byte[] wire(PacketTable.Entry<?> reg, Object msg, PacketTable.Direction dir) {
+        CustomPacketPayload payload = reg.wrap(msg);
+        RegistryFriendlyByteBuf buf = KuvaTestKit.buf(Unpooled.buffer());
         try {
-            p.write(buf);
+            if (dir == C) {
+                ClientboundCustomPayloadPacket.GAMEPLAY_STREAM_CODEC.encode(buf, new ClientboundCustomPayloadPacket(payload));
+            } else {
+                ServerboundCustomPayloadPacket.STREAM_CODEC.encode(buf, new ServerboundCustomPayloadPacket(payload));
+            }
             byte[] out = new byte[buf.readableBytes()];
             buf.readBytes(out);
             return out;
@@ -443,45 +428,64 @@ public final class PacketGoldenTests {
     }
 
     /**
-     * 不走 SimpleChannel 自己的解码：IndexedMessageCodec#consume 解完当场就调 handle，拿不到解出来的对象，
-     * 发往服务端的包还会真去执行。这里照它的做法手动来：读一个无符号字节当序号，按序号找通道里登记的解码器；
-     * 反射读不到登记表时退回包类自己的 decode。字段比对一律靠重编一遍比字节，大多数包没有 equals。
+     * 照收包那一端的做法解：原版包的编解码器读负载 id、按 id 找 NeoForge 登记的编解码。解出来的必须是本模组的负载、
+     * 包类对、字节读完；再用包类自己的 decode 单独解一遍负载、对一下类。字段比对一律靠重编一遍比字节，大多数包没有 equals。
      */
     @Nullable
-    private static String roundTrip(Run r, Entry e, SimpleChannel ch, byte[] bytes, Function<FriendlyByteBuf, ?> decode) {
-        FriendlyByteBuf in = new FriendlyByteBuf(Unpooled.wrappedBuffer(bytes));
-        ICustomPacket<?> back = e.dir() == C ? new ClientboundCustomPayloadPacket(in) : new ServerboundCustomPayloadPacket(in);
-        if (!e.channel().equals(back.getName())) {
-            return "通道名读回来是 " + back.getName();
-        }
-        FriendlyByteBuf payload = back.getInternalData();
-        int index = payload.readUnsignedByte();
-        if (index != e.index()) {
-            return "序号字节是 " + index;
-        }
-        Function<FriendlyByteBuf, ?> decoder = decode;
-        Map<Integer, Reg> regs = r.regs.get(e.channel());
-        if (regs != null) {
-            Reg g = regs.get(index);
-            if (g == null || g.decoder().isEmpty()) {
-                return "通道里序号 " + index + " 没有解码器";
+    private static String roundTrip(Entry e, PacketTable.Entry<?> reg, byte[] bytes,
+                                    Function<RegistryFriendlyByteBuf, ?> decode) {
+        RegistryFriendlyByteBuf in = KuvaTestKit.buf(Unpooled.wrappedBuffer(bytes));
+        CustomPacketPayload back;
+        try {
+            back = e.dir() == C
+                    ? ClientboundCustomPayloadPacket.GAMEPLAY_STREAM_CODEC.decode(in).payload()
+                    : ServerboundCustomPayloadPacket.STREAM_CODEC.decode(in).payload();
+            if (in.readableBytes() != 0) {
+                return "解完还剩 " + in.readableBytes() + " 字节没读";
             }
-            decoder = g.decoder().get();
+        } finally {
+            in.release();
         }
-        Object msg = decoder.apply(payload);
+        if (!(back instanceof KuvaPayload<?> payload)) {
+            return "解出来的负载是 " + back.getClass().getSimpleName() + "（" + back.type().id() + "）";
+        }
+        if (!payload.type().id().equals(reg.id())) {
+            return "负载 id 读回来是 " + payload.type().id();
+        }
+        Object msg = payload.body();
         if (msg == null || msg.getClass() != e.type()) {
             return "解出来的是 " + (msg == null ? "null" : msg.getClass().getSimpleName());
         }
-        if (payload.readableBytes() != 0) {
-            return "解完还剩 " + payload.readableBytes() + " 字节没读";
+        String direct = decodeBody(bytes, decode, e.type());
+        if (direct != null) {
+            return direct;
         }
-        byte[] again = wire(ch, msg, e.dir());
+        byte[] again = wire(reg, msg, e.dir());
         if (!Arrays.equals(bytes, again)) {
             GoldenText diff = new GoldenText("");
             hex(diff, again);
             return "重编出来的字节不同：" + diff.text().replace('\n', ' ').trim();
         }
         return null;
+    }
+
+    // 负载前面是 id：一个 VarInt 长度加字符串
+    @Nullable
+    private static String decodeBody(byte[] bytes, Function<RegistryFriendlyByteBuf, ?> decode, Class<?> type) {
+        RegistryFriendlyByteBuf in = KuvaTestKit.buf(Unpooled.wrappedBuffer(bytes));
+        try {
+            in.readResourceLocation();
+            Object msg = decode.apply(in);
+            if (msg == null || msg.getClass() != type) {
+                return "包类自己的 decode 解出来的是 " + (msg == null ? "null" : msg.getClass().getSimpleName());
+            }
+            if (in.readableBytes() != 0) {
+                return "包类自己的 decode 解完还剩 " + in.readableBytes() + " 字节";
+            }
+            return null;
+        } finally {
+            in.release();
+        }
     }
 
     private static void hex(GoldenText out, byte[] b) {

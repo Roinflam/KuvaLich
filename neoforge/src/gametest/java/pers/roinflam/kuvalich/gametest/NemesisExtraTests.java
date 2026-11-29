@@ -3,6 +3,7 @@ package pers.roinflam.kuvalich.gametest;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.Util;
@@ -11,13 +12,13 @@ import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
-import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,12 +30,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.network.NetworkDirection;
-import pers.roinflam.kuvalich.forge.platform.ForgePlatformNetwork;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.network.KuvaPackets;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
 import pers.roinflam.kuvalich.comm.KuvaComm;
@@ -57,7 +55,9 @@ import pers.roinflam.kuvalich.network.packet.KuvaCommPacket;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
 import pers.roinflam.kuvalich.network.packet.LichArchivePacket;
 import pers.roinflam.kuvalich.network.packet.LichArchiveRequestPacket;
-import pers.roinflam.kuvalich.utils.KuvaIds;
+import pers.roinflam.kuvalich.platform.KuvaPayload;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.platform.PacketTable;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.io.InputStream;
@@ -74,7 +74,7 @@ import java.util.function.Function;
  * 专属玄骸服务端外围：名字、弱点抗性、通讯限流与聊天回显、安魂通牒、没收、谜语解全、档案请求限流、管理命令
  *
  * <p>要看「真的发出去了什么」的测试直接读测试玩家连接上积下的出站包：测试玩家的连接挂在一个
- * {@link EmbeddedChannel} 上，服务端发给他的包都留在通道的出站队列里，按模组通道的包序号认出是哪种包再解码。</p>
+ * {@link EmbeddedChannel} 上，服务端发给他的包都留在通道的出站队列里，按负载 id 认出是哪种包再解码。</p>
  */
 @GameTestHolder(Reference.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -86,7 +86,6 @@ public final class NemesisExtraTests {
     private static final String CFG_CONFISCATE = "kl_cfg_confiscateOnlyWithLich";
     private static final String CFG_ECHO = "kl_cfg_chatEchoModes";
 
-    private static final ResourceLocation CHANNEL = KuvaIds.of(Reference.MOD_ID, "main");
 
     private static Difficulty savedDifficulty;
 
@@ -599,8 +598,7 @@ public final class NemesisExtraTests {
     // ==================== 工具 ====================
 
     private static RequiemCard card(ServerPlayer p) {
-        return p.getCapability(CapabilityRegistryHandler.REQUIEM_CARD)
-                .orElseThrow(() -> new IllegalStateException("测试玩家没有安魂卡能力"));
+        return KuvaTestKit.require(KuvaPlayerData.get().card(p), () -> new IllegalStateException("测试玩家没有安魂卡数据"));
     }
 
     /** 直接给他写上一只玄骸（不走诞生流程，不排诞生通讯，免得搅了限流） */
@@ -643,7 +641,7 @@ public final class NemesisExtraTests {
     // -------- 读测试玩家收到的包 --------
 
     private static EmbeddedChannel channel(ServerPlayer p) {
-        return (EmbeddedChannel) p.connection.connection.channel();
+        return (EmbeddedChannel) p.connection.getConnection().channel();
     }
 
     /** 扔掉到目前为止积下的出站包 */
@@ -654,49 +652,64 @@ public final class NemesisExtraTests {
         }
     }
 
-    /** 读出积下的、属于本模组通道的某一种包（读完就从队列里拿掉，其余的包一并丢掉） */
-    private static <T> List<T> take(ServerPlayer p, Object sample, Function<FriendlyByteBuf, T> decoder) {
-        int wanted = indexOf(sample);
+    /**
+     * 读出积下的某一种包（读完就从队列里拿掉，其余的包一并丢掉）。出站队列里放的是还没编码的包对象，
+     * 这里照客户端收到的样子经负载的编解码走一遍再交出去。
+     */
+    private static <T> List<T> take(ServerPlayer p, Class<T> type) {
+        PacketTable.Entry<T> entry = entryOf(type);
         List<T> out = new ArrayList<>();
         EmbeddedChannel ch = channel(p);
         Object msg;
         while ((msg = ch.readOutbound()) != null) {
-            if (msg instanceof ClientboundCustomPayloadPacket custom && CHANNEL.equals(custom.getIdentifier())) {
-                FriendlyByteBuf data = custom.getData();
-                if (data.readUnsignedByte() == wanted) {
-                    out.add(decoder.apply(data));
-                }
-                data.release();
-            }
+            collect(msg, entry, out);
         }
         return out;
     }
 
+    private static <T> void collect(Object msg, PacketTable.Entry<T> entry, List<T> out) {
+        if (msg instanceof ClientboundBundlePacket bundle) {
+            for (Packet<?> sub : bundle.subPackets()) {
+                collect(sub, entry, out);
+            }
+        } else if (msg instanceof ClientboundCustomPayloadPacket custom && custom.payload() instanceof KuvaPayload<?> payload
+                && payload.type().id().equals(entry.id())) {
+            RegistryFriendlyByteBuf buf = KuvaTestKit.buf(Unpooled.buffer());
+            try {
+                entry.codec().encode(buf, entry.wrap(payload.body()));
+                out.add(entry.codec().decode(buf).body());
+            } finally {
+                buf.release();
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> PacketTable.Entry<T> entryOf(Class<T> type) {
+        for (PacketTable.Entry<?> e : KuvaPackets.MAIN.entries()) {
+            if (e.type() == type) {
+                return (PacketTable.Entry<T>) e;
+            }
+        }
+        throw new IllegalArgumentException("主通道里没有 " + type.getName());
+    }
+
     private static List<KuvaCommPacket> comms(ServerPlayer p) {
-        return take(p, new KuvaCommPacket(CommSpeaker.LOTUS, 0, null, Component.empty(), null, 0), KuvaCommPacket::decode);
+        return take(p, KuvaCommPacket.class);
     }
 
     private static List<KuvaFxPacket> fx(ServerPlayer p) {
-        return take(p, new KuvaFxPacket(0, 0, 0, 0, 0, 0, 0), KuvaFxPacket::decode);
+        return take(p, KuvaFxPacket.class);
     }
 
     private static List<LichArchivePacket> archives(ServerPlayer p) {
-        return take(p, new LichArchivePacket(LichArchiveService.build(p)), LichArchivePacket::decode);
-    }
-
-    /** 这种包在模组通道里的序号：让通道自己编一个样本，读第一个字节 */
-    private static int indexOf(Object sample) {
-        Packet<?> vanilla = ForgePlatformNetwork.channel(KuvaPackets.MAIN.channel()).toVanillaPacket(sample, NetworkDirection.PLAY_TO_CLIENT);
-        FriendlyByteBuf data = ((ClientboundCustomPayloadPacket) vanilla).getData();
-        int index = data.readUnsignedByte();
-        data.release();
-        return index;
+        return take(p, LichArchivePacket.class);
     }
 
     /** 模拟客户端发来一个「要档案」的请求，走服务端真实的收包流程 */
     private static void request(ServerPlayer p) {
-        Packet<?> c2s = ForgePlatformNetwork.channel(KuvaPackets.MAIN.channel()).toVanillaPacket(new LichArchiveRequestPacket(), NetworkDirection.PLAY_TO_SERVER);
-        p.connection.handleCustomPayload((ServerboundCustomPayloadPacket) c2s);
+        p.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(
+                entryOf(LichArchiveRequestPacket.class).wrap(new LichArchiveRequestPacket())));
     }
 
     private static String keyOf(Component c) {

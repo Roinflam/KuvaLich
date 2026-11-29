@@ -7,8 +7,8 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -16,7 +16,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.TreeMap;
 
 /**
@@ -36,11 +35,11 @@ public final class SyncedDataGoldenTests {
         out.line("== " + EntityType.getKey(type));
         Field f = SynchedEntityData.class.getDeclaredField("itemsById");
         f.setAccessible(true);
-        Map<?, ?> items = (Map<?, ?>) f.get(e.getEntityData());
+        SynchedEntityData.DataItem<?>[] items = (SynchedEntityData.DataItem<?>[]) f.get(e.getEntityData());
         TreeMap<Integer, String> byId = new TreeMap<>();
-        for (Object item : items.values()) {
-            EntityDataAccessor<?> a = ((SynchedEntityData.DataItem<?>) item).getAccessor();
-            byId.put(a.getId(), "#" + EntityDataSerializers.getSerializedId(a.getSerializer()));
+        for (SynchedEntityData.DataItem<?> item : items) {
+            EntityDataAccessor<?> a = item.getAccessor();
+            byId.put(a.id(), "#" + EntityDataSerializers.getSerializedId(a.serializer()));
         }
         out.line("共 " + byId.size() + " 项");
         byId.forEach((id, s) -> out.line("  " + id + " " + s));
@@ -53,8 +52,8 @@ public final class SyncedDataGoldenTests {
                 if (Modifier.isStatic(d.getModifiers()) && EntityDataAccessor.class.isAssignableFrom(d.getType())) {
                     d.setAccessible(true);
                     EntityDataAccessor<?> a = (EntityDataAccessor<?>) d.get(null);
-                    own.add(String.format("%03d %s.%s #%d", a.getId(), c.getSimpleName(), d.getName(),
-                            EntityDataSerializers.getSerializedId(a.getSerializer())));
+                    own.add(String.format("%03d %s.%s #%d", a.id(), c.getSimpleName(), d.getName(),
+                            EntityDataSerializers.getSerializedId(a.serializer())));
                 }
             }
         }
