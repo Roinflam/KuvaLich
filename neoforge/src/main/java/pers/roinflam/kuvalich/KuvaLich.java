@@ -126,9 +126,10 @@ public class KuvaLich {
 
                 // TACZ 不在时不碰兼容处理器的类，免得类加载失败；mixin 那边的配置 defaultRequire=0，缺了静默跳过
                 if (ModList.get().isLoaded("tacz")) {
-                    NeoForge.EVENT_BUS.register(
-                            new pers.roinflam.kuvalich.compat.tacz.TaczCompatEventHandler()
-                    );
+                    pers.roinflam.kuvalich.compat.tacz.TaczCompatEventHandler tacz =
+                            new pers.roinflam.kuvalich.compat.tacz.TaczCompatEventHandler();
+                    NeoForge.EVENT_BUS.register(tacz);
+                    KuvaBus.register(tacz);
                     LogUtil.info("检测到 TACZ，Warframe 模组兼容层已启用");
                     LogUtil.info("  - 射速修正：MixinGunShootInterval（Mixin 注入）");
                     LogUtil.info("  - 正值多重射击：GunCachePropertyEvent（bullet_amount）");

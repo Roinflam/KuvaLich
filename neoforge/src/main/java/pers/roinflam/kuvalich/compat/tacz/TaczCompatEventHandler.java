@@ -1,5 +1,5 @@
 // TaczCompatEventHandler.java
-// forge/src/main/java/pers/roinflam/kuvalich/compat/tacz/TaczCompatEventHandler.java
+// neoforge/src/main/java/pers/roinflam/kuvalich/compat/tacz/TaczCompatEventHandler.java
 package pers.roinflam.kuvalich.compat.tacz;
 
 import com.tacz.guns.api.GunProperties;
@@ -10,21 +10,18 @@ import com.tacz.guns.api.event.common.GunFireEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
-import com.tacz.guns.resource.modifier.custom.DamageModifier;
 import com.tacz.guns.resource.pojo.data.gun.ExplosionData;
-import com.tacz.guns.resource.pojo.data.gun.ExtraDamage;
 import com.tacz.guns.resource.pojo.data.gun.InaccuracyType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.LogicalSide;
-import pers.roinflam.kuvalich.config.ModConfig;
+import net.neoforged.fml.LogicalSide;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.PlayerTickEvent;
 import pers.roinflam.kuvalich.module.KillStackManager;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -37,10 +34,12 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * TACZ 兼容事件处理器（由 KuvaLich 主类在检测到 TACZ 后手动注册到 Forge 事件总线）
- * TACZ compat event handler (manually registered to Forge event bus when TACZ is detected)
+ * TACZ 兼容事件处理器（由 KuvaLich 主类在检测到 TACZ 后手动注册）
+ * TACZ compat event handler (manually registered when TACZ is detected)
  * <p>
- * 本类不使用 @Mod.EventBusSubscriber，避免无 TACZ 时类加载失败。
+ * 本类不进订阅清单，避免无 TACZ 时类加载失败。同一个实例登记两次：TACZ 的两个事件发在 NeoForge 游戏总线上，
+ * 方法标 {@code net.neoforged.bus.api.SubscribeEvent}；受伤段和玩家事件走本模组总线，标本模组的 {@link SubscribeEvent}，
+ * 和别的受伤段监听按同一套优先级排。两边的登记各自只认自己的注解。
  * <p>
  * 功能：
  * 1. 负值多重射击 → GunFireEvent 概率取消
@@ -83,8 +82,9 @@ public class TaczCompatEventHandler {
 
     /**
      * 在伤害结算前（NORMAL 优先级）检测 TACZ 枪击中情况，设置 bursting_radius 抑制标志。
+     * <p>1.20.1 上这个监听是在通用设置时才挂上去的，同档里排在所有静态监听后面，order 给大一点保持这个先后。</p>
      */
-    @SubscribeEvent(priority = EventPriority.NORMAL)
+    @SubscribeEvent(priority = EventPriority.NORMAL, order = 100)
     public void onLivingHurtByTaczGun(LivingHurtEvent event) {
         if (event.getEntity().level().isClientSide()) {
             return;
@@ -157,7 +157,7 @@ public class TaczCompatEventHandler {
      *
      * @param event 枪械射击事件
      */
-    @SubscribeEvent
+    @net.neoforged.bus.api.SubscribeEvent
     public void onGunFire(GunFireEvent event) {
         if (event.getLogicalSide() != LogicalSide.SERVER) {
             return;
@@ -249,12 +249,8 @@ public class TaczCompatEventHandler {
      * @param event 玩家 Tick 事件
      */
     @SubscribeEvent
-    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.START) {
-            return;
-        }
-
-        Player player = event.player;
+    public void onPlayerTick(PlayerTickEvent.Pre event) {
+        Player player = event.getEntity();
         if (player.level().isClientSide()) {
             return;
         }
@@ -365,13 +361,13 @@ public class TaczCompatEventHandler {
      *
      * @param event 配件属性事件
      */
-    @SubscribeEvent
+    @net.neoforged.bus.api.SubscribeEvent
     public void onAttachmentPropertyEvent(AttachmentPropertyEvent event) {
-        // 从 ThreadLocal 获取 MixinAttachmentPropertyContext 保存的上下文
-        LivingEntity shooter = WarframeTaczBridge.getCacheContextShooter();
-        ItemStack gunItem = WarframeTaczBridge.getCacheContextGunItem();
+        // 1.2.0 起事件自己带射手和枪。MixinAttachmentPropertyContext 存的线程变量还有别处在读，那边照留
+        LivingEntity shooter = event.getShooter();
+        ItemStack gunItem = event.getGunItem();
 
-        // 无上下文或枪械无 KuvaLich 模组数据则跳过
+        // 枪械无 KuvaLich 模组数据则跳过
         if (gunItem == null || gunItem.isEmpty() || !WeaponModuleHandler.hasBase(gunItem)) {
             return;
         }

@@ -17,24 +17,25 @@ import java.util.Locale;
  * <p>
  * 【必须在客户端 Mixin 配置的 "client" 数组中注册】
  * <p>
- * 原理：ObjectAnimationRunner 通过 System.nanoTime() 计算动画帧间增量（alphaProgress），
- * 驱动动画进度推进。通过 TimeTracker 缩放所有 nanoTime 调用的返回值，
+ * 原理：ObjectAnimationRunner 通过 GunTime.nowNanos()（TACZ 1.2.0 之前是 System.nanoTime()）计算动画帧间增量，
+ * 驱动动画进度推进。通过 TimeTracker 缩放所有取时调用的返回值，
  * 使动画系统认为时间过得更快/更慢，从而实现动画播放速度缩放。
  * <p>
- * Principle: ObjectAnimationRunner uses System.nanoTime() to compute frame delta (alphaProgress)
- * which drives animation progress. By scaling all nanoTime return values through TimeTracker,
+ * Principle: ObjectAnimationRunner uses GunTime.nowNanos() to compute frame delta
+ * which drives animation progress. By scaling all clock reads through TimeTracker,
  * the animation system perceives time passing faster/slower, achieving animation speed scaling.
  * <p>
- * 关键方法调用链：
- *   run()            → lastUpdateNs = System.nanoTime()           // 初始化基准时间
- *   update()         → currentNs = System.nanoTime()              // 计算帧增量
- *                       alphaProgress = currentNs - lastUpdateNs
- *                       updateProgress(alphaProgress)              // 推进动画进度
- *   updateSoundOnly()→ 同上，仅更新音效                             // 同理
+ * 关键方法调用链（TACZ 1.2.0）：
+ *   run()                    → lastUpdateNs = GunTime.nowNanos()          // 初始化基准时间
+ *   update() / updateSoundOnly()
+ *                            → elapsedSinceLastUpdate()                    // 两处都走这一个方法取帧增量
+ *   elapsedSinceLastUpdate() → now = GunTime.nowNanos()
+ *                               时钟换代（epoch 变了）时 lastUpdateNs = now、增量记 0
+ *                               否则增量 = max(0, now - lastUpdateNs)
  * <p>
- * 所有 nanoTime() 调用必须经过同一个 TimeTracker 实例，
+ * 所有取时调用必须经过同一个 TimeTracker 实例，
  * 确保 lastUpdateNs 和 currentNs 处于同一缩放时间空间，增量计算正确。
- * All nanoTime() calls must go through the same TimeTracker instance,
+ * All clock reads must go through the same TimeTracker instance,
  * ensuring lastUpdateNs and currentNs are in the same scaled time space.
  */
 @Mixin(targets = "com.tacz.guns.api.client.animation.ObjectAnimationRunner", remap = false)
@@ -44,8 +45,8 @@ public class MixinObjectAnimationRunner {
      * 每个 ObjectAnimationRunner 实例独立的时间追踪器。
      * Per-instance time tracker for independent animation scaling.
      * <p>
-     * 使用纳秒级追踪器（与 TACZ 动画系统的 System.nanoTime 匹配）。
-     * Uses nanosecond tracker (matching TACZ animation system's System.nanoTime).
+     * 使用纳秒级追踪器（与 TACZ 动画系统的 GunTime.nowNanos 匹配）。
+     * Uses nanosecond tracker (matching TACZ animation system's GunTime.nowNanos).
      */
     @Unique
     private final AnimationSpeedScaler.TimeTracker kuvalich$timeTracker =
@@ -103,10 +104,12 @@ public class MixinObjectAnimationRunner {
     }
 
     /**
-     * 拦截 run()、update()、updateSoundOnly() 中所有 System.nanoTime() 调用，
+     * 拦截 run()、elapsedSinceLastUpdate() 中的 GunTime.nowNanos() 调用，
      * 通过 TimeTracker 缩放返回值实现动画速度调整。
      * <p>
-     * Intercept all System.nanoTime() calls in run(), update(), updateSoundOnly(),
+     * require = 0：TACZ 改了取时方式就落空，后果只是装填动画不跟着装填速度变，逻辑侧的装填时间照样生效，不值得因此崩游戏。
+     * <p>
+     * Intercept GunTime.nowNanos() calls in run() and elapsedSinceLastUpdate(),
      * scaling return values through TimeTracker to adjust animation speed.
      * <p>
      * 当 scale = 1.0（非装填状态）时，TimeTracker 原样追踪真实时间，无额外开销。
@@ -117,12 +120,12 @@ public class MixinObjectAnimationRunner {
      * When scale = 1.5 (+50% reload_speed): frame delta is multiplied by 1.5, animation speeds up.
      * When scale = 0.7 (-30% reload_speed): frame delta is reduced, animation slows down.
      *
-     * @param original System.nanoTime() 的原始返回值
+     * @param original GunTime.nowNanos() 的原始返回值
      * @return 缩放后的纳秒时间戳
      */
     @ModifyExpressionValue(
-            method = {"run", "update", "updateSoundOnly"},
-            at = @At(value = "INVOKE", target = "Ljava/lang/System;nanoTime()J"),
+            method = {"run()V", "elapsedSinceLastUpdate()J"},
+            at = @At(value = "INVOKE", target = "Lcom/tacz/guns/util/time/GunTime;nowNanos()J"),
             require = 0
     )
     private long kuvalich$scaleAnimationTime(long original) {

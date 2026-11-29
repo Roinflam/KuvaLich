@@ -103,10 +103,9 @@ public class MixinGunShootOnce {
     /**
      * 每一发开火前恢复本次扣扳机的原始弹丸数（多连发的后几发也用自己这把枪的值）
      *
-     * <p>method 写完整描述符的原因见 {@code MixinGunShootContext} 类注释：只写名字的话，TACZ 改版后
-     * lambda 编号错位会让整个 mixin 应用失败（连多重射击也没了），或者注入落到热量 lambda 上提前清值。</p>
+     * <p>注哪一个 lambda、为什么写完整描述符和 require = 1，见 {@code MixinGunShootContext} 类注释。</p>
      */
-    @Inject(method = "lambda$shootOnce$2(ZLcom/tacz/guns/resource/pojo/data/gun/GunData;ILcom/tacz/guns/resource/pojo/data/gun/BulletData;Lcom/tacz/guns/api/entity/IGunOperator;FFIZ)Z", at = @At("HEAD"), require = 0)
+    @Inject(method = "lambda$shootOnce$3(ZLcom/tacz/guns/resource/modifier/AttachmentCacheProperty;ILcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/pojo/data/gun/BulletData;Lcom/tacz/guns/api/entity/IGunOperator;FFFIZ)Z", at = @At("HEAD"), require = 1)
     private void kuvalich$restoreOriginalAmount(CallbackInfoReturnable<Boolean> cir) {
         if (this.kuvalich$originalAmount > 0) {
             WarframeTaczBridge.setOriginalBulletAmount(this.kuvalich$originalAmount);
@@ -116,7 +115,7 @@ public class MixinGunShootOnce {
     /**
      * 这一发打完清掉，不让它留给同一 tick 里的别的射手
      */
-    @Inject(method = "lambda$shootOnce$2(ZLcom/tacz/guns/resource/pojo/data/gun/GunData;ILcom/tacz/guns/resource/pojo/data/gun/BulletData;Lcom/tacz/guns/api/entity/IGunOperator;FFIZ)Z", at = @At("RETURN"), require = 0)
+    @Inject(method = "lambda$shootOnce$3(ZLcom/tacz/guns/resource/modifier/AttachmentCacheProperty;ILcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/pojo/data/gun/BulletData;Lcom/tacz/guns/api/entity/IGunOperator;FFFIZ)Z", at = @At("RETURN"), require = 1)
     private void kuvalich$clearOriginalAmount(CallbackInfoReturnable<Boolean> cir) {
         WarframeTaczBridge.clearOriginalBulletAmount();
     }

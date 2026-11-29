@@ -3,11 +3,12 @@ package pers.roinflam.kuvalich.compat.tacz.client;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.entity.ReloadState;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.util.time.GunTime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import pers.roinflam.kuvalich.compat.tacz.WarframeTaczBridge;
 
 /**
@@ -114,7 +115,7 @@ public class AnimationSpeedScaler {
      * <p>
      * 动画系统用虚拟时间计算帧增量 → 增量被缩放 → 动画进度按倍率推进。
      * <p>
-     * 重要：同一 ObjectAnimationRunner 实例的所有 nanoTime() 调用
+     * 重要：同一 ObjectAnimationRunner 实例的所有取时调用（TACZ 1.2.0 起是 GunTime.nowNanos()）
      * 必须经过同一个 TimeTracker 实例，确保 lastUpdateNs 和 currentNs
      * 处于同一缩放时间空间，增量计算才正确。
      * <p>
@@ -132,7 +133,7 @@ public class AnimationSpeedScaler {
         }
 
         /**
-         * 创建纳秒级时间追踪器（对应 System.nanoTime）
+         * 创建纳秒级时间追踪器（对应 GunTime.nowNanos）
          *
          * @return 纳秒级 TimeTracker
          */
@@ -158,7 +159,7 @@ public class AnimationSpeedScaler {
          *   → lastScaled += 100 × 1.5 = 150
          *   → 返回的虚拟时间比真实多走了 50，动画多播了 50% 的进度
          *
-         * @param original 当前真实时间（来自 System.nanoTime）
+         * @param original 当前真实时间（来自 GunTime.nowNanos）
          * @param scale    缩放系数（>1 加速，<1 减速，=1 不变）
          * @return 缩放后的虚拟时间
          */
@@ -184,11 +185,14 @@ public class AnimationSpeedScaler {
             }
         }
 
-        /** 纳秒级实现（System.nanoTime） */
+        /**
+         * 纳秒级实现。起点和被缩放的时钟同源（TACZ 1.2.0 的 GunTime 从 1e11 起算，和 System.nanoTime 不是一个基准），
+         * 第一次的增量才是真实流逝的时间，而不是两个时钟的差。
+         */
         public static final class Nanos extends TimeTracker {
             @Override
             public long getUnscaledCurrentTime() {
-                return System.nanoTime();
+                return GunTime.nowNanos();
             }
         }
     }
