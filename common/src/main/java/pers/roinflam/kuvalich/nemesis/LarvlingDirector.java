@@ -229,7 +229,7 @@ public final class LarvlingDirector {
         larvling.moveTo(at.x, at.y, at.z, yaw, 0.0F);
         larvling.setYHeadRot(yaw);
         larvling.setYBodyRot(yaw);
-        larvling.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.EVENT, null, null);
+        larvling.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.EVENT, null);
         if (!level.addFreshEntity(larvling)) {
             return null;
         }

@@ -12,11 +12,11 @@ public final class KuvaIds {
     }
 
     public static ResourceLocation of(String namespace, String path) {
-        return new ResourceLocation(namespace, path);
+        return ResourceLocation.fromNamespaceAndPath(namespace, path);
     }
 
     /** {@code "ns:path"}，不带命名空间的算 {@code minecraft}；格式不对照旧抛 {@code ResourceLocationException} */
     public static ResourceLocation parse(String id) {
-        return new ResourceLocation(id);
+        return ResourceLocation.parse(id);
     }
 }

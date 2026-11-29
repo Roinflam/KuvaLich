@@ -187,8 +187,9 @@ public final class PlayerLedger {
         ListTag list = read(player).getList(INBOX, Tag.TAG_COMPOUND);
         HolderLookup.Provider regs = regs(player);
         for (int i = 0; i < list.size(); i++) {
-            ItemStack stack = KuvaStackIO.load(list.getCompound(i), regs).stack();
-            n += stack.isEmpty() ? 0 : stack.getCount();
+            for (ItemStack stack : KuvaStackIO.load(list.getCompound(i), regs).all()) {
+                n += stack.getCount();
+            }
         }
         return n;
     }
@@ -309,12 +310,12 @@ public final class PlayerLedger {
         List<ItemStack> out = new ArrayList<>(list.size());
         for (int i = 0; i < list.size(); i++) {
             CompoundTag tag = list.getCompound(i);
-            ItemStack stack = KuvaStackIO.load(tag, regs).stack();
-            if (stack.isEmpty()) {
+            List<ItemStack> stacks = KuvaStackIO.load(tag, regs).all();
+            if (stacks.isEmpty()) {
                 LogUtil.error(what + " 第 " + i + " 条读不出物品，已跳过：" + tag);
                 continue;
             }
-            out.add(stack);
+            out.addAll(stacks);
         }
         return out;
     }

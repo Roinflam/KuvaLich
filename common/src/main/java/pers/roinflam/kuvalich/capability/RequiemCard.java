@@ -1093,7 +1093,7 @@ public class RequiemCard {
     }
 
     private ItemStack loadCard(int index, CompoundTag tag, HolderLookup.Provider regs) {
-        KuvaStackIO.Loaded r = KuvaStackIO.load(tag, regs);
+        KuvaStackIO.Loaded r = KuvaStackIO.loadSingle(tag, regs);
         unreadableCards[index] = r.raw();
         return r.stack();
     }
@@ -1145,8 +1145,8 @@ public class RequiemCard {
                 KuvaStackIO.Loaded r = KuvaStackIO.load(confiscatedList.getCompound(i), regs);
                 if (r.unreadable()) {
                     unreadableConfiscated.add(r.raw());
-                } else if (!r.stack().isEmpty()) {
-                    confiscatedItems.add(r.stack());
+                } else {
+                    confiscatedItems.addAll(r.all());
                 }
             }
         }

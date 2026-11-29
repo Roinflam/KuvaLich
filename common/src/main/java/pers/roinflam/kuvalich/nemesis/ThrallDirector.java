@@ -267,7 +267,7 @@ public final class ThrallDirector {
             thrall.moveTo(at.x, at.y, at.z, yaw, 0.0F);
             thrall.setYHeadRot(yaw);
             thrall.setYBodyRot(yaw);
-            thrall.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.EVENT, null, null);
+            thrall.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.EVENT, null);
             if (!level.addFreshEntity(thrall)) {
                 continue;
             }

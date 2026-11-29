@@ -142,7 +142,20 @@ public final class Inbox {
         int moved = 0;
         int remaining = 0;
         for (int i = 0; i < list.size(); i++) {
-            ItemStack stack = KuvaStackIO.load(list.getCompound(i), regs).stack();
+            KuvaStackIO.Loaded r = KuvaStackIO.load(list.getCompound(i), regs);
+            if (!r.extra().isEmpty()) {
+                // 旧档里一条超过了一堆的上限：先拆成几条写回箱里再投，拆出来的排在后面照常轮到
+                ListTag split = new ListTag();
+                for (ItemStack piece : r.all()) {
+                    split.add(KuvaStackIO.save(piece, regs));
+                }
+                list.remove(i);
+                for (int k = split.size() - 1; k >= 0; k--) {
+                    list.add(i, split.get(k));
+                }
+                PlayerLedger.putInboxTag(player, list);
+            }
+            ItemStack stack = r.stack();
             if (stack.isEmpty()) {
                 // 读不出来的原样留着，等所属模组装回来
                 continue;

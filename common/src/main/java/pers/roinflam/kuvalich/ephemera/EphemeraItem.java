@@ -9,7 +9,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
@@ -46,7 +45,7 @@ public class EphemeraItem extends Item {
     public static final int MIN_BRIGHTNESS = 0x40;
 
     public EphemeraItem(Properties properties) {
-        super(properties.stacksTo(1));
+        super(properties.stacksTo(1).rarity(Rarity.EPIC));
     }
 
     public static ItemStack create(EphemeraType type, String element, String origin) {
@@ -242,13 +241,8 @@ public class EphemeraItem extends Item {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip,
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip,
                                 @NotNull TooltipFlag flag) {
         tooltip.addAll(tooltipLines(stack));
-    }
-
-    @Override
-    public @NotNull Rarity getRarity(@NotNull ItemStack stack) {
-        return Rarity.EPIC;
     }
 }

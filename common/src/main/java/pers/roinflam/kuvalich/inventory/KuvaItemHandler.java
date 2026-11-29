@@ -6,7 +6,6 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
 
-import java.util.function.BiPredicate;
 
 /**
  * 界面里的临时格子，两个加载器共用。行为逐条照 Forge 1.20.1 的 ItemStackHandler：
@@ -156,18 +155,13 @@ public class KuvaItemHandler {
     }
 
     /**
-     * Forge ItemHandlerHelper.canItemStacksStack。没有标签和空标签 {} 算同一种，
-     * 这点和原版 isSameItemSameTags 不一样，所以不能拿它代替。
+     * Forge ItemHandlerHelper.canItemStacksStack。没有 custom_data 和空的 custom_data 算同一种，
+     * 这点和原版 isSameItemSameComponents 不一样，所以不能拿它代替。
      */
     public static boolean canItemStacksStack(@NotNull ItemStack a, @NotNull ItemStack b) {
         if (a.isEmpty() || !ItemStack.isSameItem(a, b))
             return false;
 
         return KuvaItemData.sameData(a, b);
-    }
-
-    // 规则本身放在 KuvaItemData，入口照旧从这里注入
-    public static void setCapsCompatibility(@NotNull BiPredicate<ItemStack, ItemStack> rule) {
-        KuvaItemData.setCapsCompatibility(rule);
     }
 }

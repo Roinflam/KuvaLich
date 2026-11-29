@@ -277,7 +277,7 @@ public class WarframeModules {
     }
 
     private ItemStack loadSlot(int index, CompoundTag nbt, HolderLookup.Provider regs) {
-        KuvaStackIO.Loaded r = KuvaStackIO.load(nbt.getCompound(KEYS[index]), regs);
+        KuvaStackIO.Loaded r = KuvaStackIO.loadSingle(nbt.getCompound(KEYS[index]), regs);
         unreadable[index] = r.raw();
         return r.stack();
     }
