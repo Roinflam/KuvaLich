@@ -1,6 +1,8 @@
 package pers.roinflam.kuvalich;
 
 import pers.roinflam.kuvalich.base.item.AbstractModule;
+import pers.roinflam.kuvalich.bus.KuvaBus;
+import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.config.custom.CustomModuleManager;
 import pers.roinflam.kuvalich.init.*;
 import pers.roinflam.kuvalich.nemesis.LichComms;
@@ -32,6 +34,8 @@ public final class KuvaLichCommon {
         KuvaLichEntities.init();
         KuvaLichMenuTypes.init();
         KuvaLichCreativeTabs.init();
+        // 换身事件由 common 的 restoreFrom 注入发，两个加载器自己的都不转
+        KuvaBus.provide(PlayerEvent.Clone.class);
     }
 
     /** 通用设置，在主线程上调一次。 */

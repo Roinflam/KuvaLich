@@ -1,6 +1,9 @@
 package pers.roinflam.kuvalich.event;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,6 +16,10 @@ import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
+import pers.roinflam.kuvalich.utils.Reference;
+
+import java.util.List;
 
 /**
  * 把老裂罅卡的卡名从「§ 颜色码内嵌」迁移成组件级样式
@@ -51,6 +58,9 @@ public class RivenNameMigrationHandler {
     /** 扫描间隔（tick）。20 秒一次，存量清理不需要更快。 */
     private static final int SCAN_INTERVAL = 400;
 
+    private static final String WEAPON_MODULES = Reference.MOD_ID + "_weaponModules";
+    private static final String MODULES = "modules";
+
     /** 传统颜色码的前导字符 */
     private static final char LEGACY_PREFIX = ChatFormatting.PREFIX_CODE;
 
@@ -67,16 +77,49 @@ public class RivenNameMigrationHandler {
         if ((player.tickCount + 37) % SCAN_INTERVAL != 0) return;
 
         Inventory inv = player.getInventory();
+        HolderLookup.Provider regs = player.level().registryAccess();
         int migrated = 0;
+        int rewritten = 0;
         for (int i = 0; i < inv.getContainerSize(); i++) {
-            if (migrate(inv.getItem(i))) {
+            ItemStack stack = inv.getItem(i);
+            if (migrate(stack)) {
                 migrated++;
+            }
+            if (rewriteLegacyModules(stack, regs)) {
+                rewritten++;
             }
         }
         if (migrated > 0) {
             LogUtil.debugEvent("裂罅卡名迁移", player.getName().getString(),
                     "本次改写 " + migrated + " 张");
         }
+        if (rewritten > 0) {
+            LogUtil.debugEvent("武器模组表改写", player.getName().getString(),
+                    "本次改写 " + rewritten + " 件");
+        }
+    }
+
+    /**
+     * 1.20.1 存档升上来的武器，嵌在里面的模组卡还是旧格式，原版修复器修不到，每次读都要再过一遍修复器。
+     * 背包里碰到就整表重写成新格式；有一格读不出就整件跳过，免得写回时动到那一格。
+     *
+     * @return 是否真的改写了
+     */
+    private static boolean rewriteLegacyModules(ItemStack stack, HolderLookup.Provider regs) {
+        if (stack.isEmpty() || !KuvaItemData.has(stack, WEAPON_MODULES, MODULES)) return false;
+        ListTag list = KuvaItemData.getListCopy(stack, WEAPON_MODULES, MODULES, Tag.TAG_COMPOUND);
+        boolean legacy = false;
+        for (int i = 0; i < list.size() && !legacy; i++) {
+            legacy = KuvaStackIO.legacyFormat(list.getCompound(i));
+        }
+        if (!legacy) return false;
+
+        List<KuvaStackIO.Loaded> slots = KuvaItemData.readStacks(stack, WEAPON_MODULES, MODULES, regs);
+        for (KuvaStackIO.Loaded slot : slots) {
+            if (slot.unreadable()) return false;
+        }
+        KuvaItemData.writeStacks(stack, WEAPON_MODULES, MODULES, slots, regs);
+        return true;
     }
 
     /**

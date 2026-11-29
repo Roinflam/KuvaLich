@@ -19,7 +19,7 @@ import java.util.List;
  * 玩家身上的账、收件箱、盟友名册，放在 {@code PlayerPersisted/kuvalich} 下。
  *
  * <p>不放进安魂卡能力：回退旧 jar 时能力只写回自己认识的键，新字段连同里面的物品会被抹掉，
- * {@code PlayerPersisted} 旧版原样读写；重生、从末地回来也由 Forge 自己复制过去。</p>
+ * {@code PlayerPersisted} 旧版原样读写；重生、从末地回来时整棵交给新玩家对象。</p>
  *
  * <p>每次都从玩家身上现取、不缓存：重生后旧玩家对象作废，拿着旧的去投递会出现一份投两次。</p>
  */

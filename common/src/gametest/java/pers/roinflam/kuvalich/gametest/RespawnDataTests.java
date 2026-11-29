@@ -6,6 +6,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -115,7 +116,9 @@ public final class RespawnDataTests {
         CompoundTag cardBefore = card(p).serializeNBT(h.getLevel().registryAccess());
         CompoundTag modsBefore = modules(p).serializeNBT(h.getLevel().registryAccess());
         CompoundTag persBefore = persisted(p);
-        ServerPlayer fresh = list.respawn(p, keepEverything);
+        // 1.21.1 要传移除原因，照原版两处调用：末地回来 CHANGED_DIMENSION，死亡重生 KILLED
+        ServerPlayer fresh = list.respawn(p, keepEverything,
+                keepEverything ? Entity.RemovalReason.CHANGED_DIMENSION : Entity.RemovalReason.KILLED);
         try {
             h.assertTrue(fresh != p, path + "：应当换了新玩家对象");
             String old = "旧对象 isRemoved=" + p.isRemoved() + " reason=" + p.getRemovalReason()

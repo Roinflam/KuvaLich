@@ -23,7 +23,6 @@ public final class Services {
     private static final Lazy<PlatformRegistry> REGISTRY = new Lazy<>(PlatformRegistry.class);
     private static final Lazy<PlatformNetwork> NETWORK = new Lazy<>(PlatformNetwork.class);
     private static final Lazy<PlatformMenus> MENUS = new Lazy<>(PlatformMenus.class);
-    private static final Lazy<PlatformEntityData> ENTITY_DATA = new Lazy<>(PlatformEntityData.class);
     private static final Lazy<PlatformAttributes> ATTRIBUTES = new Lazy<>(PlatformAttributes.class);
     private static final Lazy<TestPlatform> TESTING = new Lazy<>(TestPlatform.class);
 
@@ -48,7 +47,7 @@ public final class Services {
     }
 
     public static PlatformEntityData entityData() {
-        return ENTITY_DATA.get();
+        return PlatformEntityData.get();
     }
 
     public static PlatformAttributes attributes() {

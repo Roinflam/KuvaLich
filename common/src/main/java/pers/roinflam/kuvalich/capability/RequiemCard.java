@@ -1,7 +1,6 @@
 package pers.roinflam.kuvalich.capability;
 
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -991,19 +990,6 @@ public class RequiemCard {
     }
 
     // ==================== NBT序列化 / NBT Serialization ====================
-
-    // 旧签名给外部的老调用留着；没绑玩家时 1.20.1 存读物品用不上 regs
-    public CompoundTag serializeNBT() {
-        return serializeNBT(fallbackRegs());
-    }
-
-    public void deserializeNBT(CompoundTag nbt) {
-        deserializeNBT(fallbackRegs(), nbt);
-    }
-
-    private HolderLookup.Provider fallbackRegs() {
-        return owner != null ? owner.level().registryAccess() : RegistryAccess.EMPTY;
-    }
 
     public CompoundTag serializeNBT(HolderLookup.Provider regs) {
         CompoundTag nbt = new CompoundTag();
