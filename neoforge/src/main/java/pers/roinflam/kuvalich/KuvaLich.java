@@ -12,10 +12,14 @@ import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.bus.event.EntityTickEvent;
+import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.event.LivingIncomingDamageEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.config.ModuleConfig;
 import pers.roinflam.kuvalich.forge.ForgeConfigEvents;
 import pers.roinflam.kuvalich.forge.ForgeConfigScreen;
+import pers.roinflam.kuvalich.forge.ForgeWeaponAttributes;
 import pers.roinflam.kuvalich.forge.platform.ForgePlatformNetwork;
 import pers.roinflam.kuvalich.forge.platform.ForgePlatformRegistry;
 import pers.roinflam.kuvalich.forge.platform.ForgeSpawnRules;
@@ -62,6 +66,7 @@ public class KuvaLich {
         KuvaLichCommon.init();
         ForgePlatformRegistry.attach(modEventBus);
         ForgePlatformNetwork.attach(modEventBus);
+        ForgeWeaponAttributes.register();
         KuvaLichLootModifiers.LOOT_MODIFIERS.register(modEventBus);
         KuvaLichBiomeModifierSerializers.register(modEventBus);
 
@@ -93,8 +98,9 @@ public class KuvaLich {
             }
         }
 
-        // 由通用层的 mixin 在 1.20.1 的原位置直接发，不经转发，要在加载完成的核对之前声明
-        KuvaBus.provide(EntityTickEvent.Pre.class);
+        // 这几种由 mixin 在 1.20.1 的原位置直接发，不经转发，要在加载完成的核对之前声明
+        KuvaBus.provide(LivingIncomingDamageEvent.class, LivingHurtEvent.class, LivingDamageEvent.Pre.class,
+                EntityTickEvent.Pre.class);
 
         // 照构建时生成的订阅清单把订阅类登记到本模组总线：先两端的，客户端再登记仅客户端的。
         // 放在构造函数最后，和平台按注解登记订阅类的时机一样（模组实例建好之后）

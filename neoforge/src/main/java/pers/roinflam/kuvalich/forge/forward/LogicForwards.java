@@ -1,15 +1,19 @@
 package pers.roinflam.kuvalich.forge.forward;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.util.TriState;
 import pers.roinflam.kuvalich.bus.WeakEventRef;
 import pers.roinflam.kuvalich.bus.event.ArrowLooseEvent;
 import pers.roinflam.kuvalich.bus.event.AttackEntityEvent;
 import pers.roinflam.kuvalich.bus.event.BlockEvent;
+import pers.roinflam.kuvalich.bus.event.BlockExperienceEvent;
 import pers.roinflam.kuvalich.bus.event.CriticalHitEvent;
 import pers.roinflam.kuvalich.bus.event.EntityJoinLevelEvent;
 import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
 import pers.roinflam.kuvalich.bus.event.EntityTravelToDimensionEvent;
+import pers.roinflam.kuvalich.bus.event.ItemEntityPickupEvent;
 import pers.roinflam.kuvalich.bus.event.ItemTossEvent;
 import pers.roinflam.kuvalich.bus.event.LivingChangeTargetEvent;
 import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
@@ -99,6 +103,14 @@ final class LogicForwards {
                 PlayerEvent.BreakSpeed.class, BreakSpeed.class, BreakSpeed::new);
         forward(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent.class,
                 BlockEvent.BreakEvent.class, BlockBreak.class, BlockBreak::new);
+        forward(net.neoforged.neoforge.event.level.BlockDropsEvent.class,
+                BlockExperienceEvent.class, BlockExperience.class, BlockExperience::new);
+        // 1.20.1 拾取延迟没到时不发；NeoForge 每次碰到都发，延迟期间的滤掉
+        forward(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre.class,
+                ItemEntityPickupEvent.Pre.class, PickupPre.class, PickupPre::new,
+                e -> !e.getItemEntity().hasPickUpDelay());
+        forward(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post.class,
+                ItemEntityPickupEvent.Post.class, LogicForwards::pickupPost);
         forward(net.neoforged.neoforge.event.entity.item.ItemTossEvent.class, ItemTossEvent.class, ItemToss.class, ItemToss::new);
         forward(net.neoforged.neoforge.event.entity.player.PlayerContainerEvent.Open.class,
                 PlayerContainerEvent.Open.class, e -> new PlayerContainerEvent.Open(e.getEntity(), e.getContainer()));
@@ -142,6 +154,12 @@ final class LogicForwards {
     }
 
     // 1.20.1 给的是这次捡到的那份；NeoForge 只有捡之前的复制和地上剩的，相减得出
+    private static ItemEntityPickupEvent.Post pickupPost(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post e) {
+        ItemStack original = e.getOriginalStack();
+        ItemStack picked = original.copyWithCount(Math.max(0, original.getCount() - e.getCurrentStack().getCount()));
+        return new ItemEntityPickupEvent.Post(e.getPlayer(), e.getItemEntity(), picked);
+    }
+
     static final class Death extends LivingDeathEvent {
         private final WeakEventRef<net.neoforged.neoforge.event.entity.living.LivingDeathEvent> e;
 
@@ -475,6 +493,52 @@ final class LogicForwards {
         @Override
         public void setCanceled(boolean canceled) {
             e.get().setCanceled(canceled);
+        }
+    }
+
+    static final class BlockExperience extends BlockExperienceEvent {
+        private final WeakEventRef<net.neoforged.neoforge.event.level.BlockDropsEvent> e;
+
+        BlockExperience(net.neoforged.neoforge.event.level.BlockDropsEvent e) {
+            super(e.getLevel(), e.getPos(), e.getState(), e.getBlockEntity(), e.getBreaker(), e.getTool(),
+                    e.getDroppedExperience());
+            this.e = new WeakEventRef<>(e);
+        }
+
+        @Override
+        public int getDroppedExperience() {
+            return e.get().getDroppedExperience();
+        }
+
+        // NeoForge 设负数直接抛异常；1.20.1 设负数也就是不掉经验
+        @Override
+        public void setDroppedExperience(int experience) {
+            e.get().setDroppedExperience(Math.max(0, experience));
+        }
+    }
+
+    // NeoForge 的 Pre 不可取消，改成拒绝拾取；撤销取消只撤本模组设的那种拒绝，强制拾取原样留着
+    static final class PickupPre extends ItemEntityPickupEvent.Pre {
+        private final WeakEventRef<net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre> e;
+
+        PickupPre(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre e) {
+            super(e.getPlayer(), e.getItemEntity());
+            this.e = new WeakEventRef<>(e);
+        }
+
+        @Override
+        public boolean isCanceled() {
+            return e.get().canPickup().isFalse();
+        }
+
+        @Override
+        public void setCanceled(boolean canceled) {
+            net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre ev = e.get();
+            if (canceled) {
+                ev.setCanPickup(TriState.FALSE);
+            } else if (ev.canPickup().isFalse()) {
+                ev.setCanPickup(TriState.DEFAULT);
+            }
         }
     }
 

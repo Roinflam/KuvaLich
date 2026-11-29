@@ -6,7 +6,9 @@
     "MixinEntityWorldHooks",
     "MixinForgeHooksFinalDamage",
     "MixinPlayerAttackStrength",
-    "MixinPlayerSweep"
+    "MixinPlayerSweep",
+    "damage.MixinLivingEntityDamageStages",
+    "damage.MixinPlayerDamageStages"
   ],
   "client": [
     "client.MixinGuiGraphicsHoverCard"
