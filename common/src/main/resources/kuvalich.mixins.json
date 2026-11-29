@@ -11,7 +11,8 @@
     "PlayerDataMixin",
     "MixinServerPlayerRestore",
     "MixinLivingEntityTick",
-    "MixinItemStackRarity"
+    "MixinItemStackRarity",
+    "MixinEntityChunkUpgrade"
   ],
   "client": [
     "client.MixinSoundEngineMixer",
