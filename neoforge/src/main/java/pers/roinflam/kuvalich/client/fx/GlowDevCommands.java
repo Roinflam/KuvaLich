@@ -16,12 +16,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.loading.FMLEnvironment;
 import pers.roinflam.kuvalich.client.gui.hud.LichEdgePulse;
 import pers.roinflam.kuvalich.client.lich.LichRenderState;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -42,7 +42,7 @@ import java.util.Locale;
  * </ul>
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Reference.MOD_ID, value = Dist.CLIENT)
 public final class GlowDevCommands {
 
     private GlowDevCommands() {
@@ -123,7 +123,7 @@ public final class GlowDevCommands {
         if (e == null) {
             return 0;
         }
-        float pt = Minecraft.getInstance().getFrameTime();
+        float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         String s = String.format(Locale.ROOT, "id %d: glow x%.3f (%s), alpha %.3f%s", e.getId(),
                 KuvaGlow.multiplier(e, pt), KuvaGlow.modeOf(e.getId()), LichRenderState.alpha(e, pt),
                 LichRenderState.tracked(e.getId()) ? " (fading)" : "");

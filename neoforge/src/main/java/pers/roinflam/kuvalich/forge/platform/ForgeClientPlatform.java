@@ -7,7 +7,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -26,11 +25,11 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.ForgeHooksClient;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.settings.IKeyConflictContext;
-import net.minecraftforge.client.settings.KeyConflictContext;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.client.ClientHooks;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.settings.IKeyConflictContext;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.common.NeoForge;
 import pers.roinflam.kuvalich.platform.ClientPlatform;
 
 import javax.annotation.Nullable;
@@ -42,15 +41,26 @@ import java.util.function.Consumer;
 
 public final class ForgeClientPlatform implements ClientPlatform {
 
-    // ForgeGui 两列高度的初值，拿不到 ForgeGui 时用它
-    private static final int GUI_BASE_HEIGHT = 39;
-
     private DamageRendererHook damageRenderer;
+
+    @Nullable
+    private static RegisterMenuScreensEvent menuScreens;
+
+    /**
+     * MenuScreens.register 在 1.21.1 是私有的，只能经登记事件写。这个事件在 Minecraft 构造期就发了，比客户端设置早，
+     * 而菜单屏幕是在设置里登记的；事件的 register 直接写进 MenuScreens 那张表，留着它到设置时再用，落到的是同一张表。
+     */
+    public static void captureMenuScreens(RegisterMenuScreensEvent event) {
+        menuScreens = event;
+    }
 
     @Override
     public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void registerMenuScreen(
             MenuType<? extends M> type, ScreenFactory<M, U> factory) {
-        MenuScreens.register(type, factory::create);
+        if (menuScreens == null) {
+            throw new IllegalStateException("菜单屏幕登记事件还没发，登记不了：" + type);
+        }
+        menuScreens.register(type, factory::create);
     }
 
     @Override
@@ -104,7 +114,7 @@ public final class ForgeClientPlatform implements ClientPlatform {
             throw new IllegalStateException("伤害数字已经接上了");
         }
         damageRenderer = new DamageRendererHook(clientTickEnd, afterParticles);
-        MinecraftForge.EVENT_BUS.register(damageRenderer);
+        NeoForge.EVENT_BUS.register(damageRenderer);
     }
 
     @Override
@@ -127,17 +137,17 @@ public final class ForgeClientPlatform implements ClientPlatform {
 
     @Override
     public int hudLeftHeight() {
-        return Minecraft.getInstance().gui instanceof ForgeGui gui ? gui.leftHeight : GUI_BASE_HEIGHT;
+        return Minecraft.getInstance().gui.leftHeight;
     }
 
     @Override
     public int hudRightHeight() {
-        return Minecraft.getInstance().gui instanceof ForgeGui gui ? gui.rightHeight : GUI_BASE_HEIGHT;
+        return Minecraft.getInstance().gui.rightHeight;
     }
 
     @Override
     public float guiFarPlane() {
-        return ForgeHooksClient.getGuiFarPlane();
+        return ClientHooks.getGuiFarPlane();
     }
 
     @Override

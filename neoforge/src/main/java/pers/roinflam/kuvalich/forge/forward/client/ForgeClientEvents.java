@@ -22,7 +22,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraftforge.event.TickEvent;
 import org.joml.Matrix4f;
 import pers.roinflam.kuvalich.bus.EventStage;
 import pers.roinflam.kuvalich.bus.WeakEventRef;
@@ -44,6 +43,7 @@ import pers.roinflam.kuvalich.bus.event.client.RenderPlayerEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderTooltipEvent;
 import pers.roinflam.kuvalich.bus.event.client.ScreenEvent;
 import pers.roinflam.kuvalich.bus.event.client.ViewportEvent;
+import pers.roinflam.kuvalich.client.LevelStageShim;
 
 import javax.annotation.Nullable;
 import java.util.IdentityHashMap;
@@ -51,8 +51,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 客户端事件的直通包装：读、写、取消全部落在 Forge 事件本身上，本模组和别的模组互相看得见。
- * 只弱引用 Forge 事件（{@link WeakEventRef}），分发结束后不能再读。没有成员可读的不持有引用。
+ * 客户端事件的直通包装：读、写、取消全部落在 NeoForge 事件本身上，本模组和别的模组互相看得见。
+ * 只弱引用 NeoForge 事件（{@link WeakEventRef}），分发结束后不能再读。没有成员可读的不持有引用。
  */
 final class ForgeClientEvents {
 
@@ -60,36 +60,36 @@ final class ForgeClientEvents {
     }
 
     static final class LoggingIn extends ClientPlayerNetworkEvent.LoggingIn {
-        LoggingIn(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn e) {
+        LoggingIn(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn e) {
         }
     }
 
     static final class LoggingOut extends ClientPlayerNetworkEvent.LoggingOut {
-        LoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) {
+        LoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) {
         }
     }
 
     static final class Clone extends ClientPlayerNetworkEvent.Clone {
-        Clone(net.minecraftforge.client.event.ClientPlayerNetworkEvent.Clone e) {
+        Clone(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.Clone e) {
         }
     }
 
     static final class ClientTickPre extends ClientTickEvent.Pre {
-        ClientTickPre(TickEvent.ClientTickEvent e) {
+        ClientTickPre(net.neoforged.neoforge.client.event.ClientTickEvent.Pre e) {
         }
     }
 
     static final class ClientTickPost extends ClientTickEvent.Post {
-        ClientTickPost(TickEvent.ClientTickEvent e) {
+        ClientTickPost(net.neoforged.neoforge.client.event.ClientTickEvent.Post e) {
         }
     }
 
-    // renderTickTime 是 final 字段，抄下来和直通读一样
+    // 帧事件给的是 DeltaTracker，换算成 1.20.1 那样的世界时间插值；在事件里不会变，抄下来和直通读一样
     static final class FramePre extends RenderFrameEvent.Pre {
         private final float partialTick;
 
-        FramePre(TickEvent.RenderTickEvent e) {
-            this.partialTick = e.renderTickTime;
+        FramePre(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) {
+            this.partialTick = e.getPartialTick().getGameTimeDeltaPartialTick(false);
         }
 
         @Override
@@ -101,8 +101,8 @@ final class ForgeClientEvents {
     static final class FramePost extends RenderFrameEvent.Post {
         private final float partialTick;
 
-        FramePost(TickEvent.RenderTickEvent e) {
-            this.partialTick = e.renderTickTime;
+        FramePost(net.neoforged.neoforge.client.event.RenderFrameEvent.Post e) {
+            this.partialTick = e.getPartialTick().getGameTimeDeltaPartialTick(false);
         }
 
         @Override
@@ -112,44 +112,51 @@ final class ForgeClientEvents {
     }
 
     static final class LevelStage extends RenderLevelStageEvent {
-        private static final Map<net.minecraftforge.client.event.RenderLevelStageEvent.Stage, EventStage> STAGES =
+        private static final Map<net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage, EventStage> STAGES =
                 new IdentityHashMap<>();
 
         static {
-            stage(net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY, EventStage.AFTER_SKY);
-            stage(net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS, EventStage.AFTER_SOLID_BLOCKS);
-            stage(net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_CUTOUT_MIPPED_BLOCKS_BLOCKS,
+            stage(net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY, EventStage.AFTER_SKY);
+            stage(net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS, EventStage.AFTER_SOLID_BLOCKS);
+            stage(net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_CUTOUT_MIPPED_BLOCKS_BLOCKS,
                     EventStage.AFTER_CUTOUT_MIPPED_BLOCKS_BLOCKS);
-            stage(net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS, EventStage.AFTER_CUTOUT_BLOCKS);
-            stage(net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES, EventStage.AFTER_ENTITIES);
-            stage(net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES, EventStage.AFTER_BLOCK_ENTITIES);
-            stage(net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS,
+            stage(net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS, EventStage.AFTER_CUTOUT_BLOCKS);
+            stage(net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES, EventStage.AFTER_ENTITIES);
+            stage(net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES, EventStage.AFTER_BLOCK_ENTITIES);
+            stage(net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS,
                     EventStage.AFTER_TRANSLUCENT_BLOCKS);
-            stage(net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS, EventStage.AFTER_TRIPWIRE_BLOCKS);
-            stage(net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_PARTICLES, EventStage.AFTER_PARTICLES);
-            stage(net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_WEATHER, EventStage.AFTER_WEATHER);
-            stage(net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL, EventStage.AFTER_LEVEL);
+            stage(net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS, EventStage.AFTER_TRIPWIRE_BLOCKS);
+            stage(net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_PARTICLES, EventStage.AFTER_PARTICLES);
+            stage(net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_WEATHER, EventStage.AFTER_WEATHER);
+            stage(net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL, EventStage.AFTER_LEVEL);
         }
 
-        private static void stage(net.minecraftforge.client.event.RenderLevelStageEvent.Stage forge, EventStage ours) {
-            STAGES.put(forge, ours);
+        private static void stage(net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage neo, EventStage ours) {
+            STAGES.put(neo, ours);
         }
 
         @Nullable
-        static EventStage stageOf(net.minecraftforge.client.event.RenderLevelStageEvent.Stage s) {
+        static EventStage stageOf(net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage s) {
             return STAGES.get(s);
         }
 
-        static EventStage[] forgeStages() {
+        static EventStage[] neoStages() {
             return STAGES.values().toArray(new EventStage[0]);
         }
 
-        private final WeakEventRef<net.minecraftforge.client.event.RenderLevelStageEvent> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.RenderLevelStageEvent> e;
         private final EventStage stage;
+        // 事件自己的 PoseStack 是单位阵（天空、方块层阶段甚至是现建的），相机旋转在模型视图矩阵里；
+        // 给监听的这份乘上它，配合垫片把模型视图暂设成单位阵，和 1.20.1 一样
+        private final PoseStack poseStack;
+        private final float partialTick;
 
-        LevelStage(net.minecraftforge.client.event.RenderLevelStageEvent e) {
+        LevelStage(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
             this.e = new WeakEventRef<>(e);
             this.stage = STAGES.get(e.getStage());
+            this.poseStack = LevelStageShim.poseStack(e.getModelViewMatrix());
+            // 和 LevelRenderer 画世界用的是同一个
+            this.partialTick = e.getPartialTick().getGameTimeDeltaPartialTick(false);
         }
 
         @Override
@@ -159,7 +166,7 @@ final class ForgeClientEvents {
 
         @Override
         public PoseStack getPoseStack() {
-            return e.get().getPoseStack();
+            return poseStack;
         }
 
         @Override
@@ -169,7 +176,7 @@ final class ForgeClientEvents {
 
         @Override
         public float getPartialTick() {
-            return e.get().getPartialTick();
+            return partialTick;
         }
 
         @Override
@@ -184,9 +191,9 @@ final class ForgeClientEvents {
     }
 
     static final class GuiPre extends RenderGuiEvent.Pre {
-        private final WeakEventRef<net.minecraftforge.client.event.RenderGuiEvent.Pre> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.RenderGuiEvent.Pre> e;
 
-        GuiPre(net.minecraftforge.client.event.RenderGuiEvent.Pre e) {
+        GuiPre(net.neoforged.neoforge.client.event.RenderGuiEvent.Pre e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -207,9 +214,9 @@ final class ForgeClientEvents {
     }
 
     static final class GuiPost extends RenderGuiEvent.Post {
-        private final WeakEventRef<net.minecraftforge.client.event.RenderGuiEvent.Post> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.RenderGuiEvent.Post> e;
 
-        GuiPost(net.minecraftforge.client.event.RenderGuiEvent.Post e) {
+        GuiPost(net.neoforged.neoforge.client.event.RenderGuiEvent.Post e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -220,15 +227,15 @@ final class ForgeClientEvents {
     }
 
     static final class LayerPre extends RenderGuiLayerEvent.Pre {
-        private final WeakEventRef<net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre> e;
 
-        LayerPre(net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre e) {
+        LayerPre(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre e) {
             this.e = new WeakEventRef<>(e);
         }
 
         @Override
         public ResourceLocation getName() {
-            return e.get().getOverlay().id();
+            return e.get().getName();
         }
 
         @Override
@@ -243,9 +250,9 @@ final class ForgeClientEvents {
     }
 
     static final class BossProgress extends CustomizeGuiOverlayEvent.BossEventProgress {
-        private final WeakEventRef<net.minecraftforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress> e;
 
-        BossProgress(net.minecraftforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress e) {
+        BossProgress(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.BossEventProgress e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -286,9 +293,9 @@ final class ForgeClientEvents {
     }
 
     static final class DebugText extends CustomizeGuiOverlayEvent.DebugText {
-        private final WeakEventRef<net.minecraftforge.client.event.CustomizeGuiOverlayEvent.DebugText> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.DebugText> e;
 
-        DebugText(net.minecraftforge.client.event.CustomizeGuiOverlayEvent.DebugText e) {
+        DebugText(net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent.DebugText e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -304,9 +311,9 @@ final class ForgeClientEvents {
     }
 
     static final class ScreenOpening extends ScreenEvent.Opening {
-        private final WeakEventRef<net.minecraftforge.client.event.ScreenEvent.Opening> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.ScreenEvent.Opening> e;
 
-        ScreenOpening(net.minecraftforge.client.event.ScreenEvent.Opening e) {
+        ScreenOpening(net.neoforged.neoforge.client.event.ScreenEvent.Opening e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -333,9 +340,9 @@ final class ForgeClientEvents {
     }
 
     static final class ScreenClosing extends ScreenEvent.Closing {
-        private final WeakEventRef<net.minecraftforge.client.event.ScreenEvent.Closing> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.ScreenEvent.Closing> e;
 
-        ScreenClosing(net.minecraftforge.client.event.ScreenEvent.Closing e) {
+        ScreenClosing(net.neoforged.neoforge.client.event.ScreenEvent.Closing e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -346,9 +353,9 @@ final class ForgeClientEvents {
     }
 
     static final class ScreenRenderPre extends ScreenEvent.Render.Pre {
-        private final WeakEventRef<net.minecraftforge.client.event.ScreenEvent.Render.Pre> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.ScreenEvent.Render.Pre> e;
 
-        ScreenRenderPre(net.minecraftforge.client.event.ScreenEvent.Render.Pre e) {
+        ScreenRenderPre(net.neoforged.neoforge.client.event.ScreenEvent.Render.Pre e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -379,9 +386,9 @@ final class ForgeClientEvents {
     }
 
     static final class ScreenRenderPost extends ScreenEvent.Render.Post {
-        private final WeakEventRef<net.minecraftforge.client.event.ScreenEvent.Render.Post> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.ScreenEvent.Render.Post> e;
 
-        ScreenRenderPost(net.minecraftforge.client.event.ScreenEvent.Render.Post e) {
+        ScreenRenderPost(net.neoforged.neoforge.client.event.ScreenEvent.Render.Post e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -402,9 +409,9 @@ final class ForgeClientEvents {
     }
 
     static final class ScreenMousePressedPre extends ScreenEvent.MouseButtonPressed.Pre {
-        private final WeakEventRef<net.minecraftforge.client.event.ScreenEvent.MouseButtonPressed.Pre> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonPressed.Pre> e;
 
-        ScreenMousePressedPre(net.minecraftforge.client.event.ScreenEvent.MouseButtonPressed.Pre e) {
+        ScreenMousePressedPre(net.neoforged.neoforge.client.event.ScreenEvent.MouseButtonPressed.Pre e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -430,9 +437,9 @@ final class ForgeClientEvents {
     }
 
     static final class ContainerForeground extends ContainerScreenEvent.Render.Foreground {
-        private final WeakEventRef<net.minecraftforge.client.event.ContainerScreenEvent.Render.Foreground> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.ContainerScreenEvent.Render.Foreground> e;
 
-        ContainerForeground(net.minecraftforge.client.event.ContainerScreenEvent.Render.Foreground e) {
+        ContainerForeground(net.neoforged.neoforge.client.event.ContainerScreenEvent.Render.Foreground e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -448,9 +455,9 @@ final class ForgeClientEvents {
     }
 
     static final class ItemTooltip extends ItemTooltipEvent {
-        private final WeakEventRef<net.minecraftforge.event.entity.player.ItemTooltipEvent> e;
+        private final WeakEventRef<net.neoforged.neoforge.event.entity.player.ItemTooltipEvent> e;
 
-        ItemTooltip(net.minecraftforge.event.entity.player.ItemTooltipEvent e) {
+        ItemTooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -472,9 +479,9 @@ final class ForgeClientEvents {
     }
 
     static final class TooltipGather extends RenderTooltipEvent.GatherComponents {
-        private final WeakEventRef<net.minecraftforge.client.event.RenderTooltipEvent.GatherComponents> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.RenderTooltipEvent.GatherComponents> e;
 
-        TooltipGather(net.minecraftforge.client.event.RenderTooltipEvent.GatherComponents e) {
+        TooltipGather(net.neoforged.neoforge.client.event.RenderTooltipEvent.GatherComponents e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -500,9 +507,9 @@ final class ForgeClientEvents {
     }
 
     static final class TooltipPre extends RenderTooltipEvent.Pre {
-        private final WeakEventRef<net.minecraftforge.client.event.RenderTooltipEvent.Pre> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.RenderTooltipEvent.Pre> e;
 
-        TooltipPre(net.minecraftforge.client.event.RenderTooltipEvent.Pre e) {
+        TooltipPre(net.neoforged.neoforge.client.event.RenderTooltipEvent.Pre e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -523,9 +530,9 @@ final class ForgeClientEvents {
     }
 
     static final class PlayerPre extends RenderPlayerEvent.Pre {
-        private final WeakEventRef<net.minecraftforge.client.event.RenderPlayerEvent.Pre> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre> e;
 
-        PlayerPre(net.minecraftforge.client.event.RenderPlayerEvent.Pre e) {
+        PlayerPre(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -561,9 +568,9 @@ final class ForgeClientEvents {
     }
 
     static final class PlayerPost extends RenderPlayerEvent.Post {
-        private final WeakEventRef<net.minecraftforge.client.event.RenderPlayerEvent.Post> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.RenderPlayerEvent.Post> e;
 
-        PlayerPost(net.minecraftforge.client.event.RenderPlayerEvent.Post e) {
+        PlayerPost(net.neoforged.neoforge.client.event.RenderPlayerEvent.Post e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -590,9 +597,9 @@ final class ForgeClientEvents {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     static final class LivingPre extends RenderLivingEvent.Pre<LivingEntity, EntityModel<LivingEntity>> {
-        private final WeakEventRef<net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?>> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?>> e;
 
-        LivingPre(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> e) {
+        LivingPre(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -639,9 +646,9 @@ final class ForgeClientEvents {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     static final class LivingPost extends RenderLivingEvent.Post<LivingEntity, EntityModel<LivingEntity>> {
-        private final WeakEventRef<net.minecraftforge.client.event.RenderLivingEvent.Post<?, ?>> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.RenderLivingEvent.Post<?, ?>> e;
 
-        LivingPost(net.minecraftforge.client.event.RenderLivingEvent.Post<?, ?> e) {
+        LivingPost(net.neoforged.neoforge.client.event.RenderLivingEvent.Post<?, ?> e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -677,9 +684,9 @@ final class ForgeClientEvents {
     }
 
     static final class Hand extends RenderHandEvent {
-        private final WeakEventRef<net.minecraftforge.client.event.RenderHandEvent> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.RenderHandEvent> e;
 
-        Hand(net.minecraftforge.client.event.RenderHandEvent e) {
+        Hand(net.neoforged.neoforge.client.event.RenderHandEvent e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -715,9 +722,9 @@ final class ForgeClientEvents {
     }
 
     static final class Fov extends ViewportEvent.ComputeFov {
-        private final WeakEventRef<net.minecraftforge.client.event.ViewportEvent.ComputeFov> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov> e;
 
-        Fov(net.minecraftforge.client.event.ViewportEvent.ComputeFov e) {
+        Fov(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -743,9 +750,9 @@ final class ForgeClientEvents {
     }
 
     static final class CameraAngles extends ViewportEvent.ComputeCameraAngles {
-        private final WeakEventRef<net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles> e;
 
-        CameraAngles(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles e) {
+        CameraAngles(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -786,9 +793,9 @@ final class ForgeClientEvents {
     }
 
     static final class MovementInput extends MovementInputUpdateEvent {
-        private final WeakEventRef<net.minecraftforge.client.event.MovementInputUpdateEvent> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.MovementInputUpdateEvent> e;
 
-        MovementInput(net.minecraftforge.client.event.MovementInputUpdateEvent e) {
+        MovementInput(net.neoforged.neoforge.client.event.MovementInputUpdateEvent e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -799,9 +806,9 @@ final class ForgeClientEvents {
     }
 
     static final class Key extends InputEvent.Key {
-        private final WeakEventRef<net.minecraftforge.client.event.InputEvent.Key> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.InputEvent.Key> e;
 
-        Key(net.minecraftforge.client.event.InputEvent.Key e) {
+        Key(net.neoforged.neoforge.client.event.InputEvent.Key e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -822,9 +829,9 @@ final class ForgeClientEvents {
     }
 
     static final class MouseButtonPost extends InputEvent.MouseButton.Post {
-        private final WeakEventRef<net.minecraftforge.client.event.InputEvent.MouseButton.Post> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.InputEvent.MouseButton.Post> e;
 
-        MouseButtonPost(net.minecraftforge.client.event.InputEvent.MouseButton.Post e) {
+        MouseButtonPost(net.neoforged.neoforge.client.event.InputEvent.MouseButton.Post e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -840,9 +847,9 @@ final class ForgeClientEvents {
     }
 
     static final class MouseScrolling extends InputEvent.MouseScrollingEvent {
-        private final WeakEventRef<net.minecraftforge.client.event.InputEvent.MouseScrollingEvent> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent> e;
 
-        MouseScrolling(net.minecraftforge.client.event.InputEvent.MouseScrollingEvent e) {
+        MouseScrolling(net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -858,9 +865,9 @@ final class ForgeClientEvents {
     }
 
     static final class InteractionKey extends InputEvent.InteractionKeyMappingTriggered {
-        private final WeakEventRef<net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered> e;
+        private final WeakEventRef<net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered> e;
 
-        InteractionKey(net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered e) {
+        InteractionKey(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered e) {
             this.e = new WeakEventRef<>(e);
         }
 
@@ -886,9 +893,9 @@ final class ForgeClientEvents {
     }
 
     static final class LevelUnload extends LevelEvent.Unload {
-        private final WeakEventRef<net.minecraftforge.event.level.LevelEvent.Unload> e;
+        private final WeakEventRef<net.neoforged.neoforge.event.level.LevelEvent.Unload> e;
 
-        LevelUnload(net.minecraftforge.event.level.LevelEvent.Unload e) {
+        LevelUnload(net.neoforged.neoforge.event.level.LevelEvent.Unload e) {
             this.e = new WeakEventRef<>(e);
         }
 

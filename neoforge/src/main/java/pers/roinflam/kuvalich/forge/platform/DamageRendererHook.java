@@ -1,15 +1,17 @@
 package pers.roinflam.kuvalich.forge.platform;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import pers.roinflam.kuvalich.bus.EventStage;
+import pers.roinflam.kuvalich.client.LevelStageShim;
 
 import java.util.function.Consumer;
 
 /**
- * 伤害数字的两个监听。第一次用到伤害数字时才挂上 Forge 总线，不进自带总线，
- * 在 Forge 监听表里的位置要和改造前一样（都是 NORMAL 的实例监听、登记时刻相同）。
+ * 伤害数字的两个监听。第一次用到伤害数字时才挂上 NeoForge 总线，不进自带总线，
+ * 在监听表里的位置要和改造前一样（都是 NORMAL 的实例监听、登记时刻相同）。
  */
 public final class DamageRendererHook {
 
@@ -22,16 +24,16 @@ public final class DamageRendererHook {
     }
 
     @SubscribeEvent
-    public void onClientTick(TickEvent.ClientTickEvent evt) {
-        if (evt.phase == TickEvent.Phase.END) {
-            clientTickEnd.run();
-        }
+    public void onClientTick(ClientTickEvent.Post evt) {
+        clientTickEnd.run();
     }
 
+    // 不套垫片也画得对（单位阵 PoseStack 加带旋转的模型视图），套上是为了和 Fabric 那边进来时是同一种状态
     @SubscribeEvent
     public void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
-            afterParticles.accept(event.getPoseStack());
+            PoseStack poseStack = LevelStageShim.poseStack(event.getModelViewMatrix());
+            LevelStageShim.dispatch(EventStage.AFTER_PARTICLES, () -> afterParticles.accept(poseStack));
         }
     }
 }

@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * 卡展开着的时候不画这件物品的悬浮提示。
  * 只靠 RenderTooltipEvent.Pre 取消不够：Obscure Tooltips 这类模组在这个方法开头就自己画完并返回了，事件发不出来，所以要抢在最前面。
- * 方法是原版的，写 Mojmap 名；tooltipStack 是 Forge 补上的字段，没有混淆名。
+ * 方法是原版的，写 Mojmap 名；tooltipStack 是 NeoForge 补上的字段。
  */
 @Mixin(GuiGraphics.class)
 public abstract class MixinGuiGraphicsHoverCard {
