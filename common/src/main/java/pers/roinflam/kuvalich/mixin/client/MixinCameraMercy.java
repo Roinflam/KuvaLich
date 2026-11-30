@@ -33,16 +33,26 @@ public abstract class MixinCameraMercy {
     protected abstract void setPosition(double x, double y, double z);
 
     @Inject(method = "setup(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;ZZF)V",
+            at = @At("HEAD"))
+    private void kuvalich$mercySetupBegin(BlockGetter level, Entity entity, boolean detached, boolean mirrored,
+                                          float partialTick, CallbackInfo ci) {
+        MercyCamera.cameraSetupBegin();
+    }
+
+    @Inject(method = "setup(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;ZZF)V",
             at = @At("TAIL"))
     private void kuvalich$mercyShot(BlockGetter level, Entity entity, boolean detached, boolean mirrored,
                                     float partialTick, CallbackInfo ci) {
+        MercyCamera.cameraSetupEnd();
         Camera self = (Camera) (Object) this;
         if (MercyCamera.override(self)) {
             Quaternionf roll = new Quaternionf()
                     .rotationYXZ(Mth.PI - self.getYRot() * Mth.DEG_TO_RAD, -self.getXRot() * Mth.DEG_TO_RAD, 0.0F)
                     .conjugate()
                     .mul(self.rotation());
-            this.setRotation(MercyCamera.yaw(), MercyCamera.pitch());
+            // NeoForge 的角度事件已经在 setup 里跑过，它加的晃动要补回来（Fabric 这里两个值都是 0）
+            this.setRotation(MercyCamera.yaw() + MercyCamera.setupShakeYaw(),
+                    MercyCamera.pitch() + MercyCamera.setupShakePitch());
             if (Math.abs(roll.z) > 1.0E-6F) {
                 Quaternionf q = self.rotation().mul(roll);
                 self.getLookVector().set(0.0F, 0.0F, -1.0F).rotate(q);

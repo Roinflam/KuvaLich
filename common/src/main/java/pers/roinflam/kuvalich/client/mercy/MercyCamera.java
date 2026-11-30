@@ -227,6 +227,10 @@ public final class MercyCamera {
     // 这一帧给 Mixin 的结果（只在渲染线程用，不分配）
     private static double outX, outY, outZ;
     private static float outYaw, outPitch;
+    // NeoForge 在 Camera#setup 里面发角度事件，处决机位要到 setup 末尾才换上，事件加的晃动偏航 / 俯仰会被换掉，
+    // 所以 setup 期间加的记下来，换机位时补回去。Fabric 在 setup 之后才发，不经过这里。
+    private static boolean inCameraSetup;
+    private static float setupShakeYaw, setupShakePitch;
     /** 这一帧在走弧线进机位 */
     private static boolean arcEntryFrame;
     /** 这一帧藏了处决者的头，画完放回去 */
@@ -1055,6 +1059,25 @@ public final class MercyCamera {
         return outPitch;
     }
 
+    public static void cameraSetupBegin() {
+        inCameraSetup = true;
+        setupShakeYaw = 0.0F;
+        setupShakePitch = 0.0F;
+    }
+
+    public static void cameraSetupEnd() {
+        inCameraSetup = false;
+    }
+
+    /** 角度事件在这次 setup 里面加的偏航（只有 NeoForge 会非零） */
+    public static float setupShakeYaw() {
+        return setupShakeYaw;
+    }
+
+    public static float setupShakePitch() {
+        return setupShakePitch;
+    }
+
     // ==================== 推镜、震动、甩镜 ====================
 
     /**
@@ -1227,6 +1250,10 @@ public final class MercyCamera {
         if (yaw != 0.0F || pitch != 0.0F) {
             event.setYaw(event.getYaw() + yaw);
             event.setPitch(event.getPitch() + pitch);
+            if (inCameraSetup) {
+                setupShakeYaw += yaw;
+                setupShakePitch += pitch;
+            }
         }
         if (roll != 0.0F) {
             event.setRoll(event.getRoll() + roll);
