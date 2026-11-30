@@ -13,7 +13,6 @@ import pers.roinflam.kuvalich.mc112.command.Commands;
 import pers.roinflam.kuvalich.mc112.command.SharedSuggestionProvider;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.entity.Entity;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.util.math.RayTraceResult;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
@@ -23,11 +22,11 @@ import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.client.model.KuvaMasterModel;
 import pers.roinflam.kuvalich.mercy.MercyAnimSelector;
 import pers.roinflam.kuvalich.platform.Services;
-import software.bernie.geckolib3.resource.GeckoLibCache;
-import software.bernie.geckolib3.core.controller.AnimationController;
-import software.bernie.geckolib3.core.event.predicate.AnimationEvent;
+import pers.roinflam.kuvalich.mc112.geo.client.GeckoLibCache;
+import pers.roinflam.kuvalich.mc112.geo.AnimationController;
+import pers.roinflam.kuvalich.mc112.geo.AnimationState;
 import pers.roinflam.kuvalich.mc112.geo.RawAnimation;
-import software.bernie.geckolib.loading.object.BakedAnimations;
+import pers.roinflam.kuvalich.mc112.geo.client.BakedAnimations;
 
 import java.util.Collections;
 import java.util.function.Function;
@@ -126,19 +125,19 @@ public final class MercyAnimDevTools {
             reply(ctx, "no kuva entity in sight");
             return 0;
         }
-        release(FORCED.remove(target.getId()));
-        FORCED.put(target.getId(), new Forced(clip, ms < 0 ? -1.0D : ms / 50.0D));
-        reply(ctx, "mercy anim: " + clip + (ms < 0 ? "" : " frozen at " + ms + " ms") + " on #" + target.getId());
+        release(FORCED.remove(target.getEntityId()));
+        FORCED.put(target.getEntityId(), new Forced(clip, ms < 0 ? -1.0D : ms / 50.0D));
+        reply(ctx, "mercy anim: " + clip + (ms < 0 ? "" : " frozen at " + ms + " ms") + " on #" + target.getEntityId());
         return 1;
     }
 
     /** 选片段时先问这里：有强制的片段就播它 */
     @Nullable
-    private static RawAnimation forced(AbstractKuva entity, AnimationEvent<?> state) {
+    private static RawAnimation forced(AbstractKuva entity, AnimationState<?> state) {
         if (FORCED.isEmpty()) {
             return null;
         }
-        Forced f = FORCED.get(entity.getId());
+        Forced f = FORCED.get(entity.getEntityId());
         if (f == null) {
             return null;
         }
@@ -152,7 +151,7 @@ public final class MercyAnimDevTools {
         } else if (f.frames == 1) {
             // 过渡时长是 0：开播后的下一帧控制器才进入正式播放、从这一刻起计时（这一帧的选片段在计时之后才调）
             f.startTick = state.getAnimationTick();
-            f.tickBase = f.startTick - (entity.tickCount + state.getPartialTick());
+            f.tickBase = f.startTick - (entity.ticksExisted + state.getPartialTick());
         }
         f.frames++;
         return f.animation;
@@ -162,7 +161,7 @@ public final class MercyAnimDevTools {
         if (Double.isNaN(f.startTick)) {
             return 1.0D;
         }
-        double now = f.tickBase + entity.tickCount + Minecraft.getMinecraft().getRenderPartialTicks();
+        double now = f.tickBase + entity.ticksExisted + Minecraft.getMinecraft().getRenderPartialTicks();
         double elapsed = now - f.startTick;
         return elapsed <= 1.0E-4D ? 0.0D : f.freezeTicks / elapsed;
     }
@@ -190,14 +189,14 @@ public final class MercyAnimDevTools {
     @Nullable
     private static Entity pickTarget(Minecraft mc, EntityPlayerSP player) {
         RayTraceResult hit = mc.objectMouseOver;
-        if (hit instanceof EntityHitResult eh && eh.getType() == RayTraceResult.Type.ENTITY && eh.getEntity() instanceof AbstractKuva) {
-            return eh.getEntity();
+        if (hit != null && hit.typeOfHit == RayTraceResult.Type.ENTITY && hit.entityHit instanceof AbstractKuva) {
+            return hit.entityHit;
         }
         Entity best = null;
         double bestD = 16.0D * 16.0D;
-        for (Entity e : mc.world.entitiesForRendering()) {
+        for (Entity e : mc.world.loadedEntityList) {
             if (e instanceof AbstractKuva && e.isEntityAlive()) {
-                double d = e.distanceToSqr(player);
+                double d = e.getDistanceSq(player);
                 if (d < bestD) {
                     bestD = d;
                     best = e;

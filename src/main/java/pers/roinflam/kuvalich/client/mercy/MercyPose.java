@@ -1,10 +1,10 @@
 package pers.roinflam.kuvalich.client.mercy;
 
+import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelRenderer;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
@@ -23,7 +23,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.WeakHashMap;
 import com.github.bsideup.jabel.Desugar;
 import pers.roinflam.kuvalich.mc112.jdk.Compat;
@@ -60,8 +60,8 @@ import pers.roinflam.kuvalich.mc112.jdk.Compat;
  * 玄骸的几套人其实一直在站位上（切特写时轨道回到 0），结尾要和真实位置对上：判错被甩出去、蹬开空翻落地的地方都是
  * 服务端推到的位置；奴仆落到身后的两套本地玩家真的沿路线走（见 {@code MercyClient#roam}）。</p>
  *
- * <p>注在 {@code HumanoidModel#setupAnim} 的末尾（见 {@code MixinHumanoidModelMercy}），玩家模型随后自己把袖子、
- * 裤腿、外套复制过去，皮肤外层跟着动；帽子层原版在 setupAnim 里已经复制过，这里改完头再复制一次。
+ * <p>注在 {@code ModelBiped#setRotationAngles} 的末尾（见 {@code MixinHumanoidModelMercy}），玩家模型随后自己把袖子、
+ * 裤腿、外套复制过去，皮肤外层跟着动；帽子层原版在 setRotationAngles 里已经复制过，这里改完头再复制一次。
  * 原版每帧不复位身子和头的 z、头的 zRot，这里挪过的模型记下来，下一个不在处决里的玩家用到它时先放回 0
  * （同一种皮肤的玩家共用一个模型）。</p>
  */
@@ -111,6 +111,13 @@ public final class MercyPose {
 
     /** 第一人称画胳膊的那一遍：模型由原版的 renderHand 自己摆，这里不要再改 */
     static boolean firstPersonPass;
+    /** 1.12.2：画一个玩家时它的主模型套没套上姿态，{@link MercyBodyRender} 拿来查注入有没有被绕开 */
+    @Nullable
+    static ModelBase expect;
+    static boolean posed;
+    /** 只试注入通不通，不摆姿态 */
+    static boolean probing;
+    static boolean probeHit;
 
     /** 一个关键帧：{@code start} 小于 0 时按默认（出刀帧 t − 110，其余从上一帧起） */
     private @Desugar record Key(int t, int start, int mode, float[] v) {
@@ -1794,7 +1801,6 @@ public final class MercyPose {
         Track saved = e.pose;
         e.pose = tr;
         try {
-            EntityDimensions d = who.getDimensions(net.minecraft.world.entity.Pose.STANDING);
             for (int t = lb.closeup; t < e.handbackMs; t += 40) {
                 if (!body(e, t, FIT)) {
                     continue;
@@ -1804,10 +1810,10 @@ public final class MercyPose {
                     return false;
                 }
                 double y = Math.max(FIT.y, e.pe.y);
-                if (!level.noCollision(who, d.makeBoundingBox(FIT.x, y + 0.02D, FIT.z).shrink(0.04D))) {
+                if (!noCollision(level, who, standingBox(who, FIT.x, y + 0.02D, FIT.z).shrink(0.04D))) {
                     return false;
                 }
-                if (t >= lb.convertLand && FIT.y - e.pe.y < 0.05D && level.noCollision(who,
+                if (t >= lb.convertLand && FIT.y - e.pe.y < 0.05D && noCollision(level, who,
                         new AxisAlignedBB(FIT.x - 0.2D, y - 0.4D, FIT.z - 0.2D, FIT.x + 0.2D, y - 0.02D, FIT.z + 0.2D))) {
                     return false;
                 }
@@ -1816,6 +1822,18 @@ public final class MercyPose {
         } finally {
             e.pose = saved;
         }
+    }
+
+    // 1.12.2 没有按姿势取的尺寸：玩家站着固定 0.6 × 1.8，别的实体就是它自己的宽高
+    private static AxisAlignedBB standingBox(Entity who, double x, double y, double z) {
+        boolean player = who instanceof EntityPlayer;
+        double hw = (player ? 0.6D : who.width) / 2.0D;
+        double h = player ? 1.8D : who.height;
+        return new AxisAlignedBB(x - hw, y, z - hw, x + hw, y + h, z + hw);
+    }
+
+    private static boolean noCollision(World level, Entity who, AxisAlignedBB box) {
+        return level.getCollisionBoxes(who, box).isEmpty();
     }
 
     /** 头看向目标的权重：转身时先转开，走路时朝前，停稳以后回头，雾散了再转回去 */
@@ -2466,56 +2484,74 @@ public final class MercyPose {
     private static final Quaternionf Q_AIM = new Quaternionf();
     /** 原版两条腿的左右位置（建模型时定下，之后原版不再动它） */
     private static final float LEG_X = 1.9F;
-    /** 身子、头的 z、头的 zRot 和腿的左右位置被挪过的模型（原版不复位这几样，用完要放回去） */
-    private static final Set<ModelBiped<?>> SHIFTED = Collections.newSetFromMap(new WeakHashMap<>());
+    /**
+     * 身子、头的 z、头的 zRot 和腿的左右位置被挪过的模型（原版不复位这几样，用完要放回去）。
+     * 1.12.2：身子和两臂的 y 原版也不复位（细胳膊的模型两臂是 2.5），值是第一次挪之前的这三个 y
+     */
+    private static final Map<ModelBiped, float[]> SHIFTED = new WeakHashMap<>();
 
     /** 处决期间手里原来拿的东西不画（刀模替它） */
     public static boolean hidesHeldItems(EntityLivingBase entity) {
         if (!(entity instanceof EntityPlayer)) {
             return false;
         }
-        MercyClient.Exec e = MercyClient.byExecutor(entity.getId());
+        MercyClient.Exec e = MercyClient.byExecutor(entity.getEntityId());
         return e != null && e.elapsed() < e.handbackMs;
     }
 
-    /** {@code HumanoidModel#setupAnim} 末尾调：实体是正在处决的玩家就覆盖各部件 */
-    public static void apply(ModelBiped<?> model, EntityLivingBase entity) {
+    /** 1.12.2：{@link #apply} 这会儿会不会给它摆姿势 */
+    static boolean posing(MercyClient.Exec e) {
+        return e.pose != null && e.elapsed() < e.pose.endT;
+    }
+
+    /** {@code ModelBiped#setRotationAngles} 末尾调：实体是正在处决的玩家就覆盖各部件 */
+    public static void apply(ModelBiped model, EntityLivingBase entity) {
+        if (probing) {
+            probeHit = true;
+            return;
+        }
         if (firstPersonPass || !(entity instanceof EntityPlayer)) {
             return;
         }
-        MercyClient.Exec e = MercyClient.byExecutor(entity.getId());
+        MercyClient.Exec e = MercyClient.byExecutor(entity.getEntityId());
         long t = e != null ? e.elapsed() : 0L;
         if (e == null || t >= e.pose.endT) {
-            if (!SHIFTED.isEmpty() && SHIFTED.remove(model)) {
-                model.body.z = 0.0F;
-                model.head.z = 0.0F;
-                model.head.zRot = 0.0F;
-                model.rightLeg.x = -LEG_X;
-                model.leftLeg.x = LEG_X;
-                model.hat.copyFrom(model.head);
+            float[] rest = SHIFTED.isEmpty() ? null : SHIFTED.remove(model);
+            if (rest != null) {
+                model.bipedBody.rotationPointZ = 0.0F;
+                model.bipedHead.rotationPointZ = 0.0F;
+                model.bipedHead.rotateAngleZ = 0.0F;
+                model.bipedRightLeg.rotationPointX = -LEG_X;
+                model.bipedLeftLeg.rotationPointX = LEG_X;
+                model.bipedBody.rotationPointY = rest[0];
+                model.bipedRightArm.rotationPointY = rest[1];
+                model.bipedLeftArm.rotationPointY = rest[2];
+                ModelBase.copyModelAngles(model.bipedHead, model.bipedHeadwear);
             }
             return;
         }
+        float[] rest = SHIFTED.computeIfAbsent(model, m -> new float[]{m.bipedBody.rotationPointY,
+                m.bipedRightArm.rotationPointY, m.bipedLeftArm.rotationPointY});
         Track tr = e.pose;
         float[] v = SCRATCH;
         pose(tr, t, v);
         float mix = tr.v2 ? vanillaMix(tr, t) : 1.0F;
         if (mix < 1.0F) {
-            storeVanilla(model);
+            storeVanilla(model, rest);
         }
 
         // 身体：扭、前倾，前倾和蹲按原版下蹲那组偏移挪位置；「送」把上身和胯一起往前挪
         float bodyY = -v[TWIST] * DEG;
-        model.body.yRot = bodyY;
-        model.body.xRot = v[LEAN] * DEG;
+        model.bipedBody.rotateAngleY = bodyY;
+        model.bipedBody.rotateAngleX = v[LEAN] * DEG;
         float crouch = Mth.clamp(v[LEAN] / 28.6F, 0.0F, 1.0F) + Mth.clamp(v[SQUAT], 0.0F, 1.0F) * 0.6F;
         float dz = -v[SHIFT];
-        model.body.y = 3.2F * crouch;
-        model.body.z = dz;
-        model.head.y = 4.2F * crouch;
-        model.head.z = dz;
-        model.rightArm.y = 2.0F + 3.2F * crouch;
-        model.leftArm.y = 2.0F + 3.2F * crouch;
+        model.bipedBody.rotationPointY = 3.2F * crouch;
+        model.bipedBody.rotationPointZ = dz;
+        model.bipedHead.rotationPointY = 4.2F * crouch;
+        model.bipedHead.rotationPointZ = dz;
+        model.bipedRightArm.rotationPointY = 2.0F + 3.2F * crouch;
+        model.bipedLeftArm.rotationPointY = 2.0F + 3.2F * crouch;
         // 身子绕脖子转，原版那组偏移只管不扭身的 0~28.6°（下蹲）。往后仰、弯得比下蹲还深、或者边扭边弯时，
         // 身子底边会离开胯，腰上前后、左右错开一截：腿再跟着身子底边挪过去（往后仰就是挺胯，脚往前送）。
         // 原版的身子是一整块、没有单独的胯，扭身时底边跟着转：两条腿也得一起转、各自落在转过去的底边两侧，
@@ -2528,23 +2564,23 @@ public final class MercyPose {
         float hipZ = 12.0F * (Mth.sin(leanRad) * cos - Mth.sin(crouchRad)) + 4.0F * crouch + dz;
         float hipY = 12.0F * (Mth.cos(leanRad) - Mth.cos(crouchRad));
         // 绕竖轴转 bodyY：(x, 0, 0) → (x·cos, 0, −x·sin)，和上面胯的算法、下面两肩的挪法同一个方向
-        model.rightLeg.x = hipX - LEG_X * cos;
-        model.leftLeg.x = hipX + LEG_X * cos;
-        model.rightLeg.z = hipZ + LEG_X * sin;
-        model.leftLeg.z = hipZ - LEG_X * sin;
-        model.rightLeg.y = 12.0F + 0.2F * crouch + hipY;
-        model.leftLeg.y = 12.0F + 0.2F * crouch + hipY;
+        model.bipedRightLeg.rotationPointX = hipX - LEG_X * cos;
+        model.bipedLeftLeg.rotationPointX = hipX + LEG_X * cos;
+        model.bipedRightLeg.rotationPointZ = hipZ + LEG_X * sin;
+        model.bipedLeftLeg.rotationPointZ = hipZ - LEG_X * sin;
+        model.bipedRightLeg.rotationPointY = 12.0F + 0.2F * crouch + hipY;
+        model.bipedLeftLeg.rotationPointY = 12.0F + 0.2F * crouch + hipY;
 
         // 两肩跟着扭挪位置（照原版挥砍那几行）
-        model.rightArm.z = sin * 5.0F + dz + v[R_PULL];
-        model.rightArm.x = -cos * 5.0F;
-        model.leftArm.z = -sin * 5.0F + dz;
-        model.leftArm.x = cos * 5.0F;
+        model.bipedRightArm.rotationPointZ = sin * 5.0F + dz + v[R_PULL];
+        model.bipedRightArm.rotationPointX = -cos * 5.0F;
+        model.bipedLeftArm.rotationPointZ = -sin * 5.0F + dz;
+        model.bipedLeftArm.rotationPointX = cos * 5.0F;
 
         Anchors a = tr.anchorsAt(t);
         float reach = v[REACH];
-        poseArm(model.rightArm, true, v[R_RAISE], v[R_YAW], v[R_ROLL], v[R_AIM], a.sx, a.sy, a.sz - reach, bodyY, tr.v2);
-        poseArm(model.leftArm, false, v[L_RAISE], v[L_YAW], v[L_ROLL], v[L_GRIP], a.gx, a.gy, a.gz - reach, bodyY, tr.v2);
+        poseArm(model.bipedRightArm, true, v[R_RAISE], v[R_YAW], v[R_ROLL], v[R_AIM], a.sx, a.sy, a.sz - reach, bodyY, tr.v2);
+        poseArm(model.bipedLeftArm, false, v[L_RAISE], v[L_YAW], v[L_ROLL], v[L_GRIP], a.gx, a.gy, a.gz - reach, bodyY, tr.v2);
 
         // 腿：往前送的时候后脚不动，落在后面的那条腿斜过去补上
         float comp = (float) (Math.atan2(v[SHIFT], 12.0D) * RAD_TO_DEG);
@@ -2555,23 +2591,23 @@ public final class MercyPose {
         } else {
             lLeg -= comp;
         }
-        model.rightLeg.xRot = -rLeg * DEG;
-        model.leftLeg.xRot = -lLeg * DEG;
+        model.bipedRightLeg.rotateAngleX = -rLeg * DEG;
+        model.bipedLeftLeg.rotateAngleX = -lLeg * DEG;
         // 腿的截面跟身子底边一起转（前后摆按转过去的方向摆）
-        model.rightLeg.yRot = bodyY;
-        model.leftLeg.yRot = bodyY;
-        model.rightLeg.zRot = 0.005F;
-        model.leftLeg.zRot = -0.005F;
+        model.bipedRightLeg.rotateAngleY = bodyY;
+        model.bipedLeftLeg.rotateAngleY = bodyY;
+        model.bipedRightLeg.rotateAngleZ = 0.005F;
+        model.bipedLeftLeg.rotateAngleZ = -0.005F;
 
         // 头看向目标胸口，再叠点头、歪头；翻过来的时候看不了，头跟着身子走
         Entity target = e.target();
-        double ax = target != null ? target.getX() : e.pl.x;
+        double ax = target != null ? target.posX : e.pl.x;
         double ay = target != null ? MercyTimeline.chest(target).y : e.pl.y + 1.45D;
-        double az = target != null ? target.getZ() : e.pl.z;
+        double az = target != null ? target.posZ : e.pl.z;
         boolean moved = body(e, t, BODY);
-        double dx = ax - (moved ? BODY.x : entity.getX());
-        double dy = ay - ((moved ? BODY.y : entity.getY()) + entity.getEyeHeight());
-        double ddz = az - (moved ? BODY.z : entity.getZ());
+        double dx = ax - (moved ? BODY.x : entity.posX);
+        double dy = ay - ((moved ? BODY.y : entity.posY) + entity.getEyeHeight());
+        double ddz = az - (moved ? BODY.z : entity.posZ);
         float lookYaw = (float) (Mth.atan2(-dx, ddz) * RAD_TO_DEG);
         float lookPitch = (float) (-Mth.atan2(dy, Math.sqrt(dx * dx + ddz * ddz)) * RAD_TO_DEG);
         float yaw = Mth.wrapDegrees(lookYaw - (moved ? BODY.yaw : entity.renderYawOffset));
@@ -2596,14 +2632,16 @@ public final class MercyPose {
             headYaw = tr.headYaw;
             headPitch = tr.headPitch;
         }
-        model.head.yRot = headYaw * DEG;
-        model.head.xRot = Mth.clamp(headPitch + v[NOD], -60.0F, 60.0F) * DEG;
-        model.head.zRot = v[TILT] * DEG;
+        model.bipedHead.rotateAngleY = headYaw * DEG;
+        model.bipedHead.rotateAngleX = Mth.clamp(headPitch + v[NOD], -60.0F, 60.0F) * DEG;
+        model.bipedHead.rotateAngleZ = v[TILT] * DEG;
         if (mix < 1.0F) {
             mixVanilla(model, mix);
         }
-        model.hat.copyFrom(model.head);
-        SHIFTED.add(model);
+        ModelBase.copyModelAngles(model.bipedHead, model.bipedHeadwear);
+        if (model == expect) {
+            posed = true;
+        }
     }
 
     /** 处决姿态此刻占几成：开头从原版淡入、交还前淡回原版 */
@@ -2619,36 +2657,41 @@ public final class MercyPose {
      * 原版这一帧摆出来的姿态，在覆盖之前记下。身子和头的 z、头的 zRot、腿的左右位置原版每帧不复位
      * （这时候还是上一帧处决留下的），按原版的默认值记
      */
-    private static void storeVanilla(ModelBiped<?> model) {
-        ModelRenderer[] parts = {model.body, model.head, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg};
+    private static void storeVanilla(ModelBiped model, float[] rest) {
+        ModelRenderer[] parts = {model.bipedBody, model.bipedHead, model.bipedRightArm, model.bipedLeftArm,
+                model.bipedRightLeg, model.bipedLeftLeg};
         for (int i = 0; i < parts.length; i++) {
             ModelRenderer m = parts[i];
             int o = i * 6;
-            VANILLA[o] = m.x;
-            VANILLA[o + 1] = m.y;
-            VANILLA[o + 2] = m.z;
-            VANILLA[o + 3] = m.xRot;
-            VANILLA[o + 4] = m.yRot;
-            VANILLA[o + 5] = m.zRot;
+            VANILLA[o] = m.rotationPointX;
+            VANILLA[o + 1] = m.rotationPointY;
+            VANILLA[o + 2] = m.rotationPointZ;
+            VANILLA[o + 3] = m.rotateAngleX;
+            VANILLA[o + 4] = m.rotateAngleY;
+            VANILLA[o + 5] = m.rotateAngleZ;
         }
         VANILLA[2] = 0.0F;
         VANILLA[8] = 0.0F;
         VANILLA[11] = 0.0F;
         VANILLA[24] = -LEG_X;
         VANILLA[30] = LEG_X;
+        VANILLA[1] = rest[0];
+        VANILLA[13] = rest[1];
+        VANILLA[19] = rest[2];
     }
 
-    private static void mixVanilla(ModelBiped<?> model, float w) {
-        ModelRenderer[] parts = {model.body, model.head, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg};
+    private static void mixVanilla(ModelBiped model, float w) {
+        ModelRenderer[] parts = {model.bipedBody, model.bipedHead, model.bipedRightArm, model.bipedLeftArm,
+                model.bipedRightLeg, model.bipedLeftLeg};
         for (int i = 0; i < parts.length; i++) {
             ModelRenderer m = parts[i];
             int o = i * 6;
-            m.x = Mth.lerp(w, VANILLA[o], m.x);
-            m.y = Mth.lerp(w, VANILLA[o + 1], m.y);
-            m.z = Mth.lerp(w, VANILLA[o + 2], m.z);
-            m.xRot = lerpAngle(w, VANILLA[o + 3], m.xRot);
-            m.yRot = lerpAngle(w, VANILLA[o + 4], m.yRot);
-            m.zRot = lerpAngle(w, VANILLA[o + 5], m.zRot);
+            m.rotationPointX = Mth.lerp(w, VANILLA[o], m.rotationPointX);
+            m.rotationPointY = Mth.lerp(w, VANILLA[o + 1], m.rotationPointY);
+            m.rotationPointZ = Mth.lerp(w, VANILLA[o + 2], m.rotationPointZ);
+            m.rotateAngleX = lerpAngle(w, VANILLA[o + 3], m.rotateAngleX);
+            m.rotateAngleY = lerpAngle(w, VANILLA[o + 4], m.rotateAngleY);
+            m.rotateAngleZ = lerpAngle(w, VANILLA[o + 5], m.rotateAngleZ);
         }
     }
 
@@ -2673,9 +2716,9 @@ public final class MercyPose {
         float xRot = -raise * DEG;
         boolean aimed = false;
         if (aim > 0.001F) {
-            float dx = ax - arm.x;
-            float dy = ay - arm.y;
-            float dz = az - arm.z;
+            float dx = ax - arm.rotationPointX;
+            float dy = ay - arm.rotationPointY;
+            float dz = az - arm.rotationPointZ;
             float h = Mth.sqrt(dx * dx + dz * dz);
             float aimX = -(float) Mth.atan2(h, dy);
             float aimY = (float) Mth.atan2(-dx, -dz);
@@ -2701,9 +2744,9 @@ public final class MercyPose {
         float m20 = 2.0F * (qx * qz - qy * qw);
         float m21 = 2.0F * (qy * qz + qx * qw);
         float m22 = 1.0F - 2.0F * (qx * qx + qy * qy);
-        arm.xRot = (float) Mth.atan2(m21, m22);
-        arm.yRot = (float) Math.asin(Mth.clamp(-m20, -1.0F, 1.0F));
-        arm.zRot = (float) Mth.atan2(m10, m00);
+        arm.rotateAngleX = (float) Mth.atan2(m21, m22);
+        arm.rotateAngleY = (float) Math.asin(Mth.clamp(-m20, -1.0F, 1.0F));
+        arm.rotateAngleZ = (float) Mth.atan2(m10, m00);
     }
 
     // ==================== 第一人称 ====================
