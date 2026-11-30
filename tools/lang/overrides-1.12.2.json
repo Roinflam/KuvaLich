@@ -102,18 +102,36 @@
     }
   ],
   "add": {
-    "_comment": "1.20.1 没有、老存档的卡上还存着翻译键的 11 条（2.0.0 独有的卡），值取自 2.0.0 的语言文件",
+    "_comment": "1.20.1 没有、老存档的卡上还存着翻译键的 14 条（2.0.0 独有的卡和 2.0.0 写在卡上、后来不用了的翻译键），值取自 2.0.0 的语言文件",
     "kuvaweapon.item_module.chaotic_hindrance": {
       "en_us": "§6Chaotic Hindrance",
       "zh_cn": "§6混乱妨害",
       "zh_tw": "§6混亂妨害",
       "zh_hk": "§6混亂妨害"
     },
+    "kuvaweapon.item_module.critical_rebuild": {
+      "en_us": "§6Critical Rebuild",
+      "zh_cn": "§6临界重构",
+      "zh_tw": "§6臨界重構",
+      "zh_hk": "§6臨界重構"
+    },
     "kuvaweapon.item_module.destruction_attrition": {
       "en_us": "§6Destruction Attrition",
       "zh_cn": "§6毁灭损耗",
       "zh_tw": "§6毀滅損耗",
       "zh_hk": "§6毀滅損耗"
+    },
+    "kuvaweapon.item_module.destruction_attrition_prime": {
+      "en_us": "§bDestruction Attrition Prime",
+      "zh_cn": "§b毁灭损耗 Prime",
+      "zh_tw": "§b毀滅損耗 Prime",
+      "zh_hk": "§b毀滅損耗 Prime"
+    },
+    "kuvaweapon.item_module.focused_hindrance": {
+      "en_us": "§6Focused Hindrance",
+      "zh_cn": "§6集中妨害",
+      "zh_tw": "§6集中妨害",
+      "zh_hk": "§6集中妨害"
     },
     "kuvaweapon.item_module.heart_burn": {
       "en_us": "§6Heart Burn",
