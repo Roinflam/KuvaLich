@@ -47,6 +47,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
+import pers.roinflam.kuvalich.mc112.util.Dimensions;
 
 /**
  * 感化过的玄骸在主人危急时作为盟友现身（感化稿 §3.3）。
@@ -96,7 +98,7 @@ public final class AllyDirector {
         }
 
         boolean gone() {
-            return LichDirector.removed(entity) || !entity.isEntityAlive();
+            return isRemoved(entity) || !entity.isEntityAlive();
         }
     }
 
@@ -190,7 +192,7 @@ public final class AllyDirector {
         if (!forced && PlayerLedger.getAllyCooldownUntil(p) > now) {
             return "cooldown";
         }
-        String dim = LichDirector.dimId(p.world);
+        String dim = Dimensions.key(p.world);
         if (!ModConfig.KUVA_LICH.lichHuntDimensions.get().contains(dim)) {
             return "dimension";
         }
@@ -290,7 +292,7 @@ public final class AllyDirector {
     }
 
     private static void depart(KuvaMasterEntity ally, @Nullable LichLine line, @Nullable String notice) {
-        if (LichDirector.removed(ally) || !ally.isEntityAlive() || ally.isDeparting()) {
+        if (isRemoved(ally) || !ally.isEntityAlive() || ally.isDeparting()) {
             return;
         }
         EntityPlayerMP owner = ally.getAllyOwnerPlayer();

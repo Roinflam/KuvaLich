@@ -11,7 +11,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -25,6 +24,7 @@ import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 import pers.roinflam.kuvalich.mc112.text.TextLanguage;
+import pers.roinflam.kuvalich.mc112.util.Dimensions;
 
 
 /**
@@ -114,7 +114,7 @@ public class RequiemUltimatum extends Item {
 
     /** 它能不能来：这个维度它来、不是和平难度、玩家没在处决。创造模式照样能召 */
     private static boolean canReach(EntityPlayerMP player) {
-        String dim = dimensionKey(player.world);
+        String dim = Dimensions.key(player.world);
         if (!ModConfig.KUVA_LICH.lichHuntDimensions.get().contains(dim)) {
             return false;
         }
@@ -122,15 +122,6 @@ public class RequiemUltimatum extends Item {
             return false;
         }
         return !MercyServer.isBusy(player);
-    }
-
-    // 1.12.2 没有维度键：原版三个维度写成 minecraft:overworld 这样，和配置里的维度名单对得上，别的模组的维度用类型名
-    private static String dimensionKey(World world) {
-        DimensionType type = world.provider.getDimensionType();
-        if (type == DimensionType.OVERWORLD || type == DimensionType.NETHER || type == DimensionType.THE_END) {
-            return "minecraft:" + type.getName();
-        }
-        return type.getName();
     }
 
     @Override

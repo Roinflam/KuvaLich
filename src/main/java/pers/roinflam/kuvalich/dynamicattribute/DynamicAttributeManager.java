@@ -2,6 +2,7 @@ package pers.roinflam.kuvalich.dynamicattribute;
 
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.attributes.IAttribute;
+import pers.roinflam.kuvalich.mc112.attr.AttributeDescriptions;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import pers.roinflam.kuvalich.bus.event.PlayerTickEvent;
@@ -401,36 +402,12 @@ public class DynamicAttributeManager {
     private static UUID getModifierUUID(String attributeName, IAttribute targetAttr) {
         // 使用命名空间作为前缀，确保唯一性
         String namespace = "kuvalich:dynamic_attribute:";
-        String fullName = namespace + attributeName + ":" + descriptionId(targetAttr);
+        String fullName = namespace + attributeName + ":" + AttributeDescriptions.descriptionId(targetAttr);
 
         // 使用UUID.nameUUIDFromBytes生成确定性UUID，结果缓存，避免重复算MD5
         // 相同的输入永远生成相同的UUID
         return MODIFIER_UUID_CACHE.computeIfAbsent(fullName,
                 key -> UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)));
-    }
-
-    // 1.12.2：属性没有 descriptionId，按 1.20.1 的写法对回去，算出来的 UUID 才和 1.20.1 逐个相同。
-    // 别的模组的属性对不上就用 1.12.2 的名字，只要求自己前后一致。
-    private static final Map<String, String> DESCRIPTION_IDS = new HashMap<>();
-
-    static {
-        DESCRIPTION_IDS.put("generic.maxHealth", "attribute.name.generic.max_health");
-        DESCRIPTION_IDS.put("generic.followRange", "attribute.name.generic.follow_range");
-        DESCRIPTION_IDS.put("generic.knockbackResistance", "attribute.name.generic.knockback_resistance");
-        DESCRIPTION_IDS.put("generic.movementSpeed", "attribute.name.generic.movement_speed");
-        DESCRIPTION_IDS.put("generic.flyingSpeed", "attribute.name.generic.flying_speed");
-        DESCRIPTION_IDS.put("generic.attackDamage", "attribute.name.generic.attack_damage");
-        DESCRIPTION_IDS.put("generic.attackSpeed", "attribute.name.generic.attack_speed");
-        DESCRIPTION_IDS.put("generic.armor", "attribute.name.generic.armor");
-        DESCRIPTION_IDS.put("generic.armorToughness", "attribute.name.generic.armor_toughness");
-        DESCRIPTION_IDS.put("generic.luck", "attribute.name.generic.luck");
-        DESCRIPTION_IDS.put("generic.reachDistance", "forge.block_reach");
-        DESCRIPTION_IDS.put("kuvalich.entity_reach", "forge.entity_reach");
-    }
-
-    private static String descriptionId(IAttribute attribute) {
-        String id = DESCRIPTION_IDS.get(attribute.getName());
-        return id != null ? id : attribute.getName();
     }
 
     /**

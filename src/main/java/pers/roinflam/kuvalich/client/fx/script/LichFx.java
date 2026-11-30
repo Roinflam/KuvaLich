@@ -30,6 +30,7 @@ import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
 import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import com.github.bsideup.jabel.Desugar;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
 
 /**
  * 玄骸 / 奴仆的现身、到场、离场、死亡与消散演出
@@ -859,10 +860,5 @@ public final class LichFx {
         float yaw = e instanceof EntityLivingBase le ? le.renderYawOffset : e.rotationYaw;
         double r = Math.toRadians(yaw);
         return new Vec3d(-Mth.sin((float) r), 0.0D, Mth.cos((float) r));
-    }
-
-    // 1.12.2 没有 isRemoved：只看 isDead 时区块卸载走的实体不算移除
-    private static boolean isRemoved(Entity e) {
-        return e.isDead || !e.isAddedToWorld();
     }
 }

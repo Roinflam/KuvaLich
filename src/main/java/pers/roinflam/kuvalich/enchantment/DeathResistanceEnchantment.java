@@ -20,6 +20,7 @@ import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 
 import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
+import pers.roinflam.kuvalich.mc112.entity.Entities;
 
 /**
  * 死亡抵抗附魔
@@ -90,7 +91,7 @@ public class DeathResistanceEnchantment extends AbstractEnchantment {
         if (cost <= 0 || available < cost) {
             return;
         }
-        takeExperiencePoints(player, cost);
+        Entities.giveExperiencePoints(player, -cost);
         float newDamage = Math.max(0.0F, player.getHealth() - HEALTH_LEFT_AFTER_RESIST);
         evt.setAmount(newDamage);
         // 金色护壳、地面环和死亡抵抗的声音由客户端放（以前借的是不死图腾的声音）
@@ -133,27 +134,6 @@ public class DeathResistanceEnchantment extends AbstractEnchantment {
         }
         total += (int) (player.experience * player.xpBarCap());
         return total;
-    }
-
-    /**
-     * 1.12.2：原版 addExperience 传负数只会把进度扣成负的、不降级，这里照 1.20.1 giveExperiencePoints 的扣法：
-     * 进度扣到负数就降一级、把欠的从上一级里扣
-     */
-    private static void takeExperiencePoints(EntityPlayer player, int amount) {
-        int xp = -amount;
-        player.addScore(xp);
-        player.experience += (float) xp / (float) player.xpBarCap();
-        player.experienceTotal = Math.max(0, player.experienceTotal + xp);
-        while (player.experience < 0.0F) {
-            float owed = player.experience * (float) player.xpBarCap();
-            if (player.experienceLevel > 0) {
-                player.addExperienceLevel(-1);
-                player.experience = 1.0F + owed / (float) player.xpBarCap();
-            } else {
-                player.addExperienceLevel(-1);
-                player.experience = 0.0F;
-            }
-        }
     }
 
     /**

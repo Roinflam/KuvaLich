@@ -27,6 +27,7 @@ import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 
 import java.util.Map;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
 
 /**
  * 战甲与武器的几个小时刻：模组揭示、死亡抵抗、护盾破碎、处决、溅射、净化、冲刺武器
@@ -365,10 +366,5 @@ public final class WarframeFx {
 
     private static double rnd(double half) {
         return (RANDOM.nextDouble() * 2.0D - 1.0D) * half;
-    }
-
-    // 1.12.2 没有 isRemoved：只看 isDead 时区块卸载走的实体不算移除
-    private static boolean isRemoved(Entity e) {
-        return e.isDead || !e.isAddedToWorld();
     }
 }

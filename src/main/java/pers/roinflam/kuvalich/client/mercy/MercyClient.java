@@ -51,6 +51,7 @@ import java.util.Set;
 import com.github.bsideup.jabel.Desugar;
 import pers.roinflam.kuvalich.mc112.jdk.Compat;
 import pers.roinflam.kuvalich.mc112.util.Reflect;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
 
 /**
  * 怜悯之击的客户端状态：本地玩家是不是处决者、有没有在运镜、各个目标正在演到哪里
@@ -748,7 +749,7 @@ public final class MercyClient {
         long t = e.elapsed();
         Entity target = e.target();
         boolean mayVanish = MercyTimeline.targetMayVanish(e.plan, t + VANISH_SLACK_MS);
-        if (target == null || removed(target)) {
+        if (target == null || isRemoved(target)) {
             if (!mayVanish) {
                 end(e);
                 return;
@@ -773,7 +774,7 @@ public final class MercyClient {
             }
         }
         if (!e.released && e.handedBack) {
-            boolean targetDone = target == null || removed(target) || !target.isEntityAlive()
+            boolean targetDone = target == null || isRemoved(target) || !target.isEntityAlive()
                     || !(target instanceof AbstractKuva k) || k.getMercyState() != MercyState.EXECUTING;
             if (targetDone || t >= e.handbackMs + RELEASE_TIMEOUT_MS) {
                 e.released = true;
@@ -976,10 +977,6 @@ public final class MercyClient {
 
     private static Vec3d lerp(Vec3d a, Vec3d b, double k) {
         return new Vec3d(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k);
-    }
-
-    private static boolean removed(Entity e) {
-        return e.isDead;
     }
 
     /** 水平方向向量对应的偏航角（度，MC 约定：0 = 朝 +Z） */

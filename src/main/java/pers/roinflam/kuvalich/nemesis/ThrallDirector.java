@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
 import com.github.bsideup.jabel.Desugar;
+import pers.roinflam.kuvalich.mc112.util.Dimensions;
 
 /**
  * 奴仆小队：奴仆不再在野外自然生成，只给有玄骸的玩家放。每人一个倒数，数完在他身边 16~28 格外、看不见的地方放一小队，
@@ -194,7 +195,7 @@ public final class ThrallDirector {
     }
 
     private static String blocker(EntityPlayerMP player, @Nullable RequiemCard card) {
-        String dim = LichDirector.dimId(player.world);
+        String dim = Dimensions.key(player.world);
         if (!ModConfig.KUVA_LICH.thrallSquadDimensions.get().contains(dim)) {
             return "dimension";
         }

@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
 
 /**
  * 专属玄骸的 Boss 条，和升级横幅一套画法（细线框、尖头玻璃板、双线菱框装等级）：
@@ -747,10 +748,6 @@ public final class LichBossBar {
             }
         }
         return null;
-    }
-
-    private static boolean isRemoved(Entity e) {
-        return e.isDead;
     }
 
     private static void updateTrail(Bar bar, float progress, long now) {

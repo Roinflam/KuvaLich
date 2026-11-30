@@ -24,6 +24,7 @@ import pers.roinflam.kuvalich.utils.WeaponEventUtil;
 
 import javax.annotation.Nonnull;
 import pers.roinflam.kuvalich.mc112.attr.Operation;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
 
 /**
  * 关刀Prime（1.20.1版本，使用动态属性系统）
@@ -75,7 +76,7 @@ public class GuandaoPrime extends AbstractKuvaWeapon {
                 @Override
                 public void run() {
                     // 修复 3：实体被移除（卸载 / 消失 / 传送走）时也停止，不再对脱离世界的实体扣血
-                    if (++tick > 20 || hurter.getHealth() <= 0.0F || removedFromWorld(hurter)) {
+                    if (++tick > 20 || hurter.getHealth() <= 0.0F || isRemoved(hurter)) {
                         this.cancel();
                         return;
                     }
@@ -99,11 +100,6 @@ public class GuandaoPrime extends AbstractKuvaWeapon {
                 }
             }.start();
         }
-    }
-
-    // 1.12.2：卸区块、换维度不置 isDead，要连同 isAddedToWorld 一起看
-    private static boolean removedFromWorld(EntityLivingBase entity) {
-        return entity.isDead || !entity.isAddedToWorld();
     }
 
     @Override

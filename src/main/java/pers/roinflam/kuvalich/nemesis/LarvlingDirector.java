@@ -27,6 +27,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import com.github.bsideup.jabel.Desugar;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
+import pers.roinflam.kuvalich.mc112.util.Dimensions;
 
 /**
  * 赤毒幼体的导演：还没有玄骸的玩家，按在线时间每 {@code larvlingIntervalMin~MaxMinutes} 分钟（随机）在他附近、
@@ -114,7 +116,7 @@ public final class LarvlingDirector {
     @SubscribeEvent(order = 5)
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         Track t = TRACKS.remove(event.getEntity().getUniqueID());
-        if (t != null && t.larvling != null && !LichDirector.removed(t.larvling)) {
+        if (t != null && t.larvling != null && !isRemoved(t.larvling)) {
             t.larvling.dismiss();
         }
     }
@@ -135,7 +137,7 @@ public final class LarvlingDirector {
         Track t = track(player);
         KuvaLarvlingEntity live = t.larvling;
         if (live != null) {
-            if (LichDirector.removed(live)) {
+            if (isRemoved(live)) {
                 t.larvling = null;
                 // 打过了（处决 / 倒地被打散 / 超时）重新等一整轮；没打过就没了按走丢算
                 card.setLarvlingWait(live.wasEverDowned() ? rollWait(player) : RETRY_AFTER_LOST);
@@ -180,7 +182,7 @@ public final class LarvlingDirector {
 
     /** 不能放的原因，能放返回空串：维度、难度、游戏模式、忙 */
     public static String blocker(EntityPlayerMP player) {
-        String dim = LichDirector.dimId(player.world);
+        String dim = Dimensions.key(player.world);
         if (!ModConfig.KUVA_LICH.larvlingDimensions.get().contains(dim)) {
             return "dimension";
         }
@@ -217,7 +219,7 @@ public final class LarvlingDirector {
         }
         KuvaLarvlingEntity larvling = new KuvaLarvlingEntity(level);
         Track t = track(player);
-        if (t.larvling != null && !LichDirector.removed(t.larvling)) {
+        if (t.larvling != null && !isRemoved(t.larvling)) {
             t.larvling.setDead();
         }
         larvling.setup(player.getUniqueID(), LichDirector.randomSeed(player));
@@ -249,7 +251,7 @@ public final class LarvlingDirector {
     @Nullable
     public static KuvaLarvlingEntity larvlingOf(EntityPlayerMP player) {
         Track t = TRACKS.get(player.getUniqueID());
-        return t == null || t.larvling == null || LichDirector.removed(t.larvling) ? null : t.larvling;
+        return t == null || t.larvling == null || isRemoved(t.larvling) ? null : t.larvling;
     }
 
     /** 把计时拨到还剩 {@code ticks}（在线 tick），顺带去掉登录宽限 */

@@ -62,6 +62,7 @@ import java.util.UUID;
 import pers.roinflam.kuvalich.platform.ClientPlatform;
 import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.platform.Services;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
 
 /**
  * 倒地的玄骸 / 奴仆身上的提示，和处决键
@@ -548,7 +549,7 @@ public final class MercyPrompt {
         for (int i = 0, n = DOWNED.size(); i < n; i++) {
             AbstractKuva k = DOWNED.get(i);
             // 幼体的标记在屏幕标注里（LarvlingTag），世界里不画晶体、光束和圆环
-            if (removed(k) || k.getMercyState() != MercyState.DOWNED || k instanceof KuvaLarvlingEntity) {
+            if (isRemoved(k) || k.getMercyState() != MercyState.DOWNED || k instanceof KuvaLarvlingEntity) {
                 continue;
             }
             boolean own = isOwn(k, player);
@@ -790,7 +791,7 @@ public final class MercyPrompt {
         if (cardAlpha <= 0.0F || cardId < 0 || !matricesValid) {
             return;
         }
-        if (!(mc.world.getEntityByID(cardId) instanceof AbstractKuva k) || removed(k)) {
+        if (!(mc.world.getEntityByID(cardId) instanceof AbstractKuva k) || isRemoved(k)) {
             cardAlpha = 0.0F;
             return;
         }
@@ -967,9 +968,5 @@ public final class MercyPrompt {
 
     private static long millis() {
         return Minecraft.getSystemTime();
-    }
-
-    private static boolean removed(Entity e) {
-        return e.isDead;
     }
 }

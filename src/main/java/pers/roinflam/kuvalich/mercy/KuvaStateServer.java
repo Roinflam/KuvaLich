@@ -5,10 +5,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.DamageSource;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.IProjectile;
-import net.minecraft.entity.projectile.EntityFireball;
-import net.minecraft.entity.projectile.EntityLlamaSpit;
-import net.minecraft.entity.projectile.EntityShulkerBullet;
+import pers.roinflam.kuvalich.mc112.damage.DamageTags;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.Vec3d;
@@ -246,7 +243,7 @@ public final class KuvaStateServer {
         Entity direct = source.getImmediateSource();
         AxisAlignedBB box = target.getEntityBoundingBox();
         Vec3d p;
-        if (isProjectile(direct)) {
+        if (DamageTags.isProjectileEntity(direct)) {
             Vec3d at = direct.getPositionVector();
             p = new Vec3d(clamp(at.x, box.minX, box.maxX), clamp(at.y, box.minY, box.maxY), clamp(at.z, box.minZ, box.maxZ));
         } else if (source.getTrueSource() instanceof EntityLivingBase attacker) {
@@ -261,12 +258,6 @@ public final class KuvaStateServer {
         Vec3d chest = target.chest();
         RayTraceResult hit = target.getEntityBoundingBox().calculateIntercept(from, chest);
         return hit == null ? chest : inset(hit.hitVec, chest);
-    }
-
-    // 1.12.2 的火球、羊驼唾沫、潜影贝导弹不实现 IProjectile，1.20.1 它们都是 Projectile
-    private static boolean isProjectile(@Nullable Entity e) {
-        return e instanceof IProjectile || e instanceof EntityFireball
-                || e instanceof EntityLlamaSpit || e instanceof EntityShulkerBullet;
     }
 
     private static Vec3d inset(Vec3d p, Vec3d chest) {

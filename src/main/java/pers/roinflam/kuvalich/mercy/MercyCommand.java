@@ -19,7 +19,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.Entity;
 import net.minecraft.block.Block;
-import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.RayTraceResult;
@@ -45,6 +44,7 @@ import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import pers.roinflam.kuvalich.mc112.jdk.Compat;
+import pers.roinflam.kuvalich.mc112.util.Dimensions;
 
 /**
  * 怜悯之击的管理 / 录像命令 {@code /kuvalich mercy …}，权限 2，正式版也有
@@ -668,7 +668,7 @@ public final class MercyCommand {
     private static int freeze(CommandContext<CommandSourceStack> ctx, boolean frozen) {
         WorldServer level = ctx.getSource().getLevel();
         MercyServer.setFrozen(level, frozen);
-        return ok(ctx, "downed timers in " + dimId(level) + (frozen ? " frozen" : " running again"));
+        return ok(ctx, "downed timers in " + Dimensions.key(level) + (frozen ? " frozen" : " running again"));
     }
 
     private static int reset(CommandContext<CommandSourceStack> ctx) {
@@ -752,15 +752,6 @@ public final class MercyCommand {
             }
         }
         return found;
-    }
-
-    // 1.12.2 没有维度键：原版三个维度照 1.20.1 写成 minecraft:xxx
-    private static String dimId(World world) {
-        DimensionType type = world.provider.getDimensionType();
-        if (type == DimensionType.OVERWORLD || type == DimensionType.NETHER || type == DimensionType.THE_END) {
-            return "minecraft:" + type.getName();
-        }
-        return type.getName();
     }
 
     // ==================== 解析与反馈 ====================

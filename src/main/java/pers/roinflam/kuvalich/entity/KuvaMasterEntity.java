@@ -32,7 +32,6 @@ import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ITeleporter;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -80,6 +79,7 @@ import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import java.util.*;
 import com.github.bsideup.jabel.Desugar;
 import pers.roinflam.kuvalich.mc112.attr.Operation;
+import pers.roinflam.kuvalich.mc112.util.Dimensions;
 
 /**
  * 赤毒玄骸实体
@@ -1410,7 +1410,7 @@ public class KuvaMasterEntity extends AbstractKuva {
             drops.add(new ItemStack(KuvaLichItems.REQUIEM_ULTIMATUM.get(), 1));
         }
 
-        String dim = dimensionKey(this.world);
+        String dim = Dimensions.key(this.world);
 
         // 拆堆和存 NBT 会跑到别的模组的物品代码，账要在动卡之前整份造好
         List<ItemStack> returns = card.getConfiscatedItems();
@@ -1434,15 +1434,6 @@ public class KuvaMasterEntity extends AbstractKuva {
         PlayerLedger.putFinaleTag(player, finale);
 
         return new SuccessResult(generation, this, riddles, usesAfter, lichName, returns.size(), wornOut);
-    }
-
-    // 1.12.2 没有维度键，和玄骸导演记维度的写法一致：原版三个维度写成 minecraft:overworld 这样，别的用维度类型名
-    private static String dimensionKey(World world) {
-        DimensionType type = world.provider.getDimensionType();
-        if (type == DimensionType.OVERWORLD || type == DimensionType.NETHER || type == DimensionType.THE_END) {
-            return "minecraft:" + type.getName();
-        }
-        return type.getName();
     }
 
     /**

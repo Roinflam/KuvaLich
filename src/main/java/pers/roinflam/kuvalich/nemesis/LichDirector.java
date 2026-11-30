@@ -15,7 +15,6 @@ import net.minecraft.world.World;
 import net.minecraft.pathfinding.Path;
 import net.minecraft.pathfinding.PathPoint;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.DimensionType;
 import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -52,6 +51,8 @@ import java.util.Set;
 import java.util.UUID;
 import com.github.bsideup.jabel.Desugar;
 import pers.roinflam.kuvalich.mc112.jdk.Compat;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
+import pers.roinflam.kuvalich.mc112.util.Dimensions;
 
 /**
  * 专属玄骸的服务端导演：每个玩家一只，管诞生、怒气、到场、离场和结局
@@ -352,7 +353,7 @@ public final class LichDirector {
             } else {
                 ServerFxQueue.schedule(departDelay, owner, () -> lich.beginDeparture(reason));
             }
-        } else if (lich.isEntityAlive() && !removed(lich)) {
+        } else if (lich.isEntityAlive() && !isRemoved(lich)) {
             lich.setDead();
         }
     }
@@ -731,7 +732,7 @@ public final class LichDirector {
         WorldServer level = player.getServerWorld();
         net.minecraft.util.ResourceLocation biomeId = level.getBiome(new BlockPos(player)).getRegistryName();
         String biome = biomeId == null ? "" : biomeId.toString();
-        String dim = dimId(level);
+        String dim = Dimensions.key(level);
         card.beginLich(name, seed, weapon, weaponLevel, weaponType, biome, dim);
         card.setLichRage(rage);
 
@@ -904,7 +905,7 @@ public final class LichDirector {
 
     /** 到点时的条件：维度、难度、游戏模式、忙不忙、登录宽限 */
     private static WaitReason waitReason(EntityPlayerMP player, Hunt h, long now) {
-        String dim = dimId(player.world);
+        String dim = Dimensions.key(player.world);
         if (!ModConfig.KUVA_LICH.lichHuntDimensions.get().contains(dim)) {
             return WaitReason.DIMENSION;
         }
@@ -1295,7 +1296,7 @@ public final class LichDirector {
     @Nullable
     private static KuvaMasterEntity liveLich(Hunt h) {
         KuvaMasterEntity lich = h.lich;
-        return lich != null && !removed(lich) ? lich : null;
+        return lich != null && !isRemoved(lich) ? lich : null;
     }
 
     /** 怒气只在「跟踪」「冷却」时变（来找你的路上、在场、离场时都停着），暂停时也不变 */
@@ -1317,23 +1318,6 @@ public final class LichDirector {
                     ? EncounterEnd.PEACEFUL : EncounterEnd.KILLED_OTHER;
             default -> EncounterEnd.UNLOADED;
         };
-    }
-
-    /** 1.20.1 的 isRemoved：1.12.2 卸区块、换维度不置 isDead，按还在不在世界里补上 */
-    static boolean removed(Entity entity) {
-        return entity.isDead || !entity.isAddedToWorld();
-    }
-
-    /**
-     * 1.12.2 没有维度键：原版三个维度照 1.20.1 写成 {@code minecraft:overworld} 这样（配置里的维度名单按这个写），
-     * 别的模组的维度用维度类型的名字
-     */
-    static String dimId(World world) {
-        DimensionType type = world.provider.getDimensionType();
-        if (type == DimensionType.OVERWORLD || type == DimensionType.NETHER || type == DimensionType.THE_END) {
-            return "minecraft:" + type.getName();
-        }
-        return type.getName();
     }
 
     /**

@@ -2,12 +2,15 @@ package pers.roinflam.kuvalich.mc112.damage;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.IProjectile;
+import net.minecraft.entity.item.EntityFireworkRocket;
 import net.minecraft.entity.projectile.EntityFireball;
+import net.minecraft.entity.projectile.EntityFishHook;
 import net.minecraft.entity.projectile.EntityLlamaSpit;
 import net.minecraft.entity.projectile.EntityShulkerBullet;
 import net.minecraft.util.DamageSource;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -91,9 +94,11 @@ public final class DamageTags {
         return type.equals(source.getDamageType());
     }
 
-    // 1.12.2 的凋零骷髅头、羊驼唾沫、潜影贝导弹走的是普通生物伤害，只能看直接来源是什么实体
-    private static boolean isProjectileEntity(Entity immediate) {
-        return immediate instanceof IProjectile || immediate instanceof EntityFireball
-                || immediate instanceof EntityLlamaSpit || immediate instanceof EntityShulkerBullet;
+    // 1.20.1 的 instanceof Projectile。1.12.2 的 IProjectile 只有箭和投掷物实现，火球、羊驼唾沫、潜影贝导弹、
+    // 鱼钩、烟花得逐个补上；凋零骷髅头、羊驼唾沫、潜影贝导弹走的是普通生物伤害，标签也只能靠这个认
+    public static boolean isProjectileEntity(@Nullable Entity entity) {
+        return entity instanceof IProjectile || entity instanceof EntityFireball
+                || entity instanceof EntityLlamaSpit || entity instanceof EntityShulkerBullet
+                || entity instanceof EntityFishHook || entity instanceof EntityFireworkRocket;
     }
 }

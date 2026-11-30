@@ -71,6 +71,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import com.github.bsideup.jabel.Desugar;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
 
 /**
  * 怜悯之击的服务端：倒地、请求校验、处决推进、锁定与无敌、中断与快进
@@ -462,7 +463,7 @@ public final class MercyServer {
         if (target instanceof KuvaMasterEntity lich) {
             downedChanged(lich, true);
             ServerFxQueue.schedule(DOWNED_COMM_DELAY, null, () -> {
-                if (lich.isEntityAlive() && !removed(lich) && lich.getMercyState() == MercyState.DOWNED) {
+                if (lich.isEntityAlive() && !isRemoved(lich) && lich.getMercyState() == MercyState.DOWNED) {
                     sayAs(lich, LichLine.DOWNED, playerByUuid(lich, lich.getMercyQualified()));
                 }
             });
@@ -885,11 +886,6 @@ public final class MercyServer {
         return level.getCollisionBoxes(who, box).isEmpty();
     }
 
-    // 1.12.2 卸区块、换维度不置 isDead，只看它会把已经不在世界里的当成还在
-    private static boolean removed(Entity e) {
-        return e.isDead || !e.isAddedToWorld();
-    }
-
     /** 水平单位向量；长度为 0 时按 {@code fallbackYaw} 的朝向 */
     private static Vec3d horizontalDir(Vec3d d, float fallbackYaw) {
         Vec3d h = new Vec3d(d.x, 0.0D, d.z);
@@ -1024,7 +1020,7 @@ public final class MercyServer {
 
     /** 挣开：下一段满血、护盾回满，进起身；演完自己回到能打的状态 */
     private static void rise(Exec e, KuvaMasterEntity lich) {
-        if (!lich.isEntityAlive() || removed(lich) || lich.getMercyState() != MercyState.EXECUTING) {
+        if (!lich.isEntityAlive() || isRemoved(lich) || lich.getMercyState() != MercyState.EXECUTING) {
             return;
         }
         lich.advanceSegment();
@@ -1062,7 +1058,7 @@ public final class MercyServer {
     /** 目标死亡：玄骸成功收尾放 REQUIEM 消散，奴仆走自己的死亡结算 */
     private static void kill(Exec e) {
         AbstractKuva t = e.target;
-        if (!t.isEntityAlive() || removed(t)) {
+        if (!t.isEntityAlive() || isRemoved(t)) {
             return;
         }
         if (e.lich && t.world instanceof WorldServer level) {
@@ -1212,7 +1208,7 @@ public final class MercyServer {
 
     /** 感化：玄骸化雾离场。不走 beginDeparture，那里会先问 interceptDeparture，这一场还活着会被当成快进拦下 */
     private static void convertLeave(Exec e, KuvaMasterEntity lich) {
-        if (!lich.isEntityAlive() || removed(lich)) {
+        if (!lich.isEntityAlive() || isRemoved(lich)) {
             return;
         }
         e.expectRemoval = true;
@@ -1293,7 +1289,7 @@ public final class MercyServer {
      * 被中断快进时要它自己演一遍赤毒雾离场
      */
     private static void escape(Exec e, KuvaMasterEntity lich, boolean withFx) {
-        if (!lich.isEntityAlive() || removed(lich)) {
+        if (!lich.isEntityAlive() || isRemoved(lich)) {
             return;
         }
         if (lich.getMercyState() != MercyState.LEAVING) {
@@ -1365,7 +1361,7 @@ public final class MercyServer {
                 }
             }
             AbstractKuva t = e.target;
-            if (!t.isEntityAlive() || removed(t)) {
+            if (!t.isEntityAlive() || isRemoved(t)) {
                 return;
             }
             if (!(t instanceof KuvaMasterEntity lich)) {
@@ -1404,7 +1400,7 @@ public final class MercyServer {
                 unlock(e);
             }
         }
-        if (removed(e.target)) {
+        if (isRemoved(e.target)) {
             if (!e.finished && !e.expectRemoval) {
                 interrupt(e, Gone.TARGET_GONE);
             }
@@ -1434,7 +1430,7 @@ public final class MercyServer {
 
     private static boolean executorGone(Exec e) {
         EntityPlayerMP p = e.executor;
-        if (p.hasDisconnected() || removed(p) || !p.isEntityAlive() || p.isSpectator() || p.world != e.target.world) {
+        if (p.hasDisconnected() || isRemoved(p) || !p.isEntityAlive() || p.isSpectator() || p.world != e.target.world) {
             return true;
         }
         return e.age >= ENFORCE_FROM && p.getPositionVector().distanceTo(e.lockPos) > INTERRUPT_DISTANCE;
@@ -1503,7 +1499,7 @@ public final class MercyServer {
         finish(e);
         unlock(e);
         AbstractKuva t = e.target;
-        if (!t.isEntityAlive() || removed(t) || t.getMercyState() != MercyState.EXECUTING) {
+        if (!t.isEntityAlive() || isRemoved(t) || t.getMercyState() != MercyState.EXECUTING) {
             return;
         }
         int floor = ModConfig.KUVA_LICH.mercyResumeFloorSeconds.get() * 20;

@@ -13,6 +13,7 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.client.fx.FxTier;
 import pers.roinflam.kuvalich.utils.Reference;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
 
 /**
  * 本模组客户端放的每个声音都用这个实例
@@ -255,10 +256,6 @@ public class KuvaSoundInstance extends MovingSound {
             this.yPosF = (float) (view.posY + view.getEyeHeight());
             this.zPosF = (float) view.posZ;
         }
-    }
-
-    private static boolean isRemoved(Entity e) {
-        return e.isDead;
     }
 
     // ==================== 每 tick ====================

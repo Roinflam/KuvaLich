@@ -56,6 +56,7 @@ import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
 import java.util.ArrayList;
 import java.util.List;
 import com.github.bsideup.jabel.Desugar;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
 
 /**
  * 玄骸 / 奴仆身上机制的可见反馈：适应性抗性的护壁、「挡住了」、弱点命中、吸血与回血、击退、交战越久越明显的怒意
@@ -1438,11 +1439,6 @@ public final class KuvaStateFx {
             return (lo - o) / d;
         }
         return Double.MAX_VALUE;
-    }
-
-    // 1.12.2 没有 isRemoved：只看 isDead 时区块卸载走的实体不算移除
-    private static boolean isRemoved(Entity e) {
-        return e.isDead || !e.isAddedToWorld();
     }
 
     private static Vec3d vec(Vector3f v) {

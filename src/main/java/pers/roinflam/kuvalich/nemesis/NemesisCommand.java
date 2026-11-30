@@ -44,6 +44,8 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.stream.Stream;
 import pers.roinflam.kuvalich.mc112.jdk.Compat;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
+import pers.roinflam.kuvalich.mc112.util.Dimensions;
 
 /**
  * 专属玄骸的管理 / 录像命令 {@code /kuvalich lich …}，权限 2，正式版也有
@@ -275,7 +277,7 @@ public final class NemesisCommand {
             if (lich != null) {
                 sb.append(", entity #").append(lich.getEntityId()).append(" at ")
                         .append(String.format(Locale.ROOT, "%.1f %.1f %.1f", lich.posX, lich.posY, lich.posZ))
-                        .append(" in ").append(LichDirector.dimId(lich.world))
+                        .append(" in ").append(Dimensions.key(lich.world))
                         .append(", hp=").append(String.format(Locale.ROOT, "%.0f/%.0f", lich.getHealth(), lich.getMaxHealth()))
                         .append(", mercy=").append(lich.getMercyState());
             } else if (view != null && view.spawnAt() >= 0) {
@@ -785,11 +787,6 @@ public final class NemesisCommand {
     private static int reload(CommandContext<CommandSourceStack> ctx) {
         ForgeConfigEvents.reloadNow();
         return ok(ctx, "config reloaded");
-    }
-
-    // 1.12.2 没有 isRemoved：死了、或者已经不在世界里（区块卸掉也算）
-    private static boolean isRemoved(Entity e) {
-        return e.isDead || !e.isAddedToWorld();
     }
 
     private static String shortString(BlockPos pos) {

@@ -19,6 +19,7 @@ import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
 
 /**
  * 加法发光的几何图元：环、弧、光柱、闪光、电弧、连线、大光晕、横向光晕、扫描环
@@ -1182,10 +1183,5 @@ public final class KuvaFxGeometry {
                 ctx.quad(m0, white(rgb, 0.3F), a, m1, white(rgb, 0.3F), a, m1.add(up), rgb, 0.0F, m0.add(up), rgb, 0.0F);
             }
         }
-    }
-
-    // 1.12.2 没有 isRemoved：死了、或者区块卸载后被移出世界都算
-    private static boolean isRemoved(Entity e) {
-        return e.isDead || !e.isAddedToWorld();
     }
 }

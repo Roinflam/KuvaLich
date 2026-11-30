@@ -11,15 +11,9 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.item.EntityFireworkRocket;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.projectile.EntityFireball;
-import net.minecraft.entity.projectile.EntityFishHook;
-import net.minecraft.entity.projectile.EntityLlamaSpit;
-import net.minecraft.entity.projectile.EntityShulkerBullet;
 import net.minecraft.entity.projectile.EntityTippedArrow;
-import net.minecraft.entity.IProjectile;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.init.Enchantments;
 import net.minecraft.world.World;
@@ -774,7 +768,7 @@ public class WeaponCombatHandler {
 
             if (damageSource.getImmediateSource() instanceof EntityTippedArrow) {
                 baseDamage += attributes.getOrDefault("arrowDamage", 0.0);
-            } else if (isProjectileEntity(damageSource.getImmediateSource())) {
+            } else if (DamageTags.isProjectileEntity(damageSource.getImmediateSource())) {
                 baseDamage += attributes.getOrDefault("projectileDamage", 0.0);
             }
 
@@ -1220,14 +1214,6 @@ public class WeaponCombatHandler {
     private static boolean isTaczBullet(DamageSource source) {
         if (source == null || source.getImmediateSource() == null) { return false; }
         return "com.tacz.guns.entity.EntityKineticBullet".equals(source.getImmediateSource().getClass().getName());
-    }
-
-    // 1.20.1 的 Projectile 是所有弹射物的基类；1.12.2 的 IProjectile 只有箭和投掷物实现，火球、羊驼唾沫、
-    // 潜影贝导弹、鱼钩、烟花得逐个补上
-    private static boolean isProjectileEntity(@Nullable Entity entity) {
-        return entity instanceof IProjectile || entity instanceof EntityFireball
-                || entity instanceof EntityLlamaSpit || entity instanceof EntityShulkerBullet
-                || entity instanceof EntityFishHook || entity instanceof EntityFireworkRocket;
     }
 
     /**

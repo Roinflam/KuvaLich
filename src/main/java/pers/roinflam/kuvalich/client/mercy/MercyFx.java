@@ -34,6 +34,7 @@ import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
 
 import java.util.ArrayList;
 import java.util.List;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
 
 /**
  * 倒地和倒地超时消散的画面与声音
@@ -212,7 +213,7 @@ public final class MercyFx {
         float pt = mc.getRenderPartialTicks();
         for (Downed d : DOWNED.values().toArray(new Downed[0])) {
             Entity e = level.getEntityByID(d.id);
-            if (e == null || removed(e)) {
+            if (e == null || isRemoved(e)) {
                 leave(d, 300, false);
                 continue;
             }
@@ -314,9 +315,5 @@ public final class MercyFx {
     private static double dist2(WorldClient level, int id, Vec3d eye) {
         Entity e = level.getEntityByID(id);
         return e == null ? Double.MAX_VALUE : e.getDistanceSq(eye.x, eye.y, eye.z);
-    }
-
-    private static boolean removed(Entity e) {
-        return e.isDead;
     }
 }

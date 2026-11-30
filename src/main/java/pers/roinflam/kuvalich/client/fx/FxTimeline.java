@@ -11,6 +11,7 @@ import pers.roinflam.kuvalich.utils.LogUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
+import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
 
 /**
  * 一段演出的时间轴：到点执行的阶段、定时放的声音。原点和档位由 {@link KuvaFxDirector#start} 给定，
@@ -204,10 +205,5 @@ public final class FxTimeline {
                 LogUtil.error("特效时间轴 " + name + " 在 " + s.ms + " ms 的阶段出错", e);
             }
         }
-    }
-
-    // 1.12.2 没有 isRemoved：死了、或者区块卸载后被移出世界都算
-    private static boolean isRemoved(Entity e) {
-        return e.isDead || !e.isAddedToWorld();
     }
 }
