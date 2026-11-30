@@ -182,6 +182,18 @@ public class WeaponModuleHandler {
 
     // ========== NBT 读写工具方法 / NBT Utility Methods ==========
 
+    /*
+     * getModules 登记表。读出的卡和武器 NBT 里的是同一个对象（1.12.2 的 new ItemStack(tag) 不拷 tag），
+     * 每 tick 都读、拷不起，所以只许读；要改先 copy()。新加调用点确认只读后登记在这里，源码检查照这张表放行：
+     *   module/weapon/WeaponModuleHandler.java      getCachedWeaponAttributes
+     *   module/weapon/WeaponModuleHandler.java      getWeaponAttributes
+     *   module/weapon/WeaponCombatHandler.java      processDamage
+     *   module/weapon/WeaponElementSystem.java      getTriggerElements
+     *   module/weapon/WeaponElementSystem.java      getTriggerElement
+     *   module/weapon/WeaponElementSystem.java      triggerElementEffect
+     *   client/tooltip/WeaponPanelComposer.java     compose
+     *   client/gui/guide/GuideLookup.java           ctrlTakenByPanel
+     */
     public static List<ItemStack> getModules(ItemStack weaponItemStack) {
         List<ItemStack> modules = KuvaItemData.readRaw(weaponItemStack, nbt -> {
             List<ItemStack> itemStacks = new ArrayList<>();

@@ -9,6 +9,8 @@
 4. 不许 addItemStackToInventory、inventory.add(、ItemHandlerHelper.giveItemToPlayer：前两个在创造模式放不下时
    把剩下的清零，后一个把传进去的对象本身塞进背包。给玩家东西走 InventoryUtil.giveOrDrop。全树都查。
 5. 模组卡的类型字段（kuvalich_modules 里的 "type"）只许 AbstractModule.setType 写：老卡靠这一处写格式戳认出来。
+6. WeaponModuleHandler.getModules 只许在它上方登记表里写的「文件 方法」里调：读出的卡和武器 NBT 里的是同一个对象，
+   新调用点要先确认只读、再登记。
 
 用法：python tools/check/check_source_rules.py [仓库根目录]，有问题时逐行列出、退出码 1。
 """
@@ -19,7 +21,7 @@ import sys
 PKG = "src/main/java/pers/roinflam/kuvalich"
 
 SHELL_DIRS = ("forge/", "mc112/", "mixin/")
-SHELL_FILES = {"KuvaLich.java"}
+SHELL_FILES = {"KuvaLich.java", "event/BookGiveHandler.java"}
 TAG_FREE_DIRS = ("forge/", "mc112/")
 ITEM_DATA_FILES = {"utils/KuvaItemData.java", "utils/KuvaStackIO.java"}
 TYPE_WRITER = ("base/item/AbstractModule.java", "setType")
@@ -39,6 +41,11 @@ ITEM_TAG_CALL = re.compile(
 READ_RAW_CALL = re.compile(r"\bKuvaItemData\s*(?:\.|::)\s*readRaw\b|(?<![\w.:])readRaw\s*\(")
 READ_RAW_TABLE = re.compile(r"readRaw 登记表.*?\*/", re.S)
 READ_RAW_ROW = re.compile(r"^\s*\*\s+([\w/]+\.java)\s+(\w+)", re.M)
+MODULES_HOME = "module/weapon/WeaponModuleHandler.java"
+MODULES_CALL = re.compile(r"\bWeaponModuleHandler\s*(?:\.|::)\s*getModules\b")
+# 后面跟着参数表和 { 的是方法声明本身
+MODULES_LOCAL_CALL = re.compile(r"(?<![\w.:])getModules\s*\((?![^;{}()]*\)\s*\{)")
+MODULES_TABLE = re.compile(r"getModules 登记表.*?\*/", re.S)
 
 BANNED_CALLS = [
     (re.compile(r"\baddItemStackToInventory\b"), "addItemStackToInventory"),
@@ -77,18 +84,18 @@ def enclosing_method(code, index):
     return name
 
 
-def read_raw_allowed(src_root):
-    path = os.path.join(src_root, "utils", "KuvaItemData.java")
+def table_rows(src_root, rel, table_pattern):
+    path = os.path.join(src_root, *rel.split("/"))
     allowed = set()
     if os.path.isfile(path):
         with open(path, encoding="utf-8") as f:
-            table = READ_RAW_TABLE.search(f.read())
+            table = table_pattern.search(f.read())
         if table:
             allowed = {f"{file} {method}" for file, method in READ_RAW_ROW.findall(table.group(0))}
     return allowed
 
 
-def check_file(rel, raw, allowed, problems):
+def check_file(rel, raw, allowed, modules_allowed, problems):
     code = strip(raw)
     in_shell = rel.startswith(SHELL_DIRS) or rel in SHELL_FILES
 
@@ -114,6 +121,15 @@ def check_file(rel, raw, allowed, problems):
                 continue
             problems.append(f"{rel}:{line_of(code, m.start())}: readRaw 只许登记过的调用点用（{method or '?'} 不在 KuvaItemData.readRaw 上方的登记表里）")
 
+    calls = list(MODULES_CALL.finditer(code))
+    if rel == MODULES_HOME:
+        calls += [m for m in MODULES_LOCAL_CALL.finditer(code) if enclosing_method(code, m.start()) != "getModules"]
+    for m in calls:
+        method = enclosing_method(code, m.start())
+        if f"{rel} {method}" not in modules_allowed:
+            problems.append(f"{rel}:{line_of(code, m.start())}: WeaponModuleHandler.getModules 读出的卡和武器共用 NBT，"
+                            f"只读的调用点登记进它上方的登记表（{method or '?'} 不在表里）")
+
     for pattern, name in BANNED_CALLS:
         for m in pattern.finditer(code):
             problems.append(f"{rel}:{line_of(code, m.start())}: 不许用 {name}（会吞物品），给玩家东西走 InventoryUtil.giveOrDrop")
@@ -131,7 +147,8 @@ def main():
     if not os.path.isdir(src_root):
         print(f"找不到源码目录：{src_root}", file=sys.stderr)
         return 2
-    allowed = read_raw_allowed(src_root)
+    allowed = table_rows(src_root, "utils/KuvaItemData.java", READ_RAW_TABLE)
+    modules_allowed = table_rows(src_root, MODULES_HOME, MODULES_TABLE)
     problems = []
     for dirpath, _, files in os.walk(src_root):
         for name in files:
@@ -140,7 +157,7 @@ def main():
             path = os.path.join(dirpath, name)
             rel = os.path.relpath(path, src_root).replace(os.sep, "/")
             with open(path, encoding="utf-8") as f:
-                check_file(rel, f.read(), allowed, problems)
+                check_file(rel, f.read(), allowed, modules_allowed, problems)
     for p in sorted(problems):
         print(p)
     if problems:

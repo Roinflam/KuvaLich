@@ -64,6 +64,9 @@ dependencies {
     // MixinExtras 的处理器要排在 CleanMix 前面，先把自己的注入注解登记进去，映射表里才有它们
     javacPlugins fileTree(dir: 'dependencies/ap', include: 'mixinextras-*.jar')
     javacPlugins fileTree(dir: 'dependencies/ap', include: '*.jar', exclude: 'mixinextras-*.jar')
+
+    // JUnit 5.10.5 和 JUnit 4.13.2（含 hamcrest-core）也放 dependencies/test/，不走仓库
+    testCompile fileTree(dir: 'dependencies/test', include: '*.jar')
 }
 
 sourceSets {
@@ -139,6 +142,29 @@ tasks.withType(JavaCompile) { t ->
     }
 }
 
+// 源码规则（写在 tools/check/check_source_rules.py 开头）编译前查，不过就停
+task checkSourceRules(type: Exec) {
+    def stamp = file("$buildDir/checkSourceRules.ok")
+    inputs.dir 'src/main/java'
+    inputs.file 'tools/check/check_source_rules.py'
+    outputs.file stamp
+    environment 'PYTHONIOENCODING', 'utf-8'
+    commandLine project.findProperty('python') ?: 'python', 'tools/check/check_source_rules.py', projectDir
+    doLast { stamp.text = 'ok' }
+}
+compileJava.dependsOn checkSourceRules
+
+// 测试里 JUnit 5 和 JUnit 4 的写法都有：test 走 JUnit 平台，JUnit 4 的另起一个任务，跑 test 时先跑它
+test {
+    useJUnitPlatform()
+}
+task testJUnit4(type: Test) {
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnit()
+}
+test.dependsOn testJUnit4
+
 jar {
     // 没有注入类时注解处理器不出映射表，补一份空的，免得两份注入配置找不到
     doFirst {
@@ -148,6 +174,11 @@ jar {
         }
     }
     from(refmapFile)
+    // 内嵌的 Brigadier 是 MIT 许可，许可证随 jar 发
+    from('src/main/java/pers/roinflam/kuvalich/mc112/command/brigadier/LICENSE') {
+        into 'META-INF'
+        rename { 'LICENSE-brigadier.txt' }
+    }
     manifest {
         attributes([
                 "Specification-Title"     : "KuvaLich",
