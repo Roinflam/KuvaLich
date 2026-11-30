@@ -370,13 +370,21 @@ public final class NemesisExtraTests {
         h.assertTrue(java.util.Arrays.equals(d.stats().affinityPct(), traits.affinityPercents())
                 && d.stats().skills() == traits.packedTiers() && d.stats().health() == (int) Math.round(traits.maxHealth),
                 "档案面板照同一个函数");
-        // 测试服的 tick 跑得比真实时间快，限流按真实时间算，所以按真实时间等
+        // 限流按真实时间算。1.21.1 的测试服空转时一 tick 不到 1 ms，按 tick 干等会先撞上超时，所以直接睡过去
         long sentAt = Util.getMillis();
         h.startSequence()
-                .thenWaitUntil(() -> h.assertTrue(Util.getMillis() - sentAt > 600L, "等过 500 ms"))
                 .thenExecute(() -> {
+                    long left = 600L - (Util.getMillis() - sentAt);
+                    if (left > 0L) {
+                        try {
+                            Thread.sleep(left);
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                        }
+                    }
+                    drain(p);
                     request(p);
-                    h.assertTrue(archives(p).size() == 1, "过了 500 ms 应当再回一次");
+                    h.assertTrue(archives(p).size() == 1, "过了 500 ms 应当再回一次（已过 " + (Util.getMillis() - sentAt) + " ms）");
                 })
                 .thenSucceed();
     }

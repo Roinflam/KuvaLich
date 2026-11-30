@@ -51,6 +51,10 @@ import java.util.function.IntFunction;
  *
  * <p>格子那两组另记 setChanged、onTake，和 onContentsChanged 排在同一个列表里比先后。</p>
  *
+ * <p>对照组是 NeoForge 21.1 的 ItemStackHandler / SlotItemHandler 退回 1.20.1 Forge 写法的三处（{@link Handler1201}、
+ * {@link Slot1201}）：格子上限 64（NeoForge 21.1 改成 99）、叠堆时空的自定义数据和没有算一样、
+ * getMaxStackSize(物品) 先把格子写空再模拟放入。自写的这套照的是 1.20.1，不跟 NeoForge 21.1 的改动。</p>
+ *
  * <p>每个配置跑一个固定种子加 4 个派生种子，换基准种子加 {@code -Dkuvalich.itemDiffSeed=<数>}。每个种子的全程记录写进
  * {@code <服务端目录>/kuvalich-diff/<配置>-<序号>.txt}；对不上时报种子、第几步、两边的结果和最近的操作。</p>
  */
@@ -117,10 +121,10 @@ public final class ItemHandlerDiffTests {
         List<Slot> vanilla = List.of(new Slot(inv, 0, 0, 0), new Slot(inv, 9, 0, 0),
                 new Slot(box, 0, 0, 0), new Slot(box, 1, 0, 0), new Slot(box2, 0, 0, 0));
 
-        ItemStackHandler fa = new ItemStackHandler(2);
-        ItemStackHandler fb = new ItemStackHandler(1);
-        List<Slot> forge = new ArrayList<>(List.of(new SlotItemHandler(fa, 0, 0, 0), new SlotItemHandler(fa, 1, 0, 0),
-                new SlotItemHandler(fb, 0, 0, 0)));
+        ItemStackHandler fa = new Handler1201(2);
+        ItemStackHandler fb = new Handler1201(1);
+        List<Slot> forge = new ArrayList<>(List.of(new Slot1201(fa, 0, 0, 0), new Slot1201(fa, 1, 0, 0),
+                new Slot1201(fb, 0, 0, 0)));
         forge.addAll(vanilla);
 
         KuvaItemHandler ka = new KuvaItemHandler(2);
@@ -145,7 +149,7 @@ public final class ItemHandlerDiffTests {
         // 容器是类级共用的：之后新造的格子（别的物品栏、别的界面）拿到的还是同一个
         Container shared = kuva.get(0).container;
         Slot later = new KuvaHandlerSlot(new KuvaItemHandler(3), 2, 0, 0);
-        Slot laterForge = new SlotItemHandler(new ItemStackHandler(3), 2, 0, 0);
+        Slot laterForge = new Slot1201(new Handler1201(3), 2, 0, 0);
         if (later.container != shared || laterForge.container != forge.get(0).container) {
             h.fail("后造的格子没拿到同一个共用容器：新 " + (later.container == shared)
                     + "，Forge " + (laterForge.container == forge.get(0).container));
@@ -213,8 +217,7 @@ public final class ItemHandlerDiffTests {
     private static String compareStackRule(Spec sa, Spec sb) {
         ItemStack a = sa.build();
         ItemStack b = sb.build();
-        // NeoForge 1.21.1 删了 ItemHandlerHelper.canItemStacksStack，ItemStackHandler 叠堆时是先看格子非空、再比这个
-        boolean forge = !a.isEmpty() && ItemStack.isSameItemSameComponents(a, b);
+        boolean forge = !a.isEmpty() && Handler1201.canStack(a, b);
         boolean kuva = KuvaItemHandler.canItemStacksStack(a, b);
         return forge == kuva ? null : "叠堆判定不一样：" + sa + " 对 " + sb + "，Forge " + forge + "，新 " + kuva;
     }
@@ -678,7 +681,106 @@ public final class ItemHandlerDiffTests {
         };
     }
 
-    private static final class ForgeH extends ItemStackHandler implements H {
+    /**
+     * NeoForge 21.1 的 ItemStackHandler 退回 1.20.1 Forge：上限 64；叠堆判定用 1.20.1 的 canItemStacksStack，
+     * 那时空标签算没有标签（hasTag 看的是非空），1.21.1 的 isSameItemSameComponents 把空的自定义数据当成一个组件。
+     * insertItem 照 NeoForge 21.1 原样抄，只换了叠堆判定这一行。
+     */
+    private static class Handler1201 extends ItemStackHandler {
+
+        Handler1201() {
+            super();
+        }
+
+        Handler1201(int size) {
+            super(size);
+        }
+
+        Handler1201(NonNullList<ItemStack> list) {
+            super(list);
+        }
+
+        static boolean canStack(ItemStack a, ItemStack b) {
+            return ItemStack.isSameItemSameComponents(dropEmptyData(a), dropEmptyData(b));
+        }
+
+        private static ItemStack dropEmptyData(ItemStack s) {
+            CustomData data = s.get(DataComponents.CUSTOM_DATA);
+            if (data == null || !data.isEmpty()) {
+                return s;
+            }
+            ItemStack copy = s.copy();
+            copy.remove(DataComponents.CUSTOM_DATA);
+            return copy;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 64;
+        }
+
+        @Override
+        public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+            if (stack.isEmpty())
+                return ItemStack.EMPTY;
+
+            if (!isItemValid(slot, stack))
+                return stack;
+
+            validateSlotIndex(slot);
+
+            ItemStack existing = this.stacks.get(slot);
+
+            int limit = getStackLimit(slot, stack);
+
+            if (!existing.isEmpty()) {
+                if (!canStack(stack, existing))
+                    return stack;
+
+                limit -= existing.getCount();
+            }
+
+            if (limit <= 0)
+                return stack;
+
+            boolean reachedLimit = stack.getCount() > limit;
+
+            if (!simulate) {
+                if (existing.isEmpty()) {
+                    this.stacks.set(slot, reachedLimit ? stack.copyWithCount(limit) : stack);
+                } else {
+                    existing.grow(reachedLimit ? limit : stack.getCount());
+                }
+                onContentsChanged(slot);
+            }
+
+            return reachedLimit ? stack.copyWithCount(stack.getCount() - limit) : ItemStack.EMPTY;
+        }
+    }
+
+    /** NeoForge 21.1 的 SlotItemHandler 退回 1.20.1 Forge 的 getMaxStackSize(物品)：格子先写空、模拟放一整组、再写回 */
+    private static class Slot1201 extends SlotItemHandler {
+
+        Slot1201(ItemStackHandler handler, int index, int x, int y) {
+            super(handler, index, x, y);
+        }
+
+        @Override
+        public int getMaxStackSize(@NotNull ItemStack stack) {
+            ItemStack maxAdd = stack.copy();
+            int maxInput = stack.getMaxStackSize();
+            maxAdd.setCount(maxInput);
+
+            ItemStackHandler handler = (ItemStackHandler) this.getItemHandler();
+            ItemStack currentStack = handler.getStackInSlot(getSlotIndex());
+            handler.setStackInSlot(getSlotIndex(), ItemStack.EMPTY);
+            ItemStack remainder = handler.insertItem(getSlotIndex(), maxAdd, true);
+            handler.setStackInSlot(getSlotIndex(), currentStack);
+            return maxInput - remainder.getCount();
+        }
+    }
+
+    private static final class ForgeH extends Handler1201 implements H {
         private final boolean rules;
         private final List<Cb> cb;
 
@@ -956,7 +1058,7 @@ public final class ItemHandlerDiffTests {
                 this.h = fh;
                 this.slots = new Slot[c.slots() ? fh.getSlots() : 0];
                 for (int i = 0; i < slots.length; i++) {
-                    slots[i] = new SlotItemHandler(fh, i, 0, 0) {
+                    slots[i] = new Slot1201(fh, i, 0, 0) {
                         @Override
                         public void setChanged() {
                             slotEvent("setChanged", getContainerSlot(), null);

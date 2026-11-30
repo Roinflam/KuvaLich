@@ -60,6 +60,7 @@ import pers.roinflam.kuvalich.bus.event.EntityTickEvent;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.capability.WarframeModules;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.data.PlayerDataIO;
 import pers.roinflam.kuvalich.ephemera.EphemeraItem;
 import pers.roinflam.kuvalich.ephemera.EphemeraType;
 import pers.roinflam.kuvalich.init.KuvaLichBlocks;
@@ -69,6 +70,7 @@ import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeRivenModule;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
+import pers.roinflam.kuvalich.module.warframe.AbsorptionShield;
 import pers.roinflam.kuvalich.nemesis.Finale;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
@@ -107,6 +109,7 @@ public final class LogicGoldenTests {
     private static final String DAMAGE = "kl_logic_damage";
     private static final String ENTITIES = "kl_logic_entities";
     private static final String SAVES = "kl_logic_saves";
+    private static final String BUS = "kl_logic_bus";
     private static final String GUIDE_FLAG = Reference.MOD_ID + ":guidebook_v2_given";
     private static final String WEAPON_MODULES = Reference.MOD_ID + "_weaponModules";
 
@@ -468,6 +471,21 @@ public final class LogicGoldenTests {
                 continue;
             }
             CompoundTag oldTag = readSnbt(h, old);
+            if (!oldTag.getCompound(PlayerDataIO.ROOT).contains(PlayerDataIO.DATA_VERSION)) {
+                // 1.20.1 Fabric 版存的：键名一样，物品格式不一样，子树逐字比不了。比读出来的逻辑值：
+                // 和这一版刚造的同一份数据一样，读进来存一遍再读也一样
+                ServerPlayer like = f.contains("full") ? full : empty;
+                ServerPlayer first = loadAs(h, like, upgraded(oldTag));
+                ServerPlayer second = loadAs(h, like, first.saveWithoutId(new CompoundTag()));
+                String want = logicOf(like);
+                String got = logicOf(first);
+                h.assertTrue(want.equals(got), "1.20.1 基准存档 " + f + " 读出来的逻辑值和这一版不一样\n这一版\n" + want + "\n读出来\n" + got);
+                h.assertTrue(want.equals(logicOf(second)), "1.20.1 基准存档 " + f + " 读进来存一遍再读，逻辑值变了");
+                h.assertTrue(!first.saveWithoutId(new CompoundTag()).getCompound(PlayerDataIO.ROOT).contains(PlayerDataIO.LEGACY_RAW),
+                        "1.20.1 基准存档 " + f + " 整棵读不出");
+                LogUtil.info("LogicGoldenTests 1.20.1 基准存档 " + f + " 读出来的逻辑值一致");
+                continue;
+            }
             CompoundTag again = reload(h, full, oldTag);
             h.assertTrue(same(oldTag, again, "KuvaLich"),
                     "基准存档 " + f + " 读回再存丢了东西\n旧 " + oldTag.get("KuvaLich") + "\n新 " + again.get("KuvaLich"));
@@ -489,6 +507,19 @@ public final class LogicGoldenTests {
         like.getAdvancements().setPlayer(like);
         back.load(saved);
         return back.saveWithoutId(new CompoundTag());
+    }
+
+    private static ServerPlayer loadAs(GameTestHelper h, ServerPlayer like, CompoundTag saved) {
+        ServerPlayer back = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), like.getGameProfile(), ClientInformation.createDefault());
+        back.load(saved);
+        like.getAdvancements().setPlayer(like);
+        return back;
+    }
+
+    private static String logicOf(ServerPlayer p) {
+        LogicText t = new LogicText("-").alias(p.getUUID(), "玩家");
+        exportPlayer(t, "玩家", p);
+        return t.text();
     }
 
     private static boolean same(CompoundTag a, CompoundTag b, String key) {
@@ -775,7 +806,7 @@ public final class LogicGoldenTests {
                     new Target("僵尸", e -> {
                     }, true),
                     new Target("僵尸+铁胸甲", e -> e.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE)), true),
-                    new Target("僵尸+吸收4", e -> e.setAbsorptionAmount(4.0F), true));
+                    new Target("僵尸+吸收4", e -> AbsorptionShield.grant(e, 4.0F), true));
             for (Weapon w : weapons) {
                 for (Target t : targets) {
                     p.setItemInHand(InteractionHand.MAIN_HAND, w.stack().get());
@@ -837,7 +868,8 @@ public final class LogicGoldenTests {
             ItemStack fall = module(KuvaLichItems.WARFRAME_COMMON_MODULE.get(), "streamline", "fallProtection", 0.5D, 0);
             modules(shielded).setOne(shield);
             modules(shielded).setTwo(fall);
-            shielded.setAbsorptionAmount(6.0F);
+            // 1.21.1 的吸收值夹在最大吸收量属性上，直接设会是 0，照护盾的写法先抬上限
+            AbsorptionShield.grant(shielded, 6.0F);
             shielded.setHealth(20.0F);
             // 生物打玩家按难度缩放，两端测试服的难度不一样，这里用通用伤害
             out.line("通用 4 → 玩家（护盾卡、吸收6）| " + hit(shielded, shielded.damageSources().generic(), 4.0F));
@@ -875,6 +907,24 @@ public final class LogicGoldenTests {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("改不了蓄力", e);
         }
+    }
+
+    // ==================== 自带总线的监听表 ====================
+
+    /**
+     * 自带总线上登记的全部监听，格式同 {@code KuvaBus.dump()}（listenerdump 在 1.20.1 专用服上导出的 ownbus 快照也是这个），
+     * 测试自己挂的监听去掉。单独一个 batch，别的测试临时挂的监听不会混进来。
+     */
+    @GameTest(template = "empty", batch = BUS, timeoutTicks = 20)
+    public static void listenerTable(GameTestHelper h) {
+        LogicText out = new LogicText("Listeners");
+        for (String line : KuvaBus.dump()) {
+            if (!line.contains(".gametest.")) {
+                out.line(line);
+            }
+        }
+        out.write(h.getLevel().getServer());
+        h.succeed();
     }
 
     // ==================== 实体与经验 ====================

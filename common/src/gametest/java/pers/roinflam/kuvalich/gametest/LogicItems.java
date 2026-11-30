@@ -41,7 +41,7 @@ import java.util.TreeMap;
 /**
  * 物品的逻辑值：id、数量、名字、耐久、附魔，加上物品数据里剩下的键值，写成一行和存法无关的文本。
  *
- * <p>数值不分 byte / int / long、float / double，空的复合和列表不写，嵌在数据里的物品也按逻辑值写。
+ * <p>数值不分 byte / int / long、float / double，空的列表不写，空的复合当空物品写，嵌在数据里的物品也按逻辑值写。
  * 这样同一件物品不管存成旧 NBT 还是 1.21.1 的组件，读出来的文本应当一样。
  * 只读不写：所有取值都在拷贝上做。</p>
  *
@@ -54,6 +54,9 @@ public final class LogicItems {
     /** 这些键在 1.21.1 都挪成了单独的组件，逻辑值里单独列，不算进数据 */
     private static final Set<String> OWN_FIELDS = Set.of("Damage", "Enchantments", "StoredEnchantments", "RepairCost",
             "Unbreakable", "HideFlags", "CustomModelData", "AttributeModifiers", "display");
+    /** 玩家数据里存单个物品的键：安魂卡三格、战甲八格加幻纹格 */
+    private static final Set<String> ITEM_SLOT_KEYS = Set.of("oneCard", "twoCard", "threeCard",
+            "one", "two", "three", "four", "five", "six", "seven", "eight", "ephemera");
     // GeckoLib 播过动画就写进去的全服自增编号，两次跑不一样
     private static final Set<String> UNSTABLE = Set.of("GeckoLibID");
     /** 上面单列过、或者按数据写的组件；剩下的进「组件」 */
@@ -240,6 +243,11 @@ public final class LogicItems {
                 return;
             }
             if (c.isEmpty()) {
+                // 1.21.1 的空物品存成空 compound（KuvaStackIO.save），1.20.1 存的是数量 0 的空气，两边都写成空物品。
+                // 空的 compound 不一定是物品（moduleMastery 这种空表），按键名认安魂卡槽和战甲槽，列表里的一律当物品
+                if (path.endsWith("]") || ITEM_SLOT_KEYS.contains(path.substring(path.lastIndexOf('.') + 1))) {
+                    out.put(path, "<->");
+                }
                 return;
             }
             for (String k : c.getAllKeys()) {
@@ -249,11 +257,7 @@ public final class LogicItems {
             for (int i = 0; i < list.size(); i++) {
                 Tag e = list.get(i);
                 String p = path + "[" + i + "]";
-                if (e instanceof CompoundTag c && c.isEmpty()) {
-                    out.put(p, "-");
-                } else {
-                    flatten(p, e, out);
-                }
+                flatten(p, e, out);
             }
         } else if (t instanceof CollectionTag<?>) {
             // 数组（UUID 的 [I;…] 之类）照 NBT 原文写，这样 UUID 别名换得上

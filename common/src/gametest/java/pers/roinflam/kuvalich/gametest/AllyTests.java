@@ -196,6 +196,8 @@ public final class AllyTests {
             h.assertTrue(!AllyGoals.isFoe(ally, p) && !AllyGoals.isFoe(ally, other) && !AllyGoals.isFoe(ally, wolf),
                     "玩家、宠物都不是它的敌人");
             h.assertTrue(AllyGoals.isFoe(ally, z), "尸壳是敌人");
+            // 测试过了实体也不清，盟友会追过去把它打死，腐肉掉进隔壁 knockedOutLeavesNoDrops 的范围
+            z.discard();
             h.succeed();
         });
     }
@@ -204,20 +206,28 @@ public final class AllyTests {
     public static void knockedOutLeavesNoDrops(GameTestHelper h) {
         ServerPlayer p = allyPlayer(h);
         KuvaMasterEntity ally = summoned(h, p, "Mok Teral");
-        AABB box = new AABB(ally.blockPosition()).inflate(10.0D);
         h.runAfterDelay(KuvaMasterEntity.APPEAR_GRACE_TICKS + 2, () -> {
             Husk z = husk(h, ally.position().add(2.0D, 0.0D, 0.0D), false);
             // 单次伤害有软上限，先把血压到 1 再打
             ally.setHealth(1.0F);
             ally.invulnerableTime = 0;
             ally.hurt(ally.damageSources().mobAttack(z), 50.0F);
+            z.discard();
             h.assertTrue(ally.isAlive() && ally.isDeparting(), "血量到 0 应当是退去，不是死");
             h.assertTrue(ally.getMercyState() == MercyState.NONE, "盟友不进倒地");
             h.runAfterDelay(KuvaMasterEntity.DEPART_TICKS + 3, () -> {
                 h.assertTrue(ally.isRemoved(), "退去演完应当移除");
                 h.assertTrue(AllyDirector.presentOf(p.getUUID()) == null, "移除后导演那边的在场应当清掉");
-                h.assertTrue(count(h, ItemEntity.class, box) == 0 && count(h, ExperienceOrb.class, box) == 0,
-                        "不掉东西、不掉经验");
+                // 只看它退去的地方附近：隔壁场地离得近，那边打死的怪掉的腐肉会落进 10 格的范围
+                AABB box = ally.getBoundingBox().inflate(4.0D);
+                List<Entity> left = new ArrayList<>(h.getLevel().getEntitiesOfClass(ItemEntity.class, box));
+                left.addAll(h.getLevel().getEntitiesOfClass(ExperienceOrb.class, box));
+                StringBuilder seen = new StringBuilder();
+                for (Entity e : left) {
+                    seen.append(' ').append(e instanceof ItemEntity it ? it.getItem().toString() : e.getType().toShortString())
+                            .append('@').append(e.position().subtract(ally.position())).append(" age=").append(e.tickCount);
+                }
+                h.assertTrue(left.isEmpty(), "不掉东西、不掉经验：" + seen);
                 h.assertTrue(PlayerLedger.getAllies(p).size() == 1, "被打倒不影响名册");
                 h.succeed();
             });

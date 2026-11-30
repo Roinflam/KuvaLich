@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EndPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.jetbrains.annotations.Nullable;
@@ -69,6 +71,7 @@ public final class KuvaTestKit {
 
     /** 本批次造出来的测试玩家，收尾时移出玩家列表 */
     private static final List<ServerPlayer> PLAYERS = new ArrayList<>();
+    private static final int TICK_MARGIN_CHUNKS = 2;
     /** 改过的配置，收尾时按相反顺序改回 */
     private static final List<Runnable> RESTORES = new ArrayList<>();
     private static int counter;
@@ -178,7 +181,26 @@ public final class KuvaTestKit {
         Vec3 at = h.absoluteVec(new Vec3(size.getX() / 2.0D, 1.0D, size.getZ() / 2.0D));
         player.teleportTo(level, at.x, at.y, at.z, 0.0F, 0.0F);
         PLAYERS.add(player);
+        keepTicking(h);
         return player;
+    }
+
+    /**
+     * 1.21.1 的测试服把测试摆在离出生点很远的随机位置，只有结构压到的区块跑实体 tick（测试玩家不跑 tick，不带区块）。
+     * 玄骸召到身前、挪出盒子就停住了。1.20.1 的测试挨着出生点，整片都在跑，这里把结构四周也强制加载。
+     */
+    public static void keepTicking(GameTestHelper h) {
+        AABB box = h.getBounds();
+        int x0 = (Mth.floor(box.minX) >> 4) - TICK_MARGIN_CHUNKS;
+        int x1 = (Mth.floor(box.maxX) >> 4) + TICK_MARGIN_CHUNKS;
+        int z0 = (Mth.floor(box.minZ) >> 4) - TICK_MARGIN_CHUNKS;
+        int z1 = (Mth.floor(box.maxZ) >> 4) + TICK_MARGIN_CHUNKS;
+        ServerLevel level = h.getLevel();
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                level.setChunkForced(x, z, true);
+            }
+        }
     }
 
     /** 结构的尺寸（格数）。GameTestHelper 没有公开尺寸，这里遍历结构里的方块位置取最大值 */
