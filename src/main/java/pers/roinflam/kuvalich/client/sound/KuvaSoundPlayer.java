@@ -27,7 +27,7 @@ import java.util.Map;
 public final class KuvaSoundPlayer {
 
     private static final Map<String, Long> GATES = new HashMap<>();
-    private static final Random RANDOM = Random.create();
+    private static final Random RANDOM = new Random();
 
     private KuvaSoundPlayer() {
     }
@@ -68,7 +68,7 @@ public final class KuvaSoundPlayer {
 
     /** 立刻播放 */
     public static KuvaSoundInstance play(KuvaSoundInstance sound) {
-        Minecraft.getMinecraft().getSoundHandler().play(sound);
+        Minecraft.getMinecraft().getSoundHandler().playSound(sound);
         return sound;
     }
 
@@ -77,7 +77,7 @@ public final class KuvaSoundPlayer {
         if (ticks <= 0) {
             return play(sound);
         }
-        Minecraft.getMinecraft().getSoundHandler().playDelayed(sound, ticks);
+        Minecraft.getMinecraft().getSoundHandler().playDelayedSound(sound, ticks);
         return sound;
     }
 

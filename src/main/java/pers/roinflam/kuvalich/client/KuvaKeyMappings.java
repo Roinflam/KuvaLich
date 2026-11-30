@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.client;
 
 import net.minecraft.client.settings.KeyBinding;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.input.Keyboard;
 import pers.roinflam.kuvalich.client.mercy.MercyPrompt;
 import pers.roinflam.kuvalich.platform.ClientPlatform.KeyDef;
 import pers.roinflam.kuvalich.platform.ClientPlatform.KeyScope;
@@ -30,11 +30,11 @@ public final class KuvaKeyMappings {
 
     /** 玄骸档案（只在灭骸之扉和档案界面里认） */
     public static final KeyBinding ARCHIVE = Services.client().keyMapping(new KeyDef("key.kuvalich.lich_archive",
-            GLFW.GLFW_KEY_K, CATEGORY, KeyScope.GUI, null, false));
+            Keyboard.KEY_K, CATEGORY, KeyScope.GUI, null, false));
 
     /** 怜悯之击（只在有目标可处决时激活） */
     public static final KeyBinding MERCY = Services.client().keyMapping(new KeyDef("key.kuvalich.mercy",
-            GLFW.GLFW_KEY_X, CATEGORY, KeyScope.IN_GAME_WHEN, MercyPrompt::mercyKeyActive, true));
+            Keyboard.KEY_X, CATEGORY, KeyScope.IN_GAME_WHEN, MercyPrompt::mercyKeyActive, true));
 
     private KuvaKeyMappings() {
     }

@@ -5,6 +5,9 @@ import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.ISound;
+import net.minecraft.client.audio.ITickableSound;
+import net.minecraft.client.audio.SoundHandler;
+import net.minecraft.client.audio.SoundManager;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import pers.roinflam.kuvalich.mc112.math.Mth;
@@ -15,13 +18,19 @@ import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.client.fx.FxTier;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
+import pers.roinflam.kuvalich.mc112.util.Reflect;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
+import paulscode.sound.SoundSystem;
+
+import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
@@ -48,6 +57,9 @@ import java.util.WeakHashMap;
  *
  * <p>所有声音的最终音量都在声音引擎的音量计算出口乘上 {@link #gainFor}（{@code MixinSoundEngineMixer}）。
  * 时间走导演的单调时钟，游戏暂停时曲线也停。</p>
+ *
+ * <p>1.12.2：不注入。本模组的实例在 {@link KuvaSoundInstance#getVolume} 里乘；别的声音不换对象（原版按对象认音乐、唱片还在不在放），
+ * 每个客户端 tick 末尾遍历声音管理器里在放的声音，直接改声音系统里那个声道的音量。新开播的别的声音头一个 tick 是原音量。</p>
  *
  * <p>自己订阅事件的客户端类必须写 {@code side = CLIENT}，不然专用服上照样会被扫描登记，
  * 一加载就因为客户端类不存在而崩。</p>
@@ -128,7 +140,7 @@ public final class KuvaMixer {
         FxTier tier = sound.tier();
         float target = 1.0F;
         if ((tier == FxTier.B || tier == FxTier.C) && !sound.isRelative()
-                && KuvaFxDirector.heroActiveNear(sound.getX(), sound.getY(), sound.getZ())) {
+                && KuvaFxDirector.heroActiveNear(sound.getXPosF(), sound.getYPosF(), sound.getZPosF())) {
             target = HERO_DUCK;
         }
         float[] cur = CURRENT.computeIfAbsent(sound, s -> new float[]{-1.0F});
@@ -223,10 +235,9 @@ public final class KuvaMixer {
     }
 
     private static void refreshNow() {
-        Minecraft mc = Minecraft.getMinecraft();
         globalGain = computeGlobal();
         appliedGain = globalGain;
-        mc.getSoundHandler().updateSourceVolume(SoundCategory.HOSTILE, mc.gameSettings.getSoundSourceVolume(SoundCategory.HOSTILE));
+        applyToPlaying(true);
     }
 
     /** 调试：接下来 {@code n} 个客户端 tick 里，每 tick 把第一次被混音器改动的音量前后值打进日志 */
@@ -247,7 +258,7 @@ public final class KuvaMixer {
         }
         traceTick = tickCount;
         traceLeft--;
-        LogUtil.info("[KuvaMixer] " + sound.getLocation() + " (" + sound.getSource().getName() + ") calculateVolume "
+        LogUtil.info("[KuvaMixer] " + sound.getSoundLocation() + " (" + sound.getCategory().getName() + ") calculateVolume "
                 + String.format("%.4f -> %.4f", before, after));
     }
 
@@ -281,7 +292,7 @@ public final class KuvaMixer {
      * </ul>
      */
     public static float gainFor(ISound sound) {
-        ResourceLocation loc = sound.getLocation();
+        ResourceLocation loc = sound.getSoundLocation();
         boolean ours = Reference.MOD_ID.equals(loc.getResourceDomain());
         float g = 1.0F;
         boolean exempt = ours && isExempt(loc.getResourcePath());
@@ -291,8 +302,9 @@ public final class KuvaMixer {
         if (exempt && dipGroup >= 0) {
             g *= hitstopDip(sound);
         }
-        if (ours && !(sound instanceof KuvaSoundInstance) && !sound.isRelative()) {
-            double x = sound.getX(), y = sound.getY(), z = sound.getZ();
+        // 1.12.2 的声音没有「相对听者」，不是本模组实例的都按定位声算
+        if (ours && !(sound instanceof KuvaSoundInstance)) {
+            double x = sound.getXPosF(), y = sound.getYPosF(), z = sound.getZPosF();
             if (KuvaFxDirector.heroActiveNear(x, y, z)) {
                 g *= HERO_DUCK;
             }
@@ -319,8 +331,8 @@ public final class KuvaMixer {
             if (e.getLongValue() <= now) {
                 continue;
             }
-            Entity ent = mc.world.getEntity(e.getIntKey());
-            if (ent != null && ent.distanceToSqr(x, y - ent.height * 0.5D, z) <= VICTIM_RADIUS_SQ) {
+            Entity ent = mc.world.getEntityByID(e.getIntKey());
+            if (ent != null && ent.getDistanceSq(x, y - ent.height * 0.5D, z) <= VICTIM_RADIUS_SQ) {
                 return true;
             }
         }
@@ -384,10 +396,78 @@ public final class KuvaMixer {
             dipping = true;
         }
         globalGain = computeGlobal();
+        boolean refresh = false;
         if (dipping || Math.abs(globalGain - appliedGain) > REFRESH_EPS || (globalGain == 1.0F && appliedGain != 1.0F)) {
             appliedGain = globalGain;
-            // 对主音量以外的类别，原版会把所有在播的声音按各自的类别重算一遍音量，传哪个类别、什么值都只是触发
-            mc.getSoundHandler().updateSourceVolume(SoundCategory.HOSTILE, mc.gameSettings.getSoundSourceVolume(SoundCategory.HOSTILE));
+            refresh = true;
         }
+        applyToPlaying(refresh);
+    }
+
+    // ==================== 1.12.2：改在放的声音 ====================
+
+    private static final Field SOUND_MANAGER = Reflect.fieldOrNull(SoundHandler.class, "sndManager", "field_147694_f");
+    private static final Field PLAYING = Reflect.fieldOrNull(SoundManager.class, "playingSounds", "field_148629_h");
+    private static final Field SYSTEM = Reflect.fieldOrNull(SoundManager.class, "sndSystem", "field_148620_e");
+    private static final Field LOADED = Reflect.fieldOrNull(SoundManager.class, "loaded", "field_148617_f");
+    /** 已经按开播算过一次的声道 */
+    private static final Set<String> SEEN = new HashSet<>();
+    private static boolean applyFailed;
+
+    /**
+     * 照 1.20.1 什么时候重算音量来改：{@code refreshAll} 时（增益变了）全部在放的声音重算；平时只改会 tick 的
+     * （原版每 tick 把它们的音量写回没乘增益的值）和刚开播的。本模组实例的增益已经在它自己的音量里，平时不用管
+     */
+    private static void applyToPlaying(boolean refreshAll) {
+        if (applyFailed || SOUND_MANAGER == null || PLAYING == null || SYSTEM == null || LOADED == null) {
+            return;
+        }
+        Minecraft mc = Minecraft.getMinecraft();
+        try {
+            SoundManager manager = Reflect.get(SOUND_MANAGER, mc.getSoundHandler());
+            if (manager == null || !Boolean.TRUE.equals(Reflect.get(LOADED, manager))) {
+                return;
+            }
+            Map<String, ISound> playing = Reflect.get(PLAYING, manager);
+            SoundSystem system = Reflect.get(SYSTEM, manager);
+            if (playing == null || system == null) {
+                return;
+            }
+            SEEN.retainAll(playing.keySet());
+            for (Map.Entry<String, ISound> e : playing.entrySet()) {
+                String channel = e.getKey();
+                ISound sound = e.getValue();
+                boolean first = SEEN.add(channel);
+                if (sound instanceof KuvaSoundInstance) {
+                    if (refreshAll) {
+                        system.setVolume(channel, clampedVolume(mc, sound, sound.getVolume()));
+                    }
+                    continue;
+                }
+                if (!refreshAll && !first && !(sound instanceof ITickableSound)) {
+                    continue;
+                }
+                float g = gainFor(sound);
+                if (g == 1.0F && !refreshAll) {
+                    continue;
+                }
+                float before = clampedVolume(mc, sound, sound.getVolume());
+                float v = before * g;
+                if (tracing()) {
+                    trace(sound, before, v);
+                }
+                system.setVolume(channel, v);
+            }
+        } catch (RuntimeException ex) {
+            applyFailed = true;
+            LogUtil.error("改不了在放的声音的音量，处决时的压混对别的声音不再生效", ex);
+        }
+    }
+
+    /** 同原版 {@code SoundManager.getClampedVolume}（私有） */
+    private static float clampedVolume(Minecraft mc, ISound sound, float volume) {
+        SoundCategory category = sound.getCategory();
+        float level = category != null && category != SoundCategory.MASTER ? mc.gameSettings.getSoundLevel(category) : 1.0F;
+        return Mth.clamp(volume * level, 0.0F, 1.0F);
     }
 }

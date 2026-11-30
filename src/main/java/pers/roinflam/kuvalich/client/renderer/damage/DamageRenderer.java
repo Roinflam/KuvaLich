@@ -1,17 +1,31 @@
 package pers.roinflam.kuvalich.client.renderer.damage;
 
-import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
-import pers.roinflam.kuvalich.mc112.gui.PoseStack;
-import com.mojang.math.Axis;
-import net.minecraft.client.Camera;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
-import pers.roinflam.kuvalich.mc112.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
-import pers.roinflam.kuvalich.mc112.math.Mth;
-import java.util.Random;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.client.resources.IResource;
+import net.minecraft.client.resources.IResourceManagerReloadListener;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.Vec3d;
+import org.lwjgl.opengl.GL11;
+import pers.roinflam.kuvalich.mc112.gui.Font;
+import pers.roinflam.kuvalich.mc112.gui.PoseStack;
+import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
+import pers.roinflam.kuvalich.mc112.math.Axis;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
+import pers.roinflam.kuvalich.mc112.math.Mth;
 import pers.roinflam.kuvalich.mc112.math.Vector3f;
+import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
+import pers.roinflam.kuvalich.mc112.render.BufferUploader;
+import pers.roinflam.kuvalich.mc112.render.Camera;
+import pers.roinflam.kuvalich.mc112.render.GlPreset;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
+import pers.roinflam.kuvalich.mc112.render.Mode;
+import pers.roinflam.kuvalich.mc112.text.FormattedCharSequence;
+import pers.roinflam.kuvalich.mc112.text.TextColor;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.mercy.MercyClient;
@@ -19,12 +33,22 @@ import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.network.packet.DamageInfo;
 import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.KuvaIds;
+import pers.roinflam.kuvalich.utils.LogUtil;
+import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nonnull;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.Random;
+import java.util.WeakHashMap;
 
 /**
  * 伤害数字渲染器
@@ -102,7 +126,22 @@ public class DamageRenderer {
 
     private static final int FULL_BRIGHT = 15728880;
 
-    private final Random random = Random.create();
+    private final Random random = new Random();
+
+    // 1.12.2：数字后面的图标都在基本平面以外，原版字体画不出，换成照 1.20.1 字形截的贴图
+    private static final ResourceLocation ICON_TEXTURE = KuvaIds.of(Reference.MOD_ID, "textures/gui/damage_icon/elements.png");
+    private static final ResourceLocation ICON_TABLE = KuvaIds.of(Reference.MOD_ID, "textures/gui/damage_icon/elements.json");
+    /** 图标字形高固定 8，顶边和文字顶边齐 */
+    private static final float ICON_HEIGHT = 8.0F;
+    private static Map<Integer, Icon> icons;
+    private static final GlPreset ICON_STATE = GlPresets.spec().bind(ICON_TEXTURE).texture(true).blend(true)
+            .blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO)
+            .cull(false).depthTest(false).depthMask(false).lighting(false);
+    // 1.12.2 默认丢 α < 0.1，淡出末段的描边（α × 0.85）会先没；1.20.1 的文字只丢全透明
+    private static final GlPreset SOFT_EDGE = GlPresets.spec().alphaFunc(GL11.GL_GREATER, 0.0F);
+    private static final BufferBuilder ICON_BUFFER = new BufferBuilder(4096);
+    /** 字形序列 → 拆好的文字段和图标，跟着数字一起丢 */
+    private final Map<FormattedCharSequence, Layout> layouts = new WeakHashMap<>();
 
     private DamageRenderer() {
     }
@@ -232,15 +271,13 @@ public class DamageRenderer {
         if (damageInfos.isEmpty() || MercyClient.hidesHud()) {
             return;
         }
-        Minecraft mc = Minecraft.getMinecraft();
-        Camera camera = mc.getRenderManager().camera;
-        if (camera == null) {
+        Camera camera = Camera.main();
+        if (!camera.isInitialized()) {
             return;
         }
         long now = now();
         Vec3d cameraPos = camera.getPosition();
-        Font font = mc.font;
-        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
+        Font font = Font.get();
         float yaw = -camera.getYRot();
         float pitch = camera.getXRot();
 
@@ -254,16 +291,22 @@ public class DamageRenderer {
         int outlineFrom = colored - MAX_OUTLINED;
 
         RenderSystem.disableDepthTest();
-        // 分两遍画：先全部的描边 / 阴影，冲掉批次再画正文。文字的渲染类型上传时按远近重排四边形，
-        // 同一批里描边、阴影和正文谁先谁后说不准，正文会被压成零星几个点
-        for (int pass = 0; pass < 2; pass++) {
-            renderPass(poseStack, bufferSource, font, now, cameraPos, yaw, pitch, outlineFrom, pass == 0);
-            bufferSource.endBatch();
+        GlStateSnapshot alpha = SOFT_EDGE.enter();
+        try {
+            // 分两遍画：先全部的描边 / 阴影，冲掉批次再画正文。文字的渲染类型上传时按远近重排四边形，
+            // 同一批里描边、阴影和正文谁先谁后说不准，正文会被压成零星几个点
+            // 1.12.2：字是当场画的，图标每遍攒成一批，跟在这一遍的字后面画
+            for (int pass = 0; pass < 2; pass++) {
+                renderPass(poseStack, font, now, cameraPos, yaw, pitch, outlineFrom, pass == 0);
+                flushIcons();
+            }
+        } finally {
+            alpha.restore();
         }
         RenderSystem.enableDepthTest();
     }
 
-    private void renderPass(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, Font font, long now,
+    private void renderPass(PoseStack poseStack, Font font, long now,
                             Vec3d cameraPos, float yaw, float pitch, int outlineFrom, boolean back) {
         int coloredIndex = 0;
         float userScale = ModConfig.KUVA_LICH.damageNumberScale.get().floatValue();
@@ -288,14 +331,15 @@ public class DamageRenderer {
                 scale *= popScaleAt(tier, age);
             }
 
+            Layout layout = layoutOf(info.body(), font);
             if (info.width < 0) {
-                info.width = font.width(info.body());
+                info.width = layout.width;
             }
-            renderOne(poseStack, bufferSource, font, info, x, y, z, yaw, pitch, scale, alpha, outline, back);
+            renderOne(poseStack, font, info, layout, x, y, z, yaw, pitch, scale, alpha, outline, back);
         }
     }
 
-    private void renderOne(PoseStack poseStack, MultiBufferSource bufferSource, Font font, DamageInfo info,
+    private void renderOne(PoseStack poseStack, Font font, DamageInfo info, Layout layout,
                            double x, double y, double z, float yaw, float pitch, float scale, float alpha,
                            boolean outline, boolean back) {
         int tier = info.tier();
@@ -314,18 +358,15 @@ public class DamageRenderer {
                     int oa = Mth.clamp((int) (alpha * OUTLINE_ALPHA * 255.0F), 0, 255);
                     int oc = (oa << 24) | outlineOf(tier);
                     for (int i = 0; i < OUT_DX.length; i++) {
-                        font.drawInBatch(info.outline(), x0 + OUT_DX[i], OUT_DY[i], oc, false, mat, bufferSource,
-                                Font.DisplayMode.SEE_THROUGH, 0, FULL_BRIGHT);
+                        drawLayout(layout, font, x0 + OUT_DX[i], OUT_DY[i], oc, true, mat);
                     }
                 } else {
                     // 没描边的（白、蓝、紫）垫一层原版同款阴影（颜色 × 0.25，右下各偏一像素）压住背景
                     int sc = (a << 24) | ((rgb & 0xFCFCFC) >> 2);
-                    font.drawInBatch(info.outline(), x0 + 1.0F, 1.0F, sc, false, mat, bufferSource,
-                            Font.DisplayMode.SEE_THROUGH, 0, FULL_BRIGHT);
+                    drawLayout(layout, font, x0 + 1.0F, 1.0F, sc, true, mat);
                 }
             } else {
-                font.drawInBatch(info.body(), x0, 0.0F, (a << 24) | rgb, false, mat, bufferSource,
-                        Font.DisplayMode.SEE_THROUGH, 0, FULL_BRIGHT);
+                drawLayout(layout, font, x0, 0.0F, (a << 24) | rgb, false, mat);
             }
         } finally {
             poseStack.popPose();
@@ -396,7 +437,187 @@ public class DamageRenderer {
     public void clear() {
         damageInfos.clear();
         mergeSlots.clear();
+        layouts.clear();
         cleanupTimer = 0;
+    }
+
+    // ==================== 1.12.2：图标贴图 ====================
+
+    /**
+     * 一串字形拆成文字段和图标。{@code plain} 时全部用 {@code color}（描边、阴影那一遍，同 1.20.1 的 {@code outline()}），
+     * 否则带了颜色的段（护盾图标）用自己的 RGB、透明度跟着 {@code color}
+     */
+    private void drawLayout(Layout layout, Font font, float x, float y, int color, boolean plain, Matrix4f mat) {
+        for (int i = 0; i < layout.size; i++) {
+            int c = color;
+            if (!plain && layout.rgb[i] >= 0) {
+                c = (color & 0xFF000000) | layout.rgb[i];
+            }
+            float px = x + layout.offset[i];
+            Icon icon = layout.icon[i];
+            if (icon == null) {
+                font.drawInBatch(layout.text[i], px, y, c, false, mat, null, Font.DisplayMode.SEE_THROUGH, 0, FULL_BRIGHT);
+            } else {
+                iconQuad(mat, px, y, icon, c);
+            }
+        }
+    }
+
+    private static void iconQuad(Matrix4f mat, float x, float y, Icon icon, int argb) {
+        if (!ICON_BUFFER.building()) {
+            ICON_BUFFER.begin(Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+        }
+        int a = argb >>> 24;
+        int r = argb >> 16 & 0xFF;
+        int g = argb >> 8 & 0xFF;
+        int b = argb & 0xFF;
+        float x1 = x + icon.width;
+        float y1 = y + ICON_HEIGHT;
+        ICON_BUFFER.vertex(mat, x, y, 0.0F).uv(icon.u0, icon.v0).color(r, g, b, a).endVertex();
+        ICON_BUFFER.vertex(mat, x, y1, 0.0F).uv(icon.u0, icon.v1).color(r, g, b, a).endVertex();
+        ICON_BUFFER.vertex(mat, x1, y1, 0.0F).uv(icon.u1, icon.v1).color(r, g, b, a).endVertex();
+        ICON_BUFFER.vertex(mat, x1, y, 0.0F).uv(icon.u1, icon.v0).color(r, g, b, a).endVertex();
+    }
+
+    private static void flushIcons() {
+        if (!ICON_BUFFER.building()) {
+            return;
+        }
+        BufferBuilder.RenderedBuffer buffer = ICON_BUFFER.endOrDiscardIfEmpty();
+        if (buffer == null) {
+            return;
+        }
+        GlStateSnapshot state = ICON_STATE.enter();
+        try {
+            BufferUploader.draw(buffer);
+        } finally {
+            state.restore();
+        }
+    }
+
+    private Layout layoutOf(FormattedCharSequence seq, Font font) {
+        Layout layout = layouts.get(seq);
+        if (layout == null) {
+            layout = buildLayout(seq, font);
+            layouts.put(seq, layout);
+        }
+        return layout;
+    }
+
+    private static Layout buildLayout(FormattedCharSequence seq, Font font) {
+        Map<Integer, Icon> table = iconTable();
+        List<String> texts = new ArrayList<>();
+        List<Icon> pieceIcons = new ArrayList<>();
+        List<Integer> colors = new ArrayList<>();
+        StringBuilder run = new StringBuilder();
+        int[] runRgb = {-1};
+        seq.accept((index, style, cp) -> {
+            TextColor tc = style.getColor();
+            int rgb = tc == null ? -1 : tc.getValue() & 0xFFFFFF;
+            Icon icon = table.get(cp);
+            if (icon != null || rgb != runRgb[0]) {
+                if (run.length() > 0) {
+                    texts.add(run.toString());
+                    pieceIcons.add(null);
+                    colors.add(runRgb[0]);
+                    run.setLength(0);
+                }
+                runRgb[0] = rgb;
+            }
+            if (icon != null) {
+                texts.add(null);
+                pieceIcons.add(icon);
+                colors.add(rgb);
+            } else {
+                run.appendCodePoint(cp);
+            }
+            return true;
+        });
+        if (run.length() > 0) {
+            texts.add(run.toString());
+            pieceIcons.add(null);
+            colors.add(runRgb[0]);
+        }
+        Layout layout = new Layout(texts.size());
+        float x = 0.0F;
+        for (int i = 0; i < layout.size; i++) {
+            layout.text[i] = texts.get(i);
+            layout.icon[i] = pieceIcons.get(i);
+            layout.rgb[i] = colors.get(i);
+            layout.offset[i] = x;
+            x += layout.icon[i] != null ? layout.icon[i].advance : font.width(layout.text[i]);
+        }
+        layout.width = Mth.ceil(x);
+        return layout;
+    }
+
+    public static IResourceManagerReloadListener iconReloadListener() {
+        return manager -> icons = null;
+    }
+
+    private static Map<Integer, Icon> iconTable() {
+        Map<Integer, Icon> m = icons;
+        if (m == null) {
+            m = loadIcons();
+            icons = m;
+        }
+        return m;
+    }
+
+    private static Map<Integer, Icon> loadIcons() {
+        Map<Integer, Icon> out = new HashMap<>();
+        try (IResource res = Minecraft.getMinecraft().getResourceManager().getResource(ICON_TABLE);
+             Reader reader = new InputStreamReader(res.getInputStream(), StandardCharsets.UTF_8)) {
+            JsonObject root = new JsonParser().parse(reader).getAsJsonObject();
+            float texW = root.get("width").getAsFloat();
+            float texH = root.get("height").getAsFloat();
+            for (JsonElement el : root.getAsJsonArray("icons")) {
+                JsonObject o = el.getAsJsonObject();
+                float u = o.get("u").getAsFloat();
+                float v = o.get("v").getAsFloat();
+                out.put(o.get("cp").getAsInt(), new Icon(u / texW, v / texH,
+                        (u + o.get("w").getAsFloat()) / texW, (v + o.get("h").getAsFloat()) / texH,
+                        o.get("width").getAsFloat(), o.get("advance").getAsFloat()));
+            }
+        } catch (Exception e) {
+            LogUtil.error("读不了伤害数字的图标表，图标按原版字体画", e);
+        }
+        return out;
+    }
+
+    private static final class Icon {
+        final float u0;
+        final float v0;
+        final float u1;
+        final float v1;
+        final float width;
+        final float advance;
+
+        Icon(float u0, float v0, float u1, float v1, float width, float advance) {
+            this.u0 = u0;
+            this.v0 = v0;
+            this.u1 = u1;
+            this.v1 = v1;
+            this.width = width;
+            this.advance = advance;
+        }
+    }
+
+    private static final class Layout {
+        final int size;
+        final String[] text;
+        final Icon[] icon;
+        final int[] rgb;
+        final float[] offset;
+        int width;
+
+        Layout(int size) {
+            this.size = size;
+            this.text = new String[size];
+            this.icon = new Icon[size];
+            this.rgb = new int[size];
+            this.offset = new float[size];
+        }
     }
 
     public int size() {

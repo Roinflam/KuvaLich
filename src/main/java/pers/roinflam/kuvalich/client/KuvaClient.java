@@ -1,34 +1,31 @@
 package pers.roinflam.kuvalich.client;
 
-import net.minecraft.client.renderer.vertex.VertexFormat;
+import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.color.IItemColor;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.model.ModelPlayer;
-import net.minecraft.client.particle.IParticleFactory;
-import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.entity.AbstractClientPlayer;
-import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.client.renderer.entity.RenderPlayer;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
+import net.minecraft.client.resources.IResourceManagerReloadListener;
+import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.server.packs.resources.PreparableReloadListener;
-import net.minecraft.world.inventory.tooltip.TooltipComponent;
-import net.minecraft.world.level.ItemLike;
+import net.minecraftforge.client.model.ModelLoader;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import pers.roinflam.kuvalich.client.comm.CommShaders;
-import pers.roinflam.kuvalich.client.fx.KuvaParticleProviders;
-import pers.roinflam.kuvalich.client.fx.KuvaParticleShaders;
 import pers.roinflam.kuvalich.client.gui.guide.GuideLookup;
 import pers.roinflam.kuvalich.client.gui.guide.GuideReloadListener;
 import pers.roinflam.kuvalich.client.mercy.MercyClient;
 import pers.roinflam.kuvalich.client.mercy.ParazonLayer;
+import pers.roinflam.kuvalich.client.renderer.damage.DamageRenderer;
+import pers.roinflam.kuvalich.client.sound.SoundRanges;
+import pers.roinflam.kuvalich.client.tooltip.ClientTooltipComponent;
 import pers.roinflam.kuvalich.client.tooltip.KuvaTooltipCoordinator;
+import pers.roinflam.kuvalich.client.tooltip.TooltipTakeover;
 import pers.roinflam.kuvalich.client.tooltip.card.HoverCardController;
+import pers.roinflam.kuvalich.mc112.geo.GeoItem;
+import pers.roinflam.kuvalich.mc112.gui.TooltipComponent;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
-import java.io.IOException;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -47,6 +44,8 @@ public final class KuvaClient {
 
     /** 客户端设置，在主线程上调一次。 */
     public static void setup() {
+        // 1.12.2：没有组件工厂的登记事件，在这里登记；TooltipTakeover 要赶在加载完成的总线核对之前
+        tooltipFactories(TooltipTakeover::register);
         MercyClient.installAnimHooks();
         KuvaClientHooks.install();
         EphemeraIconSetup.registerItemProperties();
@@ -58,15 +57,13 @@ public final class KuvaClient {
         ClientSetup.onConfigReload();
     }
 
-    public static void reloadListeners(BiConsumer<ResourceLocation, PreparableReloadListener> sink) {
+    public static void reloadListeners(BiConsumer<ResourceLocation, IResourceManagerReloadListener> sink) {
         sink.accept(id("hover_card"), HoverCardController.reloadListener());
         sink.accept(id("parazon"), ParazonLayer.reloadListener());
         sink.accept(id("guide"), new GuideReloadListener());
-    }
-
-    public static void shaders(ShaderSink sink) {
-        KuvaParticleShaders.registerShaders(sink);
-        CommShaders.registerShaders(sink);
+        sink.accept(id("comm_shaders"), CommShaders.reloadListener());
+        sink.accept(id("sound_ranges"), SoundRanges.reloadListener());
+        sink.accept(id("damage_icons"), DamageRenderer.iconReloadListener());
     }
 
     public static void tooltipFactories(TooltipSink sink) {
@@ -74,29 +71,35 @@ public final class KuvaClient {
         GuideLookup.registerTooltipFactories(sink);
     }
 
-    /** 自制粒子的提供者（只给 {@code /particle} 调试用，演出里的粒子由脚本直接生成）。 */
-    public static void particleProviders(ParticleSink sink) {
-        KuvaParticleProviders.register(sink);
-    }
-
     public static void itemColors(ItemColorSink sink) {
         EphemeraIconSetup.registerItemColors(sink);
     }
 
+    /**
+     * 1.12.2：物品模型要逐个指定。本模组的物品都用 {@code models/item/<名字>.json}；
+     * 有 GeckoLib 渲染器的两个由 {@code GeoItemModels} 自己登记，这里跳过。在 {@code ModelRegistryEvent} 里调。
+     */
+    public static void itemModels() {
+        for (Item item : ForgeRegistries.ITEMS) {
+            ResourceLocation id = item.getRegistryName();
+            if (id == null || !Reference.MOD_ID.equals(id.getResourceDomain())) {
+                continue;
+            }
+            if (item instanceof GeoItem && ((GeoItem) item).rendererClassName() != null) {
+                continue;
+            }
+            ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(id, "inventory"));
+        }
+    }
+
     /** 每个玩家渲染器（宽臂、细臂两种）各调一次。 */
     public static void addPlayerLayers(RenderPlayer renderer, boolean slim,
-                                       Consumer<LayerRenderer<AbstractClientPlayer, ModelPlayer<AbstractClientPlayer>>> sink) {
+                                       Consumer<LayerRenderer<AbstractClientPlayer>> sink) {
         sink.accept(new ParazonLayer(renderer, slim));
     }
 
     private static ResourceLocation id(String path) {
         return KuvaIds.of(Reference.MOD_ID, path);
-    }
-
-    @FunctionalInterface
-    public interface ShaderSink {
-        /** 建着色器并登记，建好、资源重载完成后交给 {@code onLoaded}；建失败抛出来，由调用方决定怎么退。 */
-        void register(ResourceLocation name, VertexFormat format, Consumer<ShaderInstance> onLoaded) throws IOException;
     }
 
     @FunctionalInterface
@@ -106,13 +109,7 @@ public final class KuvaClient {
     }
 
     @FunctionalInterface
-    public interface ParticleSink {
-        <T extends ParticleOptions> void registerSpriteSet(ParticleType<T> type,
-                                                           Function<SpriteSet, IParticleFactory<T>> factory);
-    }
-
-    @FunctionalInterface
     public interface ItemColorSink {
-        void register(IItemColor color, ItemLike... items);
+        void register(IItemColor color, Item... items);
     }
 }

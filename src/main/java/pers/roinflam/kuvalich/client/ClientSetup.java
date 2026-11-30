@@ -4,7 +4,9 @@ import pers.roinflam.kuvalich.client.gui.screens.inventory.*;
 import pers.roinflam.kuvalich.client.renderer.KuvaMasterRenderer;
 import pers.roinflam.kuvalich.client.renderer.KuvaLarvlingRenderer;
 import pers.roinflam.kuvalich.client.renderer.KuvaSlaveRenderer;
-import pers.roinflam.kuvalich.init.KuvaLichEntities;
+import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
+import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
+import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
 import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
 import pers.roinflam.kuvalich.platform.ClientPlatform;
 import pers.roinflam.kuvalich.platform.Services;
@@ -89,13 +91,13 @@ public class ClientSetup {
     private static void registerEntityRenderers() {
         ClientPlatform client = Services.client();
         // 注册赤毒奴仆渲染器 / Register Kuva Slave renderer
-        client.registerEntityRenderer(KuvaLichEntities.KUVA_SLAVE.get(), KuvaSlaveRenderer::new);
+        client.registerEntityRenderer(KuvaSlaveEntity.class, KuvaSlaveRenderer::new);
 
         // 赤毒幼体
-        client.registerEntityRenderer(KuvaLichEntities.KUVA_LARVLING.get(), KuvaLarvlingRenderer::new);
+        client.registerEntityRenderer(KuvaLarvlingEntity.class, KuvaLarvlingRenderer::new);
 
         // 注册赤毒玄骸渲染器 / Register Kuva Master renderer
-        client.registerEntityRenderer(KuvaLichEntities.KUVA_MASTER.get(), KuvaMasterRenderer::new);
+        client.registerEntityRenderer(KuvaMasterEntity.class, KuvaMasterRenderer::new);
 
         LogUtil.info("实体渲染器注册完成");
     }
