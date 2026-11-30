@@ -216,7 +216,7 @@ public final class MercyHud {
 
     public static void render(GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.gameSettings.hideGui) {
+        if (mc.gameSettings.hideGUI) {
             return;
         }
         MercyPlan.Plan dev = devPlan;

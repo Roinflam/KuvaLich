@@ -1,8 +1,7 @@
 package pers.roinflam.kuvalich.client.mercy;
 
-import com.mojang.blaze3d.platform.Window;
-import net.minecraft.Util;
-import net.minecraft.client.Camera;
+import pers.roinflam.kuvalich.mc112.gui.Window;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
@@ -175,7 +174,7 @@ public final class RankUpBanner {
      */
     static void show(int newRank, boolean mercy, int k, int target, String name, long frozenMs) {
         long now = KuvaFxDirector.clockMs();
-        Font font = Minecraft.getMinecraft().font;
+        Font font = Font.get();
         active = true;
         rank = newRank;
         rankText = Integer.toString(newRank);
@@ -187,7 +186,7 @@ public final class RankUpBanner {
             nameAdv[i] = HoloShapes.hudWidth(font, nameChars[i]);
             nameWide[i] = MercyPrompt.hasWide(nameChars[i]);
         }
-        labelChars = split(I18n.get("kuvalich.mercy.banner.rank_up"));
+        labelChars = split(I18n.format("kuvalich.mercy.banner.rank_up"));
         labelAdv = new int[labelChars.length];
         for (int i = 0; i < labelChars.length; i++) {
             labelAdv[i] = font.width(labelChars[i]);
@@ -221,7 +220,7 @@ public final class RankUpBanner {
     /** 玄骸的名字：实体身上同步的优先，其次是自己那只玄骸的状态，都没有就写「赤毒玄骸」 */
     static String nameOf(int entityId) {
         Minecraft mc = Minecraft.getMinecraft();
-        Entity e = mc.world == null || entityId < 0 ? null : mc.world.getEntity(entityId);
+        Entity e = mc.world == null || entityId < 0 ? null : mc.world.getEntityByID(entityId);
         if (e instanceof KuvaMasterEntity lich && !lich.getLichName().isEmpty()) {
             return lich.getLichName();
         }
@@ -229,7 +228,7 @@ public final class RankUpBanner {
         if (own != null && !own.isEmpty()) {
             return own;
         }
-        return I18n.get("entity.kuvalich.kuva_master");
+        return I18n.format("entity.kuvalich.kuva_master");
     }
 
     /** 按码点拆成一个个字（逐字画，字距才好调） */
@@ -285,22 +284,22 @@ public final class RankUpBanner {
                 KuvaSoundPlayer.play(KuvaSoundPlayer.ui(KuvaLichSounds.UI_BANNER_RANKUP.get(), 1.0F, 1.0F));
             }
         }
-        if (mc.gameSettings.hideGui) {
+        if (mc.gameSettings.hideGUI) {
             return;
         }
-        Window win = mc.getWindow();
+        Window win = Window.get();
         float gs = (float) win.getGuiScale();
         follow(Math.max(TOP_GUI, BossBarTracker.recentBottomY() + BOSS_GAP_GUI) * gs);
         // 聊天栏画在 z = 50、开着深度测试；整段抬到聊天之上，聊天栏拉得很高时也不会被它的底挡掉
         g.pose().pushPose();
         g.pose().translate(0.0F, 0.0F, ABOVE_CHAT_Z);
-        draw(g, mc.font, win, t);
+        draw(g, Font.get(), win, t);
         g.pose().popPose();
     }
 
     /** 菱框上顶点往目标位置（物理像素）滑过去；第一帧直接到位 */
     private static void follow(float target) {
-        long now = Util.getMillis();
+        long now = millis();
         if (Float.isNaN(topPx)) {
             topPx = target;
         } else {
@@ -721,5 +720,9 @@ public final class RankUpBanner {
     @Nullable
     static String debugState() {
         return active ? "rank " + rank + (fromMercy ? " mercy k=" + wrongStab : " direct") + " t=" + nowMs() : null;
+    }
+
+    private static long millis() {
+        return Minecraft.getSystemTime();
     }
 }

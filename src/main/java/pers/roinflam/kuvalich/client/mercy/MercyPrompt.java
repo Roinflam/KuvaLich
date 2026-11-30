@@ -1,34 +1,35 @@
 package pers.roinflam.kuvalich.client.mercy;
 
 import net.minecraft.client.renderer.GlStateManager;
-import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Window;
+import net.minecraft.util.text.TextFormatting;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
+import pers.roinflam.kuvalich.mc112.render.BufferUploader;
+import pers.roinflam.kuvalich.mc112.render.GlPreset;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
+import pers.roinflam.kuvalich.mc112.render.Mode;
+import pers.roinflam.kuvalich.mc112.render.Tesselator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import net.minecraft.Util;
-import net.minecraft.client.Camera;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
+import pers.roinflam.kuvalich.mc112.gui.Keys;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.Entity;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
 import pers.roinflam.kuvalich.mc112.math.Vector3f;
-import org.lwjgl.glfw.GLFW;
 import pers.roinflam.kuvalich.mc112.math.Vector4f;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
@@ -182,7 +183,7 @@ public final class MercyPrompt {
     private static String otherText = "";
     private static String otherName = null;
     private static String cachedLang = null;
-    private static InputConstants.Key cachedKey = null;
+    private static int cachedKey = Integer.MIN_VALUE;
     private static Object cachedModifier = null;
 
     /** 最近几次发请求的时刻（真实毫秒，环形） */
@@ -201,6 +202,7 @@ public final class MercyPrompt {
     private static final Vector3f UP = new Vector3f();
     private static final Vector3f LOOK = new Vector3f();
     private static final float[] HEX = new float[12];
+    private static final GlPreset MARKER_STATE = GlPresets.spec().lighting(false).lightmap(false).fog(false).white();
 
     private MercyPrompt() {
     }
@@ -220,13 +222,14 @@ public final class MercyPrompt {
     /** 键盘：这个事件在各绑定刚分完这一下的点击之后触发，处决键收下的话当场把同键别的绑定的清掉 */
     @SubscribeEvent(priority = EventPriority.HIGHEST, order = 1)
     public static void claimMercyKeyboard(InputEvent.Key event) {
-        claimMercyInput(InputConstants.getKey(event.getKey(), event.getScanCode()), event.getAction());
+        // 1.12.2：绑定比的是 LWJGL 键码
+        claimMercyInput(event.getScanCode(), event.getAction());
     }
 
     /** 鼠标键（处决键改绑到鼠标侧键之类时）：同上，Post 在分点击之后触发 */
     @SubscribeEvent(priority = EventPriority.HIGHEST, order = 1)
     public static void claimMercyMouse(InputEvent.MouseButton.Post event) {
-        claimMercyInput(InputConstants.Type.MOUSE.getOrCreate(event.getButton()), event.getAction());
+        claimMercyInput(event.getButton() - 100, event.getAction());
     }
 
     /**
@@ -236,29 +239,29 @@ public final class MercyPrompt {
      * 收到了就一直归它到松开：按住不放时原版每次自动连发都会再点一次同键的绑定，处决演完小牌没了、手还按着的话，
      * 那些连发也不能落到别的按键上。处决键自己的点击留给 tick 末尾的 {@link #handleKey}。</p>
      */
-    private static void claimMercyInput(InputConstants.Key key, int action) {
+    private static void claimMercyInput(int key, int action) {
         KeyBinding mercy = KuvaKeyMappings.MERCY;
         ClientPlatform client = Services.client();
-        if (!key.equals(client.boundKey(mercy))) {
+        if (key != client.boundKey(mercy)) {
             return;
         }
-        if (action == GLFW.GLFW_RELEASE) {
+        if (action == Keys.RELEASE) {
             holdClaimed = false;
             return;
         }
-        if (action == GLFW.GLFW_PRESS) {
+        if (action == Keys.PRESS) {
             holdClaimed = client.isActiveAndMatches(mercy, key);
         }
         if (!holdClaimed) {
             return;
         }
         Object mod = client.keyModifier(mercy);
-        for (KeyBinding k : Minecraft.getMinecraft().gameSettings.keyMappings) {
-            if (k != mercy && key.equals(client.boundKey(k)) && client.keyModifier(k) == mod) {
-                while (k.consumeClick()) {
+        for (KeyBinding k : Minecraft.getMinecraft().gameSettings.keyBindings) {
+            if (k != mercy && key == client.boundKey(k) && client.keyModifier(k) == mod) {
+                while (k.isPressed()) {
                     // 这一下是处决，不给同键的别的按键
                 }
-                k.setDown(false);
+                MercyClient.unpress(k);
             }
         }
     }
@@ -275,9 +278,9 @@ public final class MercyPrompt {
             return;
         }
         double r2 = SCAN_RANGE * SCAN_RANGE;
-        for (Entity e : level.entitiesForRendering()) {
+        for (Entity e : level.loadedEntityList) {
             if (e instanceof AbstractKuva kuva && kuva.isEntityAlive() && kuva.getMercyState() == MercyState.DOWNED
-                    && kuva.distanceToSqr(player) <= r2) {
+                    && kuva.getDistanceSq(player) <= r2) {
                 DOWNED.add(kuva);
             }
         }
@@ -316,10 +319,10 @@ public final class MercyPrompt {
      * 否则退回「头顶高度 × 比例」
      */
     private static void anchorWorld(AbstractKuva k, float pt, double[] out) {
-        double x = Mth.lerp(pt, k.prevPosX, k.getX());
-        double y = Mth.lerp(pt, k.prevPosY, k.getY());
-        double z = Mth.lerp(pt, k.prevPosZ, k.getZ());
-        PoseAnchor a = ANCHORS.get(k.getId());
+        double x = Mth.lerp(pt, k.prevPosX, k.posX);
+        double y = Mth.lerp(pt, k.prevPosY, k.posY);
+        double z = Mth.lerp(pt, k.prevPosZ, k.posZ);
+        PoseAnchor a = ANCHORS.get(k.getEntityId());
         if (a != null && KuvaFxDirector.clockMs() - a.atMs <= ANCHOR_STALE_MS) {
             out[0] = x + a.x;
             out[1] = y + a.y;
@@ -346,8 +349,8 @@ public final class MercyPrompt {
 
     /** 本地玩家眼下能不能看小牌、按处决键：活着、不是旁观、没骑东西、没睡觉、没开界面、不在处决里 */
     private static boolean playerReady(Minecraft mc, EntityPlayerSP player) {
-        return player.isEntityAlive() && !player.isSpectator() && !player.isRiding() && !player.isSleeping()
-                && mc.screen == null && !MercyClient.isActive();
+        return player.isEntityAlive() && !player.isSpectator() && !player.isRiding() && !player.isPlayerSleeping()
+                && mc.currentScreen == null && !MercyClient.isActive();
     }
 
     private static void select(Minecraft mc, EntityPlayerSP player) {
@@ -357,7 +360,7 @@ public final class MercyPrompt {
         double keepCos = -2.0D;
         boolean keepOwn = false;
         if (!DOWNED.isEmpty() && playerReady(mc, player)) {
-            double ex = player.getX(), ey = player.getEyeY(), ez = player.getZ();
+            double ex = player.posX, ey = player.posY + player.getEyeHeight(), ez = player.posZ;
             float yaw = player.rotationYaw * Mth.DEG_TO_RAD, pitch = player.rotationPitch * Mth.DEG_TO_RAD;
             double lx = -Mth.sin(yaw) * Mth.cos(pitch), ly = -Mth.sin(pitch), lz = Mth.cos(yaw) * Mth.cos(pitch);
             Entity aimed = mc.pointedEntity;
@@ -378,13 +381,13 @@ public final class MercyPrompt {
                 } else if (cos < MAX_ANGLE_COS) {
                     continue;
                 }
-                if (k.getId() == selectedId) {
+                if (k.getEntityId() == selectedId) {
                     keepCos = cos;
                     keepOwn = own;
                 }
                 if (cos > bestCos) {
                     bestCos = cos;
-                    best = k.getId();
+                    best = k.getEntityId();
                     bestOwn = own;
                 }
             }
@@ -399,7 +402,7 @@ public final class MercyPrompt {
 
     /** 本地玩家是不是这只的资格人（玄骸 = 主人，奴仆 = 打倒它的人） */
     private static boolean isOwn(AbstractKuva k, EntityPlayerSP player) {
-        if (k.getMercyActorId() == player.getId()) {
+        if (k.getMercyActorId() == player.getEntityId()) {
             return true;
         }
         if (k instanceof KuvaMasterEntity lich) {
@@ -424,8 +427,8 @@ public final class MercyPrompt {
             return name.isEmpty() ? null : name;
         }
         WorldClient level = Minecraft.getMinecraft().world;
-        Entity actor = level == null || k.getMercyActorId() < 0 ? null : level.getEntity(k.getMercyActorId());
-        return actor == null ? null : actor.getDisplayName().getString();
+        Entity actor = level == null || k.getMercyActorId() < 0 ? null : level.getEntityByID(k.getMercyActorId());
+        return actor == null ? null : TextFormatting.getTextWithoutFormattingCodes(actor.getDisplayName().getUnformattedText());
     }
 
     private static double anchorFrac(AbstractKuva k) {
@@ -439,7 +442,7 @@ public final class MercyPrompt {
             return;
         }
         for (int i = 0; i < presses; i++) {
-            long now = Util.getMillis();
+            long now = millis();
             if (now - SENT[sentIdx] < 1000L) {
                 break;
             }
@@ -459,25 +462,25 @@ public final class MercyPrompt {
 
     /** 语言、键位、资格人名字变了才重算小牌上的字 */
     private static void refreshTexts(Minecraft mc) {
-        String lang = mc.gameSettings.languageCode;
-        InputConstants.Key key = Services.client().boundKey(KuvaKeyMappings.MERCY);
+        String lang = mc.gameSettings.language;
+        int key = Services.client().boundKey(KuvaKeyMappings.MERCY);
         Object mod = Services.client().keyModifier(KuvaKeyMappings.MERCY);
-        if (!lang.equals(cachedLang) || !key.equals(cachedKey) || mod != cachedModifier) {
+        if (!lang.equals(cachedLang) || key != cachedKey || mod != cachedModifier) {
             cachedLang = lang;
             cachedKey = key;
             cachedModifier = mod;
-            keyText = KuvaKeyMappings.MERCY.getTranslatedKeyMessage().getString();
-            lichText = I18n.get("kuvalich.mercy.prompt.lich");
-            thrallText = I18n.get("kuvalich.mercy.prompt.thrall");
-            larvlingText = I18n.get("kuvalich.mercy.prompt.larvling");
+            keyText = KuvaKeyMappings.MERCY.getDisplayName();
+            lichText = I18n.format("kuvalich.mercy.prompt.lich");
+            thrallText = I18n.format("kuvalich.mercy.prompt.thrall");
+            larvlingText = I18n.format("kuvalich.mercy.prompt.larvling");
             otherName = null;
         }
         if (selectedId >= 0 && !selectedOwn && mc.world != null
-                && mc.world.getEntity(selectedId) instanceof AbstractKuva k) {
+                && mc.world.getEntityByID(selectedId) instanceof AbstractKuva k) {
             String name = claimantName(k);
             if (name != null && !name.equals(otherName)) {
                 otherName = name;
-                otherText = I18n.get("kuvalich.mercy.prompt.other", name);
+                otherText = I18n.format("kuvalich.mercy.prompt.other", name);
             }
         }
     }
@@ -498,7 +501,7 @@ public final class MercyPrompt {
         matricesValid = true;
 
         Minecraft mc = Minecraft.getMinecraft();
-        if (DOWNED.isEmpty() || mc.gameSettings.hideGui || mc.player == null || MercyClient.hidesHud()) {
+        if (DOWNED.isEmpty() || mc.gameSettings.hideGUI || mc.player == null || MercyClient.hidesHud()) {
             return;
         }
         LEFT.set(cam.getLeftVector());
@@ -511,6 +514,8 @@ public final class MercyPrompt {
         mv.pushPose();
         mv.setIdentity();
         RenderSystem.applyModelViewMatrix();
+        // 1.12.2：position_color 着色器不吃光照和雾，固定管线这几项得自己关
+        GlStateSnapshot state = MARKER_STATE.enter();
         try {
             Matrix4f m = event.getPoseStack().last().pose();
             RenderSystem.enableBlend();
@@ -521,7 +526,6 @@ public final class MercyPrompt {
             }
             RenderSystem.depthMask(false);
             RenderSystem.disableCull();
-            RenderSystem.setShader(EntityRenderer::getPositionColorShader);
             // 第一遍照常被方块挡；第二遍关深度测试只画标记、淡一些，隔着墙也认得出在哪
             drawAll(m, mc.player, pt, additive, false);
             RenderSystem.disableDepthTest();
@@ -532,25 +536,26 @@ public final class MercyPrompt {
             RenderSystem.enableCull();
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableBlend();
+            state.restore();
             mv.popPose();
             RenderSystem.applyModelViewMatrix();
         }
     }
 
     private static void drawAll(Matrix4f m, EntityPlayerSP player, float pt, boolean additive, boolean xray) {
-        BufferBuilder buf = Tessellator.getInstance().getBuilder();
-        buf.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
+        BufferBuilder buf = Tesselator.getInstance().getBuilder();
+        buf.begin(Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
         for (int i = 0, n = DOWNED.size(); i < n; i++) {
             AbstractKuva k = DOWNED.get(i);
             // 幼体的标记在屏幕标注里（LarvlingTag），世界里不画晶体、光束和圆环
-            if (k.isRemoved() || k.getMercyState() != MercyState.DOWNED || k instanceof KuvaLarvlingEntity) {
+            if (removed(k) || k.getMercyState() != MercyState.DOWNED || k instanceof KuvaLarvlingEntity) {
                 continue;
             }
             boolean own = isOwn(k, player);
             boolean claimed = own || hasClaimant(k);
-            double x = Mth.lerp(pt, k.prevPosX, k.getX());
-            double y = Mth.lerp(pt, k.prevPosY, k.getY());
-            double z = Mth.lerp(pt, k.prevPosZ, k.getZ());
+            double x = Mth.lerp(pt, k.prevPosX, k.posX);
+            double y = Mth.lerp(pt, k.prevPosY, k.posY);
+            double z = Mth.lerp(pt, k.prevPosZ, k.posZ);
             // 按这一帧模型实际的姿势算头顶：倒地动画还没接上（刚进视野、开发命令摆的倒地）时它还站着，
             // 碰撞箱却已经矮了，按碰撞箱算标记会埋进头里
             double h = LichNameplates.poseTop(k);
@@ -769,7 +774,7 @@ public final class MercyPrompt {
         long now = KuvaFxDirector.clockMs();
         float dt = Mth.clamp(now - cardLastMs, 0L, 100L);
         cardLastMs = now;
-        boolean blocked = mc.gameSettings.hideGui || mc.screen != null || MercyClient.isActive() || mc.world == null;
+        boolean blocked = mc.gameSettings.hideGUI || mc.currentScreen != null || MercyClient.isActive() || mc.world == null;
         if (blocked) {
             cardAlpha = 0.0F;
             return;
@@ -785,7 +790,7 @@ public final class MercyPrompt {
         if (cardAlpha <= 0.0F || cardId < 0 || !matricesValid) {
             return;
         }
-        if (!(mc.world.getEntity(cardId) instanceof AbstractKuva k) || k.isRemoved()) {
+        if (!(mc.world.getEntityByID(cardId) instanceof AbstractKuva k) || removed(k)) {
             cardAlpha = 0.0F;
             return;
         }
@@ -816,13 +821,13 @@ public final class MercyPrompt {
             return;
         }
         float ndcX = TMP4.x() / TMP4.w(), ndcY = TMP4.y() / TMP4.w();
-        Window win = mc.getWindow();
+        Window win = Window.get();
         float physW = win.getWidth(), physH = win.getHeight();
         float sx = (ndcX + 1.0F) * 0.5F * physW;
         float sy = (1.0F - ndcY) * 0.5F * physH;
         // 圆环外缘在屏幕上离锚点多远：小牌从外缘再往右 0.0107H 起
         float ringPx = (RING_R + RING_HW) * PROJ.m11() / TMP4.w() * physH * 0.5F;
-        drawCard(g, mc.font, win, sx + ringPx, sy, physH, cardOwn, text, cardAlpha);
+        drawCard(g, Font.get(), win, sx + ringPx, sy, physH, cardOwn, text, cardAlpha);
     }
 
     /**
@@ -918,7 +923,7 @@ public final class MercyPrompt {
         if (TMP4.w() <= 0.05F) {
             return false;
         }
-        Window win = Minecraft.getMinecraft().getWindow();
+        Window win = Window.get();
         out[0] = (TMP4.x() / TMP4.w() + 1.0F) * 0.5F * win.getWidth();
         out[1] = (1.0F - TMP4.y() / TMP4.w()) * 0.5F * win.getHeight();
         out[2] = TMP4.w();
@@ -958,5 +963,13 @@ public final class MercyPrompt {
 
     static boolean selectedOwn() {
         return selectedOwn;
+    }
+
+    private static long millis() {
+        return Minecraft.getSystemTime();
+    }
+
+    private static boolean removed(Entity e) {
+        return e.isDead;
     }
 }

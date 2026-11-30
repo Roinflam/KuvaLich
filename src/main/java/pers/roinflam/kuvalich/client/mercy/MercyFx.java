@@ -2,7 +2,7 @@ package pers.roinflam.kuvalich.client.mercy;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-import net.minecraft.client.Camera;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.util.SoundEvent;
@@ -62,7 +62,7 @@ public final class MercyFx {
     /** 补扫的范围（格） */
     private static final double SCAN_RADIUS = 48.0D;
 
-    private static final Random RANDOM = Random.create();
+    private static final Random RANDOM = new Random();
 
     /** 一只倒地目标在这个客户端上的状态 */
     private static final class Downed {
@@ -97,21 +97,21 @@ public final class MercyFx {
         if (level == null) {
             return;
         }
-        Entity e = level.getEntity(p.entityId());
+        Entity e = level.getEntityByID(p.entityId());
         if (e == null) {
             return;
         }
         boolean resume = (p.b & (1 << 16)) != 0;
         if (resume) {
-            MercyClient.interrupt(e.getId());
+            MercyClient.interrupt(e.getEntityId());
         }
         long now = KuvaFxDirector.clockMs();
-        Downed old = DOWNED.remove(e.getId());
+        Downed old = DOWNED.remove(e.getEntityId());
         if (old != null && old.loop != null) {
             old.loop.end();
         }
         boolean lich = !(e instanceof KuvaSlaveEntity);
-        Downed d = new Downed(e.getId(), lich, now);
+        Downed d = new Downed(e.getEntityId(), lich, now);
         d.loopAtMs = lich ? now + (resume ? 0 : LOOP_DELAY_MS) : -1L;
         DOWNED.put(d.id, d);
         KuvaGlow.mode(d.id, KuvaGlow.Mode.DOWNED);
@@ -129,7 +129,7 @@ public final class MercyFx {
         if (level == null) {
             return;
         }
-        Entity e = level.getEntity(p.entityId());
+        Entity e = level.getEntityByID(p.entityId());
         Downed d = DOWNED.remove(p.entityId());
         if (d != null && d.loop != null) {
             d.loop.fadeOut(300);
@@ -166,7 +166,7 @@ public final class MercyFx {
     // ==================== 倒地那一下 ====================
 
     private static void burst(Entity e, boolean lich) {
-        Vec3d feet = e.position().add(0.0D, 0.05D, 0.0D);
+        Vec3d feet = e.getPositionVector().addVector(0.0D, 0.05D, 0.0D);
         KuvaFxGeometry.ring(feet).radius(lich ? 0.4F : 0.3F, lich ? 1.6F : 1.0F, FxCurve.OUT_CUBIC)
                 .thick(0.12F, 0.04F).color(FxPalette.ASH).alpha(0.5F, FxCurve.FADE_SQ).life(lich ? 250 : 220)
                 .tier(FxTier.A).add();
@@ -211,8 +211,8 @@ public final class MercyFx {
         long now = KuvaFxDirector.clockMs();
         float pt = mc.getRenderPartialTicks();
         for (Downed d : DOWNED.values().toArray(new Downed[0])) {
-            Entity e = level.getEntity(d.id);
-            if (e == null || e.isRemoved()) {
+            Entity e = level.getEntityByID(d.id);
+            if (e == null || removed(e)) {
                 leave(d, 300, false);
                 continue;
             }
@@ -235,7 +235,7 @@ public final class MercyFx {
             }
             if (d.lich && now >= d.nextRingMs) {
                 d.nextRingMs = now + RING_PERIOD_MS;
-                KuvaFxGeometry.ring(e.position().add(0.0D, 0.04D, 0.0D)).radius(0.5F, 2.0F, FxCurve.OUT_CUBIC)
+                KuvaFxGeometry.ring(e.getPositionVector().addVector(0.0D, 0.04D, 0.0D)).radius(0.5F, 2.0F, FxCurve.OUT_CUBIC)
                         .thick(0.06F, 0.02F).color(FxPalette.KUVA).alpha(0.25F, FxCurve.FADE_SQ).life(1100)
                         .tier(FxTier.C).add();
             }
@@ -281,13 +281,13 @@ public final class MercyFx {
         double r2 = SCAN_RADIUS * SCAN_RADIUS;
         long now = KuvaFxDirector.clockMs();
         List<Downed> liches = new ArrayList<>();
-        for (Entity e : level.entitiesForRendering()) {
-            if (!(e instanceof AbstractKuva kuva) || e.distanceToSqr(eye) > r2) {
+        for (Entity e : level.loadedEntityList) {
+            if (!(e instanceof AbstractKuva kuva) || e.getDistanceSq(eye.x, eye.y, eye.z) > r2) {
                 continue;
             }
-            if (kuva.getMercyState() == MercyState.DOWNED && !DOWNED.containsKey(e.getId()) && kuva.isEntityAlive()) {
+            if (kuva.getMercyState() == MercyState.DOWNED && !DOWNED.containsKey(e.getEntityId()) && kuva.isEntityAlive()) {
                 boolean lich = !(e instanceof KuvaSlaveEntity);
-                Downed d = new Downed(e.getId(), lich, now);
+                Downed d = new Downed(e.getEntityId(), lich, now);
                 d.loopAtMs = lich ? now : -1L;
                 DOWNED.put(d.id, d);
                 KuvaGlow.mode(d.id, KuvaGlow.Mode.DOWNED);
@@ -312,7 +312,11 @@ public final class MercyFx {
     }
 
     private static double dist2(WorldClient level, int id, Vec3d eye) {
-        Entity e = level.getEntity(id);
-        return e == null ? Double.MAX_VALUE : e.distanceToSqr(eye);
+        Entity e = level.getEntityByID(id);
+        return e == null ? Double.MAX_VALUE : e.getDistanceSq(eye.x, eye.y, eye.z);
+    }
+
+    private static boolean removed(Entity e) {
+        return e.isDead;
     }
 }

@@ -22,7 +22,7 @@ final class MercyImpactFx {
 
     /** 旁观者离得再远就不画了 */
     private static final double MAX_DIST = 32.0D;
-    private static final Random RANDOM = Random.create();
+    private static final Random RANDOM = new Random();
 
     private MercyImpactFx() {
     }
@@ -33,7 +33,7 @@ final class MercyImpactFx {
             return;
         }
         Entity ex = x.executor();
-        Vec3d back = ex != null ? horizontal(ex.position().subtract(t.position()), x.f) : x.f;
+        Vec3d back = ex != null ? horizontal(ex.getPositionVector().subtract(t.getPositionVector()), x.f) : x.f;
         Vec3d tip = MercyTimeline.chest(t).add(back.scale(0.35D));
         if (x.cinematic) {
             KuvaScreenFx.edgePulse(FxPalette.KUVA, heavy ? 0.32F : 0.22F, 40, heavy ? 420 : 280);
@@ -58,7 +58,7 @@ final class MercyImpactFx {
             int sparks = heavy ? 10 : 6;
             for (int i = 0; i < sparks; i++) {
                 double speed = 0.22D + RANDOM.nextDouble() * (heavy ? 0.3D : 0.2D);
-                Vec3d v = back.scale(speed).add(jitter(0.12D)).add(0.0D, 0.04D, 0.0D);
+                Vec3d v = back.scale(speed).add(jitter(0.12D)).addVector(0.0D, 0.04D, 0.0D);
                 KuvaParticles.spark(tip.x, tip.y, tip.z).vel(v.x, v.y, v.z).drag(0.82F).gravity(0.03F)
                         .color(FxPalette.KUVA_HOT).color2(FxPalette.KUVA).size(0.35F, 0.08F)
                         .orient(KuvaParticles.Orient.VELOCITY).life(4 + RANDOM.nextInt(4)).spawn();

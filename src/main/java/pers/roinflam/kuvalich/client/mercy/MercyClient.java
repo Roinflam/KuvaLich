@@ -46,9 +46,11 @@ import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
+import java.lang.reflect.Field;
 import java.util.Set;
 import com.github.bsideup.jabel.Desugar;
 import pers.roinflam.kuvalich.mc112.jdk.Compat;
+import pers.roinflam.kuvalich.mc112.util.Reflect;
 
 /**
  * 怜悯之击的客户端状态：本地玩家是不是处决者、有没有在运镜、各个目标正在演到哪里
@@ -253,26 +255,26 @@ public final class MercyClient {
         @Nullable
         Entity target() {
             WorldClient level = Minecraft.getMinecraft().world;
-            return level == null ? null : level.getEntity(targetId);
+            return level == null ? null : level.getEntityByID(targetId);
         }
 
         @Nullable
         Entity executor() {
             WorldClient level = Minecraft.getMinecraft().world;
-            return level == null ? null : level.getEntity(executorId);
+            return level == null ? null : level.getEntityByID(executorId);
         }
 
         /** 目标胸口（处决者的头、刀尖都朝这里） */
         Vec3d anchor() {
             Entity t = target();
-            return t != null ? MercyTimeline.chest(t) : pl.add(0.0D, 1.45D, 0.0D);
+            return t != null ? MercyTimeline.chest(t) : pl.addVector(0.0D, 1.45D, 0.0D);
         }
 
         /** 处决者右手前方（抽刀那一道短光的位置） */
         Vec3d handPos() {
             Entity ex = executor();
-            Vec3d base = ex != null ? ex.position() : pe;
-            return base.add(0.0D, 1.15D, 0.0D).add(f.scale(-0.45D)).add(s.scale(0.32D));
+            Vec3d base = ex != null ? ex.getPositionVector() : pe;
+            return base.addVector(0.0D, 1.15D, 0.0D).add(f.scale(-0.45D)).add(s.scale(0.32D));
         }
 
         /** 目标这一刻该朝哪（度） */
@@ -394,7 +396,7 @@ public final class MercyClient {
 
     /** 玄骸片段从真实时刻 {@code clipStartRaw} 开播，现在该用的速度（见 {@link MercyHitstop#clipSpeed}） */
     static double clipSpeed(AbstractKuva k, long clipStartRaw) {
-        Exec e = BY_TARGET.get(k.getId());
+        Exec e = BY_TARGET.get(k.getEntityId());
         if (e == null || e.hitstop == null || clipStartRaw < 0L) {
             return 1.0D;
         }
@@ -440,7 +442,7 @@ public final class MercyClient {
         if (level == null) {
             return;
         }
-        Entity target = level.getEntity(packet.entityId());
+        Entity target = level.getEntityByID(packet.entityId());
         if (target == null) {
             return;
         }
@@ -457,7 +459,7 @@ public final class MercyClient {
         if (level == null) {
             return;
         }
-        Exec old = BY_TARGET.get(target.getId());
+        Exec old = BY_TARGET.get(target.getEntityId());
         if (old != null) {
             end(old);
         }
@@ -465,12 +467,12 @@ public final class MercyClient {
         if (old != null) {
             end(old);
         }
-        Entity executor = level.getEntity(executorId);
-        Vec3d pl = target.position();
+        Entity executor = level.getEntityByID(executorId);
+        Vec3d pl = target.getPositionVector();
         Vec3d pe = standPos;
         Vec3d horiz = new Vec3d(pe.x - pl.x, 0.0D, pe.z - pl.z);
         if (horiz.lengthSquared() < 0.09D) {
-            Vec3d from = executor != null ? executor.position() : pl.add(target.getLookVec());
+            Vec3d from = executor != null ? executor.getPositionVector() : pl.add(target.getLookVec());
             Vec3d d = new Vec3d(from.x - pl.x, 0.0D, from.z - pl.z);
             if (d.lengthSquared() < 1.0E-4D) {
                 Vec3d look = target.getLookVec();
@@ -481,22 +483,24 @@ public final class MercyClient {
             }
             d = d.normalize();
             float dist = MercyPlan.decode(planBits).variant().standDist;
-            pe = new Vec3d(pl.x + d.x * dist, executor != null ? executor.getY() : pl.y, pl.z + d.z * dist);
+            pe = new Vec3d(pl.x + d.x * dist, executor != null ? executor.posY : pl.y, pl.z + d.z * dist);
             horiz = d;
         }
         Vec3d f = horiz.normalize();
-        boolean local = mc.player != null && mc.player.getId() == executorId;
-        Exec e = new Exec(target.getId(), executorId, planBits, pl, pe, f, local, target);
+        boolean local = mc.player != null && mc.player.getEntityId() == executorId;
+        Exec e = new Exec(target.getEntityId(), executorId, planBits, pl, pe, f, local, target);
         BY_TARGET.put(e.targetId, e);
         BY_EXECUTOR.put(e.executorId, e);
         applyTargetFacing(e, target, 0L);
         if (local) {
             EntityPlayerSP p = mc.player;
             localExec = e;
-            e.startPos = p.position();
+            e.startPos = p.getPositionVector();
             e.startYaw = p.rotationYaw;
             e.startPitch = p.rotationPitch;
-            p.setDeltaMovement(0.0D, Math.min(0.0D, p.getDeltaMovement().y), 0.0D);
+            p.motionX = 0.0D;
+            p.motionY = Math.min(0.0D, p.motionY);
+            p.motionZ = 0.0D;
             MercyCamera.onBegin(e);
         }
         // 第 0 ms 的阶段（收掉倒地低鸣）当帧就放
@@ -603,8 +607,8 @@ public final class MercyClient {
         }
         float u = Mth.clamp(t / (float) EASE_IN_MS, 0.0F, 1.0F);
         float k = 1.0F - (1.0F - u) * (1.0F - u) * (1.0F - u);
-        Vec3d pos = e.startPos.lerp(e.pe, k);
-        Vec3d eye = pos.add(0.0D, p.getEyeHeight(), 0.0D);
+        Vec3d pos = lerp(e.startPos, e.pe, k);
+        Vec3d eye = pos.addVector(0.0D, p.getEyeHeight(), 0.0D);
         Vec3d d = e.anchor().subtract(eye);
         float yaw = yawOf(d);
         float pitch = pitchOf(d);
@@ -632,7 +636,7 @@ public final class MercyClient {
         double along = -Math.sin(r) * d.x + Math.cos(r) * d.z;
         float pitch = Mth.clamp((float) (Mth.atan2(-d.y, along) * Mth.RAD_TO_DEG), -89.0F, 89.0F);
         place(p, ROAM.x, ROAM.y, ROAM.z, yaw, pitch);
-        p.resetFallDistance();
+        p.fallDistance = 0.0F;
     }
 
     /** 感化收尾：后跃、转身走开都是真走（服务端这段不拉人），交还时人就在走到的地方；落地蹲那一下不往地里沉 */
@@ -647,12 +651,12 @@ public final class MercyClient {
             // 视线一直对着它，身子照轨道转，镜头就留在外侧、从前面看人走开
             Vec3d d = e.anchor().subtract(ROAM.x, y + p.getEyeHeight(), ROAM.z);
             float look = yawOf(d);
-            p.setYRot(look);
+            p.rotationYaw = look;
             p.prevRotationYaw = look;
-            p.setXRot(Mth.clamp(pitchOf(d), -30.0F, 30.0F));
+            p.rotationPitch = Mth.clamp(pitchOf(d), -30.0F, 30.0F);
             p.prevRotationPitch = p.rotationPitch;
         }
-        p.resetFallDistance();
+        p.fallDistance = 0.0F;
     }
 
     /** 绕目标转的角度依次试（先照原样往后走，再往两边偏）；宁可偏开走满，也不冲着墙走半程；后跃先跃满、再跃一半 */
@@ -691,11 +695,11 @@ public final class MercyClient {
         p.prevPosX = p.lastTickPosX = x;
         p.prevPosY = p.lastTickPosY = y;
         p.prevPosZ = p.lastTickPosZ = z;
-        p.setYRot(yaw);
-        p.setXRot(pitch);
+        p.rotationYaw = yaw;
+        p.rotationPitch = pitch;
         p.prevRotationYaw = yaw;
         p.prevRotationPitch = pitch;
-        p.setYHeadRot(yaw);
+        p.setRotationYawHead(yaw);
         p.prevRotationYawHead = yaw;
         p.renderYawOffset = yaw;
         p.prevRenderYawOffset = yaw;
@@ -725,7 +729,8 @@ public final class MercyClient {
             swallowKeys(mc);
             EntityPlayerSP p = mc.player;
             if (p != null && localExec.easeDone) {
-                p.setDeltaMovement(0.0D, p.getDeltaMovement().y, 0.0D);
+                p.motionX = 0.0D;
+                p.motionZ = 0.0D;
             }
         }
         if (BY_TARGET.isEmpty()) {
@@ -743,7 +748,7 @@ public final class MercyClient {
         long t = e.elapsed();
         Entity target = e.target();
         boolean mayVanish = MercyTimeline.targetMayVanish(e.plan, t + VANISH_SLACK_MS);
-        if (target == null || target.isRemoved()) {
+        if (target == null || removed(target)) {
             if (!mayVanish) {
                 end(e);
                 return;
@@ -768,7 +773,7 @@ public final class MercyClient {
             }
         }
         if (!e.released && e.handedBack) {
-            boolean targetDone = target == null || target.isRemoved() || !target.isEntityAlive()
+            boolean targetDone = target == null || removed(target) || !target.isEntityAlive()
                     || !(target instanceof AbstractKuva k) || k.getMercyState() != MercyState.EXECUTING;
             if (targetDone || t >= e.handbackMs + RELEASE_TIMEOUT_MS) {
                 e.released = true;
@@ -838,9 +843,9 @@ public final class MercyClient {
         le.prevRotationYaw = now;
         le.prevRenderYawOffset = now;
         le.prevRotationYawHead = now;
-        le.setYRot(next);
+        le.rotationYaw = next;
         le.renderYawOffset = next;
-        le.setYHeadRot(next);
+        le.setRotationYawHead(next);
     }
 
     /** 目标在处决开始那一刻被转向（服务端同时设同样的朝向）；期间每 tick 再按住，免得插值把它拧回去 */
@@ -849,11 +854,11 @@ public final class MercyClient {
             return;
         }
         float yaw = e.targetYaw(t);
-        le.setYRot(yaw);
+        le.rotationYaw = yaw;
         le.prevRotationYaw = yaw;
         le.renderYawOffset = yaw;
         le.prevRenderYawOffset = yaw;
-        le.setYHeadRot(yaw);
+        le.setRotationYawHead(yaw);
         le.prevRotationYawHead = yaw;
     }
 
@@ -861,25 +866,51 @@ public final class MercyClient {
 
     private static void swallowKeys(Minecraft mc) {
         var o = mc.gameSettings;
-        swallow(o.keyAttack);
-        swallow(o.keyUse);
-        swallow(o.keyDrop);
-        swallow(o.keyInventory);
-        swallow(o.keyTogglePerspective);
-        swallow(o.keySwapOffhand);
-        swallow(o.keyPickItem);
-        for (KeyBinding k : o.keyHotbarSlots) {
+        swallow(o.keyBindAttack);
+        swallow(o.keyBindUseItem);
+        swallow(o.keyBindDrop);
+        swallow(o.keyBindInventory);
+        swallow(o.keyBindTogglePerspective);
+        swallow(o.keyBindSwapHands);
+        swallow(o.keyBindPickBlock);
+        for (KeyBinding k : o.keyBindsHotbar) {
             swallow(k);
         }
         swallow(KuvaKeyMappings.ARCHIVE);
         swallow(KuvaKeyMappings.MERCY);
     }
 
+    private static Field keyPressed;
+
     private static void swallow(KeyBinding k) {
-        while (k.consumeClick()) {
+        while (k.isPressed()) {
             // 吃空这一 tick 攒下的按键
         }
-        k.setDown(false);
+        unpress(k);
+    }
+
+    // 1.12.2：KeyBinding 没有只松开一个绑定的公开方法，setKeyBindState 会把同键的全松开
+    static void unpress(KeyBinding k) {
+        if (keyPressed == null) {
+            keyPressed = Reflect.field(KeyBinding.class, "pressed", "field_74513_e");
+        }
+        Reflect.set(keyPressed, k, false);
+    }
+
+    // 1.12.2：这一 tick 的键盘、鼠标事件在 tick 开头之后才读进按键，紧接着就处理按键，
+    // 只在 tick 开头吃一遍会漏掉刚按下的那一下，所以每来一个按键事件再吃一遍
+    @SubscribeEvent(order = 2)
+    public static void onKeyInput(InputEvent.Key event) {
+        if (isActive()) {
+            swallowKeys(Minecraft.getMinecraft());
+        }
+    }
+
+    @SubscribeEvent(order = 2)
+    public static void onMouseButton(InputEvent.MouseButton.Post event) {
+        if (isActive()) {
+            swallowKeys(Minecraft.getMinecraft());
+        }
     }
 
     @SubscribeEvent(order = 1)
@@ -888,11 +919,11 @@ public final class MercyClient {
             return;
         }
         MovementInput in = event.getInput();
-        in.forwardImpulse = 0.0F;
-        in.leftImpulse = 0.0F;
-        in.up = in.down = in.left = in.right = false;
-        in.jumping = false;
-        in.shiftKeyDown = false;
+        in.moveForward = 0.0F;
+        in.moveStrafe = 0.0F;
+        in.forwardKeyDown = in.backKeyDown = in.leftKeyDown = in.rightKeyDown = false;
+        in.jump = false;
+        in.sneak = false;
     }
 
     @SubscribeEvent(order = 1)
@@ -943,6 +974,14 @@ public final class MercyClient {
 
     // ==================== 小工具 ====================
 
+    private static Vec3d lerp(Vec3d a, Vec3d b, double k) {
+        return new Vec3d(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k);
+    }
+
+    private static boolean removed(Entity e) {
+        return e.isDead;
+    }
+
     /** 水平方向向量对应的偏航角（度，MC 约定：0 = 朝 +Z） */
     static float yawOf(Vec3d dir) {
         return (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
@@ -959,15 +998,15 @@ public final class MercyClient {
      * 效果包常比同步数据先到，本地开发命令起的演出服务端根本没设计划位，两种情况目标都得跟着时间轴演
      */
     static int planBits(AbstractKuva target) {
-        Exec e = BY_TARGET.isEmpty() ? null : BY_TARGET.get(target.getId());
+        Exec e = BY_TARGET.isEmpty() ? null : BY_TARGET.get(target.getEntityId());
         return e != null ? e.planBits : target.getMercyPlan();
     }
 
     /** 启动时把「处决已过多久」的钩子接到本地时间轴上（动画控制器两端都会加载，不能直接引客户端类） */
     public static void installAnimHooks() {
-        MercyAnimSelector.elapsedMs = e -> MercyClient.elapsedMs(e.getId());
+        MercyAnimSelector.elapsedMs = e -> MercyClient.elapsedMs(e.getEntityId());
         MercyAnimSelector.planBits = MercyClient::planBits;
-        MercyAnimSelector.rawElapsedMs = e -> MercyClient.rawElapsedMs(e.getId());
+        MercyAnimSelector.rawElapsedMs = e -> MercyClient.rawElapsedMs(e.getEntityId());
         MercyAnimSelector.clipSpeed = MercyClient::clipSpeed;
     }
 }

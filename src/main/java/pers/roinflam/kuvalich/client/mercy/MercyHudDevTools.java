@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.client.mercy;
 
-import com.mojang.blaze3d.platform.Window;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.command.brigadier.CommandDispatcher;
 import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.IntegerArgumentType;
 import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.StringArgumentType;
@@ -14,7 +14,7 @@ import pers.roinflam.kuvalich.mc112.command.Commands;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.entity.Entity;
-import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.util.math.RayTraceResult;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -218,7 +218,7 @@ public final class MercyHudDevTools {
     private static int banner(CommandContext<CommandSourceStack> ctx, boolean fled, int ms) {
         int rank = IntegerArgumentType.getInteger(ctx, "rank");
         Entity lich = aimedKuva();
-        RankUpBanner.show(rank, fled, 1, -1, RankUpBanner.nameOf(lich == null ? -1 : lich.getId()), ms);
+        RankUpBanner.show(rank, fled, 1, -1, RankUpBanner.nameOf(lich == null ? -1 : lich.getEntityId()), ms);
         ctx.getSource().sendSuccess(() -> Component.literal("banner " + rank + (fled ? " fled" : " direct")
                 + (ms >= 0 ? " @" + ms : "")), false);
         return 1;
@@ -234,8 +234,8 @@ public final class MercyHudDevTools {
             return 0;
         }
         int actor = switch (who) {
-            case "own" -> mc.player.getId();
-            case "other" -> k.getId();
+            case "own" -> mc.player.getEntityId();
+            case "other" -> k.getEntityId();
             default -> -1;
         };
         boolean clear = "clear".equals(who);
@@ -247,7 +247,7 @@ public final class MercyHudDevTools {
             src.sendFailure(Component.literal("mercydown: " + e));
             return 0;
         }
-        src.sendSuccess(() -> Component.literal("mercydown " + who + " -> entity " + k.getId()), false);
+        src.sendSuccess(() -> Component.literal("mercydown " + who + " -> entity " + k.getEntityId()), false);
         return 1;
     }
 
@@ -255,14 +255,15 @@ public final class MercyHudDevTools {
     private static <T> void set(AbstractKuva k, String field, T value) throws ReflectiveOperationException {
         Field f = AbstractKuva.class.getDeclaredField(field);
         f.setAccessible(true);
-        k.getEntityData().set((DataParameter<T>) f.get(null), value);
+        k.getDataManager().set((DataParameter<T>) f.get(null), value);
     }
 
     /** 准星指着的赤毒实体；没有就取 24 格内最近的 */
     @Nullable
     private static AbstractKuva aimedKuva() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.objectMouseOver instanceof EntityHitResult hit && hit.getEntity() instanceof AbstractKuva k) {
+        RayTraceResult hit = mc.objectMouseOver;
+        if (hit != null && hit.typeOfHit == RayTraceResult.Type.ENTITY && hit.entityHit instanceof AbstractKuva k) {
             return k;
         }
         if (mc.world == null || mc.player == null) {
@@ -270,9 +271,9 @@ public final class MercyHudDevTools {
         }
         AbstractKuva best = null;
         double bestD = 24.0D * 24.0D;
-        for (Entity e : mc.world.entitiesForRendering()) {
+        for (Entity e : mc.world.loadedEntityList) {
             if (e instanceof AbstractKuva k) {
-                double d = k.distanceToSqr(mc.player);
+                double d = k.getDistanceSq(mc.player);
                 if (d < bestD) {
                     bestD = d;
                     best = k;
@@ -294,8 +295,8 @@ public final class MercyHudDevTools {
 
     private static void drawGrid(GuiGraphics g) {
         Minecraft mc = Minecraft.getMinecraft();
-        Window win = mc.getWindow();
-        Font font = mc.font;
+        Window win = Window.get();
+        Font font = Font.get();
         float gs = (float) win.getGuiScale();
         float W = win.getWidth(), H = win.getHeight(), cx = W * 0.5F;
         g.pose().pushPose();

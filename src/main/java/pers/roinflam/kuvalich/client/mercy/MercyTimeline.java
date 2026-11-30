@@ -28,7 +28,7 @@ import pers.roinflam.kuvalich.mercy.MercyVariant;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -551,12 +551,12 @@ public final class MercyTimeline {
 
     // ==================== 小工具 ====================
 
-    private static final Random RANDOM = Random.create();
+    private static final Random RANDOM = new Random();
 
     /** 目标胸口（刀口）的位置 */
     static Vec3d chest(Entity t) {
         double h = t instanceof AbstractKuva k ? k.mercyChestHeight() : t.height * 0.62D;
-        return t.position().add(0.0D, h, 0.0D);
+        return t.getPositionVector().addVector(0.0D, h, 0.0D);
     }
 
     private static void scheduleSounds(MercyTimeline tl, MercyPlan.Plan p) {
@@ -603,7 +603,7 @@ public final class MercyTimeline {
         if (l == MercySoundCues.Layer.THRALL && t instanceof KuvaLarvlingEntity) {
             return KuvaLichSounds.MERCY_LARVLING.get();
         }
-        return LAYER_EVENTS.computeIfAbsent(l, k -> BuiltInRegistries.SOUND_EVENT.get(
+        return LAYER_EVENTS.computeIfAbsent(l, k -> ForgeRegistries.SOUND_EVENTS.getValue(
                 KuvaIds.of(Reference.MOD_ID, k.id)));
     }
 
@@ -635,7 +635,7 @@ public final class MercyTimeline {
                 .alpha(0.85F).life(2).tier(FxTier.S).spawn();
         int n = count(4);
         for (int i = 0; i < n; i++) {
-            Vec3d v = e.f.scale(-rand(0.05D, 0.12D)).add(rand(-0.04D, 0.04D), rand(0.0D, 0.06D), rand(-0.04D, 0.04D));
+            Vec3d v = e.f.scale(-rand(0.05D, 0.12D)).addVector(rand(-0.04D, 0.04D), rand(0.0D, 0.06D), rand(-0.04D, 0.04D));
             KuvaParticles.spark(hand.x, hand.y, hand.z).vel(v.x, v.y, v.z).color(FxPalette.KUVA_PALE)
                     .color2(FxPalette.KUVA).size(0.07F, 0.02F).life(6 + RANDOM.nextInt(4))
                     .orient(KuvaParticles.Orient.VELOCITY).gravity(0.02F).drag(0.9F).tier(FxTier.S).spawn();
@@ -647,7 +647,7 @@ public final class MercyTimeline {
     /** 处决者在某一刻的胸口（整身轨道上的位置；轨道走完了就是真实站位） */
     private static Vec3d bodyChest(MercyClient.Exec e, int t) {
         Vec3d feet = MercyPose.body(e, t, BODY_AT) ? new Vec3d(BODY_AT.x, BODY_AT.y, BODY_AT.z) : e.pe;
-        return feet.add(0.0D, 1.0D, 0.0D);
+        return feet.addVector(0.0D, 1.0D, 0.0D);
     }
 
     /**
@@ -680,7 +680,7 @@ public final class MercyTimeline {
                     .tier(FxTier.S).spawn();
         }
         // 光路：从后背越过它的头顶，落到正面
-        Vec3d top = new Vec3d((from.x + to.x) * 0.5D, t.getY() + 3.4D, (from.z + to.z) * 0.5D);
+        Vec3d top = new Vec3d((from.x + to.x) * 0.5D, t.posY + 3.4D, (from.z + to.z) * 0.5D);
         int steps = count(18);
         for (int i = 0; i <= steps; i++) {
             double u = i / (double) Math.max(1, steps);
@@ -693,7 +693,7 @@ public final class MercyTimeline {
         }
         // 身前横着劈一道：从它左肩斜着划到右腰
         Vec3d c0 = chest(t);
-        Vec3d cut = e.s.scale(0.9D).add(0.0D, -0.55D, 0.0D);
+        Vec3d cut = e.s.scale(0.9D).addVector(0.0D, -0.55D, 0.0D);
         int marks = count(12);
         for (int i = 0; i < marks; i++) {
             double u = -1.0D + 2.0D * i / Math.max(1, marks - 1);
@@ -742,7 +742,7 @@ public final class MercyTimeline {
             double yaw = rand(-cone, cone);
             double pitch = rand(-cone, cone) * 0.6D;
             Vec3d dir = e.f.scale(Math.cos(yaw) * Math.cos(pitch)).add(e.s.scale(Math.sin(yaw)))
-                    .add(0.0D, Math.sin(pitch) + 0.08D, 0.0D).normalize();
+                    .addVector(0.0D, Math.sin(pitch) + 0.08D, 0.0D).normalize();
             Vec3d v = dir.scale(rand(0.35D, 0.6D));
             KuvaParticles.spark(c.x, c.y, c.z).vel(v.x, v.y, v.z).color(ESCAPE_SPARK_RGB).color2(FxPalette.KUVA_HOT)
                     .size(0.09F, 0.03F).life(6 + RANDOM.nextInt(7)).orient(KuvaParticles.Orient.VELOCITY)
@@ -752,7 +752,7 @@ public final class MercyTimeline {
 
     /** 成功收尾归还没收物品：原点一团雾往外涌 + 几颗光点，配归还的声音 */
     private static void returnLight(MercyClient.Exec e) {
-        Vec3d o = e.pl.add(0.0D, 0.6D, 0.0D);
+        Vec3d o = e.pl.addVector(0.0D, 0.6D, 0.0D);
         world(KuvaLichSounds.REQUIEM_RETURN.get(), o, 1.0F, 1.0F);
         int mist = count(6);
         for (int i = 0; i < mist; i++) {

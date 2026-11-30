@@ -1,18 +1,17 @@
 package pers.roinflam.kuvalich.client.mercy;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Window;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
+import pers.roinflam.kuvalich.mc112.gui.Keys;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.FormattedText;
 import pers.roinflam.kuvalich.mc112.text.Style;
 import net.minecraft.util.ResourceLocation;
-import pers.roinflam.kuvalich.mc112.gui.FormattedCharSequence;
+import pers.roinflam.kuvalich.mc112.text.FormattedCharSequence;
 import javax.annotation.Nullable;
-import org.lwjgl.glfw.GLFW;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
@@ -124,7 +123,7 @@ public final class MercyChoiceHud {
         }
         float passed = 0.0F;
         if (mc.world != null) {
-            passed = mc.world.getGameTime() - MercyChoiceClient.receivedAtTick() + (mc.isGamePaused() ? 0.0F : partialTick);
+            passed = mc.world.getTotalWorldTime() - MercyChoiceClient.receivedAtTick() + (mc.isGamePaused() ? 0.0F : partialTick);
         }
         float total = Math.max(1, open.remainingTicks);
         float left = Math.max(0.0F, total - passed) / total;
@@ -134,7 +133,7 @@ public final class MercyChoiceHud {
     /** 感化、消灭都发卡上那件幻纹，玄骸身上同步的外观就是它，不用另外下发 */
     @Nullable
     private static EphemeraType ephemeraOf(Minecraft mc, int id) {
-        if (mc.world == null || !(mc.world.getEntity(id) instanceof KuvaMasterEntity lich)) {
+        if (mc.world == null || !(mc.world.getEntityByID(id) instanceof KuvaMasterEntity lich)) {
             return null;
         }
         EphemeraLook look = lich.getEphemeraLook();
@@ -165,13 +164,12 @@ public final class MercyChoiceHud {
         if (sent != NONE) {
             return;
         }
-        if (mc.screen != null) {
+        if (mc.currentScreen != null) {
             pressing = NONE;
             return;
         }
-        long window = mc.getWindow().getWindow();
-        boolean left = down(window, mc.gameSettings.keyLeft) || mouseDown(window, GLFW.GLFW_MOUSE_BUTTON_LEFT);
-        boolean right = down(window, mc.gameSettings.keyRight) || mouseDown(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+        boolean left = down(mc.gameSettings.keyBindLeft) || mouseDown(Keys.MOUSE_BUTTON_LEFT);
+        boolean right = down(mc.gameSettings.keyBindRight) || mouseDown(Keys.MOUSE_BUTTON_RIGHT);
         int want = left == right ? NONE : left ? CONVERT : VANQUISH;
         if (want == NONE && autoPick != NONE && dev == null && v.timed) {
             want = autoPick;
@@ -193,27 +191,24 @@ public final class MercyChoiceHud {
     }
 
     /** 绑定自己的按下状态（处决中移动键没被清）再加原始状态：别的模组改了按键分发也读得到 */
-    private static boolean down(long window, KeyBinding k) {
-        if (k.isDown()) {
+    private static boolean down(KeyBinding k) {
+        if (k.isKeyDown()) {
             return true;
         }
-        InputConstants.Key key = Services.client().boundKey(k);
-        return switch (key.getType()) {
-            case KEYSYM -> InputConstants.isKeyDown(window, key.getValue());
-            case MOUSE -> mouseDown(window, key.getValue());
-            case SCANCODE -> false;
-        };
+        // 1.12.2：绑定存的是 LWJGL 键码，鼠标键记成按钮号 - 100
+        int key = Services.client().boundKey(k);
+        return key < 0 ? mouseDown(key + 100) : Keys.isKeyDown(Keys.fromLwjgl(key));
     }
 
-    private static boolean mouseDown(long window, int button) {
-        return GLFW.glfwGetMouseButton(window, button) == GLFW.GLFW_PRESS;
+    private static boolean mouseDown(int button) {
+        return Keys.isMouseButtonDown(button);
     }
 
     // ==================== 画 ====================
 
     public static void render(GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.gameSettings.hideGui) {
+        if (mc.gameSettings.hideGUI) {
             return;
         }
         View v = view(partialTick);
@@ -228,7 +223,7 @@ public final class MercyChoiceHud {
         float progress = pressing == NONE ? 0.0F : FxCurve.clamp01((now - pressStart) / (float) HOLD_MS);
         g.pose().pushPose();
         g.pose().translate(0.0F, 0.0F, ABOVE_CHAT_Z);
-        draw(g, mc.font, mc.getWindow(), v, sent != NONE ? sent : pressing, sent != NONE ? 1.0F : progress, alpha);
+        draw(g, Font.get(), Window.get(), v, sent != NONE ? sent : pressing, sent != NONE ? 1.0F : progress, alpha);
         g.pose().popPose();
     }
 
@@ -259,8 +254,8 @@ public final class MercyChoiceHud {
         int ch = padV + titleH + innerGap + hintH + padV;
         int y0 = Math.round(ph * CARD_TOP);
 
-        String keyL = mc().gameSettings.keyLeft.getTranslatedKeyMessage().getString();
-        String keyR = mc().gameSettings.keyRight.getTranslatedKeyMessage().getString();
+        String keyL = mc().gameSettings.keyBindLeft.getDisplayName();
+        String keyR = mc().gameSettings.keyBindRight.getDisplayName();
         String mouseL = Component.translatable("key.mouse.left").getString();
         String mouseR = Component.translatable("key.mouse.right").getString();
         Component hintL = Component.translatable("gui.kuvalich.mercy_choice.hold", keyL + " / " + mouseL);

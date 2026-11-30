@@ -10,13 +10,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelPlayer;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.entity.AbstractClientPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
 import net.minecraft.client.renderer.entity.Render;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.client.renderer.entity.RenderPlayer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
+import pers.roinflam.kuvalich.mc112.render.OverlayTexture;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManagerReloadListener;
@@ -37,10 +38,12 @@ import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
+import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import com.github.bsideup.jabel.Desugar;
 
 /**
@@ -58,7 +61,7 @@ import com.github.bsideup.jabel.Desugar;
  * <p>第一人称：奴仆处决全程、玄骸处决切镜之前（以及某个机位放不下退回玩家镜头时），原版的两只手和手里的东西都不画，
  * 改由这里按 {@link MercyPose#firstPerson} 给的拳头位置把两条胳膊摆出来，刀挂在右臂上。</p>
  */
-public class ParazonLayer extends LayerRenderer<AbstractClientPlayer, ModelPlayer<AbstractClientPlayer>> {
+public class ParazonLayer implements LayerRenderer<AbstractClientPlayer> {
 
     private static final ResourceLocation MODEL = KuvaIds.of(Reference.MOD_ID, "models/mercy/parazon.json");
     private static final ResourceLocation TEXTURE = KuvaIds.of(Reference.MOD_ID, "textures/mercy/parazon.png");
@@ -80,18 +83,21 @@ public class ParazonLayer extends LayerRenderer<AbstractClientPlayer, ModelPlaye
     private static final Quaternionf ARM_TO_BLADE = new Quaternionf().rotationX((float) Math.toRadians(-90.0D))
             .rotateZ((float) Math.toRadians(180.0D));
 
+    private final RenderPlayer renderer;
     private final boolean slim;
+    // 1.12.2：图层在模型空间的 GL 矩阵下当场画，姿态从单位阵起
+    private final PoseStack poseStack = new PoseStack();
+    private final MultiBufferSource.BufferSource buffers = MultiBufferSource.immediate();
 
-    public ParazonLayer(RenderLayerParent<AbstractClientPlayer, ModelPlayer<AbstractClientPlayer>> parent, boolean slim) {
-        super(parent);
+    public ParazonLayer(RenderPlayer renderer, boolean slim) {
+        this.renderer = renderer;
         this.slim = slim;
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffers, int packedLight, AbstractClientPlayer player,
-                       float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw,
-                       float headPitch) {
-        MercyClient.Exec e = MercyClient.byExecutor(player.getId());
+    public void doRenderLayer(AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float partialTick,
+                              float ageInTicks, float netHeadYaw, float headPitch, float scale) {
+        MercyClient.Exec e = MercyClient.byExecutor(player.getEntityId());
         if (e == null) {
             return;
         }
@@ -101,8 +107,19 @@ public class ParazonLayer extends LayerRenderer<AbstractClientPlayer, ModelPlaye
             return;
         }
         poseStack.pushPose();
-        drawOnArm(poseStack, buffers, packedLight, getParentModel().rightArm, slim, e, t, ext);
+        if (player.isSneaking()) {
+            // 1.12.2 下蹲时整个模型往下挪的 0.2 格不在部件位置里，原版手持物图层也是自己补这一下
+            poseStack.translate(0.0F, 0.2F, 0.0F);
+        }
+        drawOnArm(poseStack, buffers, player.getBrightnessForRender(), renderer.getMainModel().bipedRightArm, slim, e, t,
+                ext);
         poseStack.popPose();
+        buffers.endBatch();
+    }
+
+    @Override
+    public boolean shouldCombineTextures() {
+        return false;
     }
 
     // ==================== 画刀 ====================
@@ -114,7 +131,7 @@ public class ParazonLayer extends LayerRenderer<AbstractClientPlayer, ModelPlaye
         if (model == null) {
             return;
         }
-        arm.translateAndRotate(ps);
+        translateAndRotate(arm, ps);
         ps.translate(armCenterX(true, slim) / 16.0F, FIST_Y / 16.0F, 0.0F);
         ps.mulPose(ARM_TO_BLADE);
         ps.translate(0.0F, 0.0F, PALM_SHIFT_Z / 16.0F);
@@ -166,6 +183,32 @@ public class ParazonLayer extends LayerRenderer<AbstractClientPlayer, ModelPlaye
         return k * KuvaFxDirector.additiveScale(e.anchor());
     }
 
+    // 同 1.20.1 ModelPart.translateAndRotate；1.12.2 部件另有 offset，画的时候先挪它
+    private static void translateAndRotate(ModelRenderer part, PoseStack ps) {
+        ps.translate(part.offsetX, part.offsetY, part.offsetZ);
+        ps.translate(part.rotationPointX / 16.0F, part.rotationPointY / 16.0F, part.rotationPointZ / 16.0F);
+        if (part.rotateAngleX != 0.0F || part.rotateAngleY != 0.0F || part.rotateAngleZ != 0.0F) {
+            ps.mulPose(rotationZYX(new Quaternionf(), part.rotateAngleZ, part.rotateAngleY, part.rotateAngleX));
+        }
+    }
+
+    // 1.12.2 的 Quaternionf 没有 rotationZYX，照 JOML 的定义拼
+    private static Quaternionf rotationZYX(Quaternionf q, float z, float y, float x) {
+        return q.rotationZ(z).rotateY(y).rotateX(x);
+    }
+
+    private static void setColumns(Matrix3f m, Vector3f c0, Vector3f c1, Vector3f c2) {
+        m.m00 = c0.x;
+        m.m01 = c0.y;
+        m.m02 = c0.z;
+        m.m10 = c1.x;
+        m.m11 = c1.y;
+        m.m12 = c1.z;
+        m.m20 = c2.x;
+        m.m21 = c2.y;
+        m.m22 = c2.z;
+    }
+
     /** 手臂方块在部件里的横向中心（像素） */
     private static float armCenterX(boolean right, boolean slim) {
         if (right) {
@@ -211,7 +254,7 @@ public class ParazonLayer extends LayerRenderer<AbstractClientPlayer, ModelPlaye
     /** 本地玩家此刻要不要由这里画第一人称的手 */
     private static boolean drawsFirstPerson(MercyClient.Exec e, long t) {
         Minecraft mc = Minecraft.getMinecraft();
-        return e.local && !e.handedBack && t < e.handbackMs && mc.gameSettings.getCameraType().isFirstPerson()
+        return e.local && !e.handedBack && t < e.handbackMs && mc.gameSettings.thirdPersonView == 0
                 && MercyCamera.shotAt(e, t) == MercyCamera.Shot.GAME;
     }
 
@@ -236,7 +279,7 @@ public class ParazonLayer extends LayerRenderer<AbstractClientPlayer, ModelPlaye
                 return;
             }
             // 拿不到原版玩家渲染器就画不了手，这时别取消，原来的手照常画
-            Render<? super AbstractClientPlayer> r = mc.getRenderManager().getRenderer(player);
+            Render<AbstractClientPlayer> r = mc.getRenderManager().getEntityRenderObject(player);
             if (!(r instanceof RenderPlayer renderer)) {
                 return;
             }
@@ -244,7 +287,7 @@ public class ParazonLayer extends LayerRenderer<AbstractClientPlayer, ModelPlaye
             if (event.getHand() != EnumHand.MAIN_HAND || player.isInvisible()) {
                 return;
             }
-            boolean slim = "slim".equals(player.getModelName());
+            boolean slim = "slim".equals(player.getSkinType());
             PoseStack ps = event.getPoseStack();
             MultiBufferSource buffers = event.getMultiBufferSource();
             int light = event.getPackedLight();
@@ -267,20 +310,19 @@ public class ParazonLayer extends LayerRenderer<AbstractClientPlayer, ModelPlaye
                                 MultiBufferSource buffers, int light, MercyClient.Exec e, long t, boolean right,
                                 boolean slim, float ext) {
         MercyPose.firstPerson(e, t, right, ARM);
-        ModelPlayer<AbstractClientPlayer> model = renderer.getModel();
+        ModelPlayer model = renderer.getMainModel();
         // 原版画第一人称手时会用全零参数摆一次模型，先照样摆一次，拿到那时手臂部件的位置和朝向
-        model.attackTime = 0.0F;
-        model.crouching = false;
-        model.swimAmount = 0.0F;
-        model.setupAnim(player, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
-        ModelRenderer arm = right ? model.rightArm : model.leftArm;
-        arm.xRot = 0.0F;
+        model.swingProgress = 0.0F;
+        model.isSneak = false;
+        model.setRotationAngles(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, player);
+        ModelRenderer arm = right ? model.bipedRightArm : model.bipedLeftArm;
+        arm.rotateAngleX = 0.0F;
 
-        PART.rotationZYX(arm.zRot, arm.yRot, arm.xRot);
+        rotationZYX(PART, arm.rotateAngleZ, arm.rotateAngleY, arm.rotateAngleX);
         AXIS.set(0.0F, 1.0F, 0.0F).rotate(PART);
         TOP.set(0.0F, 0.0F, -1.0F).rotate(PART);
         FIST.set(armCenterX(right, slim) / 16.0F, FIST_Y / 16.0F, 0.0F).rotate(PART)
-                .add(arm.x / 16.0F, arm.y / 16.0F, arm.z / 16.0F);
+                .add(arm.rotationPointX / 16.0F, arm.rotationPointY / 16.0F, arm.rotationPointZ / 16.0F);
 
         // 视角空间里朝前是 −z
         float px = (float) ARM.x, py = (float) ARM.y, pz = (float) -ARM.z;
@@ -301,9 +343,9 @@ public class ParazonLayer extends LayerRenderer<AbstractClientPlayer, ModelPlaye
 
         // 旋转：把（前臂轴、背面、两者叉乘）这组正交基转到（朝向、上方、两者叉乘）
         SIDE.set(AXIS).cross(TOP);
-        FROM.set(AXIS, TOP, SIDE);
+        setColumns(FROM, AXIS, TOP, SIDE);
         CROSS.set(DIR).cross(UP);
-        TO.set(DIR, UP, CROSS);
+        setColumns(TO, DIR, UP, CROSS);
         FROM.transpose();
         TO.mul(FROM);
         ALIGN.setFromNormalized(TO);
@@ -312,15 +354,23 @@ public class ParazonLayer extends LayerRenderer<AbstractClientPlayer, ModelPlaye
         ps.translate(px, py, pz);
         ps.mulPose(ALIGN);
         ps.translate(-FIST.x, -FIST.y, -FIST.z);
-        if (right) {
-            renderer.renderRightHand(ps, buffers, light, player);
-            if (ext > 0.01F) {
-                ps.pushPose();
-                drawOnArm(ps, buffers, light, model.rightArm, slim, e, t, ext);
-                ps.popPose();
+        // 1.12.2：原版画手是 GL 当场画、自己不绑皮肤，照原版第一人称画手那样绑好皮肤、关剔除
+        GlStateSnapshot state = GlPresets.spec().bind(player.getLocationSkin()).cull(false).enter();
+        PoseStack.glPush(ps.last().pose());
+        try {
+            if (right) {
+                renderer.renderRightArm(player);
+            } else {
+                renderer.renderLeftArm(player);
             }
-        } else {
-            renderer.renderLeftHand(ps, buffers, light, player);
+        } finally {
+            PoseStack.glPop();
+            state.restore();
+        }
+        if (right && ext > 0.01F) {
+            ps.pushPose();
+            drawOnArm(ps, buffers, light, model.bipedRightArm, slim, e, t, ext);
+            ps.popPose();
         }
         ps.popPose();
     }
@@ -360,12 +410,10 @@ public class ParazonLayer extends LayerRenderer<AbstractClientPlayer, ModelPlaye
     }
 
     private static Baked load() throws Exception {
-        Optional<IResource> res = Minecraft.getMinecraft().getResourceManager().getResource(MODEL);
-        if (res.isEmpty()) {
-            throw new IllegalStateException("找不到模型文件");
-        }
         JsonObject root;
-        try (Reader reader = res.get().openAsReader()) {
+        // 1.12.2：找不到文件时 getResource 直接抛 FileNotFoundException
+        try (IResource res = Minecraft.getMinecraft().getResourceManager().getResource(MODEL);
+             Reader reader = new InputStreamReader(res.getInputStream(), StandardCharsets.UTF_8)) {
             root = new JsonParser().parse(reader).getAsJsonObject();
         }
         float tw = 16.0F, th = 16.0F;
@@ -396,8 +444,9 @@ public class ParazonLayer extends LayerRenderer<AbstractClientPlayer, ModelPlaye
             }
             boolean isBlade = o.has("group") && "blade".equals(o.get("group").getAsString());
             JsonObject faces = o.getAsJsonObject("faces");
-            for (String dir : faces.keySet()) {
-                JsonObject f = faces.getAsJsonObject(dir);
+            for (Map.Entry<String, JsonElement> face : faces.entrySet()) {
+                String dir = face.getKey();
+                JsonObject f = face.getValue().getAsJsonObject();
                 float[] uv = vec(f.getAsJsonArray("uv"));
                 boolean swap = f.has("rotation") && f.get("rotation").getAsInt() % 180 == 90;
                 (isBlade ? blade : mount).add(bakeFace(dir, from, to, uv, swap, tw, th, rot, origin));
