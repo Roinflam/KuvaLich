@@ -200,7 +200,8 @@ public final class GuiGraphics {
 
     /** 上下渐变（上 {@code colorFrom}、下 {@code colorTo}）。 */
     public void fillGradient(int x1, int y1, int x2, int y2, int z, int colorFrom, int colorTo) {
-        quad(pose.last().pose(), x1, y2, x2, y1, z, colorFrom, colorTo);
+        // 顶点绕向要和 fill 一致（逆时针）：提示框画在物品后面时背面剔除是开着的，绕反了整块被剔掉
+        quad(pose.last().pose(), x2, y2, x1, y1, z, colorFrom, colorTo);
     }
 
     public void hLine(int x1, int x2, int y, int color) {
