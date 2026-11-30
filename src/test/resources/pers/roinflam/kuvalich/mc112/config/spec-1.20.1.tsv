@@ -1,0 +1,314 @@
+# spec	path	kind	default	min	max	comment
+common	kuva_lich.enableDetailedLogging	BOOLEAN	false			\n═══ Debug Logging / 调试日志 ═══\nEnable detailed debug logging\n启用详细调试日志
+common	kuva_lich.shieldCapMultiplier	DOUBLE	0.5	0.0	10.0	\n═══ Shield System / 护盾系统 ═══\nShield cap multiplier (based on max health)\n护盾上限倍率(基于最大生命值)\nFormula: Shield Cap = Max Health × Shield Attribute × This Multiplier\n公式: 护盾上限 = 最大生命值 × 护盾属性 × 此倍率\nRange: 0.0 ~ 10.0
+common	kuva_lich.confiscationChance	DOUBLE	1.0	0.0	100.0	\n═══ Item Confiscation System / 物品没收系统 ═══\nItem confiscation chance (%)\n物品没收概率(%)\nRange: 0.0 ~ 100.0
+common	kuva_lich.maxConfiscatedItems	INT	128	0	1024	Maximum number of items a Kuva Lich can confiscate per riddle cycle\n每个解密周期中赤毒玄骸最多没收的物品数量\n0 = disable confiscation regardless of chance\n0 = 无论概率如何都禁用没收\nRange: 0 ~ 1024
+common	kuva_lich.inboxLoginDelayTicks	INT	200	20	6000	Ticks after login before pending items (finale rewards, returned confiscations) are first placed into the inventory (20 ticks = 1 second)\nRaise this if the server runs a plugin that restores player inventories some time after login, so delivered items are not overwritten\n玩家登录后，待领取物品（终结奖励、归还的没收物品）首次放入背包前的等待时间（tick，20 tick 为 1 秒）\n服务器装有在登录后一段时间才恢复玩家背包的插件时，可调大此值，避免放入的物品被恢复的背包覆盖\nRange: 20 ~ 6000
+common	kuva_lich.requiemUltimatumDropChance	DOUBLE	25.0	0.0	100.0	Requiem Ultimatum drop chance after successful decryption (%)\n成功破解后安魂通牒掉落几率(%)\nRange: 0.0 ~ 100.0
+common	kuva_lich.minDecryptionProgress	INT	6	0	2147483647	\n═══ Decryption Progress / 解密进度 ═══\nMinimum decryption progress for executing a Kuva Thrall (or killing it when Thralls don't go down); a Lich gives this times masterPotionMultiplier\n每处决一只奴仆获得的最小解密进度（奴仆不用处决时就是击杀一只）；玄骸给的是这个乘以 masterPotionMultiplier\nDefaults are 25% higher than before; existing config files are not changed\n默认值比旧版多 25%；已经生成的配置文件不会自动改\nRange: > 0
+common	kuva_lich.maxDecryptionProgress	INT	19	0	2147483647	Maximum decryption progress for executing a Kuva Thrall (or killing it when Thralls don't go down); a Lich gives this times masterPotionMultiplier\n每处决一只奴仆获得的最大解密进度（奴仆不用处决时就是击杀一只）；玄骸给的是这个乘以 masterPotionMultiplier\nDefaults are 25% higher than before; existing config files are not changed\n默认值比旧版多 25%；已经生成的配置文件不会自动改\nRange: > 0
+common	kuva_lich.firstStage	INT	60	1	2147483647	First stage decryption requirement\n第一阶段解密所需点数\nRange: > 1
+common	kuva_lich.secondStage	INT	84	1	2147483647	Second stage decryption requirement\n第二阶段解密所需点数\nRange: > 1
+common	kuva_lich.thirdStage	INT	120	1	2147483647	Third stage decryption requirement\n第三阶段解密所需点数\nRange: > 1
+common	kuva_lich.masterPotionMultiplier	DOUBLE	3.0	1.0	1.7976931348623157E308	Executing a Kuva Lich without all three cards in place, or failing the judgement, gives the Thrall progress range times this\n卡没放齐就处决玄骸、或者判错时，玄骸给的解密进度是奴仆的上下限各乘以这个倍率\nRange: 1.0 ~ 1.7976931348623157E308
+common	kuva_lich.mercyEnabled	BOOLEAN	true			\n═══ Mercy / 怜悯之击 ═══\nKuva Liches and Thralls go down instead of dying and must be finished with Mercy. When off, they die at once and the Requiem is judged on the spot\n玄骸和奴仆受到致命伤时倒地，要用怜悯之击终结；关掉后直接死亡、当场判定安魂
+common	kuva_lich.mercyThralls	BOOLEAN	true			Thralls also go down; only an executed Thrall gives decryption progress and loot\n奴仆也会倒地；只有被处决的奴仆才给解密进度和掉落
+common	kuva_lich.mercyDownedSeconds	INT	20	10	600	Seconds a downed Lich or Thrall waits. A downed Lich refills the emptied health segment over this time and gets back up if nobody uses Mercy; after 3 such downs in a row it escapes. A Thrall fades away, giving nothing\n倒地后等多少秒。专属玄骸倒地期间这一段血慢慢回满，到时没人处决就站起来接着打，连续 3 次都没人处决就逃走；奴仆到时消散，什么都不给\nDefault lowered from 60 to 20; existing config files are not changed\n默认值从 60 改成 20；已经生成的配置文件不会自动改\nRange: 10 ~ 600
+common	kuva_lich.mercyReach	DOUBLE	3.0	1.5	6.0	How close you must be to use Mercy (blocks)\n离多近才能按键处决（格）\nRange: 1.5 ~ 6.0
+common	kuva_lich.mercyResumeFloorSeconds	INT	5	0	60	If a Mercy is interrupted before the first stab lands, the target stays down at least this many more seconds\n处决在第一刀落下前被打断时，目标至少还会再倒地这么多秒\nRange: 0 ~ 60
+common	kuva_lich.oullDropChance	INT	25	0	100	Chance (percent) that a failed Lich Mercy gives the executor an Oull, the wildcard Requiem card. Only rolls when at least one stab was correct\n处决玄骸失败时给处决者一张 Oull（万能安魂卡）的几率（百分比）；这次至少猜对一格才掷\nRange: 0 ~ 100
+common	kuva_lich.lichShieldRatio	DOUBLE	1.0	0.0	10.0	\n═══ Lich Shield / 玄骸护盾 ═══\nShield of your own Kuva Lich = its max health × this. The shield takes damage before health; 0 = no shield\n专属玄骸的护盾 = 最大生命 × 这个倍率，先扣护盾再扣血；0 = 没有护盾\nRange: 0.0 ~ 10.0
+common	kuva_lich.lichShieldDelaySeconds	INT	10	0	600	Seconds the Lich must go without taking damage before its shield starts to recharge (same as a player's base shield)\n玄骸多少秒没挨打护盾才开始恢复（和玩家护盾的基础延迟一样）\nRange: 0 ~ 600
+common	kuva_lich.lichShieldBrokenDelayMultiplier	DOUBLE	3.0	1.0	10.0	If the hit broke the shield, the recharge delay is multiplied by this (same as a player's shield)\n这一下把护盾打空时，恢复延迟再乘以这个倍率（和玩家护盾一样）\nRange: 1.0 ~ 10.0
+common	kuva_lich.lichShieldRegenPercent	DOUBLE	1.0	0.0	100.0	Percent of the shield cap recharged per second once recharging (same as a player's base shield)\n开始恢复后每秒回护盾上限的百分之几（和玩家护盾的基础速率一样）\nRange: 0.0 ~ 100.0
+common	kuva_lich.damageDisplay	BOOLEAN	false			\n═══ Damage System / 伤害系统 ═══\nDisplay all damage numbers\n显示所有伤害数字
+common	kuva_lich.enableDamageNumbers	BOOLEAN	true			Enable damage number display (floating damage text)\n启用伤害跳字显示(飘字效果)\nWhen disabled, no damage packets will be sent to client\n关闭时将不会向客户端发送伤害数据包
+common	kuva_lich.mergeDamageNumbers	BOOLEAN	true			Merge damage numbers on the same target within a short window into one\n把短时间内同一只怪身上的多条伤害数字合并成一条(数值累加、颜色取最高、图标取并集)\nThis mod's own element damage only merges with the same element, so element icons stay accurate\n本模组自己的元素伤害只与同元素合并，保证元素图标准确\nRead on the client side; false = every hit shows its own number (old behaviour)\n由客户端读取；false = 每一下各显示一个数字(旧行为)
+common	kuva_lich.mergeDamageWindowMs	INT	200	0	2000	Merge window in milliseconds, counted from the first number in the group\n合并窗口(毫秒)，从这组的第一条数字出现开始算\n0 = disable merging\n0 = 不合并\nRange: 0 ~ 2000
+common	kuva_lich.damageNumberScale	DOUBLE	1.0	0.1	5.0	Size multiplier for damage numbers, applied on top of the per-tier size\n伤害数字的大小倍率，在各档暴击原有大小的基础上再乘\nRead on the client side; 1.0 = default size\n由客户端读取；1.0 = 默认大小\nRange: 0.1 ~ 5.0
+common	kuva_lich.enableTrueDamage	BOOLEAN	true			Enable true damage system (bypass setHealth and damage reduction)\n启用真伤系统(绕过setHealth和伤害减免)\nWhen enabled, will find and cache the real health field of entities\n启用时将查找并缓存实体真正的血量字段\nThis bypasses custom health systems like Apollyon\n这会绕过自定义血量系统如Apollyon\nWhen disabled, will use standard setHealth method\n禁用时将使用标准的setHealth方法
+common	kuva_lich.battleBoost	DOUBLE	0.075	0.0	1.7976931348623157E308	Battle damage boost per second\n战斗中每秒伤害提升\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_lich.reducedDamage	DOUBLE	0.0	0.0	1.7976931348623157E308	Your damage to Kuva enemies is reduced by this per failed decryption (Lich rank)\n每次解密失败（玄骸等级 +1）你对赤毒敌人造成的伤害削减\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_lich.increaseDamage	DOUBLE	0.25	0.0	1.7976931348623157E308	Damage you take from Kuva enemies is increased by this per failed decryption (Lich rank)\n每次解密失败（玄骸等级 +1）赤毒敌人对你造成的伤害提升\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_lich.elementFireDamageMultiplier	DOUBLE	1.0	0.0	100.0	\n═══ Element Damage Multipliers / 元素伤害倍率 ═══\nIndependent multipliers for each damage-dealing element's triggered effect.\n各造成伤害的元素触发效果的独立倍率，仅影响元素触发时产生的额外伤害。\nDoes NOT affect the element's contribution to total weapon damage calculation.\n不影响元素对武器总伤害计算的贡献，仅影响触发后的DOT/瞬发伤害。\nFire element triggered DOT damage multiplier\n火焰元素触发的持续伤害倍率\nRange: 0.0 ~ 100.0
+common	kuva_lich.elementPoisonDamageMultiplier	DOUBLE	1.0	0.0	100.0	Poison element triggered DOT damage multiplier\n毒素元素触发的持续伤害倍率\nRange: 0.0 ~ 100.0
+common	kuva_lich.elementSlashDamageMultiplier	DOUBLE	1.0	0.0	100.0	Slash element triggered DOT damage multiplier\n切割元素触发的持续伤害倍率\nRange: 0.0 ~ 100.0
+common	kuva_lich.elementGasDamageMultiplier	DOUBLE	1.0	0.0	100.0	Gas element triggered AOE DOT damage multiplier\n毒气元素触发的范围持续伤害倍率\nRange: 0.0 ~ 100.0
+common	kuva_lich.elementElectricityDamageMultiplier	DOUBLE	1.0	0.0	100.0	Electricity element triggered instant damage multiplier\n电击元素触发的瞬发伤害倍率\nRange: 0.0 ~ 100.0
+common	kuva_lich.elementExplosionDamageMultiplier	DOUBLE	1.0	0.0	100.0	Explosion element triggered AOE damage multiplier\n爆炸元素触发的范围伤害倍率\nRange: 0.0 ~ 100.0
+common	kuva_lich.benchmarkLevel	INT	45	0	2147483647	\n═══ Weapon Level System / 武器等级系统 ═══\nWeapon level benchmark\n武器等级基准\nRange: > 0
+common	kuva_lich.baseMinimumLevel	INT	10	0	2147483647	Base minimum weapon level\n基础最低武器等级\nRange: > 0
+common	kuva_lich.baseMaximumLevel	INT	25	0	2147483647	Base maximum weapon level\n基础最高武器等级\nRange: > 0
+common	kuva_lich.minimumLevelCapIncrease	INT	6	0	2147483647	Minimum level cap increase per upgrade\n每次升级的最小等级下限提升\nRange: > 0
+common	kuva_lich.maximumLevelCapIncrease	INT	12	0	2147483647	Maximum level cap increase per upgrade\n每次升级的最大等级上限提升\nRange: > 0
+common	kuva_lich.minimumLevel	INT	25	0	2147483647	Absolute minimum weapon level\n绝对最低武器等级\nRange: > 0
+common	kuva_lich.maximumLevel	INT	60	0	2147483647	Absolute maximum weapon level\n绝对最高武器等级\nRange: > 0
+common	kuva_lich.upgradeMultiplier	DOUBLE	0.1	0.0	1.7976931348623157E308	Weapon upgrade multiplier (Requiem Evolve)\n武器升级倍率(安魂之融)\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_lich.upgradeLimit	INT	9999	0	2147483647	Weapon upgrade limit\n武器升级次数上限\nRange: > 0
+common	kuva_lich.moduleAttributeMultiplier	DOUBLE	1.0	0.0	100.0	\n═══ Module Attribute Multiplier / 模组属性倍率 ═══\nTwo independent multipliers for different attribute categories.\n两套独立倍率，分别控制不同类型词条，互不干扰，默认均为1.0。\nGeneral attribute multiplier — applies to all non-key attributes\n通用词条倍率 —— 应用于所有非关键词条\nRange: 0.0 ~ 100.0
+common	kuva_lich.keyAttributeMultiplier	DOUBLE	1.0	0.0	100.0	Key attribute multiplier — applies independently to mechanical attributes\n关键词条倍率 —— 独立应用于机制性词条\nRange: 0.0 ~ 100.0
+common	kuva_lich.formaLockEnabled	BOOLEAN	false			\n═══ Forma Lock System / 塑形块锁定系统 ═══\nEnable Forma lock chance (each Forma re-roll may permanently lock the weapon panel)\n启用塑形块锁定概率(每次Forma洗面板可能永久锁定武器面板)
+common	kuva_lich.formaLockChance	DOUBLE	10.0	0.0	100.0	Chance (%) to permanently lock weapon panel after Forma re-roll\n使用塑形块洗面板后永久锁定面板的概率(%)\nOnly effective when formaLockEnabled is true\n仅在启用Forma锁定时生效\nRange: 0.0 ~ 100.0
+common	kuva_lich.weaponStackDecayTicks	INT	200	20	6000	\n═══ Weapon Kill Stack System / 武器击杀叠层系统 ═══\nWeapon stack decay time (ticks), 200 ticks = 10 seconds\n武器叠层持续时间(ticks)，200 ticks = 10秒\nRange: 20 ~ 6000
+common	kuva_lich.maxStacksBaseDamage	INT	20	1	100	Base damage x status effects max stacks\n基础伤害 x 目标身上的每种异常状态最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksMultishot	INT	5	1	100	Multishot max stacks\n多重射击最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksMeleeCritMult	INT	4	1	100	Melee crit multiplier max stacks\n近战暴击伤害最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksTriggerChance	INT	4	1	100	Trigger chance max stacks\n触发几率最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksAttackRange	INT	5	1	100	Attack range max stacks\n攻击范围最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksAttackSpeed	INT	5	1	100	Attack speed max stacks\n攻击速度最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksBurstingRadius	INT	5	1	100	Bursting radius max stacks\n爆炸半径最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksFiringRate	INT	10	1	100	Firing rate max stacks\n射速最大层数\nRange: 1 ~ 100
+common	kuva_lich.warframeStackDecayTicks	INT	400	20	6000	\n═══ Warframe Kill Stack System / 战甲击杀叠层系统 ═══\nWarframe stack decay time (ticks), 400 ticks = 20 seconds\n战甲叠层持续时间(ticks)，400 ticks = 20秒\nRange: 20 ~ 6000
+common	kuva_lich.maxStacksHealth	INT	20	1	100	Health max stacks\n生命值最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksShield	INT	20	1	100	Shield max stacks\n护盾容量最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksArmor	INT	20	1	100	Armor max stacks\n护甲最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksSprintSpeed	INT	20	1	100	Sprint speed max stacks\n冲刺速度最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksShieldRecoveryRate	INT	20	1	100	Shield recovery rate max stacks\n护盾恢复速率最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksShieldRecoveryDelay	INT	20	1	100	Shield recovery delay max stacks\n护盾恢复延迟最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksFireProtection	INT	20	1	100	Fire protection max stacks\n火焰抗性最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksElectricProtection	INT	20	1	100	Electric protection max stacks\n电击抗性最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksHomologousProtection	INT	20	1	100	Homologous protection max stacks\n同源抗性最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksResponseRate	INT	20	1	100	Response rate max stacks\n恢复生命值倍率最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksItemDropMultiplier	INT	20	1	100	Item drop multiplier max stacks\n战利品掉落倍率最大层数\nRange: 1 ~ 100
+common	kuva_lich.maxStacksDiggingSpeed	INT	20	1	100	Digging speed max stacks\n挖掘速度最大层数\nRange: 1 ~ 100
+common	kuva_lich.kuvaLichSpawnWeight	INT	0	0	2147483647	\n═══ Entity Spawning / 实体生成 ═══\nNote: These values are read during world generation setup\n注意：这些值在世界生成初始化时读取，修改后重启游戏生效\nNeither Kuva Liches nor Thralls spawn naturally any more; the entries here are no longer read and stay only so old config files still load\n玄骸和奴仆都不再自然生成，这里几项已经不读了，留着只是为了老配置文件读起来不报错\nUnused: Kuva Liches no longer spawn naturally, they only hunt the player who gave birth to them\n已停用：玄骸不再自然生成，只会找上处决幼体让它诞生的那个玩家，这一项不起作用\nRange: > 0
+common	kuva_lich.kuvaLichMinSpawnCount	INT	1	1	2147483647	Kuva Lich minimum spawn count\n赤毒玄骸最小生成数量\nUnused: Kuva Liches no longer spawn naturally\n已停用：玄骸不再自然生成，这一项不起作用\nRange: > 1
+common	kuva_lich.kuvaLichMaxSpawnCount	INT	1	1	2147483647	Kuva Lich maximum spawn count\n赤毒玄骸最大生成数量\nUnused: Kuva Liches no longer spawn naturally\n已停用：玄骸不再自然生成，这一项不起作用\nRange: > 1
+common	kuva_lich.kuvaSlaveSpawnWeight	INT	35	0	2147483647	Unused: Thralls no longer spawn in the wild, they come in squads to players who have a Lich (see thrallSquad*)\n已停用：奴仆不再在野外自然生成，改成一小队一小队地找有玄骸的玩家（见 thrallSquad* 几项），这一项不起作用\nRange: > 0
+common	kuva_lich.kuvaSlaveMinSpawnCount	INT	1	1	2147483647	Kuva Slave minimum spawn count\n赤毒奴仆最小生成数量\nUnused: Thralls no longer spawn in the wild\n已停用：奴仆不再在野外自然生成，这一项不起作用\nRange: > 1
+common	kuva_lich.kuvaSlaveMaxSpawnCount	INT	1	1	2147483647	Kuva Slave maximum spawn count\n赤毒奴仆最大生成数量\nUnused: Thralls no longer spawn in the wild\n已停用：奴仆不再在野外自然生成，这一项不起作用\nRange: > 1
+common	kuva_lich.kuvaLichMaxNearby	INT	1	0	64	\n═══ Spawn Crowding / 生成密度限制 ═══\nNatural spawns are refused when enough of the same kind are already nearby. Checked on every spawn attempt, so edits apply without a restart.\n自然生成时，附近同类已经够多就不再刷。每次生成尝试时现查，改完不用重启。\nSpawn weight above only decides how often a kind is picked; these limits decide how many can exist around you.\n上面的权重只决定抽到的频率，这里的上限才决定你身边同时能有多少只。\nMax Kuva Lich within the radius below of a spawn point (0 = no limit)\n生成点半径内最多已有几只赤毒玄骸才允许再刷(0=不限)\nUnused: Kuva Liches no longer spawn naturally\n已停用：玄骸不再自然生成，这一项不起作用\nRange: 0 ~ 64
+common	kuva_lich.kuvaLichNearbyRadius	INT	96	8	512	Radius in blocks used for the Kuva Lich limit above\n玄骸数量上限统计的半径(格)\nUnused: Kuva Liches no longer spawn naturally\n已停用：玄骸不再自然生成，这一项不起作用\nRange: 8 ~ 512
+common	kuva_lich.kuvaLichMinSpacing	INT	48	0	512	Minimum distance in blocks to another Kuva Lich for a new one to spawn (0 = no limit)\n新刷出的玄骸与已有玄骸的最小间距(格，0=不限)\nUnused: Kuva Liches no longer spawn naturally\n已停用：玄骸不再自然生成，这一项不起作用\nRange: 0 ~ 512
+common	kuva_lich.kuvaSlaveMaxNearby	INT	4	0	64	Max Kuva Slave within the radius below of a spawn point (0 = no limit)\n生成点半径内最多已有几只赤毒奴仆才允许再刷(0=不限)\nUnused by this mod: Thralls no longer spawn in the wild; it only applies if another datapack adds them back. Squads use thrallSquadMaxNearby\n本模组已经不用：奴仆不再自然生成，只有别的数据包把奴仆加回刷怪表时才管用；小队的上限见 thrallSquadMaxNearby\nRange: 0 ~ 64
+common	kuva_lich.kuvaSlaveNearbyRadius	INT	48	8	512	Radius in blocks used for the Kuva Slave limit above\n奴仆数量上限统计的半径(格)\nUnused by this mod: Thralls no longer spawn in the wild\n本模组已经不用：奴仆不再自然生成\nRange: 8 ~ 512
+common	kuva_lich.kuvaSlaveMinSpacing	INT	12	0	512	Minimum distance in blocks to another Kuva Slave for a new one to spawn (0 = no limit)\n新刷出的奴仆与已有奴仆的最小间距(格，0=不限)\nUnused by this mod: Thralls no longer spawn in the wild\n本模组已经不用：奴仆不再自然生成\nRange: 0 ~ 512
+common	kuva_lich.cardDropChanceWithEnchant	INT	100	0	100	\n═══ Requiem Destroyed Enchantment Drop Chances / 灭骸附魔掉落概率 ═══\nThese control drop chances when mining Requiem Ore with the Requiem Destroyed enchantment\n这些控制使用灭骸附魔挖掘安魂矿石时的掉落概率\nRequiem Card drop chance (%) when tool has Requiem Destroyed enchantment\n持有灭骸附魔时安魂卡片掉落概率(%)\nRange: 0 ~ 100
+common	kuva_lich.baseCardDropChance	INT	25	0	100	Base Requiem Card drop chance (%) without the enchantment (affected by Fortune)\n无附魔时的基础安魂卡片掉落概率(%)(受时运影响)\nRange: 0 ~ 100
+common	kuva_lich.fortuneReductionPerLevel	DOUBLE	2.5	0.0	100.0	Reduction to base card drop chance per Fortune level (%)\n每级时运对基础卡片掉落概率的削减量(%)\nRange: 0.0 ~ 100.0
+common	kuva_lich.minCardDropChance	INT	5	0	100	Minimum card drop chance (%) even with high Fortune levels\n即使时运等级很高时的最低卡片掉落概率(%)\nRange: 0 ~ 100
+common	kuva_lich.commonModuleDropChance	INT	20	0	100	Common (Bronze) module drop chance (%) from Requiem Ore\n安魂矿石掉落青铜模组的概率(%)\nRange: 0 ~ 100
+common	kuva_lich.uncommonModuleDropChance	INT	10	0	100	Uncommon (Sliver) module drop chance (%) from Requiem Ore\n安魂矿石掉落白银模组的概率(%)\nRange: 0 ~ 100
+common	kuva_lich.rareModuleDropChance	INT	5	0	100	Rare (Gold) module drop chance (%) from Requiem Ore\n安魂矿石掉落黄金模组的概率(%)\nRange: 0 ~ 100
+common	kuva_lich.expMultiplier	INT	10	1	100	Experience multiplier when mining Requiem Ore with Requiem Destroyed enchantment\n持有灭骸附魔挖掘安魂矿石时的经验倍数\nRange: 1 ~ 100
+common	kuva_lich.slaveKuvaDropChance	INT	25	0	100	\n═══ Kuva Slave Drop Loot / 赤毒奴仆掉落战利品 ═══\nChance (%) to drop Kuva when killed by player\n被玩家击杀时掉落赤毒的概率(%)\nRange: 0 ~ 100
+common	kuva_lich.slaveKuvaMinAmount	INT	1	1	64	Minimum number of Kuva dropped\n掉落赤毒的最小数量\nRange: 1 ~ 64
+common	kuva_lich.slaveKuvaMaxAmount	INT	4	1	64	Maximum number of Kuva dropped\n掉落赤毒的最大数量\nRange: 1 ~ 64
+common	kuva_lich.slaveRivenSliverDropChance	INT	5	0	100	Chance (%) to drop Riven Sliver when killed by player\n被玩家击杀时掉落裂罅碎块的概率(%)\nRange: 0 ~ 100
+common	kuva_lich.slaveRequiemGemBaseChance	INT	33	0	100	Base chance (%) to drop Requiem Gem when killed by player\n被玩家击杀时掉落安魂宝石的基础概率(%)\nRange: 0 ~ 100
+common	kuva_lich.slaveRequiemGemLootingBonus	DOUBLE	2.5	0.0	100.0	Requiem Gem chance bonus per looting enchantment level (%)\n每级抢夺附魔对安魂宝石掉落概率的加成(%)\nRange: 0.0 ~ 100.0
+common	kuva_lich.masterKuvaMinAmount	INT	16	1	256	\n═══ Kuva Master Drop Loot / 赤毒玄骸掉落战利品 ═══\nMinimum number of Kuva dropped on death\n死亡时掉落赤毒的最小数量\nRange: 1 ~ 256
+common	kuva_lich.masterKuvaMaxAmount	INT	64	1	256	Maximum number of Kuva dropped on death\n死亡时掉落赤毒的最大数量\nRange: 1 ~ 256
+common	kuva_lich.masterRivenSliverMinAmount	INT	1	1	64	Minimum number of Riven Sliver dropped on death\n死亡时掉落裂罅碎块的最小数量\nRange: 1 ~ 64
+common	kuva_lich.masterRivenSliverMaxAmount	INT	3	1	64	Maximum number of Riven Sliver dropped on death\n死亡时掉落裂罅碎块的最大数量\nRange: 1 ~ 64
+common	kuva_lich.masterPrimeModuleChance	INT	50	0	100	Chance (%) to drop a Prime module instead of Riven module on death\n死亡时掉落Prime模组而非裂罅模组的概率(%)\nRange: 0 ~ 100
+common	kuva_lich.moduleWeaponRatio	INT	75	0	100	\n═══ Common Drop Settings / 通用掉落设置 ═══\nWhen dropping a module, chance (%) it is a weapon module\n掉落模组时，该模组为武器模组的概率(%)\nRange: 0 ~ 100
+common	kuva_lich.itemDropEffectMultiplier	DOUBLE	100.0	0.0	1000.0	Effective multiplier for the item drop bonus from warframe modules (%)\n战甲模组的战利品掉落加成实际生效倍率(%)\n100 = full effect (default), 50 = half effect, 0 = no bonus\n100 = 完全生效(默认), 50 = 效果减半, 0 = 无加成\nIf the scaled drop multiplier goes below zero, items may not drop at all\n如果缩放后的掉落倍率低于0，物品可能完全不掉落\nRange: 0.0 ~ 1000.0
+common	kuva_lich.enableGuidebook	BOOLEAN	true			\n═══ Field Guide / 冒险指南 ═══\nGive the Field Guide on first join (right-click to open); existing players get one once after this update; waits until the inventory has room\n首次进服时发放冒险指南(右键打开)；版本更新后老玩家也会补发一次；背包满时等腾出空位再发
+common	kuva_lich.enableOreDropMultiplier	BOOLEAN	true			\n═══ Ore Drop Multiplier / 挖矿倍率 ═══\nWarframe attribute 'oreDropMultiplier': an INDEPENDENT multiplicative bucket\napplied AFTER vanilla Fortune, and only to ore blocks broken by a player.\n战甲词条 oreDropMultiplier：独立乘区，作用在原版时运结算之后，\n且只对玩家亲手挖掉的矿石生效。\nSilk Touch, self-drops and drops that are themselves ore blocks are skipped\n(otherwise the ore could be placed back and re-mined for infinite duplication).\n精准采集、掉落物就是方块自己、掉落物本身也是矿石方块，这三种一律跳过，\n否则可以摆回去再挖，无限刷。\nEnable the ore drop multiplier entirely\n总开关
+common	kuva_lich.oreDropEffectMultiplier	DOUBLE	100.0	0.0	1000.0	How much of the module value actually applies, in percent\n模组词条值的实际生效倍率(%)，与战利品掉落倍率同一套语义\n100.0 = 完全生效(默认)；50.0 = 效果减半；0.0 = 不生效\nRange: 0.0 ~ 1000.0
+common	kuva_lich.oreDropWhitelist	LIST	[]			Extra block ids treated as ore, beyond the kuvalich:mining_multiplier_ores tag\n额外视为矿石的方块 id（在 kuvalich:mining_multiplier_ores 标签之外再加）\n不少模组的矿石用了原版时运公式却不在 forge:ores，\n标签里已预置了能查到的那些；漏网的写在这里。
+common	kuva_lich.oreDropBlacklist	LIST	[]			Block ids never treated as ore (highest priority, overrides tag and whitelist)\n永不视为矿石的方块 id（优先级最高，压过标签和白名单）
+common	kuva_lich.enableOffhandModule	BOOLEAN	true			\n═══ Multi-Slot Equipment Module System / 多槽位装备模组系统 ═══\nControls which equipment slots contribute module attributes during combat.\n控制哪些装备槽位在战斗时贡献模组属性。\nMain hand weapon always provides base panel; other slots contribute bonus attributes only.\n主手武器始终提供基础面板；其他槽位仅贡献额外模组属性加成。\nItems in other slots must be gilded (have base data) for their modules to take effect.\n其他槽位的物品必须经过开光（有基础数据）其模组才会生效。\nEnable off-hand (shield hand) module attribute contribution\n启用副手（盾牌手）的模组属性加成
+common	kuva_lich.enableHelmetModule	BOOLEAN	false			Enable helmet slot module attribute contribution\n启用头盔槽位的模组属性加成
+common	kuva_lich.enableChestplateModule	BOOLEAN	false			Enable chestplate slot module attribute contribution\n启用胸甲槽位的模组属性加成
+common	kuva_lich.enableLeggingsModule	BOOLEAN	false			Enable leggings slot module attribute contribution\n启用护腿槽位的模组属性加成
+common	kuva_lich.enableBootsModule	BOOLEAN	false			Enable boots slot module attribute contribution\n启用靴子槽位的模组属性加成
+common	kuva_lich.enableCuriosModule	BOOLEAN	false			Enable Curios trinket slot module attribute contribution (requires Curios mod)\n启用Curios饰品栏的模组属性加成(需要安装Curios模组)
+common	kuva_lich.curiosModuleMaxSlots	INT	999	1	999	Maximum number of Curios slots to check for module attributes\n最大检查的Curios饰品槽位数量\n999 = check all slots (default), 1 = only check first slot\n999 = 检查所有槽位(默认), 1 = 只检查第一个槽位\nRange: 1 ~ 999
+common	kuva_lich.offhandEffectMultiplier	DOUBLE	50.0	0.0	100.0	Effectiveness multiplier for off-hand module attributes (%)\n副手模组属性的生效倍率(%)\n100 = full effect, 50 = half effect (default), 0 = no effect\n100 = 完全生效, 50 = 半效(默认), 0 = 无效果\nRange: 0.0 ~ 100.0
+common	kuva_lich.armorEffectMultiplier	DOUBLE	25.0	0.0	100.0	Effectiveness multiplier for armor slot module attributes (%)\n护甲槽位模组属性的生效倍率(%)\nApplies to helmet, chestplate, leggings and boots equally\n统一应用于头盔、胸甲、护腿和靴子\n100 = full effect, 25 = quarter effect (default), 0 = no effect\n100 = 完全生效, 25 = 四分之一效果(默认), 0 = 无效果\nRange: 0.0 ~ 100.0
+common	kuva_lich.curiosEffectMultiplier	DOUBLE	25.0	0.0	100.0	Effectiveness multiplier for Curios slot module attributes (%)\n饰品栏模组属性的生效倍率(%)\n100 = full effect, 25 = quarter effect (default), 0 = no effect\n100 = 完全生效, 25 = 四分之一效果(默认), 0 = 无效果\nRange: 0.0 ~ 100.0
+common	kuva_lich.enablePrimeModuleRecast	BOOLEAN	false			\n═══ Recast Crafting System / 三合一合成系统 ═══\nControls what module tiers can be used in 3-to-1 crafting at the Requiem Recast.\n控制安魂之铸中三合一合成支持的模组品质。\nCommon/Uncommon/Rare (Bronze/Silver/Gold) tiers are always supported.\n青铜/白银/黄金品质始终支持三合一。\nPrime and Riven tiers require explicit opt-in below.\nPrime和裂罅品质需要在下方明确启用。\nAllow weapon Prime modules in 3-to-1 crafting (output: unveiled Prime)\n允许武器Prime模组参与三合一(产出: 未揭示的Prime模组)
+common	kuva_lich.enableRivenModuleRecast	BOOLEAN	false			Allow weapon Riven modules in 3-to-1 crafting (output: unveiled Riven)\n允许武器裂罅模组参与三合一(产出: 未揭示的裂罅模组)
+common	kuva_lich.enableCrossTierRecast	BOOLEAN	true			Allow mixing different tiers of weapon modules in 3-to-1 crafting\n允许不同品质的武器模组混合三合一\nOnly applies to Common/Uncommon/Rare tiers; output tier is based on input ratio\n仅适用于青铜/白银/黄金品质；产出品质按放入比例随机\nExample: 2 Gold + 1 Bronze → ~67% chance Gold, ~33% chance Bronze\n示例: 2金+1铜 → 约67%概率出金, 约33%概率出铜
+common	kuva_lich.enableWarframeModuleRecast	BOOLEAN	true			Enable warframe module 3-to-1 crafting at the Requiem Recast\n启用战甲模组在安魂之铸中的三合一合成
+common	kuva_lich.enableWarframePrimeModuleRecast	BOOLEAN	false			Allow warframe Prime modules in 3-to-1 crafting (output: unveiled Prime)\n允许战甲Prime模组参与三合一(产出: 未揭示的Prime模组)
+common	kuva_lich.enableWarframeRivenModuleRecast	BOOLEAN	false			Allow warframe Riven modules in 3-to-1 crafting (output: unveiled Riven)\n允许战甲裂罅模组参与三合一(产出: 未揭示的裂罅模组)
+common	kuva_lich.enableWarframeCrossTierRecast	BOOLEAN	true			Allow mixing different tiers of warframe modules in 3-to-1 crafting\n允许不同品质的战甲模组混合三合一\nSame rules as weapon cross-tier: only Common/Uncommon/Rare, output based on ratio\n规则同武器跨品质: 仅青铜/白银/黄金, 产出按比例随机
+common	kuva_lich.taczGunEnhanceEnable	BOOLEAN	true			\n═══ TACZ Gun Permanent Enhancement / TACZ枪械永久强化 ═══\nUse Lich Reliquary + TACZ Gun at Requiem Evolve to permanently boost gun damage.\n在安魂之融中使用玄骸之遗 + TACZ枪械，永久提升枪械基础伤害。\nEach enhancement adds a fixed % of the gun's ORIGINAL damage (linear, not compound).\n每次强化增加枪械原始伤害的固定百分比（线性叠加，非复利）。\nEnable TACZ gun permanent enhancement (Lich Reliquary + Gun)\n是否启用TACZ枪械永久强化（玄骸之遗 + 枪械）
+common	kuva_lich.taczGunEnhancePercent	DOUBLE	0.1	0.01	10000.0	Damage increase percentage per enhancement (linear, not compound)\n每次强化增加的伤害百分比（线性叠加，非复利）\nExample: 0.25 = +25% of original damage per enhancement\n示例：0.25 = 每次强化+25%原始伤害\nRange: 0.01 ~ 10000.0
+common	kuva_lich.taczGunEnhanceMaxCount	INT	-1	-1	10000	Maximum enhancement count, -1 for unlimited\n最大强化次数，-1为无限制\nRange: -1 ~ 10000
+common	kuva_lich.enableModuleLevelSystem	BOOLEAN	true			\n═══ Module Level System / 模组等级系统 ═══\nWhen enabled, modules start at level 1 and must be upgraded with Endo.\n启用后，模组初始为1级，需要使用内融核心升级。\nWhen disabled, all modules work at full power (100%), same as before.\n关闭时，所有模组以满功率（100%）运作，与以前一样。\nEnable the module level system\n启用模组等级系统
+common	kuva_lich.moduleMaxLevel	INT	10	2	100	Maximum module level (each level = 1/maxLevel of original value)\n模组最大等级（每一级提供 1/最大等级 的原属性数值）\nRange: 2 ~ 100
+common	kuva_lich.endoDropChance	DOUBLE	10.0	0.0	100.0	Chance (%) to drop 1 Endo when killing a Monster with a gilded weapon\n使用开光武器击杀Monster时掉落1个内融核心的概率(%)\nRange: 0.0 ~ 100.0
+common	kuva_lich.endoLastLevelCost	INT	64	1	1024	Endo cost for the LAST level upgrade (not total)\n最后一级升级所需的内融核心数量（不是总数）\nRange: 1 ~ 1024
+common	kuva_lich.endoCostExponent	DOUBLE	2.0	1.0	5.0	Cost curve exponent (higher = more back-loaded, 2.0 = quadratic)\n费用曲线指数（越高越后期集中，2.0 = 二次曲线）\nRange: 1.0 ~ 5.0
+common	kuva_lich.endoDropMinAmount	INT	1	1	64	Minimum number of Endo dropped per drop event\n每次掉落内融核心的最小数量\nRange: 1 ~ 64
+common	kuva_lich.endoDropMaxAmount	INT	5	1	64	Maximum number of Endo dropped per drop event\n每次掉落内融核心的最大数量\nRange: 1 ~ 64
+common	kuva_lich.enableMasteryOnReveal	BOOLEAN	true			Apply mastery level when revealing modules (false = always level 1)\n揭示模组时是否赋予精通等级（false = 每次都是1级）
+common	kuva_lich.enableThirdPartyMagicRecognition	BOOLEAN	true			\n═══ Third-party Magic Recognition / 第三方魔法识别 ═══\nDecides which damage counts as 'magic' for the magicDamage attribute and Kuva adaptive resistance.\n决定哪些伤害算「魔法伤害」（用于 magicDamage 词条与赤毒实体的适应性抗性）。\nMagic is an independent layer on top of the base melee/remote branch: it never replaces melee/remote/projectile bonuses.\n魔法是叠在近战/远程基础分支之上的独立层，不会取代近战/远程/弹射物加成。\nVanilla rule always applies: message_id contains 'magic', or damage type is in minecraft:witch_resistant_to.\n原版规则始终生效：message_id 含 magic，或伤害类型在 minecraft:witch_resistant_to 里。\nSummon/pet melee hits (direct entity is a living minion of someone else) are never counted as magic.\n召唤物/宠物替主人挥砍的命中一律不算魔法。\nEnable third-party magic recognition (forge:is_magic tag + namespace/whitelist/blacklist rules)\n启用第三方魔法识别（forge:is_magic tag + 命名空间/白名单/黑名单规则）
+common	kuva_lich.magicDamageNamespaces	LIST	[irons_spellbooks, gtbcs_geomancy_plus, goety, ars_nouveau, sweetmagic]			Damage-type namespaces treated as magic as a whole, e.g. 'goety' covers goety:direct_shock, goety:hellfire, ...\n整个命名空间都算魔法的模组 id，例如 goety 覆盖 goety:direct_shock、goety:hellfire 等全部类型
+common	kuva_lich.magicDamageTypeWhitelist	LIST	[]			Exact damage-type ids always treated as magic, e.g. 'somemod:arcane_bolt'\n精确算魔法的伤害类型 id，例如 somemod:arcane_bolt
+common	kuva_lich.magicDamageTypeBlacklist	LIST	[goety:summon, goety:sword, goety:loot_explode, goety:loot_explode_owned, goety:dismissed]			Exact damage-type ids never treated as magic (highest priority, overrides every other rule)\n精确不算魔法的伤害类型 id（优先级最高，压过其他所有规则）
+common	kuva_lich.lichRageOnlineMinutes	DOUBLE	20.0	0.0	600.0	\n═══ Personal Kuva Lich / 专属玄骸 ═══\nEvery player has one Kuva Lich of their own, born when they use Mercy on a Kuva Larvling. Its rage rises over time and with what the player does; when it is full the Lich comes hunting.\n每位玩家有一只自己的玄骸，处决赤毒幼体时诞生；它的怒气随时间和玩家的行为上涨，满了就来找主人。\nMinutes of play for rage to fill on its own; 0 = time does not raise rage\n只靠在线时间，怒气从空到满要几分钟；0 = 不随时间涨\nRange: 0.0 ~ 600.0
+common	kuva_lich.lichRagePerThrallExecution	DOUBLE	0.08	0.0	1.0	Rage gained per Thrall executed\n每处决一只奴仆加多少怒气\nRange: 0.0 ~ 1.0
+common	kuva_lich.lichRagePerProgressPoint	DOUBLE	0.002	0.0	1.0	Rage gained per point of Murmur progress\n每 1 点密语进度加多少怒气\nRange: 0.0 ~ 1.0
+common	kuva_lich.lichRagePerClueRevealed	DOUBLE	0.25	0.0	1.0	Rage gained per new Murmur revealed\n每揭示一条新密语加多少怒气\nRange: 0.0 ~ 1.0
+common	kuva_lich.lichBirthRage	DOUBLE	0.0	0.0	1.0	Rage when a Lich is born\n刚诞生时的怒气\nRange: 0.0 ~ 1.0
+common	kuva_lich.lichMigrationRage	DOUBLE	0.35	0.0	1.0	Rage given to a Lich created for an existing save\n老存档补生时的怒气\nRange: 0.0 ~ 1.0
+common	kuva_lich.lichArrivalDelayMinSeconds	INT	30	0	3600	Earliest arrival after rage fills (seconds)\n怒气满后最早几秒来\nRange: 0 ~ 3600
+common	kuva_lich.lichArrivalDelayMaxSeconds	INT	90	0	3600	Latest arrival after rage fills (seconds)\n怒气满后最晚几秒来\nRange: 0 ~ 3600
+common	kuva_lich.lichCooldownMinutes	DOUBLE	8.0	0.0	600.0	Minimum minutes between encounters\n每次遭遇结束后至少隔几分钟才会再来\nRange: 0.0 ~ 600.0
+common	kuva_lich.lichCommLeadTicks	INT	40	0	200	Ticks between the taunt and the Lich appearing\n通讯先到，过多少 tick 再现身\nRange: 0 ~ 200
+common	kuva_lich.lichSpawnMinDistance	INT	24	8	96	Minimum appearance distance (blocks)\n现身点离你最近几格\nRange: 8 ~ 96
+common	kuva_lich.lichSpawnMaxDistance	INT	40	8	96	Maximum appearance distance (blocks)\n现身点离你最远几格\nRange: 8 ~ 96
+common	kuva_lich.lichLeashDistance	INT	128	32	512	The Lich leaves when you are farther than this (blocks)\n你跑出这么远，它就离开\nRange: 32 ~ 512
+common	kuva_lich.lichIdleDepartSeconds	INT	300	0	3600	Seconds without fighting before it leaves; 0 = never\n这么久没和你交手，它就离开；0 = 不会\nRange: 0 ~ 3600
+common	kuva_lich.lichRepositionSeconds	INT	30	0	600	Seconds stuck before it relocates near you; 0 = never\n追不到你这么久，就借赤毒雾挪到你附近；0 = 不挪\nRange: 0 ~ 600
+common	kuva_lich.lichRepositionMax	INT	3	0	20	Relocations per encounter\n每次遭遇最多挪几次\nRange: 0 ~ 20
+common	kuva_lich.lichLoginGraceSeconds	INT	60	0	600	Seconds after login before it may arrive\n登录后这么久内不会来找你\nRange: 0 ~ 600
+common	kuva_lich.lichHuntDimensions	LIST	[minecraft:overworld]			Dimensions where it hunts you\n它会去哪些维度找你
+common	kuva_lich.lichHuntCreative	BOOLEAN	false			Also hunts players in Creative or Spectator\n创造 / 旁观模式下也来找你
+common	kuva_lich.lichRandomTauntMinutes	DOUBLE	8.0	0.0	600.0	Minimum minutes between random taunts; 0 = none\n狩猎中随机嘲讽至少间隔几分钟；0 = 不随机嘲讽\nRange: 0.0 ~ 600.0
+common	kuva_lich.lichRandomTauntChance	DOUBLE	0.25	0.0	1.0	Base chance of a random taunt (rolled every 2 minutes, scaled by rage)\n随机嘲讽的基础概率（每 2 分钟掷一次，按怒气档位放大）\nRange: 0.0 ~ 1.0
+common	kuva_lich.lichCommChatEcho	ENUM	IMPORTANT			Echo transmissions to chat: NONE / IMPORTANT / ALL\n通讯台词要不要同时进聊天栏：NONE 不进 / IMPORTANT 只进重要的 / ALL 全进\nAllowed Values: NONE, IMPORTANT, ALL
+common	kuva_lich.lichVariedTraits	BOOLEAN	true			Each personal Lich rolls its own stats, weaknesses, resistances and skill strengths from its seed,\nleaning by personality (jovial: hits hard but fragile; logical: tough and adapts fast).\nOff = every personal Lich uses the same stats (weak to arrows, resists other projectiles and magic)\n每只专属玄骸按种子抽自己的面板、弱点抗性和各项技能的强弱，并按性格偏向（活泼：攻高血薄；理性：血厚、适应快）\n关掉 = 所有专属玄骸用同一套面板（弱弓箭，抗其他弹射物和魔法）
+common	kuva_lich.lichRankHealthStep	DOUBLE	0.15	0.0	1.0	Personal Lich health and armor change by this much per Lich rank (rank 2 = 100%, capped at rank 6); 0 = not affected by rank\n专属玄骸的生命和护甲每级变化多少（2 级 = 100%，6 级封顶）；0 = 不随等级变\nRange: 0.0 ~ 1.0
+common	kuva_lich.lichWildAllowed	BOOLEAN	true			Spawn eggs and commands may still create wild Liches (no rewards); off = refuse them\n刷怪蛋、命令还能造出无主玄骸（不给任何奖励）；关掉则直接不生成
+common	kuva_lich.lichPurgeLegacy	BOOLEAN	true			Remove naturally spawned Liches saved in old worlds\n读档时清掉以前自然生成、存在世界里的玄骸
+common	kuva_lich.lichEphemeraChance	DOUBLE	0.2	0.0	1.0	Chance that a newly born personal Lich carries an Ephemera. Decided once at birth from the Lich's seed;\nchanging this value does not affect Liches that already exist\n新诞生的专属玄骸携带幻纹的概率。诞生时按种子确定，修改后不影响已有的玄骸\nRange: 0.0 ~ 1.0
+common	kuva_lich.lichEphemeraBackfill	BOOLEAN	true			Personal Liches born before Ephemera existed roll once (same seed, same result) when their owner logs in;\noff = such Liches never carry an Ephemera\n幻纹加入之前诞生的专属玄骸，在主人登录时按种子补定一次，同一种子结果相同。关闭后这些玄骸一律不带幻纹
+common	kuva_lich.convertEnabled	BOOLEAN	true			When a Lich is finished off by Mercy, the player chooses between Convert (it becomes an ally, no weapon or rewards) and Vanquish;\noff = always Vanquish. Changing it during an open choice does not affect that execution\n用怜悯之击终结玄骸时，可在「感化」与「消灭」之间选择。感化的玄骸加入盟友名册，不获得其武器与奖励。关闭后一律消灭，修改不影响正在进行的选择
+common	kuva_lich.convertChoiceSeconds	INT	10	3	30	Seconds the player has to choose; when time runs out the Lich is vanquished\n在感化与消灭之间作出选择的时限（秒），时限届满仍未选择的按消灭处理\nRange: 3 ~ 30
+common	kuva_lich.allyRosterSize	INT	3	1	8	How many converted Liches the ally roster keeps; when full, converting another releases the earliest one\n盟友名册最多容纳的感化玄骸数量。名册已满时再次感化，最早感化的一只离开名册\nRange: 1 ~ 8
+common	kuva_lich.allyEnabled	BOOLEAN	true			Converted Liches may appear as allies when their owner is in danger\n感化过的玄骸在主人危急时作为盟友前来助战
+common	kuva_lich.allyAssistChance	DOUBLE	0.25	0.0	1.0	Chance that an ally appears each time the owner's health drops below the trigger ratio\n主人血量跌破触发比例时，盟友前来助战的概率\nRange: 0.0 ~ 1.0
+common	kuva_lich.allyTriggerHealthRatio	DOUBLE	0.3	0.05	0.95	Health ratio below which a hit from a living non-player attacker rolls for an ally. One roll per drop;\nrolls again after health recovers above the ratio or after 30 seconds\n主人被非玩家的生物攻击后血量低于此比例时，判定一次盟友助战。每跌破一次只判定一次，血量回升到此比例以上或经过 30 秒后才再次判定\nRange: 0.05 ~ 0.95
+common	kuva_lich.allyRetrySeconds	INT	30	1	600	Seconds before another roll after a roll that did not bring an ally\n盟友助战判定未成功后，再次判定前的间隔秒数\nRange: 1 ~ 600
+common	kuva_lich.allyCooldownMinutes	INT	10	0	1440	Minutes after an ally appears before one can appear again for the same player; saved with the player\n盟友前来助战后，同一名玩家在多少分钟内不再触发。冷却随玩家数据保存，重新登录不会清除\nRange: 0 ~ 1440
+common	kuva_lich.allyMaxStaySeconds	INT	120	10	3600	Longest time in seconds an ally stays before withdrawing\n盟友最多停留多少秒后退去\nRange: 10 ~ 3600
+common	kuva_lich.allyMaxActive	INT	6	0	1000	Maximum number of allies present across the whole server; 0 = no limit\n全服同时在场的盟友数量上限，0 = 不限\nRange: 0 ~ 1000
+common	kuva_lich.allyHealthScale	DOUBLE	1.0	0.05	100.0	Multiplier on an ally's maximum health. Base stats are those it had when converted\n盟友最大生命的倍率，基础值取其被感化时的面板\nRange: 0.05 ~ 100.0
+common	kuva_lich.allyDamageScale	DOUBLE	1.0	0.0	100.0	Multiplier on an ally's attack damage\n盟友攻击伤害的倍率\nRange: 0.0 ~ 100.0
+common	kuva_lich.larvlingEnabled	BOOLEAN	true			\n═══ Kuva Larvling / 赤毒幼体 ═══\nPlayers without a Lich are visited by a Kuva Larvling now and then. Down it, then use Mercy on it to give birth to your Lich (it carries the weapon your Lich will hold); hit it while it is down, or let the time run out, and it simply dies.\n还没有玄骸的玩家附近隔一阵会出现一只赤毒幼体。打倒后用怜悯之击处决它，你的玄骸就诞生了（它手里拿的就是玄骸将来的武器）；倒地时再打它、或者等时间过去，它就这么死了。\nLarvlings appear near players who have no Lich yet. Off = no new Lich can be born except by admin command\n还没有玄骸的玩家附近会出现幼体；关掉后除了管理命令，不会再有新玄骸诞生
+common	kuva_lich.larvlingIntervalMinMinutes	DOUBLE	10.0	0.5	600.0	Shortest play time (minutes) between one Larvling and the next; the timer runs only while you are online and have no Lich\n两只幼体之间至少要在线多少分钟；只在你在线、还没有玄骸时计时\nRange: 0.5 ~ 600.0
+common	kuva_lich.larvlingIntervalMaxMinutes	DOUBLE	20.0	0.5	600.0	Longest play time (minutes) between one Larvling and the next; each wait is rolled between the two\n两只幼体之间最多在线多少分钟；每次在两者之间随机\nRange: 0.5 ~ 600.0
+common	kuva_lich.larvlingDownedSeconds	INT	30	10	600	Seconds a downed Larvling waits for Mercy before it dies\n幼体倒地后等多少秒，没人处决就死掉\nRange: 10 ~ 600
+common	kuva_lich.larvlingDimensions	LIST	[minecraft:overworld]			Dimensions where Larvlings appear\n幼体在哪些维度出现
+common	kuva_lich.thrallSquadEnabled	BOOLEAN	true			\n═══ Thrall Squads / 奴仆小队 ═══\nThralls no longer spawn in the wild. Every so often a small squad shows up near each player who has a Lich.\n奴仆不再在野外自然生成，改成隔一段时间在每个有玄骸的玩家身边放一小队。\nSend Thrall squads to players who have a Lich\n给有玄骸的玩家放奴仆小队
+common	kuva_lich.thrallSquadIntervalMinSeconds	INT	180	5	3600	Shortest time (seconds) between two squads for the same player\n同一个玩家两队之间至少隔多少秒\nRange: 5 ~ 3600
+common	kuva_lich.thrallSquadIntervalMaxSeconds	INT	300	5	3600	Longest time (seconds) between two squads; each wait is rolled between the two\n两队之间最多隔多少秒；每次在两者之间随机\nRange: 5 ~ 3600
+common	kuva_lich.thrallSquadSizeMin	INT	1	1	8	Fewest Thralls in a squad\n一队最少几只\nRange: 1 ~ 8
+common	kuva_lich.thrallSquadSizeMax	INT	2	1	8	Most Thralls in a squad\n一队最多几只\nRange: 1 ~ 8
+common	kuva_lich.thrallSquadMaxNearby	INT	4	1	32	No new squad while this many Thralls are already within the radius below; a squad that would go over is trimmed\n身边下面这个半径内已经有这么多只奴仆时不再放；放一队会超的话少放几只\nRange: 1 ~ 32
+common	kuva_lich.thrallSquadRadius	INT	48	16	128	Radius (blocks) used for the count above\n上面那个数按多大半径数（格）\nRange: 16 ~ 128
+common	kuva_lich.thrallSquadMaxPerHour	INT	20	0	1000	Most Thralls sent to one player in any 60 minutes (players standing together share each squad); 0 = no limit\n每个玩家任意 60 分钟内最多来几只奴仆（站在一起的人每队都算上）；0 = 不限\nRange: 0 ~ 1000
+common	kuva_lich.thrallSquadSpawnSafeRadius	INT	200	0	100000	No squads within this many blocks (horizontal) of the world spawn, and none land there; 0 = off\n世界出生点这么多格内（水平距离）不放奴仆小队，落点也不在这个范围里；0 = 关\nRange: 0 ~ 100000
+common	kuva_lich.thrallSquadResumeDelaySeconds	INT	30	0	3600	When a player gets back to where squads can come (dimension, difficulty, game mode, spawn area...), the countdown is topped up to at least this many seconds; 0 = carry on with what was left\n从放不了的地方（维度、难度、游戏模式、出生点附近等）回到能放的地方时，剩余等待至少补到这么多秒；0 = 不补，接着剩下的数\nRange: 0 ~ 3600
+common	kuva_lich.thrallSquadRetrySeconds	INT	15	1	600	Seconds to wait before trying again when no spot for a squad can be found\n找不到落点时隔多少秒再试\nRange: 1 ~ 600
+common	kuva_lich.thrallSquadDimensions	LIST	[minecraft:overworld]			Dimensions where Thrall squads are sent\n在哪些维度放奴仆小队
+common	kuva_lich.thrallProgressShareRange	INT	48	0	256	When a player kills (or executes) a Thrall, every player with a Lich within this many blocks gains the same decryption progress; 0 = only the killer\n奴仆死于玩家之手时，这么多格内所有有玄骸的玩家都加同样多的解密进度；0 = 只给击杀者\nRange: 0 ~ 256
+common	ore_gen.requiemOreVeinCount	INT	8	0	256	\n═══ Requiem Ore / 安魂矿石 ═══\nNumber of Requiem Ore veins per chunk (0 = disable)\n每个区块生成安魂矿石脉体数量(0=禁用)\nRange: 0 ~ 256
+common	ore_gen.requiemOreVeinSize	INT	4	1	64	Maximum blocks per Requiem Ore vein\n每个安魂矿石脉体最多包含的方块数\nRange: 1 ~ 64
+common	ore_gen.requiemOreMinHeight	INT	-64	-64	320	Minimum Y level for Requiem Ore generation\n安魂矿石生成的最低Y坐标\nRange: -64 ~ 320
+common	ore_gen.requiemOreMaxHeight	INT	28	-64	320	Maximum Y level for Requiem Ore generation\n安魂矿石生成的最高Y坐标\nRange: -64 ~ 320
+common	ore_gen.experienceOreVeinCount	INT	16	0	256	\n═══ Experience Ore / 经验矿石 ═══\nNumber of Experience Ore veins per chunk (0 = disable)\n每个区块生成经验矿石脉体数量(0=禁用)\nRange: 0 ~ 256
+common	ore_gen.experienceOreVeinSize	INT	4	1	64	Maximum blocks per Experience Ore vein\n每个经验矿石脉体最多包含的方块数\nRange: 1 ~ 64
+common	ore_gen.experienceOreMinHeight	INT	-64	-64	320	Minimum Y level for Experience Ore generation\n经验矿石生成的最低Y坐标\nRange: -64 ~ 320
+common	ore_gen.experienceOreMaxHeight	INT	128	-64	320	Maximum Y level for Experience Ore generation\n经验矿石生成的最高Y坐标\nRange: -64 ~ 320
+common	kuva_weapon.attributeMultiplier	DOUBLE	1.5	0.0	1.7976931348623157E308	Weapon attribute multiplier\n武器属性倍率\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamageKuvaShildeg	DOUBLE	44.0	0.0	1.7976931348623157E308	\nKuva Shildeg / 赤毒希尔德\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedKuvaShildeg	DOUBLE	0.7	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedKuvaShildeg	DOUBLE	-0.2	-1.0	1.0	Range: -1.0 ~ 1.0
+common	kuva_weapon.attackDamagePennant	DOUBLE	28.0	0.0	1.7976931348623157E308	\nPennant / 尖幡\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedPennant	DOUBLE	1.1	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedPennant	DOUBLE	0.025	-1.0	1.0	Range: -1.0 ~ 1.0
+common	kuva_weapon.attackDamageGuandaoPrime	DOUBLE	16.0	0.0	1.7976931348623157E308	\nGuandao Prime / 关刀Prime\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedGuandaoPrime	DOUBLE	2.0	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedGuandaoPrime	DOUBLE	0.075	-1.0	1.0	Range: -1.0 ~ 1.0
+common	kuva_weapon.attackDamageParacesis	DOUBLE	34.0	0.0	1.7976931348623157E308	\nParacesis / 心智之殁\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedParacesis	DOUBLE	0.9	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedParacesis	DOUBLE	-0.1	-1.0	1.0	Range: -1.0 ~ 1.0
+common	kuva_weapon.attackDamageArcaTitron	DOUBLE	38.0	0.0	1.7976931348623157E308	\nArca Titron / 弧电振子锤\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedArcaTitron	DOUBLE	0.75	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedArcaTitron	DOUBLE	-0.15	-1.0	1.0	Range: -1.0 ~ 1.0
+common	kuva_weapon.attackDamageReaperPrime	DOUBLE	18.0	0.0	1.7976931348623157E308	\nReaper Prime / 收割者Prime\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedReaperPrime	DOUBLE	1.75	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedReaperPrime	DOUBLE	0.05	-1.0	1.0	Range: -1.0 ~ 1.0
+common	kuva_weapon.attackDamageVitrica	DOUBLE	50.0	0.0	1.7976931348623157E308	\nVitrica / 金璃剑\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedVitrica	DOUBLE	0.65	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedVitrica	DOUBLE	-0.2	-1.0	1.0	Range: -1.0 ~ 1.0
+common	kuva_weapon.attackDamageGramPrime	DOUBLE	46.0	0.0	1.7976931348623157E308	\nGram Prime / 格拉姆Prime\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedGramPrime	DOUBLE	0.7	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedGramPrime	DOUBLE	-0.15	-1.0	1.0	Range: -1.0 ~ 1.0
+common	kuva_weapon.attackDamageSanctiMagistar	DOUBLE	36.0	0.0	1.7976931348623157E308	\nSancti Magistar / 圣洁执法者\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedSanctiMagistar	DOUBLE	0.85	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedSanctiMagistar	DOUBLE	-0.075	-1.0	1.0	Range: -1.0 ~ 1.0
+common	kuva_weapon.attackDamageDestrezaPrime	DOUBLE	24.0	0.0	1.7976931348623157E308	\nDestreza Prime / 技巧之剑Prime\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedDestrezaPrime	DOUBLE	1.4	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedDestrezaPrime	DOUBLE	0.125	-1.0	1.0	Range: -1.0 ~ 1.0
+common	kuva_weapon.attackDamagePrismaVeritux	DOUBLE	100.0	0.0	1.7976931348623157E308	\nPrisma Veritux / 棱晶真理巨剑\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedPrismaVeritux	DOUBLE	0.45	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedPrismaVeritux	DOUBLE	-0.6	-1.0	1.0	Range: -1.0 ~ 1.0
+common	kuva_weapon.attackDamageMachete	DOUBLE	32.0	0.0	1.7976931348623157E308	\nMachete / 马谢特砍刀\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedMachete	DOUBLE	1.55	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedMachete	DOUBLE	0.025	-1.0	1.0	Range: -1.0 ~ 1.0
+common	kuva_weapon.attackDamageCaustacyst	DOUBLE	28.0	0.0	1.7976931348623157E308	\nCaustacyst / 灼蚀变体镰\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedCaustacyst	DOUBLE	1.3	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedCaustacyst	DOUBLE	0.125	-1.0	1.0	Range: -1.0 ~ 1.0
+modules	modules.disabledModuleTypes	LIST	[]			Disabled module type list\n禁用的模组Type列表\nFill in the module's type value to disable all modules of that type\n填入模组的type值即可禁止该类型的所有模组(包括普通版、Prime版、执刑官版)\nDisabled modules will: not appear in creative tab, cannot be obtained from random modules\n被禁用的模组将: 不出现在创造物品栏、无法通过随机模组获取、无法通过合成获取\nExample: ["vitality", "split_chamber", "treasure_hunter"]\n示例: ["vitality", "split_chamber", "treasure_hunter"]
+modules	modules.attributeValueRanges	LIST	[]			\nAttribute value range for a single module\n单个模组词条数值的最小/最大值范围限制\n\nFormat / 格式: "attributeName:minValue:maxValue"\n\nExamples / 示例:\n  "meleeDamage:-0.5:3.0"\n      单个模组的 meleeDamage 词条值限制在 [-0.5, 3.0]\n      Clamps meleeDamage on a single module to [-0.5, 3.0]\n\n  "meleeCriticalStrikeProbability:0.0:1.0"\n      单个模组的近战暴击率限制在 [0%, 100%]\n      Clamps melee crit chance on a single module to [0%, 100%]\n\n  "triggerChance:0.0:1.5"\n      单个模组的触发几率限制在 [0%, 150%]\n\nNote / 注意:\n  - min 可以为负数，允许负值词条存在但限制其下限\n  - min can be negative to allow negative attributes but with a floor\n  - Values outside range are clamped to boundary (no error thrown)\n  - 超出范围的值会被 clamp 到边界，不报错\n  - Attributes not listed here are unrestricted\n  - 未列出的词条不受限制
+modules	modules.attributeTotalCaps	LIST	[]			\nAttribute total cap across all equipped modules\n所有装备模组叠加后，某词条总和的上限\n\nFormat / 格式: "attributeName:maxTotal"\n\nExamples / 示例:\n  "meleeDamage:5.0"\n      所有模组的 meleeDamage 叠加总值上限为 5.0 (即 +500%)\n      Total meleeDamage across all equipped modules capped at 5.0\n\n  "meleeCriticalStrikeProbability:3.0"\n      近战暴击率叠加上限 3.0 (对应代码中三档暴击最高档 +300%)\n      Melee crit chance total capped at 3.0 (matches 300%% tier in code)\n\n  "triggerChance:5.0"\n      触发几率叠加上限 5.0 (最多5次连触发)\n\n  "health:3.0"\n      生命值词条叠加上限 3.0 (+300%%)\n\nNote / 注意:\n  - 上限仅约束正向叠加总值，不影响负值词条\n  - Cap only applies to positive sums, negative totals are not clamped\n  - 超出上限的总值会被 clamp 到上限\n  - 此限制在 killStack 叠层生效之前计算（仅基础模组叠加阶段）\n  - This cap is applied before kill stack effects\n  - Attributes not listed here are unrestricted\n  - 未列出的词条不受限制
+tooltip	panel.enabled	BOOLEAN	true			本模组武器面板的总开关 / Master switch for the weapon panel\n整合包若使用自己的属性展示方案，可在此整体关闭。\n关闭后仍保留：模组卡本身的词条、赤毒类型行、玄骸之力行。
+tooltip	panel.position	ENUM	AUTO			面板在 tooltip 里的位置 / Where the panel goes in the tooltip\nAUTO（默认）：与改造前完全一致 —— 本模组自己的武器面板贴在物品名下面；\n　　　　　　　TACZ 枪械因为 TACZ 会重建整个 tooltip，面板落在它那块\n　　　　　　　弹药 / 枪种信息之后。两边都是玩家熟悉的位置。\nTOP：强制贴在物品名下面（TACZ 枪械的自带信息块会被挤下去）。\nBOTTOM：强制接在所有内容之后。\nAllowed Values: AUTO, TOP, BOTTOM
+tooltip	panel.density	ENUM	COMPACT			面板密度 / Panel density\nCOMPACT: 分组紧凑，同组词条打包同行，无关组不生成（默认）\nCLASSIC: 经典逐条，与旧版本排版一致；与其它 tooltip 模组冲突时切到这个\nAllowed Values: COMPACT, CLASSIC
+tooltip	panel.maxLines	INT	24	8	80	本模组面板最多占多少行 / Max panel lines\n这是一个偏好值：调小 = 面板更早压成两列/三列（更矮更宽）。\n它不是安全阀 —— 真正的上限是屏幕高度，代码会按当前分辨率和 GUI 缩放\n再夹一道，所以调大也不会把面板顶出屏幕。\n参考：1080p 在原版默认的「自动」缩放下实际是 4 倍，约 23 行可用；\n手动调到 GUI 缩放 3 才有约 32 行；1280x720·缩放4 只有约 14 行。\nRange: 8 ~ 80
+tooltip	panel.widthRatio	DOUBLE	0.5	0.3	0.9	面板允许占屏幕宽度的比例上限 / Max panel width as a ratio of screen width\n放不下时面板会自动多排一列（更宽、更矮），这个值就是「宽」的上限。\nRange: 0.3 ~ 0.9
+tooltip	panel.rowHeight	INT	10	7	14	面板每行的高度（像素）/ Panel row height in pixels\n原版一行文本是 10px。若整合包里的 tooltip 模组开了「压缩行距」\n（例如 Vibrant/Obscure Tooltips 的 removeAllSpacing，它把文本行压到 8px），\n本面板是自定义渲染组件、不受其影响，把这里也调成 8 可以与周围对齐。\nRange: 7 ~ 14
+tooltip	panel.showGutter	BOOLEAN	false			是否在分组标题前加一条彩色装订线 / Prefix group headers with a coloured gutter bar\n默认关闭：分组已经靠「暗灰色标题独立成行 + 内容缩进」表达层次了，\n再加一竖反而显得噪。想要一点颜色提示的话可以打开（只画在标题行上）。
+tooltip	panel.symbolStyle	ENUM	UNICODE			面板符号字符集 / Symbol character set\nUNICODE: 装订线 ▎、箭头 →、圆点 ●○、分隔 ·（默认，依赖原版 unifont 回退）\nASCII:   | -> * o ,  —— 整合包自装字体包移除了 unifont 回退时用这个\nAllowed Values: UNICODE, ASCII
+tooltip	panel.hideIrrelevantGroups	BOOLEAN	true			是否按武器类型隐藏无关词条组 / Hide attribute groups irrelevant to the weapon type\n开启（默认）：近战武器不显示装填/弹夹/爆头/瞄准等枪械词条，一把铁剑能少掉近十行。\n关闭：全部词条一律显示。整合包里若有别的模组把这些词条另作他用，关掉它。
+tooltip	panel.showDamageGroup	BOOLEAN	true			\n─────────── 分组开关 / Attribute Groups ───────────\n伤害增益组（近战/远程/箭矢/特攻/冲刺）/ Damage bonus group
+tooltip	panel.showGunGroup	BOOLEAN	true			枪械专属组（装填/弹夹/后坐/爆头/瞄准等）/ Firearm group
+tooltip	panel.showRareGroup	BOOLEAN	true			稀有效果组（处决阈值/抹除增益/秒杀概率）/ Rare effect group
+tooltip	panel.showUnknownAttributes	BOOLEAN	true			是否显示描述表不认识的属性 / Show attributes the panel catalog does not know\n整合包通过 kuvalich-custom-modules.json 添加的自定义词条属于此类。\n关闭后它们在面板上不显示，但在战斗结算里依然生效 —— 除非你确认不需要，否则别关。
+tooltip	panel.showStacks	BOOLEAN	true			\n─────────── 击杀叠层 / Kill Stacks ───────────\n是否显示击杀叠层区块 / Show the kill-stack section
+tooltip	panel.stackStyle	ENUM	DOTS			叠层进度的显示方式 / Kill-stack progress style\nDOTS: ●●●○○ 3/5 （默认）\nNUMERIC: 3/5 —— 自装字体包移除 unifont 回退导致 ●○ 变豆腐块时用这个\nAllowed Values: DOTS, NUMERIC
+tooltip	panel.showDecayTimer	BOOLEAN	true			是否显示衰减倒计时 / Show the decay countdown\n倒计时目前由客户端本地推算（同步包里还没有该字段），\n服务端 TPS 偏低时会数得偏快，介意的话可以关掉。
+tooltip	panel.showGroupBands	BOOLEAN	true			是否给分组加淡背景条 / Tint alternating attribute groups\n相邻两组交替上一层极淡的底色，块与块之间一眼分得开。\n本面板是自定义渲染组件才画得出来，原版的纯文本 tooltip 做不到。
+tooltip	panel.showElements	BOOLEAN	true			\n─────────── 区块开关 / Sections ───────────\n是否显示元素伤害行 / Show the elemental damage line
+tooltip	panel.showExtraSlots	BOOLEAN	true			是否显示额外装备槽位加成 / Show extra equipment slot bonuses
+tooltip	panel.showModuleList	BOOLEAN	true			是否显示已装备的模组卡名单 / Show the installed module list
+tooltip	panel.showClampWarning	BOOLEAN	true			词条被配置上限截断时是否提示 / Warn when an attribute is clamped by config\n改造前是静默裁剪：面板显示 +300%、实际战斗按 +150% 结算，玩家无从得知。
+tooltip	guide.gui_scale	INT	0	-1	10	Adventure guide size. 0 = auto, -1 = always follow the game's GUI scale, 1-10 = fixed (never larger than the game's GUI scale).\n冒险指南的界面大小。0 = 自动；-1 = 总跟游戏的界面缩放一样；1~10 = 指定倍数（不会比游戏的界面缩放更大）。指南顶栏的「Aa」按钮、Ctrl + 滚轮也能调，会写回这里\nRange: -1 ~ 10
+tooltip	guide.intro_animation	BOOLEAN	true			Play the opening and closing animation of the adventure guide. Off: it opens and closes at once.\n冒险指南开不开场、收场动画。关掉以后指南直接打开、直接合上。指南顶栏「Aa」左边的按钮也能切换，会写回这里
+tooltip	guide.comm_typewriter	BOOLEAN	true			Play the opening frame and the line wipe-in the first time a transmission appears (off: shown at once, and silent)\n通讯第一次出现时播开框和字幕擦出（关掉直接显示，也不响）
+tooltip	guide.comm_sound	BOOLEAN	true			Sound when a transmission connects (guide and in-game)\n通讯接通声（指南和游戏内都管）
+tooltip	guide.guide_sounds	BOOLEAN	true			Opening, closing and page-turn sounds of the guide\n指南开合与翻页音效
+tooltip	effects.intensity	ENUM	FULL			Particle and effect intensity: FULL / REDUCED / MINIMAL. MINIMAL also drops the Lich's battle fury markings and glow boost\n特效强度：FULL 完整 / REDUCED 减少 / MINIMAL 最少。最少档玄骸身上没有战斗增幅的纹路，发光也不加亮\nAllowed Values: FULL, REDUCED, MINIMAL
+tooltip	effects.additive_glow	BOOLEAN	true			Additive blending for glowing effects. Turn off if effects look washed out or too bright with a shader pack\n发光特效用加法混合。装了光影后特效发灰或过曝可以关掉
+tooltip	effects.screen_effects	BOOLEAN	true			Screen-edge vignettes and corner brackets\n屏幕边缘暗角与四角括号
+tooltip	effects.screen_flash	BOOLEAN	true			Full-screen flashes; when off, they become a vignette of the same color (turn off if you are sensitive to flashing). The critical-hit edge pulse has been removed\n全屏闪白，关掉后改成同色暗角（对闪光敏感可以关）；暴击时的屏幕边缘脉冲已经删掉
+tooltip	effects.ui_volume	DOUBLE	1.0	0.0	1.0	Volume of this mod's interface sounds (guide, transmissions, decryption, workbenches)\n本模组界面音量（指南、通讯、解密提示、工作台）\nRange: 0.0 ~ 1.0
+tooltip	effects.lich_alert	BOOLEAN	true			Master switch for the alert sting when a Thrall appears (thrall_alert must also be on). A Kuva Lich arriving no longer plays one\n奴仆出现时的提示音总开关（还要打开 thrall_alert 才响）。玄骸到场不再放提示音
+tooltip	effects.damage_number_pop	BOOLEAN	true			Pop-in animation for critical damage numbers (all three tiers)\n暴击数字弹出（三档）
+tooltip	effects.comm_hud	BOOLEAN	true			In-game transmission window. When off, lines go to the chat bar instead\n游戏内通讯窗（关掉后台词进聊天栏）
+tooltip	effects.comm_chat_copy	BOOLEAN	false			Also copy transmission lines to the chat bar\n通讯台词同时进聊天栏
+tooltip	effects.comm_ghost	DOUBLE	0.5	0.0	1.0	Strength of the color-fringe ghosting on Kuva Lich transmissions (0 = off)\n玄骸通讯窗的错色重影强度（0 关掉）\nRange: 0.0 ~ 1.0
+tooltip	effects.comm_static	BOOLEAN	true			Static noise under the Kuva Lich while it speaks\n玄骸说话时的静电底噪
+tooltip	effects.combat_sound_plus	BOOLEAN	false			Extra combat sounds (tier 1 and 2 critical hits, electric stun)\n战斗声增强（一档、二档暴击声，电击麻痹声）
+tooltip	effects.thrall_alert	BOOLEAN	false			Alert sound when a Thrall appears\n奴仆出现时的提示音
+tooltip	effects.thrall_outline	BOOLEAN	true			Outline around Thralls\n奴仆描边
+tooltip	effects.thrall_marker	BOOLEAN	false			Marker above Thralls' heads\n奴仆头顶路标
+tooltip	effects.lich_edge_pulse	BOOLEAN	false			Faint Kuva glow at the screen edges as a Kuva Lich closes in (silent)\n玄骸接近时的屏幕边缘提示（不出声）
+tooltip	effects.lich_mutter	BOOLEAN	true			The muttering voice when your Lich speaks\n玄骸说话时的「赤毒嘟囔」声
+tooltip	effects.lich_nameplates	BOOLEAN	true			Name plates above Liches and Thralls\n玄骸和奴仆头顶的名牌
+tooltip	effects.archive_intro	BOOLEAN	true			Fade-in when opening the Lich Profile\n打开玄骸档案时的渐显动画
+tooltip	effects.mercy_camera	BOOLEAN	true			Cinematic camera when you execute a Kuva Lich. When off, the execution plays in third person from your own view\n处决玄骸时用电影镜头；关掉后在自己的第三人称背后视角里演完（界面、声音照常）
+tooltip	effects.mercy_camera_motion	ENUM	FULL			Camera movement of the cinematic camera when executing a Kuva Lich. FULL: the camera pushes in, orbits and follows the executor; REDUCED: push-in and pull-back only, with half-strength shake; STATIC: fixed shots with hard cuts\n处决玄骸时电影镜头的运动方式：FULL 推拉、环绕并跟随处决者；REDUCED 仅保留推拉，震动减半；STATIC 固定机位，直接切换\nAllowed Values: FULL, REDUCED, STATIC
+tooltip	effects.thrall_third_person	BOOLEAN	false			Switch to third person while executing a Thrall\n处决奴仆时切到第三人称背后视角
+tooltip	effects.thrall_push_in	BOOLEAN	false			Slight zoom on the stab when executing a Thrall\n处决奴仆时刺入那一下轻微推近镜头
+tooltip	effects.mercy_short_outro	BOOLEAN	false			After a successful Mercy, skip the last third-person shot and take control back right after the close-up\n怜悯之击成功后跳过最后的第三人称镜头，特写完就交还操作
+tooltip	effects.mercy_hitstop	BOOLEAN	true			Brief hit-stop on each stab during a Mercy: the motion pauses for a moment, then catches up\n怜悯之击每一刀刺入时动作短暂停顿，随后追回
+tooltip	effects.mercy_shake	DOUBLE	1.0	0.0	2.0	Strength of camera shake and zoom impact on each stab during a Mercy. 0 turns them off, 2 doubles the shake\n怜悯之击每一刀刺入时镜头震动和推近冲击的强度；0 为关闭，2 为震动加倍\nRange: 0.0 ~ 2.0
+tooltip	effects.mercy_vanilla_model	BOOLEAN	true			While a player performs a Mercy, display that player (yourself or others) with the standard player model so that the execution animation, wrist blade and movement are shown. Only takes effect when Yes Steve Model is installed. When off, Yes Steve Model keeps displaying its own model, on which the execution animation is not shown\n处决期间以原版玩家模型显示处决者（包括自己和其他玩家），使处决动作、腕刃和位移正常呈现。仅在安装 Yes Steve Model 时生效；关闭后由 Yes Steve Model 继续显示其自身模型，处决动作不会在该模型上呈现
+tooltip	effects.mercy_rankup_sound	BOOLEAN	true			Play the rank-up sound when the Lich rank-up banner appears\n玄骸升级横幅出现时放升级音
+tooltip	effects.kuva_state_fx	BOOLEAN	true			Show Lich and Thrall status effects: adaptation shield, blocked hits, weak points, battle fury, life steal. Also controls their sounds: turned off, the adaptation shield is silent too\n显示玄骸和奴仆身上的状态：适应护壁、挡住、弱点、战斗增幅、吸血。也管这些状态的声音：关掉后适应护壁也不出声
+tooltip	effects.hud_notices	BOOLEAN	true			Show this mod's messages (Ultimatum, Mercy, Death Resistance, confiscation, rewards...) as notice bars above the hotbar. When off, they go to the action bar and chat as before\n本模组的提示（安魂通牒、处决、死亡抵抗、没收、奖励等）显示成物品栏上方的提示条；关掉后照旧进动作栏和聊天栏
+tooltip	effects.ephemera	ENUM	ALL			Ephemera on players, Liches and allies: ALL / REDUCED (everyone in the light version) / SELF (only your own) / OFF\n玩家、玄骸、盟友身上的幻纹：ALL 全部 / REDUCED 一律精简 / SELF 只显示自己的 / OFF 关闭\nAllowed Values: ALL, REDUCED, SELF, OFF
+tooltip	effects.ephemera_max_visible	INT	12	1	64	At most this many Ephemera are drawn at once, nearest first; your own always comes first\n同时最多显示几个幻纹，按距离由近到远，自己的优先\nRange: 1 ~ 64
+tooltip	effects.ephemera_distance	INT	32	16	64	Ephemera farther than this many blocks are not drawn\n超过这个距离（格）的幻纹不显示\nRange: 16 ~ 64
+tooltip	hover_card.enabled	BOOLEAN	true			When the pointer rests on a module in an inventory slot, the icon unfolds into a full card in place. When off, the regular tooltip panel is shown instead\n鼠标停在物品栏格子里的模组上时，图标原地展开为完整的模组卡。关闭后改为显示常规悬浮面板
+tooltip	hover_card.unfoldSizePercent	INT	45	33	100	Size of the unfolded card in percent. The size follows the window size and does not change with the GUI scale setting. At small sizes the card width snaps to the nearest step that has a matching frame\n展开后卡片的大小（百分比）。大小按窗口尺寸换算，不随界面缩放设置变化。较小的尺寸会就近取到有对应边框的宽度\nRange: 33 ~ 100
+tooltip	hover_card.tilt	BOOLEAN	true			Tilt the unfolded card toward the pointer\n展开后的卡片随鼠标位置倾斜

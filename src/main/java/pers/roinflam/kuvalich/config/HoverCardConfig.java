@@ -51,19 +51,19 @@ public final class HoverCardConfig {
     }
 
     // 只有面板显示那份是 CLIENT 配置
-    private static void refresh(net.minecraftforge.fml.config.ModConfig.Type type) {
-        if (enabled != null && type == net.minecraftforge.fml.config.ModConfig.Type.CLIENT) {
+    private static void refresh(pers.roinflam.kuvalich.mc112.config.ModConfig.Type type) {
+        if (enabled != null && type == pers.roinflam.kuvalich.mc112.config.ModConfig.Type.CLIENT) {
             cachedEnabled = enabled.get();
             cachedSizePercent = sizePercent.get();
             cachedTilt = tilt.get();
         }
     }
 
-    public static void onHoverCardConfigLoading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onHoverCardConfigLoading(String fileName, pers.roinflam.kuvalich.mc112.config.ModConfig.Type type) {
         refresh(type);
     }
 
-    public static void onHoverCardConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onHoverCardConfigReloading(String fileName, pers.roinflam.kuvalich.mc112.config.ModConfig.Type type) {
         refresh(type);
     }
 }

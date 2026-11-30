@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.config;
 
-import net.minecraftforge.fml.config.ModConfig.Type;
+import pers.roinflam.kuvalich.mc112.config.ModConfig.Type;
 import pers.roinflam.kuvalich.guide.GuideConfigSync;
 
 import java.util.List;

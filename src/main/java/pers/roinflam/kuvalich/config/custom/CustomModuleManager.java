@@ -478,7 +478,8 @@ public class CustomModuleManager {
                 case "common" -> KuvaLichItems.ITEM_COMMON_MODULE.get();
                 case "uncommon" -> KuvaLichItems.ITEM_UNCOMMON_MODULE.get();
                 case "rare" -> KuvaLichItems.ITEM_RARE_MODULE.get();
-                case "prime" -> KuvaLichItems.ITEM_PRIME_MODULE.get();
+                // 1.12.2：2.0.0 的镀层写法照旧当 Prime，服主以前写的卡才读得进来
+                case "prime", "galvanized" -> KuvaLichItems.ITEM_PRIME_MODULE.get();
                 default -> null;
             };
         } else if ("warframe".equalsIgnoreCase(category)) {
@@ -486,7 +487,7 @@ public class CustomModuleManager {
                 case "common" -> KuvaLichItems.WARFRAME_COMMON_MODULE.get();
                 case "uncommon" -> KuvaLichItems.WARFRAME_UNCOMMON_MODULE.get();
                 case "rare" -> KuvaLichItems.WARFRAME_RARE_MODULE.get();
-                case "prime" -> KuvaLichItems.WARFRAME_PRIME_MODULE.get();
+                case "prime", "executioner" -> KuvaLichItems.WARFRAME_PRIME_MODULE.get();
                 default -> null;
             };
         }
@@ -503,14 +504,14 @@ public class CustomModuleManager {
                 case "common" -> customItemCommonModules.add(stack);
                 case "uncommon" -> customItemUncommonModules.add(stack);
                 case "rare" -> customItemRareModules.add(stack);
-                case "prime" -> customItemPrimeModules.add(stack);
+                case "prime", "galvanized" -> customItemPrimeModules.add(stack);
             }
         } else if ("warframe".equalsIgnoreCase(entry.category)) {
             switch (entry.rarity.toLowerCase()) {
                 case "common" -> customWarframeCommonModules.add(stack);
                 case "uncommon" -> customWarframeUncommonModules.add(stack);
                 case "rare" -> customWarframeRareModules.add(stack);
-                case "prime" -> customWarframePrimeModules.add(stack);
+                case "prime", "executioner" -> customWarframePrimeModules.add(stack);
             }
         }
 

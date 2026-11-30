@@ -419,8 +419,8 @@ public final class EffectsDisplayConfig {
     }
 
     // 只有面板显示那份是 CLIENT 配置
-    private static void refresh(net.minecraftforge.fml.config.ModConfig.Type type) {
-        if (intensity != null && type == net.minecraftforge.fml.config.ModConfig.Type.CLIENT) {
+    private static void refresh(pers.roinflam.kuvalich.mc112.config.ModConfig.Type type) {
+        if (intensity != null && type == pers.roinflam.kuvalich.mc112.config.ModConfig.Type.CLIENT) {
             cachedIntensity = intensity.get();
             cachedAdditiveGlow = additiveGlow.get();
             cachedScreenEffects = screenEffects.get();
@@ -457,11 +457,11 @@ public final class EffectsDisplayConfig {
         }
     }
 
-    public static void onEffectsDisplayConfigLoading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onEffectsDisplayConfigLoading(String fileName, pers.roinflam.kuvalich.mc112.config.ModConfig.Type type) {
         refresh(type);
     }
 
-    public static void onEffectsDisplayConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onEffectsDisplayConfigReloading(String fileName, pers.roinflam.kuvalich.mc112.config.ModConfig.Type type) {
         refresh(type);
     }
 }

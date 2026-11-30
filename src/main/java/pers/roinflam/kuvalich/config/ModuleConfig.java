@@ -469,7 +469,7 @@ public class ModuleConfig {
      * 配置首次加载监听器
      * Config first load listener
      */
-    public static void onConfigLoading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onConfigLoading(String fileName, pers.roinflam.kuvalich.mc112.config.ModConfig.Type type) {
         configLoaded = true;
         rebuildCache();
     }
@@ -478,7 +478,7 @@ public class ModuleConfig {
      * 配置热重载监听器（游戏内修改后自动刷新缓存）
      * Config hot-reload listener (auto-refresh cache when modified in-game)
      */
-    public static void onConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onConfigReloading(String fileName, pers.roinflam.kuvalich.mc112.config.ModConfig.Type type) {
         configLoaded = true;
         rebuildCache();
     }

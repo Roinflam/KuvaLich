@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.guide;
 
-import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import pers.roinflam.kuvalich.mc112.config.UnmodifiableConfig;
 import com.google.gson.Gson;
 import pers.roinflam.kuvalich.mc112.config.ForgeConfigSpec;
 import pers.roinflam.kuvalich.config.ModConfig;

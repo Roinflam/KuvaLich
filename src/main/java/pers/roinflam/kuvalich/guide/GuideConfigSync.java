@@ -47,8 +47,8 @@ public final class GuideConfigSync {
      * 纯客户端（连着远程服务器）改自己的 toml 时取到的服务端为 null，什么也不做 ——
      * 那份本地配置本来就不该影响指南显示。</p>
      */
-    public static void onConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
-        if (type != net.minecraftforge.fml.config.ModConfig.Type.COMMON) {
+    public static void onConfigReloading(String fileName, pers.roinflam.kuvalich.mc112.config.ModConfig.Type type) {
+        if (type != pers.roinflam.kuvalich.mc112.config.ModConfig.Type.COMMON) {
             return;
         }
         MinecraftServer server = Services.platform().currentServer();

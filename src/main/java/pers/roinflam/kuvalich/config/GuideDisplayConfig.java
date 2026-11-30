@@ -123,8 +123,8 @@ public final class GuideDisplayConfig {
     }
 
     // 只有面板显示那份是 CLIENT 配置
-    private static void refresh(net.minecraftforge.fml.config.ModConfig.Type type) {
-        if (guiScale != null && type == net.minecraftforge.fml.config.ModConfig.Type.CLIENT) {
+    private static void refresh(pers.roinflam.kuvalich.mc112.config.ModConfig.Type type) {
+        if (guiScale != null && type == pers.roinflam.kuvalich.mc112.config.ModConfig.Type.CLIENT) {
             cachedGuiScale = guiScale.get();
             cachedIntroAnimation = introAnimation == null || introAnimation.get();
             cachedCommTypewriter = commTypewriter == null || commTypewriter.get();
@@ -133,11 +133,11 @@ public final class GuideDisplayConfig {
         }
     }
 
-    public static void onGuideDisplayConfigLoading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onGuideDisplayConfigLoading(String fileName, pers.roinflam.kuvalich.mc112.config.ModConfig.Type type) {
         refresh(type);
     }
 
-    public static void onGuideDisplayConfigReloading(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onGuideDisplayConfigReloading(String fileName, pers.roinflam.kuvalich.mc112.config.ModConfig.Type type) {
         refresh(type);
     }
 }

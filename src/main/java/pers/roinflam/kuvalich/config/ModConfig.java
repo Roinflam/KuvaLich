@@ -1042,12 +1042,12 @@ public final class ModConfig {
                     .comment("额外视为矿石的方块 id（在 kuvalich:mining_multiplier_ores 标签之外再加）")
                     .comment("不少模组的矿石用了原版时运公式却不在 forge:ores，")
                     .comment("标签里已预置了能查到的那些；漏网的写在这里。")
-                    .defineList("oreDropWhitelist", java.util.List.of(), o -> o instanceof String);
+                    .defineList("oreDropWhitelist", Compat.listOf(), o -> o instanceof String);
 
             oreDropBlacklist = builder
                     .comment("Block ids never treated as ore (highest priority, overrides tag and whitelist)")
                     .comment("永不视为矿石的方块 id（优先级最高，压过标签和白名单）")
-                    .defineList("oreDropBlacklist", java.util.List.of(), o -> o instanceof String);
+                    .defineList("oreDropBlacklist", Compat.listOf(), o -> o instanceof String);
 
             // ═══════════════════════════════════════════════════════════════
             // 新增：多槽位装备模组系统
@@ -1847,7 +1847,7 @@ public final class ModConfig {
      *
      * <p>三份配置文件的加载、重载、卸载都会调到这里。</p>
      */
-    public static void onConfigReload(String fileName, net.minecraftforge.fml.config.ModConfig.Type type) {
+    public static void onConfigReload(String fileName, pers.roinflam.kuvalich.mc112.config.ModConfig.Type type) {
         MagicDamageClassifier.invalidateCache();
         // 挖矿倍率的白/黑名单是解析成 ResourceLocation 后缓存的，配置改了要重解析
         OreDropRules.invalidateCache();
@@ -1859,7 +1859,7 @@ public final class ModConfig {
         //
         //    只在 COMMON 配置变动时重建：三份配置里只有 kuvalich-common / kuvalich-modules
         //    带这几条，kuvalich-tooltip 是纯观感项，没必要为它拆掉整个池子。
-        if (type == net.minecraftforge.fml.config.ModConfig.Type.COMMON) {
+        if (type == pers.roinflam.kuvalich.mc112.config.ModConfig.Type.COMMON) {
             WeaponCommonModule.invalidateModuleList();
             WeaponUncommonModule.invalidateModuleList();
             WeaponRareModule.invalidateModuleList();
