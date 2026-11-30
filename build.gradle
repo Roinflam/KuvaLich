@@ -177,9 +177,9 @@ processResources {
     }
 }
 
-// runClient / runServer 带上 dev 源码集（开发环境的注入配置靠它交给 MixinBooter）
+// runClient / runServer / runGameTestServer 带上 dev 源码集（开发环境的注入配置靠它交给 MixinBooter）
 gradle.projectsEvaluated {
-    tasks.matching { it.name == 'runServer' || it.name == 'runClient' }.all { t ->
+    tasks.matching { it.name in ['runServer', 'runClient', 'runGameTestServer'] }.all { t ->
         t.dependsOn 'devClasses'
         t.classpath = files(sourceSets.dev.output) + t.classpath
     }
