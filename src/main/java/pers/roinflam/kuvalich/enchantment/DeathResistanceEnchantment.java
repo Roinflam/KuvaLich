@@ -71,10 +71,10 @@ public class DeathResistanceEnchantment extends AbstractEnchantment {
      */
     @SubscribeEvent(priority = EventPriority.LOWEST, order = 3)
     public static void onLivingDamage(LivingDamageEvent.Pre evt) {
-        if (!(evt.getEntity() instanceof EntityPlayer player) || player.level().isClientSide()) {
+        if (!(evt.getEntity() instanceof EntityPlayer player) || player.world.isRemote) {
             return;
         }
-        if (evt.getSource().is(DamageTags.BYPASSES_INVULNERABILITY)) {
+        if (DamageTags.is(evt.getSource(), DamageTags.BYPASSES_INVULNERABILITY)) {
             return;
         }
         float damage = evt.getAmount();
@@ -90,13 +90,13 @@ public class DeathResistanceEnchantment extends AbstractEnchantment {
         if (cost <= 0 || available < cost) {
             return;
         }
-        player.addExperience(-cost);
+        takeExperiencePoints(player, cost);
         float newDamage = Math.max(0.0F, player.getHealth() - HEALTH_LEFT_AFTER_RESIST);
         evt.setAmount(newDamage);
         // 金色护壳、地面环和死亡抵抗的声音由客户端放（以前借的是不死图腾的声音）
         KuvaFx.tracking(player, FxId.LAST_STAND, 0, 0);
         PlayerFeedback.actionBar(player, KuvaPalette.ACCENT, "message.kuvalich.deathResistance", cost);
-        LogUtil.debugEvent("死亡抵抗", player.getName().getString(),
+        LogUtil.debugEvent("死亡抵抗", player.getName(),
                 "等级=" + level + " 致命伤害=" + damage + " 消耗经验=" + cost);
     }
 
@@ -108,11 +108,11 @@ public class DeathResistanceEnchantment extends AbstractEnchantment {
      */
     private static int getMaxEnchantmentLevel(EntityLivingBase entity) {
         int maxLevel = 0;
-        for (ItemStack armor : entity.getArmorSlots()) {
+        for (ItemStack armor : entity.getArmorInventoryList()) {
             if (armor == null || armor.isEmpty()) {
                 continue;
             }
-            maxLevel = Math.max(maxLevel, EnchantmentHelper.getItemEnchantmentLevel(
+            maxLevel = Math.max(maxLevel, EnchantmentHelper.getEnchantmentLevel(
                     KuvaLichEnchantments.DEATH_RESISTANCE.get(), armor));
         }
         return maxLevel;
@@ -131,8 +131,29 @@ public class DeathResistanceEnchantment extends AbstractEnchantment {
         for (int lvl = 0; lvl < player.experienceLevel; lvl++) {
             total += xpNeededForLevel(lvl);
         }
-        total += (int) (player.experienceProgress * player.getXpNeededForNextLevel());
+        total += (int) (player.experience * player.xpBarCap());
         return total;
+    }
+
+    /**
+     * 1.12.2：原版 addExperience 传负数只会把进度扣成负的、不降级，这里照 1.20.1 giveExperiencePoints 的扣法：
+     * 进度扣到负数就降一级、把欠的从上一级里扣
+     */
+    private static void takeExperiencePoints(EntityPlayer player, int amount) {
+        int xp = -amount;
+        player.addScore(xp);
+        player.experience += (float) xp / (float) player.xpBarCap();
+        player.experienceTotal = Math.max(0, player.experienceTotal + xp);
+        while (player.experience < 0.0F) {
+            float owed = player.experience * (float) player.xpBarCap();
+            if (player.experienceLevel > 0) {
+                player.addExperienceLevel(-1);
+                player.experience = 1.0F + owed / (float) player.xpBarCap();
+            } else {
+                player.addExperienceLevel(-1);
+                player.experience = 0.0F;
+            }
+        }
     }
 
     /**

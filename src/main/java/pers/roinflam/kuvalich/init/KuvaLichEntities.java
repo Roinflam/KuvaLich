@@ -1,24 +1,42 @@
 package pers.roinflam.kuvalich.init;
 
-import net.minecraft.core.registries.Registries;
 import net.minecraft.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.common.registry.EntityEntry;
+import net.minecraftforge.fml.common.registry.EntityEntryBuilder;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
+import pers.roinflam.kuvalich.mc112.registry.Registries;
 import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.Reference;
 
+import javax.annotation.Nullable;
 import java.util.function.Supplier;
 
 /**
  * 实体注册类（尺寸修正版）
  * Entity registration class (size corrected)
+ *
+ * <p>1.12.2：尺寸和防火写在各实体的构造里（setSize、isImmuneToFire），注册项只管名字、网络编号和追踪。
+ * 名字和网络编号沿用 2.0.0（奴仆 0、玄骸 1），幼体往后排。追踪距离照 1.20.1 的区块数换成格数。</p>
  */
 public class KuvaLichEntities {
 
-    private static <T extends Entity> Supplier<EntityType<T>> register(String name, Supplier<EntityType<T>> factory) {
-        return Services.registry().register(Registries.ENTITY_TYPE, name, factory);
+    private static Supplier<EntityEntry> register(String name, int networkId, Class<? extends Entity> type,
+                                                  int trackingChunks, int updateInterval,
+                                                  @Nullable int[] eggColors) {
+        return Services.registry().register(Registries.ENTITY_TYPE, name, () -> {
+            EntityEntryBuilder<Entity> builder = EntityEntryBuilder.create()
+                    .entity(type)
+                    .id(new ResourceLocation(Reference.MOD_ID, name), networkId)
+                    .name(name)
+                    .tracker(trackingChunks * 16, updateInterval, true);
+            if (eggColors != null) {
+                builder.egg(eggColors[0], eggColors[1]);
+            }
+            return builder.build();
+        });
     }
 
     public static void init() {
@@ -31,37 +49,13 @@ public class KuvaLichEntities {
      * 原代码尺寸：1.5F x 2.9F
      * Original size: 1.5F x 2.9F
      */
-    public static final Supplier<EntityType<KuvaSlaveEntity>> KUVA_SLAVE = register("kuva_slave",
-            () -> EntityType.Builder.of(KuvaSlaveEntity::new, EnumCreatureType.MONSTER)
-                    .sized(1.5F, 2.9F)  // 修正尺寸
-                    .clientTrackingRange(8)
-                    .updateInterval(3)
-                    .build("kuva_slave"));
+    // 2.0.0 的奴仆、玄骸用的是原版刷怪蛋（带 EntityTag），原版只孵登记过蛋色的实体，老蛋要能孵就得照样登记
+    public static final Supplier<EntityEntry> KUVA_SLAVE = register("kuva_slave", 0, KuvaSlaveEntity.class,
+            8, 3, new int[]{0x8B0000, 0x35363F});
 
-    /**
-     * 赤毒玄骸
-     * Kuva Master
-     *
-     * 原代码尺寸：1.75F x 3.4F
-     * Original size: 1.75F x 3.4F
-     */
-    public static final Supplier<EntityType<KuvaMasterEntity>> KUVA_MASTER = register("kuva_master",
-            () -> EntityType.Builder.of(KuvaMasterEntity::new, EnumCreatureType.MONSTER)
-                    .sized(1.75F, 3.4F)  // 修正尺寸
-                    .clientTrackingRange(10)
-                    .updateInterval(3)
-                    .fireImmune()
-                    .build("kuva_master"));
+    public static final Supplier<EntityEntry> KUVA_MASTER = register("kuva_master", 1, KuvaMasterEntity.class,
+            10, 3, new int[]{0x3D3B4B, 0xC09846});
 
-    /**
-     * 赤毒幼体：还没有玄骸的玩家附近出现，处决它诞生玄骸。骨架和奴仆同一套，渲染时整只缩到 0.75（见
-     * KuvaLarvlingRenderer.MODEL_SCALE），碰撞箱按缩放后的身高 1.9 格，宽比玩家多一点
-     * Kuva Larvling
-     */
-    public static final Supplier<EntityType<KuvaLarvlingEntity>> KUVA_LARVLING = register("kuva_larvling",
-            () -> EntityType.Builder.of(KuvaLarvlingEntity::new, EnumCreatureType.MONSTER)
-                    .sized(0.7F, 1.9F)
-                    .clientTrackingRange(8)
-                    .updateInterval(3)
-                    .build("kuva_larvling"));
+    public static final Supplier<EntityEntry> KUVA_LARVLING = register("kuva_larvling", 2, KuvaLarvlingEntity.class,
+            8, 3, null);
 }

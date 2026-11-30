@@ -55,7 +55,7 @@ public class ExperienceCollectorEnchantment extends AbstractEnchantment {
             return;
         }
 
-        int enchantLevel = EnchantmentHelper.getItemEnchantmentLevel(
+        int enchantLevel = EnchantmentHelper.getEnchantmentLevel(
                 KuvaLichEnchantments.EXPERIENCE_COLLECTOR.get(), tool);
         if (enchantLevel <= 0) {
             return;

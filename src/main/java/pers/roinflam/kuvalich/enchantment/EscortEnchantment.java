@@ -55,7 +55,7 @@ public class EscortEnchantment extends AbstractEnchantment {
 
     @SubscribeEvent(priority = EventPriority.LOW, order = 1)
     public static void onLivingDamage(LivingDamageEvent.Pre evt) {
-        if (evt.getEntity() == null || evt.getEntity().level().isRemote) {
+        if (evt.getEntity() == null || evt.getEntity().world.isRemote) {
             return;
         }
 
@@ -87,12 +87,12 @@ public class EscortEnchantment extends AbstractEnchantment {
     private static int getMaxEnchantmentLevel(EntityLivingBase entity) {
         int maxLevel = 0;
 
-        for (ItemStack armor : entity.getArmorSlots()) {
+        for (ItemStack armor : entity.getArmorInventoryList()) {
             if (armor == null || armor.isEmpty()) {
                 continue;
             }
 
-            int level = EnchantmentHelper.getItemEnchantmentLevel(
+            int level = EnchantmentHelper.getEnchantmentLevel(
                     KuvaLichEnchantments.ESCORT.get(), armor);
             maxLevel = Math.max(maxLevel, level);
         }

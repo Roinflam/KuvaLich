@@ -2,7 +2,8 @@ package pers.roinflam.kuvalich.worldgen;
 
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.World;
+import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.bus.event.ServerStoppedEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -41,7 +42,7 @@ public final class KuvaSpawnLimiter {
     private static final double VERTICAL_REACH = 48.0;
 
     /** 每个维度里现存的赤毒实体 */
-    private static final Map<WorldServer, CopyOnWriteArrayList<AbstractKuva>> LIVE = new ConcurrentHashMap<>();
+    private static final Map<World, CopyOnWriteArrayList<AbstractKuva>> LIVE = new ConcurrentHashMap<>();
 
     private KuvaSpawnLimiter() {}
 
@@ -51,7 +52,7 @@ public final class KuvaSpawnLimiter {
      * @param kuva 赤毒实体
      */
     public static void track(AbstractKuva kuva) {
-        if (kuva.level() instanceof WorldServer level) {
+        if (kuva.world instanceof WorldServer level) {
             LIVE.computeIfAbsent(level, l -> new CopyOnWriteArrayList<>()).addIfAbsent(kuva);
         }
     }
@@ -62,7 +63,7 @@ public final class KuvaSpawnLimiter {
      * @param kuva 赤毒实体
      */
     public static void untrack(AbstractKuva kuva) {
-        if (kuva.level() instanceof WorldServer level) {
+        if (kuva.world instanceof WorldServer level) {
             List<AbstractKuva> live = LIVE.get(level);
             if (live != null) {
                 live.remove(kuva);
@@ -81,12 +82,12 @@ public final class KuvaSpawnLimiter {
      * @param spacing   与同类的最小间距（格，≤0 不限）
      * @return true 表示允许生成
      */
-    public static boolean hasRoom(WorldServer accessor, EntityType<?> type, BlockPos pos,
+    public static boolean hasRoom(World accessor, EntityEntry type, BlockPos pos,
                                   int maxNearby, int radius, int spacing) {
         if (maxNearby <= 0 && spacing <= 0) {
             return true;
         }
-        List<AbstractKuva> live = LIVE.get(accessor.getLevel());
+        List<AbstractKuva> live = LIVE.get(accessor);
         if (live == null || live.isEmpty()) {
             return true;
         }
@@ -99,19 +100,19 @@ public final class KuvaSpawnLimiter {
 
         int nearby = 0;
         for (AbstractKuva other : live) {
-            if (other.isRemoved()) {
+            if (other.isDead) {
                 // 正常都会走 kuvaRemovedFromWorld 注销；万一有路径没走到，这里顺手清掉，免得名单只增不减
                 live.remove(other);
                 continue;
             }
-            if (other.getType() != type || !other.isAlive()) {
+            if (other.getClass() != type.getEntityClass() || !other.isEntityAlive()) {
                 continue;
             }
-            if (Math.abs(other.getY() - y) > VERTICAL_REACH) {
+            if (Math.abs(other.posY - y) > VERTICAL_REACH) {
                 continue;
             }
-            double dx = other.getX() - x;
-            double dz = other.getZ() - z;
+            double dx = other.posX - x;
+            double dz = other.posZ - z;
             double distSq = dx * dx + dz * dz;
             if (spacing > 0 && distSq < spacingSq) {
                 return false;
@@ -132,7 +133,7 @@ public final class KuvaSpawnLimiter {
      * @param radius 半径（格）
      * @return 只数
      */
-    public static int countNear(WorldServer level, EntityType<?> type, Vec3d center, double radius) {
+    public static int countNear(WorldServer level, EntityEntry type, Vec3d center, double radius) {
         List<AbstractKuva> live = LIVE.get(level);
         if (live == null || live.isEmpty()) {
             return 0;
@@ -140,14 +141,14 @@ public final class KuvaSpawnLimiter {
         double radiusSq = radius * radius;
         int n = 0;
         for (AbstractKuva other : live) {
-            if (other.isRemoved() || other.getType() != type || !other.isAlive()) {
+            if (other.isDead || other.getClass() != type.getEntityClass() || !other.isEntityAlive()) {
                 continue;
             }
-            if (Math.abs(other.getY() - center.y) > VERTICAL_REACH) {
+            if (Math.abs(other.posY - center.y) > VERTICAL_REACH) {
                 continue;
             }
-            double dx = other.getX() - center.x;
-            double dz = other.getZ() - center.z;
+            double dx = other.posX - center.x;
+            double dz = other.posZ - center.z;
             if (dx * dx + dz * dz <= radiusSq) {
                 n++;
             }
@@ -156,7 +157,7 @@ public final class KuvaSpawnLimiter {
     }
 
     /**
-     * 服务端关闭后清空名单。单人游戏每次进世界都是新的 ServerLevel 对象，
+     * 服务端关闭后清空名单。单人游戏每次进世界都是新的 WorldServer 对象，
      * 不清的话上一局的维度会一直被名单拽着。
      */
     @SubscribeEvent(order = 1)

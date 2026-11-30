@@ -1,17 +1,18 @@
 package pers.roinflam.kuvalich.init;
 
-import net.minecraft.core.registries.Registries;
-import net.minecraft.item.ItemBlock;
-import net.minecraft.item.Item;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.block.material.MapColor;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
+import net.minecraft.item.ItemStack;
 import pers.roinflam.kuvalich.block.ExperienceOreBlock;
 import pers.roinflam.kuvalich.block.RequiemOreBlock;
 import pers.roinflam.kuvalich.block.*;
+import pers.roinflam.kuvalich.mc112.registry.Registries;
+import pers.roinflam.kuvalich.mc112.text.TextLanguage;
 import pers.roinflam.kuvalich.platform.Services;
 
+import javax.annotation.Nonnull;
 import java.util.function.Supplier;
 
 /**
@@ -25,6 +26,21 @@ public class KuvaLichBlocks {
     }
 
     public static void init() {
+        // 1.12.2 没有数据包：挖矿倍率和矿石生成由代码接上，跟着方块一起在 preInit 里挂
+        KuvaLichLootModifiers.register();
+        KuvaLichBiomeModifierSerializers.register();
+    }
+
+    /**
+     * 硬度、抗性、挖掘等级（1.20.1 的 strength 加 needs_*_tool 标签），顺手放进本模组的创造栏。
+     * 1.12.2 的 setResistance 存进去乘 3、取出来除 5，传 1.20.1 的抗性要先乘 5/3 才对得上。
+     */
+    private static <T extends Block> T props(T block, float hardness, float resistance, int harvestLevel) {
+        block.setHardness(hardness);
+        block.setResistance(resistance * 5.0F / 3.0F);
+        block.setHarvestLevel("pickaxe", harvestLevel);
+        block.setCreativeTab(KuvaLichCreativeTabs.KUVA_LICH_TAB.get());
+        return block;
     }
 
     // ========== 矿石 / Ores ==========
@@ -41,11 +57,7 @@ public class KuvaLichBlocks {
      * - 经验 / Experience: 50-100
      */
     public static final Supplier<Block> REQUIEM_ORE = register("requiem_ore",
-            () -> new RequiemOreBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.STONE)
-                    .requiresCorrectToolForDrops()
-                    .strength(100.0F, 2000.0F)  // 硬度100, 抗性2000
-                    .sound(SoundType.STONE)));
+            () -> props(new RequiemOreBlock(SoundType.STONE), 100.0F, 2000.0F, 3));
 
     /**
      * 经验矿石
@@ -59,11 +71,7 @@ public class KuvaLichBlocks {
      * - 经验 / Experience: 5-20 + 时运等级 / + fortune level
      */
     public static final Supplier<Block> EXPERIENCE_ORE = register("experience_ore",
-            () -> new ExperienceOreBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.STONE)
-                    .requiresCorrectToolForDrops()
-                    .strength(3.0F, 3.0F)  // 硬度3, 抗性3
-                    .sound(SoundType.STONE).sound(KuvaLichSounds.MACHINE)));
+            () -> props(new ExperienceOreBlock(KuvaLichSounds.MACHINE), 3.0F, 3.0F, 1));
 
     // ========== 功能方块 / Functional Blocks ==========
 
@@ -79,12 +87,7 @@ public class KuvaLichBlocks {
      * - 碰撞箱 / Collision: (0, 0, 0) -> (1, 1.15, 1)
      */
     public static final Supplier<Block> REQUIEM_GATE = register("requiem_gate",
-            () -> new RequiemGateBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.STONE)
-                    .requiresCorrectToolForDrops()
-                    .strength(100.0F, 2000.0F)  // 硬度100, 抗性2000
-                    .sound(KuvaLichSounds.MACHINE)
-                    .noOcclusion()));  // 非完整方块
+            () -> props(new RequiemGateBlock(KuvaLichSounds.MACHINE), 100.0F, 2000.0F, 3));  // 非完整方块
 
     /**
      * 安魂之铸
@@ -97,12 +100,7 @@ public class KuvaLichBlocks {
      * - 需要工具 / Required tool: 钻石镐 / Diamond Pickaxe (level 3)
      */
     public static final Supplier<Block> REQUIEM_RECAST = register("requiem_recast",
-            () -> new RequiemRecastBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.STONE)
-                    .requiresCorrectToolForDrops()
-                    .strength(100.0F, 2000.0F)  // 硬度100, 抗性2000
-                    .sound(KuvaLichSounds.MACHINE)
-                    .noOcclusion()));
+            () -> props(new RequiemRecastBlock(KuvaLichSounds.MACHINE), 100.0F, 2000.0F, 3));
 
     /**
      * 安魂之融
@@ -115,12 +113,7 @@ public class KuvaLichBlocks {
      * - 需要工具 / Required tool: 钻石镐 / Diamond Pickaxe (level 3)
      */
     public static final Supplier<Block> REQUIEM_EVOLVE = register("requiem_evolve",
-            () -> new RequiemEvolveBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.STONE)
-                    .requiresCorrectToolForDrops()
-                    .strength(100.0F, 2000.0F)  // 硬度100, 抗性2000
-                    .sound(KuvaLichSounds.MACHINE)
-                    .noOcclusion()));
+            () -> props(new RequiemEvolveBlock(KuvaLichSounds.MACHINE), 100.0F, 2000.0F, 3));
 
     /**
      * 武器军械库
@@ -133,12 +126,7 @@ public class KuvaLichBlocks {
      * - 需要工具 / Required tool: 钻石镐 / Diamond Pickaxe (level 3)
      */
     public static final Supplier<Block> REQUIEM_WEAPON_TABLE = register("requiem_weapon_table",
-            () -> new RequiemWeaponTableBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.STONE)
-                    .requiresCorrectToolForDrops()
-                    .strength(100.0F, 2000.0F)  // 硬度100, 抗性2000
-                    .sound(KuvaLichSounds.MACHINE)
-                    .noOcclusion()));
+            () -> props(new RequiemWeaponTableBlock(KuvaLichSounds.MACHINE), 100.0F, 2000.0F, 3));
 
     /**
      * 战甲军械库
@@ -151,12 +139,7 @@ public class KuvaLichBlocks {
      * - 需要工具 / Required tool: 钻石镐 / Diamond Pickaxe (level 3)
      */
     public static final Supplier<Block> REQUIEM_WARFRAME_TABLE = register("requiem_warframe_table",
-            () -> new RequiemWarframeTableBlock(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.STONE)
-                    .requiresCorrectToolForDrops()
-                    .strength(100.0F, 2000.0F)  // 硬度100, 抗性2000
-                    .sound(KuvaLichSounds.MACHINE)
-                    .noOcclusion()));
+            () -> props(new RequiemWarframeTableBlock(KuvaLichSounds.MACHINE), 100.0F, 2000.0F, 3));
 
     // ========== 方块物品注册 / Block Items Registration ==========
 
@@ -166,7 +149,14 @@ public class KuvaLichBlocks {
      */
     // 经物品类登记：先触发它的类初始化，物品表里照旧是物品类的 46 个在前、方块物品在后
     public static <T extends Block> Supplier<Item> registerBlockItem(String name, Supplier<T> block) {
-        return KuvaLichItems.register(name, () -> new ItemBlock(block.get(), new Item.Properties()));
+        return KuvaLichItems.register(name, () -> new ItemBlock(block.get()) {
+            // 显示名直接取 block.kuvalich.<名>（方块那边已经覆写了取键）
+            @Nonnull
+            @Override
+            public String getItemStackDisplayName(@Nonnull ItemStack stack) {
+                return TextLanguage.getOrDefault(getUnlocalizedName(stack)).trim();
+            }
+        });
     }
 
     // 在KuvaLichItems中注册所有方块物品

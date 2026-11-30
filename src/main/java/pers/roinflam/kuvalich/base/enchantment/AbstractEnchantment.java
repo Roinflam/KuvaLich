@@ -11,8 +11,6 @@ import pers.roinflam.kuvalich.utils.LogUtil;
  */
 public abstract class AbstractEnchantment extends Enchantment {
 
-    private final String registryName;
-
     /**
      * 构造附魔
      * Construct enchantment
@@ -24,7 +22,6 @@ public abstract class AbstractEnchantment extends Enchantment {
      */
     protected AbstractEnchantment(Rarity rarityIn, EnumEnchantmentType typeIn, EntityEquipmentSlot[] slots, String name) {
         super(rarityIn, typeIn, slots);
-        this.registryName = name;
 
         LogUtil.debug("附魔注册成功: " + name + " (稀有度: " + rarityIn + ")");
     }
@@ -41,11 +38,5 @@ public abstract class AbstractEnchantment extends Enchantment {
         return getMinEnchantability(enchantmentLevel) * 2;
     }
 
-    /**
-     * 获取注册名
-     * Get registry name
-     */
-    public String getRegistryName() {
-        return registryName;
-    }
+    // 1.12.2：原先的 String getRegistryName() 和注册表条目自带的 getRegistryName() 撞名，删掉了；注册名用后者取
 }

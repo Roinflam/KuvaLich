@@ -1,8 +1,7 @@
 package pers.roinflam.kuvalich.init;
 
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraftforge.fml.common.registry.EntityEntry;
+import pers.roinflam.kuvalich.mc112.attr.AttributeSupplier;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
@@ -17,7 +16,7 @@ public final class KuvaAttributes {
     private KuvaAttributes() {
     }
 
-    public static void forEach(BiConsumer<EntityType<? extends EntityLivingBase>, AttributeSupplier> sink) {
+    public static void forEach(BiConsumer<EntityEntry, AttributeSupplier> sink) {
         sink.accept(KuvaLichEntities.KUVA_SLAVE.get(), KuvaSlaveEntity.createAttributes().build());
         sink.accept(KuvaLichEntities.KUVA_MASTER.get(), KuvaMasterEntity.createAttributes().build());
         sink.accept(KuvaLichEntities.KUVA_LARVLING.get(), KuvaLarvlingEntity.createAttributes().build());

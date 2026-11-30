@@ -1,30 +1,27 @@
 package pers.roinflam.kuvalich.loot;
 
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemBlock;
-import net.minecraft.item.ItemStack;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.init.Enchantments;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.world.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Enchantments;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.oredict.OreDictionary;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.module.warframe.WarframeModuleHandler;
-import pers.roinflam.kuvalich.utils.KuvaIds;
+import pers.roinflam.kuvalich.mc112.jdk.Compat;
 import pers.roinflam.kuvalich.utils.Reference;
 
+import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
-import pers.roinflam.kuvalich.mc112.jdk.Compat;
 
 /**
  * 「这块方块算不算矿石」与「这份掉落该不该被放大」的判定
@@ -35,35 +32,40 @@ import pers.roinflam.kuvalich.mc112.jdk.Compat;
  * {@code mineable/pickaxe}、{@code needs_diamond_tool}、{@code beacon_base_blocks}
  * 三个 tag，整合包层面也没有补。只靠 tag 判定会把这一大片全漏掉。</p>
  *
- * <p>所以判定是三层：<b>本模组自己的 block tag ∪ 配置白名单 − 配置黑名单</b>。
- * tag 走数据包，整合包作者可以直接覆盖；白名单走配置，不会玩数据包的人也能加。</p>
+ * <p>所以判定是三层：<b>本模组自己的矿石表 ∪ 配置白名单 − 配置黑名单</b>。
+ * 白名单走配置，不会玩数据包的人也能加。</p>
+ *
+ * <p>1.12.2 没有方块 tag：1.20.1 那个 tag 里的 {@code forge:ores} 换成矿物词典里 {@code ore} 开头的条目，
+ * 原版矿石和点名的几个方块写成固定表。算进来的方块取决于别的模组有没有登记矿物词典。</p>
  *
  * @author RoinFlam
  */
 public final class OreDropRules {
 
     /**
-     * 本模组自己的矿石 tag
-     *
-     * <p>随包的 json 默认 include {@code forge:ores}，再单独补上那些没进 forge tag 的矿。
-     * 整合包要增删，覆盖这个 tag 就行，不用动配置。</p>
+     * 本模组自己的矿石表里点名的方块（1.20.1 tag 里除 {@code #forge:ores} 之外的那些）：
+     * 原版七种矿石、没进矿物词典的滑稽矿、本模组两种矿。
      */
-    public static final TagKey<Block> MINING_MULTIPLIER_ORES =
-            TagKey.create(Registries.BLOCK, KuvaIds.of(Reference.MOD_ID, "mining_multiplier_ores"));
-
-    /**
-     * Forge 的 {@code forge:ores}，防自我复制那道闸单独再认一次：整合包把上面的 tag 整个覆盖掉时它还在。
-     * Fabric 上这个 tag 是空的，那边靠上面的 tag 里追加的 {@code #c:ores}。
-     */
-    public static final TagKey<Block> FORGE_ORES =
-            TagKey.create(Registries.BLOCK, KuvaIds.of("forge", "ores"));
+    private static final Set<ResourceLocation> NAMED_ORES = new HashSet<>(Compat.listOf(
+            new ResourceLocation("minecraft", "coal_ore"),
+            new ResourceLocation("minecraft", "iron_ore"),
+            new ResourceLocation("minecraft", "gold_ore"),
+            new ResourceLocation("minecraft", "diamond_ore"),
+            new ResourceLocation("minecraft", "emerald_ore"),
+            new ResourceLocation("minecraft", "lapis_ore"),
+            new ResourceLocation("minecraft", "redstone_ore"),
+            new ResourceLocation("minecraft", "lit_redstone_ore"),
+            new ResourceLocation("huajiage", "ore_huaji"),
+            new ResourceLocation(Reference.MOD_ID, "requiem_ore"),
+            new ResourceLocation(Reference.MOD_ID, "experience_ore")
+    ));
 
     /**
      * 配置列表解析后的缓存；配置重载时置空
      *
-     * <p>必须 {@code volatile}：{@link #invalidateCache()} 由 {@code ModConfigEvent} 触发，
-     * 而 Forge 对「运行期外部改动了 toml」派发的是<b>配置文件监视线程</b>；
-     * 读这两个缓存的 {@link #isApplicableOre} 却跑在服务端主线程（挖矿时的战利品结算）。
+     * <p>必须 {@code volatile}：{@link #invalidateCache()} 由配置重载触发，
+     * 可能跑在配置文件监视线程上；
+     * 读这两个缓存的 {@link #isApplicableOre} 却跑在服务端主线程（挖矿时的掉落结算）。
      * 两个线程之间没有可见性保证的话，表现就是「改完配置保存了，游戏里不生效」。</p>
      */
     private static volatile Set<ResourceLocation> whitelistCache;
@@ -85,15 +87,15 @@ public final class OreDropRules {
      * @return 算矿石返回 true
      */
     public static boolean isApplicableOre(IBlockState state) {
-        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        ResourceLocation id = state.getBlock().getRegistryName();
         if (id == null) {
             return false;
         }
-        // 黑名单优先级最高：整合包要排除某个「其实不该算矿」的方块时，不必去改 tag
+        // 黑名单优先级最高：整合包要排除某个「其实不该算矿」的方块时，不必去改别的
         if (blacklist().contains(id)) {
             return false;
         }
-        return state.is(MINING_MULTIPLIER_ORES) || whitelist().contains(id);
+        return isMiningOre(state) || whitelist().contains(id);
     }
 
     /**
@@ -108,7 +110,7 @@ public final class OreDropRules {
      * </ol>
      *
      * <p>精准采集本身在 {@link #applyMiningMultiplier} 里另有一道判定：
-     * 两道都留着，是因为有些模组的精准采集不走原版战利品表分支。</p>
+     * 两道都留着，是因为有些模组的精准采集不走原版的那个分支。</p>
      *
      * @param drop  掉落物
      * @param state 被挖掉的方块
@@ -118,25 +120,34 @@ public final class OreDropRules {
         if (drop.isEmpty()) {
             return false;
         }
-        if (!(drop.getItem() instanceof ItemBlock blockItem)) {
+        if (!(drop.getItem() instanceof ItemBlock)) {
             // 不是方块物品 —— 钻石、红石粉、粗铁这类，放心乘
             return true;
         }
-        Block dropped = blockItem.getBlock();
+        Block dropped = ((ItemBlock) drop.getItem()).getBlock();
         if (dropped == state.getBlock()) {
             return false;
         }
-        // 掉出来的还是个矿 → 能摆回去再挖，同样是自己刷自己
-        return !dropped.defaultBlockState().is(MINING_MULTIPLIER_ORES)
-                && !whitelist().contains(BuiltInRegistries.BLOCK.getKey(dropped))
-                && !dropped.defaultBlockState().is(FORGE_ORES);
+        // 掉出来的还是个矿 → 能摆回去再挖，同样是自己刷自己。
+        // 1.12.2：按掉落物自己的矿物词典判，带上它的元数据，比只看方块的默认状态准
+        return !NAMED_ORES.contains(dropped.getRegistryName())
+                && !whitelist().contains(dropped.getRegistryName())
+                && !hasOreName(drop);
     }
 
     /**
-     * 挖矿倍率的结算：战利品表（含原版时运）算完之后，对玩家亲手挖的矿再乘一次。
-     * 平台在战利品表出结果的地方调，返回的就是最终掉落。
+     * 挖矿倍率的结算：掉落（含原版时运）算完之后，对玩家亲手挖的矿再乘一次。
+     * 返回的就是最终掉落；不用放大时原样返回传进来的列表。
+     *
+     * @param loot        方块的掉落
+     * @param state       被挖掉的方块
+     * @param breaker     挖的玩家；不是玩家挖的为 null
+     * @param silkTouched 这次掉落走的是精准采集
+     * @param random      世界的随机数
      */
-    public static ObjectArrayList<ItemStack> applyMiningMultiplier(ObjectArrayList<ItemStack> loot, LootContext context) {
+    public static List<ItemStack> applyMiningMultiplier(List<ItemStack> loot, IBlockState state,
+                                                        @Nullable EntityPlayer breaker, boolean silkTouched,
+                                                        Random random) {
         if (!ModConfig.KUVA_LICH.enableOreDropMultiplier.get()) {
             return loot;
         }
@@ -144,36 +155,35 @@ public final class OreDropRules {
         // 精准采集直接放行。挖矿倍率放大的是「矿产」，精准采集掉的是矿石方块本体，
         //    放大它就是摆回去再挖的永动机。isMultipliableDrop 里还有一道
         //    「掉落物就是方块自己」的判定兜底，两道都留着是因为有些模组的精准采集
-        //    不走原版战利品表的那个分支。
-        ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
-        if (tool != null && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0) {
+        //    不走原版的那个分支。
+        // 1.12.2：方块本身不允许精准采集时事件不报精准采集，1.20.1 只看工具，所以工具也查一遍
+        if (silkTouched || (breaker != null
+                && EnchantmentHelper.getEnchantmentLevel(Enchantments.SILK_TOUCH, breaker.getHeldItemMainhand()) > 0)) {
             return loot;
         }
 
-        IBlockState state = context.getParamOrNull(LootContextParams.BLOCK_STATE);
         if (state == null || !isApplicableOre(state)) {
             return loot;
         }
 
-        // 必须是玩家亲手挖的。TNT、爬行者、其它模组的区域破坏都拿不到 THIS_ENTITY
-        //    或不是玩家 —— 放行它们，否则可以用炸药刷矿。
-        Entity breaker = context.getParamOrNull(LootContextParams.THIS_ENTITY);
-        if (!(breaker instanceof EntityPlayer player)) {
+        // 必须是玩家亲手挖的。TNT、爬行者、其它模组的区域破坏都拿不到挖的玩家
+        //    —— 放行它们，否则可以用炸药刷矿。
+        if (breaker == null) {
             return loot;
         }
 
-        double multiplier = multiplierFor(player);
+        double multiplier = multiplierFor(breaker);
         if (multiplier <= 1.0) {
             return loot;
         }
 
-        ObjectArrayList<ItemStack> out = new ObjectArrayList<>(loot.size());
+        List<ItemStack> out = new ArrayList<>(loot.size());
         for (ItemStack stack : loot) {
             if (!isMultipliableDrop(stack, state)) {
                 out.add(stack);
                 continue;
             }
-            addMultiplied(out, stack, multiplier, context);
+            addMultiplied(out, stack, multiplier, random);
         }
         return out;
     }
@@ -206,8 +216,7 @@ public final class OreDropRules {
      * 不拆的话会造出一个数量超过 {@code maxStackSize} 的 ItemStack，
      * 捡起来的行为在各模组背包里不一致。</p>
      */
-    private static void addMultiplied(ObjectArrayList<ItemStack> out, ItemStack stack,
-                                      double multiplier, LootContext context) {
+    private static void addMultiplied(List<ItemStack> out, ItemStack stack, double multiplier, Random random) {
         // 进位要对「数量」做，不能对「倍率」做。
         //    对倍率取整的话，+30% 会变成「70% 概率原样、30% 概率翻倍」——
         //    期望值虽然一样，方差却大得多，手感是「大部分时候没反应，偶尔爆一堆」。
@@ -215,7 +224,7 @@ public final class OreDropRules {
         //    也和战利品倍率（WarframeEffectHandler.onLivingDrops）的算法保持一致。
         double scaled = stack.getCount() * multiplier;
         int total = (int) scaled;
-        if (context.getRandom().nextDouble() < scaled - total) {
+        if (random.nextDouble() < scaled - total) {
             total++;
         }
         if (total <= stack.getCount()) {
@@ -231,6 +240,37 @@ public final class OreDropRules {
             out.add(part);
             total -= size;
         }
+    }
+
+    // ==================== 矿石表 ====================
+
+    private static boolean isMiningOre(IBlockState state) {
+        Block block = state.getBlock();
+        if (NAMED_ORES.contains(block.getRegistryName())) {
+            return true;
+        }
+        Item item = Item.getItemFromBlock(block);
+        if (item == net.minecraft.init.Items.AIR) {
+            return false;
+        }
+        // 矿物词典按物品登记；方块状态对到物品的元数据有两种常见写法，都试一下
+        int dropMeta = block.damageDropped(state);
+        int stateMeta = block.getMetaFromState(state);
+        return hasOreName(new ItemStack(item, 1, dropMeta))
+                || (stateMeta != dropMeta && hasOreName(new ItemStack(item, 1, stateMeta)));
+    }
+
+    /** 矿物词典里有没有 {@code ore} 开头的名字（对应 1.20.1 的 {@code forge:ores}） */
+    private static boolean hasOreName(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        for (int id : OreDictionary.getOreIDs(stack)) {
+            if (OreDictionary.getOreName(id).startsWith("ore")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ==================== 配置列表解析 ====================
@@ -262,11 +302,32 @@ public final class OreDropRules {
             if (s == null || Compat.isBlank(s)) {
                 continue;
             }
-            ResourceLocation id = ResourceLocation.tryParse(s.trim());
+            ResourceLocation id = tryParse(s.trim());
             if (id != null) {
                 out.add(id);
             }
         }
         return out;
+    }
+
+    // 1.12.2 的 ResourceLocation 不校验字符，照 1.20.1 tryParse 的规则把不合法的丢掉
+    @Nullable
+    private static ResourceLocation tryParse(String s) {
+        int colon = s.indexOf(':');
+        String ns = colon >= 1 ? s.substring(0, colon) : "minecraft";
+        String path = colon >= 0 ? s.substring(colon + 1) : s;
+        for (int i = 0; i < ns.length(); i++) {
+            char c = ns.charAt(i);
+            if (!(c == '_' || c == '-' || c == '.' || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))) {
+                return null;
+            }
+        }
+        for (int i = 0; i < path.length(); i++) {
+            char c = path.charAt(i);
+            if (!(c == '_' || c == '-' || c == '.' || c == '/' || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))) {
+                return null;
+            }
+        }
+        return new ResourceLocation(ns, path);
     }
 }

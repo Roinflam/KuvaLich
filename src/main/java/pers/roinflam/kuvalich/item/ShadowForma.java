@@ -2,10 +2,6 @@
 // forge/src/main/java/pers/roinflam/kuvalich/item/ShadowForma.java
 package pers.roinflam.kuvalich.item;
 
-import net.minecraft.item.Item;
-
-import javax.annotation.Nonnull;
-
 /**
  * 暗影塑形块（Shadow Forma）
  * 与塑形块相同，在安魂之融中重新随机已开光武器的基础面板属性，
@@ -19,7 +15,7 @@ import javax.annotation.Nonnull;
  */
 public class ShadowForma extends Forma {
 
-    public ShadowForma(@Nonnull Item.Properties properties) {
-        super(properties);
+    public ShadowForma() {
+        super();
     }
 }

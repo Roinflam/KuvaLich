@@ -1,9 +1,7 @@
 package pers.roinflam.kuvalich.item.card;
 
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
-import javax.annotation.Nonnull;
 
 /**
  * OULL 安魂卡片（ID: 8）：万能卡，放在哪一格都算这一格猜对；同时只能装一张。
@@ -15,8 +13,8 @@ public class OULL extends AbstractRequiemCard {
     /** Oull 的卡 id，排在八张普通卡后面 */
     public static final int ID = 8;
 
-    public OULL(@Nonnull Item.Properties properties) {
-        super(properties);
+    public OULL() {
+        super();
     }
 
     @Override

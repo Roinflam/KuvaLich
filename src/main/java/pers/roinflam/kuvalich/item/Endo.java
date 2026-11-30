@@ -3,6 +3,7 @@ package pers.roinflam.kuvalich.item;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.EnumRarity;
+import pers.roinflam.kuvalich.mc112.text.TextLanguage;
 import javax.annotation.Nonnull;
 
 
@@ -16,12 +17,17 @@ import javax.annotation.Nonnull;
  */
 public class Endo extends Item {
 
-    public Endo(@Nonnull Properties properties) {
-        super(properties.stacksTo(64));
+    public Endo() {
+        setMaxStackSize(64);
     }
 
     @Override
     public @Nonnull EnumRarity getRarity(@Nonnull ItemStack stack) {
         return EnumRarity.RARE;
+    }
+
+    @Override
+    public @Nonnull String getItemStackDisplayName(@Nonnull ItemStack stack) {
+        return TextLanguage.getOrDefault(getUnlocalizedName(stack)).trim();
     }
 }

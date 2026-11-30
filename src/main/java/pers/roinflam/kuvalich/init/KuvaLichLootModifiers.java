@@ -1,31 +1,32 @@
 package pers.roinflam.kuvalich.init;
 
-import com.mojang.serialization.Codec;
-import net.minecraftforge.common.loot.IGlobalLootModifier;
-import pers.roinflam.kuvalich.mc112.registry.DeferredRegister;
-import net.minecraftforge.fml.common.registry.ForgeRegistries;
-import pers.roinflam.kuvalich.mc112.registry.RegistryObject;
+import net.minecraftforge.event.world.BlockEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
+import pers.roinflam.kuvalich.forge.forward.Forwarders;
 import pers.roinflam.kuvalich.loot.OreDropMultiplierModifier;
-import pers.roinflam.kuvalich.utils.Reference;
 
 /**
- * 全局战利品修饰器（Global Loot Modifier）注册
+ * 挖矿倍率的挂接。
  *
- * <p>注册的是<b>序列化器</b>，不是修饰器实例本身。实例由数据包里的
- * {@code data/kuvalich/loot_modifiers/*.json} 描述，再由
- * {@code data/forge/loot_modifiers/global_loot_modifiers.json} 列出启用哪些。</p>
+ * <p>1.20.1 在这里登记全局战利品修饰器的序列化器，再由数据包启用；1.12.2 没有战利品修饰器，
+ * 改在方块掉落事件上结算，掉落列表里已经算过时运，和修饰器拿到的是同一份。</p>
  *
  * @author RoinFlam
  */
 public final class KuvaLichLootModifiers {
 
-    public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT_MODIFIERS =
-            DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, Reference.MOD_ID);
-
-    /** 挖矿倍率：战甲词条 oreDropMultiplier 的结算入口 */
-    public static final RegistryObject<Codec<? extends IGlobalLootModifier>> ORE_DROP_MULTIPLIER =
-            LOOT_MODIFIERS.register("ore_drop_multiplier", OreDropMultiplierModifier.CODEC);
+    private static boolean registered;
 
     private KuvaLichLootModifiers() {
+    }
+
+    // 最高优先级：1.20.1 的修饰器作用在战利品表的原始结果上，别的模组改掉落要排在它后面
+    public static synchronized void register() {
+        if (registered) {
+            return;
+        }
+        registered = true;
+        Forwarders.listen(BlockEvent.HarvestDropsEvent.class, EventPriority.HIGHEST,
+                OreDropMultiplierModifier::onHarvestDrops);
     }
 }

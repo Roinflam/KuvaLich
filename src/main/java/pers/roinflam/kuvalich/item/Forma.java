@@ -5,6 +5,7 @@ package pers.roinflam.kuvalich.item;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.EnumRarity;
+import pers.roinflam.kuvalich.mc112.text.TextLanguage;
 import javax.annotation.Nonnull;
 
 
@@ -20,12 +21,9 @@ public class Forma extends Item {
 
     /**
      * 构造函数
-     * 注意：注册时需手动设置 stacksTo(16)
-     *
-     * @param properties 物品属性（由注册处提供）
      */
-    public Forma(@Nonnull Item.Properties properties) {
-        super(properties.stacksTo(16));
+    public Forma() {
+        setMaxStackSize(16);
     }
 
     /**
@@ -37,5 +35,10 @@ public class Forma extends Item {
     @Override
     public @Nonnull EnumRarity getRarity(@Nonnull ItemStack stack) {
         return EnumRarity.EPIC;
+    }
+
+    @Override
+    public @Nonnull String getItemStackDisplayName(@Nonnull ItemStack stack) {
+        return TextLanguage.getOrDefault(getUnlocalizedName(stack)).trim();
     }
 }

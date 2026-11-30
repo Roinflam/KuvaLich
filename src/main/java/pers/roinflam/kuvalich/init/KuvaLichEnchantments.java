@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.init;
 
-import net.minecraft.core.registries.Registries;
+import pers.roinflam.kuvalich.mc112.registry.Registries;
 import net.minecraft.enchantment.Enchantment;
 import pers.roinflam.kuvalich.enchantment.*;
 import pers.roinflam.kuvalich.platform.Services;
@@ -62,8 +62,9 @@ public class KuvaLichEnchantments {
      * 效果：对满血敌人造成额外伤害，并获得经验
      * Effect: Deal extra damage to enemies at full health and gain experience
      */
+    // 1.12.2 沿用 2.0.0 的注册名：物品上的附魔按数字编号存、靠世界里的注册名对回来，改名会让老物品上的这个附魔消失
     public static final Supplier<Enchantment> FIRST_STRIKE =
-            register("first_strike", FirstStrikeEnchantment::new);
+            register("firststrike", FirstStrikeEnchantment::new);
 
     /**
      * 护卫

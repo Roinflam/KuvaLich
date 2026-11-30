@@ -47,22 +47,22 @@ public class FirstStrikeEnchantment extends AbstractEnchantment {
 
     @SubscribeEvent(priority = EventPriority.LOWEST, order = 3)
     public static void onLivingHurt(LivingHurtEvent evt) {
-        if (evt.getEntity().level().isRemote) {
+        if (evt.getEntity().world.isRemote) {
             return;
         }
 
-        if (!(evt.getSource().getDirectEntity() instanceof EntityLivingBase)) {
+        if (!(evt.getSource().getImmediateSource() instanceof EntityLivingBase)) {
             return;
         }
 
-        EntityLivingBase attacker = (EntityLivingBase) evt.getSource().getDirectEntity();
+        EntityLivingBase attacker = (EntityLivingBase) evt.getSource().getImmediateSource();
         ItemStack weapon = attacker.getHeldItemMainhand();
 
         if (weapon.isEmpty()) {
             return;
         }
 
-        int enchantLevel = EnchantmentHelper.getItemEnchantmentLevel(
+        int enchantLevel = EnchantmentHelper.getEnchantmentLevel(
                 KuvaLichEnchantments.FIRST_STRIKE.get(), weapon);
         if (enchantLevel <= 0) {
             return;

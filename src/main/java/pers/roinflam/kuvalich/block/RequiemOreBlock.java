@@ -1,16 +1,19 @@
 package pers.roinflam.kuvalich.block;
 
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.item.ItemStack;
 import net.minecraft.block.Block;
+import net.minecraft.block.SoundType;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.world.level.storage.loot.LootParams;
-import javax.annotation.Nonnull;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.NonNullList;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.World;
+import pers.roinflam.kuvalich.mc112.text.TextLanguage;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
-import java.util.Collections;
-import java.util.List;
+import javax.annotation.Nonnull;
+import java.util.Random;
 
 /**
  * 安魂矿石
@@ -30,18 +33,16 @@ public class RequiemOreBlock extends Block {
     private static final int MIN_EXP = 50;
     private static final int MAX_EXP = 100;
 
-    /** 经验范围（getExpDrop 按它抽） */
-    private static final UniformInt EXP_RANGE = UniformInt.of(MIN_EXP, MAX_EXP);
-
     /**
-     * 构造函数（1.20.1只接收Properties）
-     * Constructor (1.20.1 only accepts Properties)
+     * 构造函数
+     * Constructor
      *
      * 注意：方块注册已在KuvaLichBlocks中完成
      * Note: Block registration is done in KuvaLichBlocks
      */
-    public RequiemOreBlock(Properties properties) {
-        super(properties);
+    public RequiemOreBlock(@Nonnull SoundType sound) {
+        super(Material.ROCK);
+        setSoundType(sound);
 
         LogUtil.debug(String.format(
                 "安魂矿石注册完成 - 硬度:%.1f, 抗性:%.1f, 需要:钻石镐",
@@ -54,11 +55,18 @@ public class RequiemOreBlock extends Block {
      * Get drops (no item drops)
      */
     @Override
-    public @Nonnull List<ItemStack> getDrops(@Nonnull IBlockState state, LootParams.@Nonnull Builder builder) {
+    public void getDrops(@Nonnull NonNullList<ItemStack> drops, @Nonnull IBlockAccess world, @Nonnull BlockPos pos,
+                         @Nonnull IBlockState state, int fortune) {
         // 不掉落任何物品，仅掉落经验
         // No item drops, only experience
         LogUtil.debug("安魂矿石被破坏 - 仅掉落经验");
-        return Collections.emptyList();
+    }
+
+    // 1.12.2 的精准采集不走 getDrops，而是直接掉方块本身；1.20.1 的战利品表在精准采集时也是空的
+    @Nonnull
+    @Override
+    protected ItemStack getSilkTouchDrop(@Nonnull IBlockState state) {
+        return ItemStack.EMPTY;
     }
 
     /**
@@ -73,11 +81,25 @@ public class RequiemOreBlock extends Block {
      * <p>改成覆写本方法后：玩家挖掘走 BreakEvent（灭骸附魔在那里乘倍率）；
      * 其它需要掉经验的破坏走 Forge 基类的 {@code spawnAfterBreak → dropXpForBlock}，同样读这里。
      * 所以旧的 {@code spawnAfterBreak} 覆写删掉了，留着会在后一种路径里掉两份。</p>
+     *
+     * <p>1.12.2：BreakEvent 构造时遇到精准采集就把经验记 0，不会调到这里；也没有非玩家破坏掉经验的那条路。</p>
      */
-    // 不写 @Override：这是 Forge 补在 Block 上的方法，Forge 上照样覆写；Fabric 没有这个口子，由那边另接
-    public int getExpDrop(@Nonnull IBlockState state, @Nonnull net.minecraft.world.level.LevelReader level,
-                          @Nonnull java.util.Random randomSource, @Nonnull BlockPos pos,
-                          int fortuneLevel, int silkTouchLevel) {
-        return silkTouchLevel == 0 ? EXP_RANGE.sample(randomSource) : 0;
+    @Override
+    public int getExpDrop(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, int fortune) {
+        Random random = world instanceof World ? ((World) world).rand : RANDOM;
+        return MIN_EXP + random.nextInt(MAX_EXP - MIN_EXP + 1);
+    }
+
+    // 显示名直接取 block.kuvalich.<名>，和 1.20.1 的语言键一致
+    @Nonnull
+    @Override
+    public String getUnlocalizedName() {
+        return RequiemFacingBlock.descriptionId(this);
+    }
+
+    @Nonnull
+    @Override
+    public String getLocalizedName() {
+        return TextLanguage.getOrDefault(getUnlocalizedName());
     }
 }

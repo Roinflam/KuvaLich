@@ -1,8 +1,8 @@
 package pers.roinflam.kuvalich.init;
 
-import net.minecraft.core.registries.Registries;
+import pers.roinflam.kuvalich.mc112.registry.Registries;
 import pers.roinflam.kuvalich.mc112.text.Component;
-import net.minecraft.creativetab.CreativeTabs;
+import pers.roinflam.kuvalich.mc112.registry.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.item.module.weapon.*;
@@ -21,7 +21,7 @@ import java.util.function.Supplier;
  */
 public class KuvaLichCreativeTabs {
 
-    private static Supplier<CreativeTabs> register(String name, Supplier<CreativeTabs> factory) {
+    private static Supplier<CreativeModeTab> register(String name, Supplier<CreativeModeTab> factory) {
         return Services.registry().register(Registries.CREATIVE_MODE_TAB, name, factory);
     }
 
@@ -32,7 +32,7 @@ public class KuvaLichCreativeTabs {
      * 赤毒玄骸标签页
      * Kuva Lich Creative Tab
      */
-    public static final Supplier<CreativeTabs> KUVA_LICH_TAB = register("kuvalich_tab",
+    public static final Supplier<CreativeModeTab> KUVA_LICH_TAB = register("kuvalich_tab",
             () -> Services.registry().creativeTab()
                     .title(Component.translatable("itemGroup.kuvalich_tab"))
                     .icon(() -> new ItemStack(KuvaLichItems.KUVA.get()))

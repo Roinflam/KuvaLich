@@ -10,9 +10,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.world.World;
+import net.minecraft.util.EnumActionResult;
+import pers.roinflam.kuvalich.mc112.text.TextLanguage;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -32,24 +35,45 @@ public class GuideBook extends Item {
     public static Runnable OPEN_SCREEN = () -> {
     };
 
-    public GuideBook(@Nonnull Properties properties) {
-        super(properties.stacksTo(1).rarity(EnumRarity.UNCOMMON));
+    public GuideBook() {
+        setMaxStackSize(1);
+    }
+
+    @Override
+    public @Nonnull EnumRarity getRarity(@Nonnull ItemStack stack) {
+        return EnumRarity.UNCOMMON;
     }
 
     @Nonnull
     @Override
-    public ActionResult<ItemStack> use(@Nonnull World level, @Nonnull EntityPlayer player, @Nonnull EnumHand hand) {
+    public ActionResult<ItemStack> onItemRightClick(@Nonnull World level, @Nonnull EntityPlayer player, @Nonnull EnumHand hand) {
         ItemStack stack = player.getHeldItem(hand);
-        if (level.isClientSide()) {
+        if (level.isRemote) {
             OPEN_SCREEN.run();
         }
-        return ActionResult.sidedSuccess(stack, level.isClientSide());
+        // 1.12.2：没有 CONSUME，两端都回 SUCCESS
+        return ActionResult.newResult(EnumActionResult.SUCCESS, stack);
+    }
+
+    public void appendHoverText(@Nonnull ItemStack stack, @Nullable World level,
+                                @Nonnull List<Component> tooltip, @Nonnull ITooltipFlag flag) {
+        tooltip.add(Component.translatable(getUnlocalizedName() + ".tooltip")
+                .withStyle(TextFormatting.GRAY, TextFormatting.ITALIC));
+    }
+
+    // 1.12.2 的提示框收的是带格式码的字符串；只在客户端调到
+    @Override
+    public void addInformation(@Nonnull ItemStack stack, @Nullable World level, @Nonnull List<String> tooltip,
+                               @Nonnull ITooltipFlag flag) {
+        List<Component> lines = new ArrayList<>();
+        appendHoverText(stack, level, lines, flag);
+        for (Component line : lines) {
+            tooltip.add(line.toVanilla().getFormattedText());
+        }
     }
 
     @Override
-    public void appendHoverText(@Nonnull ItemStack stack, @Nullable World level,
-                                @Nonnull List<Component> tooltip, @Nonnull ITooltipFlag flag) {
-        tooltip.add(Component.translatable(getDescriptionId() + ".tooltip")
-                .withStyle(TextFormatting.GRAY, TextFormatting.ITALIC));
+    public @Nonnull String getItemStackDisplayName(@Nonnull ItemStack stack) {
+        return TextLanguage.getOrDefault(getUnlocalizedName(stack)).trim();
     }
 }

@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.init;
 
-import net.minecraft.core.registries.Registries;
+import pers.roinflam.kuvalich.mc112.registry.Registries;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.block.SoundType;
@@ -244,5 +244,5 @@ public final class KuvaLichSounds {
      */
     public static final SoundType MACHINE = Services.platform().soundType(1.0F, 1.0F,
             BLOCK_KUVA_MACHINE_BREAK, BLOCK_KUVA_MACHINE_STEP, BLOCK_KUVA_MACHINE_PLACE, BLOCK_KUVA_MACHINE_STEP,
-            () -> SoundEvents.STONE_FALL);
+            () -> SoundEvents.BLOCK_STONE_FALL);
 }

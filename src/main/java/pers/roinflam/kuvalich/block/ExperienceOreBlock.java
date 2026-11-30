@@ -1,23 +1,25 @@
 package pers.roinflam.kuvalich.block;
 
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldServer;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.init.Enchantments;
-import net.minecraft.world.World;
 import net.minecraft.block.Block;
-import net.minecraft.tileentity.TileEntity;
+import net.minecraft.block.SoundType;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.world.level.storage.loot.LootParams;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Enchantments;
+import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.NonNullList;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
+import pers.roinflam.kuvalich.mc112.text.TextLanguage;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
-import java.util.Collections;
-import java.util.List;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /**
  * 经验矿石
@@ -57,8 +59,9 @@ public class ExperienceOreBlock extends Block {
     /** 内融核心最大掉落数量 / Endo max drop amount */
     private static final int ENDO_MAX_AMOUNT = 2;
 
-    public ExperienceOreBlock(Properties properties) {
-        super(properties);
+    public ExperienceOreBlock(@Nonnull SoundType sound) {
+        super(Material.ROCK);
+        setSoundType(sound);
 
         LogUtil.debug(String.format(
                 "经验矿石注册完成 - 硬度:%.1f, 抗性:%.1f, 需要:石镐",
@@ -74,10 +77,17 @@ public class ExperienceOreBlock extends Block {
      * Note: Item drops (Endo) are hardcoded in playerDestroy, not through loot table.
      */
     @Override
-    public @Nonnull List<ItemStack> getDrops(@Nonnull IBlockState state, LootParams.@Nonnull Builder builder) {
+    public void getDrops(@Nonnull NonNullList<ItemStack> drops, @Nonnull IBlockAccess world, @Nonnull BlockPos pos,
+                         @Nonnull IBlockState state, int fortune) {
         // 不通过 loot table 掉落任何物品，经验和内融核心在 playerDestroy 中处理
         // No loot table drops; XP and Endo are handled in playerDestroy
-        return Collections.emptyList();
+    }
+
+    // 1.12.2 的精准采集不走 getDrops，而是直接掉方块本身；1.20.1 的战利品表在精准采集时也是空的
+    @Nonnull
+    @Override
+    protected ItemStack getSilkTouchDrop(@Nonnull IBlockState state) {
+        return ItemStack.EMPTY;
     }
 
     /**
@@ -98,18 +108,19 @@ public class ExperienceOreBlock extends Block {
      * - Silk Touch: no XP or Endo drops
      * - Normal mining: XP (base 5-20 + fortune level), 50% chance for 1-2 Endo
      */
+    // 1.12.2：对应 1.20.1 playerDestroy 的是 harvestBlock，同样只在拿对工具挖掉时调
     @Override
-    public void playerDestroy(@Nonnull World level, @Nonnull EntityPlayer player, @Nonnull BlockPos pos,
-                              @Nonnull IBlockState state, @Nullable TileEntity blockEntity,
-                              @Nonnull ItemStack tool) {
-        super.playerDestroy(level, player, pos, state, blockEntity, tool);
+    public void harvestBlock(@Nonnull World level, @Nonnull EntityPlayer player, @Nonnull BlockPos pos,
+                             @Nonnull IBlockState state, @Nullable TileEntity blockEntity,
+                             @Nonnull ItemStack tool) {
+        super.harvestBlock(level, player, pos, state, blockEntity, tool);
 
         if (!(level instanceof WorldServer serverLevel)) {
             return;
         }
 
         // 精准采集时不掉落经验和内融核心 / Silk Touch: no drops
-        int silkTouch = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool);
+        int silkTouch = EnchantmentHelper.getEnchantmentLevel(Enchantments.SILK_TOUCH, tool);
         if (silkTouch > 0) {
             return;
         }
@@ -117,24 +128,24 @@ public class ExperienceOreBlock extends Block {
         // ========== 经验掉落 / XP drop ==========
 
         // 获取时运等级 / Get fortune level
-        int fortune = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
+        int fortune = EnchantmentHelper.getEnchantmentLevel(Enchantments.FORTUNE, tool);
 
         // 计算总经验：基础经验 + 时运等级 / Total XP: base + fortune
-        int baseExp = serverLevel.random.nextInt(MIN_EXP, MAX_EXP + 1);
+        int baseExp = MIN_EXP + serverLevel.rand.nextInt(MAX_EXP - MIN_EXP + 1);
         int totalExp = baseExp + fortune;
 
         // 掉落经验 / Drop experience
-        this.popExperience(serverLevel, pos, totalExp);
+        this.dropXpOnBlockBreak(serverLevel, pos, totalExp);
 
         // ========== 内融核心掉落（不受时运影响）/ Endo drop (not affected by Fortune) ==========
 
-        if (serverLevel.random.nextDouble() < ENDO_DROP_CHANCE) {
-            int endoAmount = ENDO_MIN_AMOUNT + serverLevel.random.nextInt(ENDO_MAX_AMOUNT - ENDO_MIN_AMOUNT + 1);
+        if (serverLevel.rand.nextDouble() < ENDO_DROP_CHANCE) {
+            int endoAmount = ENDO_MIN_AMOUNT + serverLevel.rand.nextInt(ENDO_MAX_AMOUNT - ENDO_MIN_AMOUNT + 1);
             ItemStack endoStack = new ItemStack(KuvaLichItems.ENDO.get(), endoAmount);
 
-            // 使用 popResource 在方块位置生成掉落物（与原版矿石掉落物逻辑一致）
-            // Use popResource to spawn drops at block position (consistent with vanilla ore drops)
-            popResource(serverLevel, pos, endoStack);
+            // 使用 spawnAsEntity 在方块位置生成掉落物（与原版矿石掉落物逻辑一致）
+            // Use spawnAsEntity to spawn drops at block position (consistent with vanilla ore drops)
+            spawnAsEntity(serverLevel, pos, endoStack);
 
             LogUtil.debugEvent("经验矿石内融核心掉落", "位置: " + pos, "数量: " + endoAmount);
         }
@@ -144,5 +155,18 @@ public class ExperienceOreBlock extends Block {
                 baseExp, MIN_EXP, MAX_EXP, fortune, totalExp
         );
         LogUtil.debugEvent("经验矿石经验掉落", "位置: " + pos, details);
+    }
+
+    // 显示名直接取 block.kuvalich.<名>，和 1.20.1 的语言键一致
+    @Nonnull
+    @Override
+    public String getUnlocalizedName() {
+        return RequiemFacingBlock.descriptionId(this);
+    }
+
+    @Nonnull
+    @Override
+    public String getLocalizedName() {
+        return TextLanguage.getOrDefault(getUnlocalizedName());
     }
 }

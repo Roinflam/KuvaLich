@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.init;
 
 import pers.roinflam.kuvalich.mc112.registry.SimpleParticleType;
-import net.minecraft.core.registries.Registries;
+import pers.roinflam.kuvalich.mc112.registry.Registries;
 import pers.roinflam.kuvalich.platform.Services;
 
 import java.util.function.Supplier;

@@ -1,11 +1,9 @@
 package pers.roinflam.kuvalich.init;
 
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.SpawnPlacements;
-import net.minecraft.entity.monster.EntityMob;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.entity.EntityLiving;
 import pers.roinflam.kuvalich.config.ModConfig;
-import pers.roinflam.kuvalich.nemesis.NemesisSpawnRules;
+import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
+import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
 import pers.roinflam.kuvalich.platform.SpawnRuleSink;
 import pers.roinflam.kuvalich.worldgen.KuvaSpawnLimiter;
 
@@ -30,6 +28,10 @@ import pers.roinflam.kuvalich.worldgen.KuvaSpawnLimiter;
  * <p>Light rules are identical to vanilla zombies: reuse {@link Monster#checkMonsterSpawnRules}
  * (difficulty != PEACEFUL && dark enough && generic monster checks). Vanilla registers that exact
  * method reference for {@code EntityType.ZOMBIE}, with the same placement type and heightmap.</p>
+ *
+ * <p>1.12.2：亮度和难度由实体自己的 {@code getCanSpawnHere}（赤毒实体继承 {@code EntityMob}，和僵尸同一套）
+ * 在这里的条件之后再判，所以条件里只写密度限制，不再判一遍亮度。只有自然生成、区块生成和刷怪笼会问到这里，
+ * 分不出前两种，区块生成因此也受密度限制（1.20.1 只限自然生成）；赤毒实体不在任何群系的刷怪表里，这两种本来就碰不到。</p>
  */
 public final class KuvaSpawnRules {
 
@@ -44,29 +46,25 @@ public final class KuvaSpawnRules {
         // 赤毒奴仆：亮度规则同僵尸（需要足够暗），自然生成时再看附近同类够不够多
         // Kuva Slave: same light rules as a zombie (needs darkness); natural spawns also respect the crowding limit
         sink.register(
-                KuvaLichEntities.KUVA_SLAVE.get(),
-                SpawnPlacements.Type.ON_GROUND,
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                (type, level, spawnType, pos, random) ->
-                        EntityMob.checkMonsterSpawnRules(type, level, spawnType, pos, random)
-                                && (spawnType != MobSpawnType.NATURAL
-                                || KuvaSpawnLimiter.hasRoom(level, type, pos,
+                KuvaSlaveEntity.class,
+                EntityLiving.SpawnPlacementType.ON_GROUND,
+                (mob, level, pos, fromSpawner) ->
+                        fromSpawner
+                                || KuvaSpawnLimiter.hasRoom(level, KuvaLichEntities.KUVA_SLAVE.get(), pos,
                                 ModConfig.KUVA_LICH.kuvaSlaveMaxNearby.get(),
                                 ModConfig.KUVA_LICH.kuvaSlaveNearbyRadius.get(),
-                                ModConfig.KUVA_LICH.kuvaSlaveMinSpacing.get()))
+                                ModConfig.KUVA_LICH.kuvaSlaveMinSpacing.get())
         );
 
         // 赤毒玄骸：不再自然生成，也不从刷怪笼、结构、巡逻里出来——每个玩家的专属玄骸由玄骸导演直接放下，不走这里。
         // 只有刷怪蛋、命令、发射器这类「有人主动造」的来源才照僵尸的亮度规则判，其余一律 false
         // （刷怪笼数据带自定义生成条件时会跳过这里，另有两道关，见 NemesisSpawnRules）
         // Kuva Master: never spawns naturally or from spawners; only player-made sources use the zombie light rules
+        // 1.12.2 只有自然生成、区块生成、刷怪笼会问到这里，三种都不在放行的来源里
         sink.register(
-                KuvaLichEntities.KUVA_MASTER.get(),
-                SpawnPlacements.Type.ON_GROUND,
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                (type, level, spawnType, pos, random) ->
-                        NemesisSpawnRules.placementAllows(spawnType)
-                                && EntityMob.checkMonsterSpawnRules(type, level, spawnType, pos, random)
+                KuvaMasterEntity.class,
+                EntityLiving.SpawnPlacementType.ON_GROUND,
+                (mob, level, pos, fromSpawner) -> false
         );
     }
 }

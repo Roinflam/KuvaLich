@@ -103,7 +103,7 @@ public class RequiemDestroyedEnchantment extends AbstractEnchantment {
             return;
         }
 
-        int enchantLevel = EnchantmentHelper.getItemEnchantmentLevel(
+        int enchantLevel = EnchantmentHelper.getEnchantmentLevel(
                 KuvaLichEnchantments.REQUIEM_DESTROYED.get(), tool);
 
         if (enchantLevel > 0) {
@@ -139,7 +139,7 @@ public class RequiemDestroyedEnchantment extends AbstractEnchantment {
         }
 
         EntityPlayer player = evt.getPlayer();
-        if (player == null || player.level().isRemote) {
+        if (player == null || player.world.isRemote) {
             return;
         }
 
@@ -148,13 +148,13 @@ public class RequiemDestroyedEnchantment extends AbstractEnchantment {
             return;
         }
 
-        if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0) {
+        if (EnchantmentHelper.getEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0) {
             return;
         }
 
-        int enchantLevel = EnchantmentHelper.getItemEnchantmentLevel(
+        int enchantLevel = EnchantmentHelper.getEnchantmentLevel(
                 KuvaLichEnchantments.REQUIEM_DESTROYED.get(), tool);
-        int fortuneLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
+        int fortuneLevel = EnchantmentHelper.getEnchantmentLevel(Enchantments.FORTUNE, tool);
 
         if (enchantLevel > 0) {
             int multiplier = ModConfig.KUVA_LICH.expMultiplier.get();
@@ -162,7 +162,7 @@ public class RequiemDestroyedEnchantment extends AbstractEnchantment {
         }
 
         if (shouldDropCard(enchantLevel, fortuneLevel)) {
-            WorldServer world = (WorldServer) player.level();
+            WorldServer world = (WorldServer) player.world;
             BlockPos pos = evt.getPos();
 
             dropRequiemCard(world, pos);
