@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.client.tooltip.card;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -122,14 +121,25 @@ public final class HoverCardArt {
 
     /** 这张卡自己的封面 art/card/<卡 id>.png，资源里没有返回 null（再按词条主题取图） */
     static String cardArt(String cardId) {
-        if (cardId == null || !ResourceLocation.isValidPath(cardId)) {
+        if (cardId == null || !validPath(cardId)) {
             return null;
         }
         String theme = CARD_ART.computeIfAbsent(cardId, id -> {
             String t = "card/" + id;
-            return Minecraft.getMinecraft().getResourceManager().getResource(texture(t)).isPresent() ? t : "";
+            return CardTextures.exists(texture(t)) ? t : "";
         });
         return theme.isEmpty() ? null : theme;
+    }
+
+    // 1.12.2 的 ResourceLocation 没有 isValidPath，照 1.20.1 的字符表
+    private static boolean validPath(String path) {
+        for (int i = 0; i < path.length(); i++) {
+            char c = path.charAt(i);
+            if (!(c == '_' || c == '-' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '/' || c == '.')) {
+                return false;
+            }
+        }
+        return true;
     }
 
     static void clearCache() {

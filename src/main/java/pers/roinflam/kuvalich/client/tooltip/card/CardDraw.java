@@ -1,15 +1,14 @@
 package pers.roinflam.kuvalich.client.tooltip.card;
 
 import net.minecraft.client.renderer.GlStateManager;
-import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
-import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.VertexFormat;
-import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
+import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
+import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
+import pers.roinflam.kuvalich.mc112.render.BufferUploader;
+import pers.roinflam.kuvalich.mc112.render.Mode;
+import pers.roinflam.kuvalich.mc112.render.Tesselator;
 
 /**
  * 画卡用的几样最基本的东西：纯色 / 渐变四边形、贴图四边形、几种混合方式。顶点坐标统一加上 (ox, oy)。
@@ -76,9 +75,8 @@ final class CardDraw {
             return;
         }
         flush();
-        RenderSystem.setShader(EntityRenderer::getPositionColorShader);
-        buf = Tessellator.getInstance().getBuilder();
-        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
+        buf = Tesselator.getInstance().getBuilder();
+        buf.begin(Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
         batch = COLOR;
     }
 
@@ -92,8 +90,8 @@ final class CardDraw {
     /** 平铺用：超出 0～1 的贴图坐标重复 */
     static void textureRepeat(ResourceLocation tex) {
         texture(tex, true);
-        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
-        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
+        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
+        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
     }
 
     /** 已经绑好的贴图（离屏画布自己的颜色贴图） */
@@ -104,9 +102,8 @@ final class CardDraw {
     }
 
     private static void beginTex() {
-        RenderSystem.setShader(EntityRenderer::getPositionTexColorShader);
-        buf = Tessellator.getInstance().getBuilder();
-        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+        buf = Tesselator.getInstance().getBuilder();
+        buf.begin(Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
         batch = TEX;
     }
 

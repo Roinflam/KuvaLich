@@ -1,13 +1,17 @@
 package pers.roinflam.kuvalich.client.tooltip.card;
 
-import net.minecraft.client.shader.Framebuffer;
-import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
-import pers.roinflam.kuvalich.mc112.gui.PoseStack;
-import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.Minecraft;
-import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import pers.roinflam.kuvalich.mc112.math.Matrix4f;
+import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.config.HoverCardConfig;
+import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
+import pers.roinflam.kuvalich.mc112.gui.PoseStack;
+import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
+import pers.roinflam.kuvalich.mc112.math.Matrix4f;
+import pers.roinflam.kuvalich.mc112.render.GlPreset;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
+import pers.roinflam.kuvalich.mc112.render.TextureTarget;
+import pers.roinflam.kuvalich.mc112.render.VertexSorting;
 
 import java.util.List;
 
@@ -42,16 +46,36 @@ final class CardPainter {
 
     private static final int MAX_CANVAS = 4096;
 
-    private static Framebuffer target;
+    /**
+     * 1.20.1 画卡和贴画布用的着色器只丢 alpha 为 0 的片元，1.12.2 界面里默认丢 alpha &lt; 0.1，淡的边缘和投影会整片没了。
+     * 别的状态界面里本来就是这样（不画深度、不剔除、不开光照雾），不动。
+     */
+    static final GlPreset CANVAS = GlPresets.spec().alphaTest(true).alphaFunc(GL11.GL_GREATER, 0.0F);
+
+    private static TextureTarget target;
     private static int ss = 1;
     private static GuiGraphics graphics;
     private static final Matrix4f PROJ = new Matrix4f();
 
+    /** 没有帧缓冲时直接画到屏幕上：画布坐标 → 窗口物理像素是 (c + (x - a) × q)，外框裁剪是 clip（GL 窗口坐标，原点左下） */
+    private static boolean direct;
+    private static float dq;
+    private static float dcx;
+    private static float dcy;
+    private static float dax;
+    private static float day;
+    private static final int[] CLIP = new int[4];
+
     private CardPainter() {
     }
 
-    static Framebuffer target() {
+    static TextureTarget target() {
         return target;
+    }
+
+    /** 能不能先画进离屏画布；不能时 {@link HoverCardController} 改走 {@link #paintDirect} */
+    static boolean offscreen() {
+        return TextureTarget.available();
     }
 
     static void release() {
@@ -65,9 +89,9 @@ final class CardPainter {
     /** 画布只增不减，换卡时不重建 */
     private static void ensureTarget(int w, int h) {
         if (target == null) {
-            target = new Framebuffer(w, h, false, Minecraft.ON_OSX);
+            target = new TextureTarget(w, h, false, false);
         } else if (target.width < w || target.height < h) {
-            target.resize(Math.max(w, target.width), Math.max(h, target.height), Minecraft.ON_OSX);
+            target.resize(Math.max(w, target.width), Math.max(h, target.height), false);
         }
     }
 
@@ -84,12 +108,12 @@ final class CardPainter {
         ss = HoverCardConfig.tilt() && Math.max(l.cw, l.ch) * 2 <= MAX_CANVAS ? 2 : 1;
         ensureTarget(l.cw * ss, l.ch * ss);
         if (graphics == null) {
-            graphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
+            graphics = new GuiGraphics(mc);
         }
         // glClear 受裁剪框限制，先关掉
         RenderSystem.disableScissor();
         target.setClearColor(0, 0, 0, 0);
-        target.clear(Minecraft.ON_OSX);
+        target.clear(false);
         target.bindWrite(true);
 
         RenderSystem.backupProjectionMatrix();
@@ -103,6 +127,7 @@ final class CardPainter {
         RenderSystem.disableDepthTest();
         RenderSystem.disableCull();
         RenderSystem.setShaderColor(1, 1, 1, 1);
+        GlStateSnapshot gl = CANVAS.enter();
 
         try {
             CardDraw.ox = l.ox;
@@ -113,12 +138,63 @@ final class CardPainter {
         } finally {
             CardFonts.ss = 1;
             RenderSystem.disableScissor();
+            gl.restore();
             mv.popPose();
             RenderSystem.applyModelViewMatrix();
             RenderSystem.restoreProjectionMatrix();
             CardDraw.ox = 0;
             CardDraw.oy = 0;
-            mc.getMainRenderTarget().bindWrite(true);
+            TextureTarget.bindMainWrite();
+        }
+    }
+
+    /**
+     * 1.12.2：显卡或设置不支持帧缓冲时直接画到屏幕上，不超采样。模型视图矩阵由调用方推好（画布坐标 → 界面像素），
+     * 这里只记下同一个映射给裁剪用；clip 是卡可见的外框（窗口物理像素，原点左上）。
+     * 画布里那几种「只加颜色」的混合是对着透明画布设计的，直接叠到屏幕上时卡身之外的半透明处会略有出入。
+     */
+    static void paintDirect(CardLayout l, CardState st, long now, long hoverStart,
+                            float q, float cx, float cy, float ax, float ay, int x0, int y0, int x1, int y1) {
+        Minecraft mc = Minecraft.getMinecraft();
+        ss = 1;
+        if (graphics == null) {
+            graphics = new GuiGraphics(mc);
+        }
+        int wh = mc.displayHeight;
+        direct = true;
+        dq = q;
+        dcx = cx;
+        dcy = cy;
+        dax = ax;
+        day = ay;
+        CLIP[0] = x0;
+        CLIP[1] = wh - y1;
+        CLIP[2] = x1 - x0;
+        CLIP[3] = y1 - y0;
+        unscissor();
+        GlStateSnapshot gl = CANVAS.enter();
+        try {
+            CardDraw.ox = l.ox;
+            CardDraw.oy = l.oy;
+            CardFonts.ss = 1;
+            draw(l, st, now, hoverStart);
+            CardDraw.flush();
+        } finally {
+            direct = false;
+            RenderSystem.disableScissor();
+            gl.restore();
+            CardDraw.ox = 0;
+            CardDraw.oy = 0;
+        }
+    }
+
+    /** 区段画完，裁剪回到外框（直接画时）或者关掉（画进画布时） */
+    private static void unscissor() {
+        CardDraw.flush();
+        if (direct) {
+            RenderSystem.enableScissor(CLIP[0], CLIP[1], CLIP[2], CLIP[3]);
+        } else {
+            RenderSystem.disableScissor();
         }
     }
 
@@ -171,7 +247,7 @@ final class CardPainter {
             scissor(l, clipTop * ps, clipBot * ps);
             drawArt(l, st, now, hoverStart);
             drawHaze(l);
-            RenderSystem.disableScissor();
+            unscissor();
         }
 
         // 6. 文字，裁在底板里
@@ -179,7 +255,7 @@ final class CardPainter {
             CardDraw.flush();
             scissor(l, v0 * ps, plateBot);
             drawText(l, st, bt);
-            RenderSystem.disableScissor();
+            unscissor();
         }
         CardDraw.blendNormal();
 
@@ -233,6 +309,15 @@ final class CardPainter {
         CardDraw.flush();
         int top = Math.round(l.oy + y0);
         int bot = Math.round(l.oy + y1);
+        if (direct) {
+            int x0 = Math.max(CLIP[0], Math.round(dcx + (l.ox - dax) * dq));
+            int x1 = Math.min(CLIP[0] + CLIP[2], Math.round(dcx + (l.ox + l.wp - dax) * dq));
+            int wh = Minecraft.getMinecraft().displayHeight;
+            int yb = Math.max(CLIP[1], wh - Math.round(dcy + (bot - day) * dq));
+            int yt = Math.min(CLIP[1] + CLIP[3], wh - Math.round(dcy + (top - day) * dq));
+            RenderSystem.enableScissor(x0, yb, Math.max(0, x1 - x0), Math.max(0, yt - yb));
+            return;
+        }
         RenderSystem.enableScissor(l.ox * ss, target.height - bot * ss, l.wp * ss, Math.max(0, bot - top) * ss);
     }
 

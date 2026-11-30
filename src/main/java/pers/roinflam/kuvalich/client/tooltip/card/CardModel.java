@@ -2,7 +2,7 @@ package pers.roinflam.kuvalich.client.tooltip.card;
 
 import net.minecraft.util.text.TextFormatting;
 import pers.roinflam.kuvalich.mc112.text.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
+import pers.roinflam.kuvalich.mc112.text.TranslatableContents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
@@ -19,6 +19,7 @@ import pers.roinflam.kuvalich.item.module.weapon.WeaponRareModule;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponUncommonModule;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -95,11 +96,11 @@ final class CardModel {
             return null;
         }
 
-        Component hover = stack.getDisplayName();
+        Component hover = hoverName(stack);
         if (hover.getContents() instanceof TranslatableContents tc && tc.getKey().startsWith(ARCHON_KEY_PREFIX)) {
             tier = CardTier.ARCHON;
         }
-        String name = TextFormatting.stripFormatting(hover.getString());
+        String name = TextFormatting.getTextWithoutFormattingCodes(hover.getString());
         if (name == null) {
             name = "";
         }
@@ -145,6 +146,12 @@ final class CardModel {
         return new CardModel(tier, warframe, rarity, veiled, name, attrs, riven, trend, cycle, level, themes);
     }
 
+    // 1.12.2：显示名是现翻好的字符串；卡名存成翻译键（display.LocName）的照样还原成翻译组件，执刑官卡和卡 id 靠它认
+    private static Component hoverName(ItemStack stack) {
+        Component name = KuvaItemData.getName(stack);
+        return name != null ? name : Component.literal(stack.getDisplayName());
+    }
+
     // 卡 id 取名字的语言键末段，不能用 kuvalich_modules.type：Prime / 执刑官版和普通版的 type 是同一个
     private static String cardId(Component hover) {
         if (hover.getContents() instanceof TranslatableContents tc) {
@@ -180,8 +187,8 @@ final class CardModel {
         if (key.startsWith("killStack")) {
             int max = warframe ? AbstractWarframeModule.getMaxStacksForAttribute(key)
                     : AbstractWeaponModule.getMaxStacksForAttribute(key);
-            return TextFormatting.stripFormatting(Component.translatable(prefix + key, max).getString());
+            return TextFormatting.getTextWithoutFormattingCodes(Component.translatable(prefix + key, max).getString());
         }
-        return TextFormatting.stripFormatting(Component.translatable(prefix + key).getString());
+        return TextFormatting.getTextWithoutFormattingCodes(Component.translatable(prefix + key).getString());
     }
 }

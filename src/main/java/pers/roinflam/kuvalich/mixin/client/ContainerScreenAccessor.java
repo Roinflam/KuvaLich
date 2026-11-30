@@ -13,10 +13,10 @@ import javax.annotation.Nullable;
 @Mixin(GuiContainer.class)
 public interface ContainerScreenAccessor {
 
-    @Accessor("leftPos")
+    @Accessor("guiLeft")
     int kuvalich$leftPos();
 
-    @Accessor("topPos")
+    @Accessor("guiTop")
     int kuvalich$topPos();
 
     @Nullable

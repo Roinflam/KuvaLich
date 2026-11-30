@@ -1,21 +1,21 @@
 package pers.roinflam.kuvalich.client.tooltip.card;
 
-import net.minecraft.client.shader.Framebuffer;
-import net.minecraft.client.renderer.GlStateManager;
-import com.mojang.blaze3d.platform.Window;
-import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
-import pers.roinflam.kuvalich.mc112.gui.PoseStack;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import pers.roinflam.kuvalich.mc112.gui.Screen;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.resources.IResourceManagerReloadListener;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
-import pers.roinflam.kuvalich.mc112.math.Matrix4f;
+import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
-import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GLContext;
+import pers.roinflam.kuvalich.mc112.gui.PoseStack;
+import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
+import pers.roinflam.kuvalich.mc112.gui.Window;
+import pers.roinflam.kuvalich.mc112.math.Matrix4f;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
+import pers.roinflam.kuvalich.mc112.render.TextureTarget;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
@@ -27,7 +27,6 @@ import pers.roinflam.kuvalich.config.HoverCardConfig;
 
 import java.util.ArrayList;
 import java.util.List;
-import pers.roinflam.kuvalich.mixin.client.ContainerScreenAccessor;
 
 /**
  * 模组卡悬停展开：鼠标停在容器界面格子里的模组卡上时，图标原地展开成整张卡。
@@ -90,7 +89,7 @@ public final class HoverCardController {
         }
     }
 
-    private static GuiContainer<?> screen;
+    private static GuiContainer screen;
     private static Card cur;
     private static final List<Card> closing = new ArrayList<>();
     private static long lastFrame;
@@ -108,7 +107,7 @@ public final class HoverCardController {
     // ---------------------------------------------------------------- 给 Mixin 用
 
     /** 展开中、收起中的卡所在的格子不画物品，卡自己在原处画同一张图标 */
-    public static boolean hidesSlot(GuiContainer<?> s, Slot slot) {
+    public static boolean hidesSlot(GuiContainer s, Slot slot) {
         if (s != screen) {
             return false;
         }
@@ -140,8 +139,8 @@ public final class HoverCardController {
 
     @SubscribeEvent(order = 1)
     public static void onHoverCardRenderPre(ScreenEvent.Render.Pre event) {
-        Screen s = event.getScreen();
-        if (!(s instanceof GuiContainer<?> acs) || !HoverCardConfig.enabled() || broken) {
+        GuiScreen s = event.getScreen();
+        if (!(s instanceof GuiContainer acs) || !HoverCardConfig.enabled() || broken) {
             if (screen != null) {
                 clear();
             }
@@ -151,24 +150,25 @@ public final class HoverCardController {
             clear();
             screen = acs;
         }
-        if (!acs.getMenu().getCarried().isEmpty()) {
+        Minecraft mc = Minecraft.getMinecraft();
+        // 1.12.2：鼠标上拿着的东西在玩家物品栏上，不在容器上
+        if (mc.player == null || !mc.player.inventory.getItemStack().isEmpty()) {
             cur = null;
             closing.clear();
             return;
         }
-        Minecraft mc = Minecraft.getMinecraft();
-        long now = Util.getMillis();
+        long now = millis();
         double mx = mouseGuiX(mc), my = mouseGuiY(mc);
 
         // 格子里的东西变了（被拿走、换了一张）就直接撤掉，不演收起
-        if (cur != null && !ItemStack.matches(cur.stack, cur.slot.getItem())) {
+        if (cur != null && !ItemStack.areItemStacksEqual(cur.stack, cur.slot.getStack())) {
             cur = null;
         } else if (cur != null) {
-            cur.stack = cur.slot.getItem();
+            cur.stack = cur.slot.getStack();
         }
         for (int i = closing.size() - 1; i >= 0; i--) {
             Card c = closing.get(i);
-            if (!ItemStack.matches(c.stack, c.slot.getItem()) || c.progress(now) <= 0) {
+            if (!ItemStack.areItemStacksEqual(c.stack, c.slot.getStack()) || c.progress(now) <= 0) {
                 closing.remove(i);
             }
         }
@@ -197,59 +197,65 @@ public final class HoverCardController {
             back.reopen(now);
             cur = back;
         } else {
-            CardModel model = CardModel.of(hot.getItem());
+            CardModel model = CardModel.of(hot.getStack());
             if (model != null) {
-                cur = new Card(hot, hot.getItem(), model, now);
+                cur = new Card(hot, hot.getStack(), model, now);
             }
         }
     }
 
     /** 鼠标下能展开的格子：激活、有东西、是模组卡 */
-    private static Slot slotAt(GuiContainer<?> s, double mx, double my) {
-        List<Slot> slots = s.getMenu().slots;
+    private static Slot slotAt(GuiContainer s, double mx, double my) {
+        List<Slot> slots = s.inventorySlots.inventorySlots;
         for (int i = 0; i < slots.size(); i++) {
             Slot slot = slots.get(i);
-            if (slot.isActive() && overSlot(s, slot, mx, my)) {
-                ItemStack st = slot.getItem();
+            if (slot.isEnabled() && overSlot(s, slot, mx, my)) {
+                ItemStack st = slot.getStack();
                 return !st.isEmpty() && st.getItem() instanceof AbstractModule ? slot : null;
             }
         }
         return null;
     }
 
-    private static int guiLeft(GuiContainer<?> s) {
-        return ((ContainerScreenAccessor) s).kuvalich$leftPos();
+    private static int guiLeft(GuiContainer s) {
+        return s.getGuiLeft();
     }
 
-    private static int guiTop(GuiContainer<?> s) {
-        return ((ContainerScreenAccessor) s).kuvalich$topPos();
+    private static int guiTop(GuiContainer s) {
+        return s.getGuiTop();
     }
 
     /** 和原版 isHovering 同一个范围：16 像素格子四周各放 1 像素 */
-    private static boolean overSlot(GuiContainer<?> s, Slot slot, double mx, double my) {
+    private static boolean overSlot(GuiContainer s, Slot slot, double mx, double my) {
         double x = mx - guiLeft(s), y = my - guiTop(s);
-        return x >= slot.x - 1 && x < slot.x + 17 && y >= slot.y - 1 && y < slot.y + 17;
+        return x >= slot.xPos - 1 && x < slot.xPos + 17 && y >= slot.yPos - 1 && y < slot.yPos + 17;
     }
 
     private static double mouseGuiX(Minecraft mc) {
-        Window w = mc.getWindow();
-        return mc.mouseHelper.xpos() * w.getGuiScaledWidth() / w.getScreenWidth();
+        Window w = Window.get();
+        return Mouse.getX() * (double) w.getGuiScaledWidth() / w.getScreenWidth();
     }
 
+    // 1.12.2：LWJGL 2 的鼠标 y 从窗口底边往上数，换成从顶边往下数的像素行；取整后和原版界面判定悬停的格子一致
     private static double mouseGuiY(Minecraft mc) {
-        Window w = mc.getWindow();
-        return mc.mouseHelper.ypos() * w.getGuiScaledHeight() / w.getScreenHeight();
+        Window w = Window.get();
+        return (w.getScreenHeight() - 1 - Mouse.getY()) * (double) w.getGuiScaledHeight() / w.getScreenHeight();
+    }
+
+    // 1.12.2 没有 Util.getMillis
+    private static long millis() {
+        return Minecraft.getSystemTime();
     }
 
     // ---------------------------------------------------------------- 位置与判定范围（界面像素）
 
     private static CardLayout layout(Card c) {
         Minecraft mc = Minecraft.getMinecraft();
-        int gs = (int) mc.getWindow().getGuiScale();
-        int base = mc.getWindow().calculateScale(0, mc.isEnforceUnicode());
+        int gs = (int) Window.get().getGuiScale();
+        int base = Window.get().calculateScale(0, mc.gameSettings.forceUnicodeFont);
         int size = HoverCardConfig.sizePercent();
         // 资源重载途中量到的可能还是旧字体，没加载上的过一会儿再量一次
-        long now = Util.getMillis();
+        long now = millis();
         if (fontsOk == null || (!fontsOk && now - fontsCheckedAt > 2000)) {
             fontsOk = CardFonts.available();
             fontsCheckedAt = now;
@@ -268,20 +274,20 @@ public final class HoverCardController {
     }
 
     /** 展开完时卡身中心：以格子中心为中心，按峰值大小夹进屏幕，四周留 3 像素 */
-    private static float finalCenter(GuiContainer<?> s, Card c, CardLayout l, boolean xAxis) {
-        Minecraft mc = Minecraft.getMinecraft();
+    private static float finalCenter(GuiContainer s, Card c, CardLayout l, boolean xAxis) {
+        Window win = Window.get();
         CardTier t = l.model.tier;
         float fs = l.ps / l.gs;
         float g = fs * (1 + CardState.SCALE_OVER) * tiltGrow(l);
         if (xAxis) {
-            float cx = guiLeft(s) + c.slot.x + 8;
+            float cx = guiLeft(s) + c.slot.xPos + 8;
             float hx = (50 + t.el) * g;
-            float sw = mc.getWindow().getGuiScaledWidth();
+            float sw = win.getGuiScaledWidth();
             return hx * 2 + 6 > sw ? sw / 2 : CardState.clamp(cx, 3 + hx, sw - 3 - hx);
         }
-        float cy = guiTop(s) + c.slot.y + 8;
+        float cy = guiTop(s) + c.slot.yPos + 8;
         float ht = (l.hf / 2 + t.et) * g, hb = (l.hf / 2 + t.eb) * g;
-        float sh = mc.getWindow().getGuiScaledHeight();
+        float sh = win.getGuiScaledHeight();
         return ht + hb + 6 > sh ? sh / 2 : CardState.clamp(cy, 3 + ht, sh - 3 - hb);
     }
 
@@ -296,7 +302,7 @@ public final class HoverCardController {
 
     /** 这件物品的卡正展开着，悬浮提示不画 */
     public static boolean hidesTooltip(ItemStack st) {
-        return screen != null && cur != null && st != null && !st.isEmpty() && cur.slot.getItem() == st;
+        return screen != null && cur != null && st != null && !st.isEmpty() && cur.slot.getStack() == st;
     }
 
     @SubscribeEvent(order = 1)
@@ -322,12 +328,13 @@ public final class HoverCardController {
         if (screen == null || event.getScreen() != screen || (cur == null && closing.isEmpty())) {
             return;
         }
-        long now = Util.getMillis();
+        long now = millis();
         float dt = lastFrame == 0 ? 16 : Math.min(100, now - lastFrame);
         lastFrame = now;
         Minecraft mc = Minecraft.getMinecraft();
         double mx = mouseGuiX(mc), my = mouseGuiY(mc);
         event.getGuiGraphics().flush();
+        GlStateSnapshot gl = CardPainter.CANVAS.enter();
         try {
             for (int i = 0; i < closing.size(); i++) {
                 drawCard(screen, closing.get(i), now, dt, mx, my);
@@ -343,6 +350,7 @@ public final class HoverCardController {
             CardPainter.release();
         } finally {
             CardDraw.flush();
+            gl.restore();
             RenderSystem.disableScissor();
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableBlend();
@@ -350,7 +358,7 @@ public final class HoverCardController {
         }
     }
 
-    private static void drawCard(GuiContainer<?> s, Card c, long now, float dt, double mx, double my) {
+    private static void drawCard(GuiContainer s, Card c, long now, float dt, double mx, double my) {
         CardLayout l = layout(c);
         float p = c.progress(now);
         if (!c.opening && p <= 0) {
@@ -362,8 +370,8 @@ public final class HoverCardController {
         float k = 1 - (float) Math.exp(-dt / TILT_TAU_MS);
         float wantX = 0, wantY = 0;
         if (c.opening && HoverCardConfig.tilt()) {
-            wantX = CardState.clamp((float) ((mx - (guiLeft(s) + c.slot.x + 8)) / 8), -1, 1);
-            wantY = CardState.clamp((float) ((my - (guiTop(s) + c.slot.y + 8)) / 8), -1, 1);
+            wantX = CardState.clamp((float) ((mx - (guiLeft(s) + c.slot.xPos + 8)) / 8), -1, 1);
+            wantY = CardState.clamp((float) ((my - (guiTop(s) + c.slot.yPos + 8)) / 8), -1, 1);
         }
         c.tiltX += (wantX - c.tiltX) * k;
         c.tiltY += (wantY - c.tiltY) * k;
@@ -373,24 +381,30 @@ public final class HoverCardController {
         CardState st = c.st;
         st.compute(l, p, c.opening, bump, now - doneAt, c.tiltX, c.tiltY, HoverCardConfig.tilt());
 
-        CardPainter.paint(l, st, now, c.hoverStart);
+        boolean offscreen = CardPainter.offscreen();
+        if (offscreen) {
+            CardPainter.paint(l, st, now, c.hoverStart);
+        }
 
         int gs = l.gs;
-        float slotCx = (guiLeft(s) + c.slot.x + 8) * gs, slotCy = (guiTop(s) + c.slot.y + 8) * gs;
+        float slotCx = (guiLeft(s) + c.slot.xPos + 8) * gs, slotCy = (guiTop(s) + c.slot.yPos + 8) * gs;
         float ocx = CardState.lerp(slotCx, fcx * gs, st.e), ocy = CardState.lerp(slotCy, fcy * gs, st.e);
-        blit(l, st, ocx, ocy);
+        blit(l, st, ocx, ocy, offscreen ? null : c, now);
         if (p < 1) {
             drawIcon(c, l, st, ocx, ocy);
         }
     }
 
-    /** 把画布贴到屏幕：显示范围中点压在 (ocx, ocy)（物理像素），展开完且不倾斜时一比一、对齐整像素 */
-    private static void blit(CardLayout l, CardState st, float ocx, float ocy) {
-        Framebuffer tgt = CardPainter.target();
-        if (tgt == null) {
+    /**
+     * 把画布贴到屏幕：显示范围中点压在 (ocx, ocy)（物理像素），展开完且不倾斜时一比一、对齐整像素。
+     * {@code direct} 不为 null 时没有画布，按同样的位置和大小直接画这张卡（不倾斜）。
+     */
+    private static void blit(CardLayout l, CardState st, float ocx, float ocy, Card direct, long now) {
+        TextureTarget tgt = CardPainter.target();
+        if (tgt == null && direct == null) {
             return;
         }
-        Window win = Minecraft.getMinecraft().getWindow();
+        Window win = Window.get();
         int gs = l.gs;
         float u = gs * st.s;
         float q = u / l.ps;
@@ -418,6 +432,10 @@ public final class HoverCardController {
         if (sx1 <= sx0 || sy1 <= sy0) {
             return;
         }
+        if (direct != null) {
+            drawDirect(l, st, direct, now, ocx, ocy, ax, ay, u / l.ps, flat, sx0, sy0, sx1, sy1);
+            return;
+        }
 
         int tex = tgt.getColorTextureId();
         int ss = CardPainter.ss();
@@ -425,15 +443,20 @@ public final class HoverCardController {
         if (flat) {
             // 两倍画布对齐整像素缩一半，线性采样正好是 2×2 取平均
             int f = ss == 1 ? GL11.GL_NEAREST : GL11.GL_LINEAR;
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, f);
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, f);
+            RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, f);
+            RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, f);
+        } else if (CardTextures.mipmapSupported()) {
+            CardTextures.generateMipmap();
+            RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
+            RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
         } else {
-            GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+            RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+            RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
         }
         // 展开完时两倍画布按一半大小贴，不偏置会落到缩小一级的那层，等于白放大
-        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL14.GL_TEXTURE_LOD_BIAS, flat || ss == 1 ? 0.0F : -1.0F);
+        if (GLContext.getCapabilities().OpenGL14) {
+            RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL14.GL_TEXTURE_LOD_BIAS, flat || ss == 1 ? 0.0F : -1.0F);
+        }
 
         RenderSystem.enableScissor(sx0, win.getHeight() - sy1, sx1 - sx0, sy1 - sy0);
         RenderSystem.disableDepthTest();
@@ -459,6 +482,35 @@ public final class HoverCardController {
             CardDraw.blit((0 - ax) * q, (0 - ay) * q, (l.cw - ax) * q, (l.ch - ay) * q,
                     0, 1, l.cw * ss / tw, 1 - l.ch * ss / th, 0xFFFFFF, 1);
             CardDraw.flush();
+        } finally {
+            mv.popPose();
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.disableScissor();
+        }
+    }
+
+    /** 没有帧缓冲时：同一个位置和大小直接画，不转（裁剪框跟不上透视），画布坐标经 c + (x − a) × q 落到物理像素 */
+    private static void drawDirect(CardLayout l, CardState st, Card c, long now, float ocx, float ocy, float ax, float ay,
+                                   float q, boolean flat, int sx0, int sy0, int sx1, int sy1) {
+        int gs = l.gs;
+        float cx = ocx, cy = ocy;
+        if (flat) {
+            cx = Math.round(ocx - ax) + ax;
+            cy = Math.round(ocy - ay) + ay;
+            q = 1;
+        }
+        RenderSystem.disableDepthTest();
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+        PoseStack mv = RenderSystem.getModelViewStack();
+        mv.pushPose();
+        float inv = 1.0F / gs;
+        mv.scale(inv, inv, 1);
+        mv.translate(cx, cy, 0);
+        mv.scale(q, q, 1);
+        mv.translate(-ax, -ay, 0);
+        RenderSystem.applyModelViewMatrix();
+        try {
+            CardPainter.paintDirect(l, st, now, c.hoverStart, q, cx, cy, ax, ay, sx0, sy0, sx1, sy1);
         } finally {
             mv.popPose();
             RenderSystem.applyModelViewMatrix();
@@ -554,6 +606,7 @@ public final class HoverCardController {
     public static IResourceManagerReloadListener reloadListener() {
         return rm -> {
             CardTextures.reset();
+            CardFonts.reset();
             onResourcesReloaded();
         };
     }

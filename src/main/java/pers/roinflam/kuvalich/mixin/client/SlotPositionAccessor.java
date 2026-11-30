@@ -8,17 +8,17 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 /**
  * 改写槽位的界面坐标：安魂系列的方块界面铺满整屏、按窗口大小排槽位，每次 init 都要重新摆
  *
- * <p>{@code Slot.x / y} 是原版类的 final 字段，没带 {@code remap = false}，写 Mojmap 名由 Mixin 重映射；
- * {@code @Mutable} 去掉 final。只在客户端用（服务端不看槽位坐标）。</p>
+ * <p>1.12.2 的 {@code Slot.xPos / yPos} 本来就是公开、非 final 的字段，可以直接赋值；留着这个访问器只是让调用点不用改。
+ * 只在客户端用（服务端不看槽位坐标）。</p>
  */
 @Mixin(Slot.class)
 public interface SlotPositionAccessor {
 
     @Mutable
-    @Accessor("x")
+    @Accessor("xPos")
     void kuvalich$setX(int x);
 
     @Mutable
-    @Accessor("y")
+    @Accessor("yPos")
     void kuvalich$setY(int y);
 }

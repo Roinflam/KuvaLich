@@ -1,26 +1,33 @@
 package pers.roinflam.kuvalich.client.tooltip.card;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.client.renderer.GlStateManager;
-import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
-import org.apache.logging.log4j.LogManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.renderer.texture.ITextureObject;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.IResource;
+import net.minecraft.util.ResourceLocation;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.lwjgl.opengl.ContextCapabilities;
+import org.lwjgl.opengl.EXTFramebufferObject;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL30;
-import org.apache.logging.log4j.Logger;
+import org.lwjgl.opengl.GLContext;
+import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import com.github.bsideup.jabel.Desugar;
 
@@ -56,6 +63,8 @@ final class CardTextures {
     private static Map<String, Compact> compact;
     private static Map<String, Large> large;
     private static boolean loadFailed;
+    /** 0 = 还没查，1 = GL 3.0，2 = EXT_framebuffer_object，-1 = 都没有 */
+    private static int mipmapPath;
 
     private CardTextures() {
     }
@@ -111,29 +120,27 @@ final class CardTextures {
             return;
         }
         try {
-            Optional<IResource> res = Minecraft.getMinecraft().getResourceManager().getResource(rl("frames.json"));
-            if (res.isEmpty()) {
-                loadFailed = true;
-                return;
-            }
             Map<String, Compact> c = new HashMap<>();
             Map<String, Large> l = new HashMap<>();
-            try (Reader reader = res.get().openAsReader()) {
+            try (Reader reader = open(rl("frames.json"))) {
                 JsonObject root = new JsonParser().parse(reader).getAsJsonObject();
                 JsonObject cj = root.getAsJsonObject("compact");
-                for (String tier : cj.keySet()) {
-                    JsonObject byW = cj.getAsJsonObject(tier);
-                    for (String w : byW.keySet()) {
-                        JsonObject o = byW.getAsJsonObject(w);
+                // 1.12.2 带的 Gson 2.8.0 没有 keySet()
+                for (Map.Entry<String, JsonElement> te : cj.entrySet()) {
+                    String tier = te.getKey();
+                    for (Map.Entry<String, JsonElement> we : te.getValue().getAsJsonObject().entrySet()) {
+                        String w = we.getKey();
+                        JsonObject o = we.getValue().getAsJsonObject();
                         c.put(tier + "/" + w, new Compact(i(o, "ex"), i(o, "topOy"), i(o, "botOy"),
                                 i(o, "tw"), i(o, "th"), i(o, "bw"), i(o, "bh")));
                     }
                 }
                 JsonObject lj = root.getAsJsonObject("large");
-                for (String tier : lj.keySet()) {
-                    JsonObject byK = lj.getAsJsonObject(tier);
-                    for (String k : byK.keySet()) {
-                        JsonObject o = byK.getAsJsonObject(k);
+                for (Map.Entry<String, JsonElement> te : lj.entrySet()) {
+                    String tier = te.getKey();
+                    for (Map.Entry<String, JsonElement> ke : te.getValue().getAsJsonObject().entrySet()) {
+                        String k = ke.getKey();
+                        JsonObject o = ke.getValue().getAsJsonObject();
                         l.put(tier + "/" + k, new Large(i(o, "el"), i(o, "et"), i(o, "fw"), i(o, "up"), i(o, "ts"),
                                 i(o, "tw"), i(o, "th"), i(o, "bw"), i(o, "bh")));
                     }
@@ -141,6 +148,8 @@ final class CardTextures {
             }
             compact = c;
             large = l;
+        } catch (FileNotFoundException e) {
+            loadFailed = true;
         } catch (Exception e) {
             LOGGER.warn("Failed to read hover card frame offsets", e);
             loadFailed = true;
@@ -155,23 +164,62 @@ final class CardTextures {
      * 绑定贴图并设过滤方式。{@code smooth} 时用线性 + 多级渐远：原版贴图只有第 0 级，第一次用到时补生成。
      */
     static void bind(ResourceLocation tex, boolean smooth) {
-        AbstractTexture t = Minecraft.getMinecraft().getTextureManager().getTexture(tex);
-        RenderSystem.setShaderTexture(0, t.getId());
-        RenderSystem.bindTexture(t.getId());
-        if (smooth) {
-            if (MIPMAPPED.add(t.getId())) {
-                GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, 4);
-                GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LOD, 4);
-                GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+        TextureManager tm = Minecraft.getMinecraft().getTextureManager();
+        tm.bindTexture(tex);
+        ITextureObject t = tm.getTexture(tex);
+        int id = t.getGlTextureId();
+        RenderSystem.setShaderTexture(0, id);
+        RenderSystem.bindTexture(id);
+        if (smooth && mipmapSupported()) {
+            if (MIPMAPPED.add(id)) {
+                RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, 4);
+                RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LOD, 4);
+                generateMipmap();
             }
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+            RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
+            RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        } else if (smooth) {
+            RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+            RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
         } else {
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
-            GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
+            RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
+            RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
         }
-        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
-        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+    }
+
+    // 1.12.2：要求的最低 GL 是 1.2，生成多级渐远得有 GL 3.0 或 EXT_framebuffer_object；都没有就只用线性过滤
+    static boolean mipmapSupported() {
+        if (mipmapPath == 0) {
+            ContextCapabilities caps = GLContext.getCapabilities();
+            mipmapPath = caps.OpenGL30 ? 1 : caps.GL_EXT_framebuffer_object ? 2 : -1;
+        }
+        return mipmapPath > 0;
+    }
+
+    /** 给当前绑定的贴图生成多级渐远，调之前先看 {@link #mipmapSupported()} */
+    static void generateMipmap() {
+        if (mipmapPath == 1) {
+            GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+        } else if (mipmapPath == 2) {
+            EXTFramebufferObject.glGenerateMipmapEXT(GL11.GL_TEXTURE_2D);
+        }
+    }
+
+    // 1.12.2：资源管理器没有 Optional 的取法，缺文件抛 FileNotFoundException
+    static Reader open(ResourceLocation loc) throws IOException {
+        IResource res = Minecraft.getMinecraft().getResourceManager().getResource(loc);
+        return new InputStreamReader(res.getInputStream(), StandardCharsets.UTF_8);
+    }
+
+    static boolean exists(ResourceLocation loc) {
+        try {
+            Minecraft.getMinecraft().getResourceManager().getResource(loc).close();
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     static void reset() {
