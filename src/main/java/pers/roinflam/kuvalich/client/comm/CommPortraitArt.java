@@ -1,17 +1,16 @@
 package pers.roinflam.kuvalich.client.comm;
 
-import com.mojang.blaze3d.platform.GlConst;
-import com.mojang.blaze3d.platform.NativeImage;
+import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
-import net.minecraft.client.renderer.Tessellator;
+import pers.roinflam.kuvalich.mc112.render.Mode;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.Tesselator;
+import net.minecraft.client.renderer.texture.TextureUtil;
 import net.minecraft.client.renderer.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.EntityRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.client.resources.IResource;
 import pers.roinflam.kuvalich.client.lich.LichPuppet;
@@ -20,8 +19,9 @@ import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.io.InputStream;
-import java.util.Optional;
 
 /**
  * 通讯窗「窗内画面」：三位发言人各自的底、烟、光带、微粒和原画层，画进 {@link CommPortraits} 绑好的离屏缓冲
@@ -162,21 +162,21 @@ final class CommPortraitArt {
     private static void renderLich(LichPuppet.Pose pose, CommPortraits.Frame f, int w, int h, int px, long t,
                                    float partialTick, PoseStack ps, MultiBufferSource.BufferSource buffers) {
         // 底：黑 → 暗赤（60% 高处）→ 深赤毒红（底边）
-        BufferBuilder b = begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
+        BufferBuilder b = begin(Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
         float mid = h * LICH_BG_MID_AT;
         gradient(b, 0, 0, w, mid, argb(LICH_BG_TOP, 0.9F), argb(LICH_BG_MID, 0.9F));
         gradient(b, 0, mid, w, h, argb(LICH_BG_MID, 0.9F), argb(LICH_BG_BOTTOM, 0.9F));
-        CommShaders.draw(b, EntityRenderer.getPositionColorShader(), CommShaders.BLEND_NORMAL);
+        CommShaders.draw(b, CommShaders.BLEND_NORMAL);
 
         // 两层烟往上流，横向错开半张
         smokeLayer(w, h, t, LICH_SMOKE_SPEED_A, 0.0F, LICH_SMOKE, LICH_SMOKE_ALPHA);
         smokeLayer(w, h, t, LICH_SMOKE_SPEED_B, 0.5F, LICH_SMOKE, LICH_SMOKE_ALPHA);
 
         // 左右各一团赤毒烟，中心在 0.75 窗高
-        b = begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
+        b = begin(Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
         radial(b, 0.0F, h * 0.75F, h * 0.42F, h * 0.36F, argb(LICH_SIDE, LICH_SIDE_ALPHA), argb(LICH_SIDE, 0.0F));
         radial(b, w, h * 0.75F, h * 0.42F, h * 0.36F, argb(LICH_SIDE, LICH_SIDE_ALPHA), argb(LICH_SIDE, 0.0F));
-        CommShaders.draw(b, EntityRenderer.getPositionColorShader(), CommShaders.BLEND_NORMAL);
+        CommShaders.draw(b, CommShaders.BLEND_NORMAL);
 
         // 两侧烟团的芯子：烟贴图做径向扇、加法叠亮红，两层不同速度往上流，叠出来的亮红区域起伏小一些。
         // 只靠上面的暗红烟，窗里没有一处够亮的红，压暗的模型前面就缺了「火光」
@@ -188,24 +188,24 @@ final class CommPortraitArt {
         float ey = h * LICH_EMBER_Y;
         float erx = h * LICH_EMBER_RX;
         float ery = h * LICH_EMBER_RY;
-        b = begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormats.POSITION_TEX_COLOR);
+        b = begin(Mode.TRIANGLES, DefaultVertexFormats.POSITION_TEX_COLOR);
         radialTex(b, 0.0F, ey, erx, ery, h, 0.13F, va, c0, c1);
         radialTex(b, 0.0F, ey, erx, ery, h * 0.7F, 0.58F, vb + 0.21F, c0, c1);
         radialTex(b, w, ey, erx, ery, h, 0.61F, va + 0.37F, c0, c1);
         radialTex(b, w, ey, erx, ery, h * 0.7F, 0.29F, vb + 0.73F, c0, c1);
-        CommShaders.draw(b, EntityRenderer.getPositionTexColorShader(), CommShaders.BLEND_ADD);
+        CommShaders.draw(b, CommShaders.BLEND_ADD);
 
         // 模型：清深度，压暗画，朝屏幕中间
-        RenderSystem.clear(GlConst.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.IS_RUNNING_ON_MAC);
         float yaw = f.facing > 0 ? -LichPuppet.BUST_YAW : LichPuppet.BUST_YAW;
         LichPuppet.renderBustInto(ps, buffers, w, h, partialTick, pose, yaw, LICH_TINT_R, LICH_TINT_G, LICH_TINT_B);
         RenderSystem.disableDepthTest();
         RenderSystem.disableCull();
 
         // 整窗自下而上的暖光（加法）
-        b = begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
+        b = begin(Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
         gradient(b, 0, 0, w, h, argb(LICH_WARM, 0.0F), argb(LICH_WARM, LICH_WARM_ALPHA));
-        CommShaders.draw(b, EntityRenderer.getPositionColorShader(), CommShaders.BLEND_ADD);
+        CommShaders.draw(b, CommShaders.BLEND_ADD);
 
         // 红色微粒：开框 400 ms 后才淡入
         float fadeIn = 1.0F;
@@ -214,11 +214,11 @@ final class CommPortraitArt {
         }
         if (fadeIn > 0.0F) {
             int count = Math.max(3, Math.round(LICH_MOTES * EffectsDisplayConfig.intensity().budgetScale));
-            b = begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
+            b = begin(Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
             for (int i = 0; i < count; i++) {
                 mote(b, i, w, h, px, t, fadeIn);
             }
-            CommShaders.draw(b, EntityRenderer.getPositionColorShader(), CommShaders.BLEND_NORMAL);
+            CommShaders.draw(b, CommShaders.BLEND_NORMAL);
         }
     }
 
@@ -227,9 +227,9 @@ final class CommPortraitArt {
         bindLinear(SMOKE);
         float v0 = (float) ((t / 1000.0D * speed) % 1.0D);
         float u1 = (float) w / h;
-        BufferBuilder b = begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+        BufferBuilder b = begin(Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
         texQuad(b, 0, 0, w, h, uShift, v0, uShift + u1, v0 + 1.0F, argb(rgb, alpha));
-        CommShaders.draw(b, EntityRenderer.getPositionTexColorShader(), CommShaders.BLEND_NORMAL);
+        CommShaders.draw(b, CommShaders.BLEND_NORMAL);
     }
 
     /** 第 i 颗红点：寿命 2~4 s 往上飘 0.02~0.05 窗高 / s，直径 1~2 个「像素」，α 0.3~0.7，头尾各淡一段 */
@@ -254,7 +254,7 @@ final class CommPortraitArt {
     // ==================== Lotus ====================
 
     private static void renderLotus(CommPortraits.Frame f, int w, int h, int px, long t) {
-        BufferBuilder b = begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
+        BufferBuilder b = begin(Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
         gradient(b, 0, 0, w, h, argb(LOTUS_BG_TOP, 0.9F), argb(LOTUS_BG_BOTTOM, 0.9F));
         // 身后分段虚线光带：厚 0.025 窗高，段长 0.12 窗宽、间隔 0.05，每秒往左流 0.3 窗宽
         float thick = Math.max(px, h * 0.025F);
@@ -273,31 +273,31 @@ final class CommPortraitArt {
                 }
             }
         }
-        CommShaders.draw(b, EntityRenderer.getPositionColorShader(), CommShaders.BLEND_NORMAL);
+        CommShaders.draw(b, CommShaders.BLEND_NORMAL);
 
         if (!hasLotus()) {
             return;
         }
         bindLinear(LOTUS);
-        b = begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+        b = begin(Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
         texQuad(b, 0, 0, w, h, 0.0F, 0.0F, 1.0F, 1.0F, 0xFFFFFFFF);
-        CommShaders.draw(b, EntityRenderer.getPositionTexColorShader(), CommShaders.BLEND_NORMAL);
+        CommShaders.draw(b, CommShaders.BLEND_NORMAL);
 
         float cellW = (float) w / ART_W;
         float cellH = (float) h / ART_H;
 
         // 说话时擦出期间，最上一瓣整瓣亮到最亮一阶
         if (f.wiping) {
-            b = begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
+            b = begin(Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
             runs(b, LOTUS_TOP_PETAL, cellW, cellH, 0.0F, 0.0F, argb(LOTUS_HI, 0.95F));
-            CommShaders.draw(b, EntityRenderer.getPositionColorShader(), CommShaders.BLEND_NORMAL);
+            CommShaders.draw(b, CommShaders.BLEND_NORMAL);
         }
 
         // 全息边缘：轮廓外 2~4 个像素撒散点，约 30 ms 重新随机一次，越往外越稀
         ensureContour();
         if (contourCount > 0) {
             int step = (int) (t / 33L);
-            b = begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
+            b = begin(Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
             for (int i = 0; i < contourCount; i++) {
                 int k = hash(i, step);
                 float r = unit(k);
@@ -325,10 +325,10 @@ final class CommPortraitArt {
                 float y = cy + dy * (cellH * 0.5F + dist * px);
                 rect(b, x, y, x + px, y + px, argb(LOTUS_DOT, a));
             }
-            CommShaders.draw(b, EntityRenderer.getPositionColorShader(), CommShaders.BLEND_NORMAL);
+            CommShaders.draw(b, CommShaders.BLEND_NORMAL);
 
             // 每 1~2 s 冒 1~2 颗青色小火花，往外飘 350 ms
-            b = begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
+            b = begin(Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
             long slot = t / 1500L;
             for (long s = slot - 1; s <= slot; s++) {
                 int ks = hash((int) s, 977);
@@ -354,18 +354,18 @@ final class CommPortraitArt {
                     rect(b, x - px * 0.5F, y - px * 0.5F, x + px * 0.5F, y + px * 0.5F, argb(LOTUS_HI, a));
                 }
             }
-            CommShaders.draw(b, EntityRenderer.getPositionColorShader(), CommShaders.BLEND_ADD);
+            CommShaders.draw(b, CommShaders.BLEND_ADD);
         }
 
         // 说话态：每 700 ms 一条亮线自上而下扫过人像（只亮在人像上），后面拖两个像素渐暗
         if (f.talking) {
             float y = (t % 700L) / 700.0F * h;
             bindLinear(LOTUS);
-            b = begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+            b = begin(Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
             scanStrip(b, w, h, y, px, 0.9F);
             scanStrip(b, w, h, y - px, px, 0.5F);
             scanStrip(b, w, h, y - 2 * px, px, 0.25F);
-            CommShaders.draw(b, EntityRenderer.getPositionTexColorShader(), CommShaders.BLEND_ADD);
+            CommShaders.draw(b, CommShaders.BLEND_ADD);
         }
     }
 
@@ -387,26 +387,26 @@ final class CommPortraitArt {
         float cx = ORDIS_CX * cellW;
         float cy = ORDIS_CY * cellH;
 
-        BufferBuilder b = begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
+        BufferBuilder b = begin(Mode.QUADS, DefaultVertexFormats.POSITION_COLOR);
         gradient(b, 0, 0, w, h, argb(ORDIS_BG_TOP, 0.9F), argb(ORDIS_BG_BOTTOM, 0.9F));
-        CommShaders.draw(b, EntityRenderer.getPositionColorShader(), CommShaders.BLEND_NORMAL);
+        CommShaders.draw(b, CommShaders.BLEND_NORMAL);
 
         // 立方体外辉
-        b = begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
+        b = begin(Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
         radial(b, cx, cy, h * 0.62F, h * 0.56F, argb(ORDIS_MAIN, 0.3F), argb(ORDIS_MAIN, 0.0F));
-        CommShaders.draw(b, EntityRenderer.getPositionColorShader(), CommShaders.BLEND_NORMAL);
+        CommShaders.draw(b, CommShaders.BLEND_NORMAL);
 
         // 三片绕转碎块：平时 4 s 一圈，说话时三倍快；绕到后面的先画，被立方体挡住
         double turns = t / (f.talking ? 4000.0D / 3.0D : 4000.0D);
-        b = begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
+        b = begin(Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
         for (int i = 0; i < 3; i++) {
             shard(b, i, turns, cx, cy, cellW, cellH, false);
         }
-        CommShaders.draw(b, EntityRenderer.getPositionColorShader(), CommShaders.BLEND_NORMAL);
+        CommShaders.draw(b, CommShaders.BLEND_NORMAL);
 
         if (hasOrdis()) {
             bindLinear(ORDIS);
-            b = begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+            b = begin(Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
             if (!f.kick) {
                 texQuad(b, 0, 0, w, h, 0.0F, 0.0F, 1.0F, 1.0F, 0xFFFFFFFF);
             } else {
@@ -436,19 +436,19 @@ final class CommPortraitArt {
                             x0 / w, y0 / h, x1 / w, y1 / h, 0xFFFFFFFF);
                 }
             }
-            CommShaders.draw(b, EntityRenderer.getPositionTexColorShader(), CommShaders.BLEND_NORMAL);
+            CommShaders.draw(b, CommShaders.BLEND_NORMAL);
         }
 
-        b = begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
+        b = begin(Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
         for (int i = 0; i < 3; i++) {
             shard(b, i, turns, cx, cy, cellW, cellH, true);
         }
-        CommShaders.draw(b, EntityRenderer.getPositionColorShader(), CommShaders.BLEND_NORMAL);
+        CommShaders.draw(b, CommShaders.BLEND_NORMAL);
 
         if (f.talking) {
             // 核心 4 Hz 明暗：一圈光晕忽亮忽暗
             float core = 0.25F + 0.15F * (float) Math.sin(t / 1000.0D * Math.PI * 8.0D);
-            b = begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
+            b = begin(Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
             radial(b, ORDIS_CORE_X * cellW, ORDIS_CORE_Y * cellH, cellW * 7.0F, cellH * 7.0F,
                     argb(ORDIS_PALE, core), argb(ORDIS_PALE, 0.0F));
             // 右侧涟漪：每 240 ms 外扩一道，三道同时在
@@ -458,7 +458,7 @@ final class CommPortraitArt {
                 float a = 0.75F * (1.0F - age);
                 arc(b, cx, cy, r * cellW, r * cellH, Math.max(px, cellW * 0.9F), -0.62F, 0.62F, argb(ORDIS_PALE, a));
             }
-            CommShaders.draw(b, EntityRenderer.getPositionColorShader(), CommShaders.BLEND_ADD);
+            CommShaders.draw(b, CommShaders.BLEND_ADD);
         }
     }
 
@@ -512,7 +512,11 @@ final class CommPortraitArt {
     }
 
     private static boolean exists(ResourceLocation loc) {
-        return Minecraft.getMinecraft().getResourceManager().getResource(loc).isPresent();
+        try (IResource ignored = Minecraft.getMinecraft().getResourceManager().getResource(loc)) {
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     /**
@@ -528,17 +532,16 @@ final class CommPortraitArt {
         if (!hasLotus()) {
             return;
         }
-        Optional<IResource> res = Minecraft.getMinecraft().getResourceManager().getResource(LOTUS);
-        if (res.isEmpty()) {
-            return;
-        }
         boolean[] solid = new boolean[ART_W * ART_H];
-        try (InputStream in = res.get().open(); NativeImage img = NativeImage.read(in)) {
+        try (IResource res = Minecraft.getMinecraft().getResourceManager().getResource(LOTUS);
+             InputStream in = res.getInputStream()) {
+            BufferedImage img = TextureUtil.readBufferedImage(in);
             float sx = img.getWidth() / (float) ART_W;
             float sy = img.getHeight() / (float) ART_H;
             for (int y = 0; y < ART_H; y++) {
                 for (int x = 0; x < ART_W; x++) {
-                    int px = img.getPixelRGBA((int) (x * sx), (int) (y * sy));
+                    // ARGB，alpha 和 1.20.1 的 getPixelRGBA 一样在最高字节
+                    int px = img.getRGB((int) (x * sx), (int) (y * sy));
                     solid[y * ART_W + x] = ((px >>> 24) & 0xFF) > 127;
                 }
             }
@@ -582,17 +585,26 @@ final class CommPortraitArt {
 
     // ==================== 小工具 ====================
 
-    static BufferBuilder begin(VertexFormat.Mode mode, VertexFormat format) {
-        BufferBuilder b = Tessellator.getInstance().getBuilder();
+    static BufferBuilder begin(Mode mode, VertexFormat format) {
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
         b.begin(mode, format);
         return b;
     }
 
     /** 绑定贴图并设成线性过滤（全息、烟本来就该是软的） */
     static void bindLinear(ResourceLocation loc) {
-        AbstractTexture tex = Minecraft.getMinecraft().getTextureManager().getTexture(loc);
-        tex.setFilter(true, false);
-        RenderSystem.setShaderTexture(0, tex.getId());
+        linearTexture(loc);
+    }
+
+    /**
+     * 贴图绑到 0 号单元、设成线性过滤，返回它的 GL 编号。
+     * 1.12.2：过滤参数改的是当前绑定的那张，所以先绑；第一次绑也顺带把贴图读进来
+     */
+    static int linearTexture(ResourceLocation loc) {
+        RenderSystem.setShaderTexture(0, loc);
+        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        return RenderSystem.getShaderTexture(0);
     }
 
     static int argb(int rgb, float a) {

@@ -1,21 +1,18 @@
 package pers.roinflam.kuvalich.client.comm;
 
-import net.minecraft.client.shader.Framebuffer;
-import com.mojang.blaze3d.platform.GlConst;
-import com.mojang.blaze3d.platform.Window;
+import org.lwjgl.opengl.GL11;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
-import net.minecraft.client.renderer.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexSorting;
-import net.minecraft.Util;
+import pers.roinflam.kuvalich.mc112.render.GlslProgram;
+import pers.roinflam.kuvalich.mc112.render.Mode;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.TextureTarget;
+import pers.roinflam.kuvalich.mc112.render.VertexSorting;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import net.minecraft.client.renderer.EntityRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -51,7 +48,7 @@ import com.github.bsideup.jabel.Desugar;
  * 指南这类自己不排动画的用带 {@link Frame} 的那个，开框、收起、到场故障都由这里按时间做。</p>
  *
  * <h3>窗外不画就零开销</h3>
- * <p>没有窗登记时不建缓冲、不渲模型；合成着色器没建成时退回原版着色器 + 5×5 网格顶点羽化，
+ * <p>没有窗登记时不建缓冲、不渲模型；合成着色器没建成时退回固定管线 + 5×5 网格顶点羽化，
  * 重影、错位带、溶解都不画（玄骸收起改成 130 ms 淡出）。</p>
  */
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
@@ -169,7 +166,7 @@ public final class CommPortraits {
     private static final Slot[] SLOTS = new Slot[MAX_SLOTS];
     private static final Matrix4f PROJ = new Matrix4f();
     private static final PoseStack STACK = new PoseStack();
-    private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new BufferBuilder(4096));
+    private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate();
 
     private static long frameNo;
     private static int lastWinW = -1;
@@ -226,14 +223,14 @@ public final class CommPortraits {
         Matrix4f m = g.pose().last().pose();
         // 缓冲按物理像素建。调用方开收框时会压扁 / 拉宽姿态矩阵，所以取两个轴里较大的缩放，
         // 窗不会因为正在压扁就换一张低分辨率的缓冲；收起压成线时缩放只在一个轴上变小，取大值后不变
-        float gs = (float) mc.getWindow().getGuiScale();
+        float gs = (float) Window.get().getGuiScale();
         float scale = Math.max((float) Math.hypot(m.m00(), m.m01()), (float) Math.hypot(m.m10(), m.m11())) * gs;
         int wantW = Math.max(1, Math.round(w * scale));
         int wantH = Math.max(1, Math.round(h * scale));
         int seed = look != null ? look.seed() : 0;
         int weapon = look != null ? look.weapon() : -1;
         int facing = lich ? Integer.signum(frame.facing) : 0;
-        long now = Util.getMillis();
+        long now = millis();
 
         Slot slot = acquire(who, seed, weapon, w, h, frame.still, facing);
         if (slot == null) {
@@ -262,7 +259,7 @@ public final class CommPortraits {
             if (src == null || src.target == null) {
                 placeholder(m, x, y, w, h, who, frame);
             } else {
-                composite(m, x, y, w, h, who, frame, src, slot, now, mc.getWindow().getHeight());
+                composite(m, x, y, w, h, who, frame, src, slot, now, Window.get().getHeight());
             }
         } finally {
             RenderSystem.depthMask(true);
@@ -303,8 +300,8 @@ public final class CommPortraits {
     public static void onRenderTick(RenderFrameEvent.Pre event) {
         frameNo++;
         Minecraft mc = Minecraft.getMinecraft();
-        Window win = mc.getWindow();
-        long now = Util.getMillis();
+        Window win = Window.get();
+        long now = millis();
         if (win.getWidth() != lastWinW || win.getHeight() != lastWinH) {
             lastWinW = win.getWidth();
             lastWinH = win.getHeight();
@@ -324,6 +321,10 @@ public final class CommPortraits {
                 continue;
             }
             if (s.requestFrame != frameNo - 1) {
+                continue;
+            }
+            if (!TextureTarget.available()) {
+                // 1.12.2：帧缓冲关着（视频设置里能关）时缓冲画不进东西，一直画占位色块
                 continue;
             }
             boolean lich = s.who == CommSpeaker.LICH;
@@ -354,7 +355,7 @@ public final class CommPortraits {
     }
 
     private static void endOffscreen(Minecraft mc) {
-        mc.getMainRenderTarget().bindWrite(true);
+        TextureTarget.bindMainWrite();
         RenderSystem.restoreProjectionMatrix();
         RenderSystem.getModelViewStack().popPose();
         RenderSystem.applyModelViewMatrix();
@@ -367,12 +368,12 @@ public final class CommPortraits {
             if (s.target != null) {
                 s.target.destroyBuffers();
             }
-            s.target = new Framebuffer(s.pw, s.ph, true, Minecraft.ON_OSX);
-            s.target.setFilterMode(GlConst.GL_LINEAR);
+            s.target = new TextureTarget(s.pw, s.ph, true, Minecraft.IS_RUNNING_ON_MAC);
+            s.target.setFilterMode(GL11.GL_LINEAR);
             s.target.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
             s.valid = false;
         }
-        s.target.clear(Minecraft.ON_OSX);
+        s.target.clear(Minecraft.IS_RUNNING_ON_MAC);
         s.target.bindWrite(true);
         PROJ.setOrtho(0.0F, s.pw, s.ph, 0.0F, 1000.0F, 21000.0F);
         RenderSystem.setProjectionMatrix(PROJ, VertexSorting.ORTHOGRAPHIC_Z);
@@ -388,7 +389,7 @@ public final class CommPortraits {
     private static void composite(Matrix4f m, int x, int y, int w, int h, CommSpeaker who, Frame f, Slot src,
                                   Slot owner, long now, int screenH) {
         boolean lich = who == CommSpeaker.LICH;
-        ShaderInstance shader = CommShaders.composite();
+        GlslProgram shader = CommShaders.composite();
         float px = Math.max(1.0F, Math.round(screenH / 1080.0F));
 
         float sx = 1.0F;
@@ -485,7 +486,7 @@ public final class CommPortraits {
             if (strength > 0.0F) {
                 if (!f.still && now >= owner.jitterNext) {
                     owner.jitterNext = now + 80L + (long) (owner.nextFloat() * 40.0F);
-                    float gs = (float) Minecraft.getMinecraft().getWindow().getGuiScale();
+                    float gs = (float) Window.get().getGuiScale();
                     owner.jitterA = (owner.nextFloat() - 0.5F) * gs;
                     owner.jitterB = (owner.nextFloat() - 0.5F) * gs;
                 }
@@ -526,34 +527,40 @@ public final class CommPortraits {
             }
         }
 
-        shader.safeGetUniform("Feather").set(FEATHER_X, FEATHER_Y);
-        shader.safeGetUniform("Alpha").set(mainA);
-        shader.safeGetUniform("Flash").set(flash);
-        shader.safeGetUniform("GhostA").set(tintA.r(), tintA.g(), tintA.b(), dxA);
-        shader.safeGetUniform("GhostB").set(tintB.r(), tintB.g(), tintB.b(), dxB);
-        shader.safeGetUniform("GhostAlpha").set(ghostA, ghostB);
-        shader.safeGetUniform("Drag").set(dragDx, dragA);
-        shader.safeGetUniform("Band").set(bandC, bandH, bandS, bandX);
-        shader.safeGetUniform("Dissolve").set(Math.max(0.0F, dissolve), 0.06F, dissolve >= 0.0F ? 1.0F : 0.0F);
-        shader.safeGetUniform("EdgeColor").set(EDGE_HOT.r(), EDGE_HOT.g(), EDGE_HOT.b());
-        shader.safeGetUniform("Glitch").set(glitchAmt, glitchShift);
-        shader.safeGetUniform("NoiseScale").set(1.5F, 1.0F);
-
-        AbstractTexture noise = Minecraft.getMinecraft().getTextureManager().getTexture(CommPortraitArt.NOISE);
-        noise.setFilter(true, false);
-        RenderSystem.setShaderTexture(1, noise.getId());
+        RenderSystem.setShaderTexture(1, CommPortraitArt.linearTexture(CommPortraitArt.NOISE));
         RenderSystem.setShaderTexture(0, src.target.getColorTextureId());
 
-        // 拖影往右错出窗外，四边形往右多铺一截
-        float ext = dragA > 0.0F ? dragDx : 0.0F;
-        float xe = x1 + (x1 - x0) * ext;
-        int a = Math.round(clamp01(f.alpha) * 255.0F);
-        BufferBuilder b = CommPortraitArt.begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
-        b.vertex(m, x0, y0, 0.0F).uv(0.0F, 0.0F).color(255, 255, 255, a).endVertex();
-        b.vertex(m, x0, y1, 0.0F).uv(0.0F, 1.0F).color(255, 255, 255, a).endVertex();
-        b.vertex(m, xe, y1, 0.0F).uv(1.0F + ext, 1.0F).color(255, 255, 255, a).endVertex();
-        b.vertex(m, xe, y0, 0.0F).uv(1.0F + ext, 0.0F).color(255, 255, 255, a).endVertex();
-        CommShaders.draw(b, shader, CommShaders.BLEND_PREMULT);
+        // 1.12.2：uniform 要在程序用上之后才能设，而且没有默认值，每帧全设一遍
+        shader.use();
+        try {
+            shader.set1i("Sampler0", 0);
+            shader.set1i("Sampler1", 1);
+            shader.set2f("Feather", FEATHER_X, FEATHER_Y);
+            shader.set1f("Alpha", mainA);
+            shader.set1f("Flash", flash);
+            shader.set4f("GhostA", tintA.r(), tintA.g(), tintA.b(), dxA);
+            shader.set4f("GhostB", tintB.r(), tintB.g(), tintB.b(), dxB);
+            shader.set2f("GhostAlpha", ghostA, ghostB);
+            shader.set2f("Drag", dragDx, dragA);
+            shader.set4f("Band", bandC, bandH, bandS, bandX);
+            shader.set3f("Dissolve", Math.max(0.0F, dissolve), 0.06F, dissolve >= 0.0F ? 1.0F : 0.0F);
+            shader.set3f("EdgeColor", EDGE_HOT.r(), EDGE_HOT.g(), EDGE_HOT.b());
+            shader.set2f("Glitch", glitchAmt, glitchShift);
+            shader.set2f("NoiseScale", 1.5F, 1.0F);
+
+            // 拖影往右错出窗外，四边形往右多铺一截
+            float ext = dragA > 0.0F ? dragDx : 0.0F;
+            float xe = x1 + (x1 - x0) * ext;
+            int a = Math.round(clamp01(f.alpha) * 255.0F);
+            BufferBuilder b = CommPortraitArt.begin(Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+            b.vertex(m, x0, y0, 0.0F).uv(0.0F, 0.0F).color(255, 255, 255, a).endVertex();
+            b.vertex(m, x0, y1, 0.0F).uv(0.0F, 1.0F).color(255, 255, 255, a).endVertex();
+            b.vertex(m, xe, y1, 0.0F).uv(1.0F + ext, 1.0F).color(255, 255, 255, a).endVertex();
+            b.vertex(m, xe, y0, 0.0F).uv(1.0F + ext, 0.0F).color(255, 255, 255, a).endVertex();
+            CommShaders.drawComposite(b);
+        } finally {
+            GlslProgram.release();
+        }
         RenderSystem.setShaderTexture(1, 0);
     }
 
@@ -563,7 +570,7 @@ public final class CommPortraits {
     }
 
     /**
-     * 退路：原版着色器，窗切成 5×5 网格（分界在羽化宽度的一半和整段），在顶点 alpha 上做羽化。
+     * 退路：固定管线，窗切成 5×5 网格（分界在羽化宽度的一半和整段），在顶点 alpha 上做羽化。
      * 颜色按预乘写（顶点色 = α, α, α, α），和着色器那条路的混合方式一致。
      */
     private static void gridComposite(Matrix4f m, float x0, float y0, float x1, float y1, float alpha,
@@ -581,7 +588,7 @@ public final class CommPortraits {
         float r = ((rgb >> 16) & 0xFF) / 255.0F;
         float g = ((rgb >> 8) & 0xFF) / 255.0F;
         float bl = (rgb & 0xFF) / 255.0F;
-        BufferBuilder b = CommPortraitArt.begin(VertexFormat.Mode.QUADS,
+        BufferBuilder b = CommPortraitArt.begin(Mode.QUADS,
                 textured ? DefaultVertexFormats.POSITION_TEX_COLOR : DefaultVertexFormats.POSITION_COLOR);
         for (int j = 0; j < 5; j++) {
             for (int i = 0; i < 5; i++) {
@@ -591,8 +598,7 @@ public final class CommPortraits {
                 gridVertex(b, m, x0, y0, x1, y1, us[i + 1], vs[j], alpha, textured, r, g, bl);
             }
         }
-        CommShaders.draw(b, textured ? EntityRenderer.getPositionTexColorShader() : EntityRenderer.getPositionColorShader(),
-                CommShaders.BLEND_PREMULT);
+        CommShaders.draw(b, CommShaders.BLEND_PREMULT);
     }
 
     private static final float[] GRID_U = {0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F};
@@ -732,7 +738,7 @@ public final class CommPortraits {
         boolean still;
         int facing;
         @Nullable
-        Framebuffer target;
+        TextureTarget target;
         boolean valid;
         long requestFrame = Long.MIN_VALUE;
         long lastUseMs;
@@ -768,6 +774,11 @@ public final class CommPortraits {
     }
 
     // ==================== 小工具 ====================
+
+    // 1.12.2 没有 Util.getMillis
+    private static long millis() {
+        return Minecraft.getSystemTime();
+    }
 
     private static float lerp(float a, float b, float t) {
         return a + (b - a) * t;

@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.client.comm;
 
-import com.mojang.blaze3d.platform.Window;
+import org.lwjgl.opengl.Display;
 import pers.roinflam.kuvalich.mc112.command.brigadier.CommandDispatcher;
 import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.IntegerArgumentType;
 import pers.roinflam.kuvalich.mc112.command.brigadier.context.CommandContext;
@@ -15,10 +15,10 @@ import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderGuiLayerEvent;
 import pers.roinflam.kuvalich.client.lich.LichVoice;
-import org.lwjgl.glfw.GLFW;
+import pers.roinflam.kuvalich.mc112.util.Reflect;
 import pers.roinflam.kuvalich.platform.Services;
 
-import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 
 /**
  * 通讯窗的客户端调试命令，只在开发环境注册（不是开发环境时不注册）
@@ -74,27 +74,21 @@ public final class CommDevClientTools {
     }
 
     private static int resetResolution(CommandContext<CommandSourceStack> ctx) {
-        Window wnd = Minecraft.getMinecraft().getWindow();
-        int[] w = new int[1];
-        int[] h = new int[1];
-        GLFW.glfwGetFramebufferSize(wnd.getWindow(), w, h);
-        return setResolution(ctx, Math.max(320, w[0]), Math.max(240, h[0]));
+        return setResolution(ctx, Math.max(320, Display.getWidth()), Math.max(240, Display.getHeight()));
     }
 
-    /** 直接改窗口记的帧缓冲尺寸，再让游戏按它重建渲染目标和界面缩放 */
+    /**
+     * 让游戏当窗口是这么大：重建渲染目标和界面缩放。
+     * 1.12.2：帧缓冲尺寸就是 displayWidth / displayHeight，走它私有的 resize，下次真改窗口大小时自己恢复
+     */
     private static boolean forceFramebuffer(int w, int h) {
         Minecraft mc = Minecraft.getMinecraft();
         try {
-            Field fw = Window.class.getDeclaredField("framebufferWidth");
-            Field fh = Window.class.getDeclaredField("framebufferHeight");
-            fw.setAccessible(true);
-            fh.setAccessible(true);
-            fw.setInt(mc.getWindow(), w);
-            fh.setInt(mc.getWindow(), h);
+            Method resize = Reflect.method(Minecraft.class, "resize", "func_71370_a", int.class, int.class);
+            resize.invoke(mc, w, h);
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
         }
-        mc.resizeDisplay();
         return true;
     }
 

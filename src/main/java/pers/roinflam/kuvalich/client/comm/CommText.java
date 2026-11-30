@@ -1,15 +1,14 @@
 package pers.roinflam.kuvalich.client.comm;
 
 import net.minecraft.util.text.TextFormatting;
-import net.minecraft.client.StringSplitter;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import net.minecraft.locale.Language;
+import pers.roinflam.kuvalich.mc112.text.TextLanguage;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.FormattedText;
 import pers.roinflam.kuvalich.mc112.text.MutableComponent;
 import pers.roinflam.kuvalich.mc112.text.Style;
-import pers.roinflam.kuvalich.mc112.gui.FormattedCharSequence;
+import pers.roinflam.kuvalich.mc112.text.FormattedCharSequence;
 import pers.roinflam.kuvalich.client.lich.LichVoice;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
 
@@ -78,7 +77,7 @@ public final class CommText {
      * 没闭合的 {@code <x>} 一直算到句末
      */
     public static MutableComponent parse(String raw) {
-        String s = TextFormatting.stripFormatting(raw);
+        String s = TextFormatting.getTextWithoutFormattingCodes(raw);
         if (s == null) {
             s = "";
         }
@@ -103,13 +102,13 @@ public final class CommText {
 
     /** 只去掉颜色代码，故障段标记留着（拆段时用） */
     public static String stripColors(String raw) {
-        String s = TextFormatting.stripFormatting(raw);
+        String s = TextFormatting.getTextWithoutFormattingCodes(raw);
         return s != null ? s : "";
     }
 
     /** 去掉颜色代码和故障段标记后的纯文字（计数、聊天栏、嘟囔用） */
     public static String plain(String raw) {
-        String s = TextFormatting.stripFormatting(raw);
+        String s = TextFormatting.getTextWithoutFormattingCodes(raw);
         if (s == null) {
             return "";
         }
@@ -247,7 +246,7 @@ public final class CommText {
      * 结果在名字中间的空格断开、第一行只剩半个名字。故障段的样式会带进每一行
      */
     public static List<FormattedCharSequence> wrap(Font font, FormattedText text, int maxWidth, String... keep) {
-        return Language.getInstance().getVisualOrder(wrapLines(font, text, maxWidth, keep));
+        return TextLanguage.getVisualOrder(wrapLines(font, text, maxWidth, keep));
     }
 
     /** 同 {@link #wrap(Font, FormattedText, int, String...)}，返回没转成显示顺序的各行 */
@@ -266,7 +265,7 @@ public final class CommText {
         int[] cps = new int[n];
         Style[] styles = styleList.toArray(new Style[0]);
         float[] cw = new float[n];
-        StringSplitter splitter = font.getSplitter();
+        Font.StringSplitter splitter = font.getSplitter();
         for (int i = 0; i < n; i++) {
             cps[i] = cpList.get(i);
             cw[i] = cps[i] == '\n' ? 0.0F : splitter.stringWidth(FormattedCharSequence.codepoint(cps[i], styles[i]));
@@ -681,7 +680,7 @@ public final class CommText {
     }
 
     private static Glyphs buildName(Font font, Component name) {
-        String s = TextFormatting.stripFormatting(name.getString());
+        String s = TextFormatting.getTextWithoutFormattingCodes(name.getString());
         if (s == null) {
             s = "";
         }

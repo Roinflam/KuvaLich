@@ -1,14 +1,15 @@
 package pers.roinflam.kuvalich.client.comm;
 
-import com.mojang.blaze3d.platform.Window;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiGameOver;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.MutableComponent;
+import pers.roinflam.kuvalich.mc112.text.VanillaText;
 import net.minecraft.util.ResourceLocation;
-import pers.roinflam.kuvalich.mc112.gui.FormattedCharSequence;
+import pers.roinflam.kuvalich.mc112.text.FormattedCharSequence;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.Entity;
 import javax.annotation.Nullable;
@@ -349,7 +350,7 @@ public final class CommHud {
     }
 
     public static int windowHeightPx() {
-        return Math.max(Math.round(0.19F * Minecraft.getMinecraft().getWindow().getHeight()), 120);
+        return Math.max(Math.round(0.19F * Window.get().getHeight()), 120);
     }
 
     /**
@@ -673,7 +674,7 @@ public final class CommHud {
             return;
         }
         Entity talker = findTalker(w);
-        s.talkEntityId = talker != null ? talker.getId() : -1;
+        s.talkEntityId = talker != null ? talker.getEntityId() : -1;
         s.schedule = LichVoice.speak(seedOf(w), s.plain, s.textStartMs, talker, true, audible(s));
         log("嘟囔 %d 个音节，%d ms，跟随实体 %d", s.schedule.count(), s.schedule.lengthMs(), s.talkEntityId);
         if (talker instanceof AbstractKuva kuva) {
@@ -701,7 +702,7 @@ public final class CommHud {
         }
         if (early && s.talkEntityId >= 0) {
             Minecraft mc = Minecraft.getMinecraft();
-            Entity e = mc.world != null ? mc.world.getEntity(s.talkEntityId) : null;
+            Entity e = mc.world != null ? mc.world.getEntityByID(s.talkEntityId) : null;
             if (e instanceof AbstractKuva kuva && kuva.talkUntilMs > s.textEndMs) {
                 kuva.talkUntilMs = s.textEndMs;
             }
@@ -838,7 +839,7 @@ public final class CommHud {
     @Nullable
     private static Entity talkEntity(Seg s) {
         Minecraft mc = Minecraft.getMinecraft();
-        return s.talkEntityId >= 0 && mc.world != null ? mc.world.getEntity(s.talkEntityId) : null;
+        return s.talkEntityId >= 0 && mc.world != null ? mc.world.getEntityByID(s.talkEntityId) : null;
     }
 
     @Nullable
@@ -847,7 +848,7 @@ public final class CommHud {
         if (w.look == null || w.look.entityId() < 0 || mc.world == null) {
             return null;
         }
-        return mc.world.getEntity(w.look.entityId());
+        return mc.world.getEntityByID(w.look.entityId());
     }
 
     /**
@@ -859,7 +860,7 @@ public final class CommHud {
         if (line.speaker() != CommSpeaker.LICH || look == null || look.entityId() < 0 || mc.world == null) {
             return;
         }
-        if (!(mc.world.getEntity(look.entityId()) instanceof AbstractKuva kuva)) {
+        if (!(mc.world.getEntityByID(look.entityId()) instanceof AbstractKuva kuva)) {
             return;
         }
         long now = KuvaFxDirector.clockMs();
@@ -867,7 +868,7 @@ public final class CommHud {
         LichVoice.Schedule sch = LichVoice.speak(look.seed(), plain, now, kuva, false, false);
         kuva.talkUntilMs = Math.max(kuva.talkUntilMs, sch.endMs());
         kuva.talkShout = isShout(plain);
-        log("通讯窗关着，实体 %d 照样张嘴 %d ms", kuva.getId(), sch.lengthMs());
+        log("通讯窗关着，实体 %d 照样张嘴 %d ms", kuva.getEntityId(), sch.lengthMs());
     }
 
     /** 本地聊天栏补一行「[名牌] 台词」，整行用发言人色 */
@@ -879,8 +880,8 @@ public final class CommHud {
         String name = nameOf(line).getString().toUpperCase(Locale.ROOT);
         String text = CommText.plain(line.line().getString());
         int rgb = line.speaker().argb() & 0xFFFFFF;
-        mc.ingameGUI.getChat().addMessage(Component.translatable("kuvalich.comm.chat", name, text)
-                .withStyle(st -> st.withColor(rgb)));
+        mc.ingameGUI.getChatGUI().printChatMessage(VanillaText.toVanilla(
+                Component.translatable("kuvalich.comm.chat", name, text).withStyle(st -> st.withColor(rgb))));
     }
 
     // ==================== 拆段 ====================
@@ -895,13 +896,13 @@ public final class CommHud {
         int wrap = Layout.wrapWidthFontPx(mc, CommText.hanCount(raw) > 0);
         String rest = raw;
         int guard = 0;
-        while (lineCount(mc.font, rest, wrap) > MAX_LINES && guard++ < 8) {
-            int cut = findCut(mc.font, rest, wrap, STOPS);
+        while (lineCount(Font.get(), rest, wrap) > MAX_LINES && guard++ < 8) {
+            int cut = findCut(Font.get(), rest, wrap, STOPS);
             if (cut <= 0) {
-                cut = findCut(mc.font, rest, wrap, COMMAS);
+                cut = findCut(Font.get(), rest, wrap, COMMAS);
             }
             if (cut <= 0) {
-                cut = hardCut(mc.font, rest, wrap);
+                cut = hardCut(Font.get(), rest, wrap);
             }
             if (cut <= 0 || cut >= rest.length()) {
                 break;
@@ -1011,7 +1012,7 @@ public final class CommHud {
         static double g;
 
         static void compute(Minecraft mc, boolean left) {
-            Window wnd = mc.getWindow();
+            Window wnd = Window.get();
             W = wnd.getWidth();
             S = wnd.getHeight();
             g = wnd.getGuiScale();
@@ -1067,7 +1068,7 @@ public final class CommHud {
 
         /** 字幕折行宽度（字体像素）；{@code wide} = 这一句带汉字 */
         static int wrapWidthFontPx(Minecraft mc, boolean wide) {
-            Window wnd = mc.getWindow();
+            Window wnd = Window.get();
             int s = wnd.getHeight();
             int hh = Math.max(Math.round(0.19F * s), 120);
             int ww = Math.round(1.5F * hh) + Math.round(0.01F * wnd.getWidth());
@@ -1095,7 +1096,7 @@ public final class CommHud {
         // 一般都在窗里；名字特别长时按这一侧现在开着的窗的名字算
         Win cur = win;
         int nameW = cur != null && cur.who.isLeft() == left && cur.name != null
-                ? CommText.nameplateWidth(Minecraft.getMinecraft().font, cur.name) * Layout.t : 0;
+                ? CommText.nameplateWidth(Font.get(), cur.name) * Layout.t : 0;
         if (left) {
             x1 = Math.max(x1, Layout.nameLeft + nameW);
         } else {
@@ -1130,7 +1131,7 @@ public final class CommHud {
 
     public static void renderOverlay(GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.screen instanceof GuiGameOver) {
+        if (mc.currentScreen instanceof GuiGameOver) {
             // 死亡界面会把 HUD 整片染红，改在界面画完之后画
             return;
         }
@@ -1139,7 +1140,7 @@ public final class CommHud {
 
     @SubscribeEvent(order = 1)
     public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
-        if (event.getScreen() instanceof GuiGameOver && !Minecraft.getMinecraft().gameSettings.hideGui) {
+        if (event.getScreen() instanceof GuiGameOver && !Minecraft.getMinecraft().gameSettings.hideGUI) {
             render(event.getGuiGraphics(), event.getPartialTick());
         }
     }
@@ -1168,12 +1169,12 @@ public final class CommHud {
         g.pose().scale(inv, inv, 1.0F);
 
         drawWindow(g, w, now, t, partialTick);
-        drawNameplate(g, mc.font, w, now);
-        drawSubtitle(g, mc.font, w, now);
+        drawNameplate(g, Font.get(), w, now);
+        drawSubtitle(g, Font.get(), w, now);
 
         g.pose().popPose();
         if (frozenAt >= 0L) {
-            CommDevClientTools.drawDebug(g, mc.font, debugView(w, now));
+            CommDevClientTools.drawDebug(g, Font.get(), debugView(w, now));
         }
     }
 
@@ -1408,7 +1409,7 @@ public final class CommHud {
             return false;
         }
         int t = Layout.subtitleScale(Layout.t, s.han > 0);
-        ensureLines(s, Minecraft.getMinecraft().font, Layout.subtitleWidth(Layout.W, Layout.sw, t) / t);
+        ensureLines(s, Font.get(), Layout.subtitleWidth(Layout.W, Layout.sw, t) / t);
         float e = now - s.textStartMs;
         for (float k : s.kickAtMs) {
             if (e >= k && e < k + 2 * KICK_BEAT_MS) {
@@ -1436,7 +1437,7 @@ public final class CommHud {
                 : (w.lich ? CLOSE_LICH_FLASH_MS + CLOSE_LICH_DISSOLVE_MS : CLOSE_FRIEND_MS);
         LichVoice.Schedule sch = s != null ? s.schedule : null;
         boolean staticActive = s != null && s.staticLoop != null
-                && Minecraft.getMinecraft().getSoundHandler().isActive(s.staticLoop);
+                && Minecraft.getMinecraft().getSoundHandler().isSoundPlaying(s.staticLoop);
         return new DebugView(now - o, w.openDur, textStart, s != null ? s.wipeMs : 0,
                 w.nameInMs == Long.MAX_VALUE ? -1L : w.nameInMs - o, textEnd, close, close + closeDur,
                 close + closeDur + NAME_LINGER_MS + NAME_FADE_MS, sch, s != null ? s.han : 0, s != null ? s.latin : 0,
