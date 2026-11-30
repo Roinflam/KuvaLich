@@ -379,9 +379,6 @@ public final class LichNameplates {
     private static final Matrix4f VIEW_PROJ = new Matrix4f();
     private static final Quaternionf ORIENT = new Quaternionf();
     private static final GlPreset TEXT_STATE = GlPresets.spec().lighting(false).lightmap(false);
-    @Nullable
-    private static Field standHeight;
-    private static boolean standHeightLooked;
     private static final Vector4f CLIP = new Vector4f();
 
     /** {@link #project} 的结果：名牌锚点在屏幕上的位置（GUI 像素）、一个字体像素此刻占多少 GUI 像素 */
@@ -658,7 +655,7 @@ public final class LichNameplates {
         if (e instanceof KuvaSlaveEntity && !(e instanceof KuvaLarvlingEntity)) {
             return THRALL_HEAD_TOP * scaleOf(e);
         }
-        return typeHeight(e) * scaleOf(e);
+        return e.standingHeight() * scaleOf(e);
     }
 
     /** 1.20.1 {@code LivingEntity.getScale()} */
@@ -666,24 +663,6 @@ public final class LichNameplates {
         return e.isChild() ? 0.5F : 1.0F;
     }
 
-    /**
-     * 实体类型登记的站姿高度（1.20.1 {@code getType().getDimensions().height}）。1.12.2 没有实体类型尺寸，
-     * 站姿高度只存在 {@code AbstractKuva} 的私有字段里；读不到时退回当前碰撞箱高度
-     */
-    private static float typeHeight(AbstractKuva e) {
-        if (!standHeightLooked) {
-            standHeightLooked = true;
-            standHeight = Reflect.fieldOrNull(AbstractKuva.class, "standHeight", "standHeight");
-        }
-        if (standHeight != null) {
-            try {
-                return standHeight.getFloat(e);
-            } catch (IllegalAccessException ignored) {
-                standHeight = null;
-            }
-        }
-        return e.height;
-    }
 
     /**
      * 姿势不是平常那套：倒地、处决、离场，或者本地正在对它演一场处决

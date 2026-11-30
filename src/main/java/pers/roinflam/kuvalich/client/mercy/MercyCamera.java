@@ -24,9 +24,7 @@ import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderLivingEvent;
 import pers.roinflam.kuvalich.bus.event.client.ViewportEvent;
 import pers.roinflam.kuvalich.mc112.hook.MouseLock;
-import pers.roinflam.kuvalich.mc112.util.Reflect;
 import pers.roinflam.kuvalich.utils.LogUtil;
-import java.lang.reflect.Field;
 import java.nio.FloatBuffer;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
@@ -1265,22 +1263,10 @@ public final class MercyCamera {
         MouseLock.clearSmoothing();
     }
 
-    @Nullable
-    private static Field standHeight, standWidth;
-    private static boolean standLooked;
-
     /** 1.12.2 没有 EntityDimensions：倒地的玄骸碰撞箱按比例压低过，这里要的是站姿尺寸（同 1.20.1 取实体类型的尺寸） */
     private static float standingSize(Entity t, boolean height) {
-        if (t instanceof AbstractKuva) {
-            if (!standLooked) {
-                standLooked = true;
-                standHeight = Reflect.fieldOrNull(AbstractKuva.class, "standHeight", "standHeight");
-                standWidth = Reflect.fieldOrNull(AbstractKuva.class, "standWidth", "standWidth");
-            }
-            Field f = height ? standHeight : standWidth;
-            if (f != null && Reflect.get(f, t) instanceof Float v) {
-                return v;
-            }
+        if (t instanceof AbstractKuva kuva) {
+            return height ? kuva.standingHeight() : kuva.standingWidth();
         }
         return height ? t.height : t.width;
     }

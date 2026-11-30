@@ -269,8 +269,11 @@ public final class KuvaGlow {
         return period;
     }
 
-    // 1.12.2 没有同步到客户端的「正在进攻」标记，客户端的攻击目标也不同步，这里基本恒为 false
+    // 1.12.2 没有同步到客户端的「正在进攻」标记，客户端的攻击目标也不同步；玄骸和奴仆读自己同步的有无目标
     private static boolean isAggressive(EntityLiving mob) {
+        if (mob instanceof AbstractKuva kuva) {
+            return kuva.hasSyncedTarget();
+        }
         return mob.getAttackTarget() != null;
     }
 

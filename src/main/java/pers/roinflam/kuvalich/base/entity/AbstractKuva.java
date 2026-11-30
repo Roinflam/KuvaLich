@@ -689,6 +689,20 @@ public abstract class AbstractKuva extends EntityMob implements GeoEntity {
     private float standWidth = 0.6F;
     private float standHeight = 1.8F;
 
+    /** 站姿的宽高，倒地时碰撞箱压低了也不变（1.20.1 取实体类型登记的尺寸） */
+    public float standingWidth() {
+        return this.standWidth;
+    }
+
+    public float standingHeight() {
+        return this.standHeight;
+    }
+
+    /** 同步到客户端的「有攻击目标」 */
+    public boolean hasSyncedTarget() {
+        return this.dataManager.get(HAS_TARGET);
+    }
+
     protected void setStandingSize(float width, float height) {
         this.standWidth = width;
         this.standHeight = height;

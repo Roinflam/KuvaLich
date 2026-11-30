@@ -8,6 +8,7 @@ import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.FormattedCharSequence;
 import pers.roinflam.kuvalich.mc112.text.FormattedText;
+import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.mc112.text.Style;
 import pers.roinflam.kuvalich.mc112.text.TextColor;
 
@@ -31,6 +32,8 @@ import java.util.Optional;
  * </p>
  */
 public final class Font {
+
+    private static final ResourceLocation PIXEL_FONT = new ResourceLocation("kuvalich", "hud");
 
     private static Font instance;
 
@@ -89,6 +92,11 @@ public final class Font {
         renderer.setUnicodeFlag(prev);
     }
 
+    // 1.20.1 的读数字体（kuvalich:hud）只有像素字形，强制 Unicode 时也不换
+    private void unicodeFor(Style style) {
+        renderer.setUnicodeFlag(mc.gameSettings.forceUnicodeFont && !PIXEL_FONT.equals(style.getFont()));
+    }
+
     // 宽度
 
     public int width(@Nullable String text) {
@@ -119,6 +127,7 @@ public final class Font {
         try {
             int w = 0;
             for (Run r : runs) {
+                unicodeFor(r.style);
                 w += renderer.getStringWidth(r.legacy());
             }
             return w;
@@ -275,6 +284,7 @@ public final class Font {
                     c = (base & 0xFF000000) | (tc.getValue() & 0xFFFFFF);
                 }
                 c = RenderSystem.modulate(c);
+                unicodeFor(r.style);
                 String s = r.legacy();
                 renderer.drawString(s, cx, y, c, shadow);
                 cx += renderer.getStringWidth(s);

@@ -7,8 +7,6 @@ import pers.roinflam.kuvalich.mc112.render.BufferUploader;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import pers.roinflam.kuvalich.mc112.render.Mode;
 import pers.roinflam.kuvalich.mc112.render.Tesselator;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.settings.GameSettings;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import pers.roinflam.kuvalich.mc112.text.Style;
@@ -253,12 +251,7 @@ public final class HoloShapes {
 
     /** 读数字体下这串字的宽（字像素，含末字后面那 1 像素字距） */
     public static int hudWidth(Font font, String s) {
-        boolean prev = pixelGlyphs();
-        try {
-            return font.width(FormattedCharSequence.forward(s, HUD));
-        } finally {
-            restoreGlyphs(prev);
-        }
+        return font.width(FormattedCharSequence.forward(s, HUD));
     }
 
     /** 用读数字体、按整数倍物理像素画字 */
@@ -269,25 +262,8 @@ public final class HoloShapes {
         g.pose().pushPose();
         g.pose().translate(x, y, 0.0F);
         g.pose().scale(p, p, 1.0F);
-        boolean prev = pixelGlyphs();
-        try {
-            g.drawString(font, FormattedCharSequence.forward(s, HUD), 0, 0, argb, false);
-        } finally {
-            restoreGlyphs(prev);
-        }
+        g.drawString(font, FormattedCharSequence.forward(s, HUD), 0, 0, argb, false);
         g.pose().popPose();
-    }
-
-    // 1.12.2：没有字体定义，读数字体的「不随强制 Unicode 换字形」靠量宽、画字时临时把那一项关掉
-    private static boolean pixelGlyphs() {
-        GameSettings gs = Minecraft.getMinecraft().gameSettings;
-        boolean prev = gs.forceUnicodeFont;
-        gs.forceUnicodeFont = false;
-        return prev;
-    }
-
-    private static void restoreGlyphs(boolean prev) {
-        Minecraft.getMinecraft().gameSettings.forceUnicodeFont = prev;
     }
 
     /** 按整数倍物理像素画字（一个字像素 = {@code p} 个物理像素），不糊 */
