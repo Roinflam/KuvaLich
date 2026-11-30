@@ -1,21 +1,30 @@
 package pers.roinflam.kuvalich.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.platform.Window;
-import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
-import net.minecraft.Util;
-import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.inventory.GuiContainer;
-import pers.roinflam.kuvalich.mc112.text.Component;
-import pers.roinflam.kuvalich.mc112.text.FormattedText;
-import pers.roinflam.kuvalich.mc112.text.Style;
-import net.minecraft.util.ResourceLocation;
-import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.inventory.ClickType;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
-import javax.annotation.Nullable;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.util.ResourceLocation;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
+import pers.roinflam.kuvalich.mc112.gui.Font;
+import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
+import pers.roinflam.kuvalich.mc112.gui.Keys;
+import pers.roinflam.kuvalich.mc112.gui.PoseStack;
+import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
+import pers.roinflam.kuvalich.mc112.gui.Ui;
+import pers.roinflam.kuvalich.mc112.gui.Window;
+import pers.roinflam.kuvalich.mc112.math.Mth;
+import pers.roinflam.kuvalich.mc112.render.GlPreset;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
+import pers.roinflam.kuvalich.mc112.text.Component;
+import pers.roinflam.kuvalich.mc112.text.FormattedText;
+import pers.roinflam.kuvalich.mc112.text.Style;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.fx.gui.ForgeOpClassifier;
@@ -23,10 +32,13 @@ import pers.roinflam.kuvalich.client.fx.gui.GuiFx;
 import pers.roinflam.kuvalich.client.gui.requiem.GuiShapes;
 import pers.roinflam.kuvalich.client.lich.SpacedText;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
-import pers.roinflam.kuvalich.mixin.client.SlotPositionAccessor;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -54,7 +66,24 @@ import pers.roinflam.kuvalich.mc112.jdk.Compat;
  * <p>子类在 {@link #layout} 里摆槽位，在 {@link #drawPage} 里画物品底下的东西，在 {@link #drawOverlay}
  * 里画压在物品上面的闪光、盖板。</p>
  */
-public abstract class ArchivePageScreen<M extends Container> extends GuiContainer<M> {
+public abstract class ArchivePageScreen<M extends Container> extends GuiContainer {
+
+    private static final int SLOT_HIGHLIGHT = 0x80FFFFFF;
+    // 1.12.2 默认丢 α < 0.1 的片元，墨烟和背光乘了透明度以后大片会被切掉；1.20.1 的贴图着色器只丢 α = 0
+    private static final GlPreset SOFT_EDGE = GlPresets.spec().alphaFunc(GL11.GL_GREATER, 0.0F);
+
+    protected final M menu;
+    protected final Component title;
+    protected Minecraft minecraft;
+    protected Font font;
+
+    @Nullable
+    private GuiGraphics graphics;
+    private int heldButton = -1;
+    private long heldSince;
+    private double lastMouseX;
+    private double lastMouseY;
+    private char typedChar;
 
     private static final ResourceLocation SMOKE = KuvaIds.of(Reference.MOD_ID, "textures/gui/archive/smoke.png");
     protected static final ResourceLocation BACKLIGHT = KuvaIds.of(Reference.MOD_ID,
@@ -193,7 +222,9 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
     private int messageMs;
 
     protected ArchivePageScreen(M menu, InventoryPlayer playerInventory, Component title) {
-        super(menu, playerInventory, title);
+        super(menu);
+        this.menu = menu;
+        this.title = title;
     }
 
     // ==================== 子类填的 ====================
@@ -226,31 +257,66 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
     // ==================== 生命周期 ====================
 
     @Override
+    public void setWorldAndResolution(@Nonnull Minecraft mc, int width, int height) {
+        this.minecraft = mc;
+        this.font = Font.get();
+        super.setWorldAndResolution(mc, width, height);
+    }
+
+    @Override
+    public final void initGui() {
+        Keyboard.enableRepeatEvents(true);
+        heldButton = -1;
+        init();
+    }
+
     protected void init() {
         fitCanvas();
-        this.imageWidth = this.width;
-        this.imageHeight = this.height;
-        super.init();
+        this.xSize = this.width;
+        this.ySize = this.height;
+        super.initGui();
         if (!started) {
             started = true;
             openClock = KuvaFxDirector.clockMs();
             long last = LAST_CLOSE.getOrDefault(getClass(), Long.MIN_VALUE / 4);
-            quick = !EffectsDisplayConfig.archiveIntro() || Util.getMillis() - last < QUICK_REOPEN_MS;
+            quick = !EffectsDisplayConfig.archiveIntro() || Ui.millis() - last < QUICK_REOPEN_MS;
         }
         computeColumns();
         layout();
     }
 
     @Override
-    public void onContainerClosed() {
-        super.onContainerClosed();
-        LAST_CLOSE.put(getClass(), Util.getMillis());
+    public final void updateScreen() {
+        super.updateScreen();
+        if (minecraft.currentScreen == this) {
+            containerTick();
+        }
+    }
+
+    protected void containerTick() {
+    }
+
+    @Override
+    public final void onGuiClosed() {
+        Keyboard.enableRepeatEvents(false);
+        super.onGuiClosed();
+        removed();
+    }
+
+    /** 1.12.2：菜单已由 GuiContainer 关掉 */
+    public void removed() {
+        LAST_CLOSE.put(getClass(), Ui.millis());
+    }
+
+    /** Esc 和背包键都走这里 */
+    public void onClose() {
+        minecraft.player.closeScreen();
     }
 
     /** 界面太矮时算出整页的缩放倍数，并把 width / height 换成缩放后的画布尺寸（每次 init 都从窗口尺寸重算） */
     private void fitCanvas() {
         canvas = 1.0F;
-        Window win = this.minecraft.getWindow();
+        Window win = Window.get();
         double gui = win.getGuiScale();
         if (this.height >= MIN_CANVAS_H || gui <= 1.0) {
             return;
@@ -275,7 +341,7 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
      */
     protected void clip(GuiGraphics g, float x0, float y0, float x1, float y1) {
         g.flush();
-        Window win = this.minecraft.getWindow();
+        Window win = Window.get();
         double f = win.getGuiScale() * canvas;
         int px0 = Mth.floor(x0 * f);
         int py0 = Mth.floor(y0 * f);
@@ -346,14 +412,13 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
 
     /** 把一格摆到 (x, y)（物品图标左上角，屏幕坐标） */
     protected static void place(Slot slot, int x, int y) {
-        SlotPositionAccessor a = (SlotPositionAccessor) slot;
-        a.kuvalich$setX(x);
-        a.kuvalich$setY(y);
+        slot.xPos = x;
+        slot.yPos = y;
     }
 
     /** 玩家背包摆成 3 行 + 隔一道缝的快捷栏，(gx, gy) 是方格外沿左上角 */
     protected void placeInventory() {
-        for (Slot s : menu.slots) {
+        for (Slot s : menu.inventorySlots) {
             if (inventoryRow(s) >= 0) {
                 place(s, inventoryX(s), inventoryY(s));
             }
@@ -362,12 +427,12 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
 
     /** 背包格在排版里的位置（物品图标左上角）；开场时格子本身可能被挪到屏幕外，画方格按这个 */
     private int inventoryX(Slot s) {
-        int c = s.getContainerSlot();
+        int c = s.getSlotIndex();
         return gx + 1 + 18 * (c < 9 ? c : (c - 9) % 9);
     }
 
     private int inventoryY(Slot s) {
-        int c = s.getContainerSlot();
+        int c = s.getSlotIndex();
         return c < 9 ? gy + 59 : gy + 1 + 18 * ((c - 9) / 9);
     }
 
@@ -380,23 +445,23 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
         if (slotsShown) {
             return;
         }
-        int n = menu.slots.size();
+        int n = menu.inventorySlots.size();
         if (homeX.length != n) {
             homeX = new int[n];
             homeY = new int[n];
         }
         boolean all = true;
         for (int i = 0; i < n; i++) {
-            Slot s = menu.slots.get(i);
-            if (s.x != PARKED) {
+            Slot s = menu.inventorySlots.get(i);
+            if (s.xPos != PARKED) {
                 // layout 摆过的位置（重排过就是新位置）
-                homeX[i] = s.x;
-                homeY[i] = s.y;
+                homeX[i] = s.xPos;
+                homeY[i] = s.yPos;
             }
             int row = inventoryRow(s);
             boolean show = row >= 0 ? rowPhase(t, row) >= 0.5F : dimmed(t);
             if (show) {
-                if (s.x == PARKED) {
+                if (s.xPos == PARKED) {
                     place(s, homeX[i], homeY[i]);
                 }
             } else {
@@ -414,16 +479,16 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
 
     /** 背包格子在第几行（快捷栏算第 3 行），不是背包格返回 −1 */
     private static int inventoryRow(Slot s) {
-        if (!(s.container instanceof InventoryPlayer)) {
+        if (!(s.inventory instanceof InventoryPlayer)) {
             return -1;
         }
-        int c = s.getContainerSlot();
+        int c = s.getSlotIndex();
         return c < 9 ? 3 : c < 36 ? (c - 9) / 9 : -1;
     }
 
     /** 整屏都算界面里面：不因为点在格子外面就把手上的东西扔掉（要扔用丢弃键） */
     @Override
-    protected boolean hasClickedOutside(double mx, double my, int left, int top, int button) {
+    protected boolean hasClickedOutside(int mx, int my, int left, int top) {
         return false;
     }
 
@@ -437,7 +502,21 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
         return 0;
     }
 
+    // 1.12.2 的悬停白框写死在 drawScreen 里，没有 getSlotColor，只能在这里截
     @Override
+    protected void drawGradientRect(int left, int top, int right, int bottom, int startColor, int endColor) {
+        if (startColor == SLOT_HIGHLIGHT && endColor == SLOT_HIGHLIGHT && right - left == 16 && bottom - top == 16) {
+            Slot hovered = getSlotUnderMouse();
+            int c = getSlotColor(hovered != null ? hovered.slotNumber : 0);
+            if (c == 0) {
+                return;
+            }
+            startColor = c;
+            endColor = c;
+        }
+        super.drawGradientRect(left, top, right, bottom, startColor, endColor);
+    }
+
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         long now = KuvaFxDirector.clockMs();
         g.pose().pushPose();
@@ -449,31 +528,51 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
         g.pose().popPose();
     }
 
+    @Override
+    public final void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        GuiGraphics g = graphics;
+        if (g == null) {
+            g = new GuiGraphics(minecraft);
+            graphics = g;
+        }
+        g.begin();
+        try {
+            render(g, mouseX, mouseY, partialTicks);
+        } finally {
+            g.end();
+        }
+    }
+
     /**
      * 绘制入口：画布缩小时整页（连同物品、提示框）套一层缩放，鼠标按画布坐标重新取；子类要加东西覆写 {@link #renderPage}，
      * 这样加的东西也在缩放里
+     *
+     * <p>1.12.2：自己画的走 g.pose()，GuiContainer 画的格子物品、光标物品、物品提示框走 GL 矩阵，两边各缩一次；
+     * 进 renderBg / renderLabels 时再把 GL 那一份抵掉，不然自己画的会缩两遍</p>
      */
-    @Override
     public final void render(GuiGraphics g, int mx, int my, float partialTick) {
         if (canvas == 1.0F) {
             renderPage(g, mx, my, partialTick);
             return;
         }
-        Window win = this.minecraft.getWindow();
-        int vx = (int) (this.minecraft.mouseHandler.xpos() * this.width / win.getScreenWidth());
-        int vy = (int) (this.minecraft.mouseHandler.ypos() * this.height / win.getScreenHeight());
+        int vx = (int) (Mouse.getX() * this.width / (double) this.minecraft.displayWidth);
+        int vy = (int) ((this.minecraft.displayHeight - Mouse.getY() - 1) * this.height / (double) this.minecraft.displayHeight);
+        PoseStack gl = RenderSystem.getModelViewStack();
         g.pose().pushPose();
         g.pose().scale(canvas, canvas, 1.0F);
+        gl.pushPose();
+        gl.scale(canvas, canvas, 1.0F);
         renderPage(g, vx, vy, partialTick);
         g.flush();
+        gl.popPose();
         g.pose().popPose();
     }
 
     protected void renderPage(GuiGraphics g, int mx, int my, float partialTick) {
         hots.clear();
-        super.render(g, mx, my, partialTick);
-        this.renderTooltip(g, mx, my);
-        if (this.hoveredSlot == null && this.menu.getCarried().isEmpty()) {
+        super.drawScreen(mx, my, partialTick);
+        this.renderHoveredToolTip(mx, my);
+        if (hoveredSlot() == null && carried().isEmpty()) {
             Hot h = hotAt(mx, my);
             if (h != null && h.tip() != null) {
                 List<Component> lines = h.tip().get();
@@ -485,6 +584,67 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
     }
 
     @Override
+    protected final void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
+        GuiGraphics g = graphics;
+        PoseStack gl = unscaleGl();
+        renderBg(g, partialTicks, mouseX, mouseY);
+        g.flush();
+        restoreGl(gl);
+    }
+
+    @Override
+    protected final void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
+        GuiGraphics g = graphics;
+        PoseStack gl = unscaleGl();
+        renderLabels(g, mouseX, mouseY);
+        g.flush();
+        restoreGl(gl);
+    }
+
+    @Nullable
+    private PoseStack unscaleGl() {
+        if (canvas == 1.0F) {
+            return null;
+        }
+        PoseStack gl = RenderSystem.getModelViewStack();
+        gl.pushPose();
+        gl.scale(1.0F / canvas, 1.0F / canvas, 1.0F);
+        return gl;
+    }
+
+    private static void restoreGl(@Nullable PoseStack gl) {
+        if (gl != null) {
+            gl.popPose();
+        }
+    }
+
+    /** 1.20.1 isHovering 的 double 版（1.12.2 的 isPointInRegion 只收 int） */
+    protected boolean isHovering(int x, int y, int w, int h, double mx, double my) {
+        mx -= guiLeft;
+        my -= guiTop;
+        return mx >= x - 1 && mx < x + w + 1 && my >= y - 1 && my < y + h + 1;
+    }
+
+    @Nullable
+    protected Slot hoveredSlot() {
+        return getSlotUnderMouse();
+    }
+
+    @Nonnull
+    protected ItemStack carried() {
+        return minecraft.player.inventory.getItemStack();
+    }
+
+    /** 1.20.1 slotClicked */
+    protected void slotClicked(@Nullable Slot slot, int slotId, int button, ClickType type) {
+        super.handleMouseClick(slot, slotId, button, type);
+    }
+
+    @Override
+    protected final void handleMouseClick(@Nullable Slot slot, int slotId, int button, @Nonnull ClickType type) {
+        slotClicked(slot, slotId, button, type);
+    }
+
     protected void renderBg(GuiGraphics g, float partialTick, int mx, int my) {
         long now = KuvaFxDirector.clockMs();
         long t = now - openClock;
@@ -577,11 +737,49 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
         });
     }
 
+    // 坐标照 1.20.1 按窗口的界面尺寸算（不是 width / height：画布缩小时那两个已经换成画布尺寸了），double 不取整
     @Override
+    public void handleMouseInput() throws IOException {
+        Minecraft mc = minecraft;
+        if (mc.displayWidth <= 0 || mc.displayHeight <= 0) {
+            return;
+        }
+        Window win = Window.get();
+        double mx = Mouse.getEventX() * (double) win.getGuiScaledWidth() / mc.displayWidth;
+        double my = (mc.displayHeight - 1 - Mouse.getEventY()) * (double) win.getGuiScaledHeight() / mc.displayHeight;
+        int button = Mouse.getEventButton();
+        if (button != -1) {
+            if (Mouse.getEventButtonState()) {
+                heldButton = button;
+                heldSince = Minecraft.getSystemTime();
+                mouseClicked(mx, my, button);
+            } else {
+                if (button == heldButton) {
+                    heldButton = -1;
+                }
+                mouseReleased(mx, my, button);
+            }
+        } else {
+            int wheel = Mouse.getEventDWheel();
+            if (wheel != 0) {
+                mouseScrolled(mx, my, Math.abs(wheel) >= 120 ? wheel / 120.0D : Math.signum(wheel));
+            }
+            if (mx != lastMouseX || my != lastMouseY) {
+                mouseMoved(mx, my);
+                if (heldButton != -1) {
+                    mouseDragged(mx, my, heldButton, mx - lastMouseX, my - lastMouseY);
+                }
+            }
+        }
+        lastMouseX = mx;
+        lastMouseY = my;
+    }
+
+    // 子类照 1.20.1 写 super.mouseClicked(mx, my, button)，坐标一定是 double：传 int 会落到 GuiContainer 那个 void 重载
     public boolean mouseClicked(double mx, double my, int button) {
         mx = toCanvas(mx);
         my = toCanvas(my);
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && this.menu.getCarried().isEmpty()) {
+        if (button == 0 && carried().isEmpty()) {
             Hot h = hotAt(mx, my);
             if (h != null && h.click() != null && slotAt(mx, my) == null) {
                 h.click().run();
@@ -589,30 +787,31 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
             }
         }
         Slot s = slotAt(mx, my);
-        ItemStack carried = this.menu.getCarried();
-        if (s != null && !carried.isEmpty() && isTracked(s.index) && !s.isItemValid(carried)) {
-            event(Ev.REJECT, s.index, carried.copy(), 0L);
+        ItemStack carried = carried();
+        if (s != null && !carried.isEmpty() && isTracked(s.slotNumber) && !s.isItemValid(carried)) {
+            event(Ev.REJECT, s.slotNumber, carried.copy(), 0L);
             message(rejectMessage(s, carried), FxPalette.KUVA, 1600);
         }
-        return super.mouseClicked(mx, my, button);
-    }
-
-    @Override
-    public boolean mouseReleased(double mx, double my, int button) {
-        return super.mouseReleased(toCanvas(mx), toCanvas(my), button);
-    }
-
-    @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        return super.mouseDragged(toCanvas(mx), toCanvas(my), button, toCanvas(dx), toCanvas(dy));
-    }
-
-    @Override
-    public boolean mouseScrolled(double mx, double my, double delta) {
-        if (scrollPage(toCanvas(mx), toCanvas(my), delta)) {
-            return true;
+        try {
+            super.mouseClicked(floor(mx), floor(my), button);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
-        return super.mouseScrolled(toCanvas(mx), toCanvas(my), delta);
+        return true;
+    }
+
+    public boolean mouseReleased(double mx, double my, int button) {
+        super.mouseReleased(floor(toCanvas(mx)), floor(toCanvas(my)), button);
+        return true;
+    }
+
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        super.mouseClickMove(floor(toCanvas(mx)), floor(toCanvas(my)), button, Minecraft.getSystemTime() - heldSince);
+        return true;
+    }
+
+    public boolean mouseScrolled(double mx, double my, double delta) {
+        return scrollPage(toCanvas(mx), toCanvas(my), delta);
     }
 
     /** 页面自己的滚动区（画布坐标）；吃掉了返回 true */
@@ -620,16 +819,53 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
         return false;
     }
 
-    @Override
     public void mouseMoved(double mx, double my) {
-        super.mouseMoved(toCanvas(mx), toCanvas(my));
+    }
+
+    private static int floor(double v) {
+        return (int) Math.floor(v);
+    }
+
+    // keyPressed 收 GLFW 键码（Keys.KEY_*），scanCode 是 LWJGL 键码；字符另走 charTyped，同 1.20.1
+    @Override
+    public void handleKeyboardInput() throws IOException {
+        int key = Keyboard.getEventKey();
+        char c = Keyboard.getEventCharacter();
+        boolean down = Keyboard.getEventKeyState();
+        int mods = Keys.currentModifiers();
+        if (down && key != 0) {
+            typedChar = c;
+            keyPressed(Keys.fromLwjgl(key), key, mods);
+        }
+        if ((down || key == 0) && c >= ' ' && c != 127 && minecraft.currentScreen == this) {
+            charTyped(c, mods);
+        }
+        minecraft.dispatchKeypresses();
+    }
+
+    /** Esc、背包键走 onClose；数字键换格、选取方块键、丢弃键交给 GuiContainer */
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == Keys.KEY_ESCAPE || minecraft.gameSettings.keyBindInventory.isActiveAndMatches(scanCode)) {
+            onClose();
+            return true;
+        }
+        try {
+            super.keyTyped(typedChar, scanCode);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return true;
+    }
+
+    public boolean charTyped(char c, int modifiers) {
+        return false;
     }
 
     /** 鼠标下面的格子（按坐标现找，不靠上一帧的悬停） */
     @Nullable
     protected Slot slotAt(double mx, double my) {
-        for (Slot s : menu.slots) {
-            if (s.isActive() && isHovering(s.x, s.y, 16, 16, mx, my)) {
+        for (Slot s : menu.inventorySlots) {
+            if (s.isEnabled() && isHovering(s.xPos, s.yPos, 16, 16, mx, my)) {
                 return s;
             }
         }
@@ -671,15 +907,15 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
         if (snapshot == null || snapshot.length != tracked.length) {
             snapshot = new ItemStack[tracked.length];
             for (int k = 0; k < tracked.length; k++) {
-                snapshot[k] = menu.getSlot(tracked[k]).getItem().copy();
+                snapshot[k] = menu.getSlot(tracked[k]).getStack().copy();
             }
             return;
         }
         int stagger = 0;
         for (int k = 0; k < tracked.length; k++) {
-            ItemStack cur = menu.getSlot(tracked[k]).getItem();
+            ItemStack cur = menu.getSlot(tracked[k]).getStack();
             ItemStack old = snapshot[k];
-            if (ItemStack.matches(cur, old)) {
+            if (ItemStack.areItemStacksEqual(cur, old)) {
                 continue;
             }
             int id = tracked[k];
@@ -687,12 +923,12 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
                 event(Ev.PLACE, id, cur.copy(), 90L * stagger++);
             } else if (cur.isEmpty()) {
                 event(Ev.TAKE, id, old, 0L);
-            } else if (ItemStack.isSameItem(old, cur)) {
+            } else if (old.getItem() == cur.getItem()) {
                 // 同一件东西原地改了数据（模组写进台上的武器、卡用掉一次、扣材料）：不算拿走再放
                 if (cur.getItemDamage() > old.getItemDamage()) {
                     event(Ev.CONSUME, id, cur.copy(), 0L);
                 } else if (cur.getCount() < old.getCount()) {
-                    event(Ev.SPEND, id, old.copyWithCount(old.getCount() - cur.getCount()), 0L);
+                    event(Ev.SPEND, id, copyWithCount(old, old.getCount() - cur.getCount()), 0L);
                 } else if (cur.getCount() > old.getCount()) {
                     // 往同一摞上又添了几个，照放进算
                     event(Ev.PLACE, id, cur.copy(), 90L * stagger++);
@@ -711,10 +947,10 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
         if (fxs.size() > 160) {
             fxs.subList(0, fxs.size() - 160).clear();
         }
-        if (type == Ev.PLACE && id >= 0 && id < menu.slots.size()) {
+        if (type == Ev.PLACE && id >= 0 && id < menu.inventorySlots.size()) {
             Slot s = menu.getSlot(id);
             int rarity = ForgeOpClassifier.rarity(stack);
-            ring(s.x + 8, s.y + 8, rarity >= 0 ? GuiFx.rarityColor(rarity) : FxPalette.KUVA_PALE, delayMs);
+            ring(s.xPos + 8, s.yPos + 8, rarity >= 0 ? GuiFx.rarityColor(rarity) : FxPalette.KUVA_PALE, delayMs);
         }
         onEvent(type, id, stack, delayMs);
     }
@@ -813,7 +1049,7 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
         int clear = lineA & 0x00FFFFFF;
         GuiShapes.hlineFade(g, gx, gx + 81, gy - 5, lw(), clear, lineA);
         GuiShapes.hlineFade(g, gx + 81, gx + 162, gy - 5, lw(), lineA, clear);
-        for (Slot s : menu.slots) {
+        for (Slot s : menu.inventorySlots) {
             int row = inventoryRow(s);
             if (row < 0) {
                 continue;
@@ -1076,7 +1312,7 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
             for (String clause : clauses(paras[p])) {
                 if (this.font.width(clause) > maxW + slack) {
                     // 长到非拆不可：另起一行，拆成的几行一样长，不在下一行留「线，」这种一两个字的零头
-                    if (!line.isEmpty()) {
+                    if (line.length() != 0) {
                         out.add(Compat.stripTrailing(line.toString()));
                         line.setLength(0);
                     }
@@ -1085,11 +1321,11 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
                     line.append(parts.get(parts.size() - 1));
                     continue;
                 }
-                if (!line.isEmpty() && this.font.width(line + clause) > maxW + slack) {
+                if (line.length() != 0 && this.font.width(line + clause) > maxW + slack) {
                     out.add(Compat.stripTrailing(line.toString()));
                     line.setLength(0);
                 }
-                line.append(line.isEmpty() ? Compat.stripLeading(clause) : clause);
+                line.append(line.length() == 0 ? Compat.stripLeading(clause) : clause);
             }
             out.add(Compat.stripTrailing(line.toString()));
         }
@@ -1247,12 +1483,12 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
             }
             String tok = s.substring(i, j);
             boolean blank = Character.isWhitespace(c);
-            if (!line.isEmpty() && !blank && NO_LINE_START.indexOf(c) < 0
+            if (line.length() != 0 && !blank && NO_LINE_START.indexOf(c) < 0
                     && this.font.width(line + tok) > maxW) {
                 out.add(Compat.stripTrailing(line.toString()));
                 line.setLength(0);
             }
-            if (!(line.isEmpty() && blank)) {
+            if (!(line.length() == 0 && blank)) {
                 line.append(tok);
             }
             i = j;
@@ -1564,12 +1800,14 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
         float drift = (now / 1000.0F) * 0.01F * w;
         float u = (drift / tileW) * 256.0F % 256.0F;
         int uw = Math.max(1, Math.round(256.0F * w / tileW));
+        GlStateSnapshot soft = SOFT_EDGE.enter();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
         g.blit(SMOKE, 0, 0, w, h, u, 0.0F, uw, 128, 256, 128);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableBlend();
+        soft.restore();
     }
 
     /**
@@ -1591,16 +1829,24 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    private static ItemStack copyWithCount(ItemStack stack, int count) {
+        ItemStack c = stack.copy();
+        c.setCount(count);
+        return c;
+    }
+
     /** 档案那张背光，拉到给定的框里 */
     protected static void drawBacklight(GuiGraphics g, int x, int y, int w, int h, float alpha) {
         if (alpha <= 0.004F) {
             return;
         }
+        GlStateSnapshot soft = SOFT_EDGE.enter();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
         g.blit(BACKLIGHT, x, y, w, h, 0.0F, 0.0F, 128, 256, 128, 256);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableBlend();
+        soft.restore();
     }
 }

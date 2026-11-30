@@ -177,7 +177,7 @@ abstract class ForgePageScreen<M extends Container> extends ArchivePageScreen<M>
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         super.renderLabels(g, mx, my);
-        fx.render(g, this.leftPos, this.topPos, !this.menu.getCarried().isEmpty());
+        fx.render(g, this.guiLeft, this.guiTop, !carried().isEmpty());
     }
 
     // ==================== 结果格 ====================
@@ -192,7 +192,7 @@ abstract class ForgePageScreen<M extends Container> extends ArchivePageScreen<M>
         if (resultSlot == null) {
             return;
         }
-        ItemStack cur = resultSlot.getItem();
+        ItemStack cur = resultSlot.getStack();
         if (!resultSeenInit) {
             resultSeenInit = true;
             resultSeen = cur.copy();
@@ -203,7 +203,7 @@ abstract class ForgePageScreen<M extends Container> extends ArchivePageScreen<M>
             }
             return;
         }
-        if (ItemStack.matches(cur, resultSeen)) {
+        if (ItemStack.areItemStacksEqual(cur, resultSeen)) {
             return;
         }
         if (cur.isEmpty()) {
@@ -237,13 +237,13 @@ abstract class ForgePageScreen<M extends Container> extends ArchivePageScreen<M>
 
     @Override
     protected void onEvent(Ev type, int id, ItemStack stack, long delayMs) {
-        if (type == Ev.PLACE && id >= 0 && id < menu.slots.size()) {
+        if (type == Ev.PLACE && id >= 0 && id < menu.inventorySlots.size()) {
             Slot s = menu.getSlot(id);
-            burst(s.x + 8, s.y - 2, 6, -Mth.HALF_PI, 1.2F, 22.0F, 520.0F, 0.0F, FxPalette.KUVA, delayMs);
+            burst(s.xPos + 8, s.yPos - 2, 6, -Mth.HALF_PI, 1.2F, 22.0F, 520.0F, 0.0F, FxPalette.KUVA, delayMs);
         } else if (type == Ev.CUSTOM && id == EV_RESULT && resultSlot != null) {
             // 结果出来那一下比放东西重：两侧斜着往上溅，带一点下坠
-            float x = resultSlot.x + 8;
-            float y = resultSlot.y + 8 - chHalf;
+            float x = resultSlot.xPos + 8;
+            float y = resultSlot.yPos + 8 - chHalf;
             burst(x, y, 9, -Mth.HALF_PI, 1.6F, 34.0F, 700.0F, 30.0F, resultRgb, delayMs);
             burst(x, y, 5, -Mth.HALF_PI, 0.6F, 48.0F, 520.0F, 0.0F, FxPalette.KUVA_PALE, delayMs);
         }
@@ -264,14 +264,14 @@ abstract class ForgePageScreen<M extends Container> extends ArchivePageScreen<M>
         if (e <= 0.0F) {
             return;
         }
-        int id = s.index;
-        float x0 = s.x - 1;
-        float y0 = s.y - 1;
-        float x1 = s.x + 17;
-        float y1 = s.y + 17;
-        ItemStack st = pending(Ev.PLACE, id) ? ItemStack.EMPTY : s.getItem();
+        int id = s.slotNumber;
+        float x0 = s.xPos - 1;
+        float y0 = s.yPos - 1;
+        float x1 = s.xPos + 17;
+        float y1 = s.yPos + 17;
+        ItemStack st = pending(Ev.PLACE, id) ? ItemStack.EMPTY : s.getStack();
         boolean has = !st.isEmpty();
-        boolean hv = isHovering(s.x, s.y, 16, 16, mx, my);
+        boolean hv = isHovering(s.xPos, s.yPos, 16, 16, mx, my);
         long ins = age(Ev.PLACE, id);
         float boost = has ? 0.5F * (1.0F - seg(ins, 0, 600)) : 0.0F;
         int rar = has ? ForgeOpClassifier.rarity(st) : -1;
@@ -295,8 +295,8 @@ abstract class ForgePageScreen<M extends Container> extends ArchivePageScreen<M>
             // 拿走：一圈框往中心收掉
             float u = rm / 200.0F;
             float h = 9.0F * (1.0F - easeOut(u));
-            float cx0 = s.x + 8;
-            float cy0 = s.y + 8;
+            float cx0 = s.xPos + 8;
+            float cy0 = s.yPos + 8;
             additive(g, () -> frame(g, cx0 - h, cy0 - h, cx0 + h, cy0 + h, FxPalette.KUVA_PALE, 0.8F * (1.0F - u)));
         }
     }
@@ -308,9 +308,9 @@ abstract class ForgePageScreen<M extends Container> extends ArchivePageScreen<M>
      * @param introB 开场盖板退完的时刻
      */
     protected void drawCellOverlay(GuiGraphics g, Slot s, long t, int introA, int introB) {
-        int id = s.index;
-        float x0 = s.x - 1;
-        float y0 = s.y - 1;
+        int id = s.slotNumber;
+        float x0 = s.xPos - 1;
+        float y0 = s.yPos - 1;
         if (pending(Ev.PLACE, id)) {
             GuiShapes.begin(g);
             fill(g, x0 + 1, y0 + 1, x0 + 17, y0 + 17, INK, 1.0F);
@@ -340,7 +340,7 @@ abstract class ForgePageScreen<M extends Container> extends ArchivePageScreen<M>
 
     /** 扣材料时飘的「−N」：默认从格子正上方往上飘 6 格。格子上方有标签的页面覆写成别的位置；{@code u} 是 0~1 的进度 */
     protected void drawSpend(GuiGraphics g, Slot s, String text, float u, float a) {
-        textC(g, text, s.x + 8, s.y - 10 - 6.0F * u, FxPalette.KUVA, a);
+        textC(g, text, s.xPos + 8, s.yPos - 10 - 6.0F * u, FxPalette.KUVA, a);
     }
 
     // ==================== 炉膛 ====================
@@ -354,8 +354,8 @@ abstract class ForgePageScreen<M extends Container> extends ArchivePageScreen<M>
             return;
         }
         Slot s = resultSlot;
-        int ox = s.x + 8;
-        int oy = s.y + 8;
+        int ox = s.xPos + 8;
+        int oy = s.yPos + 8;
         int h = chHalf;
         float x0 = ox - h;
         float y0 = oy - h;
@@ -425,8 +425,8 @@ abstract class ForgePageScreen<M extends Container> extends ArchivePageScreen<M>
             return;
         }
         Slot s = resultSlot;
-        float x0 = s.x;
-        float y0 = s.y;
+        float x0 = s.xPos;
+        float y0 = s.yPos;
         if (pending(Ev.CUSTOM, EV_RESULT)) {
             GuiShapes.begin(g);
             fill(g, x0, y0, x0 + 16, y0 + 16, INK, 1.0F);
@@ -743,11 +743,11 @@ abstract class ForgePageScreen<M extends Container> extends ArchivePageScreen<M>
     /** 背包（含快捷栏）里各格材料的总数 */
     private int[] countInventory(List<Stock> stocks) {
         int[] out = new int[stocks.size()];
-        for (Slot s : menu.slots) {
-            if (!(s.container instanceof InventoryPlayer) || s.getContainerSlot() >= 36 || !s.getHasStack()) {
+        for (Slot s : menu.inventorySlots) {
+            if (!(s.inventory instanceof InventoryPlayer) || s.getSlotIndex() >= 36 || !s.getHasStack()) {
                 continue;
             }
-            ItemStack st = s.getItem();
+            ItemStack st = s.getStack();
             for (int i = 0; i < out.length; i++) {
                 if (stocks.get(i).match().test(st)) {
                     out[i] += st.getCount();

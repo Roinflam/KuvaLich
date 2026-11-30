@@ -10,7 +10,7 @@ import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import javax.annotation.Nullable;
-import org.lwjgl.glfw.GLFW;
+import pers.roinflam.kuvalich.mc112.gui.Keys;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -345,26 +345,26 @@ public abstract class ArmoryPageScreen<M extends Container> extends ArchivePageS
     }
 
     /**
-     * 锻造演出画在格子物品之后、手上那件东西之前；这里的坐标已经平移过 leftPos / topPos（整屏界面两个都是 0），
+     * 锻造演出画在格子物品之后、手上那件东西之前；这里的坐标已经平移过 guiLeft / guiTop（整屏界面两个都是 0），
      * 所以传 0
      */
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         super.renderLabels(g, mx, my);
-        fx.render(g, 0, 0, !menu.getCarried().isEmpty());
+        fx.render(g, 0, 0, !carried().isEmpty());
     }
 
     /** 原版只给有东西的格子出说明：没解锁的空格子、清单行、武器投影的说明在这里补 */
     @Override
     protected void renderPage(GuiGraphics g, int mx, int my, float partialTick) {
         super.renderPage(g, mx, my, partialTick);
-        if (!menu.getCarried().isEmpty()) {
+        if (!carried().isEmpty()) {
             return;
         }
-        Slot hs = this.hoveredSlot;
+        Slot hs = hoveredSlot();
         if (hs != null) {
-            if (!hs.getHasStack() && hs.index < MODULES && slotLocked(hs.index)) {
-                List<Component> lines = lockTip(hs.index);
+            if (!hs.getHasStack() && hs.slotNumber < MODULES && slotLocked(hs.slotNumber)) {
+                List<Component> lines = lockTip(hs.slotNumber);
                 if (!lines.isEmpty()) {
                     g.renderComponentTooltip(this.font, lines, mx, my);
                 }
@@ -378,7 +378,7 @@ public abstract class ArmoryPageScreen<M extends Container> extends ArchivePageS
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_TAB) {
+        if (keyCode == Keys.KEY_TAB) {
             openCodex();
             return true;
         }
@@ -397,7 +397,7 @@ public abstract class ArmoryPageScreen<M extends Container> extends ArchivePageS
      */
     @Override
     protected Component rejectMessage(Slot slot, ItemStack carried) {
-        int i = slot.index;
+        int i = slot.slotNumber;
         if (i >= MODULES) {
             return otherReject(slot, carried);
         }
@@ -418,7 +418,7 @@ public abstract class ArmoryPageScreen<M extends Container> extends ArchivePageS
         }
         boolean riven = ForgeOpClassifier.rarity(carried) == 4;
         for (int j = 0; j < MODULES; j++) {
-            ItemStack ex = menu.getSlot(j).getItem();
+            ItemStack ex = menu.getSlot(j).getStack();
             if (j == i || ex.isEmpty()) {
                 continue;
             }
@@ -461,7 +461,7 @@ public abstract class ArmoryPageScreen<M extends Container> extends ArchivePageS
         }
         drawGlints(g, now, t);
         drawBar(g, now, t);
-        ItemStack carried = menu.getCarried();
+        ItemStack carried = carried();
         if (!drawMessage(g, cx, statusY, eF)) {
             if (!hasHost()) {
                 textC(g, hostMissing().getString(), cx, statusY, FxPalette.ASH, 0.7F * eF);
@@ -1026,7 +1026,7 @@ public abstract class ArmoryPageScreen<M extends Container> extends ArchivePageS
         String[] lvs = new String[rowCount];
         int wrapped = 0;
         for (int k = 0; k < rowCount; k++) {
-            ItemStack st = menu.getSlot(rows[k]).getItem();
+            ItemStack st = menu.getSlot(rows[k]).getStack();
             lvs[k] = showLevel ? "Lv." + ModuleLevelHelper.getModuleLevel(st) : "";
             float room = cw - 5 - (showLevel ? textW(lvs[k], 0.0F) + 4 : 0);
             lines[k] = splitName(plainName(st), room, cw - 5);
@@ -1039,7 +1039,7 @@ public abstract class ArmoryPageScreen<M extends Container> extends ArchivePageS
         if (wrapped > 0 && y + rowCount * rowH + wrapped * WRAP_LINE + statsNeed > sepB) {
             for (int k = 0; k < rowCount; k++) {
                 if (lines[k].length > 1) {
-                    ItemStack st = menu.getSlot(rows[k]).getItem();
+                    ItemStack st = menu.getSlot(rows[k]).getStack();
                     float room = cw - 5 - (showLevel ? textW(lvs[k], 0.0F) + 4 : 0);
                     lines[k] = new String[]{fit(plainName(st), room)};
                 }
@@ -1047,7 +1047,7 @@ public abstract class ArmoryPageScreen<M extends Container> extends ArchivePageS
         }
         for (int k = 0; k < rowCount; k++) {
             int i = rows[k];
-            ItemStack st = menu.getSlot(i).getItem();
+            ItemStack st = menu.getSlot(i).getStack();
             int col = rarityColor(st);
             boolean hv = listHover == i || cellHover == i;
             long ins = age(Ev.PLACE, i);
@@ -1407,7 +1407,7 @@ public abstract class ArmoryPageScreen<M extends Container> extends ArchivePageS
         int sum = 0;
         int maxed = 0;
         for (int i = 0; i < MODULES; i++) {
-            ItemStack st = menu.getSlot(i).getItem();
+            ItemStack st = menu.getSlot(i).getStack();
             if (!st.isEmpty()) {
                 int lv = ModuleLevelHelper.getModuleLevel(st);
                 sum += lv;
@@ -1460,7 +1460,7 @@ public abstract class ArmoryPageScreen<M extends Container> extends ArchivePageS
         boolean changed = false;
         for (int i = 0; i < MODULES; i++) {
             ItemStack st = installed(i);
-            if (!ItemStack.matches(st, statBasis[i])) {
+            if (!ItemStack.areItemStacksEqual(st, statBasis[i])) {
                 if (animate) {
                     streaks.add(new Streak(i, rarityColor(st.isEmpty() ? statBasis[i] : st), now));
                 }
@@ -1592,7 +1592,7 @@ public abstract class ArmoryPageScreen<M extends Container> extends ArchivePageS
 
     /** 这一格现在算装着的模组（还没轮到揭示的当空的） */
     private ItemStack installed(int i) {
-        return pending(Ev.PLACE, i) ? ItemStack.EMPTY : menu.getSlot(i).getItem();
+        return pending(Ev.PLACE, i) ? ItemStack.EMPTY : menu.getSlot(i).getStack();
     }
 
     /** 栏标题：字距 2 放不下就收成 1、0，再放不下截断 */
@@ -1608,7 +1608,7 @@ public abstract class ArmoryPageScreen<M extends Container> extends ArchivePageS
 
     /** 物品名去掉颜色代码（未揭示模组的名字里带着 §d 这类） */
     protected static String plainName(ItemStack st) {
-        String s = TextFormatting.stripFormatting(st.getDisplayName().getString());
+        String s = TextFormatting.getTextWithoutFormattingCodes(st.getDisplayName());
         return s == null ? "" : s;
     }
 

@@ -136,7 +136,7 @@ public class RequiemWeaponTableScreen extends ArmoryPageScreen<RequiemWeaponTabl
     /** 武器格：台上已经有一把，或者放的不是能装模组的武器 */
     @Override
     protected Component otherReject(Slot slot, ItemStack carried) {
-        if (slot.index != WEAPON_SLOT) {
+        if (slot.slotNumber != WEAPON_SLOT) {
             return Component.empty();
         }
         return Component.translatable(slot.getHasStack() ? "kuvalich.weapon_table.weapon_taken"
@@ -178,7 +178,7 @@ public class RequiemWeaponTableScreen extends ArmoryPageScreen<RequiemWeaponTabl
     protected void onEvent(Ev type, int id, ItemStack stack, long delayMs) {
         if (type == Ev.PLACE && id == WEAPON_SLOT) {
             Slot s = menu.getSlot(WEAPON_SLOT);
-            burst(s.x + 8, s.y - 2, 6, -Mth.HALF_PI, 1.2F, 22.0F, 520.0F, 0.0F, FxPalette.KUVA, delayMs);
+            burst(s.xPos + 8, s.yPos - 2, 6, -Mth.HALF_PI, 1.2F, 22.0F, 520.0F, 0.0F, FxPalette.KUVA, delayMs);
             // 投影上台：框中心再扩一圈
             ring(lcx, wcy, FxPalette.KUVA, delayMs + 120);
         }
@@ -193,7 +193,7 @@ public class RequiemWeaponTableScreen extends ArmoryPageScreen<RequiemWeaponTabl
 
         Slot ws = menu.getSlot(WEAPON_SLOT);
         // 背景压暗前不画武器大图（图标不能半透明，盖板盖在亮处是一块黑）
-        ItemStack w = pending(Ev.PLACE, WEAPON_SLOT) || !dimmed(t) ? ItemStack.EMPTY : ws.getItem();
+        ItemStack w = pending(Ev.PLACE, WEAPON_SLOT) || !dimmed(t) ? ItemStack.EMPTY : ws.getStack();
         long wi = age(Ev.PLACE, WEAPON_SLOT);
         float lineW = GuiShapes.pixels(g, lw());
         if (!w.isEmpty()) {
@@ -261,7 +261,7 @@ public class RequiemWeaponTableScreen extends ArmoryPageScreen<RequiemWeaponTabl
         int dx = rj < 300 ? Math.round(Mth.sin(rj / 22.0F) * 3.0F * (1.0F - rj / 300.0F)) : 0;
         int cx0 = lcx - 9;
         int cy0 = wiy - 1;
-        boolean hv = isHovering(ws.x, ws.y, 16, 16, mx, my);
+        boolean hv = isHovering(ws.xPos, ws.yPos, 16, 16, mx, my);
         GuiShapes.begin(g);
         vl(g, lcx, by1, wiy - 1, FxPalette.KUVA_PALE, 0.3F * eT);
         fill(g, cx0, cy0, cx0 + 18, cy0 + 18, INK, 0.7F * eT);
@@ -300,7 +300,7 @@ public class RequiemWeaponTableScreen extends ArmoryPageScreen<RequiemWeaponTabl
         List<Info> out = new ArrayList<>();
         if (KuvaWeaponUtil.hasType(w)) {
             String type = KuvaWeaponUtil.getType(w);
-            String key = I18n.exists("kuvaweapon.type." + type) ? "kuvaweapon.type." + type : "kuvaweapon.type.unknown";
+            String key = I18n.hasKey("kuvaweapon.type." + type) ? "kuvaweapon.type." + type : "kuvaweapon.type.unknown";
             out.add(new Info(tr("kuvalich.armory.info.element"), tr(key), KuvaWeaponUtil.getColor(type)));
             int number = KuvaWeaponUtil.getNumber(w);
             out.add(new Info(tr("kuvalich.armory.info.kuva_level"), String.valueOf(number), KuvaWeaponUtil.getColor(number)));

@@ -2,7 +2,9 @@ package pers.roinflam.kuvalich.client.gui.screens.inventory;
 
 import net.minecraft.client.renderer.RenderHelper;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
-import net.minecraft.Util;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.OpenGlHelper;
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import net.minecraft.util.text.TextFormatting;
@@ -94,13 +96,13 @@ public class RequiemWarframeTableScreen extends ArmoryPageScreen<RequiemWarframe
     }
 
     private boolean tuneable() {
-        ItemStack st = menu.getSlot(RequiemWarframeTableMenu.EPHEMERA_SLOT).getItem();
+        ItemStack st = menu.getSlot(RequiemWarframeTableMenu.EPHEMERA_SLOT).getStack();
         return st.getItem() instanceof EphemeraItem && EphemeraItem.getType(st) != null;
     }
 
     private void openTune() {
         if (tuneable()) {
-            tune.open(menu.getSlot(RequiemWarframeTableMenu.EPHEMERA_SLOT).getItem(), menu.containerId);
+            tune.open(menu.getSlot(RequiemWarframeTableMenu.EPHEMERA_SLOT).getStack(), menu.windowId);
         }
     }
 
@@ -111,7 +113,7 @@ public class RequiemWarframeTableScreen extends ArmoryPageScreen<RequiemWarframe
 
     @Override
     protected Component otherReject(Slot slot, ItemStack carried) {
-        return slot.index == RequiemWarframeTableMenu.EPHEMERA_SLOT
+        return slot.slotNumber == RequiemWarframeTableMenu.EPHEMERA_SLOT
                 ? Component.translatable("kuvalich.warframe_table.only_ephemera") : Component.empty();
     }
 
@@ -125,20 +127,20 @@ public class RequiemWarframeTableScreen extends ArmoryPageScreen<RequiemWarframe
         figMx = mx;
         figMy = my;
         super.renderPage(g, panel ? HIDDEN : mx, panel ? HIDDEN : my, partialTick);
-        Slot hs = this.hoveredSlot;
-        if (hs != null && hs.index == RequiemWarframeTableMenu.EPHEMERA_SLOT && !hs.getHasStack()
-                && menu.getCarried().isEmpty()) {
+        Slot hs = hoveredSlot();
+        if (hs != null && hs.slotNumber == RequiemWarframeTableMenu.EPHEMERA_SLOT && !hs.getHasStack()
+                && carried().isEmpty()) {
             g.renderComponentTooltip(this.font, Compat.listOf(
                     Component.translatable("kuvalich.warframe_table.ephemera_slot"),
                     Component.translatable("kuvalich.warframe_table.ephemera_slot.desc").withStyle(TextFormatting.GRAY)),
                     mx, my);
         }
-        tune.flush(Util.getMillis(), false);
+        tune.flush(Ui.millis(), false);
         if (panel) {
             g.pose().pushPose();
             g.pose().translate(0.0F, 0.0F, PANEL_Z);
             // 人像、物品图标写过深度，清掉以后面板整块压在上面
-            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.IS_RUNNING_ON_MAC);
             tune.render(g, mx, my, partialTick);
             g.flush();
             g.pose().popPose();
@@ -207,7 +209,7 @@ public class RequiemWarframeTableScreen extends ArmoryPageScreen<RequiemWarframe
     public void onClose() {
         // 滑条拖到一半按 Esc 的那一下也算数
         tune.close();
-        tune.flush(Util.getMillis(), true);
+        tune.flush(Ui.millis(), true);
         super.onClose();
     }
 
@@ -284,7 +286,7 @@ public class RequiemWarframeTableScreen extends ArmoryPageScreen<RequiemWarframe
         // 开场人像还没扫出来时先不画，免得幻纹比人先到
         float eS = phase(t, T_TEXT_IN, T_TEXT_DONE);
         EphemeraLook fx = tune.isOpen() ? tune.look()
-                : tuneable() && eS >= 1.0F ? EphemeraLook.of(menu.getSlot(RequiemWarframeTableMenu.EPHEMERA_SLOT).getItem()) : null;
+                : tuneable() && eS >= 1.0F ? EphemeraLook.of(menu.getSlot(RequiemWarframeTableMenu.EPHEMERA_SLOT).getStack()) : null;
         boolean preview = fx != null;
         if (!preview) {
             ellipse(g, lcx, feetY + 1, 24.0F, 5.0F, lineW, GuiShapes.argb(FxPalette.KUVA_PALE, 0.22F * eT));
@@ -359,7 +361,7 @@ public class RequiemWarframeTableScreen extends ArmoryPageScreen<RequiemWarframe
             // 预览环调大、调低以后会盖到名字上，名字抬到环的前面
             g.pose().pushPose();
             g.pose().translate(0.0F, 0.0F, preview ? 200.0F : 0.0F);
-            textC(g, fit(p.getName().getString(), lx1 - lx0), lcx, ty, FxPalette.BONE, 0.9F * eT);
+            textC(g, fit(p.getName(), lx1 - lx0), lcx, ty, FxPalette.BONE, 0.9F * eT);
             g.pose().popPose();
         }
         ty += 14;
@@ -399,7 +401,7 @@ public class RequiemWarframeTableScreen extends ArmoryPageScreen<RequiemWarframe
     }
 
     private void drawEphemeraCard(GuiGraphics g, int mx, int my, long t) {
-        ItemStack st = menu.getSlot(RequiemWarframeTableMenu.EPHEMERA_SLOT).getItem();
+        ItemStack st = menu.getSlot(RequiemWarframeTableMenu.EPHEMERA_SLOT).getStack();
         int col = st.getItem() instanceof EphemeraItem ? EphemeraItem.getColor1(st) : FxPalette.KUVA_PALE;
         boolean hv = Math.abs(mx - ephX) <= CELL && Math.abs(my - ephY) <= CELL_HH;
         // 排在八张模组卡后面出场
@@ -420,7 +422,7 @@ public class RequiemWarframeTableScreen extends ArmoryPageScreen<RequiemWarframe
         int y0 = tuneY;
         int y1 = tuneY + TUNE_H;
         boolean active = tune.isOpen();
-        boolean hv = mx >= x0 && mx < x1 && my >= y0 && my < y1 && menu.getCarried().isEmpty();
+        boolean hv = mx >= x0 && mx < x1 && my >= y0 && my < y1 && carried().isEmpty();
         GuiShapes.begin(g);
         fill(g, x0, y0, x1, y1, INK, 0.78F * e);
         if (hv || active) {
@@ -456,17 +458,29 @@ public class RequiemWarframeTableScreen extends ArmoryPageScreen<RequiemWarframe
      */
     private void drawFigure(GuiGraphics g, EntityPlayerSP p, int mx, int my) {
         float eye = p.getEyeHeight() * figScale;
-        PoseStack.Pose root = g.pose().last();
+        // 1.12.2 的人像只认 GL 矩阵：先把攒着的色块画掉，姿态乘进 GL；半途抛出时留下的是 GL 栈，按进来时的栈深弹回去
+        g.flush();
+        int depth = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH);
+        PoseStack.glPush(g.pose().last().pose());
         try {
-            GuiInventory.renderEntityInInventoryFollowsMouse(g, lcx, feetY, figScale,
-                    lcx - mx, feetY - eye - my, p);
+            GuiInventory.drawEntityOnScreen(lcx, feetY, figScale, lcx - mx, feetY - eye - my, p);
+            PoseStack.glPop();
         } catch (Throwable e) {
-            while (!g.pose().clear() && g.pose().last() != root) {
-                g.pose().popPose();
+            while (GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH) > depth) {
+                GL11.glPopMatrix();
             }
             Minecraft.getMinecraft().getRenderManager().setRenderShadow(true);
-            RenderHelper.setupFor3DItems();
+            restoreAfterEntity();
             figureFailed = true;
         }
+    }
+
+    // drawEntityOnScreen 正常走完时自己做的收尾，照抄；它本身就直接调 GlStateManager
+    private static void restoreAfterEntity() {
+        RenderHelper.disableStandardItemLighting();
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.setActiveTexture(OpenGlHelper.lightmapTexUnit);
+        GlStateManager.disableTexture2D();
+        GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
     }
 }
