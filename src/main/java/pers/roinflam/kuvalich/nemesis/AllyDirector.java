@@ -547,9 +547,9 @@ public final class AllyDirector {
         StringBuilder sb = new StringBuilder(p.getGameProfile().getName()).append(" roster ")
                 .append(allies.size()).append('/').append(AllyRoster.capacity());
         for (NBTTagCompound a : allies) {
-            int gen = a.getInt(AllyRoster.GENERATION);
+            int gen = a.getInteger(AllyRoster.GENERATION);
             sb.append("\n  #").append(gen).append(' ').append(a.getString(AllyRoster.NAME))
-                    .append(" rank ").append(a.getInt(AllyRoster.RANK));
+                    .append(" rank ").append(a.getInteger(AllyRoster.RANK));
             if (gen == active) {
                 sb.append(" [active]");
             }
@@ -557,7 +557,7 @@ public final class AllyDirector {
                 sb.append(" [present]");
             }
         }
-        long left = PlayerLedger.getAllyCooldownUntil(p) - now(p.server);
+        long left = PlayerLedger.getAllyCooldownUntil(p) - now(p.mcServer);
         sb.append("\n  cooldown ").append(Math.max(0L, left) / 20L).append(" s, server present ").append(activeCount());
         return ok(ctx, sb.toString());
     }
@@ -576,7 +576,7 @@ public final class AllyDirector {
         EntityPlayerMP p = EntityArgument.getPlayer(ctx, "player");
         int n = 0;
         for (NBTTagCompound a : PlayerLedger.getAllies(p)) {
-            if (AllyRoster.release(p, a.getInt(AllyRoster.GENERATION))) {
+            if (AllyRoster.release(p, a.getInteger(AllyRoster.GENERATION))) {
                 n++;
             }
         }

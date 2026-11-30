@@ -18,12 +18,10 @@ import net.minecraft.world.WorldServer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.Entity;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
-import net.minecraft.world.level.ClipContext;
+import net.minecraft.block.Block;
+import net.minecraft.world.DimensionType;
+import net.minecraft.world.World;
 import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
@@ -34,7 +32,6 @@ import pers.roinflam.kuvalich.bus.event.RegisterCommandsEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
-import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.nemesis.LichNames;
 import pers.roinflam.kuvalich.nemesis.LichProfile;
@@ -231,10 +228,7 @@ public final class MercyCommand {
         } else if (!LichNames.isAllowed(name)) {
             return fail(ctx, "name not allowed (max " + LichNames.MAX_LENGTH + " chars, no profanity): " + name);
         }
-        KuvaMasterEntity lich = KuvaLichEntities.KUVA_MASTER.get().create(p.getServerWorld());
-        if (lich == null) {
-            return fail(ctx, "could not create a Lich");
-        }
+        KuvaMasterEntity lich = new KuvaMasterEntity(p.getServerWorld());
         String err = place(p, lich);
         if (err != null) {
             return fail(ctx, err);
@@ -247,7 +241,7 @@ public final class MercyCommand {
         if (variantGiven) {
             MercyServer.setNextVariant(p, variant);
         }
-        return ok(ctx, "demo Lich " + name + " #" + lich.getId() + " is down (" + lich.getMercyState() + ")"
+        return ok(ctx, "demo Lich " + name + " #" + lich.getEntityId() + " is down (" + lich.getMercyState() + ")"
                 + (variantGiven ? ", next variant " + variantName(variant) : ""));
     }
 
@@ -269,10 +263,7 @@ public final class MercyCommand {
                 return fail(ctx, variantName(variant) + " is a Lich variant");
             }
         }
-        KuvaSlaveEntity thrall = KuvaLichEntities.KUVA_SLAVE.get().create(p.getServerWorld());
-        if (thrall == null) {
-            return fail(ctx, "could not create a Thrall");
-        }
+        KuvaSlaveEntity thrall = new KuvaSlaveEntity(p.getServerWorld());
         String err = place(p, thrall);
         if (err != null) {
             return fail(ctx, err);
@@ -281,7 +272,7 @@ public final class MercyCommand {
         if (variantGiven) {
             MercyServer.setNextVariant(p, variant);
         }
-        return ok(ctx, "demo Thrall #" + thrall.getId() + " is down (" + thrall.getMercyState() + ")"
+        return ok(ctx, "demo Thrall #" + thrall.getEntityId() + " is down (" + thrall.getMercyState() + ")"
                 + (variantGiven ? ", next variant " + variantName(variant) : ""));
     }
 
@@ -297,14 +288,13 @@ public final class MercyCommand {
         if (at == null) {
             return "no room in front of you";
         }
-        float yaw = (float) (Mth.atan2(p.getZ() - at.z, p.getX() - at.x) * Mth.RAD_TO_DEG) - 90.0F;
-        e.moveTo(at.x, at.y, at.z, yaw, 0.0F);
-        e.setYHeadRot(yaw);
-        e.setYBodyRot(yaw);
+        float yaw = (float) (Mth.atan2(p.posZ - at.z, p.posX - at.x) * Mth.RAD_TO_DEG) - 90.0F;
+        e.setLocationAndAngles(at.x, at.y, at.z, yaw, 0.0F);
+        e.setRotationYawHead(yaw);
+        e.setRenderYawOffset(yaw);
         // 照命令召唤的样子配装备；不存盘之外再关掉随机消失，录像时走远一点也不会突然没了
-        Services.platform().finalizeSpawn(e, level, level.getCurrentDifficultyAt(new BlockPos(at)), MobSpawnType.COMMAND,
-                null, null);
-        e.setPersistenceRequired();
+        Services.platform().finalizeSpawn(e, level, level.getDifficultyForLocation(new BlockPos(at)), null);
+        e.enablePersistence();
         // 先标成演示用再加进世界：加入世界的检查和存盘都认这个标记
         e.markDemo();
         if (!level.spawnEntity(e)) {
@@ -321,14 +311,15 @@ public final class MercyCommand {
         Vec3d floating = null;
         for (double d : SPAWN_TRIES) {
             for (int dy : new int[]{0, 1, -1}) {
-                BlockPos feet = new BlockPos(p.getX() + f.x * d, p.getY() + dy, p.getZ() + f.z * d);
-                Vec3d at = new Vec3d(p.getX() + f.x * d, feet.getY(), p.getZ() + f.z * d);
-                AxisAlignedBB box = e.getType().getDimensions().makeBoundingBox(at);
-                if (!level.noCollision(e, box)) {
+                BlockPos feet = new BlockPos(p.posX + f.x * d, p.posY + dy, p.posZ + f.z * d);
+                Vec3d at = new Vec3d(p.posX + f.x * d, feet.getY(), p.posZ + f.z * d);
+                double hw = e.width / 2.0D;
+                AxisAlignedBB box = new AxisAlignedBB(at.x - hw, at.y, at.z - hw, at.x + hw, at.y + e.height, at.z + hw);
+                if (!level.getCollisionBoxes(e, box).isEmpty()) {
                     continue;
                 }
                 BlockPos below = feet.down();
-                if (!level.getBlockState(below).getCollisionShape(level, below).isEmpty()) {
+                if (level.getBlockState(below).getCollisionBoundingBox(level, below) != Block.NULL_AABB) {
                     return at;
                 }
                 if (floating == null) {
@@ -591,7 +582,7 @@ public final class MercyCommand {
             return fail(ctx, describe(target) + " is not down");
         }
         return ok(ctx, describe(target) + " stays down for " + seconds + " s"
-                + (MercyServer.isFrozen(target.level()) ? " (timers are frozen here)" : ""));
+                + (MercyServer.isFrozen(target.world) ? " (timers are frozen here)" : ""));
     }
 
     /**
@@ -677,7 +668,7 @@ public final class MercyCommand {
     private static int freeze(CommandContext<CommandSourceStack> ctx, boolean frozen) {
         WorldServer level = ctx.getSource().getLevel();
         MercyServer.setFrozen(level, frozen);
-        return ok(ctx, "downed timers in " + level.dimension().location() + (frozen ? " frozen" : " running again"));
+        return ok(ctx, "downed timers in " + dimId(level) + (frozen ? " frozen" : " running again"));
     }
 
     private static int reset(CommandContext<CommandSourceStack> ctx) {
@@ -701,23 +692,25 @@ public final class MercyCommand {
     @Nullable
     static AbstractKuva aimed(EntityPlayerMP p, Predicate<AbstractKuva> filter) {
         Vec3d eye = p.getPositionEyes(1.0F);
-        Vec3d look = p.getViewVector(1.0F);
+        Vec3d look = p.getLook(1.0F);
         Vec3d far = eye.add(look.scale(AIM_RANGE));
-        BlockHitResult block = p.level().clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        double reach = block.getType() == RayTraceResult.Type.MISS ? AIM_RANGE : block.getLocation().distanceTo(eye);
+        // 1.12.2：没打中方块时返回 null；三个参数对应 1.20.1 的 COLLIDER、Fluid.NONE
+        RayTraceResult block = p.world.rayTraceBlocks(eye, far, false, true, false);
+        double reach = block == null || block.typeOfHit == RayTraceResult.Type.MISS ? AIM_RANGE : block.hitVec.distanceTo(eye);
         Vec3d end = eye.add(look.scale(reach));
-        AxisAlignedBB sweep = p.getEntityBoundingBox().expand(look.scale(reach)).grow(1.0D);
-        EntityHitResult hit = ProjectileUtil.getEntityHitResult(p, eye, end, sweep,
-                e -> e instanceof AbstractKuva k && filter.test(k), reach * reach);
-        if (hit != null && hit.getEntity() instanceof AbstractKuva k) {
+        AxisAlignedBB sweep = p.getEntityBoundingBox().expand(look.x * reach, look.y * reach, look.z * reach).grow(1.0D);
+        Entity hit = entityHit(p, eye, end, sweep, e -> e instanceof AbstractKuva k && filter.test(k), reach * reach);
+        if (hit instanceof AbstractKuva k) {
             return k;
         }
         AbstractKuva best = null;
         double bestCos = AIM_CONE_COS;
         AxisAlignedBB around = p.getEntityBoundingBox().grow(AIM_RANGE);
-        for (AbstractKuva k : p.level().getEntitiesWithinAABB(AbstractKuva.class, around, filter)) {
-            Vec3d to = k.getEntityBoundingBox().getCenter().subtract(eye);
-            double dist = to.length();
+        for (AbstractKuva k : p.world.getEntitiesWithinAABB(AbstractKuva.class, around, filter::test)) {
+            AxisAlignedBB kb = k.getEntityBoundingBox();
+            // getCenter 在 1.12.2 是客户端专用的
+            Vec3d to = new Vec3d((kb.minX + kb.maxX) * 0.5D, (kb.minY + kb.maxY) * 0.5D, (kb.minZ + kb.maxZ) * 0.5D).subtract(eye);
+            double dist = to.lengthVector();
             if (dist < 1.0E-3D || dist > AIM_RANGE) {
                 continue;
             }
@@ -728,6 +721,46 @@ public final class MercyCommand {
             }
         }
         return best;
+    }
+
+    // 1.12.2 没有 ProjectileUtil.getEntityHitResult，照 1.20.1 的写法搬过来
+    @Nullable
+    private static Entity entityHit(Entity shooter, Vec3d start, Vec3d end, AxisAlignedBB box,
+                                    Predicate<Entity> filter, double maxDistSqr) {
+        double best = maxDistSqr;
+        Entity found = null;
+        for (Entity e : shooter.world.getEntitiesInAABBexcluding(shooter, box, filter::test)) {
+            AxisAlignedBB bb = e.getEntityBoundingBox().grow(e.getCollisionBorderSize());
+            RayTraceResult clip = bb.calculateIntercept(start, end);
+            if (bb.contains(start)) {
+                if (best >= 0.0D) {
+                    found = e;
+                    best = 0.0D;
+                }
+            } else if (clip != null) {
+                double d = start.squareDistanceTo(clip.hitVec);
+                if (d < best || best == 0.0D) {
+                    if (e.getLowestRidingEntity() == shooter.getLowestRidingEntity() && !e.canRiderInteract()) {
+                        if (best == 0.0D) {
+                            found = e;
+                        }
+                    } else {
+                        found = e;
+                        best = d;
+                    }
+                }
+            }
+        }
+        return found;
+    }
+
+    // 1.12.2 没有维度键：原版三个维度照 1.20.1 写成 minecraft:xxx
+    private static String dimId(World world) {
+        DimensionType type = world.provider.getDimensionType();
+        if (type == DimensionType.OVERWORLD || type == DimensionType.NETHER || type == DimensionType.THE_END) {
+            return "minecraft:" + type.getName();
+        }
+        return type.getName();
     }
 
     // ==================== 解析与反馈 ====================
@@ -810,7 +843,7 @@ public final class MercyCommand {
         } else {
             sb.append(e.isDemo() ? "demo Thrall " : "Thrall ");
         }
-        return sb.append('#').append(e.getId()).toString();
+        return sb.append('#').append(e.getEntityId()).toString();
     }
 
     private static int disabled(CommandContext<CommandSourceStack> ctx) {

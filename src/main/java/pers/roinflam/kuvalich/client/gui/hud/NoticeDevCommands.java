@@ -7,17 +7,16 @@ import pers.roinflam.kuvalich.mc112.command.brigadier.builder.LiteralArgumentBui
 import pers.roinflam.kuvalich.mc112.command.CommandSourceStack;
 import pers.roinflam.kuvalich.mc112.command.Commands;
 import pers.roinflam.kuvalich.mc112.text.Component;
-import net.minecraftforge.fml.relauncher.Side;
-import pers.roinflam.kuvalich.mc112.command.client.RegisterClientCommandsEvent;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.Locale;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.mc112.command.client.ClientCommands;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 开发环境里的客户端调试命令（正式版不注册）：在本地直接往提示条里推几条，截图、对时间轴用，不经过服务端
@@ -35,7 +34,7 @@ import java.util.Locale;
  *
  * <p>命令是在聊天栏里打的，聊天栏开着时提示条不画、时间也停住，关掉聊天栏才开始出。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Side.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class NoticeDevCommands {
 
     private static final String LICH = "Drokag Tuzz";
@@ -45,12 +44,19 @@ public final class NoticeDevCommands {
     private NoticeDevCommands() {
     }
 
+    private static boolean registered;
+
+    // 1.12.2：客户端指令树全局只有一棵、不随进世界重建，第一次进世界时挂一次。
     @SubscribeEvent
-    public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
-        if (FMLEnvironment.production) {
+    public static void onRegisterClientCommands(ClientPlayerNetworkEvent.LoggingIn event) {
+        if (registered || !Services.platform().isDevEnv()) {
             return;
         }
-        CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
+        registered = true;
+        ClientCommands.register(NoticeDevCommands::register);
+    }
+
+    public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("kuvafxc").then(Commands.literal("notice")
                 .then(Commands.literal("demo").executes(ctx -> demo(ctx.getSource())))
                 .then(Commands.literal("long").executes(ctx -> longOnes(ctx.getSource())))
@@ -91,7 +97,7 @@ public final class NoticeDevCommands {
     private static int demo(CommandSourceStack src) {
         Component[] cards = new Component[CARDS.length];
         for (int i = 0; i < CARDS.length; i++) {
-            cards[i] = Component.translatable(AbstractRequiemCard.getCard(CARDS[i]).getDescriptionId());
+            cards[i] = Component.translatable(AbstractRequiemCard.getCard(CARDS[i]).getUnlocalizedName());
         }
         NoticeHud.push(KuvaPalette.LICH, false, "message.kuvalich.confiscation.stolen",
                 new Object[]{LICH, Component.translatable("item.minecraft.diamond_sword")});
@@ -101,7 +107,7 @@ public final class NoticeDevCommands {
         NoticeHud.push(KuvaPalette.SUCCESS, true, "message.kuvalich.minimumLevelWeapon", new Object[]{33});
         NoticeHud.push(KuvaPalette.SUCCESS, true, "message.kuvalich.maximumLevelWeapon", new Object[]{40});
         NoticeHud.push(KuvaPalette.ACCENT, true, "message.kuvalich.mercy.oull",
-                new Object[]{Component.translatable(KuvaLichItems.OULL_CARD.get().getDescriptionId())});
+                new Object[]{Component.translatable(KuvaLichItems.OULL_CARD.get().getUnlocalizedName())});
         NoticeHud.push(KuvaPalette.ACCENT, true, "message.kuvalich.requiemRiddleAnswer", (Object[]) cards);
         NoticeHud.push(KuvaPalette.MUTED, false, "message.kuvalich.ultimatum.no_lich", new Object[0]);
         NoticeHud.push(KuvaPalette.LICH, false, "message.kuvalich.ultimatum.called", new Object[]{LICH});

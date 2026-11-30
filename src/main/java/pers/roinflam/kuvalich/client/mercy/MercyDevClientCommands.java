@@ -12,24 +12,22 @@ import pers.roinflam.kuvalich.mc112.command.Commands;
 import pers.roinflam.kuvalich.mc112.command.SharedSuggestionProvider;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.entity.Entity;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.util.math.RayTraceResult;
-import net.minecraftforge.fml.relauncher.Side;
-import pers.roinflam.kuvalich.mc112.command.client.RegisterClientCommandsEvent;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.mercy.MercyPlan;
 import pers.roinflam.kuvalich.mercy.MercyVariant;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.Arrays;
 import java.util.Locale;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.mc112.command.client.ClientCommands;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
- * 开发环境里核对处决演出用的客户端命令，正式版里没有（{@link FMLEnvironment#production} 为真时不注册）
+ * 开发环境里核对处决演出用的客户端命令，正式版里没有（只在开发环境注册）
  *
  * <ul>
  *   <li>{@code /kuvafxc mercyat <毫秒>}：把正在进行的处决冻在某一刻，镜头、姿态、刀模、界面都停在那一帧，
@@ -44,7 +42,7 @@ import java.util.Locale;
  *       90 是侧面），要先切第三人称才画得出处决者；奴仆处决不切镜头、视角锁着，核对刀口靠它。{@code off} 关掉。</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Side.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class MercyDevClientCommands {
 
     private static final String[] OUTCOMES = {"success", "fail1", "fail2", "fail3", "adv1", "adv2", "k1fail1", "k2fail1",
@@ -53,12 +51,19 @@ public final class MercyDevClientCommands {
     private MercyDevClientCommands() {
     }
 
+    private static boolean registered;
+
+    // 1.12.2：客户端指令树全局只有一棵、不随进世界重建，第一次进世界时挂一次。
     @SubscribeEvent
-    public static void onRegister(RegisterClientCommandsEvent event) {
-        if (FMLEnvironment.production) {
+    public static void onRegister(ClientPlayerNetworkEvent.LoggingIn event) {
+        if (registered || !Services.platform().isDevEnv()) {
             return;
         }
-        CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
+        registered = true;
+        ClientCommands.register(MercyDevClientCommands::register);
+    }
+
+    public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("kuvafxc")
                 .then(Commands.literal("mercyat")
                         .then(Commands.literal("off").executes(ctx -> {
@@ -73,7 +78,7 @@ public final class MercyDevClientCommands {
                             return ok ? 1 : 0;
                         })))
                 .then(Commands.literal("mercybeats").executes(ctx -> {
-                    java.nio.file.Path file = Minecraft.getMinecraft().gameDirectory.toPath().resolve("mercy-beats.txt");
+                    java.nio.file.Path file = Minecraft.getMinecraft().mcDataDir.toPath().resolve("mercy-beats.txt");
                     try {
                         MercyBeatsDump.write(file);
                     } catch (java.io.IOException ex) {
@@ -173,8 +178,8 @@ public final class MercyDevClientCommands {
         int[] left = !variant.thrall ? new int[]{3, 2, 1} : new int[]{0, 0, 0};
         MercyPlan.Plan plan = new MercyPlan.Plan(stabs, prefix, variant, cards, left, success, success ? 1 : 0, true, false);
         // 站位传目标自己的位置，由 begin 按处决者现在站的方向和套路的站位距离算
-        MercyClient.begin(target, player.getId(), MercyPlan.encode(plan), target.position());
-        reply(ctx, "mercy test: " + variant.name().toLowerCase(Locale.ROOT) + " / " + outcome + " on #" + target.getId());
+        MercyClient.begin(target, player.getEntityId(), MercyPlan.encode(plan), target.getPositionVector());
+        reply(ctx, "mercy test: " + variant.name().toLowerCase(Locale.ROOT) + " / " + outcome + " on #" + target.getEntityId());
         return 1;
     }
 
@@ -182,14 +187,14 @@ public final class MercyDevClientCommands {
     @Nullable
     private static Entity pickTarget(Minecraft mc, EntityPlayerSP player) {
         RayTraceResult hit = mc.objectMouseOver;
-        if (hit instanceof EntityHitResult eh && eh.getType() == RayTraceResult.Type.ENTITY && eh.getEntity() instanceof AbstractKuva) {
-            return eh.getEntity();
+        if (hit != null && hit.typeOfHit == RayTraceResult.Type.ENTITY && hit.entityHit instanceof AbstractKuva) {
+            return hit.entityHit;
         }
         Entity best = null;
         double bestD = 16.0D * 16.0D;
-        for (Entity e : mc.world.entitiesForRendering()) {
+        for (Entity e : mc.world.loadedEntityList) {
             if (e instanceof AbstractKuva && e.isEntityAlive()) {
-                double d = e.distanceToSqr(player);
+                double d = e.getDistanceSq(player);
                 if (d < bestD) {
                     bestD = d;
                     best = e;

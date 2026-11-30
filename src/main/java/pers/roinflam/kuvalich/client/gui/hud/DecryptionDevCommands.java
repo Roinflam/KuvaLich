@@ -7,14 +7,13 @@ import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.StringArgumentTy
 import pers.roinflam.kuvalich.mc112.command.CommandSourceStack;
 import pers.roinflam.kuvalich.mc112.command.Commands;
 import pers.roinflam.kuvalich.mc112.text.Component;
-import net.minecraftforge.fml.relauncher.Side;
-import pers.roinflam.kuvalich.mc112.command.client.RegisterClientCommandsEvent;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import pers.roinflam.kuvalich.client.gui.screens.inventory.RequiemGateScreen;
 import pers.roinflam.kuvalich.network.packet.DecryptionHudPacket;
-import pers.roinflam.kuvalich.utils.Reference;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.mc112.command.client.ClientCommands;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 开发环境里的客户端调试命令（正式版不注册）：在本地直接驱动解密 HUD 和灭骸之扉的三角，截图、对时间轴用，不经过服务端
@@ -33,7 +32,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  *
  * <p>演示用的三枚密语固定是 Xata、Fass、Netra，已揭示 n 条就亮前 n 枚。</p>
  */
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Side.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class DecryptionDevCommands {
 
     private static final int[] DEMO = {6, 2, 4};
@@ -44,12 +43,19 @@ public final class DecryptionDevCommands {
     private DecryptionDevCommands() {
     }
 
+    private static boolean registered;
+
+    // 1.12.2：客户端指令树全局只有一棵、不随进世界重建，第一次进世界时挂一次。
     @SubscribeEvent
-    public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
-        if (FMLEnvironment.production) {
+    public static void onRegisterClientCommands(ClientPlayerNetworkEvent.LoggingIn event) {
+        if (registered || !Services.platform().isDevEnv()) {
             return;
         }
-        CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
+        registered = true;
+        ClientCommands.register(DecryptionDevCommands::register);
+    }
+
+    public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("kuvafxc").then(Commands.literal("decrypt")
                 .then(Commands.argument("progress", FloatArgumentType.floatArg(0.0F, 1.0F))
                         .then(Commands.argument("revealed", IntegerArgumentType.integer(0, 3)).executes(ctx -> progress(

@@ -4,25 +4,23 @@ import pers.roinflam.kuvalich.mc112.command.brigadier.CommandDispatcher;
 import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.IntegerArgumentType;
 import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.StringArgumentType;
 import pers.roinflam.kuvalich.mc112.command.brigadier.context.CommandContext;
-import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import org.lwjgl.opengl.Display;
 import pers.roinflam.kuvalich.mc112.command.CommandSourceStack;
 import pers.roinflam.kuvalich.mc112.command.Commands;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-import pers.roinflam.kuvalich.mc112.command.client.RegisterClientCommandsEvent;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import pers.roinflam.kuvalich.ephemera.EphemeraLook;
 import pers.roinflam.kuvalich.ephemera.EphemeraStateTable;
 import pers.roinflam.kuvalich.ephemera.EphemeraType;
-import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.Comparator;
 import java.util.List;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
+import pers.roinflam.kuvalich.mc112.command.client.ClientCommands;
+import pers.roinflam.kuvalich.platform.Services;
 
 /**
  * 开发环境里的客户端调试命令（正式版不注册），只改本地的状态表，不经服务端：
@@ -36,19 +34,25 @@ import java.util.List;
  *   <li>{@code /kuvafxc ephemera tier calm|full}：临时切到全开档对比，calm 回默认。</li>
  * </ul>
  */
-@SideOnly(Side.CLIENT)
-@Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Side.CLIENT)
+@EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class EphemeraDevCommands {
 
     private EphemeraDevCommands() {
     }
 
+    private static boolean registered;
+
+    // 1.12.2：客户端指令树全局只有一棵、不随进世界重建，第一次进世界时挂一次。
     @SubscribeEvent
-    public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
-        if (FMLEnvironment.production) {
+    public static void onRegisterClientCommands(ClientPlayerNetworkEvent.LoggingIn event) {
+        if (registered || !Services.platform().isDevEnv()) {
             return;
         }
-        CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
+        registered = true;
+        ClientCommands.register(EphemeraDevCommands::register);
+    }
+
+    public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("kuvafxc").then(Commands.literal("ephemera")
                 .then(Commands.literal("demo")
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
@@ -74,9 +78,9 @@ public final class EphemeraDevCommands {
                         .then(Commands.literal("calm").executes(ctx -> tier(ctx, null)))
                         .then(Commands.literal("full").executes(ctx -> tier(ctx, EphemeraTier.FULL_OPEN))))
                 .then(Commands.literal("view")
-                        .then(Commands.literal("first").executes(ctx -> view(ctx, CameraType.FIRST_PERSON)))
-                        .then(Commands.literal("back").executes(ctx -> view(ctx, CameraType.THIRD_PERSON_BACK)))
-                        .then(Commands.literal("front").executes(ctx -> view(ctx, CameraType.THIRD_PERSON_FRONT))))
+                        .then(Commands.literal("first").executes(ctx -> view(ctx, 0, "FIRST_PERSON")))
+                        .then(Commands.literal("back").executes(ctx -> view(ctx, 1, "THIRD_PERSON_BACK")))
+                        .then(Commands.literal("front").executes(ctx -> view(ctx, 2, "THIRD_PERSON_FRONT"))))
                 .then(Commands.literal("trace")
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .then(Commands.argument("frames", IntegerArgumentType.integer(1, 100000))
@@ -91,10 +95,9 @@ public final class EphemeraDevCommands {
                                 .executes(ctx -> {
                                     int lim = IntegerArgumentType.getInteger(ctx, "limit");
                                     Minecraft mc = Minecraft.getMinecraft();
-                                    mc.gameSettings.enableVsync().set(false);
-                                    mc.getWindow().updateVsync(false);
-                                    mc.gameSettings.framerateLimit().set(lim);
-                                    mc.getWindow().setFramerateLimit(lim);
+                                    mc.gameSettings.enableVsync = false;
+                                    Display.setVSyncEnabled(false);
+                                    mc.gameSettings.limitFramerate = lim;
                                     ctx.getSource().sendSuccess(() -> Component.literal("fps limit " + lim), false);
                                     return 1;
                                 })))
@@ -117,8 +120,9 @@ public final class EphemeraDevCommands {
         return 1;
     }
 
-    private static int view(CommandContext<CommandSourceStack> ctx, CameraType type) {
-        Minecraft.getMinecraft().gameSettings.setCameraType(type);
+    // 1.12.2 没有 CameraType，thirdPersonView 0 / 1 / 2 对应第一人称、背后、正面；回复照旧写枚举名
+    private static int view(CommandContext<CommandSourceStack> ctx, int thirdPersonView, String type) {
+        Minecraft.getMinecraft().gameSettings.thirdPersonView = thirdPersonView;
         ctx.getSource().sendSuccess(() -> Component.literal("view " + type), false);
         return 1;
     }
@@ -140,12 +144,12 @@ public final class EphemeraDevCommands {
             return 0;
         }
         int count = IntegerArgumentType.getInteger(ctx, "count");
-        List<EntityLivingBase> near = mc.world.getEntitiesWithinAABB(EntityLivingBase.class, mc.player.getEntityBoundingBox().inflate(48.0D),
+        List<EntityLivingBase> near = mc.world.getEntitiesWithinAABB(EntityLivingBase.class, mc.player.getEntityBoundingBox().grow(48.0D),
                 e -> e != mc.player);
-        near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(mc.player)));
+        near.sort(Comparator.comparingDouble(e -> e.getDistanceSq(mc.player)));
         int n = Math.min(count, near.size());
         for (int i = 0; i < n; i++) {
-            EphemeraStateTable.CLIENT.put(near.get(i).getId(), look(i, type, element));
+            EphemeraStateTable.CLIENT.put(near.get(i).getEntityId(), look(i, type, element));
         }
         ctx.getSource().sendSuccess(() -> Component.literal("ephemera on " + n + " entities"), false);
         return n;
@@ -160,7 +164,7 @@ public final class EphemeraDevCommands {
             ctx.getSource().sendFailure(Component.literal("unknown ephemera " + type));
             return 0;
         }
-        EphemeraStateTable.CLIENT.put(mc.player.getId(), look(0, type, element));
+        EphemeraStateTable.CLIENT.put(mc.player.getEntityId(), look(0, type, element));
         ctx.getSource().sendSuccess(() -> Component.literal("ephemera on self"), false);
         return 1;
     }

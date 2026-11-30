@@ -13,6 +13,7 @@ import pers.roinflam.kuvalich.mc112.command.CommandSourceStack;
 import pers.roinflam.kuvalich.mc112.command.Commands;
 import pers.roinflam.kuvalich.mc112.command.SharedSuggestionProvider;
 import pers.roinflam.kuvalich.mc112.command.EntityArgument;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -29,6 +30,7 @@ import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
+import pers.roinflam.kuvalich.forge.ForgeConfigEvents;
 import pers.roinflam.kuvalich.fx.ServerFxQueue;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.mercy.MercyState;
@@ -197,7 +199,8 @@ public final class NemesisCommand {
                 .then(ephemera.requires(NemesisCommand::admin))
                 .then(director.requires(NemesisCommand::admin))
                 .then(ledger.requires(NemesisCommand::admin))
-                .then(Commands.literal("inbox").executes(NemesisCommand::inbox)));
+                .then(Commands.literal("inbox").executes(NemesisCommand::inbox))
+                .then(Commands.literal("reload").requires(NemesisCommand::admin).executes(NemesisCommand::reload)));
     }
 
     public static boolean admin(CommandSourceStack source) {
@@ -254,7 +257,7 @@ public final class NemesisCommand {
         sb.append(", riddle stage=").append(card.getUnlockedCardStatus())
                 .append(", progress=").append(card.getDecryptionProgress()).append('/').append(card.getPointsRequired());
         if (card.hasLich()) {
-            long now = p.server.overworld().getTotalWorldTime();
+            long now = p.mcServer.getWorld(0).getTotalWorldTime();
             long cooldownLeft = Math.max(0L, card.getLichCooldownUntil() - now);
             sb.append(", name=").append(card.getLichName())
                     .append(", seed=").append(Long.toHexString(card.getLichSeed()))
@@ -270,13 +273,13 @@ public final class NemesisCommand {
                     .append(", paused=").append(card.isLichPaused());
             KuvaMasterEntity lich = view == null ? null : view.lich();
             if (lich != null) {
-                sb.append(", entity #").append(lich.getId()).append(" at ")
-                        .append(String.format(Locale.ROOT, "%.1f %.1f %.1f", lich.getX(), lich.getY(), lich.getZ()))
-                        .append(" in ").append(lich.level().dimension().location())
+                sb.append(", entity #").append(lich.getEntityId()).append(" at ")
+                        .append(String.format(Locale.ROOT, "%.1f %.1f %.1f", lich.posX, lich.posY, lich.posZ))
+                        .append(" in ").append(LichDirector.dimId(lich.world))
                         .append(", hp=").append(String.format(Locale.ROOT, "%.0f/%.0f", lich.getHealth(), lich.getMaxHealth()))
                         .append(", mercy=").append(lich.getMercyState());
             } else if (view != null && view.spawnAt() >= 0) {
-                long now2 = p.server.overworld().getTotalWorldTime();
+                long now2 = p.mcServer.getWorld(0).getTotalWorldTime();
                 sb.append(", appears in ").append(Math.max(0L, view.spawnAt() - now2)).append(" ticks");
             }
         }
@@ -346,7 +349,7 @@ public final class NemesisCommand {
         double len = Math.sqrt(look.x * look.x + look.z * look.z);
         double fx = len < 1.0E-4D ? -Mth.sin(p.rotationYaw * Mth.DEG_TO_RAD) : look.x / len;
         double fz = len < 1.0E-4D ? Mth.cos(p.rotationYaw * Mth.DEG_TO_RAD) : look.z / len;
-        BlockPos feet = new BlockPos(p.getX() + fx * DOWN_DISTANCE, p.getY(), p.getZ() + fz * DOWN_DISTANCE);
+        BlockPos feet = new BlockPos(p.posX + fx * DOWN_DISTANCE, p.posY, p.posZ + fz * DOWN_DISTANCE);
         if (!LichDirector.summonNow(p, SummonMode.FRONT, feet)) {
             return fail(ctx, "cannot summon " + card.getLichName() + " in front: state="
                     + LichDirector.stateOf(p) + ", or no room");
@@ -357,7 +360,7 @@ public final class NemesisCommand {
         }
         CommandSourceStack source = ctx.getSource();
         ServerFxQueue.schedule(DOWN_AFTER_APPEAR, p, () -> {
-            if (lich.isEntityAlive() && !lich.isRemoved() && !lich.isDeparting() && lich.getEncounterEnd() == null
+            if (lich.isEntityAlive() && !isRemoved(lich) && !lich.isDeparting() && lich.getEncounterEnd() == null
                     && !p.hasDisconnected()) {
                 downNow(source, p, lich);
             }
@@ -429,8 +432,8 @@ public final class NemesisCommand {
         LichLine line;
         if ("random".equalsIgnoreCase(name)) {
             // 随便挑一类（档案那一类除外），录通讯窗时一条条换着看
-            LichLine[] all = Arrays.stream(LichLine.values()).filter(l -> l != LichLine.ARCHIVE).toArray(new LichLine[0]);
-            line = all[p.getRandom().nextInt(all.length)];
+            LichLine[] all = Arrays.stream(LichLine.values()).filter(l -> l != LichLine.ARCHIVE).toArray(LichLine[]::new);
+            line = all[p.getRNG().nextInt(all.length)];
             if (index > 0) {
                 return fail(ctx, "random takes no index");
             }
@@ -556,9 +559,10 @@ public final class NemesisCommand {
         RequiemCard card = card(p);
         String warn = card != null && card.hasLich() ? " (warning: " + p.getGameProfile().getName()
                 + " already has a lich and cannot execute it)" : "";
-        return ok(ctx, "larvling #" + larvling.getId() + " at " + larvling.getPosition().toShortString()
+        return ok(ctx, "larvling #" + larvling.getEntityId() + " at " + shortString(larvling.getPosition())
                 + ", seed=" + Long.toHexString(larvling.getLichSeed()) + ", weapon=" + larvling.getWeaponIndex()
-                + (weapon == null ? "" : " " + new ItemStack(weapon).getDisplayName().getString()) + warn);
+                // 1.20.1 的 ItemStack.getDisplayName 自带方括号，1.12.2 只有名字
+                + (weapon == null ? "" : " [" + new ItemStack(weapon).getDisplayName() + "]") + warn);
     }
 
     private static int larvlingDue(CommandContext<CommandSourceStack> ctx, int seconds) throws CommandSyntaxException {
@@ -579,7 +583,7 @@ public final class NemesisCommand {
         if (larvling.getMercyState() == MercyState.NONE) {
             return fail(ctx, "larvling cannot go down right now (mercy disabled, leaving or dead)");
         }
-        return ok(ctx, "larvling #" + larvling.getId() + " is down for " + larvling.downedSeconds()
+        return ok(ctx, "larvling #" + larvling.getEntityId() + " is down for " + larvling.downedSeconds()
                 + "s, claimant=" + (larvling.getMercyQualified() == null ? "none" : larvling.getMercyQualified()));
     }
 
@@ -588,7 +592,7 @@ public final class NemesisCommand {
         if (size <= 0) {
             int min = ModConfig.KUVA_LICH.thrallSquadSizeMin.get();
             int max = Math.max(min, ModConfig.KUVA_LICH.thrallSquadSizeMax.get());
-            size = min + p.getRandom().nextInt(max - min + 1);
+            size = min + p.getRNG().nextInt(max - min + 1);
         }
         int placed = ThrallDirector.spawnSquad(p, size).size();
         if (placed == 0) {
@@ -620,8 +624,8 @@ public final class NemesisCommand {
             sb.append("disabled");
         } else if (lv.larvling() != null) {
             KuvaLarvlingEntity l = lv.larvling();
-            sb.append("out #").append(l.getId()).append(" at ").append(l.getPosition().toShortString())
-                    .append(", ").append(Math.round(Math.sqrt(l.distanceToSqr(p)))).append(" blocks away, mercy=")
+            sb.append("out #").append(l.getEntityId()).append(" at ").append(shortString(l.getPosition()))
+                    .append(", ").append(Math.round(Math.sqrt(l.getDistanceSq(p)))).append(" blocks away, mercy=")
                     .append(l.getMercyState()).append(", weapon=").append(l.getWeaponIndex());
         } else if (card.hasLich()) {
             sb.append("not needed (has lich)");
@@ -775,6 +779,21 @@ public final class NemesisCommand {
         }
         return ok(ctx, "settled generation " + f.generation() + " " + f.name() + " of " + name + " as " + as
                 + "; inbox " + PlayerLedger.inboxCount(p) + " items");
+    }
+
+    // 1.12.2：Forge 的 .cfg 不会自己热重载，三份配置一起重读
+    private static int reload(CommandContext<CommandSourceStack> ctx) {
+        ForgeConfigEvents.reloadNow();
+        return ok(ctx, "config reloaded");
+    }
+
+    // 1.12.2 没有 isRemoved：死了、或者已经不在世界里（区块卸掉也算）
+    private static boolean isRemoved(Entity e) {
+        return e.isDead || !e.isAddedToWorld();
+    }
+
+    private static String shortString(BlockPos pos) {
+        return pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
     }
 
     private static int ok(CommandContext<CommandSourceStack> ctx, String detail) {
