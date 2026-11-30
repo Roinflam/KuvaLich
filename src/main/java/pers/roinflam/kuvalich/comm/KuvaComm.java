@@ -96,7 +96,7 @@ public final class KuvaComm {
         if (lich == null) {
             return new LichNameAndLook(Component.translatable(CommSpeaker.LICH.nameKey()), LichLook.NONE);
         }
-        return new LichNameAndLook(lich.getDisplayName(),
-                new LichLook(lich.getUniqueID().hashCode(), -1, (byte) -1, lich.getId()));
+        return new LichNameAndLook(Component.fromVanilla(lich.getDisplayName()),
+                new LichLook(lich.getUniqueID().hashCode(), -1, (byte) -1, lich.getEntityId()));
     }
 }

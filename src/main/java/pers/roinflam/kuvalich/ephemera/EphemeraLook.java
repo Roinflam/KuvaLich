@@ -103,9 +103,9 @@ public @Desugar record EphemeraLook(String type, String element, int color1, int
         if (tag == null || EphemeraType.byId(tag.getString(EphemeraItem.TAG_TYPE)) == null) {
             return NONE;
         }
-        float scale = tag.contains(EphemeraItem.TAG_SCALE) ? tag.getFloat(EphemeraItem.TAG_SCALE) : 1.0F;
+        float scale = tag.hasKey(EphemeraItem.TAG_SCALE) ? tag.getFloat(EphemeraItem.TAG_SCALE) : 1.0F;
         return new EphemeraLook(tag.getString(EphemeraItem.TAG_TYPE), tag.getString(EphemeraItem.TAG_ELEMENT),
-                tag.getInt(EphemeraItem.TAG_COLOR1), tag.getInt(EphemeraItem.TAG_COLOR2),
-                tag.getInt(EphemeraItem.TAG_GRADIENT), scale, tag.getFloat(EphemeraItem.TAG_Y_OFFSET));
+                tag.getInteger(EphemeraItem.TAG_COLOR1), tag.getInteger(EphemeraItem.TAG_COLOR2),
+                tag.getInteger(EphemeraItem.TAG_GRADIENT), scale, tag.getFloat(EphemeraItem.TAG_Y_OFFSET));
     }
 }

@@ -6,12 +6,13 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.entity.EntityLivingBase;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.config.ModConfig;
-import pers.roinflam.kuvalich.mixin.SynchedEntityDataAccessor;
+import pers.roinflam.kuvalich.mc112.util.Reflect;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.ReflectionCache;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -31,6 +32,10 @@ public class LivingEntityUtil {
      * Cache: Entity Class -> Health Handling Info
      */
     private static final Map<Class<?>, HealthFieldInfo> HEALTH_FIELD_CACHE = new ConcurrentHashMap<>();
+
+    // 1.12.2 的 getAll() 给的是拷贝，试改血量得改实体自己的条目，只能反射这张表
+    private static final Field DATA_ENTRIES =
+            Reflect.field(EntityDataManager.class, "entries", "field_187234_c");
 
     /**
      * 血量处理方式枚举
@@ -127,7 +132,7 @@ public class LivingEntityUtil {
     public static void kill(@Nullable EntityLivingBase livingEntity, @Nonnull DamageSource damageSource) {
         if (livingEntity != null && livingEntity.isEntityAlive()) {
             damageHealthDirectly(livingEntity, livingEntity.getHealth());
-            livingEntity.die(damageSource);
+            livingEntity.onDeath(damageSource);
         }
     }
 
@@ -146,7 +151,7 @@ public class LivingEntityUtil {
      */
     @SuppressWarnings("unchecked")
     public static void damageHealthDirectly(EntityLivingBase entity, float damage) {
-        if (entity.isDeadOrDying()) {
+        if (entity.getHealth() <= 0.0F) {
             return;
         }
         // 倒地 / 处决中的玄骸和奴仆这时不受伤，血量停在 1；致死的那一下再调 die 也会被它自己拦下
@@ -198,7 +203,7 @@ public class LivingEntityUtil {
 
                 case VANILLA_FIELD:
                 case CUSTOM_FIELD:
-                    EntityDataManager entityData = entity.getEntityData();
+                    EntityDataManager entityData = entity.getDataManager();
                     DataParameter accessor = info.accessor;
 
                     if (info.isFloat) {
@@ -209,7 +214,7 @@ public class LivingEntityUtil {
                     break;
             }
         } catch (Exception e) {
-            LogUtil.error("应用伤害失败: " + entity.getName().getString() + " (方式: " + info.method + ")", e);
+            LogUtil.error("应用伤害失败: " + entity.getName() + " (方式: " + info.method + ")", e);
             // 降级处理 / Fallback
             entity.setHealth(targetHealth);
         }
@@ -271,14 +276,13 @@ public class LivingEntityUtil {
     @SuppressWarnings("unchecked")
     private static HealthFieldInfo bruteForceFindHealthField(EntityLivingBase entity, float currentHealth) {
         try {
-            EntityDataManager entityData = entity.getEntityData();
+            EntityDataManager entityData = entity.getDataManager();
 
             // 取所有EntityData字段 / Get all EntityData fields
-            Map<Integer, EntityDataManager.DataItem<?>> itemsById =
-                    ((SynchedEntityDataAccessor) entityData).kuvalich$getItemsById();
+            Map<Integer, EntityDataManager.DataEntry<?>> itemsById = Reflect.get(DATA_ENTRIES, entityData);
 
             // 遍历所有字段 / Iterate all fields
-            for (EntityDataManager.DataItem<?> item : itemsById.values()) {
+            for (EntityDataManager.DataEntry<?> item : itemsById.values()) {
                 Object value = item.getValue();
 
                 // 只检查Float和Double类型 / Only check Float and Double types
@@ -297,7 +301,7 @@ public class LivingEntityUtil {
 
                     try {
                         // 临时修改 / Temporary modification
-                        EntityDataManager.DataItem dataItem = item;
+                        EntityDataManager.DataEntry dataItem = item;
                         if (isFloat) {
                             dataItem.setValue(testValue);
                         } else {
@@ -313,12 +317,12 @@ public class LivingEntityUtil {
 
                         // 如果匹配，说明找到了真正的血量字段 / If matched, found the real field
                         if (matched) {
-                            return new HealthFieldInfo(DamageMethod.CUSTOM_FIELD, item.getAccessor(), isFloat);
+                            return new HealthFieldInfo(DamageMethod.CUSTOM_FIELD, item.getKey(), isFloat);
                         }
                     } catch (Exception e) {
                         // 恢复原值后继续 / Restore and continue
                         try {
-                            EntityDataManager.DataItem dataItem = item;
+                            EntityDataManager.DataEntry dataItem = item;
                             dataItem.setValue(originalValue);
                         } catch (Exception ignored) {
                         }
@@ -327,7 +331,7 @@ public class LivingEntityUtil {
             }
 
         } catch (Exception e) {
-            LogUtil.error("暴力查找血量字段失败: " + entity.getName().getString(), e);
+            LogUtil.error("暴力查找血量字段失败: " + entity.getName(), e);
         }
 
         return null;

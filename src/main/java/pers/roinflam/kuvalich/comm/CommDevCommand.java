@@ -12,12 +12,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.EntitySelectors;
 import pers.roinflam.kuvalich.bus.event.RegisterCommandsEvent;
 import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.bus.event.ServerStoppingEvent;
@@ -95,8 +93,8 @@ public final class CommDevCommand {
         EntityPlayerMP sp = ctx.getSource().getPlayerOrException();
         String key = StringArgumentType.getString(ctx, "key");
         EntityLivingBase lich = who == CommSpeaker.LICH ? pickLich(sp) : null;
-        Component lichName = lich != null ? lich.getDisplayName() : Component.translatable(CommSpeaker.LICH.nameKey());
-        send(sp, who, lich, Component.translatable(key, lichName, sp.getDisplayName()), flags);
+        Component lichName = lich != null ? Component.fromVanilla(lich.getDisplayName()) : Component.translatable(CommSpeaker.LICH.nameKey());
+        send(sp, who, lich, Component.translatable(key, lichName, Component.fromVanilla(sp.getDisplayName())), flags);
         return 1;
     }
 
@@ -127,7 +125,7 @@ public final class CommDevCommand {
         if (server == null) {
             return 0;
         }
-        long now = server.getTickCount();
+        long now = server.getTickCounter();
         UUID id = sp.getUniqueID();
         PENDING.removeIf(p -> p.player().equals(id));
         PENDING.add(new Pending(now, id, () -> withPlayer(server, id, p ->
@@ -143,7 +141,7 @@ public final class CommDevCommand {
     }
 
     private static void withPlayer(MinecraftServer server, UUID id, java.util.function.Consumer<EntityPlayerMP> action) {
-        EntityPlayerMP p = server.getPlayerList().getPlayer(id);
+        EntityPlayerMP p = server.getPlayerList().getPlayerByUUID(id);
         if (p != null) {
             action.accept(p);
         }
@@ -154,7 +152,7 @@ public final class CommDevCommand {
         if (PENDING.isEmpty()) {
             return;
         }
-        long now = event.getServer().getTickCount();
+        long now = event.getServer().getTickCounter();
         Iterator<Pending> it = PENDING.iterator();
         List<Runnable> due = new ArrayList<>(2);
         while (it.hasNext()) {
@@ -176,17 +174,38 @@ public final class CommDevCommand {
     @Nullable
     private static EntityLivingBase pickLich(EntityPlayerMP sp) {
         Vec3d eye = sp.getPositionEyes(1.0F);
-        Vec3d look = sp.getViewVector(1.0F);
+        Vec3d look = sp.getLook(1.0F);
         Vec3d end = eye.add(look.scale(PICK_RANGE));
-        RayTraceResult blockHit = sp.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, sp));
-        double blockDist = blockHit.getType() == RayTraceResult.Type.MISS ? Double.MAX_VALUE : eye.distanceTo(blockHit.getLocation());
-        AxisAlignedBB box = sp.getEntityBoundingBox().expand(look.scale(PICK_RANGE)).grow(1.0D);
-        EntityHitResult eh = ProjectileUtil.getEntityHitResult(sp.level(), sp, eye, end, box,
-                e -> e instanceof KuvaMasterEntity && e.isEntityAlive());
-        if (eh == null || eye.distanceTo(eh.getLocation()) > blockDist) {
+        RayTraceResult blockHit = sp.world.rayTraceBlocks(eye, end, false, true, false);
+        double blockDist = blockHit == null || blockHit.typeOfHit == RayTraceResult.Type.MISS ? Double.MAX_VALUE : eye.distanceTo(blockHit.hitVec);
+        AxisAlignedBB box = sp.getEntityBoundingBox().expand(look.x * PICK_RANGE, look.y * PICK_RANGE, look.z * PICK_RANGE).grow(1.0D);
+        RayTraceResult eh = pickEntity(sp, eye, end, box);
+        if (eh == null || eye.distanceTo(eh.hitVec) > blockDist) {
             return null;
         }
-        Entity e = eh.getEntity();
+        Entity e = eh.entityHit;
         return e instanceof EntityLivingBase le ? le : null;
+    }
+
+    // 1.12.2 没有 ClipContext / ProjectileUtil：方块用 rayTraceBlocks（没打中给 null），实体照 1.20.1 的
+    // getEntityHitResult 逐个拿碰撞箱加拾取半径和视线求交，取最近的
+    @Nullable
+    private static RayTraceResult pickEntity(EntityPlayerMP sp, Vec3d eye, Vec3d end, AxisAlignedBB box) {
+        Entity best = null;
+        Vec3d bestHit = null;
+        double bestDist = Double.MAX_VALUE;
+        for (Entity e : sp.world.getEntitiesInAABBexcluding(sp, box,
+                c -> c != null && EntitySelectors.NOT_SPECTATING.apply(c) && c.canBeCollidedWith())) {
+            RayTraceResult hit = e.getEntityBoundingBox().grow(e.getCollisionBorderSize()).calculateIntercept(eye, end);
+            if (hit != null) {
+                double d = eye.squareDistanceTo(hit.hitVec);
+                if (d < bestDist) {
+                    best = e;
+                    bestHit = hit.hitVec;
+                    bestDist = d;
+                }
+            }
+        }
+        return best == null ? null : new RayTraceResult(best, bestHit);
     }
 }

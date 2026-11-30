@@ -33,7 +33,8 @@ public final class CuriosCompat {
      */
     public static boolean isCuriosLoaded() {
         if (curiosLoaded == null) {
-            curiosLoaded = Services.platform().isModLoaded("curios");
+            // 1.12.2 没有 Curios，饰品栏由 Baubles 提供
+            curiosLoaded = Services.platform().isModLoaded("baubles");
         }
         return curiosLoaded;
     }
@@ -64,7 +65,7 @@ public final class CuriosCompat {
     }
 
     /**
-     * 引用 Curios 类型的那段放在平台壳里（Forge 的 {@code CuriosAccessor}），装了 Curios 才注入。
+     * 引用饰品栏类型的那段放在平台壳里（1.12.2 是 {@code BaublesAccessor}），装了才注入。
      */
     public static void setAccessor(BiFunction<EntityLivingBase, Integer, List<ItemStack>> accessor) {
         CuriosCompat.accessor = accessor;

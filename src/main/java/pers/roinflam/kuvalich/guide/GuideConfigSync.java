@@ -55,7 +55,7 @@ public final class GuideConfigSync {
         if (server == null) {
             return;
         }
-        server.execute(() -> {
+        server.addScheduledTask(() -> {
             GuideConfigSyncPacket.broadcast(server);
             LogUtil.debug("配置已重载，已向全服重新下发冒险指南配置快照: " + fileName);
         });

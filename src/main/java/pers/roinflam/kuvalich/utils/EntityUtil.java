@@ -4,10 +4,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 import net.minecraft.util.math.AxisAlignedBB;
+import pers.roinflam.kuvalich.mc112.util.Reflect;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
@@ -20,6 +22,8 @@ import java.util.function.Predicate;
  * Provides common methods for entity queries and attribute access
  */
 public class EntityUtil {
+
+    private static final Field FIRE = Reflect.field(Entity.class, "fire", "field_190534_ay");
 
     /**
      * 获取指定范围内的实体（立方体范围）
@@ -98,7 +102,8 @@ public class EntityUtil {
             double z,
             double y,
             @Nullable Predicate<? super T> predicate) {
-        return getNearbyEntities(clazz, entity.level(), entity.getPosition(), x, z, y, predicate);
+        // 1.12.2 的 getPosition() 把 y 加了 0.5，new BlockPos(entity) 才和 1.20.1 的 blockPosition() 一样直接取整
+        return getNearbyEntities(clazz, entity.world, new BlockPos(entity), x, z, y, predicate);
     }
 
     /**
@@ -133,7 +138,7 @@ public class EntityUtil {
         );
 
         // 1.20.1使用getEntitiesOfClass方法
-        return level.getEntitiesWithinAABB(clazz, aabb, predicate);
+        return level.getEntitiesWithinAABB(clazz, aabb, predicate == null ? null : predicate::test);
     }
 
     /**
@@ -148,8 +153,8 @@ public class EntityUtil {
      */
     public static int getFire(@Nonnull Entity entity) {
         try {
-            // 1.20.1中Entity类有公开的getRemainingFireTicks()方法
-            return entity.getRemainingFireTicks();
+            Integer fire = Reflect.get(FIRE, entity);
+            return fire == null ? -999 : fire;
         } catch (Exception e) {
             LogUtil.error("无法获取Entity燃烧时间", e);
             return -999;

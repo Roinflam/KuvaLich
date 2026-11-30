@@ -13,12 +13,11 @@ import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.world.WorldServer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.Entity;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
+import javax.annotation.Nullable;
+import net.minecraft.util.EntitySelectors;
 import pers.roinflam.kuvalich.bus.event.RegisterCommandsEvent;
 import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -130,28 +129,27 @@ public final class KuvaFxDevCommand {
         }
         // 找准星指着的东西：16 格内的实体优先，其次方块，都没有就以自己为原点
         Vec3d eye = sp.getPositionEyes(1.0F);
-        Vec3d look = sp.getViewVector(1.0F);
+        Vec3d look = sp.getLook(1.0F);
         Vec3d end = eye.add(look.scale(16.0D));
         WorldServer level = sp.getServerWorld();
-        RayTraceResult blockHit = level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, sp));
-        double blockDist = blockHit.getType() == RayTraceResult.Type.MISS ? Double.MAX_VALUE : eye.distanceTo(blockHit.getLocation());
-        AxisAlignedBB box = sp.getEntityBoundingBox().expand(look.scale(16.0D)).grow(1.0D);
-        EntityHitResult eh = ProjectileUtil.getEntityHitResult(level, sp, eye, end, box,
-                e -> !e.isSpectator() && e.isPickable());
+        RayTraceResult blockHit = level.rayTraceBlocks(eye, end, false, false, false);
+        double blockDist = blockHit == null || blockHit.typeOfHit == RayTraceResult.Type.MISS ? Double.MAX_VALUE : eye.distanceTo(blockHit.hitVec);
+        AxisAlignedBB box = sp.getEntityBoundingBox().expand(look.x * 16.0D, look.y * 16.0D, look.z * 16.0D).grow(1.0D);
+        RayTraceResult eh = pickEntity(sp, eye, end, box);
         Entity target = null;
-        Vec3d origin = sp.position().add(0.0D, sp.height * 0.5D, 0.0D);
-        if (eh != null && eye.distanceTo(eh.getLocation()) <= blockDist) {
-            target = eh.getEntity();
-            origin = target.position().add(0.0D, target.height * 0.5D, 0.0D);
+        Vec3d origin = sp.getPositionVector().addVector(0.0D, sp.height * 0.5D, 0.0D);
+        if (eh != null && eye.distanceTo(eh.hitVec) <= blockDist) {
+            target = eh.entityHit;
+            origin = target.getPositionVector().addVector(0.0D, target.height * 0.5D, 0.0D);
         } else if (blockDist != Double.MAX_VALUE) {
-            origin = blockHit.getLocation();
+            origin = blockHit.hitVec;
         }
 
         Route route = routeOf(id);
         switch (route.mode()) {
             case TRACKING -> KuvaFx.tracking(target != null ? target : sp, id, a, b);
             case NEAR -> KuvaFx.near(level, origin, route.radius(), id,
-                    route.entity() && target != null ? target.getId() : -1, a, b);
+                    route.entity() && target != null ? target.getEntityId() : -1, a, b);
             case PLAYER -> KuvaFx.player(sp, id, origin, -1, a, b);
         }
         src.sendSuccess(() -> Component.literal("fx " + id + " (" + route.mode() + ") a=" + a + " b=" + b), false);
@@ -169,5 +167,27 @@ public final class KuvaFxDevCommand {
                 Thread.currentThread().interrupt();
             }
         }
+    }
+
+    // 1.12.2 没有 ClipContext / ProjectileUtil：方块用 rayTraceBlocks（没打中给 null），实体照 1.20.1 的
+    // getEntityHitResult 逐个拿碰撞箱加拾取半径和视线求交，取最近的
+    @Nullable
+    private static RayTraceResult pickEntity(EntityPlayerMP sp, Vec3d eye, Vec3d end, AxisAlignedBB box) {
+        Entity best = null;
+        Vec3d bestHit = null;
+        double bestDist = Double.MAX_VALUE;
+        for (Entity e : sp.world.getEntitiesInAABBexcluding(sp, box,
+                c -> c != null && EntitySelectors.NOT_SPECTATING.apply(c) && c.canBeCollidedWith())) {
+            RayTraceResult hit = e.getEntityBoundingBox().grow(e.getCollisionBorderSize()).calculateIntercept(eye, end);
+            if (hit != null) {
+                double d = eye.squareDistanceTo(hit.hitVec);
+                if (d < bestDist) {
+                    best = e;
+                    bestHit = hit.hitVec;
+                    bestDist = d;
+                }
+            }
+        }
+        return best == null ? null : new RayTraceResult(best, bestHit);
     }
 }

@@ -46,8 +46,9 @@ public class EphemeraItem extends Item {
     /** 三个通道里最亮的那个至少到这个值，免得调成黑色看不见 */
     public static final int MIN_BRIGHTNESS = 0x40;
 
-    public EphemeraItem(Properties properties) {
-        super(properties.stacksTo(1));
+    // 1.12.2 没有 Item.Properties，叠堆上限直接设
+    public EphemeraItem() {
+        setMaxStackSize(1);
     }
 
     public static ItemStack create(EphemeraType type, String element, String origin) {
@@ -136,12 +137,12 @@ public class EphemeraItem extends Item {
             putOrRemove(tag, TAG_COLOR2, clampColor(color2), def);
             putOrRemove(tag, TAG_GRADIENT, clampGradient(gradient), GRADIENT_OFF);
             if (s == 1.0F) {
-                tag.remove(TAG_SCALE);
+                tag.removeTag(TAG_SCALE);
             } else {
                 tag.setFloat(TAG_SCALE, s);
             }
             if (y == 0.0F) {
-                tag.remove(TAG_Y_OFFSET);
+                tag.removeTag(TAG_Y_OFFSET);
             } else {
                 tag.setFloat(TAG_Y_OFFSET, y);
             }
@@ -150,7 +151,7 @@ public class EphemeraItem extends Item {
 
     private static void putOrRemove(NBTTagCompound tag, String key, int value, int def) {
         if (value == def) {
-            tag.remove(key);
+            tag.removeTag(key);
         } else {
             tag.setInteger(key, value);
         }
@@ -242,10 +243,20 @@ public class EphemeraItem extends Item {
         return Component.literal("■").withStyle(s -> s.withColor(TextColor.fromRgb(rgb)));
     }
 
-    @Override
     public void appendHoverText(@Nonnull ItemStack stack, @Nullable World level, @Nonnull List<Component> tooltip,
                                 @Nonnull ITooltipFlag flag) {
         tooltip.addAll(tooltipLines(stack));
+    }
+
+    // 1.12.2 的提示框收的是带格式码的字符串，RGB 在这里落到 16 色；只在客户端调到
+    @Override
+    public void addInformation(@Nonnull ItemStack stack, @Nullable World level, @Nonnull List<String> tooltip,
+                               @Nonnull ITooltipFlag flag) {
+        List<Component> lines = new ArrayList<>();
+        appendHoverText(stack, level, lines, flag);
+        for (Component line : lines) {
+            tooltip.add(line.toVanilla().getFormattedText());
+        }
     }
 
     @Override

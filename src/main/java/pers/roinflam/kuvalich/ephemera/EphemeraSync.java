@@ -48,7 +48,7 @@ public final class EphemeraSync {
             return false;
         }
         LAST_SENT.put(player.getUniqueID(), now);
-        EphemeraStatePacket msg = new EphemeraStatePacket(player.getId(), now);
+        EphemeraStatePacket msg = new EphemeraStatePacket(player.getEntityId(), now);
         send(() -> KuvaNet.toTrackingAndSelf(player, msg));
         return true;
     }
@@ -76,8 +76,8 @@ public final class EphemeraSync {
 
     @SubscribeEvent(order = 5)
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity().level().isClientSide()
-                || !(event.getEntity() instanceof EntityPlayerMP player) || player.tickCount % POLL_TICKS != 0) {
+        if (event.getEntity().world.isRemote
+                || !(event.getEntity() instanceof EntityPlayerMP player) || player.ticksExisted % POLL_TICKS != 0) {
             return;
         }
         poll(player);
@@ -96,7 +96,7 @@ public final class EphemeraSync {
         if (look.isNone()) {
             return false;
         }
-        EphemeraStatePacket msg = new EphemeraStatePacket(target.getId(), look);
+        EphemeraStatePacket msg = new EphemeraStatePacket(target.getEntityId(), look);
         send(() -> KuvaNet.toPlayer(viewer, msg));
         return true;
     }

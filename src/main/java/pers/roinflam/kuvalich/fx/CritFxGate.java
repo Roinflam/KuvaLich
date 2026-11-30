@@ -40,12 +40,12 @@ public final class CritFxGate {
      * @param tier 1 = 黄、2 = 橙、3 = 红
      */
     public static void tryEmit(EntityLivingBase attacker, EntityLivingBase hurter, int tier) {
-        if (attacker == null || hurter == null || hurter.level().isRemote || tier < 1 || tier > 3) {
+        if (attacker == null || hurter == null || hurter.world.isRemote || tier < 1 || tier > 3) {
             return;
         }
-        Pending cur = PENDING.get(attacker.getId());
+        Pending cur = PENDING.get(attacker.getEntityId());
         if (cur == null || tier > cur.tier()) {
-            PENDING.put(attacker.getId(), new Pending(hurter, tier));
+            PENDING.put(attacker.getEntityId(), new Pending(hurter, tier));
         }
     }
 
@@ -60,7 +60,7 @@ public final class CritFxGate {
                         Long.MIN_VALUE / 2, 0L});
                 s[3] = tick;
                 int i = p.tier() - 1;
-                if (tick - s[i] < MIN_GAP[i] || p.hurter().isRemoved()) {
+                if (tick - s[i] < MIN_GAP[i] || p.hurter().isDead) {
                     continue;
                 }
                 s[i] = tick;

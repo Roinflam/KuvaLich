@@ -80,7 +80,7 @@ public final class PlayerFeedback {
      * @param args   译文参数
      */
     public static void speech(EntityPlayer player, int rgb, String key, Object... args) {
-        player.sendSystemMessage(translate(rgb, key, args));
+        player.sendMessage(translate(rgb, key, args).toVanilla());
     }
 
     /**
@@ -102,9 +102,9 @@ public final class PlayerFeedback {
         }
         Component line = translate(rgb, key, args);
         if ((flags & NoticePacket.CHAT) != 0) {
-            player.sendSystemMessage(line);
+            player.sendMessage(line.toVanilla());
         } else {
-            player.sendStatusMessage(line, true);
+            player.sendStatusMessage(line.toVanilla(), true);
         }
     }
 

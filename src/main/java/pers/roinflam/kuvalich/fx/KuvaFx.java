@@ -27,11 +27,11 @@ public final class KuvaFx {
      * 发给追踪这只实体的玩家（实体是玩家时也发给本人）。演出原点取实体的身体中心，效果包的 entity 字段就是这只实体
      */
     public static void tracking(Entity e, FxId id, int a, int b) {
-        if (e == null || e.level().isRemote || !KuvaNet.ready()) {
+        if (e == null || e.world.isRemote || !KuvaNet.ready()) {
             return;
         }
-        Vec3d c = e.position().add(0.0D, e.height * 0.5D, 0.0D);
-        KuvaFxPacket pkt = new KuvaFxPacket(id.id, e.getId() + 1, (float) c.x, (float) c.y, (float) c.z, a, b);
+        Vec3d c = e.getPositionVector().addVector(0.0D, e.height * 0.5D, 0.0D);
+        KuvaFxPacket pkt = new KuvaFxPacket(id.id, e.getEntityId() + 1, (float) c.x, (float) c.y, (float) c.z, a, b);
         KuvaNet.toTrackingAndSelf(e, pkt);
     }
 
@@ -51,7 +51,7 @@ public final class KuvaFx {
 
     /** 同上，实体直接传对象（可以为 null，表示没有） */
     public static void near(WorldServer lvl, Vec3d p, double radius, FxId id, @Nullable Entity entity, int a, int b) {
-        near(lvl, p, radius, id, entity == null ? -1 : entity.getId(), a, b);
+        near(lvl, p, radius, id, entity == null ? -1 : entity.getEntityId(), a, b);
     }
 
     /**

@@ -34,11 +34,11 @@ public final class ModuleRevealFx {
      */
     public static void send(EntityPlayer player, ItemStack module) {
         if (!(player instanceof EntityPlayerMP sp) || module == null || module.isEmpty()
-                || !(sp.level() instanceof WorldServer sl)) {
+                || !(sp.world instanceof WorldServer sl)) {
             return;
         }
         Vec3d look = sp.getLookVec();
-        Vec3d at = sp.getPositionEyes(1.0F).add(look.x * 0.6D, look.y * 0.6D - 0.35D, look.z * 0.6D);
+        Vec3d at = sp.getPositionEyes(1.0F).addVector(look.x * 0.6D, look.y * 0.6D - 0.35D, look.z * 0.6D);
         KuvaFx.near(sl, at, RANGE, FxId.MODULE_REVEAL, sp, rarityOf(module.getItem()), 0);
     }
 

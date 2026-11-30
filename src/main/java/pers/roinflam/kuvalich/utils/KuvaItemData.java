@@ -1,9 +1,12 @@
 package pers.roinflam.kuvalich.utils;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTBase;
+import net.minecraft.nbt.CompressedStreamTools;
+import net.minecraft.util.text.TextFormatting;
+import pers.roinflam.kuvalich.mc112.text.Style;
+import pers.roinflam.kuvalich.mc112.text.TranslatableContents;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.item.ItemStack;
 import javax.annotation.Nullable;
@@ -13,6 +16,8 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -37,23 +42,23 @@ public final class KuvaItemData {
 
     public static boolean has(ItemStack stack, String key) {
         NBTTagCompound tag = stack.getTagCompound();
-        return tag != null && tag.contains(key);
+        return tag != null && tag.hasKey(key);
     }
 
-    /** {@code tagType} 是 {@link Tag} 里的类型号，数值类不分具体类型时用 {@link Tag#TAG_ANY_NUMERIC} */
+    /** {@code tagType} 是 {@link Constants.NBT} 里的类型号，数值类不分具体类型时用 {@link Constants.NBT#TAG_ANY_NUMERIC} */
     public static boolean has(ItemStack stack, String key, int tagType) {
         NBTTagCompound tag = stack.getTagCompound();
-        return tag != null && tag.contains(key, tagType);
+        return tag != null && tag.hasKey(key, tagType);
     }
 
     public static boolean has(ItemStack stack, String sub, String key) {
         NBTTagCompound tag = sub(stack, sub);
-        return tag != null && tag.contains(key);
+        return tag != null && tag.hasKey(key);
     }
 
     public static boolean has(ItemStack stack, String sub, String key, int tagType) {
         NBTTagCompound tag = sub(stack, sub);
-        return tag != null && tag.contains(key, tagType);
+        return tag != null && tag.hasKey(key, tagType);
     }
 
     // 读：顶层键
@@ -108,7 +113,7 @@ public final class KuvaItemData {
         return tag == null ? new NBTTagCompound() : tag.copy();
     }
 
-    /** 顶层列表的副本，{@code elementType} 同 {@link CompoundTag#getList}；没有或元素类型不符给空列表 */
+    /** 顶层列表的副本，{@code elementType} 同 {@link NBTTagCompound#getTagList}；没有或元素类型不符给空列表 */
     public static NBTTagList getListCopy(ItemStack stack, String key, int elementType) {
         NBTTagCompound tag = stack.getTagCompound();
         return tag == null ? new NBTTagList() : tag.getTagList(key, elementType).copy();
@@ -126,7 +131,7 @@ public final class KuvaItemData {
      *   base/item/AbstractModule.java            getAttributes（每 tick 按卡读词条列表）
      */
     /**
-     * 物品没有 tag 时直接给 {@code ifAbsent}，不建。回调的返回值不许是 {@link Tag}，
+     * 物品没有 tag 时直接给 {@code ifAbsent}，不建。回调的返回值不许是 {@link NBTBase}，
      * 别把原 tag 或它的子 tag 带出去。
      */
     public static <T> T readRaw(ItemStack stack, Function<NBTTagCompound, T> reader, T ifAbsent) {
@@ -145,7 +150,7 @@ public final class KuvaItemData {
 
     /** 在物品的 tag 上改（没有就建） */
     public static void update(ItemStack stack, Consumer<NBTTagCompound> edit) {
-        edit.accept(stack.getOrCreateTag());
+        edit.accept(orCreateTag(stack));
     }
 
     /**
@@ -153,10 +158,10 @@ public final class KuvaItemData {
      * 改空了也照样挂着，{@code kuvalich_weaponModules} 这类键是拿「有没有」当判据的。
      */
     public static void updateSub(ItemStack stack, String sub, Consumer<NBTTagCompound> edit) {
-        NBTTagCompound tag = stack.getOrCreateTag();
+        NBTTagCompound tag = orCreateTag(stack);
         NBTTagCompound child = tag.getCompoundTag(sub);
         edit.accept(child);
-        tag.put(sub, child);
+        tag.setTag(sub, child);
     }
 
     /** 删顶层键；物品没有 tag 就什么都不做，不建 */
@@ -166,7 +171,7 @@ public final class KuvaItemData {
             return;
         }
         for (String key : keys) {
-            tag.remove(key);
+            tag.removeTag(key);
         }
     }
 
@@ -177,13 +182,14 @@ public final class KuvaItemData {
             return;
         }
         for (String key : keys) {
-            tag.remove(key);
+            tag.removeTag(key);
         }
     }
 
     /**
      * 把物品现有的 tag 原样再 setTag 一次。setTag 会顺带把耐久归一（补上 {@code Damage}）、
      * 跑一遍物品自己的 verifyTagAfterLoad，有几处写方法以前一直这么收尾，留着保持一样。
+     * 1.12.2：耐久不在 tag 里，setTagCompound 只是挂回去，等于什么都不做。
      */
     public static void reattach(ItemStack stack) {
         stack.setTagCompound(stack.getTagCompound());
@@ -191,18 +197,88 @@ public final class KuvaItemData {
 
     // 名字
 
+    /*
+     * 1.12.2 的 display.Name 是纯字符串，不是 JSON 文本。名字是不带参数、不带样式的单个翻译键时写 display.LocName，
+     * 由各端按自己的语言现翻（2.0.0 的随机卡就是这么存的）；别的转成带 § 格式码的字符串写进 Name，RGB 就近落 16 色。
+     * 两个键同时只留一个。
+     */
     public static boolean hasName(ItemStack stack) {
-        return stack.hasCustomHoverName();
+        NBTTagCompound display = sub(stack, "display");
+        return display != null && (display.hasKey("Name", Constants.NBT.TAG_STRING)
+                || display.hasKey("LocName", Constants.NBT.TAG_STRING));
     }
 
     /** 自定义名字；没有给 null（不会退回物品默认名） */
     public static @Nullable Component getName(ItemStack stack) {
-        return stack.hasCustomHoverName() ? stack.getDisplayName() : null;
+        NBTTagCompound display = sub(stack, "display");
+        if (display == null) {
+            return null;
+        }
+        if (display.hasKey("Name", Constants.NBT.TAG_STRING)) {
+            return Component.literal(display.getString("Name"));
+        }
+        if (display.hasKey("LocName", Constants.NBT.TAG_STRING)) {
+            return Component.translatable(display.getString("LocName"));
+        }
+        return null;
     }
 
     /** 传 null 是去掉自定义名字 */
     public static void setName(ItemStack stack, @Nullable Component name) {
-        stack.setHoverName(name);
+        // 和 1.20.1 的 setHoverName 一样：去名字时 display 也照建，不顺手清掉空的 display
+        NBTTagCompound display = stack.getOrCreateSubCompound("display");
+        display.removeTag("Name");
+        display.removeTag("LocName");
+        if (name == null) {
+            return;
+        }
+        if (name.getContents() instanceof TranslatableContents tc && tc.getArgs().length == 0
+                && name.getSiblings().isEmpty() && name.getStyle().isEmpty()) {
+            display.setString("LocName", tc.getKey());
+        } else {
+            display.setString("Name", legacyText(name));
+        }
+    }
+
+    private static String legacyText(Component name) {
+        StringBuilder out = new StringBuilder();
+        boolean[] styled = {false};
+        name.visit((style, text) -> {
+            if (text.isEmpty()) {
+                return Optional.empty();
+            }
+            String codes = legacyCodes(style);
+            if (styled[0]) {
+                out.append(TextFormatting.RESET);
+            }
+            out.append(codes).append(text);
+            styled[0] = !codes.isEmpty();
+            return Optional.empty();
+        }, Style.EMPTY);
+        return out.toString();
+    }
+
+    private static String legacyCodes(Style style) {
+        StringBuilder codes = new StringBuilder();
+        if (style.getColor() != null) {
+            codes.append(style.getColor().toLegacy());
+        }
+        if (style.isObfuscated()) {
+            codes.append(TextFormatting.OBFUSCATED);
+        }
+        if (style.isBold()) {
+            codes.append(TextFormatting.BOLD);
+        }
+        if (style.isStrikethrough()) {
+            codes.append(TextFormatting.STRIKETHROUGH);
+        }
+        if (style.isUnderlined()) {
+            codes.append(TextFormatting.UNDERLINE);
+        }
+        if (style.isItalic()) {
+            codes.append(TextFormatting.ITALIC);
+        }
+        return codes.toString();
     }
 
     // 身份、比较、剥离
@@ -217,10 +293,10 @@ public final class KuvaItemData {
 
     /** 两件物品的数据算不算同一种（能不能叠）：没有 tag 和空 tag 算同一种，能力也要兼容 */
     public static boolean sameData(ItemStack a, ItemStack b) {
-        if (a.hasTagCompound() != b.hasTagCompound()) {
+        if (hasTag(a) != hasTag(b)) {
             return false;
         }
-        return (!a.hasTagCompound() || a.getTagCompound().equals(b.getTagCompound())) && capsCompatible(a, b);
+        return (!hasTag(a) || a.getTagCompound().equals(b.getTagCompound())) && capsCompatible(a, b);
     }
 
     /** 去掉全部数据的副本 */
@@ -238,8 +314,9 @@ public final class KuvaItemData {
         }
         try {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            tag.write(new DataOutputStream(bytes));
-            return bytes.size();
+            CompressedStreamTools.write(tag, new DataOutputStream(bytes));
+            // 1.12.2 的 write 只有包内可见，这里写的带类型号和空名字头（1 + 2 字节），减掉才和 1.20.1 的 tag.write 一样
+            return bytes.size() - 3;
         } catch (IOException e) {
             return Integer.MAX_VALUE;
         }
@@ -248,8 +325,15 @@ public final class KuvaItemData {
     // 比较：原版口径、能力
 
     /** 原版 isSameItemSameTags：没有 tag 和空 tag 不算同一种，不比能力 */
+    // 1.12.2：同一种物品还要比 metadata（1.20.1 拍平以后 metadata 拆成了不同的物品，耐久挪进了 tag）
     public static boolean sameItemSameData(ItemStack a, ItemStack b) {
-        return ItemStack.isSameItemSameTags(a, b);
+        if (a.getItem() != b.getItem()) {
+            return false;
+        }
+        if (a.isEmpty() && b.isEmpty()) {
+            return true;
+        }
+        return a.getMetadata() == b.getMetadata() && Objects.equals(a.getTagCompound(), b.getTagCompound());
     }
 
     // 两件物品的附加数据（Forge 的能力）能不能叠，由平台在入口里注入：Forge 是 areCapsCompatible，Fabric 一律兼容。
@@ -273,16 +357,15 @@ public final class KuvaItemData {
      * {@code sub} 里 {@code key} 这个列表逐条读出来，每条带结果；没有这个列表时给空表。
      * 读不出的那条带着原始 tag，调用方存回去时要原样写回。
      */
-    public static List<KuvaStackIO.Loaded> readStacks(ItemStack stack, String sub, String key,
-                                                      HolderLookup.Provider regs) {
+    public static List<KuvaStackIO.Loaded> readStacks(ItemStack stack, String sub, String key) {
         NBTTagCompound child = sub(stack, sub);
-        if (child == null || !child.contains(key)) {
+        if (child == null || !child.hasKey(key)) {
             return Compat.listOf();
         }
         NBTTagList list = child.getTagList(key, Constants.NBT.TAG_COMPOUND);
-        List<KuvaStackIO.Loaded> out = new ArrayList<>(list.size());
-        for (int i = 0; i < list.size(); i++) {
-            out.add(KuvaStackIO.load(list.getCompoundTag(i), regs));
+        List<KuvaStackIO.Loaded> out = new ArrayList<>(list.tagCount());
+        for (int i = 0; i < list.tagCount(); i++) {
+            out.add(KuvaStackIO.load(list.getCompoundTagAt(i)));
         }
         return out;
     }
@@ -290,13 +373,12 @@ public final class KuvaItemData {
     /**
      * 整个换掉 {@code sub} 里的 {@code key} 列表，同层别的键不动。先全部序列化完再改物品，中途抛了物品不变
      */
-    public static void writeStacks(ItemStack stack, String sub, String key, List<KuvaStackIO.Loaded> slots,
-                                   HolderLookup.Provider regs) {
+    public static void writeStacks(ItemStack stack, String sub, String key, List<KuvaStackIO.Loaded> slots) {
         NBTTagList list = new NBTTagList();
         for (KuvaStackIO.Loaded slot : slots) {
-            list.add(KuvaStackIO.save(slot, regs));
+            list.appendTag(KuvaStackIO.save(slot));
         }
-        updateSub(stack, sub, child -> child.put(key, list));
+        updateSub(stack, sub, child -> child.setTag(key, list));
         reattach(stack);
     }
 
@@ -304,7 +386,7 @@ public final class KuvaItemData {
 
     /** 物品带不带数据；空 tag 也算带 */
     public static boolean hasData(ItemStack stack) {
-        return stack.hasTagCompound();
+        return hasTag(stack);
     }
 
     /** 整份数据的副本；没有给空 compound */
@@ -315,31 +397,46 @@ public final class KuvaItemData {
 
     // 内部
 
+    // 1.20.1 的 hasTag：空 tag 不算有；1.12.2 的 hasTagCompound 只看是不是 null
+    private static boolean hasTag(ItemStack stack) {
+        NBTTagCompound tag = stack.getTagCompound();
+        return !stack.isEmpty() && tag != null && !tag.hasNoTags();
+    }
+
+    private static NBTTagCompound orCreateTag(ItemStack stack) {
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag == null) {
+            tag = new NBTTagCompound();
+            stack.setTagCompound(tag);
+        }
+        return tag;
+    }
+
     private static @Nullable NBTTagCompound sub(ItemStack stack, String sub) {
         NBTTagCompound tag = stack.getTagCompound();
-        if (tag == null || !tag.contains(sub, Constants.NBT.TAG_COMPOUND)) {
+        if (tag == null || !tag.hasKey(sub, Constants.NBT.TAG_COMPOUND)) {
             return null;
         }
         return tag.getCompoundTag(sub);
     }
 
     private static int intOf(@Nullable NBTTagCompound tag, String key, int def) {
-        return tag != null && tag.contains(key, Constants.NBT.TAG_ANY_NUMERIC) ? tag.getInt(key) : def;
+        return tag != null && tag.hasKey(key, Constants.NBT.TAG_ANY_NUMERIC) ? tag.getInteger(key) : def;
     }
 
     private static float floatOf(@Nullable NBTTagCompound tag, String key, float def) {
-        return tag != null && tag.contains(key, Constants.NBT.TAG_ANY_NUMERIC) ? tag.getFloat(key) : def;
+        return tag != null && tag.hasKey(key, Constants.NBT.TAG_ANY_NUMERIC) ? tag.getFloat(key) : def;
     }
 
     private static double doubleOf(@Nullable NBTTagCompound tag, String key, double def) {
-        return tag != null && tag.contains(key, Constants.NBT.TAG_ANY_NUMERIC) ? tag.getDouble(key) : def;
+        return tag != null && tag.hasKey(key, Constants.NBT.TAG_ANY_NUMERIC) ? tag.getDouble(key) : def;
     }
 
     private static boolean booleanOf(@Nullable NBTTagCompound tag, String key, boolean def) {
-        return tag != null && tag.contains(key, Constants.NBT.TAG_ANY_NUMERIC) ? tag.getBoolean(key) : def;
+        return tag != null && tag.hasKey(key, Constants.NBT.TAG_ANY_NUMERIC) ? tag.getBoolean(key) : def;
     }
 
     private static String stringOf(@Nullable NBTTagCompound tag, String key, String def) {
-        return tag != null && tag.contains(key, Constants.NBT.TAG_STRING) ? tag.getString(key) : def;
+        return tag != null && tag.hasKey(key, Constants.NBT.TAG_STRING) ? tag.getString(key) : def;
     }
 }

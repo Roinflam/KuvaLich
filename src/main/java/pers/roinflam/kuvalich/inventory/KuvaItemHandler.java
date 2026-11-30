@@ -160,7 +160,8 @@ public class KuvaItemHandler {
      * 这点和原版 isSameItemSameTags 不一样，所以不能拿它代替。
      */
     public static boolean canItemStacksStack(@Nonnull ItemStack a, @Nonnull ItemStack b) {
-        if (a.isEmpty() || !ItemStack.isSameItem(a, b))
+        // 1.12.2：metadata 和耐久不在 tag 里，同一种要连它一起比（Forge 1.12.2 这里用的也是 isItemEqual）
+        if (a.isEmpty() || !a.isItemEqual(b))
             return false;
 
         return KuvaItemData.sameData(a, b);

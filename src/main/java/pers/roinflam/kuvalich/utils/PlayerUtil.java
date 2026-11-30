@@ -3,7 +3,7 @@ package pers.roinflam.kuvalich.utils;
 import net.minecraft.init.MobEffects;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.world.entity.MobType;
+import net.minecraft.entity.EnumCreatureAttribute;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -28,27 +28,27 @@ public class PlayerUtil {
     public static float getAttackDamage(EntityPlayer player, Entity targetEntity) {
         // 1.12.2: getEntityAttribute(ATTACK_DAMAGE).getAttributeValue()
         // 1.20.1: getAttributeValue(ATTACK_DAMAGE)
-        float damage = (float) player.getAttributeValue(SharedMonsterAttributes.ATTACK_DAMAGE);
+        float damage = (float) player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
 
         // 附魔额外伤害（API重命名但逻辑一致）
         // 1.12.2: getModifierForCreature() → 1.20.1: getDamageBonus()
         float otherDamage = 0;
         if (targetEntity instanceof EntityLivingBase livingEntity) {
-            otherDamage = EnchantmentHelper.getDamageBonus(
+            otherDamage = EnchantmentHelper.getModifierForCreature(
                     player.getHeldItemMainhand(),
-                    livingEntity.getMobType()
+                    livingEntity.getCreatureAttribute()
             );
         } else {
-            otherDamage = EnchantmentHelper.getDamageBonus(
+            otherDamage = EnchantmentHelper.getModifierForCreature(
                     player.getHeldItemMainhand(),
-                    MobType.UNDEFINED
+                    EnumCreatureAttribute.UNDEFINED
             );
         }
 
         // 暴击判定（与1.12.2完全一致）
         boolean isCriticalHit = player.fallDistance > 0.0F
-                && !player.onGround()
-                && !player.onClimbable()
+                && !player.onGround
+                && !player.isOnLadder()
                 && !player.isInWater()
                 && !player.isPotionActive(MobEffects.BLINDNESS)
                 && !player.isRiding()

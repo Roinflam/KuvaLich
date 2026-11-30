@@ -41,8 +41,8 @@ public class KuvaWeaponUtil {
         ItemStack itemStack = new ItemStack(item);
 
         KuvaItemData.updateSub(itemStack, Reference.MOD_ID, kuvalich -> {
-            kuvalich.putString("Type", type);
-            kuvalich.putInt("Number", number);
+            kuvalich.setString("Type", type);
+            kuvalich.setInteger("Number", number);
         });
 
         if (item instanceof AbstractKuvaWeapon) {
@@ -65,7 +65,7 @@ public class KuvaWeaponUtil {
      * Set weapon element type
      */
     public static void setType(ItemStack itemStack, String type) {
-        KuvaItemData.updateSub(itemStack, Reference.MOD_ID, kuvalich -> kuvalich.putString("Type", type));
+        KuvaItemData.updateSub(itemStack, Reference.MOD_ID, kuvalich -> kuvalich.setString("Type", type));
     }
 
     /**
@@ -135,7 +135,7 @@ public class KuvaWeaponUtil {
      * Set weapon level
      */
     public static void setNumber(ItemStack itemStack, int number) {
-        KuvaItemData.updateSub(itemStack, Reference.MOD_ID, kuvalich -> kuvalich.putInt("Number", number));
+        KuvaItemData.updateSub(itemStack, Reference.MOD_ID, kuvalich -> kuvalich.setInteger("Number", number));
     }
 
     /**

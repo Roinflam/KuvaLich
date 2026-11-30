@@ -41,6 +41,9 @@ import pers.roinflam.kuvalich.world.inventory.RequiemMenuLogoutGuard;
  * <p>所以「有空间」严格等价于这两个方法有一个返回非 -1。两者都是 public，
  * 不需要反射也不需要 mixin。</p>
  *
+ * <p>1.12.2：两个方法叫 {@code storeItemStack} / {@code getFirstEmptyStack}；{@code addItemStackToInventory}
+ * 在创造模式下一样会把放不下的清零，别用。{@code placeItemBackInInventory} 只在服务端干活，客户端调了什么都不发生。</p>
+ *
  * @author RoinFlam
  */
 public final class InventoryUtil {
@@ -66,8 +69,8 @@ public final class InventoryUtil {
         if (stack == null || stack.isEmpty()) {
             return true;
         }
-        InventoryPlayer inv = player.getInventory();
-        return inv.getSlotWithRemainingSpace(stack) != -1 || inv.getFreeSlot() != -1;
+        InventoryPlayer inv = player.inventory;
+        return inv.storeItemStack(stack) != -1 || inv.getFirstEmptyStack() != -1;
     }
 
     /**
@@ -91,12 +94,12 @@ public final class InventoryUtil {
         // 死了的玩家背包已经掉过一遍、重生时（没开死亡不掉落）也不会抄过去，塞进去就没了：和原版
         // AbstractContainerMenu#clearContainer 一样直接掉在原地
         if (!player.isEntityAlive()) {
-            player.drop(stack, false);
+            player.dropItem(stack, false);
             return false;
         }
         // 不用 add：一整组放不全时 add 把剩下的留在 stack 里（创造模式直接清零），调用方接着清空格子，剩下的就没了。
         // placeItemBackInInventory 按每格剩余空间一份份放，放不下的那部分掉在脚下，创造模式也不吞
-        player.getInventory().placeItemBackInInventory(stack);
+        player.inventory.placeItemBackInInventory(player.world, stack);
         return stack.isEmpty();
     }
 }

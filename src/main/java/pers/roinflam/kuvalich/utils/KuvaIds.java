@@ -15,7 +15,10 @@ public final class KuvaIds {
         return new ResourceLocation(namespace, path);
     }
 
-    /** {@code "ns:path"}，不带命名空间的算 {@code minecraft}；格式不对照旧抛 {@code ResourceLocationException} */
+    /**
+     * {@code "ns:path"}，不带命名空间的算 {@code minecraft}。
+     * 1.12.2：构造器不校验格式、不抛异常，大写字母直接转成小写（1.20.1 抛 {@code ResourceLocationException}）。
+     */
     public static ResourceLocation parse(String id) {
         return new ResourceLocation(id);
     }
