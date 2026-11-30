@@ -139,8 +139,8 @@ final class GuideSidebar {
             }
         }
         contentH = cy;
-        headLabel = I18n.get("kuvalich.guide.contents");
-        headCount = I18n.get("kuvalich.guide.entry_count", view.entryList.size());
+        headLabel = I18n.format("kuvalich.guide.contents");
+        headCount = I18n.format("kuvalich.guide.entry_count", view.entryList.size());
         headCountW = font.width(headCount);
         if (modeChanged) {
             scroll = target = 0;
@@ -173,10 +173,10 @@ final class GuideSidebar {
         if (hits.isEmpty()) {
             // 窄栏里一句话可能放不下：只在结果变化时折一次。走正文的折行规则 ——
             // 按像素硬切的话英文会从单词中间断开（"No matching entries. T" / "ry another…"），中文逗号也可能落到行首
-            emptyLines = text.wrapPlain(I18n.get("kuvalich.guide.no_results"), w - 16, 4);
+            emptyLines = text.wrapPlain(I18n.format("kuvalich.guide.no_results"), w - 16, 4);
         }
-        headLabel = I18n.get("kuvalich.guide.results");
-        headCount = I18n.get("kuvalich.guide.result_count", hits.size());
+        headLabel = I18n.format("kuvalich.guide.results");
+        headCount = I18n.format("kuvalich.guide.result_count", hits.size());
         headCountW = font.width(headCount);
         // 每次输入结果都会变：回到顶部，第一条永远在眼前
         scroll = target = 0;

@@ -206,7 +206,7 @@ final class GuideHome {
         subtitleW = new int[n][];
         for (int i = 0; i < n; i++) {
             CatView cat = cats.get(i);
-            counts[i] = I18n.get("kuvalich.guide.entry_count", cat.entries.size());
+            counts[i] = I18n.format("kuvalich.guide.entry_count", cat.entries.size());
             countW[i] = font.width(counts[i]);
             indices[i] = String.format("%02d", i + 1);
             List<String> sub;
@@ -230,7 +230,7 @@ final class GuideHome {
         }
 
         if (cont != null) {
-            contLabel = I18n.get(contFresh ? "kuvalich.guide.start_here" : "kuvalich.guide.continue");
+            contLabel = I18n.format(contFresh ? "kuvalich.guide.start_here" : "kuvalich.guide.continue");
             contCat = cont.cat.title();
             int room = gridW - 20 - font.width(contLabel) - 8 - font.width(contCat) - 14;
             contTitle = GuideTheme.ellipsize(font, cont.title(), Math.max(20, room));
@@ -240,7 +240,7 @@ final class GuideHome {
             contLabelW = font.width(contLabel);
             contCatW = font.width(contCat);
         }
-        emptyText = I18n.get("kuvalich.guide.empty");
+        emptyText = I18n.format("kuvalich.guide.empty");
         emptyW = font.width(emptyText);
         target = Mth.clamp(target, 0, maxScroll());
         scroll = Mth.clamp(scroll, 0, maxScroll());

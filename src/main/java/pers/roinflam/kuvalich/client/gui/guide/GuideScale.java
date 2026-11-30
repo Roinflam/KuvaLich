@@ -1,59 +1,48 @@
 package pers.roinflam.kuvalich.client.gui.guide;
 
-import com.mojang.blaze3d.platform.Window;
-import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
-import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ScaledResolution;
+import org.lwjgl.input.Mouse;
+import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
+import pers.roinflam.kuvalich.mc112.gui.Window;
+import pers.roinflam.kuvalich.mc112.render.VertexSorting;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import pers.roinflam.kuvalich.mc112.gui.Screen;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
-import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
-import pers.roinflam.kuvalich.bus.event.client.RenderGuiEvent;
 import pers.roinflam.kuvalich.config.GuideDisplayConfig;
-import pers.roinflam.kuvalich.mixin.client.GuiAccessor;
 import pers.roinflam.kuvalich.platform.Services;
 
 /**
- * 冒险指南自己的界面倍数：打开时临时改窗口的界面缩放，关掉时还原（2026-10-13 起；挑法见 {@link GuideScaleMath}）
+ * 冒险指南自己的界面倍数（2026-10-13 起；挑法见 {@link GuideScaleMath}）
  *
- * <h3>为什么改窗口、不在指南里整体缩放</h3>
- * <p>原版每帧都从窗口读倍数：界面投影按 {@code 帧缓冲宽 / getGuiScale()} 建，鼠标坐标按 {@code getGuiScaledWidth() / 屏幕宽} 换算，
- * {@code GuiGraphics.applyScissor} 用 {@code getGuiScale()} 乘回帧缓冲坐标，{@code guiWidth()} 也读窗口。改了窗口倍数，指南里的字、物品图标、
- * 提示框、裁剪、搜索框、实体预览全部自动一致，指南内部不用改；倍数总是整数，字不会糊。
- * 整体缩放 PoseStack 的做法要逐处换算裁剪（裁剪不吃 pose 矩阵）和鼠标，提示框会按真实坐标夹边、比指南的字大一号，不选。</p>
+ * <p>1.12.2：没有窗口倍数可改，界面倍数每次都由 {@code new ScaledResolution(mc)} 按 {@code gameSettings.guiScale} 现算。
+ * 指南只在自己 {@code render()} 那一段把这个选项临时换成指南的倍数、按它重设正交投影，画完换回来：
+ * 字、物品图标、提示框、裁剪、实体预览读到的倍数都一致，倍数总是整数，字不会糊。
+ * 背后的 HUD 在界面之前画、toast 在界面之后画，都还是游戏倍数，不用另外处理；选项只在这一段里是改过的，不会写进 options.txt。
+ * 鼠标事件按界面的 width / height 换算（{@code init()} 里改成了指南倍数下的尺寸），{@code render()} 收到的鼠标坐标是游戏倍数的，
+ * 要用 {@link #mouseX} / {@link #mouseY} 重算。</p>
  *
- * <h3>改了全局状态，要处理的事</h3>
- * <ol>
- *   <li><b>生效</b>：指南受保护的 {@code init()} 第一行调 {@link #apply}（首次打开、改窗口大小、切全屏、F3+T 重载、调大小都走这里），
- *       设窗口倍数并把界面的 width / height 改成设完后的虚拟尺寸。<b>不调 {@code resizeDisplay()}</b>：它先按选项把倍数改回去，
- *       再 {@code screen.resize → init → 又设 → 再 resize}，无限递归。投影和鼠标映射每帧从窗口读，不用通知谁。</li>
- *   <li><b>还原</b>：{@code removed()} 里 {@link #restore}（按 {@code calculateScale(选项, 强制 Unicode)}，和 {@code resizeDisplay} 一样的算法；
- *       同样不调 {@code resizeDisplay}，那时它会落到正被换掉的指南身上）。换界面都经过 {@code setScreen → removed()}；
- *       兜底：每 tick 查一次「倍数是指南的，但当前界面已经不是指南」就还原。只改窗口，不碰 {@code options.guiScale}，不会写进 options.txt。</li>
- *   <li><b>背后的 HUD</b>：开着界面时原版照样画 HUD、和界面共用一个投影。倍数一改，快捷栏、聊天会在开书那一帧突然缩小。
- *       {@link RenderGuiEvent.Pre}（最高优先级）里 flush → 窗口换回游戏倍数 → 按游戏倍数重设投影 → 把 {@code Gui} 记下的屏幕宽高也改回来；
- *       {@link RenderGuiEvent.Post}（最低优先级）里换回指南的。{@code ForgeGui.render} 在发 Pre <b>之前</b>就把虚拟宽高读进了自己的字段，
- *       各浮层按那两个字段摆位置，不改的话快捷栏会按指南的宽度居中、画在游戏的投影里（偏到左边）。
- *       Pre 被别的模组取消时 Post 不会来：指南 {@code render()} 开头 {@link #ensure} 再核对一次。</li>
- *   <li><b>toast</b>（成就、配方提示）在界面之后画、没有事件可挂，开着指南时按指南倍数画（小一圈），不处理。</li>
- *   <li><b>别的模组</b>改写了 {@code Window#setGuiScale}：设完读回，不等于想要的就放弃这次（不改、不挂 HUD 切换），指南照游戏倍数画。</li>
- * </ol>
+ * <p>强制 Unicode 字体时 {@code ScaledResolution} 只用偶数倍（奇数往下取），中文语言也算强制 Unicode。</p>
  *
  * @author RoinFlam
  */
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class GuideScale {
 
-    /** 窗口倍数现在是指南的（和游戏的不同） */
+    /** 指南的倍数和游戏的不同 */
     private static boolean active;
     /** 指南用的倍数（active 时有效） */
     private static int applied;
-    /** 这一帧画 HUD 那一段换回了游戏倍数、还没换回来（Pre 来了、Post 还没来） */
-    private static boolean hudSwitched;
+    /** 正在画指南、选项被临时换成了指南的倍数 */
+    private static boolean overriding;
+    /** 换之前的选项值（overriding 时有效） */
+    private static int savedOption;
+    /** 投影是指南的，{@link #finish} 要换回来（render 里关书时选项已经在 removed 里还原了，投影还没有） */
+    private static boolean projected;
     /** 投影矩阵的草稿（{@code RenderSystem.setProjectionMatrix} 会复制一份，可以复用） */
     private static final Matrix4f PROJECTION = new Matrix4f();
 
@@ -62,63 +51,74 @@ public final class GuideScale {
 
     // ==================== 挑倍数 ====================
 
-    /** 游戏实际用的倍数（和 {@code Minecraft#resizeDisplay} 同一个算法） */
+    /** 玩家设的界面大小选项（画指南时取换之前的） */
+    private static int option(Minecraft mc) {
+        return overriding ? savedOption : mc.gameSettings.guiScale;
+    }
+
+    /** 游戏实际用的倍数（和 {@code ScaledResolution} 同一个算法） */
     static int gameScale(Minecraft mc) {
-        return mc.getWindow().calculateScale(mc.gameSettings.guiScale().get(), mc.isEnforceUnicode());
+        return Window.get().calculateScale(option(mc), mc.isUnicode());
     }
 
     /** 指南想用的倍数：读配置 → 自动挑 / 跟游戏 / 指定值夹到 [最小, 游戏倍数] */
     static int want(Minecraft mc) {
-        Window w = mc.getWindow();
-        return GuideScaleMath.resolve(GuideDisplayConfig.guiScale(), w.getWidth(), w.getHeight(),
-                mc.gameSettings.guiScale().get(), gameScale(mc), mc.isEnforceUnicode());
+        return GuideScaleMath.resolve(GuideDisplayConfig.guiScale(), mc.displayWidth, mc.displayHeight,
+                option(mc), gameScale(mc), mc.isUnicode());
     }
 
     /** 指南现在用的倍数 */
     static int current(Minecraft mc) {
-        return active ? applied : (int) Math.round(mc.getWindow().getGuiScale());
+        return active ? applied : gameScale(mc);
     }
 
     /** 可选的档不止一个（游戏倍数比最小档大）：「Aa」按钮画成可用 */
     static boolean adjustable(Minecraft mc) {
         int game = gameScale(mc);
-        return GuideScaleMath.step(GuideScaleMath.min(game), 1, game, mc.isEnforceUnicode()) != GuideScaleMath.min(game);
+        return GuideScaleMath.step(GuideScaleMath.min(game), 1, game, mc.isUnicode()) != GuideScaleMath.min(game);
+    }
+
+    /** 选项临时换成 scale 时 {@code ScaledResolution} 算出来的结果 */
+    private static ScaledResolution resolutionAt(Minecraft mc, int scale) {
+        int before = mc.gameSettings.guiScale;
+        mc.gameSettings.guiScale = scale;
+        try {
+            return new ScaledResolution(mc);
+        } finally {
+            mc.gameSettings.guiScale = before;
+        }
     }
 
     // ==================== 生效 / 还原 ====================
 
     /**
-     * 指南受保护的 {@code init()} 第一行调：设窗口倍数 → 读回校验 → 同步界面的 width / height
+     * 指南 {@code init()} 第一行调：定倍数 → 校验算得出来 → 界面的 width / height 改成指南倍数下的尺寸
      */
     static void apply(Screen screen, Minecraft mc) {
-        Window w = mc.getWindow();
         int game = gameScale(mc);
         int target = want(mc);
-        hudSwitched = false;
-        if ((int) Math.round(w.getGuiScale()) != target) {
-            w.setGuiScale(target);
-        }
-        if ((int) Math.round(w.getGuiScale()) != target) {
-            // 有模组强制自己的倍数：放弃这次，指南照游戏倍数画
-            GuideLog.warnOnce("scale:override", "窗口的界面倍数设不成 " + target + "（读回 " + w.getGuiScale()
-                    + "，可能有别的模组改写了 Window#setGuiScale），指南照游戏倍数画");
-            w.setGuiScale(game);
+        ScaledResolution res = resolutionAt(mc, target);
+        if (res.getScaleFactor() != target) {
+            // ScaledResolution 被别的模组改过：放弃，指南照游戏倍数画
+            GuideLog.warnOnce("scale:override", "界面倍数设不成 " + target + "（读回 " + res.getScaleFactor()
+                    + "，可能有别的模组改写了 ScaledResolution），指南照游戏倍数画");
+            res = resolutionAt(mc, option(mc));
             active = false;
         } else {
             active = target != game;
             applied = target;
         }
-        screen.width = w.getGuiScaledWidth();
-        screen.height = w.getGuiScaledHeight();
+        screen.width = res.getScaledWidth();
+        screen.height = res.getScaledHeight();
     }
 
-    /** 指南 {@code removed()} 调：窗口倍数设回游戏的 */
+    /** 指南 {@code removed()} 调；在 render 里关书时先把选项换回来，下一个界面 init 时读到的是游戏倍数 */
     static void restore(Minecraft mc) {
-        if (active) {
-            mc.getWindow().setGuiScale(gameScale(mc));
+        if (overriding) {
+            mc.gameSettings.guiScale = savedOption;
+            overriding = false;
         }
         active = false;
-        hudSwitched = false;
     }
 
     /**
@@ -129,7 +129,7 @@ public final class GuideScale {
      */
     static boolean step(Minecraft mc, int dir) {
         int now = current(mc);
-        int next = GuideScaleMath.step(now, dir, gameScale(mc), mc.isEnforceUnicode());
+        int next = GuideScaleMath.step(now, dir, gameScale(mc), mc.isUnicode());
         if (next == now) {
             return false;
         }
@@ -160,70 +160,64 @@ public final class GuideScale {
     // ==================== 画面 ====================
 
     /**
-     * 指南 {@code render()} 开头调：倍数不是指南的（HUD 那一段换回游戏倍数后 Post 没来）就设回来
+     * 指南 {@code render()} 开头调：选项换成指南的倍数、重设投影，GuiGraphics 重读倍数；和 {@link #finish} 成对
      */
     static void ensure(GuiGraphics g) {
-        if (!active) {
+        if (!active || overriding) {
             return;
         }
-        Window w = Minecraft.getMinecraft().getWindow();
-        if (!hudSwitched && (int) Math.round(w.getGuiScale()) == applied) {
-            return;
-        }
+        Minecraft mc = Minecraft.getMinecraft();
         g.flush();
-        w.setGuiScale(applied);
-        projection(w);
-        hudSwitched = false;
+        savedOption = mc.gameSettings.guiScale;
+        overriding = true;
+        mc.gameSettings.guiScale = applied;
+        projection(mc, applied);
+        projected = true;
+        g.begin();
     }
 
-    /** 按窗口当前倍数重设界面投影（同 {@code GameRenderer.render} 里那一段） */
-    private static void projection(Window w) {
-        PROJECTION.setOrtho(0f, (float) (w.getWidth() / w.getGuiScale()), (float) (w.getHeight() / w.getGuiScale()), 0f,
+    /** 指南 {@code render()} 末尾调（finally）：画掉攒着的，选项和投影换回游戏的 */
+    static void finish(GuiGraphics g) {
+        if (!projected) {
+            return;
+        }
+        Minecraft mc = Minecraft.getMinecraft();
+        g.flush();
+        if (overriding) {
+            mc.gameSettings.guiScale = savedOption;
+            overriding = false;
+        }
+        projected = false;
+        projection(mc, new ScaledResolution(mc).getScaleFactor());
+        g.begin();
+    }
+
+    /** 按倍数重设界面投影（同 {@code EntityRenderer.setupOverlayRendering} 那一段，不清深度） */
+    private static void projection(Minecraft mc, int scale) {
+        PROJECTION.setOrtho(0f, (float) mc.displayWidth / scale, (float) mc.displayHeight / scale, 0f,
                 1000f, Services.client().guiFarPlane());
         RenderSystem.setProjectionMatrix(PROJECTION, VertexSorting.ORTHOGRAPHIC_Z);
     }
 
-    /** {@code ForgeGui} 在发 Pre 之前记下的屏幕宽高改成游戏倍数下的（各浮层按它摆位置） */
-    private static void syncGuiSize(Minecraft mc, Window w) {
-        GuiAccessor gui = (GuiAccessor) mc.ingameGUI;
-        gui.kuvalich$setScreenWidth(w.getGuiScaledWidth());
-        gui.kuvalich$setScreenHeight(w.getGuiScaledHeight());
-    }
-
-    @SubscribeEvent(priority = EventPriority.HIGHEST, order = 1)
-    public static void onGuideScaleHudPre(RenderGuiEvent.Pre event) {
-        if (!active) {
-            return;
-        }
+    /** 当前鼠标在指南坐标下的 x（同 {@code EntityRenderer} 给 drawScreen 的算法，只是换成界面的宽） */
+    static int mouseX(Screen screen) {
         Minecraft mc = Minecraft.getMinecraft();
-        Window w = mc.getWindow();
-        event.getGuiGraphics().flush();
-        w.setGuiScale(gameScale(mc));
-        projection(w);
-        syncGuiSize(mc, w);
-        hudSwitched = true;
+        return mc.displayWidth <= 0 ? 0 : Mouse.getX() * screen.width / mc.displayWidth;
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
-    public static void onGuideScaleHudPost(RenderGuiEvent.Post event) {
-        if (!active || !hudSwitched) {
-            return;
-        }
-        Window w = Minecraft.getMinecraft().getWindow();
-        event.getGuiGraphics().flush();
-        w.setGuiScale(applied);
-        projection(w);
-        hudSwitched = false;
+    static int mouseY(Screen screen) {
+        Minecraft mc = Minecraft.getMinecraft();
+        return mc.displayHeight <= 0 ? 0 : screen.height - Mouse.getY() * screen.height / mc.displayHeight - 1;
     }
 
-    /** 兜底：倍数是指南的、当前界面却已经不是指南（有模组直接改 {@code minecraft.screen} 绕开了 setScreen）就还原 */
+    /** 兜底：倍数是指南的、当前界面却已经不是指南（有模组直接改 {@code currentScreen} 绕开了 displayGuiScreen）就还原 */
     @SubscribeEvent(order = 13)
     public static void onGuideScaleClientTick(ClientTickEvent.Post event) {
         if (!active) {
             return;
         }
         Minecraft mc = Minecraft.getMinecraft();
-        if (!(mc.screen instanceof GuideScreen)) {
+        if (!(mc.currentScreen instanceof GuideScreen)) {
             restore(mc);
         }
     }

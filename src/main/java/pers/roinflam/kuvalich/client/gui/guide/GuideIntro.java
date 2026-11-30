@@ -15,7 +15,7 @@ import pers.roinflam.kuvalich.client.gui.codex.CodexTheme;
  * <h3>计时</h3>
  * <p>开场按<b>逐帧累加</b>的时钟走（{@code GuideScreen} 每帧加上本帧间隔、单帧最多记 {@value #MAX_FRAME_MS}ms）：打开指南的头几帧
  * （建视图、第一次画物品图标、字形图集）常常一帧一两百毫秒，按墙钟算会直接吃掉上电和锁定那一段。20fps 以上完全不受影响，
- * 更低时开场按比例变慢、不会被跳掉；最小化时没有帧，开场暂停。收场按墙钟算（{@code Util.getMillis()}），最小化时由界面的 tick 兜底关掉。</p>
+ * 更低时开场按比例变慢、不会被跳掉；最小化时没有帧，开场暂停。收场按墙钟算（{@code Ui.millis()}），最小化时由界面的 tick 兜底关掉。</p>
  *
  * <h3>开场分镜（毫秒，开场时间轴，共 {@value #OPEN_MS}）</h3>
  * <p>原先 640ms 里亮点一闪就拉成扫描线，展开、描框、括号卡入、光束、解密全叠在一起。多出来的时间放在<b>最前面</b>，
@@ -343,8 +343,8 @@ final class GuideIntro {
      * 按当前时间算出本帧各段的进度
      *
      * @param introT    逐帧累加的开场时钟（毫秒；短开场是真实时间，这里换算到开场时间轴）
-     * @param closingAt 开始收场的时刻（{@code Util.getMillis()}），没在收场为 0
-     * @param now       {@code Util.getMillis()}
+     * @param closingAt 开始收场的时刻（{@code Ui.millis()}），没在收场为 0
+     * @param now       {@code Ui.millis()}
      */
     void update(float introT, long closingAt, long now) {
         float t = Math.max(0f, introT);

@@ -4,7 +4,8 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.init.Items;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.Block;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.BlockType;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.Book;
@@ -283,7 +284,7 @@ final class GuideView implements GuideMarkup.Resolver {
         // 1. 条目手标的专篇（任何命名空间）
         for (EntryView ev : entryList) {
             for (String raw : ev.entry.items) {
-                ResourceLocation id = ResourceLocation.tryParse(raw);
+                ResourceLocation id = tryParse(raw);
                 Item item = id == null ? null : item(id);
                 if (item != null && !map.containsKey(item)) {
                     map.put(item, new Target(ev.key, firstBlockShowing(ev, item)));
@@ -346,7 +347,7 @@ final class GuideView implements GuideMarkup.Resolver {
     /** 本模组命名空间下注册过的物品；别的命名空间、不存在的都是 null */
     @Nullable
     private static Item ownItem(String raw) {
-        ResourceLocation id = ResourceLocation.tryParse(raw.trim());
+        ResourceLocation id = tryParse(raw.trim());
         return id == null || !Reference.MOD_ID.equals(id.getResourceDomain()) ? null : item(id);
     }
 
@@ -396,7 +397,7 @@ final class GuideView implements GuideMarkup.Resolver {
     }
 
     private static boolean is(String raw, Item item) {
-        ResourceLocation id = ResourceLocation.tryParse(raw.trim());
+        ResourceLocation id = tryParse(raw.trim());
         return id != null && item(id) == item;
     }
 
@@ -439,9 +440,30 @@ final class GuideView implements GuideMarkup.Resolver {
         }
     }
 
+    // 1.12.2 的 ResourceLocation 不校验字符，照 1.20.1 tryParse 的规则把不合法的丢掉
+    @Nullable
+    private static ResourceLocation tryParse(String s) {
+        int colon = s.indexOf(':');
+        String ns = colon >= 1 ? s.substring(0, colon) : "minecraft";
+        String path = colon >= 0 ? s.substring(colon + 1) : s;
+        for (int i = 0; i < ns.length(); i++) {
+            char c = ns.charAt(i);
+            if (!(c == '_' || c == '-' || c == '.' || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))) {
+                return null;
+            }
+        }
+        for (int i = 0; i < path.length(); i++) {
+            char c = path.charAt(i);
+            if (!(c == '_' || c == '-' || c == '.' || c == '/' || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))) {
+                return null;
+            }
+        }
+        return KuvaIds.of(ns, path);
+    }
+
     @Nullable
     private static Item item(ResourceLocation id) {
-        Item item = BuiltInRegistries.ITEM.containsKey(id) ? BuiltInRegistries.ITEM.get(id) : null;
+        Item item = ForgeRegistries.ITEMS.containsKey(id) ? ForgeRegistries.ITEMS.getValue(id) : null;
         return item == null || item == Items.AIR ? null : item;
     }
 
@@ -466,12 +488,12 @@ final class GuideView implements GuideMarkup.Resolver {
      * 物品 id → ItemStack；不存在时为空栈（并报一次）
      */
     static ItemStack stack(String id) {
-        ResourceLocation rl = ResourceLocation.tryParse(id);
-        if (rl == null || !BuiltInRegistries.ITEM.containsKey(rl)) {
+        ResourceLocation rl = tryParse(id);
+        if (rl == null || !ForgeRegistries.ITEMS.containsKey(rl)) {
             GuideLog.warnOnce("icon:" + id, "物品不存在: " + id);
             return ItemStack.EMPTY;
         }
-        Item item = BuiltInRegistries.ITEM.get(rl);
+        Item item = ForgeRegistries.ITEMS.getValue(rl);
         return item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 

@@ -1,18 +1,20 @@
 package pers.roinflam.kuvalich.client.gui.guide;
 
-import net.minecraft.Util;
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import pers.roinflam.kuvalich.mc112.gui.EditBox;
 import pers.roinflam.kuvalich.mc112.gui.Screen;
+import pers.roinflam.kuvalich.mc112.gui.Window;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.resources.I18n;
 import pers.roinflam.kuvalich.mc112.text.Component;
-import net.minecraft.inventory.ContainerPlayer;
+import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
+import pers.roinflam.kuvalich.mc112.gui.Keys;
 import pers.roinflam.kuvalich.config.GuideDisplayConfig;
 import pers.roinflam.kuvalich.client.gui.codex.CodexTheme;
 import pers.roinflam.kuvalich.client.gui.guide.GuideMarkup.Link;
@@ -95,7 +97,7 @@ public class GuideScreen extends Screen {
 
     /** 关掉指南后回到的界面（从物品栏查阅时就是物品栏）；null = 回到游戏 */
     @Nullable
-    private final Screen parent;
+    private final GuiScreen parent;
     /** 查阅：打开时直接翻到的条目与块（块序号 -1 = 篇首）；null = 回到上次的位置 */
     @Nullable
     private final String targetKey;
@@ -133,7 +135,7 @@ public class GuideScreen extends Screen {
      * 不然顺手滚一下滚轮读正文，界面就大一档 / 小一档，还写进了配置。看到松开一次就清掉（{@link #releaseCtrlLatch()}，每帧、每 tick 查）
      */
     private boolean ctrlLatched;
-    /** 见 {@link #repositionElements()}：重建控件前输入框是否聚焦着 */
+    /** 见 {@link #setWorldAndResolution}：重建控件前输入框是否聚焦着 */
     private boolean keepSearchFocus;
 
     /**
@@ -209,7 +211,7 @@ public class GuideScreen extends Screen {
      * @param targetBlock 那一篇里的第几块（{@link GuideView.EntryView#blocks()} 的下标），-1 = 篇首
      * @param quick       走短开场（查阅打开）
      */
-    GuideScreen(@Nullable Screen parent, @Nullable String targetKey, int targetBlock, boolean quick) {
+    GuideScreen(@Nullable GuiScreen parent, @Nullable String targetKey, int targetBlock, boolean quick) {
         super(Component.translatable("kuvalich.guide.title"));
         this.parent = parent;
         this.targetKey = targetKey;
@@ -277,28 +279,28 @@ public class GuideScreen extends Screen {
 
     /**
      * 换了界面大小（「Aa」按钮、Ctrl + 滚轮、Ctrl − = 0）：走原版的 resize 流程重建控件
-     * （{@link #repositionElements()} 处理搜索框焦点，{@link #init()} 设新倍数、按块锚定阅读位置），首页滚回顶部，按钮声
+     * （{@link #setWorldAndResolution} 处理搜索框焦点，{@link #init()} 设新倍数、按块锚定阅读位置），首页滚回顶部，按钮声
      */
     private void rescale() {
         if (minecraft == null) {
             return;
         }
         home.scrollToTop();
-        this.resize(minecraft, minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
+        this.onResize(minecraft, Window.get().getGuiScaledWidth(), Window.get().getGuiScaledHeight());
         click();
     }
 
     /**
-     * 改窗口大小 / 切全屏 / 从别的界面回来时，原版走 rebuildWidgets：先 clearWidgets()、再 clearFocus()、
+     * 改窗口大小 / 切全屏 / 从别的界面回来时，原版走 setWorldAndResolution → initGui：先 clearFocus()、再 clearWidgets()、
      * 最后才调 {@link #init()} —— 到 init 里旧输入框已经被取消聚焦，在那里读 isFocused() 永远是 false。
      * 只能在这之前记下。丢了焦点的后果不只是光标不闪：接着按退格会走「后退」而不是删字，
      * 从首页开始的搜索会直接被退回首页、搜索词清空。
      */
     @Override
-    protected void repositionElements() {
+    public void setWorldAndResolution(@Nonnull Minecraft mc, int width, int height) {
         keepSearchFocus = searchBox != null && searchBox.isFocused();
         try {
-            super.repositionElements();
+            super.setWorldAndResolution(mc, width, height);
         } finally {
             keepSearchFocus = false;
         }
@@ -330,12 +332,12 @@ public class GuideScreen extends Screen {
         }
         headerTextRight = nx - 8;
 
-        titleText = I18n.get("kuvalich.guide.title");
+        titleText = I18n.format("kuvalich.guide.title");
         int textLeft = panelX + GuideTheme.PAD + 22 + 7;
         int room = headerTextRight - textLeft;
         titleText = GuideTheme.ellipsize(this.font, titleText, room);
-        subtitleText = GuideTheme.ellipsize(this.font, I18n.get("kuvalich.guide.subtitle"), room);
-        searchHint = GuideTheme.ellipsize(this.font, I18n.get("kuvalich.guide.search_hint"), searchW - 14 - 12);
+        subtitleText = GuideTheme.ellipsize(this.font, I18n.format("kuvalich.guide.subtitle"), room);
+        searchHint = GuideTheme.ellipsize(this.font, I18n.format("kuvalich.guide.search_hint"), searchW - 14 - 12);
         // 尺寸变了，底栏文案的截断宽度也变了
         footerView = null;
         // 动效：面板几何、书名逐字的位置与宽度（解密动画每帧不再测宽）、首页格子跟光束的换算
@@ -410,7 +412,7 @@ public class GuideScreen extends Screen {
             searchBox.tick();
         }
         // 兜底：窗口最小化时不渲染，收场动画走不完，这里保证界面最终会关掉
-        if (closingAt != 0L && Util.getMillis() - closingAt > GuideIntro.CLOSE_MS + 250f && minecraft != null && minecraft.screen == this) {
+        if (closingAt != 0L && Ui.millis() - closingAt > GuideIntro.CLOSE_MS + 250f && minecraft != null && minecraft.currentScreen == this) {
             finishClose();
         }
     }
@@ -451,7 +453,7 @@ public class GuideScreen extends Screen {
         // 首页和顶栏里还挂着的搜索词对不上，再打一个字又会被推回阅读页
         if (current == null && page == Page.READ && q.isEmpty()) {
             page = Page.HOME;
-            home.restart(Util.getMillis());
+            home.restart(Ui.millis());
         }
         reader.show(current, scroll, false);
         hits = q.isEmpty() ? Compat.listOf() : search.search(q);
@@ -464,7 +466,7 @@ public class GuideScreen extends Screen {
     public void removed() {
         saveState();
         // 关书、被别的界面顶掉都经过这里：打完的通讯记为看过、没打完的下次再打，写回本地文件
-        CommMemory.close(Util.getMillis());
+        CommMemory.close(Ui.millis());
         if (reader != null) {
             reader.release();
         }
@@ -538,11 +540,11 @@ public class GuideScreen extends Screen {
      * （Ctrl 是 Ctrl+F 的前半，后面那个 F 照样会跳；物品上按住 Ctrl 查阅后常常一直按着，按住不放的键会不停发重复事件）
      */
     private static boolean passiveKey(int key) {
-        return (key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F12)
-                || key == GLFW.GLFW_KEY_LEFT_SHIFT || key == GLFW.GLFW_KEY_RIGHT_SHIFT
-                || key == GLFW.GLFW_KEY_LEFT_CONTROL || key == GLFW.GLFW_KEY_RIGHT_CONTROL
-                || key == GLFW.GLFW_KEY_LEFT_ALT || key == GLFW.GLFW_KEY_RIGHT_ALT
-                || key == GLFW.GLFW_KEY_LEFT_SUPER || key == GLFW.GLFW_KEY_RIGHT_SUPER;
+        return (key >= Keys.KEY_F1 && key <= Keys.KEY_F12)
+                || key == Keys.KEY_LEFT_SHIFT || key == Keys.KEY_RIGHT_SHIFT
+                || key == Keys.KEY_LEFT_CONTROL || key == Keys.KEY_RIGHT_CONTROL
+                || key == Keys.KEY_LEFT_ALT || key == Keys.KEY_RIGHT_ALT
+                || key == Keys.KEY_LEFT_SUPER || key == Keys.KEY_RIGHT_SUPER;
     }
 
     @Override
@@ -550,7 +552,7 @@ public class GuideScreen extends Screen {
         if (closingAt == 0L) {
             // 开场还没走完就关：开场时间轴冻结在这一刻（见 GuideIntro#update），收场从当时的样子接着走
             // 动画关着：把起点拨到收场时长以前，下一帧（或下一 tick）就是走完的状态，其余流程不变
-            long now = Util.getMillis();
+            long now = Ui.millis();
             sfx.closing(introT < fx.introEnd());
             closingAt = GuideDisplayConfig.introAnimation() ? now : now - (long) GuideIntro.CLOSE_MS - 300L;
             saveState();
@@ -646,7 +648,7 @@ public class GuideScreen extends Screen {
      * 不记历史地切到某个位置
      */
     private void show(Loc loc) {
-        long now = Util.getMillis();
+        long now = Ui.millis();
         if (loc.entryKey() == null) {
             page = Page.HOME;
             // 回到首页就是结束这次搜索：留着搜索词的话，首页的格子和顶栏里的关键词对不上
@@ -796,10 +798,18 @@ public class GuideScreen extends Screen {
 
     @Override
     public void render(@Nonnull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // HUD 那一段换回了游戏倍数、Post 却没来（Pre 被别的模组取消）：先设回指南的倍数和投影
+        // 1.12.2：只在画指南这一段换成指南的倍数和投影；传进来的鼠标坐标是游戏倍数的，按指南的宽高重算
         GuideScale.ensure(g);
+        try {
+            renderScaled(g, GuideScale.mouseX(this), GuideScale.mouseY(this), partialTick);
+        } finally {
+            GuideScale.finish(g);
+        }
+    }
+
+    private void renderScaled(@Nonnull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         releaseCtrlLatch();
-        long now = Util.getMillis();
+        long now = Ui.millis();
         long frameMs = lastFrame == 0L ? 0L : now - lastFrame;
         float delta = Math.min(0.1f, frameMs / 1000f);
         lastFrame = now;
@@ -827,7 +837,7 @@ public class GuideScreen extends Screen {
         home.setIntroTime(fx.openT);
         if (fx.closed()) {
             // 只在自己仍是当前界面时关：收场期间被别的界面压上来时本界面只是背景层，这时关会改动图层列表
-            if (minecraft != null && minecraft.screen == this) {
+            if (minecraft != null && minecraft.currentScreen == this) {
                 finishClose();
             }
             return;
@@ -852,9 +862,9 @@ public class GuideScreen extends Screen {
         rc.mouseX = mouseX;
         rc.mouseY = mouseY;
         rc.mouseActive = settled;
-        // 按下态：直接问 GLFW 左键现在是不是按着（点击在 mouseClicked 里就生效了，这只决定按住时画成什么样）
+        // 按下态：直接问左键现在是不是按着（点击在 mouseClicked 里就生效了，这只决定按住时画成什么样）
         rc.mouseDown = settled && minecraft != null
-                && GLFW.glfwGetMouseButton(minecraft.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+                && Keys.isMouseButtonDown(Keys.MOUSE_BUTTON_LEFT);
         rc.lockBudget = lockBudget;
         rc.now = now;
         rc.partialTick = partialTick;
@@ -1118,16 +1128,16 @@ public class GuideScreen extends Screen {
             footerEntry = current;
             footerSearch = searching;
             if (page == Page.HOME) {
-                footerStatus = I18n.get("kuvalich.guide.status.home", view.categories.size(), view.entryList.size());
+                footerStatus = I18n.format("kuvalich.guide.status.home", view.categories.size(), view.entryList.size());
             } else if (current != null) {
-                footerStatus = I18n.get("kuvalich.guide.status.read", current.cat.title(), current.index + 1, current.cat.entries.size());
+                footerStatus = I18n.format("kuvalich.guide.status.read", current.cat.title(), current.index + 1, current.cat.entries.size());
             } else {
                 footerStatus = "";
             }
             footerStatusW = this.font.width(footerStatus);
             String hintKey = page == Page.HOME ? "kuvalich.guide.hint.home"
                     : searching ? "kuvalich.guide.hint.search" : "kuvalich.guide.hint.read";
-            footerHint = GuideTheme.ellipsize(this.font, I18n.get(hintKey),
+            footerHint = GuideTheme.ellipsize(this.font, I18n.format(hintKey),
                     panelW - GuideTheme.PAD * 2 - footerStatusW - 16);
         }
         int ty = fy + (GuideTheme.FOOTER_H - 8) / 2;
@@ -1147,10 +1157,10 @@ public class GuideScreen extends Screen {
             // 收场期间按任意键：直接关完，这个键交给游戏（关完回到游戏时 W 照样走、E 照样开物品栏）；
             // Esc 例外 —— 交出去会打开暂停菜单
             finishClose();
-            return key == GLFW.GLFW_KEY_ESCAPE;
+            return key == Keys.KEY_ESCAPE;
         }
         boolean focused = searchBox.isFocused();
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+        if (key == Keys.KEY_ESCAPE) {
             if (!searchBox.getValue().isEmpty()) {
                 searchBox.setValue("");
                 unfocusSearch();
@@ -1171,27 +1181,27 @@ public class GuideScreen extends Screen {
         // Ctrl − / 小键盘 −：字小一档；Ctrl = / 小键盘 +：字大一档；Ctrl 0：回到自动。搜索框聚焦时同样生效（Ctrl 组合不会上屏字）。
         // 查阅时带进来、还没松开过的 Ctrl 不算（scaleCtrlDown）
         if (scaleCtrlDown() && !hasAltDown() && minecraft != null) {
-            if (key == GLFW.GLFW_KEY_MINUS || key == GLFW.GLFW_KEY_KP_SUBTRACT) {
+            if (key == Keys.KEY_MINUS || key == Keys.KEY_KP_SUBTRACT) {
                 if (GuideScale.step(minecraft, -1)) {
                     rescale();
                 }
                 return true;
             }
-            if (key == GLFW.GLFW_KEY_EQUAL || key == GLFW.GLFW_KEY_KP_ADD) {
+            if (key == Keys.KEY_EQUAL || key == Keys.KEY_KP_ADD) {
                 if (GuideScale.step(minecraft, 1)) {
                     rescale();
                 }
                 return true;
             }
-            if (key == GLFW.GLFW_KEY_0 || key == GLFW.GLFW_KEY_KP_0) {
+            if (key == Keys.KEY_0 || key == Keys.KEY_KP_0) {
                 if (GuideScale.reset(minecraft)) {
                     rescale();
                 }
                 return true;
             }
         }
-        if (hasAltDown() && (key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT)) {
-            if (key == GLFW.GLFW_KEY_LEFT) {
+        if (hasAltDown() && (key == Keys.KEY_LEFT || key == Keys.KEY_RIGHT)) {
+            if (key == Keys.KEY_LEFT) {
                 back();
             } else {
                 forward();
@@ -1199,15 +1209,15 @@ public class GuideScreen extends Screen {
             return true;
         }
         if (focused) {
-            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+            if (key == Keys.KEY_ENTER || key == Keys.KEY_KP_ENTER) {
                 openCursor();
                 return true;
             }
-            if (sidebar.isSearchMode() && (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_DOWN)) {
-                moveCursor(key == GLFW.GLFW_KEY_UP ? -1 : 1);
+            if (sidebar.isSearchMode() && (key == Keys.KEY_UP || key == Keys.KEY_DOWN)) {
+                moveCursor(key == Keys.KEY_UP ? -1 : 1);
                 return true;
             }
-            if (key == GLFW.GLFW_KEY_TAB) {
+            if (key == Keys.KEY_TAB) {
                 unfocusSearch();
                 return true;
             }
@@ -1215,38 +1225,38 @@ public class GuideScreen extends Screen {
             // 输入框开着时吞掉其余按键：别让字母键触发别的快捷操作
             return true;
         }
-        if (key == GLFW.GLFW_KEY_BACKSPACE) {
+        if (key == Keys.KEY_BACKSPACE) {
             back();
             return true;
         }
-        if (key == GLFW.GLFW_KEY_TAB || (hasControlDown() && key == GLFW.GLFW_KEY_F)) {
+        if (key == Keys.KEY_TAB || (hasControlDown() && key == Keys.KEY_F)) {
             focusSearch();
             return true;
         }
         if (page == Page.READ) {
-            if (sidebar.isSearchMode() && (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_DOWN)) {
+            if (sidebar.isSearchMode() && (key == Keys.KEY_UP || key == Keys.KEY_DOWN)) {
                 // 左栏是结果列表时 ↑↓ 始终在结果间移动，和底栏提示「↑↓ 选择」一致。
                 // 用鼠标点过一条结果后输入框就失焦了，原先这时 ↑↓ 改去滚正文，提示却没变；
                 // 正文照样能用 PgUp / PgDn / 空格 / Home / End 和滚轮滚
-                moveCursor(key == GLFW.GLFW_KEY_UP ? -1 : 1);
+                moveCursor(key == Keys.KEY_UP ? -1 : 1);
                 return true;
             }
             float pageStep = bodyH * 0.85f;
             switch (key) {
-                case GLFW.GLFW_KEY_UP -> reader.scrollBy(-GuideTheme.LINE_H * 2);
-                case GLFW.GLFW_KEY_DOWN -> reader.scrollBy(GuideTheme.LINE_H * 2);
-                case GLFW.GLFW_KEY_PAGE_UP -> reader.scrollBy(-pageStep);
-                case GLFW.GLFW_KEY_PAGE_DOWN, GLFW.GLFW_KEY_SPACE -> reader.scrollBy(pageStep);
-                case GLFW.GLFW_KEY_HOME -> reader.scrollTo(0);
-                case GLFW.GLFW_KEY_END -> reader.scrollTo(reader.maxScroll());
-                case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> openCursor();
+                case Keys.KEY_UP -> reader.scrollBy(-GuideTheme.LINE_H * 2);
+                case Keys.KEY_DOWN -> reader.scrollBy(GuideTheme.LINE_H * 2);
+                case Keys.KEY_PAGE_UP -> reader.scrollBy(-pageStep);
+                case Keys.KEY_PAGE_DOWN, Keys.KEY_SPACE -> reader.scrollBy(pageStep);
+                case Keys.KEY_HOME -> reader.scrollTo(0);
+                case Keys.KEY_END -> reader.scrollTo(reader.maxScroll());
+                case Keys.KEY_ENTER, Keys.KEY_KP_ENTER -> openCursor();
                 default -> {
                     return false;
                 }
             }
             return true;
         }
-        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+        if (key == Keys.KEY_ENTER || key == Keys.KEY_KP_ENTER) {
             EntryView cont = home.continueTarget();
             if (cont != null) {
                 open(cont, lastScroll);
@@ -1295,13 +1305,13 @@ public class GuideScreen extends Screen {
         if (early) {
             return true;
         }
-        long now = Util.getMillis();
-        if (button == GLFW.GLFW_MOUSE_BUTTON_4) {
+        long now = Ui.millis();
+        if (button == Keys.MOUSE_BUTTON_4) {
             back();
             return true;
         }
         // 开场动画开关：左键右键都是切换
-        if ((button == 0 || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) && GuideTheme.hit(mx, my, animX, navY, NAV_W, NAV_H)) {
+        if ((button == 0 || button == Keys.MOUSE_BUTTON_RIGHT) && GuideTheme.hit(mx, my, animX, navY, NAV_W, NAV_H)) {
             if (searchBox.isFocused()) {
                 unfocusSearch();
             }
@@ -1310,7 +1320,7 @@ public class GuideScreen extends Screen {
             return true;
         }
         // 「Aa」：左键字小一档、右键字大一档（到头了就不动）；右键在这里不是后退
-        if ((button == 0 || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) && minecraft != null
+        if ((button == 0 || button == Keys.MOUSE_BUTTON_RIGHT) && minecraft != null
                 && GuideTheme.hit(mx, my, scaleX, navY, NAV_W, NAV_H)) {
             if (searchBox.isFocused()) {
                 unfocusSearch();
@@ -1320,7 +1330,7 @@ public class GuideScreen extends Screen {
             }
             return true;
         }
-        if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && !GuideTheme.hit(mx, my, searchX, searchY, searchW, 18)) {
+        if (button == Keys.MOUSE_BUTTON_RIGHT && !GuideTheme.hit(mx, my, searchX, searchY, searchW, 18)) {
             // 右键也是后退（和退格、鼠标侧键、Alt+← 一样）；搜索框上的右键留给输入框
             if (searchBox.isFocused()) {
                 unfocusSearch();
@@ -1328,7 +1338,7 @@ public class GuideScreen extends Screen {
             back();
             return true;
         }
-        if (button == GLFW.GLFW_MOUSE_BUTTON_5) {
+        if (button == Keys.MOUSE_BUTTON_5) {
             forward();
             return true;
         }
@@ -1473,20 +1483,25 @@ public class GuideScreen extends Screen {
      */
     private @Desugar record CraftResult(EntityPlayerSP player, ItemStack result, ItemStack[] grid) {
 
+        // 1.12.2 的 ContainerPlayer 没有这几个常量：0 是结果格，1～4 是 2×2 合成格
+        private static final int RESULT_SLOT = 0;
+        private static final int CRAFT_SLOT_START = 1;
+        private static final int CRAFT_SLOT_END = 5;
+
         @Nullable
-        static CraftResult capture(@Nullable Screen parent) {
+        static CraftResult capture(@Nullable GuiScreen parent) {
             EntityPlayerSP player = Minecraft.getMinecraft().player;
             if (!(parent instanceof GuiInventory) || player == null) {
                 return null;
             }
-            ContainerPlayer menu = player.inventoryContainer;
-            ItemStack result = menu.getSlot(ContainerPlayer.RESULT_SLOT).getItem();
+            Container menu = player.inventoryContainer;
+            ItemStack result = menu.getSlot(RESULT_SLOT).getStack();
             if (result.isEmpty()) {
                 return null;
             }
-            ItemStack[] grid = new ItemStack[ContainerPlayer.CRAFT_SLOT_END - ContainerPlayer.CRAFT_SLOT_START];
+            ItemStack[] grid = new ItemStack[CRAFT_SLOT_END - CRAFT_SLOT_START];
             for (int i = 0; i < grid.length; i++) {
-                grid[i] = menu.getSlot(ContainerPlayer.CRAFT_SLOT_START + i).getItem().copy();
+                grid[i] = menu.getSlot(CRAFT_SLOT_START + i).getStack().copy();
             }
             return new CraftResult(player, result.copy(), grid);
         }
@@ -1495,17 +1510,17 @@ public class GuideScreen extends Screen {
             if (Minecraft.getMinecraft().player != player) {
                 return;
             }
-            ContainerPlayer menu = player.inventoryContainer;
-            Slot slot = menu.getSlot(ContainerPlayer.RESULT_SLOT);
-            if (!slot.getItem().isEmpty()) {
+            Container menu = player.inventoryContainer;
+            Slot slot = menu.getSlot(RESULT_SLOT);
+            if (!slot.getStack().isEmpty()) {
                 return;
             }
             for (int i = 0; i < grid.length; i++) {
-                if (!ItemStack.matches(grid[i], menu.getSlot(ContainerPlayer.CRAFT_SLOT_START + i).getItem())) {
+                if (!ItemStack.areItemStacksEqual(grid[i], menu.getSlot(CRAFT_SLOT_START + i).getStack())) {
                     return;
                 }
             }
-            slot.set(result.copy());
+            slot.putStack(result.copy());
         }
     }
 }

@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.client.gui.guide;
 
 import net.minecraft.client.Minecraft;
-import pers.roinflam.kuvalich.mc112.gui.Screen;
+import net.minecraft.client.gui.GuiScreen;
 
 import javax.annotation.Nullable;
 
@@ -26,7 +26,7 @@ public final class GuideScreenOpener {
      * @param entryKey 条目键（分类/条目）
      * @param block    块序号（{@code GuideView.EntryView#blocks()} 里的下标），-1 表示篇首
      */
-    public static void openAt(@Nullable Screen parent, String entryKey, int block) {
+    public static void openAt(@Nullable GuiScreen parent, String entryKey, int block) {
         Minecraft.getMinecraft().displayGuiScreen(new GuideScreen(parent, entryKey, block, true));
     }
 }

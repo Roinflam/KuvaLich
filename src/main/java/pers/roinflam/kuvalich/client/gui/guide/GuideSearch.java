@@ -270,7 +270,7 @@ final class GuideSearch {
             if (b.type == GuideContent.BlockType.TIP && b.style == GuideContent.TipStyle.WF
                     && (b.title == null || b.title.isEmpty())) {
                 // 小知识框不写标题时界面自动补的那个标题（TipLaid），正文里看得到，就得搜得到
-                appendLiteral(sb, I18n.get("kuvalich.guide.tip_wf"));
+                appendLiteral(sb, I18n.format("kuvalich.guide.tip_wf"));
             }
             append(sb, b.caption);
             for (String s : b.header) {
@@ -314,7 +314,7 @@ final class GuideSearch {
      */
     private static String itemName(ItemStack s) {
         try {
-            return s.getDisplayName().getString();
+            return s.getDisplayName();
         } catch (RuntimeException e) {
             return "";
         }

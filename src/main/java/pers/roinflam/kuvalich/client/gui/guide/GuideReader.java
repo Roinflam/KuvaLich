@@ -224,7 +224,7 @@ final class GuideReader {
                 // 换成一句提示并缓存下来，别让每一帧都重排、重抛。
                 // 用「出错」而不是「没有可显示的内容」：后者读起来像这个玩法没开，会把书的毛病说成玩法的事
                 GuideLog.warnOnce("page:" + entry.key, entry.key + " 排版失败: " + e);
-                Laid msg = GuideBlocks.message(I18n.get("kuvalich.guide.entry_error"),
+                Laid msg = GuideBlocks.message(I18n.format("kuvalich.guide.entry_error"),
                         new GuideBlocks.Ctx(view, text, media, contentW));
                 p = new Page(new Laid[]{msg}, new int[]{0}, msg.height, new int[0], new int[0], new int[0]);
             }
@@ -312,7 +312,7 @@ final class GuideReader {
             }
         }
         if (content == 0) {
-            Laid msg = GuideBlocks.message(I18n.get(broken ? "kuvalich.guide.entry_error" : "kuvalich.guide.entry_empty"), ctx);
+            Laid msg = GuideBlocks.message(I18n.format(broken ? "kuvalich.guide.entry_error" : "kuvalich.guide.entry_empty"), ctx);
             cy += 10;
             laid.add(msg);
             ys.add(cy);
@@ -422,7 +422,7 @@ final class GuideReader {
         if (entry == null) {
             if (pickHint == null) {
                 // 换语言会走资源重载 → invalidate() 清掉它，所以缓存一次就够
-                pickHint = I18n.get("kuvalich.guide.pick_entry");
+                pickHint = I18n.format("kuvalich.guide.pick_entry");
                 pickHintW = r.font.width(pickHint);
             }
             g.drawString(r.font, pickHint, x + (w - pickHintW) / 2, y + h / 2 - 4, GuideTheme.FAINT_TEXT, false);

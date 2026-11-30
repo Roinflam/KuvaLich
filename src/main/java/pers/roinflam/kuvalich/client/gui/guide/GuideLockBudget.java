@@ -21,7 +21,7 @@ final class GuideLockBudget {
     /**
      * 要播一次收拢动画
      *
-     * @param now {@code Util.getMillis()}
+     * @param now {@code Ui.millis()}
      * @return 放行（记下这一次）；false 表示一秒里已经播满，这次不动
      */
     boolean tryUse(long now) {
