@@ -5,13 +5,13 @@ import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.item.Kuva;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
-import software.bernie.geckolib3.model.AnimatedGeoModel;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoModel;
 
 /**
  * 赤毒（Kuva）物品GeckoLib模型
  * 用于渲染3D物品模型
  */
-public class KuvaItemModel extends AnimatedGeoModel<Kuva> {
+public class KuvaItemModel extends GeoModel<Kuva> {
 
     @Override
     public ResourceLocation getModelResource(Kuva item) {

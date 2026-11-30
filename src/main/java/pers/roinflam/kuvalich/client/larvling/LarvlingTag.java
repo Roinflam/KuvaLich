@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.client.larvling;
 
-import com.mojang.blaze3d.platform.Window;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -15,6 +15,7 @@ import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Vec3d;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -154,8 +155,8 @@ public final class LarvlingTag {
             return;
         }
         double r2 = SCAN_RANGE * SCAN_RANGE;
-        for (Entity e : mc.world.entitiesForRendering()) {
-            if (e instanceof KuvaLarvlingEntity l && l.distanceToSqr(mc.player) <= r2) {
+        for (Entity e : mc.world.loadedEntityList) {
+            if (e instanceof KuvaLarvlingEntity l && l.getDistanceSq(mc.player) <= r2) {
                 NEAR.add(l);
             }
         }
@@ -177,20 +178,20 @@ public final class LarvlingTag {
         if (player == null || mc.world == null || NEAR.isEmpty()) {
             return;
         }
-        boolean blocked = mc.gameSettings.hideGui || mc.screen != null || MercyClient.isActive() || MercyClient.hidesHud();
+        boolean blocked = mc.gameSettings.hideGUI || mc.currentScreen != null || MercyClient.isActive() || MercyClient.hidesHud();
         refreshTexts(mc);
         for (int i = 0, n = NEAR.size(); i < n; i++) {
             KuvaLarvlingEntity l = NEAR.get(i);
             MercyState state = l.getMercyState();
-            boolean want = state == MercyState.DOWNED && l.isEntityAlive() && !l.isRemoved();
-            Slot s = SLOTS.get(l.getId());
+            boolean want = state == MercyState.DOWNED && l.isEntityAlive() && !l.isDead;
+            Slot s = SLOTS.get(l.getEntityId());
             if (s == null) {
                 if (!want) {
                     continue;
                 }
                 s = new Slot();
                 s.lastMs = now;
-                SLOTS.put(l.getId(), s);
+                SLOTS.put(l.getEntityId(), s);
             }
             float dt = Mth.clamp(now - s.lastMs, 0L, 100L);
             s.lastMs = now;
@@ -205,11 +206,11 @@ public final class LarvlingTag {
                     : Math.max(0.0F, s.lichPrompt - dt / PROMPT_OUT_MS);
             if (s.show <= 0.0F) {
                 if (!want) {
-                    SLOTS.remove(l.getId());
+                    SLOTS.remove(l.getEntityId());
                 }
                 continue;
             }
-            if (!blocked && !l.isInvisibleTo(player)) {
+            if (!blocked && !l.isInvisibleToPlayer(player)) {
                 draw(g, mc, player, l, s, pt, now);
             }
         }
@@ -218,7 +219,7 @@ public final class LarvlingTag {
     /** 自己 8 格内、视线和锚点夹角不超过 30°（「你已有玄骸」用；资格人和别人的猎物走 MercyPrompt 的选择） */
     private static boolean lookingAt(EntityPlayerSP player, KuvaLarvlingEntity l, float pt) {
         MercyPrompt.anchorOf(l, pt, AW);
-        double dx = AW[0] - player.getX(), dy = AW[1] - player.getEyeY(), dz = AW[2] - player.getZ();
+        double dx = AW[0] - player.posX, dy = AW[1] - (player.posY + player.getEyeHeight()), dz = AW[2] - player.posZ;
         double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (d > LICH_PROMPT_RANGE) {
             return false;
@@ -226,7 +227,7 @@ public final class LarvlingTag {
         if (d < 1.0E-4D) {
             return true;
         }
-        Vec3d look = player.getViewVector(pt);
+        Vec3d look = player.getLook(pt);
         return (dx * look.x + dy * look.y + dz * look.z) / d >= LICH_PROMPT_COS;
     }
 
@@ -237,7 +238,7 @@ public final class LarvlingTag {
         if (stack == null || mask == null) {
             return;
         }
-        Window win = mc.getWindow();
+        Window win = Window.get();
         int w = win.getWidth(), h = win.getHeight();
         int gs = Math.max(1, (int) Math.round(win.getGuiScale()));
 
@@ -249,10 +250,10 @@ public final class LarvlingTag {
         float ax = SP[0], ay = SP[1];
         float out = Math.max(Math.max(0.0F, Math.max(-ax, ax - w)), Math.max(-ay, ay - h));
         float onScreen = Mth.clamp(1.0F - out / (OFFSCREEN_FADE * h), 0.0F, 1.0F);
-        Vec3d cam = mc.entityRenderer.getMainCamera().getPosition();
-        double ex = Mth.lerp(pt, l.prevPosX, l.getX()) - cam.x;
-        double ey = Mth.lerp(pt, l.prevPosY, l.getY()) - cam.y;
-        double ez = Mth.lerp(pt, l.prevPosZ, l.getZ()) - cam.z;
+        Vec3d cam = Camera.main().getPosition();
+        double ex = Mth.lerp(pt, l.prevPosX, l.posX) - cam.x;
+        double ey = Mth.lerp(pt, l.prevPosY, l.posY) - cam.y;
+        double ez = Mth.lerp(pt, l.prevPosZ, l.posZ) - cam.z;
         double dist = Math.sqrt(ex * ex + ey * ey + ez * ez);
         if (dist > RANGE) {
             return;
@@ -265,7 +266,7 @@ public final class LarvlingTag {
 
         Frame f = F;
         f.g = g;
-        f.font = mc.font;
+        f.font = Font.get();
         f.p = Math.max(2, Math.round(h / 540.0F));
         f.lw = GuiShapes.lineWidthPx();
         f.safeL = Math.round(w * 0.02F);
@@ -277,12 +278,12 @@ public final class LarvlingTag {
         headBox(f);
 
         int actor = l.getMercyActorId();
-        f.own = actor >= 0 && actor == player.getId();
+        f.own = actor >= 0 && actor == player.getEntityId();
         f.show = s.show;
         f.now = now;
         f.stack = stack;
-        f.sprite = mc.getRenderItem().getModel(stack, mc.world, null, 0).getParticleIcon();
-        int tex = Math.max(1, f.sprite.contents().width());
+        f.sprite = mc.getRenderItem().getItemModelWithOverrides(stack, mc.world, null).getParticleTexture();
+        int tex = Math.max(1, f.sprite.getIconWidth());
         f.icon = tex * Math.max(1, (16 * f.p) / tex);
         f.name = weaponName(l.getWeaponIndex(), stack);
         f.lv = levelText(l.getWeaponLevel());
@@ -305,9 +306,9 @@ public final class LarvlingTag {
         f.promptText = null;
         f.promptA = 0.0F;
         if (actor >= 0) {
-            float a = MercyPrompt.promptAlpha(l.getId());
+            float a = MercyPrompt.promptAlpha(l.getEntityId());
             if (a > 0.0F) {
-                if (MercyPrompt.promptOwn(l.getId())) {
+                if (MercyPrompt.promptOwn(l.getEntityId())) {
                     f.promptKey = true;
                     f.promptText = MercyPrompt.larvlingText();
                     f.promptA = a;
@@ -662,13 +663,13 @@ public final class LarvlingTag {
     // ==================== 字和物品 ====================
 
     private static void refreshTexts(Minecraft mc) {
-        String code = mc.gameSettings.languageCode;
+        String code = mc.gameSettings.language;
         if (code.equals(lang)) {
             return;
         }
         lang = code;
-        caption = I18n.get("kuvalich.larvling.overhead.caption");
-        hasLichText = I18n.get("kuvalich.mercy.prompt.has_lich");
+        caption = I18n.format("kuvalich.larvling.overhead.caption");
+        hasLichText = I18n.format("kuvalich.mercy.prompt.has_lich");
         weaponNames = new String[0];
         ELEMENT_NAMES.clear();
         LEVEL_TEXT.clear();
@@ -681,7 +682,7 @@ public final class LarvlingTag {
         }
         String s = weaponNames[index];
         if (s == null) {
-            s = stack.getDisplayName().getString();
+            s = stack.getDisplayName();
             weaponNames[index] = s;
         }
         return s;
@@ -690,14 +691,14 @@ public final class LarvlingTag {
     private static String levelText(int level) {
         String s = LEVEL_TEXT.get(level);
         if (s == null) {
-            s = I18n.get("kuvalich.larvling.tag.level", level > 0 ? Integer.toString(level) : "?");
+            s = I18n.format("kuvalich.larvling.tag.level", level > 0 ? Integer.toString(level) : "?");
             LEVEL_TEXT.put(level, s);
         }
         return s;
     }
 
     private static String elementName(String type) {
-        return ELEMENT_NAMES.computeIfAbsent(type, t -> I18n.get("kuvaweapon.type." + t));
+        return ELEMENT_NAMES.computeIfAbsent(type, t -> I18n.format("kuvaweapon.type." + t));
     }
 
     /** 武器下标对应的物品堆；下标无效返回 null */

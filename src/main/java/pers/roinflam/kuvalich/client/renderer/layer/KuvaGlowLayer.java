@@ -3,20 +3,20 @@ package pers.roinflam.kuvalich.client.renderer.layer;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.render.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import pers.roinflam.kuvalich.mc112.render.LightTexture;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
+import pers.roinflam.kuvalich.mc112.render.OverlayTexture;
 import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.fx.KuvaGlow;
 import pers.roinflam.kuvalich.client.renderer.AbstractKuvaRenderer;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
-import software.bernie.geckolib3.geo.render.built.GeoModel;
-import software.bernie.geckolib3.geo.render.built.GeoBone;
-import software.bernie.geckolib3.renderers.geo.IGeoRenderer;
-import software.bernie.geckolib3.renderers.geo.GeoLayerRenderer;
+import pers.roinflam.kuvalich.mc112.geo.client.BakedGeoModel;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoBone;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoRenderer;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoRenderLayer;
 
 /**
  * 玄骸 / 奴仆的发光层：只点遮罩上的几处焦点（玄骸胸口晶体和两只眼睛；奴仆胸前赤毒罐、镜片、背包罐两头），不点全身饰线
@@ -33,7 +33,7 @@ import software.bernie.geckolib3.renderers.geo.GeoLayerRenderer;
  * 只画遮罩上有亮点的那几根骨骼：在主渲染过程里按骨骼画（{@code renderForBone}），不整只再画一遍，
  * 画完把本体的缓冲接回来。</p>
  */
-public class KuvaGlowLayer<T extends AbstractKuva> extends GeoLayerRenderer<T> {
+public class KuvaGlowLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
 
     /** 提亮那一遍：乘子每超出 1 叠多少 */
     private static final float ADD_GAIN = 0.8F;
@@ -52,7 +52,7 @@ public class KuvaGlowLayer<T extends AbstractKuva> extends GeoLayerRenderer<T> {
      * @param mask  发光遮罩，和本体贴图同尺寸；不亮的像素要全透明且 RGB 为 0（加法那一遍按 RGB 叠）
      * @param bones 遮罩上有亮点的骨骼名
      */
-    public KuvaGlowLayer(IGeoRenderer<T> renderer, ResourceLocation mask, String... bones) {
+    public KuvaGlowLayer(GeoRenderer<T> renderer, ResourceLocation mask, String... bones) {
         super(renderer);
         this.bones = bones;
         this.cover = RenderType.entityTranslucentEmissive(mask);
@@ -60,12 +60,12 @@ public class KuvaGlowLayer<T extends AbstractKuva> extends GeoLayerRenderer<T> {
     }
 
     @Override
-    public void preRender(PoseStack poseStack, T animatable, GeoModel bakedModel, RenderType renderType,
+    public void preRender(PoseStack poseStack, T animatable, BakedGeoModel bakedModel, RenderType renderType,
                           MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight,
                           int packedOverlay) {
         this.frameOn = false;
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.player != null && animatable.isInvisibleTo(mc.player)) {
+        if (mc.player != null && animatable.isInvisibleToPlayer(mc.player)) {
             return;
         }
         float alpha = getRenderer() instanceof AbstractKuvaRenderer<?> r ? r.frameAlpha()
@@ -79,8 +79,8 @@ public class KuvaGlowLayer<T extends AbstractKuva> extends GeoLayerRenderer<T> {
         this.addLevel = 0.0F;
         if (m > 1.0F && EffectsDisplayConfig.additiveGlow()) {
             // 肖像里的假实体不在世界里，不按日照压
-            float day = animatable.getId() < 0 ? 1.0F
-                    : KuvaFxDirector.additiveScale(animatable.getX(), animatable.getY(0.6D), animatable.getZ());
+            float day = animatable.getEntityId() < 0 ? 1.0F
+                    : KuvaFxDirector.additiveScale(animatable.posX, animatable.posY + animatable.height * 0.6D, animatable.posZ);
             this.addLevel = Math.min(1.0F, (m - 1.0F) * ADD_GAIN) * day * this.coverAlpha;
         }
         this.frameOn = true;

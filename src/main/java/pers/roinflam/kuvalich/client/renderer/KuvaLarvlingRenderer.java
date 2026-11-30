@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.client.renderer;
 
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.client.larvling.LarvlingTag;
 import pers.roinflam.kuvalich.client.mercy.KuvaFuryLayer;
@@ -27,7 +27,7 @@ public class KuvaLarvlingRenderer extends AbstractKuvaRenderer<KuvaLarvlingEntit
     /** 遮罩上有亮点的骨骼，其余骨骼发光层不画 */
     private static final String[] GLOW_BONES = {"Head"};
 
-    public KuvaLarvlingRenderer(EntityRendererProvider.Context renderManager) {
+    public KuvaLarvlingRenderer(RenderManager renderManager) {
         super(renderManager, new KuvaLarvlingModel());
         withScale(KuvaLarvlingEntity.MODEL_SCALE);
         // 倒地圈挂在头的中间（骨架同奴仆；模型坐标，缩放跟着矩阵走）

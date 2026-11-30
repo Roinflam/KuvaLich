@@ -2,12 +2,18 @@ package pers.roinflam.kuvalich.client.renderer;
 
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
-import com.mojang.math.Axis;
+import pers.roinflam.kuvalich.mc112.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBase;
-import net.minecraft.client.renderer.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
 import net.minecraft.client.renderer.BlockRendererDispatcher;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.entity.Entity;
+import pers.roinflam.kuvalich.mc112.render.Camera;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
+import pers.roinflam.kuvalich.mc112.util.Reflect;
+import java.lang.reflect.Field;
+import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
@@ -54,10 +60,10 @@ public final class ElementRenderHandler {
     private static boolean beyondRenderDistance(EntityLivingBase entity) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.entityRenderer == null) return false;
-        net.minecraft.util.math.Vec3d camPos = mc.entityRenderer.getMainCamera().getPosition();
-        double dx = camPos.x - entity.getX();
-        double dy = camPos.y - entity.getY();
-        double dz = camPos.z - entity.getZ();
+        net.minecraft.util.math.Vec3d camPos = Camera.main().getPosition();
+        double dx = camPos.x - entity.posX;
+        double dy = camPos.y - entity.posY;
+        double dz = camPos.z - entity.posZ;
         return dx * dx + dy * dy + dz * dz > MAX_RENDER_DIST_SQR;
     }
 
@@ -88,12 +94,42 @@ public final class ElementRenderHandler {
         if (beyondRenderDistance(entity)) {
             return;
         }
-        if (ElementDebuffTracker.has(entity, ELEM_ICE)) {
-            renderIceCrystalsOnEntity(entity, event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+        boolean ice = ElementDebuffTracker.has(entity, ELEM_ICE);
+        float rim = ElementStatusFx.virusRimAlpha(entity.getEntityId());
+        if (!ice && rim <= 0.0F) {
+            return;
         }
-        float rim = ElementStatusFx.virusRimAlpha(entity.getId());
-        if (rim > 0.0F) {
-            renderVirusRim(event, entity, rim);
+        // 1.12.2：冰块和描边都用原版的 GL 画法当场画，GL 这时还在镜头原点，先挪到实体那里
+        PoseStack ps = event.getPoseStack();
+        ps.pushPose();
+        renderOrigin(event.getMultiBufferSource(), ps);
+        try {
+            if (ice) {
+                renderIceCrystalsOnEntity(entity, ps, event.getMultiBufferSource(), event.getPackedLight());
+            }
+            if (rim > 0.0F) {
+                renderVirusRim(event, entity, rim);
+            }
+        } finally {
+            ps.popPose();
+        }
+    }
+
+    @Nullable
+    private static Field[] offsetFields;
+
+    /**
+     * 1.12.2：事件没给实体的渲染位置，从事件缓冲记下的平移量读（缓冲画的时候才把 GL 挪过去）
+     */
+    private static void renderOrigin(MultiBufferSource source, PoseStack ps) {
+        if (offsetFields == null) {
+            Class<?> c = MultiBufferSource.BufferSource.class;
+            offsetFields = new Field[]{Reflect.field(c, "offset", "offset"), Reflect.field(c, "ox", "ox"),
+                    Reflect.field(c, "oy", "oy"), Reflect.field(c, "oz", "oz")};
+        }
+        if (source instanceof MultiBufferSource.BufferSource && Reflect.<Boolean>get(offsetFields[0], source)) {
+            ps.translate(Reflect.<Double>get(offsetFields[1], source), Reflect.<Double>get(offsetFields[2], source),
+                    Reflect.<Double>get(offsetFields[3], source));
         }
     }
 
@@ -107,7 +143,7 @@ public final class ElementRenderHandler {
      * 病毒触发那一下的描边闪：同一个模型、同一套姿态按中心放大一点再画一遍外壳，只剩轮廓外面一圈
      */
     private static void renderVirusRim(RenderLivingEvent.Post<?, ?> event, EntityLivingBase e, float alpha) {
-        ModelBase<?> model = event.getRenderer().getModel();
+        ModelBase model = event.getRenderer().getMainModel();
         PoseStack ps = event.getPoseStack();
         float pt = event.getPartialTick();
         int rgb = ElementFx.virusColor();
@@ -122,22 +158,67 @@ public final class ElementRenderHandler {
         ps.translate(0.0F, cy, 0.0F);
         ps.scale(KuvaRenderTypes.RIM_HULL_SCALE, KuvaRenderTypes.RIM_HULL_SCALE, KuvaRenderTypes.RIM_HULL_SCALE);
         ps.translate(0.0F, -cy, 0.0F);
-        model.renderToBuffer(ps, event.getMultiBufferSource().getBuffer(KuvaRenderTypes.rimHull()), 0xF000F0,
-                OverlayTexture.NO_OVERLAY, ((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F,
-                (rgb & 0xFF) / 255.0F, a);
-        ps.popPose();
+        // 1.12.2：模型只能用 GL 当场画，状态照外壳那一批的预设进出
+        GlStateSnapshot saved = KuvaRenderTypes.rimHull().state().enter();
+        PoseStack.glPush(ps.last().pose());
+        try {
+            RenderSystem.setShaderTexture(0, KuvaRenderTypes.WHITE);
+            RenderSystem.setShaderColor(((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F,
+                    (rgb & 0xFF) / 255.0F, a);
+            renderPosedModel(model, e, pt);
+        } finally {
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            PoseStack.glPop();
+            saved.restore();
+            ps.popPose();
+        }
     }
 
-    /** 在实体身上渲染蓝冰装饰 */
+    /**
+     * 1.12.2 的模型画一遍会先按这六个参数重新摆姿势，照 {@code RenderLivingBase.doRender} 算，摆出来和本体这一帧一样
+     */
+    private static void renderPosedModel(ModelBase model, EntityLivingBase e, float pt) {
+        float bodyYaw = Mth.rotLerp(pt, e.prevRenderYawOffset, e.renderYawOffset);
+        float headYaw = Mth.rotLerp(pt, e.prevRotationYawHead, e.rotationYawHead);
+        float netHeadYaw = headYaw - bodyYaw;
+        Entity vehicle = e.getRidingEntity();
+        boolean sit = e.isRiding() && vehicle != null && vehicle.shouldRiderSit();
+        if (sit && vehicle instanceof EntityLivingBase) {
+            EntityLivingBase v = (EntityLivingBase) vehicle;
+            bodyYaw = Mth.rotLerp(pt, v.prevRenderYawOffset, v.renderYawOffset);
+            float clamped = Mth.clamp(Mth.wrapDegrees(headYaw - bodyYaw), -85.0F, 85.0F);
+            bodyYaw = headYaw - clamped;
+            if (clamped * clamped > 2500.0F) {
+                bodyYaw += clamped * 0.2F;
+            }
+            netHeadYaw = headYaw - bodyYaw;
+        }
+        float pitch = e.prevRotationPitch + (e.rotationPitch - e.prevRotationPitch) * pt;
+        float age = e.ticksExisted + pt;
+        float swingAmount = 0.0F;
+        float swing = 0.0F;
+        if (!e.isRiding()) {
+            swingAmount = Math.min(1.0F, e.prevLimbSwingAmount + (e.limbSwingAmount - e.prevLimbSwingAmount) * pt);
+            swing = e.limbSwing - e.limbSwingAmount * (1.0F - pt);
+            if (e.isChild()) {
+                swing *= 3.0F;
+            }
+        }
+        model.render(e, swing, swingAmount, age, netHeadYaw, pitch, 0.0625F);
+    }
+
+    /** 在实体身上渲染冰块装饰 */
     private static void renderIceCrystalsOnEntity(EntityLivingBase entity, PoseStack poseStack,
                                                   MultiBufferSource buffers, int packedLight) {
-        BlockRendererDispatcher blockRenderer = Minecraft.getMinecraft().getBlockRenderer();
-        IBlockState iceState = Blocks.BLUE_ICE.defaultBlockState();
+        BlockRendererDispatcher blockRenderer = Minecraft.getMinecraft().getBlockRendererDispatcher();
+        // 1.12.2 没有蓝冰，用浮冰
+        IBlockState iceState = Blocks.PACKED_ICE.getDefaultState();
 
         float width = entity.width;
         float height = entity.height;
         float baseScale = Math.min(width, height) * 0.35f;
 
+        RenderSystem.setShaderTexture(0, TextureMap.LOCATION_BLOCKS_TEXTURE);
         for (float[] relativePos : ICE_CRYSTAL_POSITIONS) {
             poseStack.pushPose();
             try {
@@ -151,10 +232,15 @@ public final class ElementRenderHandler {
                 poseStack.mulPose(Axis.XP.rotationDegrees(rotationDeg * 0.3f));
 
                 poseStack.scale(baseScale, baseScale, baseScale);
-                poseStack.translate(-0.5, -0.5, -0.5);
+                // renderBlockBrightness 先绕 y 转 90 度再画 [0,1] 的方块，z 往正方向挪才落在中心
+                poseStack.translate(-0.5, -0.5, 0.5);
 
-                blockRenderer.renderSingleBlock(iceState, poseStack, buffers,
-                        packedLight, OverlayTexture.NO_OVERLAY);
+                PoseStack.glPush(poseStack.last().pose());
+                try {
+                    blockRenderer.renderBlockBrightness(iceState, 1.0F);
+                } finally {
+                    PoseStack.glPop();
+                }
             } finally {
                 poseStack.popPose();
             }

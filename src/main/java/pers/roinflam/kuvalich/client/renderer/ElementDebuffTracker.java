@@ -120,13 +120,13 @@ public final class ElementDebuffTracker {
      * @return 是否存在未过期的该元素 debuff
      */
     public static boolean has(EntityLivingBase entity, String element) {
-        Map<String, DebuffData> debuffs = DEBUFFS.get(entity.getId());
+        Map<String, DebuffData> debuffs = DEBUFFS.get(entity.getEntityId());
         if (debuffs == null) return false;
 
         DebuffData data = debuffs.get(element);
         if (data == null) return false;
 
-        long currentTick = entity.level().getTotalWorldTime();
+        long currentTick = entity.world.getTotalWorldTime();
         if (currentTick >= data.expiresAtTick) {
             debuffs.remove(element);
             return false;
@@ -142,13 +142,13 @@ public final class ElementDebuffTracker {
      * @return 等级，不存在时返回 -1
      */
     public static int getAmplifier(EntityLivingBase entity, String element) {
-        Map<String, DebuffData> debuffs = DEBUFFS.get(entity.getId());
+        Map<String, DebuffData> debuffs = DEBUFFS.get(entity.getEntityId());
         if (debuffs == null) return -1;
 
         DebuffData data = debuffs.get(element);
         if (data == null) return -1;
 
-        long currentTick = entity.level().getTotalWorldTime();
+        long currentTick = entity.world.getTotalWorldTime();
         if (currentTick >= data.expiresAtTick) {
             debuffs.remove(element);
             return -1;
@@ -171,12 +171,12 @@ public final class ElementDebuffTracker {
      * @param visitor 元素访问器
      */
     public static void forEachActiveElement(EntityLivingBase entity, ElementVisitor visitor) {
-        Map<String, DebuffData> debuffs = DEBUFFS.get(entity.getId());
+        Map<String, DebuffData> debuffs = DEBUFFS.get(entity.getEntityId());
         if (debuffs == null || debuffs.isEmpty()) {
             return;
         }
 
-        long currentTick = entity.level().getTotalWorldTime();
+        long currentTick = entity.world.getTotalWorldTime();
         Iterator<Map.Entry<String, DebuffData>> iterator = debuffs.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<String, DebuffData> entry = iterator.next();
@@ -199,7 +199,7 @@ public final class ElementDebuffTracker {
      * @return 元素名列表，不存在任何 debuff 时返回空列表
      */
     public static List<String> getAllActiveElements(EntityLivingBase entity) {
-        Map<String, DebuffData> debuffs = DEBUFFS.get(entity.getId());
+        Map<String, DebuffData> debuffs = DEBUFFS.get(entity.getEntityId());
         if (debuffs == null || debuffs.isEmpty()) {
             return Collections.emptyList();
         }
@@ -246,8 +246,8 @@ public final class ElementDebuffTracker {
      */
     @SubscribeEvent(order = 5)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
-        if (!event.getLevel().isClientSide()) return;
-        DEBUFFS.remove(event.getEntity().getId());
+        if (!event.getLevel().isRemote) return;
+        DEBUFFS.remove(event.getEntity().getEntityId());
     }
 
     /** 工具类禁止实例化 */

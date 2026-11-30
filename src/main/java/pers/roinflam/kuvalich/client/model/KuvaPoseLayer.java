@@ -4,12 +4,12 @@ import pers.roinflam.kuvalich.mc112.math.Mth;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.base.entity.KuvaBodyAnim;
 import pers.roinflam.kuvalich.mercy.MercyState;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib3.core.processor.IBone;
-import software.bernie.geckolib3.core.processor.AnimationProcessor;
-import software.bernie.geckolib3.core.event.predicate.AnimationEvent;
-import software.bernie.geckolib3.model.AnimatedGeoModel;
-import software.bernie.geckolib3.model.provider.data.EntityModelData;
+import pers.roinflam.kuvalich.mc112.geo.DataTickets;
+import pers.roinflam.kuvalich.mc112.geo.CoreGeoBone;
+import pers.roinflam.kuvalich.mc112.geo.client.AnimationProcessor;
+import pers.roinflam.kuvalich.mc112.geo.AnimationState;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoModel;
+import pers.roinflam.kuvalich.mc112.geo.EntityModelData;
 import javax.annotation.Nullable;
 
 /**
@@ -54,11 +54,11 @@ final class KuvaPoseLayer {
      * 在 {@code setCustomAnimations} 里、父类之后调。{@code added} 是这个模型自己的那一份（同一个模型的骨骼所有实体共用）；
      * 模型在这之后还要叠别的转角（玄骸说话点头）也走它
      */
-    static void apply(AnimatedGeoModel<?> model, AbstractKuva entity, AnimationEvent<?> state, boolean lich, Additive added) {
+    static void apply(GeoModel<?> model, AbstractKuva entity, AnimationState<?> state, boolean lich, Additive added) {
         added.restore();
         AnimationProcessor<?> processor = model.getAnimationProcessor();
         fade(processor, entity.getBodyAnim(), lich ? LICH_BONES : THRALL_BONES);
-        if (entity.getMercyState() == MercyState.NONE && !entity.isDeadOrDying()) {
+        if (entity.getMercyState() == MercyState.NONE && entity.getHealth() > 0.0F) {
             look(processor, state, lich, added);
         }
     }
@@ -70,7 +70,7 @@ final class KuvaPoseLayer {
     static final class Additive {
         /** 转头 3 + 点头 2 + 立绘抬胳膊最多 6 */
         private static final int MAX = 12;
-        private final IBone[] bone = new IBone[MAX];
+        private final CoreGeoBone[] bone = new CoreGeoBone[MAX];
         private final int[] axis = new int[MAX];
         private final float[] written = new float[MAX];
         private final float[] delta = new float[MAX];
@@ -78,7 +78,7 @@ final class KuvaPoseLayer {
 
         void restore() {
             for (int i = this.n - 1; i >= 0; i--) {
-                IBone b = this.bone[i];
+                CoreGeoBone b = this.bone[i];
                 if (rot(b, this.axis[i]) == this.written[i]) {
                     setRot(b, this.axis[i], this.written[i] - this.delta[i]);
                 }
@@ -88,7 +88,7 @@ final class KuvaPoseLayer {
         }
 
         /** 给骨骼的 {@code ax} 轴转角加 {@code radians} */
-        void add(@Nullable IBone b, int ax, float radians) {
+        void add(@Nullable CoreGeoBone b, int ax, float radians) {
             if (b == null || radians == 0.0F) {
                 return;
             }
@@ -103,11 +103,11 @@ final class KuvaPoseLayer {
             }
         }
 
-        private static float rot(IBone b, int ax) {
+        private static float rot(CoreGeoBone b, int ax) {
             return ax == X ? b.getRotX() : ax == Y ? b.getRotY() : b.getRotZ();
         }
 
-        private static void setRot(IBone b, int ax, float v) {
+        private static void setRot(CoreGeoBone b, int ax, float v) {
             if (ax == X) {
                 b.setRotX(v);
             } else if (ax == Y) {
@@ -153,7 +153,7 @@ final class KuvaPoseLayer {
             anim.lastPose = last;
         }
         for (int i = 0; i < bones.length; i++) {
-            IBone b = processor.getBone(bones[i]);
+            CoreGeoBone b = processor.getBone(bones[i]);
             if (b == null) {
                 continue;
             }
@@ -175,9 +175,9 @@ final class KuvaPoseLayer {
         }
     }
 
-    private static void look(AnimationProcessor<?> processor, AnimationEvent<?> state, boolean lich, Additive added) {
+    private static void look(AnimationProcessor<?> processor, AnimationState<?> state, boolean lich, Additive added) {
         EntityModelData data = state.getData(DataTickets.ENTITY_MODEL_DATA);
-        IBone head = processor.getBone("Head");
+        CoreGeoBone head = processor.getBone("Head");
         if (data == null || head == null) {
             return;
         }
@@ -185,7 +185,7 @@ final class KuvaPoseLayer {
         float yaw = Mth.clamp(Mth.wrapDegrees(data.netHeadYaw()), -MAX_YAW, MAX_YAW);
         float pitch = Mth.clamp(data.headPitch(), -MAX_PITCH, MAX_PITCH);
         if (lich) {
-            IBone waist = processor.getBone("waist");
+            CoreGeoBone waist = processor.getBone("waist");
             if (waist != null) {
                 float share = yaw * LICH_WAIST_SHARE;
                 added.add(waist, Y, share * Mth.DEG_TO_RAD);

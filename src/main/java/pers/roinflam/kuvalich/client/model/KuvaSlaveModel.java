@@ -7,8 +7,8 @@ import pers.roinflam.kuvalich.mercy.MercyAnimNames;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 import software.bernie.geckolib3.core.builder.Animation;
-import software.bernie.geckolib3.core.event.predicate.AnimationEvent;
-import software.bernie.geckolib3.model.AnimatedGeoModel;
+import pers.roinflam.kuvalich.mc112.geo.AnimationState;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoModel;
 
 /**
  * 赤毒奴仆模型（GeckoLib 4.x版本）
@@ -17,7 +17,7 @@ import software.bernie.geckolib3.model.AnimatedGeoModel;
  * <p>倒地 / 处决的片段和玄骸的放在同一个 {@code kuva_mercy.animation.json} 里，名字以 {@code mercy.} 开头的从那里取。
  * 走、跑、待机、起势、出手用自己的 {@code kuva_slave.animation.json}（片段名和玄骸的一样，动作轻、快、发抖）。</p>
  */
-public class KuvaSlaveModel extends AnimatedGeoModel<KuvaSlaveEntity> {
+public class KuvaSlaveModel extends GeoModel<KuvaSlaveEntity> {
 
     private final KuvaPoseLayer.Additive poseAdded = new KuvaPoseLayer.Additive();
 
@@ -46,7 +46,7 @@ public class KuvaSlaveModel extends AnimatedGeoModel<KuvaSlaveEntity> {
     }
 
     @Override
-    public void setCustomAnimations(KuvaSlaveEntity animatable, long instanceId, AnimationEvent<KuvaSlaveEntity> state) {
+    public void setCustomAnimations(KuvaSlaveEntity animatable, long instanceId, AnimationState<KuvaSlaveEntity> state) {
         super.setCustomAnimations(animatable, instanceId, state);
         KuvaPoseLayer.apply(this, animatable, state, false, this.poseAdded);
     }

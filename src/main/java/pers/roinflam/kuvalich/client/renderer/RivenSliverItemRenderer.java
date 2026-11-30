@@ -2,7 +2,7 @@ package pers.roinflam.kuvalich.client.renderer;
 
 import pers.roinflam.kuvalich.client.model.RivenSliverItemModel;
 import pers.roinflam.kuvalich.item.RivenSliver;
-import software.bernie.geckolib3.renderers.geo.GeoItemRenderer;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoItemRenderer;
 
 /**
  * 裂罅碎块（RivenSliver）物品GeckoLib渲染器

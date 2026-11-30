@@ -1,13 +1,11 @@
 package pers.roinflam.kuvalich.client.renderer;
 
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.render.VertexConsumer;
-import net.minecraft.client.renderer.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.EntityRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -44,27 +42,8 @@ public final class ElementGeometryRenderer {
     private static final float CORE_HALF = 0.02F;
     private static final float GLOW_HALF = 0.07F;
 
-    private static final RenderType BANDS_ADD = BandType.create("kuvalich_magnetic_bands_add", true);
-    private static final RenderType BANDS_ALPHA = BandType.create("kuvalich_magnetic_bands", false);
-
-    /** 借 RenderType 的子类拿到受保护的渲染状态 */
-    private static final class BandType extends RenderType {
-        private BandType(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
-                         boolean affectsCrumbling, boolean sortOnUpload, Runnable setup, Runnable clear) {
-            super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setup, clear);
-        }
-
-        static RenderType create(String name, boolean additive) {
-            return RenderType.create(name, DefaultVertexFormats.POSITION_COLOR, VertexFormat.Mode.QUADS, 2048,
-                    false, false,
-                    CompositeState.builder()
-                            .setShaderState(new ShaderStateShard(EntityRenderer::getPositionColorShader))
-                            .setTransparencyState(additive ? LIGHTNING_TRANSPARENCY : TRANSLUCENT_TRANSPARENCY)
-                            .setCullState(NO_CULL)
-                            .setWriteMaskState(COLOR_WRITE)
-                            .createCompositeState(false));
-        }
-    }
+    private static final RenderType BANDS_ADD = GlPresets.BANDS_ADD;
+    private static final RenderType BANDS_ALPHA = GlPresets.BANDS_TRANSLUCENT;
 
     @SubscribeEvent(order = 1, stage = EventStage.AFTER_PARTICLES)
     public static void onRenderLevel(RenderLevelStageEvent event) {
@@ -76,22 +55,22 @@ public final class ElementGeometryRenderer {
         PoseStack poseStack = event.getPoseStack();
         Vec3d cam = event.getCamera().getPosition();
         float partialTick = event.getPartialTick();
-        boolean firstPerson = mc.gameSettings.getCameraType().isFirstPerson();
+        boolean firstPerson = mc.gameSettings.thirdPersonView == 0;
         boolean additive = EffectsDisplayConfig.additiveGlow();
         RenderType type = additive ? BANDS_ADD : BANDS_ALPHA;
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buffers = MultiBufferSource.shared();
         VertexConsumer vc = null;
         float timeMs = (float) (KuvaFxDirector.clockMs() % 3_600_000L);
 
-        for (Entity entity : mc.world.entitiesForRendering()) {
+        for (Entity entity : mc.world.loadedEntityList) {
             if (!(entity instanceof EntityLivingBase living)) continue;
             if (firstPerson && entity == mc.getRenderViewEntity()) continue;
             int amp = ElementDebuffTracker.getAmplifier(living, ELEM_MAGNETIC);
             if (amp < 0) continue;
 
-            double ex = Mth.lerp(partialTick, entity.lastTickPosX, entity.getX());
-            double ey = Mth.lerp(partialTick, entity.lastTickPosY, entity.getY());
-            double ez = Mth.lerp(partialTick, entity.lastTickPosZ, entity.getZ());
+            double ex = Mth.lerp(partialTick, entity.lastTickPosX, entity.posX);
+            double ey = Mth.lerp(partialTick, entity.lastTickPosY, entity.posY);
+            double ez = Mth.lerp(partialTick, entity.lastTickPosZ, entity.posZ);
             double dx = ex - cam.x, dy = ey - cam.y, dz = ez - cam.z;
             if (dx * dx + dy * dy + dz * dz > MAX_RENDER_DIST_SQR) continue;
 
@@ -102,7 +81,7 @@ public final class ElementGeometryRenderer {
             poseStack.pushPose();
             poseStack.translate(dx, dy, dz);
             drawMagnetic(poseStack.last().pose(), vc, living.width, living.height, amp,
-                    entity.getId(), timeMs, scale, additive);
+                    entity.getEntityId(), timeMs, scale, additive);
             poseStack.popPose();
         }
         if (vc != null) {

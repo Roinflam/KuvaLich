@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.client.renderer;
 
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.client.mercy.KuvaFuryLayer;
 import pers.roinflam.kuvalich.client.model.KuvaSlaveModel;
@@ -24,7 +24,7 @@ public class KuvaSlaveRenderer extends AbstractKuvaRenderer<KuvaSlaveEntity> {
     /** 遮罩上有亮点的骨骼，其余骨骼发光层不画 */
     private static final String[] GLOW_BONES = {"chestArmor", "Head", "backpack"};
 
-    public KuvaSlaveRenderer(EntityRendererProvider.Context renderManager) {
+    public KuvaSlaveRenderer(RenderManager renderManager) {
         super(renderManager, new KuvaSlaveModel());
         // 倒地圈挂在头的中间
         setMercyAnchor("Head", 0.0F, 36.5F, 0.0F);

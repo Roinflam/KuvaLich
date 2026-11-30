@@ -12,14 +12,14 @@ import pers.roinflam.kuvalich.mercy.MercyAnimSelector;
 import pers.roinflam.kuvalich.mercy.MercyState;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
-import software.bernie.geckolib3.resource.GeckoLibCache;
-import software.bernie.geckolib3.core.processor.IBone;
+import pers.roinflam.kuvalich.mc112.geo.client.GeckoLibCache;
+import pers.roinflam.kuvalich.mc112.geo.CoreGeoBone;
 import software.bernie.geckolib3.core.builder.Animation;
-import software.bernie.geckolib3.core.controller.AnimationController;
-import software.bernie.geckolib3.core.event.predicate.AnimationEvent;
+import pers.roinflam.kuvalich.mc112.geo.AnimationController;
+import pers.roinflam.kuvalich.mc112.geo.AnimationState;
 import pers.roinflam.kuvalich.mc112.geo.RawAnimation;
-import software.bernie.geckolib.loading.object.BakedAnimations;
-import software.bernie.geckolib3.model.AnimatedGeoModel;
+import pers.roinflam.kuvalich.mc112.geo.client.BakedAnimations;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoModel;
 
 /**
  * 赤毒玄骸模型（GeckoLib 4.x版本）
@@ -28,7 +28,7 @@ import software.bernie.geckolib3.model.AnimatedGeoModel;
  * <p>倒地 / 处决的片段单独放在 {@code kuva_mercy.animation.json}，名字以 {@code mercy.} 开头的从那里取，
  * 其余照旧读 {@code kuva.animation.json}（奴仆的日常动作另有一份 {@code kuva_slave.animation.json}）。</p>
  */
-public class KuvaMasterModel extends AnimatedGeoModel<KuvaMasterEntity> {
+public class KuvaMasterModel extends GeoModel<KuvaMasterEntity> {
 
     /** 倒地、处决用的动画文件，玄骸和奴仆共用（骨骼名不同，互不干扰） */
     public static final ResourceLocation MERCY_ANIMATIONS =
@@ -85,7 +85,7 @@ public class KuvaMasterModel extends AnimatedGeoModel<KuvaMasterEntity> {
     }
 
     @Override
-    public void handleAnimations(KuvaMasterEntity animatable, long instanceId, AnimationEvent<KuvaMasterEntity> state) {
+    public void handleAnimations(KuvaMasterEntity animatable, long instanceId, AnimationState<KuvaMasterEntity> state) {
         if (animatable.getMercyState() != MercyState.NONE) {
             muteTalk(animatable, instanceId);
         }
@@ -109,7 +109,7 @@ public class KuvaMasterModel extends AnimatedGeoModel<KuvaMasterEntity> {
     }
 
     @Override
-    public void setCustomAnimations(KuvaMasterEntity animatable, long instanceId, AnimationEvent<KuvaMasterEntity> state) {
+    public void setCustomAnimations(KuvaMasterEntity animatable, long instanceId, AnimationState<KuvaMasterEntity> state) {
         super.setCustomAnimations(animatable, instanceId, state);
         KuvaPoseLayer.apply(this, animatable, state, true, this.poseAdded);
         if (LichWeaponLayer.puppetHoldsWeapon(animatable)) {
@@ -127,12 +127,12 @@ public class KuvaMasterModel extends AnimatedGeoModel<KuvaMasterEntity> {
         nod(getAnimationProcessor().getBone("helmet"), NOD_HELMET_DEG * envelope);
     }
 
-    private void nod(@Nullable IBone bone, float fileDeg) {
+    private void nod(@Nullable CoreGeoBone bone, float fileDeg) {
         this.poseAdded.add(bone, KuvaPoseLayer.ROT_X, -fileDeg * DEG_TO_RAD);
     }
 
     /** 叠一组动画文件写法的转角（度）：存进骨骼时 x、y 取反，z 不变 */
-    private void raise(@Nullable IBone bone, float[] fileDeg) {
+    private void raise(@Nullable CoreGeoBone bone, float[] fileDeg) {
         this.poseAdded.add(bone, KuvaPoseLayer.ROT_X, -fileDeg[0] * DEG_TO_RAD);
         this.poseAdded.add(bone, KuvaPoseLayer.ROT_Y, -fileDeg[1] * DEG_TO_RAD);
         this.poseAdded.add(bone, KuvaPoseLayer.ROT_Z, fileDeg[2] * DEG_TO_RAD);

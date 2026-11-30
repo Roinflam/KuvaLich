@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.client.renderer;
 
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.client.lich.LichWeaponLayer;
 import pers.roinflam.kuvalich.client.mercy.KuvaFuryLayer;
@@ -25,7 +25,7 @@ public class KuvaMasterRenderer extends AbstractKuvaRenderer<KuvaMasterEntity> {
     /** 遮罩上有亮点的骨骼，其余骨骼发光层不画 */
     private static final String[] GLOW_BONES = {"Body", "Head"};
 
-    public KuvaMasterRenderer(EntityRendererProvider.Context renderManager) {
+    public KuvaMasterRenderer(RenderManager renderManager) {
         super(renderManager, new KuvaMasterModel());
         // 倒地圈挂在胸板中间（胸口晶体那一带），跪、趴、扭身都跟着躯干走
         setMercyAnchor("Body", 0.0F, 36.5F, 0.7F);

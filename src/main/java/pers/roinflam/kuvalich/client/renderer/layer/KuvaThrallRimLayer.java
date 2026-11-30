@@ -3,10 +3,11 @@ package pers.roinflam.kuvalich.client.renderer.layer;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.render.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import pers.roinflam.kuvalich.mc112.render.LightTexture;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
+import pers.roinflam.kuvalich.mc112.render.OverlayTexture;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaRenderTypes;
@@ -14,8 +15,8 @@ import pers.roinflam.kuvalich.client.fx.KuvaThrallRim;
 import pers.roinflam.kuvalich.client.renderer.AbstractKuvaRenderer;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
-import software.bernie.geckolib3.geo.render.built.GeoModel;
-import software.bernie.geckolib3.renderers.geo.GeoLayerRenderer;
+import pers.roinflam.kuvalich.mc112.geo.client.BakedGeoModel;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoRenderLayer;
 
 /**
  * 奴仆的常驻描边：冷色的一圈外壳，一眼认出哪些是奴仆
@@ -31,7 +32,7 @@ import software.bernie.geckolib3.renderers.geo.GeoLayerRenderer;
  *   <li>跟着本体透明度一起淡；倒地时照留；选项 {@code thrall_outline} 关掉就不画。</li>
  * </ul>
  */
-public class KuvaThrallRimLayer extends GeoLayerRenderer<KuvaSlaveEntity> {
+public class KuvaThrallRimLayer extends GeoRenderLayer<KuvaSlaveEntity> {
 
     /** 每个立方体往外撑多少格 */
     public static final float HULL = 0.03F;
@@ -54,27 +55,27 @@ public class KuvaThrallRimLayer extends GeoLayerRenderer<KuvaSlaveEntity> {
     }
 
     @Override
-    public void render(PoseStack poseStack, KuvaSlaveEntity animatable, GeoModel bakedModel, RenderType renderType,
+    public void render(PoseStack poseStack, KuvaSlaveEntity animatable, BakedGeoModel bakedModel, RenderType renderType,
                        MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight,
                        int packedOverlay) {
         if (!EffectsDisplayConfig.thrallOutline()) {
             return;
         }
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.player != null && animatable.isInvisibleTo(mc.player)) {
+        if (mc.player != null && animatable.isInvisibleToPlayer(mc.player)) {
             return;
         }
-        if (animatable.getId() >= 0
-                && mc.getRenderManager().distanceToSqr(animatable) > MAX_DIST * MAX_DIST) {
+        if (animatable.getEntityId() >= 0
+                && Camera.main().getPosition().squareDistanceTo(animatable.posX, animatable.posY, animatable.posZ) > MAX_DIST * MAX_DIST) {
             return;
         }
         float body = this.kuvaRenderer.frameAlpha();
         if (body <= 0.01F) {
             return;
         }
-        float ms = (animatable.tickCount + partialTick) * 50.0F;
+        float ms = (animatable.ticksExisted + partialTick) * 50.0F;
         float a = ALPHA_MID + ALPHA_SWING * Mth.sin(ms / BREATH_MS * Mth.TWO_PI);
-        float flash = KuvaThrallRim.alphaBoost(animatable.getId());
+        float flash = KuvaThrallRim.alphaBoost(animatable.getEntityId());
         if (flash > 0.0F) {
             a += (KuvaThrallRim.FLASH_ALPHA - a) * Math.min(1.0F, flash);
         }
@@ -85,7 +86,7 @@ public class KuvaThrallRimLayer extends GeoLayerRenderer<KuvaSlaveEntity> {
         int rgb = FxPalette.THRALL_RIM;
         RenderType hull = KuvaRenderTypes.rimHull();
         // 肖像里的假实体画在正交投影的界面上，往后推会挪位置，不推
-        this.kuvaRenderer.setHull(HULL, animatable.getId() >= 0 ? DEPTH_PUSH : 0.0F);
+        this.kuvaRenderer.setHull(HULL, animatable.getEntityId() >= 0 ? DEPTH_PUSH : 0.0F);
         try {
             getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, hull, bufferSource.getBuffer(hull),
                     partialTick, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,

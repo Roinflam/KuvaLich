@@ -2,7 +2,7 @@ package pers.roinflam.kuvalich.client.renderer;
 
 import pers.roinflam.kuvalich.client.model.KuvaItemModel;
 import pers.roinflam.kuvalich.item.Kuva;
-import software.bernie.geckolib3.renderers.geo.GeoItemRenderer;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoItemRenderer;
 
 /**
  * 赤毒（Kuva）物品GeckoLib渲染器

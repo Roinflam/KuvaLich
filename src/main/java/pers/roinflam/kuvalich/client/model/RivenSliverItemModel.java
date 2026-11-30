@@ -5,13 +5,13 @@ import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.item.RivenSliver;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
-import software.bernie.geckolib3.model.AnimatedGeoModel;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoModel;
 
 /**
  * 裂罅碎块（RivenSliver）物品GeckoLib模型
  * 带有idle浮动动画
  */
-public class RivenSliverItemModel extends AnimatedGeoModel<RivenSliver> {
+public class RivenSliverItemModel extends GeoModel<RivenSliver> {
 
     @Override
     public ResourceLocation getModelResource(RivenSliver item) {

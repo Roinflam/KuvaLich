@@ -2,13 +2,14 @@ package pers.roinflam.kuvalich.client.renderer;
 
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.render.VertexConsumer;
-import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import pers.roinflam.kuvalich.mc112.render.Camera;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
+import net.minecraft.client.renderer.entity.RenderManager;
+import pers.roinflam.kuvalich.mc112.render.OverlayTexture;
+import net.minecraft.client.renderer.ActiveRenderInfo;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.mc112.math.Matrix3f;
@@ -22,15 +23,15 @@ import pers.roinflam.kuvalich.client.lich.LichNameplates;
 import pers.roinflam.kuvalich.client.lich.LichRenderState;
 import pers.roinflam.kuvalich.client.mercy.MercyPrompt;
 import pers.roinflam.kuvalich.mercy.MercyState;
-import software.bernie.geckolib3.geo.render.built.GeoModel;
-import software.bernie.geckolib3.geo.render.built.GeoBone;
-import software.bernie.geckolib3.geo.render.built.GeoCube;
-import software.bernie.geckolib3.geo.render.built.GeoQuad;
-import software.bernie.geckolib3.geo.render.built.GeoVertex;
-import software.bernie.geckolib3.core.util.Color;
-import software.bernie.geckolib3.model.AnimatedGeoModel;
-import software.bernie.geckolib3.renderers.geo.GeoEntityRenderer;
-import software.bernie.geckolib.util.RenderUtils;
+import pers.roinflam.kuvalich.mc112.geo.client.BakedGeoModel;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoBone;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoCube;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoQuad;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoVertex;
+import pers.roinflam.kuvalich.mc112.geo.Color;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoModel;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoEntityRenderer;
+import pers.roinflam.kuvalich.mc112.geo.client.RenderUtils;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -77,8 +78,11 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
 
     private float hullInflate;
     private float hullPush;
+    private float eyeX;
+    private float eyeY;
+    private float eyeZ;
     @Nullable
-    private GeoModel helmetOf;
+    private BakedGeoModel helmetOf;
     @Nullable
     private GeoBone helmet;
     private boolean helmetHiddenByUs;
@@ -90,7 +94,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
 
     // 名牌跟着姿势走：画本体时顺手记下脖子（头骨的支点）在站姿时和此刻各在哪
     @Nullable
-    private GeoModel headOf;
+    private BakedGeoModel headOf;
     @Nullable
     private GeoBone head;
     private boolean neckRestSeen;
@@ -109,7 +113,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
     private float anchorY;
     private float anchorZ;
     @Nullable
-    private GeoModel anchorOf;
+    private BakedGeoModel anchorOf;
     @Nullable
     private GeoBone anchorBone;
     private boolean anchorWanted;
@@ -118,7 +122,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
     /** 这一帧实体原点的矩阵（相机的转动 + 平移），把记下的点换回世界方向 */
     private final Matrix4f origin = new Matrix4f();
 
-    protected AbstractKuvaRenderer(EntityRendererProvider.Context context, AnimatedGeoModel<T> model) {
+    protected AbstractKuvaRenderer(RenderManager context, GeoModel<T> model) {
         super(context, model);
     }
 
@@ -151,7 +155,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
         float a = LichRenderState.alpha(entity, partialTick);
         if (entity.deathTime > 0) {
             float t = entity.deathTime + partialTick;
-            if (t > STUCK_DEATH_FADE_FROM && !LichFx.isDissolving(entity.getId())) {
+            if (t > STUCK_DEATH_FADE_FROM && !LichFx.isDissolving(entity.getEntityId())) {
                 float x = Mth.clamp((t - STUCK_DEATH_FADE_FROM) / (STUCK_DEATH_FADE_TO - STUCK_DEATH_FADE_FROM), 0.0F, 1.0F);
                 a = Math.min(a, 1.0F - x * x * (3.0F - 2.0F * x));
             }
@@ -164,18 +168,18 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
      * 满屏是红的。这段消散里第一人称镜头离它的包围盒不到 {@link #UP_CLOSE} 格就不画本体；第三人称、旁观者照常看得到
      */
     private static boolean upCloseDissolve(AbstractKuva entity) {
-        if (!LichFx.inRequiemDissolve(entity.getId())) {
+        if (!LichFx.inRequiemDissolve(entity.getEntityId())) {
             return false;
         }
-        Camera cam = Minecraft.getMinecraft().entityRenderer.getMainCamera();
-        return !cam.isDetached() && entity.getBoundingBox().inflate(UP_CLOSE).contains(cam.getPosition());
+        Camera cam = Camera.main();
+        return !cam.isDetached() && entity.getEntityBoundingBox().grow(UP_CLOSE).contains(cam.getPosition());
     }
 
     @Override
     public void render(T entity, float entityYaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight) {
         this.frameAlpha = bodyAlpha(entity, partialTick);
-        if (this.frameAlpha > 0.003F && entity.getId() >= 0 && upCloseDissolve(entity)) {
+        if (this.frameAlpha > 0.003F && entity.getEntityId() >= 0 && upCloseDissolve(entity)) {
             this.frameAlpha = 0.0F;
         }
         this.frameTint = ElementTint.tintRgb(entity);
@@ -188,8 +192,12 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
         this.neckRestSeen = false;
         this.neckSeen = false;
         this.origin.set(origin);
+        Vec3d eye = ActiveRenderInfo.getCameraPosition();
+        this.eyeX = (float) eye.x;
+        this.eyeY = (float) eye.y;
+        this.eyeZ = (float) eye.z;
         this.anchorSeen = false;
-        this.anchorWanted = this.anchorBoneName != null && entity.getId() >= 0
+        this.anchorWanted = this.anchorBoneName != null && entity.getEntityId() >= 0
                 && entity.getMercyState() == MercyState.DOWNED;
 
         if (this.frameAlpha > 0.003F) {
@@ -209,14 +217,14 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
             // 记下的点减去实体原点，再用相机转动的逆（正交矩阵 = 转置）换回世界方向
             Matrix4f o = this.origin;
             float dx = this.anchorNow.x - o.m30(), dy = this.anchorNow.y - o.m31(), dz = this.anchorNow.z - o.m32();
-            MercyPrompt.noteAnchor(entity.getId(),
+            MercyPrompt.noteAnchor(entity.getEntityId(),
                     dx * o.m00() + dy * o.m01() + dz * o.m02(),
                     dx * o.m10() + dy * o.m11() + dz * o.m12(),
                     dx * o.m20() + dy * o.m21() + dz * o.m22());
         }
 
         // 肖像里的假实体（负数 id）不画名牌
-        if (entity.getId() >= 0) {
+        if (entity.getEntityId() >= 0) {
             LichNameplates.render(entity, poseStack, bufferSource, packedLight, partialTick, headDrop());
         }
     }
@@ -305,7 +313,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
     @Override
     public int getPackedOverlay(T animatable, float u) {
         return OverlayTexture.pack(OverlayTexture.u(u),
-                OverlayTexture.v(animatable.hurtTime > 0 && !animatable.isDeadOrDying()));
+                OverlayTexture.v(animatable.hurtTime > 0 && animatable.getHealth() > 0.0F));
     }
 
     /** 死亡不翻倒，站着化掉 */
@@ -324,7 +332,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
     }
 
     @Override
-    public void preRender(PoseStack poseStack, T animatable, GeoModel model, MultiBufferSource bufferSource,
+    public void preRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource,
                           VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
                           float red, float green, float blue, float alpha) {
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight,
@@ -347,7 +355,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
     }
 
     @Override
-    public void postRender(PoseStack poseStack, T animatable, GeoModel model, MultiBufferSource bufferSource,
+    public void postRender(PoseStack poseStack, T animatable, BakedGeoModel model, MultiBufferSource bufferSource,
                            VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,
                            float red, float green, float blue, float alpha) {
         super.postRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight,
@@ -362,7 +370,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
     }
 
     @Nullable
-    private GeoBone helmetBone(GeoModel model) {
+    private GeoBone helmetBone(BakedGeoModel model) {
         if (model != this.helmetOf) {
             this.helmetOf = model;
             this.helmet = model.getBone("helmet").orElse(null);
@@ -412,12 +420,13 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
                 this.scratchPos.set(pos[j] + dir[j] * t, pos[j + 1] + dir[j + 1] * t, pos[j + 2] + dir[j + 2] * t, 1.0F);
                 pose.transform(this.scratchPos);
                 if (push > 0.0F) {
-                    // 实体渲染时姿态矩阵的原点就是相机，沿原点到顶点的方向放大：投影后的屏幕位置不变，深度变远
-                    float x = this.scratchPos.x(), y = this.scratchPos.y(), z = this.scratchPos.z();
+                    // 沿相机到顶点的方向放大：投影后的屏幕位置不变，深度变远。
+                    // 1.12.2：姿态矩阵的原点是看的实体脚下，相机在 (eyeX, eyeY, eyeZ)
+                    float x = this.scratchPos.x() - this.eyeX, y = this.scratchPos.y() - this.eyeY, z = this.scratchPos.z() - this.eyeZ;
                     float len = Mth.sqrt(x * x + y * y + z * z);
                     if (len > 1.0E-4F) {
                         float stretch = (len + push) / len;
-                        this.scratchPos.set(x * stretch, y * stretch, z * stretch, 1.0F);
+                        this.scratchPos.set(this.eyeX + x * stretch, this.eyeY + y * stretch, this.eyeZ + z * stretch, 1.0F);
                     }
                 }
                 buffer.vertex(this.scratchPos.x(), this.scratchPos.y(), this.scratchPos.z(), red, green, blue, alpha,
