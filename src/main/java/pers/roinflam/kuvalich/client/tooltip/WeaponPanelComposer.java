@@ -276,7 +276,7 @@ public final class WeaponPanelComposer {
             }
 
             // 卡名保留它自己的品质颜色；等级跟在后面用次要色
-            MutableComponent header = module.getDisplayName().copy();
+            MutableComponent header = Component.literal(module.getDisplayName());
             if (ModuleLevelHelper.isLevelSystemEnabled()) {
                 header.append(Component.literal(
                         " Lv." + ModuleLevelHelper.getModuleLevel(module) + "/" + ModuleLevelHelper.getMaxLevel())
@@ -398,7 +398,7 @@ public final class WeaponPanelComposer {
             for (String key : WeaponPanelCatalog.ELEMENTS) {
                 double v = attrs.getOrDefault(key, 0.0);
                 if (Math.abs(v) >= 1.0e-3) {
-                    input.add(Component.literal(I18n.get("kuvaweapon.type." + key)
+                    input.add(Component.literal(I18n.format("kuvaweapon.type." + key)
                                     + " " + ValueFormat.PERCENT_SIGNED.format(v))
                             .withStyle(PanelPalette.style(PanelPalette.element(key))));
                 }
@@ -406,7 +406,7 @@ public final class WeaponPanelComposer {
             HashMap<String, String> pool = WeaponElementSystem.getTriggerElements(stack, modules);
             List<Component> poolChips = new ArrayList<>(pool.size());
             for (Map.Entry<String, String> e : pool.entrySet()) {
-                poolChips.add(Component.literal(I18n.get("kuvaweapon.type." + e.getKey()) + " " + e.getValue())
+                poolChips.add(Component.literal(I18n.format("kuvaweapon.type." + e.getKey()) + " " + e.getValue())
                         .withStyle(PanelPalette.bold(PanelPalette.element(e.getKey()))));
             }
 
@@ -598,7 +598,7 @@ public final class WeaponPanelComposer {
             //    在深色背景上读不出来，而元素是靠颜色认的
             int rgb = PanelPalette.element(e.getKey());
             cells.add(new PanelGridTooltip.Cell(
-                    Component.literal(I18n.get("kuvaweapon.type." + e.getKey())).withStyle(PanelPalette.style(rgb)),
+                    Component.literal(I18n.format("kuvaweapon.type." + e.getKey())).withStyle(PanelPalette.style(rgb)),
                     Component.literal(e.getValue()).withStyle(PanelPalette.bold(rgb))));
         }
         if (Math.abs(total) >= 1.0e-3) {
@@ -606,7 +606,7 @@ public final class WeaponPanelComposer {
             //    而且「元素伤害」这个标签比「冲击」「病毒」长一倍，
             //    混进同一列会把列宽撑开、把短元素的标签与数值拉散
             cells.add(new PanelGridTooltip.Cell(
-                    label(I18n.get("item.module.triggerDamage")),
+                    label(I18n.format("item.module.triggerDamage")),
                     value((total >= 0 ? "+" : "") + Math.round(total * 100) + "%",
                             PanelPalette.value(PanelGroup.ELEMENT)),
                     true));
@@ -711,7 +711,7 @@ public final class WeaponPanelComposer {
         }
 
         if (Math.abs(elementSum) >= 1.0e-3) {
-            cells.add(new PanelGridTooltip.Cell(label(I18n.get("item.module.triggerDamage")),
+            cells.add(new PanelGridTooltip.Cell(label(I18n.format("item.module.triggerDamage")),
                     value(ValueFormat.PERCENT_SIGNED.format(elementSum),
                             elementSum >= 0 ? PanelPalette.BONUS : PanelPalette.PENALTY)));
         }
@@ -743,7 +743,7 @@ public final class WeaponPanelComposer {
         for (ItemStack module : modules) {
             // 不覆盖模组卡自己的品质颜色（铜 / 银 / 金 / Prime / 裂罅），
             //    那是玩家一眼认卡的依据；只补一个默认色兜底没有样式的名字
-            MutableComponent name = module.getDisplayName().copy();
+            MutableComponent name = Component.literal(module.getDisplayName());
             if (name.getStyle().getColor() == null) {
                 name.withStyle(PanelPalette.style(PanelPalette.LABEL));
             }

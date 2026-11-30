@@ -1,11 +1,13 @@
 package pers.roinflam.kuvalich.client.tooltip;
 
-import com.mojang.datafixers.util.Either;
+import pers.roinflam.kuvalich.mc112.util.Either;
 import net.minecraft.client.Minecraft;
+import pers.roinflam.kuvalich.mc112.gui.Font;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.FormattedText;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import pers.roinflam.kuvalich.mc112.gui.TooltipComponent;
 import net.minecraft.item.ItemStack;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
@@ -82,7 +84,7 @@ public final class KuvaTooltipCoordinator {
     public static void registerTooltipFactories(KuvaClient.TooltipSink sink) {
         sink.register(PanelGridTooltip.class, data -> {
             Minecraft mc = Minecraft.getMinecraft();
-            int screenWidth = mc.getWindow().getGuiScaledWidth();
+            int screenWidth = Window.get().getGuiScaledWidth();
 
             // 四个视图共用同一个宽度上限。
             //    曾经给功能键视图单独放宽过，想让它靠「变宽」换「变矮」而不是截断，
@@ -91,7 +93,7 @@ public final class KuvaTooltipCoordinator {
             int maxWidth = (int) (screenWidth * TooltipConfig.PANEL.widthRatio.get());
 
             // 高度也要传进去：面板超屏时原版不裁剪也不滚动，只会把顶部推到屏幕外面
-            return ClientPanelGridTooltip.layout(data, mc.font, maxWidth, mc.getWindow().getGuiScaledHeight());
+            return ClientPanelGridTooltip.layout(data, Font.get(), maxWidth, Window.get().getGuiScaledHeight());
         });
     }
 
@@ -170,7 +172,7 @@ public final class KuvaTooltipCoordinator {
     private static List<Either<FormattedText, TooltipComponent>> build(ItemStack stack) {
         TooltipView view = TooltipView.current();
         Minecraft mc = Minecraft.getMinecraft();
-        int width = mc.getWindow().getGuiScaledWidth();
+        int width = Window.get().getGuiScaledWidth();
         long now = mc.world != null ? mc.world.getTotalWorldTime() : 0L;
 
         if (memoElements != null

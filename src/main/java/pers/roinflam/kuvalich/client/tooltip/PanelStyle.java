@@ -80,12 +80,12 @@ public final class PanelStyle {
      */
     public static String shortNameOf(String key) {
         String shortKey = "kuvalich.attr.short." + key;
-        if (I18n.exists(shortKey)) {
-            return I18n.get(shortKey);
+        if (I18n.hasKey(shortKey)) {
+            return I18n.format(shortKey);
         }
         String longKey = "item.module." + key;
-        if (I18n.exists(longKey)) {
-            return firstLine(I18n.get(longKey));
+        if (I18n.hasKey(longKey)) {
+            return firstLine(I18n.format(longKey));
         }
         // 战甲的击杀叠层词条没有短名，下面两级只有带「最多叠加 %s 次」的长描述，不带参数取会变成「Format error」：
         // 按去掉前缀的本体词条取名（killStackHealth → health）
@@ -93,23 +93,23 @@ public final class PanelStyle {
             return shortNameOf(Character.toLowerCase(key.charAt(9)) + key.substring(10));
         }
         String descKey = "kuvaweapon.item_attribute_type." + key;
-        if (I18n.exists(descKey)) {
-            return firstLine(I18n.get(descKey));
+        if (I18n.hasKey(descKey)) {
+            return firstLine(I18n.format(descKey));
         }
         String warframeKey = "kuvaweapon.warframe_attribute_type." + key;
-        if (I18n.exists(warframeKey)) {
-            return firstLine(I18n.get(warframeKey));
+        if (I18n.hasKey(warframeKey)) {
+            return firstLine(I18n.format(warframeKey));
         }
         return key;
     }
 
     /** 兼容旧签名：显式给一对 key 时仍按原来的两级回落 */
     public static String shortName(String shortKey, String longKey) {
-        if (I18n.exists(shortKey)) {
-            return I18n.get(shortKey);
+        if (I18n.hasKey(shortKey)) {
+            return I18n.format(shortKey);
         }
-        if (I18n.exists(longKey)) {
-            return firstLine(I18n.get(longKey));
+        if (I18n.hasKey(longKey)) {
+            return firstLine(I18n.format(longKey));
         }
         return longKey;
     }

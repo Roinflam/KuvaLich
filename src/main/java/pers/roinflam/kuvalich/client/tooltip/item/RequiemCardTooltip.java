@@ -28,7 +28,7 @@ public final class RequiemCardTooltip {
 
             // 获取物品的描述ID（1.20.1新API）
             // Get item description ID (1.20.1 new API)
-            String descriptionId = item.getDescriptionId();
+            String descriptionId = item.getUnlocalizedName();
 
             tooltip.add(1, Component.translatable(descriptionId + ".first_tooltip")
                     .withStyle(style -> style.withColor(TextColor.fromRgb(KuvaPalette.MUTED)).withItalic(true)));

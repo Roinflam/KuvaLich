@@ -2,8 +2,7 @@ package pers.roinflam.kuvalich.client.tooltip;
 
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
 import pers.roinflam.kuvalich.config.TooltipConfig;

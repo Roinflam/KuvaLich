@@ -25,7 +25,7 @@ public final class RequiemRiddleTooltip {
 
         if (item instanceof RequiemRiddle) {
             List<Component> tooltip = event.getToolTip();
-            tooltip.add(1, Component.translatable(item.getDescriptionId() + ".tooltip")
+            tooltip.add(1, Component.translatable(item.getUnlocalizedName() + ".tooltip")
                     .withStyle(style -> style.withColor(TextColor.fromRgb(KuvaPalette.MUTED)).withItalic(true)));
         }
     }

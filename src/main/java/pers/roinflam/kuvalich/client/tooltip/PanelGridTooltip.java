@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.client.tooltip;
 
 import pers.roinflam.kuvalich.mc112.text.Component;
-import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import pers.roinflam.kuvalich.mc112.gui.TooltipComponent;
 
 import javax.annotation.Nullable;
 import java.util.List;

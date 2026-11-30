@@ -172,7 +172,7 @@ public final class ModuleLevelTooltipHelper {
     private static boolean isInEvolveMenu() {
         try {
             Minecraft mc = Minecraft.getMinecraft();
-            return mc.player != null && mc.player.containerMenu instanceof RequiemEvolveMenu;
+            return mc.player != null && mc.player.openContainer instanceof RequiemEvolveMenu;
         } catch (Exception e) {
             return false;
         }

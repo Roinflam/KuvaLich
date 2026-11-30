@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.client.tooltip;
 
-import net.minecraft.client.Minecraft;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.MutableComponent;
@@ -47,8 +47,7 @@ public final class ChipPacker {
      * @param widthRatio 占屏宽的比例（配置项，默认 0.5）
      */
     public static int budget(double widthRatio) {
-        Minecraft mc = Minecraft.getMinecraft();
-        int screen = mc.getWindow().getGuiScaledWidth();
+        int screen = Window.get().getGuiScaledWidth();
         int raw = (int) (screen * widthRatio) - 24;
         int hardMax = Math.max(MIN_BUDGET, screen - SCREEN_MARGIN);
         return Math.max(MIN_BUDGET, Math.min(hardMax, raw));
@@ -72,7 +71,7 @@ public final class ChipPacker {
             return lines;
         }
 
-        Font font = Minecraft.getMinecraft().font;
+        Font font = Font.get();
         int sepWidth = font.width(SEPARATOR);
 
         MutableComponent line = firstPrefix.copy();
