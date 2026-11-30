@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.nemesis;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.item.ItemStack;
@@ -34,7 +33,7 @@ public @Desugar record Finale(int generation, long seed, String name, int rank, 
     @Nullable
     public static volatile Runnable faultOnSave;
 
-    public NBTTagCompound save(HolderLookup.Provider regs) {
+    public NBTTagCompound save() {
         if (faultOnSave != null) {
             faultOnSave.run();
         }
@@ -47,8 +46,8 @@ public @Desugar record Finale(int generation, long seed, String name, int rank, 
         tag.setInteger("weaponLevel", weaponLevel);
         tag.setString("weaponType", weaponType);
         tag.setString("ephemera", ephemera);
-        tag.put("drops", PlayerLedger.writeItems(drops, regs));
-        tag.put("returns", PlayerLedger.writeItems(returns, regs));
+        tag.setTag("drops", PlayerLedger.writeItems(drops));
+        tag.setTag("returns", PlayerLedger.writeItems(returns));
         tag.setString("dim", dim);
         tag.setDouble("x", x);
         tag.setDouble("y", y);
@@ -56,13 +55,13 @@ public @Desugar record Finale(int generation, long seed, String name, int rank, 
         return tag;
     }
 
-    public static Finale load(NBTTagCompound tag, HolderLookup.Provider regs) {
-        String what = "终结账（第 " + tag.getInt("gen") + " 代 " + tag.getString("name") + "）";
-        return new Finale(tag.getInt("gen"), tag.getLong("seed"), tag.getString("name"), tag.getInt("rank"),
-                tag.contains("weapon", Constants.NBT.TAG_ANY_NUMERIC) ? tag.getInt("weapon") : -1, tag.getInt("weaponLevel"),
+    public static Finale load(NBTTagCompound tag) {
+        String what = "终结账（第 " + tag.getInteger("gen") + " 代 " + tag.getString("name") + "）";
+        return new Finale(tag.getInteger("gen"), tag.getLong("seed"), tag.getString("name"), tag.getInteger("rank"),
+                tag.hasKey("weapon", Constants.NBT.TAG_ANY_NUMERIC) ? tag.getInteger("weapon") : -1, tag.getInteger("weaponLevel"),
                 tag.getString("weaponType"), tag.getString("ephemera"),
-                PlayerLedger.readItems(tag.getTagList("drops", Constants.NBT.TAG_COMPOUND), what + "的掉落", regs),
-                PlayerLedger.readItems(tag.getTagList("returns", Constants.NBT.TAG_COMPOUND), what + "的归还", regs),
+                PlayerLedger.readItems(tag.getTagList("drops", Constants.NBT.TAG_COMPOUND), what + "的掉落"),
+                PlayerLedger.readItems(tag.getTagList("returns", Constants.NBT.TAG_COMPOUND), what + "的归还"),
                 tag.getString("dim"), tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"));
     }
 }

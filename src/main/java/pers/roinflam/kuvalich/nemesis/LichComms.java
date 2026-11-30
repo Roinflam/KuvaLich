@@ -172,7 +172,7 @@ public final class LichComms {
         if (speaker == null) {
             return false;
         }
-        long now = to.server.overworld().getTotalWorldTime();
+        long now = to.mcServer.getWorld(0).getTotalWorldTime();
         Memory m = MEMORY.computeIfAbsent(to.getUniqueID(), id -> new Memory());
         if (!bypassLimits) {
             String drop = throttled(m, line, now);
@@ -230,7 +230,7 @@ public final class LichComms {
         }
         Integer last = m.lastIndex.get(line);
         if (pool.length == 1 || last == null) {
-            return pool[to.getRandom().nextInt(pool.length)];
+            return pool[to.getRNG().nextInt(pool.length)];
         }
         int lastPos = -1;
         for (int i = 0; i < pool.length; i++) {
@@ -240,10 +240,10 @@ public final class LichComms {
             }
         }
         if (lastPos < 0) {
-            return pool[to.getRandom().nextInt(pool.length)];
+            return pool[to.getRNG().nextInt(pool.length)];
         }
         // 在除上一句之外的 n - 1 句里均匀抽
-        int r = to.getRandom().nextInt(pool.length - 1);
+        int r = to.getRNG().nextInt(pool.length - 1);
         return pool[r >= lastPos ? r + 1 : r];
     }
 
@@ -272,14 +272,14 @@ public final class LichComms {
         if (given instanceof KuvaMasterEntity lich && !lich.getLichName().isEmpty()) {
             String owner = lich.getOwnerName();
             return new Speaker(lich.getLichName(), owner.isEmpty() ? to.getGameProfile().getName() : owner,
-                    new LichLook(lich.getLichSeed(), lich.getLichWeaponIndex(), (byte) -1, lich.getId()));
+                    new LichLook(lich.getLichSeed(), lich.getLichWeaponIndex(), (byte) -1, lich.getEntityId()));
         }
         RequiemCard card = KuvaPlayerData.get().card(to);
         if (card == null || !card.hasLich()) {
             return null;
         }
         KuvaMasterEntity present = LichDirector.getLich(to).orElse(null);
-        int entityId = present != null ? present.getId() : given != null ? given.getId() : -1;
+        int entityId = present != null ? present.getEntityId() : given != null ? given.getEntityId() : -1;
         return new Speaker(card.getLichName(), to.getGameProfile().getName(),
                 new LichLook((int) card.getLichSeed(), card.getLichWeapon(), (byte) -1, entityId));
     }
@@ -293,7 +293,7 @@ public final class LichComms {
     /** 台词里的 {@code %3$s}：这只玄骸拿的赤毒武器，传物品名的翻译键，客户端按自己的语言显示；下标无效时空着 */
     private static Component weaponName(LichLook look) {
         int i = look.weapon();
-        return i >= 0 && i < KuvaLichItems.KUVA_WEAPONS.size() ? KuvaLichItems.KUVA_WEAPONS.get(i).getDescription()
+        return i >= 0 && i < KuvaLichItems.KUVA_WEAPONS.size() ? Component.translatable(KuvaLichItems.KUVA_WEAPONS.get(i).getUnlocalizedName())
                 : Component.empty();
     }
 

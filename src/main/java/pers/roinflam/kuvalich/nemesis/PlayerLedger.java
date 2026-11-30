@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.nemesis;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTBase;
@@ -42,11 +41,7 @@ public final class PlayerLedger {
 
     // read 取不到时给的是一份没挂上去的新 tag，写回要经 persistedForWrite 挂上
     private static void write(EntityPlayer player, NBTTagCompound root) {
-        KuvaPlayerData.get().persistedForWrite(player).put(ROOT, root);
-    }
-
-    static HolderLookup.Provider regs(EntityPlayer player) {
-        return player.level().registryAccess();
+        KuvaPlayerData.get().persistedForWrite(player).setTag(ROOT, root);
     }
 
     // ==================== 账 ====================
@@ -54,19 +49,19 @@ public final class PlayerLedger {
     @Nullable
     public static Finale getFinale(EntityPlayer player) {
         NBTTagCompound root = read(player);
-        return root.contains(FINALE, Constants.NBT.TAG_COMPOUND) ? Finale.load(root.getCompoundTag(FINALE), regs(player)) : null;
+        return root.hasKey(FINALE, Constants.NBT.TAG_COMPOUND) ? Finale.load(root.getCompoundTag(FINALE)) : null;
     }
 
     public static boolean hasFinale(EntityPlayer player) {
-        return read(player).contains(FINALE, Constants.NBT.TAG_COMPOUND);
+        return read(player).hasKey(FINALE, Constants.NBT.TAG_COMPOUND);
     }
 
     public static void setFinale(EntityPlayer player, @Nullable Finale finale) {
         NBTTagCompound root = read(player);
         if (finale == null) {
-            root.remove(FINALE);
+            root.removeTag(FINALE);
         } else {
-            root.put(FINALE, finale.save(regs(player)));
+            root.setTag(FINALE, finale.save());
         }
         write(player, root);
     }
@@ -77,15 +72,15 @@ public final class PlayerLedger {
      */
     public static void markFinaleConvert(EntityPlayer player, int generation) {
         NBTTagCompound root = read(player);
-        if (!root.contains(FINALE, Constants.NBT.TAG_COMPOUND)) {
+        if (!root.hasKey(FINALE, Constants.NBT.TAG_COMPOUND)) {
             return;
         }
         NBTTagCompound f = root.getCompoundTag(FINALE);
-        if (f.getInt("gen") != generation) {
+        if (f.getInteger("gen") != generation) {
             return;
         }
         f.setBoolean("convert", true);
-        root.put(FINALE, f);
+        root.setTag(FINALE, f);
         write(player, root);
     }
 
@@ -96,7 +91,7 @@ public final class PlayerLedger {
     /** 放进已经序列化好的账（{@link Finale#save} 的结果），只写 NBT，不会抛 */
     public static void putFinaleTag(EntityPlayer player, NBTTagCompound finale) {
         NBTTagCompound root = read(player);
-        root.put(FINALE, finale);
+        root.setTag(FINALE, finale);
         write(player, root);
     }
 
@@ -108,14 +103,13 @@ public final class PlayerLedger {
      */
     static NBTTagList unreadableFinaleItems(EntityPlayer player, boolean withDrops) {
         NBTTagCompound f = read(player).getCompoundTag(FINALE);
-        HolderLookup.Provider regs = regs(player);
         NBTTagList out = new NBTTagList();
         for (String key : withDrops ? new String[]{"drops", "returns"} : new String[]{"returns"}) {
             NBTTagList list = f.getTagList(key, Constants.NBT.TAG_COMPOUND);
-            for (int i = 0; i < list.size(); i++) {
-                KuvaStackIO.Loaded r = KuvaStackIO.load(list.getCompoundTag(i), regs);
+            for (int i = 0; i < list.tagCount(); i++) {
+                KuvaStackIO.Loaded r = KuvaStackIO.load(list.getCompoundTagAt(i));
                 if (r.unreadable()) {
-                    out.add(r.raw());
+                    out.appendTag(r.raw());
                 }
             }
         }
@@ -125,17 +119,16 @@ public final class PlayerLedger {
     // ==================== 收件箱 ====================
 
     public static List<ItemStack> getInbox(EntityPlayer player) {
-        return readItems(read(player).getTagList(INBOX, Constants.NBT.TAG_COMPOUND), player.getGameProfile().getName() + " 的收件箱",
-                regs(player));
+        return readItems(read(player).getTagList(INBOX, Constants.NBT.TAG_COMPOUND), player.getGameProfile().getName() + " 的收件箱");
     }
 
     public static void setInbox(EntityPlayer player, Collection<ItemStack> items) {
         NBTTagCompound root = read(player);
         List<ItemStack> split = splitStacks(items);
         if (split.isEmpty()) {
-            root.remove(INBOX);
+            root.removeTag(INBOX);
         } else {
-            root.put(INBOX, writeItems(split, regs(player)));
+            root.setTag(INBOX, writeItems(split));
         }
         write(player, root);
         Inbox.inboxGrew(player);
@@ -143,18 +136,18 @@ public final class PlayerLedger {
 
     // 原样接在后面，不把已有条目读出来再写回：读不出来的（比如所属模组暂时卸了）会在重写时丢掉
     public static void addToInbox(EntityPlayer player, Collection<ItemStack> items) {
-        appendToInbox(player, writeItems(items, regs(player)));
+        appendToInbox(player, writeItems(items));
     }
 
     /** 接上已经序列化好的条目（{@link #writeItems} 的结果）。只动 NBT，不跑物品代码 */
     public static void appendToInbox(EntityPlayer player, NBTTagList add) {
-        if (add.isEmpty()) {
+        if (add.hasNoTags()) {
             return;
         }
         NBTTagCompound root = read(player);
         NBTTagList inbox = root.getTagList(INBOX, Constants.NBT.TAG_COMPOUND).copy();
-        inbox.addAll(add);
-        root.put(INBOX, inbox);
+        addAll(inbox, add);
+        root.setTag(INBOX, inbox);
         write(player, root);
         Inbox.inboxGrew(player);
     }
@@ -164,13 +157,13 @@ public final class PlayerLedger {
      * 拿不到玩家、在客户端或者写收件箱失败，只能记日志
      */
     public static void displacedToInbox(@Nullable EntityPlayer player, NBTTagCompound raw, String what) {
-        if (player == null || player.level().isClientSide()) {
+        if (player == null || player.world.isRemote) {
             LogUtil.error(what + "，拿不到玩家，原来的数据：" + raw);
             return;
         }
         try {
             NBTTagList add = new NBTTagList();
-            add.add(raw.copy());
+            add.appendTag(raw.copy());
             appendToInbox(player, add);
             LogUtil.warn(what + "，原来的数据已放进 " + player.getGameProfile().getName() + " 的收件箱：" + raw);
         } catch (RuntimeException e) {
@@ -179,16 +172,15 @@ public final class PlayerLedger {
     }
 
     public static boolean hasInbox(EntityPlayer player) {
-        return !read(player).getTagList(INBOX, Constants.NBT.TAG_COMPOUND).isEmpty();
+        return !read(player).getTagList(INBOX, Constants.NBT.TAG_COMPOUND).hasNoTags();
     }
 
     /** 收件箱里还有几件（按数量加总，读不出来的条目不算） */
     public static int inboxCount(EntityPlayer player) {
         int n = 0;
         NBTTagList list = read(player).getTagList(INBOX, Constants.NBT.TAG_COMPOUND);
-        HolderLookup.Provider regs = regs(player);
-        for (int i = 0; i < list.size(); i++) {
-            ItemStack stack = KuvaStackIO.load(list.getCompoundTag(i), regs).stack();
+        for (int i = 0; i < list.tagCount(); i++) {
+            ItemStack stack = KuvaStackIO.load(list.getCompoundTagAt(i)).stack();
             n += stack.isEmpty() ? 0 : stack.getCount();
         }
         return n;
@@ -201,10 +193,10 @@ public final class PlayerLedger {
 
     static void putInboxTag(EntityPlayer player, NBTTagList list) {
         NBTTagCompound root = read(player);
-        if (list.isEmpty()) {
-            root.remove(INBOX);
+        if (list.hasNoTags()) {
+            root.removeTag(INBOX);
         } else {
-            root.put(INBOX, list);
+            root.setTag(INBOX, list);
         }
         write(player, root);
     }
@@ -215,17 +207,17 @@ public final class PlayerLedger {
      * @param raw 账里读不出来的原始条目，原样接在后面
      */
     static void settleFinale(EntityPlayer player, Collection<ItemStack> items, NBTTagList raw) {
-        NBTTagList add = writeItems(items, regs(player));
+        NBTTagList add = writeItems(items);
         NBTTagCompound root = read(player);
         NBTTagList inbox = root.getTagList(INBOX, Constants.NBT.TAG_COMPOUND).copy();
-        inbox.addAll(add);
-        inbox.addAll(raw);
-        if (inbox.isEmpty()) {
-            root.remove(INBOX);
+        addAll(inbox, add);
+        addAll(inbox, raw);
+        if (inbox.hasNoTags()) {
+            root.removeTag(INBOX);
         } else {
-            root.put(INBOX, inbox);
+            root.setTag(INBOX, inbox);
         }
-        root.remove(FINALE);
+        root.removeTag(FINALE);
         write(player, root);
         Inbox.inboxGrew(player);
     }
@@ -234,9 +226,9 @@ public final class PlayerLedger {
 
     public static List<NBTTagCompound> getAllies(EntityPlayer player) {
         NBTTagList list = read(player).getTagList(ALLIES, Constants.NBT.TAG_COMPOUND);
-        List<NBTTagCompound> out = new ArrayList<>(list.size());
-        for (int i = 0; i < list.size(); i++) {
-            out.add(list.getCompoundTag(i).copy());
+        List<NBTTagCompound> out = new ArrayList<>(list.tagCount());
+        for (int i = 0; i < list.tagCount(); i++) {
+            out.add(list.getCompoundTagAt(i).copy());
         }
         return out;
     }
@@ -245,16 +237,16 @@ public final class PlayerLedger {
         NBTTagCompound root = read(player);
         NBTTagList list = new NBTTagList();
         for (NBTTagCompound ally : allies) {
-            list.add(ally.copy());
+            list.appendTag(ally.copy());
         }
-        root.put(ALLIES, list);
+        root.setTag(ALLIES, list);
         write(player, root);
     }
 
     /** 出战的那一条（代数），-1 = 没指定 */
     public static int getActiveAlly(EntityPlayer player) {
         NBTTagCompound root = read(player);
-        return root.contains(ACTIVE_ALLY, Constants.NBT.TAG_ANY_NUMERIC) ? root.getInt(ACTIVE_ALLY) : -1;
+        return root.hasKey(ACTIVE_ALLY, Constants.NBT.TAG_ANY_NUMERIC) ? root.getInteger(ACTIVE_ALLY) : -1;
     }
 
     public static void setActiveAlly(EntityPlayer player, int generation) {
@@ -290,27 +282,27 @@ public final class PlayerLedger {
             int left = stack.getCount();
             while (left > 0) {
                 int n = Math.min(max, left);
-                out.add(stack.copyWithCount(n));
+                out.add(copyWithCount(stack, n));
                 left -= n;
             }
         }
         return out;
     }
 
-    public static NBTTagList writeItems(Collection<ItemStack> items, HolderLookup.Provider regs) {
+    public static NBTTagList writeItems(Collection<ItemStack> items) {
         NBTTagList list = new NBTTagList();
         for (ItemStack stack : splitStacks(items)) {
-            list.add(KuvaStackIO.save(stack, regs));
+            list.appendTag(KuvaStackIO.save(stack));
         }
         return list;
     }
 
     /** 读不出来的条目（数量 ≤ 0、物品已不存在）记 error，不静默跳过 */
-    public static List<ItemStack> readItems(NBTTagList list, String what, HolderLookup.Provider regs) {
-        List<ItemStack> out = new ArrayList<>(list.size());
-        for (int i = 0; i < list.size(); i++) {
-            NBTTagCompound tag = list.getCompoundTag(i);
-            ItemStack stack = KuvaStackIO.load(tag, regs).stack();
+    public static List<ItemStack> readItems(NBTTagList list, String what) {
+        List<ItemStack> out = new ArrayList<>(list.tagCount());
+        for (int i = 0; i < list.tagCount(); i++) {
+            NBTTagCompound tag = list.getCompoundTagAt(i);
+            ItemStack stack = KuvaStackIO.load(tag).stack();
             if (stack.isEmpty()) {
                 LogUtil.error(what + " 第 " + i + " 条读不出物品，已跳过：" + tag);
                 continue;
@@ -318,5 +310,22 @@ public final class PlayerLedger {
             out.add(stack);
         }
         return out;
+    }
+
+    // 1.12.2 没有 copyWithCount
+    static ItemStack copyWithCount(ItemStack stack, int count) {
+        if (stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack copy = stack.copy();
+        copy.setCount(count);
+        return copy;
+    }
+
+    // 1.12.2 的 NBTTagList 没有 addAll；照 1.20.1 接的是同一批对象，不复制
+    private static void addAll(NBTTagList to, NBTTagList from) {
+        for (int i = 0; i < from.tagCount(); i++) {
+            to.appendTag(from.get(i));
+        }
     }
 }

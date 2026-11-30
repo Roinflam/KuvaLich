@@ -108,16 +108,16 @@ public final class LichArchiveService {
             return Compat.listOf();
         }
         NBTTagCompound next = AllyDirector.entryToSummon(player);
-        int activeGen = next == null ? -1 : next.getInt(AllyRoster.GENERATION);
+        int activeGen = next == null ? -1 : next.getInteger(AllyRoster.GENERATION);
         KuvaMasterEntity present = AllyDirector.presentOf(player.getUniqueID());
         int presentGen = present == null || present.isDeparting() ? -1 : present.getAllyGeneration();
         int n = Math.min(LichArchivePacket.MAX_ALLIES, allies.size());
         List<LichArchivePacket.Ally> out = new ArrayList<>(n);
         // 超出包的上限时留最新的那几只
         for (NBTTagCompound a : allies.subList(allies.size() - n, allies.size())) {
-            int gen = a.getInt(AllyRoster.GENERATION);
-            out.add(new LichArchivePacket.Ally(a.getString(AllyRoster.NAME), gen, a.getInt(AllyRoster.RANK),
-                    (int) a.getLong(AllyRoster.SEED), a.getInt(AllyRoster.WEAPON), a.getString(AllyRoster.WEAPON_TYPE),
+            int gen = a.getInteger(AllyRoster.GENERATION);
+            out.add(new LichArchivePacket.Ally(a.getString(AllyRoster.NAME), gen, a.getInteger(AllyRoster.RANK),
+                    (int) a.getLong(AllyRoster.SEED), a.getInteger(AllyRoster.WEAPON), a.getString(AllyRoster.WEAPON_TYPE),
                     AllyRoster.ephemeraOf(a), gen == activeGen, gen == presentGen));
         }
         return out;
@@ -130,7 +130,7 @@ public final class LichArchiveService {
     static LichArchivePacket.Stats stats(EntityPlayerMP player, RequiemCard card) {
         LichTraits traits = LichTraits.current(card.getLichSeed(), card.getLichRank());
         double taken = 1.0D + card.getKuvaLevel() * ModConfig.KUVA_LICH.increaseDamage.get();
-        double hit = KuvaMasterEntity.hitDamage(traits.attack, player.level().getDifficulty()) * taken;
+        double hit = KuvaMasterEntity.hitDamage(traits.attack, player.world.getDifficulty()) * taken;
         double fury = ModConfig.KUVA_LICH.battleBoost.get() * traits.furyScale();
         return new LichArchivePacket.Stats(traits.affinityPercents(), traits.adaptPercent(), traits.adaptStacks(),
                 (int) Math.round(fury * 1000.0D), (int) Math.round(traits.maxHealth),
@@ -153,7 +153,7 @@ public final class LichArchiveService {
                 wait = view.waitReason();
             }
         }
-        long now = player.server.overworld().getTotalWorldTime();
+        long now = player.mcServer.getWorld(0).getTotalWorldTime();
         long left = card.getLichCooldownUntil() - now;
         int cooldownSec = left > 0 ? (int) Math.min(Integer.MAX_VALUE, (left + 19) / 20) : 0;
         return new LichStatePacket(state, wait, card.getLichName(), (int) card.getLichSeed(), card.getLichWeapon(),

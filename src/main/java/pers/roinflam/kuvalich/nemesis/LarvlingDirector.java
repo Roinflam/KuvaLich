@@ -6,7 +6,6 @@ import net.minecraft.world.WorldServer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.world.EnumDifficulty;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -17,7 +16,6 @@ import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
-import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -92,7 +90,7 @@ public final class LarvlingDirector {
     @SubscribeEvent(order = 5)
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
-        if (server.getTickCount() % PERIOD != 0) {
+        if (server.getTickCounter() % PERIOD != 0) {
             return;
         }
         long now = now(server);
@@ -108,7 +106,7 @@ public final class LarvlingDirector {
     @SubscribeEvent(order = 3)
     public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof EntityPlayerMP player) {
-            track(player).loginAt = now(player.server);
+            track(player).loginAt = now(player.mcServer);
         }
     }
 
@@ -116,7 +114,7 @@ public final class LarvlingDirector {
     @SubscribeEvent(order = 5)
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         Track t = TRACKS.remove(event.getEntity().getUniqueID());
-        if (t != null && t.larvling != null && !t.larvling.isRemoved()) {
+        if (t != null && t.larvling != null && !LichDirector.removed(t.larvling)) {
             t.larvling.dismiss();
         }
     }
@@ -137,7 +135,7 @@ public final class LarvlingDirector {
         Track t = track(player);
         KuvaLarvlingEntity live = t.larvling;
         if (live != null) {
-            if (live.isRemoved()) {
+            if (LichDirector.removed(live)) {
                 t.larvling = null;
                 // 打过了（处决 / 倒地被打散 / 超时）重新等一整轮；没打过就没了按走丢算
                 card.setLarvlingWait(live.wasEverDowned() ? rollWait(player) : RETRY_AFTER_LOST);
@@ -174,25 +172,25 @@ public final class LarvlingDirector {
 
     /** 主人下线（不在列表里）、死了、换了世界、走远了、已经有了玄骸 */
     private static boolean shouldDismiss(EntityPlayerMP owner, RequiemCard card, KuvaLarvlingEntity larvling) {
-        if (card.hasLich() || !owner.isEntityAlive() || owner.hasDisconnected() || larvling.level() != owner.level()) {
+        if (card.hasLich() || !owner.isEntityAlive() || owner.hasDisconnected() || larvling.world != owner.world) {
             return true;
         }
-        return owner.distanceToSqr(larvling) > LEASH * LEASH;
+        return owner.getDistanceSq(larvling) > LEASH * LEASH;
     }
 
     /** 不能放的原因，能放返回空串：维度、难度、游戏模式、忙 */
     public static String blocker(EntityPlayerMP player) {
-        String dim = player.level().dimension().location().toString();
+        String dim = LichDirector.dimId(player.world);
         if (!ModConfig.KUVA_LICH.larvlingDimensions.get().contains(dim)) {
             return "dimension";
         }
-        if (player.level().getDifficulty() == EnumDifficulty.PEACEFUL) {
+        if (player.world.getDifficulty() == EnumDifficulty.PEACEFUL) {
             return "peaceful";
         }
         if (player.isCreative() || player.isSpectator()) {
             return "creative";
         }
-        if (!player.isEntityAlive() || player.isSleeping() || player.isRiding() || MercyServer.isBusy(player)) {
+        if (!player.isEntityAlive() || player.isPlayerSleeping() || player.isRiding() || MercyServer.isBusy(player)) {
             return "busy";
         }
         return "";
@@ -217,20 +215,17 @@ public final class LarvlingDirector {
         if (at == null) {
             return null;
         }
-        KuvaLarvlingEntity larvling = KuvaLichEntities.KUVA_LARVLING.get().create(level);
-        if (larvling == null) {
-            return null;
-        }
+        KuvaLarvlingEntity larvling = new KuvaLarvlingEntity(level);
         Track t = track(player);
-        if (t.larvling != null && !t.larvling.isRemoved()) {
+        if (t.larvling != null && !LichDirector.removed(t.larvling)) {
             t.larvling.setDead();
         }
         larvling.setup(player.getUniqueID(), LichDirector.randomSeed(player));
-        float yaw = (float) (Mth.atan2(player.getZ() - at.z, player.getX() - at.x) * (180.0D / Math.PI)) - 90.0F;
-        larvling.moveTo(at.x, at.y, at.z, yaw, 0.0F);
-        larvling.setYHeadRot(yaw);
-        larvling.setYBodyRot(yaw);
-        larvling.finalizeSpawn(level, level.getCurrentDifficultyAt(new BlockPos(at)), MobSpawnType.EVENT, null, null);
+        float yaw = (float) (Mth.atan2(player.posZ - at.z, player.posX - at.x) * (180.0D / Math.PI)) - 90.0F;
+        larvling.setLocationAndAngles(at.x, at.y, at.z, yaw, 0.0F);
+        larvling.setRotationYawHead(yaw);
+        larvling.setRenderYawOffset(yaw);
+        larvling.onInitialSpawn(level.getDifficultyForLocation(new BlockPos(at)), null);
         if (!level.spawnEntity(larvling)) {
             return null;
         }
@@ -254,7 +249,7 @@ public final class LarvlingDirector {
     @Nullable
     public static KuvaLarvlingEntity larvlingOf(EntityPlayerMP player) {
         Track t = TRACKS.get(player.getUniqueID());
-        return t == null || t.larvling == null || t.larvling.isRemoved() ? null : t.larvling;
+        return t == null || t.larvling == null || LichDirector.removed(t.larvling) ? null : t.larvling;
     }
 
     /** 把计时拨到还剩 {@code ticks}（在线 tick），顺带去掉登录宽限 */
@@ -276,14 +271,14 @@ public final class LarvlingDirector {
     private static int rollWait(EntityPlayerMP player) {
         double min = ModConfig.KUVA_LICH.larvlingIntervalMinMinutes.get();
         double max = Math.max(min, ModConfig.KUVA_LICH.larvlingIntervalMaxMinutes.get());
-        double minutes = min + player.getRandom().nextDouble() * (max - min);
+        double minutes = min + player.getRNG().nextDouble() * (max - min);
         return (int) Math.round(minutes * 1200.0D);
     }
 
     private static Track track(EntityPlayerMP player) {
         return TRACKS.computeIfAbsent(player.getUniqueID(), id -> {
             Track t = new Track();
-            t.loginAt = now(player.server);
+            t.loginAt = now(player.mcServer);
             return t;
         });
     }
@@ -294,6 +289,6 @@ public final class LarvlingDirector {
     }
 
     private static long now(@Nullable MinecraftServer server) {
-        return server == null ? 0L : server.overworld().getTotalWorldTime();
+        return server == null ? 0L : server.getWorld(0).getTotalWorldTime();
     }
 }

@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.nemesis;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -43,7 +42,7 @@ public final class Inbox {
     }
 
     static void onLogin(EntityPlayerMP player) {
-        LOGIN_AT.put(player.getUniqueID(), player.server.getTickCount());
+        LOGIN_AT.put(player.getUniqueID(), player.mcServer.getTickCounter());
         LOGIN_NOTICE.add(player.getUniqueID());
         STUCK.remove(player.getUniqueID());
     }
@@ -80,14 +79,14 @@ public final class Inbox {
     /** 现在能不能往这个人背包里放：活着、不是旁观、没开着别的容器界面 */
     public static boolean canReceive(EntityPlayerMP player) {
         // 开着箱子之类的界面时先不放：有的界面关闭时会把自己持有的副本写回背包
-        return !player.hasDisconnected() && !player.isRemoved() && player.isEntityAlive() && !player.isSpectator()
+        return !player.hasDisconnected() && !player.isDead && player.isEntityAlive() && !player.isSpectator()
                 && player.openContainer == player.inventoryContainer;
     }
 
     public static boolean inLoginDelay(EntityPlayerMP player) {
         Integer at = LOGIN_AT.get(player.getUniqueID());
         // 跨服同步背包的插件会在登录后整份覆盖背包，刚投进去的会被盖掉
-        return at != null && player.server.getTickCount() - at < ModConfig.KUVA_LICH.inboxLoginDelayTicks.get();
+        return at != null && player.mcServer.getTickCounter() - at < ModConfig.KUVA_LICH.inboxLoginDelayTicks.get();
     }
 
     /**
@@ -127,7 +126,7 @@ public final class Inbox {
         if (!PlayerLedger.hasInbox(player) || !canReceive(player) || inLoginDelay(player)) {
             return 0;
         }
-        InventoryPlayer inv = player.getInventory();
+        InventoryPlayer inv = player.inventory;
         Stuck stuck = STUCK.get(player.getUniqueID());
         if (maySkip && stuck != null && stuck.skipped < MAX_SKIPS && stuck.sameAs(inv)) {
             stuck.skipped++;
@@ -138,26 +137,25 @@ public final class Inbox {
         }
         scans++;
         NBTTagList list = PlayerLedger.inboxTag(player);
-        HolderLookup.Provider regs = PlayerLedger.regs(player);
         int moved = 0;
         int remaining = 0;
-        for (int i = 0; i < list.size(); i++) {
-            ItemStack stack = KuvaStackIO.load(list.getCompoundTag(i), regs).stack();
+        for (int i = 0; i < list.tagCount(); i++) {
+            ItemStack stack = KuvaStackIO.load(list.getCompoundTagAt(i)).stack();
             if (stack.isEmpty()) {
                 // 读不出来的原样留着，等所属模组装回来
                 continue;
             }
             while (!stack.isEmpty()) {
-                int slot = inv.getSlotWithRemainingSpace(stack);
+                int slot = inv.storeItemStack(stack);
                 if (slot < 0) {
-                    slot = inv.getFreeSlot();
+                    slot = inv.getFirstEmptyStack();
                 }
                 if (slot < 0) {
                     break;
                 }
-                ItemStack there = inv.getItem(slot);
-                int room = there.isEmpty() ? Math.min(stack.getMaxStackSize(), inv.getMaxStackSize())
-                        : Math.min(there.getMaxStackSize(), inv.getMaxStackSize()) - there.getCount();
+                ItemStack there = inv.getStackInSlot(slot);
+                int room = there.isEmpty() ? Math.min(stack.getMaxStackSize(), inv.getInventoryStackLimit())
+                        : Math.min(there.getMaxStackSize(), inv.getInventoryStackLimit()) - there.getCount();
                 int n = Math.min(room, stack.getCount());
                 if (n <= 0) {
                     break;
@@ -165,19 +163,19 @@ public final class Inbox {
                 // 复制和序列化会跑到别的模组的物品代码，都在动背包之前做完；
                 // 从放进背包到写回收件箱之间不能再有会抛的调用，不然背包多了、箱里没少，下次再发一份
                 int left = stack.getCount() - n;
-                ItemStack rest = left > 0 ? stack.copyWithCount(left) : ItemStack.EMPTY;
-                NBTTagCompound restTag = left > 0 ? KuvaStackIO.save(rest, regs) : null;
-                ItemStack piece = there.isEmpty() ? stack.copyWithCount(n) : null;
+                ItemStack rest = left > 0 ? PlayerLedger.copyWithCount(stack, left) : ItemStack.EMPTY;
+                NBTTagCompound restTag = left > 0 ? KuvaStackIO.save(rest) : null;
+                ItemStack piece = there.isEmpty() ? PlayerLedger.copyWithCount(stack, n) : null;
 
                 if (piece != null) {
-                    piece.setPopTime(5);
-                    inv.setItem(slot, piece);
+                    piece.setAnimationsToGo(5);
+                    inv.setInventorySlotContents(slot, piece);
                 } else {
                     there.grow(n);
                 }
                 moved += n;
                 if (restTag == null) {
-                    list.remove(i);
+                    list.removeTag(i);
                     i--;
                 } else {
                     list.set(i, restTag);
@@ -188,7 +186,7 @@ public final class Inbox {
             remaining += stack.getCount();
         }
         if (moved > 0) {
-            inv.setChanged();
+            inv.markDirty();
             STUCK.remove(player.getUniqueID());
         } else {
             STUCK.put(player.getUniqueID(), new Stuck(inv, remaining));
@@ -203,7 +201,7 @@ public final class Inbox {
         if (left <= 0) {
             return;
         }
-        int now = player.server.getTickCount();
+        int now = player.mcServer.getTickCounter();
         Integer last = LAST_FULL_NOTICE.get(player.getUniqueID());
         if (last == null || now - last >= FULL_NOTICE_TICKS) {
             LAST_FULL_NOTICE.put(player.getUniqueID(), now);
@@ -227,7 +225,7 @@ public final class Inbox {
             this.inv = inv;
             this.changes = inv.getTimesChanged();
             this.left = left;
-            int n = inv.items.size() + inv.offhand.size();
+            int n = inv.mainInventory.size() + inv.offHandInventory.size();
             items = new Item[n];
             counts = new int[n];
             for (int i = 0; i < n; i++) {
@@ -239,7 +237,7 @@ public final class Inbox {
 
         boolean sameAs(InventoryPlayer now) {
             // 重生后背包是新对象
-            if (now != inv || now.getTimesChanged() != changes || now.items.size() + now.offhand.size() != items.length) {
+            if (now != inv || now.getTimesChanged() != changes || now.mainInventory.size() + now.offHandInventory.size() != items.length) {
                 return false;
             }
             for (int i = 0; i < items.length; i++) {
@@ -252,7 +250,7 @@ public final class Inbox {
         }
 
         private static ItemStack slot(InventoryPlayer inv, int i) {
-            return i < inv.items.size() ? inv.items.get(i) : inv.offhand.get(i - inv.items.size());
+            return i < inv.mainInventory.size() ? inv.mainInventory.get(i) : inv.offHandInventory.get(i - inv.mainInventory.size());
         }
     }
 }

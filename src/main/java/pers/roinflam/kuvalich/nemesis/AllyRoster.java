@@ -70,9 +70,9 @@ public final class AllyRoster {
      */
     public static String add(EntityPlayer player, NBTTagCompound entry) {
         List<NBTTagCompound> allies = PlayerLedger.getAllies(player);
-        int gen = entry.getInt(GENERATION);
+        int gen = entry.getInteger(GENERATION);
         for (NBTTagCompound a : allies) {
-            if (a.getInt(GENERATION) == gen) {
+            if (a.getInteger(GENERATION) == gen) {
                 return "";
             }
         }
@@ -87,11 +87,11 @@ public final class AllyRoster {
             }
             NBTTagCompound gone = allies.remove(i);
             released = gone.getString(NAME);
-            if (gone.getInt(GENERATION) == active) {
+            if (gone.getInteger(GENERATION) == active) {
                 active = -1;
                 PlayerLedger.setActiveAlly(player, -1);
             }
-            AllyDirector.onReleased(player.getUniqueID(), gone.getInt(GENERATION));
+            AllyDirector.onReleased(player.getUniqueID(), gone.getInteger(GENERATION));
         }
         PlayerLedger.setAllies(player, allies);
         return released;
@@ -105,7 +105,7 @@ public final class AllyRoster {
      */
     public static boolean release(EntityPlayer player, int generation) {
         List<NBTTagCompound> allies = PlayerLedger.getAllies(player);
-        if (!allies.removeIf(a -> a.getInt(GENERATION) == generation)) {
+        if (!allies.removeIf(a -> a.getInteger(GENERATION) == generation)) {
             return false;
         }
         PlayerLedger.setAllies(player, allies);
@@ -119,7 +119,7 @@ public final class AllyRoster {
     // 名册按感化先后排，最早的在前；出战的那只放到最后才挤
     private static int releaseIndex(List<NBTTagCompound> allies, int activeGeneration) {
         for (int i = 0; i < allies.size(); i++) {
-            if (allies.get(i).getInt(GENERATION) != activeGeneration) {
+            if (allies.get(i).getInteger(GENERATION) != activeGeneration) {
                 return i;
             }
         }

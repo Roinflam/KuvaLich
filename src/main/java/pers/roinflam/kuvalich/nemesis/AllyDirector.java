@@ -34,7 +34,6 @@ import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
-import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -93,11 +92,11 @@ public final class AllyDirector {
             this.entity = entity;
             this.generation = generation;
             this.since = since;
-            this.lastPos = entity.position();
+            this.lastPos = entity.getPositionVector();
         }
 
         boolean gone() {
-            return entity.isRemoved() || !entity.isEntityAlive();
+            return LichDirector.removed(entity) || !entity.isEntityAlive();
         }
     }
 
@@ -147,7 +146,7 @@ public final class AllyDirector {
         }
         int active = PlayerLedger.getActiveAlly(player);
         for (NBTTagCompound a : allies) {
-            if (a.getInt(AllyRoster.GENERATION) == active) {
+            if (a.getInteger(AllyRoster.GENERATION) == active) {
                 return a;
             }
         }
@@ -155,12 +154,12 @@ public final class AllyDirector {
     }
 
     private static long now(MinecraftServer server) {
-        return server.overworld().getTotalWorldTime();
+        return server.getWorld(0).getTotalWorldTime();
     }
 
     private static boolean contains(EntityPlayer player, int generation) {
         for (NBTTagCompound a : PlayerLedger.getAllies(player)) {
-            if (a.getInt(AllyRoster.GENERATION) == generation) {
+            if (a.getInteger(AllyRoster.GENERATION) == generation) {
                 return true;
             }
         }
@@ -179,7 +178,7 @@ public final class AllyDirector {
         if (PlayerLedger.getAllies(p).isEmpty()) {
             return "roster";
         }
-        if (p.level().getDifficulty() == EnumDifficulty.PEACEFUL) {
+        if (p.world.getDifficulty() == EnumDifficulty.PEACEFUL) {
             return "peaceful";
         }
         if (p.isCreative() || p.isSpectator()) {
@@ -191,7 +190,7 @@ public final class AllyDirector {
         if (!forced && PlayerLedger.getAllyCooldownUntil(p) > now) {
             return "cooldown";
         }
-        String dim = p.level().dimension().location().toString();
+        String dim = LichDirector.dimId(p.world);
         if (!ModConfig.KUVA_LICH.lichHuntDimensions.get().contains(dim)) {
             return "dimension";
         }
@@ -204,8 +203,8 @@ public final class AllyDirector {
         }
         int near = 0;
         for (Present pr : PRESENT.values()) {
-            if (!pr.gone() && !pr.entity.isDeparting() && pr.entity.level() == p.level()
-                    && pr.entity.distanceToSqr(p) <= RANGE * RANGE) {
+            if (!pr.gone() && !pr.entity.isDeparting() && pr.entity.world == p.world
+                    && pr.entity.getDistanceSq(p) <= RANGE * RANGE) {
                 near++;
             }
         }
@@ -225,7 +224,7 @@ public final class AllyDirector {
      * @param setCooldown 写冷却截止；管理命令召来的不写
      */
     public static String summon(EntityPlayerMP p, boolean forced, boolean setCooldown) {
-        long now = now(p.server);
+        long now = now(p.mcServer);
         String why = blocker(p, now, forced);
         if (!why.isEmpty()) {
             return why;
@@ -242,14 +241,12 @@ public final class AllyDirector {
         if (at == null) {
             return "no_spot";
         }
-        KuvaMasterEntity ally = KuvaLichEntities.KUVA_MASTER.get().create(level);
-        if (ally == null) {
-            return "create";
-        }
+        // 1.12.2 的实体都有 (World) 构造，不会像 EntityType.create 那样返回空
+        KuvaMasterEntity ally = new KuvaMasterEntity(level);
         float yaw = p.rotationYaw;
-        ally.moveTo(at.x, at.y, at.z, yaw, 0.0F);
-        ally.setYHeadRot(yaw);
-        ally.setYBodyRot(yaw);
+        ally.setLocationAndAngles(at.x, at.y, at.z, yaw, 0.0F);
+        ally.setRotationYawHead(yaw);
+        ally.setRenderYawOffset(yaw);
         ally.setupAlly(p, entry, ModConfig.KUVA_LICH.allyHealthScale.get(), ModConfig.KUVA_LICH.allyDamageScale.get());
         ally.beginAppearGrace(KuvaMasterEntity.APPEAR_GRACE_TICKS);
         if (!level.spawnEntity(ally)) {
@@ -278,7 +275,7 @@ public final class AllyDirector {
         }
         t.armed = false;
         t.disarmedAt = now;
-        boolean hit = p.getRandom().nextFloat() < ModConfig.KUVA_LICH.allyAssistChance.get();
+        boolean hit = p.getRNG().nextFloat() < ModConfig.KUVA_LICH.allyAssistChance.get();
         if (!hit || !summon(p, false, true).isEmpty()) {
             t.retryUntil = now + ModConfig.KUVA_LICH.allyRetrySeconds.get() * 20L;
         }
@@ -293,7 +290,7 @@ public final class AllyDirector {
     }
 
     private static void depart(KuvaMasterEntity ally, @Nullable LichLine line, @Nullable String notice) {
-        if (ally.isRemoved() || !ally.isEntityAlive() || ally.isDeparting()) {
+        if (LichDirector.removed(ally) || !ally.isEntityAlive() || ally.isDeparting()) {
             return;
         }
         EntityPlayerMP owner = ally.getAllyOwnerPlayer();
@@ -348,7 +345,7 @@ public final class AllyDirector {
         if (!HIT_THIS_TICK.isEmpty()) {
             double threshold = ModConfig.KUVA_LICH.allyTriggerHealthRatio.get();
             for (UUID id : new ArrayList<>(HIT_THIS_TICK)) {
-                EntityPlayerMP p = server.getPlayerList().getPlayer(id);
+                EntityPlayerMP p = server.getPlayerList().getPlayerByUUID(id);
                 if (p == null || !p.isEntityAlive() || p.getHealth() >= p.getMaxHealth() * threshold) {
                     continue;
                 }
@@ -360,7 +357,7 @@ public final class AllyDirector {
             }
             HIT_THIS_TICK.clear();
         }
-        if (server.getTickCount() % PERIOD != 0) {
+        if (server.getTickCounter() % PERIOD != 0) {
             return;
         }
         try {
@@ -377,7 +374,7 @@ public final class AllyDirector {
             if (t.armed) {
                 continue;
             }
-            EntityPlayerMP p = server.getPlayerList().getPlayer(e.getKey());
+            EntityPlayerMP p = server.getPlayerList().getPlayerByUUID(e.getKey());
             if (now - t.disarmedAt >= REARM_TICKS
                     || p != null && p.isEntityAlive() && p.getHealth() >= p.getMaxHealth() * threshold) {
                 t.armed = true;
@@ -394,9 +391,9 @@ public final class AllyDirector {
             if (ally.isDeparting()) {
                 continue;
             }
-            EntityPlayerMP owner = server.getPlayerList().getPlayer(e.getKey());
-            if (owner == null || !owner.isEntityAlive() || owner.level() != ally.level()
-                    || owner.distanceToSqr(ally) > RANGE * RANGE || !contains(owner, pr.generation)) {
+            EntityPlayerMP owner = server.getPlayerList().getPlayerByUUID(e.getKey());
+            if (owner == null || !owner.isEntityAlive() || owner.world != ally.world
+                    || owner.getDistanceSq(ally) > RANGE * RANGE || !contains(owner, pr.generation)) {
                 depart(ally, null);
                 continue;
             }
@@ -406,13 +403,13 @@ public final class AllyDirector {
             }
             boolean standby = MercyServer.isBusy(owner);
             long lastCombat = LAST_COMBAT.getOrDefault(e.getKey(), pr.since);
-            if (!standby && ally.getTarget() == null && now - lastCombat >= IDLE_LEAVE_TICKS) {
+            if (!standby && ally.getAttackTarget() == null && now - lastCombat >= IDLE_LEAVE_TICKS) {
                 depart(ally, LichLine.ALLY_LEAVE);
                 continue;
             }
-            Vec3d pos = ally.position();
-            boolean shouldMove = ally.getTarget() != null || owner.distanceToSqr(ally) > 36.0D;
-            if (!standby && !ally.isAppearing() && shouldMove && pos.distanceToSqr(pr.lastPos) < 0.25D) {
+            Vec3d pos = ally.getPositionVector();
+            boolean shouldMove = ally.getAttackTarget() != null || owner.getDistanceSq(ally) > 36.0D;
+            if (!standby && !ally.isAppearing() && shouldMove && pos.squareDistanceTo(pr.lastPos) < 0.25D) {
                 if (++pr.stuckSeconds >= STUCK_LEAVE_SECONDS) {
                     depart(ally, null, NOTICE_WITHDRAW);
                     continue;
@@ -430,32 +427,32 @@ public final class AllyDirector {
     @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
         EntityLivingBase victim = event.getEntity();
-        if (victim.level().isRemote) {
+        if (victim.world.isRemote) {
             return;
         }
-        Entity attacker = event.getSource().getEntity();
+        Entity attacker = event.getSource().getTrueSource();
         if (victim instanceof EntityPlayerMP p && attacker instanceof EntityLivingBase && !(attacker instanceof EntityPlayer)
                 && !(attacker instanceof KuvaMasterEntity lich && lich.isAlly())) {
             HIT_THIS_TICK.add(p.getUniqueID());
-            LAST_COMBAT.put(p.getUniqueID(), now(p.server));
+            LAST_COMBAT.put(p.getUniqueID(), now(p.mcServer));
         }
         if (attacker instanceof EntityPlayerMP p && victim != p) {
-            LAST_COMBAT.put(p.getUniqueID(), now(p.server));
+            LAST_COMBAT.put(p.getUniqueID(), now(p.mcServer));
         }
     }
 
     @SubscribeEvent(order = 1)
     public static void onLivingDeath(LivingDeathEvent event) {
         EntityLivingBase victim = event.getEntity();
-        if (victim.level().isRemote) {
+        if (victim.world.isRemote) {
             return;
         }
         if (victim instanceof EntityPlayerMP p) {
             departOf(p.getUniqueID(), null);
             return;
         }
-        if (event.getSource().getEntity() instanceof KuvaMasterEntity ally && ally.isAlly() && ally != victim
-                && victim.getRandom().nextFloat() < KILL_LINE_CHANCE) {
+        if (event.getSource().getTrueSource() instanceof KuvaMasterEntity ally && ally.isAlly() && ally != victim
+                && victim.getRNG().nextFloat() < KILL_LINE_CHANCE) {
             EntityPlayerMP owner = ally.getAllyOwnerPlayer();
             if (owner != null) {
                 LichComms.say(owner, LichLine.ALLY_KILL, ally);
@@ -473,7 +470,7 @@ public final class AllyDirector {
             return;
         }
         EntityLivingBase who = event.getEntity();
-        if (!(who instanceof IMob) || who instanceof IEntityOwnable pet && pet.getOwnerUUID() != null
+        if (!(who instanceof IMob) || who instanceof IEntityOwnable pet && pet.getOwnerId() != null
                 || who instanceof KuvaMasterEntity other && other.isAlly()) {
             event.setCanceled(true);
         }
@@ -482,7 +479,7 @@ public final class AllyDirector {
     @SubscribeEvent(order = 4)
     public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof EntityPlayerMP p) {
-            LOGIN_AT.put(p.getUniqueID(), now(p.server));
+            LOGIN_AT.put(p.getUniqueID(), now(p.mcServer));
         }
     }
 
@@ -612,7 +609,7 @@ public final class AllyDirector {
 
     /** 模拟刚登录（测试登录宽限用） */
     public static void markLogin(EntityPlayerMP p) {
-        LOGIN_AT.put(p.getUniqueID(), now(p.server));
+        LOGIN_AT.put(p.getUniqueID(), now(p.mcServer));
     }
 
     /** 测试造的玩家走过一遍登录，跳过登录后 60 秒不来的那一道 */

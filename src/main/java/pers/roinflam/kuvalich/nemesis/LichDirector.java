@@ -2,7 +2,6 @@ package pers.roinflam.kuvalich.nemesis;
 
 import net.minecraft.util.math.BlockPos;
 import pers.roinflam.kuvalich.mc112.text.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.BossInfoServer;
 import net.minecraft.world.WorldServer;
@@ -14,6 +13,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.pathfinding.PathNavigate;
 import net.minecraft.world.World;
 import net.minecraft.pathfinding.Path;
+import net.minecraft.pathfinding.PathPoint;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.DimensionType;
 import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -31,7 +33,6 @@ import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
 import pers.roinflam.kuvalich.fx.ServerFxQueue;
-import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.network.packet.LichStatePacket;
@@ -132,7 +133,7 @@ public final class LichDirector {
         @Nullable
         BlockPos preferredFront;
         @Nullable
-        ResourceKey<World> arrivalDim;
+        Integer arrivalDim;
         /** 已经找好的落点 */
         @Nullable
         Vec3d spot;
@@ -196,7 +197,7 @@ public final class LichDirector {
      * 玄骸不再由进度诞生，改成处决赤毒幼体（{@link #birthFromLarvling}）；没有玄骸时这里什么都不做
      */
     public static void onDecryptionProgress(EntityPlayerMP player, RequiemCard card, int added, int levelBefore) {
-        long now = now(player.server);
+        long now = now(player.mcServer);
         int level = card.getUnlockedCardStatus();
         if (levelBefore < 3 && level >= 3) {
             // 三条刚好揭完只提示这一次（顶部解密条之后只显示「已全部揭示」，接下来去哪、做什么靠这一句）
@@ -232,7 +233,7 @@ public final class LichDirector {
             return false;
         }
         birth(executor, card, seed, weapon, weaponLevel, weaponType,
-                ModConfig.KUVA_LICH.lichBirthRage.get().floatValue(), BIRTH_COMM_DELAY, now(executor.server));
+                ModConfig.KUVA_LICH.lichBirthRage.get().floatValue(), BIRTH_COMM_DELAY, now(executor.mcServer));
         return true;
     }
 
@@ -243,7 +244,7 @@ public final class LichDirector {
             return false;
         }
         birth(player, card, randomSeed(player), -1, 0, "", ModConfig.KUVA_LICH.lichBirthRage.get().floatValue(),
-                BIRTH_COMM_DELAY, now(player.server));
+                BIRTH_COMM_DELAY, now(player.mcServer));
         return true;
     }
 
@@ -254,7 +255,7 @@ public final class LichDirector {
             return;
         }
         Hunt h = hunt(executor);
-        if (rageCanRise(h, card, now(executor.server))) {
+        if (rageCanRise(h, card, now(executor.mcServer))) {
             card.setLichRage((float) (card.getLichRage() + ModConfig.KUVA_LICH.lichRagePerThrallExecution.get()));
             h.dirty = true;
         }
@@ -280,7 +281,7 @@ public final class LichDirector {
         if (liveLich(h) != null || h.spawnAt >= 0) {
             return false;
         }
-        long now = now(owner.server);
+        long now = now(owner.mcServer);
         h.clearArrival();
         startArrival(owner, h, mode, preferredFeet, now);
         if (mode == SummonMode.FRONT) {
@@ -316,7 +317,7 @@ public final class LichDirector {
      */
     public static void endEncounter(@Nullable EntityPlayerMP owner, KuvaMasterEntity lich, EncounterEnd reason,
                                     boolean playDepartFx) {
-        if (lich.level().isRemote || lich.getEncounterEnd() != null) {
+        if (lich.world.isRemote || lich.getEncounterEnd() != null) {
             return;
         }
         lich.setEncounterEnd(reason);
@@ -351,7 +352,7 @@ public final class LichDirector {
             } else {
                 ServerFxQueue.schedule(departDelay, owner, () -> lich.beginDeparture(reason));
             }
-        } else if (lich.isEntityAlive() && !lich.isRemoved()) {
+        } else if (lich.isEntityAlive() && !removed(lich)) {
             lich.setDead();
         }
     }
@@ -386,7 +387,7 @@ public final class LichDirector {
             return LichState.UNBORN;
         }
         Hunt h = HUNTS.get(owner.getUniqueID());
-        return computeState(h == null ? new Hunt(owner.getUniqueID()) : h, card, now(owner.server));
+        return computeState(h == null ? new Hunt(owner.getUniqueID()) : h, card, now(owner.mcServer));
     }
 
     /** 管理命令、测试用的只读快照；这个玩家没有狩猎记录时返回 null */
@@ -398,12 +399,12 @@ public final class LichDirector {
             return null;
         }
         List<EntityPlayerMP> bossPlayers = h.bossBar == null ? Compat.listOf() : Compat.listCopyOf(h.bossBar.getPlayers());
-        return new HuntView(computeState(h, card, now(owner.server)), h.waitReason, h.arriveAt, h.spawnAt,
-                h.repositions, h.stuckTicks, liveLich(h), h.bossBar != null && h.bossBar.isVisible(), bossPlayers);
+        return new HuntView(computeState(h, card, now(owner.mcServer)), h.waitReason, h.arriveAt, h.spawnAt,
+                h.repositions, h.stuckTicks, liveLich(h), h.bossBar != null, bossPlayers);
     }
 
     /** 玄骸实体被移出世界时由实体回调：没结算过的按移除原因补结算，然后清掉记录里的引用 */
-    public static void onLichRemoved(KuvaMasterEntity lich, @Nullable Entity.RemovalReason reason) {
+    public static void onLichRemoved(KuvaMasterEntity lich, @Nullable RemovalReason reason) {
         if (lich.getEncounterEnd() == null) {
             EncounterEnd end = endForRemoval(lich, reason);
             lich.setEncounterEnd(end);
@@ -456,7 +457,7 @@ public final class LichDirector {
      * 事件里自动调；测试和管理命令也可以直接调
      */
     public static void onLogin(EntityPlayerMP player) {
-        long now = now(player.server);
+        long now = now(player.mcServer);
         Hunt h = HUNTS.computeIfAbsent(player.getUniqueID(), Hunt::new);
         h.loginAt = now;
         h.lastTauntRollAt = now;
@@ -531,7 +532,7 @@ public final class LichDirector {
             } else if (h.arriveAt < 0) {
                 int min = ModConfig.KUVA_LICH.lichArrivalDelayMinSeconds.get();
                 int max = Math.max(min, ModConfig.KUVA_LICH.lichArrivalDelayMaxSeconds.get());
-                h.arriveAt = now + (min + player.getRandom().nextInt(max - min + 1)) * 20L;
+                h.arriveAt = now + (min + player.getRNG().nextInt(max - min + 1)) * 20L;
                 h.nextCheckAt = -1;
                 h.dirty = true;
                 debug(player, "怒气满了，" + (h.arriveAt - now) / 20 + " 秒后来");
@@ -561,7 +562,7 @@ public final class LichDirector {
         }
         MinecraftServer server = event.getServer();
         long now = now(server);
-        boolean slow = server.getTickCount() % SLOW_PERIOD == 0;
+        boolean slow = server.getTickCounter() % SLOW_PERIOD == 0;
         for (EntityPlayerMP player : new ArrayList<>(server.getPlayerList().getPlayers())) {
             Hunt h = HUNTS.get(player.getUniqueID());
             if (h == null) {
@@ -649,7 +650,7 @@ public final class LichDirector {
         if (lich == null || h.pendingEnd != null) {
             return;
         }
-        Entity killer = event.getSource().getEntity();
+        Entity killer = event.getSource().getTrueSource();
         endEncounter(player, lich, killer == lich ? EncounterEnd.OWNER_DIED : EncounterEnd.OWNER_DIED_OTHER, true);
     }
 
@@ -660,20 +661,20 @@ public final class LichDirector {
      */
     @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
     public static void onLivingHurt(LivingHurtEvent event) {
-        if (event.getEntity().level().isRemote) {
+        if (event.getEntity().world.isRemote) {
             return;
         }
         if (event.getEntity() instanceof KuvaMasterEntity lich && lich.isOwned()
-                && event.getSource().getEntity() != null) {
+                && event.getSource().getTrueSource() != null) {
             Hunt h = huntOf(lich);
             if (h != null && h.lich == lich) {
                 h.lastEngageAt = now(lich.getServer());
             }
         } else if (event.getEntity() instanceof EntityPlayerMP player
-                && event.getSource().getEntity() instanceof KuvaMasterEntity lich) {
+                && event.getSource().getTrueSource() instanceof KuvaMasterEntity lich) {
             Hunt h = HUNTS.get(player.getUniqueID());
             if (h != null && h.lich == lich) {
-                h.lastEngageAt = now(player.server);
+                h.lastEngageAt = now(player.mcServer);
             }
         }
     }
@@ -690,7 +691,7 @@ public final class LichDirector {
 
     /** 新掷一个种子（管理命令、老存档补生用；幼体刷出来时也用它） */
     public static long randomSeed(EntityPlayerMP player) {
-        return player.getRandom().nextLong() ^ System.nanoTime();
+        return player.getRNG().nextLong() ^ System.nanoTime();
     }
 
     /**
@@ -728,9 +729,9 @@ public final class LichDirector {
             weaponType = LichProfile.weaponElement(seed);
         }
         WorldServer level = player.getServerWorld();
-        String biome = level.getBiome(player.getPosition()).unwrapKey()
-                .map(key -> key.location().toString()).orElse("");
-        String dim = level.dimension().location().toString();
+        net.minecraft.util.ResourceLocation biomeId = level.getBiome(player.getPosition()).getRegistryName();
+        String biome = biomeId == null ? "" : biomeId.toString();
+        String dim = dimId(level);
         card.beginLich(name, seed, weapon, weaponLevel, weaponType, biome, dim);
         card.setLichRage(rage);
 
@@ -751,7 +752,7 @@ public final class LichDirector {
     /** 在线玩家当前的玄骸名、这个玩家最近几只的名字（小写） */
     private static Set<String> takenNames(EntityPlayerMP player, RequiemCard card) {
         Set<String> taken = new HashSet<>();
-        for (EntityPlayerMP other : player.server.getPlayerList().getPlayers()) {
+        for (EntityPlayerMP other : player.mcServer.getPlayerList().getPlayers()) {
             if (other == player) {
                 continue;
             }
@@ -788,7 +789,7 @@ public final class LichDirector {
         h.waitReason = WaitReason.NONE;
         h.arrivalMode = mode;
         h.preferredFront = preferred;
-        h.arrivalDim = player.level().dimension();
+        h.arrivalDim = player.dimension;
         h.spot = null;
         h.searchTicks = 0;
         if (mode == SummonMode.FRONT || commAlreadySent) {
@@ -809,7 +810,7 @@ public final class LichDirector {
             h.dirty = true;
             return;
         }
-        if (!player.isEntityAlive() || (h.arrivalDim != null && player.level().dimension() != h.arrivalDim)) {
+        if (!player.isEntityAlive() || (h.arrivalDim != null && player.dimension != h.arrivalDim)) {
             // 人死了、换了维度：回去重等，通讯不重发
             backToIncoming(player, h, now, 20);
             return;
@@ -867,14 +868,11 @@ public final class LichDirector {
 
     private static void spawnLich(EntityPlayerMP player, Hunt h, RequiemCard card, Vec3d at, boolean summonFx, long now) {
         WorldServer level = player.getServerWorld();
-        KuvaMasterEntity lich = KuvaLichEntities.KUVA_MASTER.get().create(level);
-        if (lich == null) {
-            return;
-        }
-        float yaw = (float) (Mth.atan2(player.getZ() - at.z, player.getX() - at.x) * (180.0D / Math.PI)) - 90.0F;
-        lich.moveTo(at.x, at.y, at.z, yaw, 0.0F);
-        lich.setYHeadRot(yaw);
-        lich.setYBodyRot(yaw);
+        KuvaMasterEntity lich = new KuvaMasterEntity(level);
+        float yaw = (float) (Mth.atan2(player.posZ - at.z, player.posX - at.x) * (180.0D / Math.PI)) - 90.0F;
+        lich.setLocationAndAngles(at.x, at.y, at.z, yaw, 0.0F);
+        lich.setRotationYawHead(yaw);
+        lich.setRenderYawOffset(yaw);
         lich.bindOwner(player, card);
         lich.beginAppearGrace(KuvaMasterEntity.APPEAR_GRACE_TICKS);
         if (!level.spawnEntity(lich)) {
@@ -893,30 +891,30 @@ public final class LichDirector {
         card.setLichEncounterOpen(true);
         card.incLichEncounters();
 
-        Vec3d chest = at.add(0.0D, lich.height * 0.62D, 0.0D);
+        Vec3d chest = at.addVector(0.0D, lich.height * 0.62D, 0.0D);
         if (summonFx) {
-            KuvaFx.near(level, chest, FX_RADIUS, FxId.LICH_SUMMON, lich, player.getId() + 1, 0);
+            KuvaFx.near(level, chest, FX_RADIUS, FxId.LICH_SUMMON, lich, player.getEntityId() + 1, 0);
         } else {
             KuvaFx.near(level, at, FX_RADIUS, FxId.LICH_ARRIVE, lich, 0, 0);
         }
         openBossBar(player, h, lich);
         h.dirty = true;
-        debug(player, "玄骸现身 @ " + new BlockPos(at) + "，离主人 " + Math.round(player.position().distanceTo(at)) + " 格");
+        debug(player, "玄骸现身 @ " + new BlockPos(at) + "，离主人 " + Math.round(player.getPositionVector().distanceTo(at)) + " 格");
     }
 
     /** 到点时的条件：维度、难度、游戏模式、忙不忙、登录宽限 */
     private static WaitReason waitReason(EntityPlayerMP player, Hunt h, long now) {
-        String dim = player.level().dimension().location().toString();
+        String dim = dimId(player.world);
         if (!ModConfig.KUVA_LICH.lichHuntDimensions.get().contains(dim)) {
             return WaitReason.DIMENSION;
         }
-        if (player.level().getDifficulty() == EnumDifficulty.PEACEFUL) {
+        if (player.world.getDifficulty() == EnumDifficulty.PEACEFUL) {
             return WaitReason.PEACEFUL;
         }
         if (!ModConfig.KUVA_LICH.lichHuntCreative.get() && (player.isCreative() || player.isSpectator())) {
             return WaitReason.CREATIVE;
         }
-        if (player.isSleeping() || player.isRiding() || !player.isEntityAlive() || MercyServer.isBusy(player)) {
+        if (player.isPlayerSleeping() || player.isRiding() || !player.isEntityAlive() || MercyServer.isBusy(player)) {
             return WaitReason.BUSY;
         }
         if (now - h.loginAt < ModConfig.KUVA_LICH.lichLoginGraceSeconds.get() * 20L) {
@@ -934,7 +932,7 @@ public final class LichDirector {
                 finishRelocate(player, h, lich);
             }
             if (h.bossBar != null) {
-                h.bossBar.setProgress(Mth.clamp(lich.getHealth() / Math.max(1.0F, lich.getMaxHealth()), 0.0F, 1.0F));
+                h.bossBar.setPercent(Mth.clamp(lich.getHealth() / Math.max(1.0F, lich.getMaxHealth()), 0.0F, 1.0F));
             }
             return;
         }
@@ -947,16 +945,16 @@ public final class LichDirector {
     }
 
     private static void checkDeparture(EntityPlayerMP player, Hunt h, KuvaMasterEntity lich, long now) {
-        if (lich.level() != player.level()) {
+        if (lich.world != player.world) {
             endEncounter(player, lich, EncounterEnd.OWNER_DIMENSION, true);
             return;
         }
         double leash = ModConfig.KUVA_LICH.lichLeashDistance.get();
-        if (player.distanceToSqr(lich) > leash * leash) {
+        if (player.getDistanceSq(lich) > leash * leash) {
             endEncounter(player, lich, EncounterEnd.OWNER_FAR, true);
             return;
         }
-        if (lich.level().getDifficulty() == EnumDifficulty.PEACEFUL) {
+        if (lich.world.getDifficulty() == EnumDifficulty.PEACEFUL) {
             endEncounter(player, lich, EncounterEnd.PEACEFUL, true);
             return;
         }
@@ -987,16 +985,27 @@ public final class LichDirector {
 
     /** 离主人 12 格外、到主人的路断了（寻路走完了还没到，或者路径到不了他跟前） */
     private static boolean isStuck(EntityPlayerMP player, KuvaMasterEntity lich) {
-        if (lich.distanceToSqr(player) <= STUCK_NEAR * STUCK_NEAR) {
+        if (lich.getDistanceSq(player) <= STUCK_NEAR * STUCK_NEAR) {
             return false;
         }
-        PathNavigate nav = lich.getNavigation();
+        PathNavigate nav = lich.getNavigator();
         Path path = nav.getPath();
-        if (path == null || nav.isDone()) {
-            Path probe = nav.createPath(player, 0);
-            return probe == null || !probe.canReach();
+        if (path == null || nav.noPath()) {
+            Path probe = nav.getPathToEntityLiving(player);
+            return probe == null || !reaches(probe, player);
         }
-        return !path.canReach();
+        return !reaches(path, player);
+    }
+
+    // 1.12.2 的 Path 不记「到没到目标」，按终点离主人脚下那格多远判，差一格以内算到
+    private static boolean reaches(Path path, EntityPlayerMP player) {
+        PathPoint end = path.getFinalPathPoint();
+        if (end == null) {
+            return false;
+        }
+        PathPoint target = new PathPoint(MathHelper.floor(player.posX), MathHelper.floor(player.posY),
+                MathHelper.floor(player.posZ));
+        return end.distanceManhattan(target) <= 1.0F;
     }
 
     /** 卡住了：借赤毒雾消失，下一 tick 在主人 16~24 格外看不见的地方出现。不撤 Boss 条、不结算、不发通讯 */
@@ -1009,11 +1018,11 @@ public final class LichDirector {
             h.stuckTicks = 0;
             return;
         }
-        if (lich.level() instanceof WorldServer level) {
-            KuvaFx.near(level, lich.position().add(0.0D, lich.height * 0.62D, 0.0D), FX_RADIUS,
+        if (lich.world instanceof WorldServer level) {
+            KuvaFx.near(level, lich.getPositionVector().addVector(0.0D, lich.height * 0.62D, 0.0D), FX_RADIUS,
                     FxId.LICH_DEPART, lich, 99, 0);
         }
-        lich.getNavigation().stop();
+        lich.getNavigator().clearPath();
         h.relocateSpot = spot;
         h.relocateAt = now + 1;
         debug(player, "卡住了，换位到 " + new BlockPos(spot));
@@ -1024,26 +1033,26 @@ public final class LichDirector {
         h.relocateAt = -1;
         h.relocateSpot = null;
         h.stuckTicks = 0;
-        if (spot == null || lich.level() != player.level() || h.pendingEnd != null) {
+        if (spot == null || lich.world != player.world || h.pendingEnd != null) {
             return;
         }
         lich.setPositionAndUpdate(spot.x, spot.y, spot.z);
-        lich.getNavigation().stop();
+        lich.getNavigator().clearPath();
         lich.beginAppearGrace(KuvaMasterEntity.APPEAR_GRACE_TICKS);
         h.repositions++;
-        if (lich.level() instanceof WorldServer level) {
+        if (lich.world instanceof WorldServer level) {
             KuvaFx.near(level, spot, FX_RADIUS, FxId.LICH_ARRIVE, lich, 1, 0);
         }
     }
 
     private static void openBossBar(EntityPlayerMP owner, Hunt h, KuvaMasterEntity lich) {
         closeBossBar(h);
-        BossInfoServer bar = new BossInfoServer(bossName(owner, lich), BossInfo.BossBarColor.RED,
-                BossInfo.BossBarOverlay.PROGRESS);
-        bar.setDarkenScreen(false);
-        bar.setPlayBossMusic(false);
-        bar.setCreateWorldFog(false);
-        bar.setProgress(Mth.clamp(lich.getHealth() / Math.max(1.0F, lich.getMaxHealth()), 0.0F, 1.0F));
+        BossInfoServer bar = new BossInfoServer(bossName(owner, lich).toVanilla(), BossInfo.Color.RED,
+                BossInfo.Overlay.PROGRESS);
+        bar.setDarkenSky(false);
+        bar.setPlayEndBossMusic(false);
+        bar.setCreateFog(false);
+        bar.setPercent(Mth.clamp(lich.getHealth() / Math.max(1.0F, lich.getMaxHealth()), 0.0F, 1.0F));
         h.bossBar = bar;
         updateBossMembers(owner, h, lich);
     }
@@ -1063,23 +1072,23 @@ public final class LichDirector {
         if (bar == null) {
             return;
         }
-        bar.setName(bossName(owner, lich));
+        bar.setName(bossName(owner, lich).toVanilla());
         for (EntityPlayerMP p : new ArrayList<>(bar.getPlayers())) {
             if (p == owner) {
                 continue;
             }
-            if (p.hasDisconnected() || p.level() != lich.level()
-                    || p.distanceToSqr(lich) > BOSSBAR_LEAVE * BOSSBAR_LEAVE) {
+            if (p.hasDisconnected() || p.world != lich.world
+                    || p.getDistanceSq(lich) > BOSSBAR_LEAVE * BOSSBAR_LEAVE) {
                 bar.removePlayer(p);
             }
         }
         if (!owner.hasDisconnected() && !bar.getPlayers().contains(owner)) {
             bar.addPlayer(owner);
         }
-        if (lich.level() instanceof WorldServer level) {
-            for (EntityPlayerMP p : level.players()) {
+        if (lich.world instanceof WorldServer level) {
+            for (EntityPlayerMP p : level.getPlayers(EntityPlayerMP.class, x -> true)) {
                 if (p != owner && !bar.getPlayers().contains(p)
-                        && p.distanceToSqr(lich) <= BOSSBAR_JOIN * BOSSBAR_JOIN) {
+                        && p.getDistanceSq(lich) <= BOSSBAR_JOIN * BOSSBAR_JOIN) {
                     bar.addPlayer(p);
                 }
             }
@@ -1088,7 +1097,9 @@ public final class LichDirector {
 
     private static void closeBossBar(Hunt h) {
         if (h.bossBar != null) {
-            h.bossBar.removeAllPlayers();
+            for (EntityPlayerMP p : new ArrayList<>(h.bossBar.getPlayers())) {
+                h.bossBar.removePlayer(p);
+            }
             h.bossBar.setVisible(false);
             h.bossBar = null;
         }
@@ -1105,7 +1116,7 @@ public final class LichDirector {
         card.setLichRage(0.0F);
         card.setLichEncounterOpen(false);
         if (reason != EncounterEnd.ADMIN) {
-            card.setLichCooldownUntil(now(owner.server) + cooldownTicks());
+            card.setLichCooldownUntil(now(owner.mcServer) + cooldownTicks());
         }
         Hunt h = hunt(owner);
         boolean keepLich = h.lich != null;
@@ -1133,7 +1144,7 @@ public final class LichDirector {
         if (LichComms.say(to, line)) {
             Hunt h = HUNTS.get(to.getUniqueID());
             if (h != null) {
-                h.lastCommAt = now(to.server);
+                h.lastCommAt = now(to.mcServer);
             }
         }
     }
@@ -1162,7 +1173,7 @@ public final class LichDirector {
             case LIVID -> 1.8D;
             default -> 0.0D;
         };
-        if (player.getRandom().nextDouble() >= ModConfig.KUVA_LICH.lichRandomTauntChance.get() * factor) {
+        if (player.getRNG().nextDouble() >= ModConfig.KUVA_LICH.lichRandomTauntChance.get() * factor) {
             return;
         }
         LichLine line = tier.ordinal() >= RageTier.ENRAGED.ordinal() ? LichLine.IDLE_FURIOUS : LichLine.IDLE;
@@ -1252,7 +1263,7 @@ public final class LichDirector {
     // ==================== 工具 ====================
 
     private static long now(@Nullable MinecraftServer server) {
-        return server == null ? 0L : server.overworld().getTotalWorldTime();
+        return server == null ? 0L : server.getWorld(0).getTotalWorldTime();
     }
 
     private static long cooldownTicks() {
@@ -1267,7 +1278,7 @@ public final class LichDirector {
     private static Hunt hunt(EntityPlayerMP player) {
         return HUNTS.computeIfAbsent(player.getUniqueID(), id -> {
             Hunt h = new Hunt(id);
-            long now = now(player.server);
+            long now = now(player.mcServer);
             h.loginAt = now;
             h.lastTauntRollAt = now;
             return h;
@@ -1284,7 +1295,7 @@ public final class LichDirector {
     @Nullable
     private static KuvaMasterEntity liveLich(Hunt h) {
         KuvaMasterEntity lich = h.lich;
-        return lich != null && !lich.isRemoved() ? lich : null;
+        return lich != null && !removed(lich) ? lich : null;
     }
 
     /** 怒气只在「跟踪」「冷却」时变（来找你的路上、在场、离场时都停着），暂停时也不变 */
@@ -1296,16 +1307,42 @@ public final class LichDirector {
         return state == LichState.STALKING || state == LichState.COOLDOWN;
     }
 
-    private static EncounterEnd endForRemoval(KuvaMasterEntity lich, @Nullable Entity.RemovalReason reason) {
+    private static EncounterEnd endForRemoval(KuvaMasterEntity lich, @Nullable RemovalReason reason) {
         if (reason == null) {
             return EncounterEnd.UNLOADED;
         }
         return switch (reason) {
             case KILLED -> EncounterEnd.KILLED_OTHER;
-            case DISCARDED -> lich.level().getDifficulty() == EnumDifficulty.PEACEFUL
+            case DISCARDED -> lich.world.getDifficulty() == EnumDifficulty.PEACEFUL
                     ? EncounterEnd.PEACEFUL : EncounterEnd.KILLED_OTHER;
             default -> EncounterEnd.UNLOADED;
         };
+    }
+
+    /** 1.20.1 的 isRemoved：1.12.2 卸区块、换维度不置 isDead，按还在不在世界里补上 */
+    static boolean removed(Entity entity) {
+        return entity.isDead || !entity.isAddedToWorld();
+    }
+
+    /**
+     * 1.12.2 没有维度键：原版三个维度照 1.20.1 写成 {@code minecraft:overworld} 这样（配置里的维度名单按这个写），
+     * 别的模组的维度用维度类型的名字
+     */
+    static String dimId(World world) {
+        DimensionType type = world.provider.getDimensionType();
+        if (type == DimensionType.OVERWORLD || type == DimensionType.NETHER || type == DimensionType.THE_END) {
+            return "minecraft:" + type.getName();
+        }
+        return type.getName();
+    }
+
+    /**
+     * 1.12.2 的实体没有移除原因，由实体在移出世界时自己判好传进来：死了是 KILLED，没死被移走是 DISCARDED，
+     * 区块卸载、关服传 null
+     */
+    public enum RemovalReason {
+        KILLED,
+        DISCARDED
     }
 
     private static void debug(@Nullable EntityPlayerMP player, String message) {

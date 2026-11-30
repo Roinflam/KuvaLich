@@ -6,7 +6,6 @@ import net.minecraft.world.WorldServer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.world.EnumDifficulty;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -97,7 +96,7 @@ public final class ThrallDirector {
     @SubscribeEvent(order = 2)
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
-        if (server.getTickCount() % PERIOD != 0) {
+        if (server.getTickCounter() % PERIOD != 0) {
             return;
         }
         long now = now(server);
@@ -160,7 +159,7 @@ public final class ThrallDirector {
         }
         int min = ModConfig.KUVA_LICH.thrallSquadSizeMin.get();
         int max = Math.max(min, ModConfig.KUVA_LICH.thrallSquadSizeMax.get());
-        int size = Math.min(Math.min(room, quota), min + player.getRandom().nextInt(max - min + 1));
+        int size = Math.min(Math.min(room, quota), min + player.getRNG().nextInt(max - min + 1));
         List<KuvaSlaveEntity> squad = spawnSquad(player, size, true);
         if (squad.isEmpty()) {
             // 找不到落点：隔 thrallSquadRetrySeconds（默认 15 秒）再试
@@ -175,8 +174,8 @@ public final class ThrallDirector {
     /** 他身边有玄骸的其他人：倒数至少重置成一整个间隔，这一队也记进他们的小时额度 */
     private static void shareWithNeighbours(EntityPlayerMP player, long now, int count) {
         double r = ModConfig.KUVA_LICH.thrallSquadRadius.get();
-        for (EntityPlayerMP other : player.getServerWorld().players()) {
-            if (other == player || other.distanceToSqr(player) > r * r) {
+        for (EntityPlayerMP other : player.getServerWorld().getPlayers(EntityPlayerMP.class, x -> true)) {
+            if (other == player || other.getDistanceSq(player) > r * r) {
                 continue;
             }
             RequiemCard card = card(other);
@@ -195,11 +194,11 @@ public final class ThrallDirector {
     }
 
     private static String blocker(EntityPlayerMP player, @Nullable RequiemCard card) {
-        String dim = player.level().dimension().location().toString();
+        String dim = LichDirector.dimId(player.world);
         if (!ModConfig.KUVA_LICH.thrallSquadDimensions.get().contains(dim)) {
             return "dimension";
         }
-        if (player.level().getDifficulty() == EnumDifficulty.PEACEFUL) {
+        if (player.world.getDifficulty() == EnumDifficulty.PEACEFUL) {
             return "peaceful";
         }
         if (player.isCreative() || player.isSpectator()) {
@@ -211,7 +210,7 @@ public final class ThrallDirector {
         if (card != null && card.isLichPaused()) {
             return "paused";
         }
-        if (nearSpawn(player.getServerWorld(), player.getX(), player.getZ())) {
+        if (nearSpawn(player.getServerWorld(), player.posX, player.posZ)) {
             return "spawn";
         }
         return "";
@@ -231,7 +230,7 @@ public final class ThrallDirector {
 
     /** 他身边 {@code thrallSquadRadius} 格内现有几只奴仆（不算幼体） */
     public static int nearby(EntityPlayerMP player) {
-        return KuvaSpawnLimiter.countNear(player.getServerWorld(), KuvaLichEntities.KUVA_SLAVE.get(), player.position(),
+        return KuvaSpawnLimiter.countNear(player.getServerWorld(), KuvaLichEntities.KUVA_SLAVE.get(), player.getPositionVector(),
                 ModConfig.KUVA_LICH.thrallSquadRadius.get());
     }
 
@@ -260,15 +259,12 @@ public final class ThrallDirector {
             if (at == null) {
                 continue;
             }
-            KuvaSlaveEntity thrall = KuvaLichEntities.KUVA_SLAVE.get().create(level);
-            if (thrall == null) {
-                break;
-            }
-            float yaw = (float) (Mth.atan2(player.getZ() - at.z, player.getX() - at.x) * (180.0D / Math.PI)) - 90.0F;
-            thrall.moveTo(at.x, at.y, at.z, yaw, 0.0F);
-            thrall.setYHeadRot(yaw);
-            thrall.setYBodyRot(yaw);
-            thrall.finalizeSpawn(level, level.getCurrentDifficultyAt(new BlockPos(at)), MobSpawnType.EVENT, null, null);
+            KuvaSlaveEntity thrall = new KuvaSlaveEntity(level);
+            float yaw = (float) (Mth.atan2(player.posZ - at.z, player.posX - at.x) * (180.0D / Math.PI)) - 90.0F;
+            thrall.setLocationAndAngles(at.x, at.y, at.z, yaw, 0.0F);
+            thrall.setRotationYawHead(yaw);
+            thrall.setRenderYawOffset(yaw);
+            thrall.onInitialSpawn(level.getDifficultyForLocation(new BlockPos(at)), null);
             if (!level.spawnEntity(thrall)) {
                 continue;
             }
@@ -289,8 +285,8 @@ public final class ThrallDirector {
     @Nullable
     private static Vec3d near(WorldServer level, Vec3d anchor, @Nullable Predicate<Vec3d> accept) {
         for (int i = 0; i < 8; i++) {
-            double x = anchor.x + (level.random.nextInt(SPREAD * 2 + 1) - SPREAD);
-            double z = anchor.z + (level.random.nextInt(SPREAD * 2 + 1) - SPREAD);
+            double x = anchor.x + (level.rand.nextInt(SPREAD * 2 + 1) - SPREAD);
+            double z = anchor.z + (level.rand.nextInt(SPREAD * 2 + 1) - SPREAD);
             Vec3d at = LichSpawner.findStanding(level, x, z, Mth.floor(anchor.y) + 2, HALF_WIDTH, HEIGHT);
             if (at != null && Math.abs(at.y - anchor.y) <= 3.0D && (accept == null || accept.test(at))) {
                 return at;
@@ -344,9 +340,9 @@ public final class ThrallDirector {
         Squad s = SQUADS.get(player.getUniqueID());
         long next = s == null || s.wait < 0 ? -1 : s.wait;
         BlockPos spawn = player.getServerWorld().getSpawnPoint();
-        int dist = (int) Math.round(Math.sqrt(Mth.square(player.getX() - (spawn.getX() + 0.5D))
-                + Mth.square(player.getZ() - (spawn.getZ() + 0.5D))));
-        return new View(next, nearby(player), blocker(player), lastHour(player.getUniqueID(), now(player.server)), dist);
+        int dist = (int) Math.round(Math.sqrt(Mth.square(player.posX - (spawn.getX() + 0.5D))
+                + Mth.square(player.posZ - (spawn.getZ() + 0.5D))));
+        return new View(next, nearby(player), blocker(player), lastHour(player.getUniqueID(), now(player.mcServer)), dist);
     }
 
     /** 把下一队拨到 {@code ticks} 之后（管理命令；不补「刚回来至少等 thrallSquadResumeDelaySeconds」） */
@@ -359,7 +355,7 @@ public final class ThrallDirector {
     private static int rollInterval(EntityPlayerMP player) {
         int min = ModConfig.KUVA_LICH.thrallSquadIntervalMinSeconds.get();
         int max = Math.max(min, ModConfig.KUVA_LICH.thrallSquadIntervalMaxSeconds.get());
-        return (min + player.getRandom().nextInt(max - min + 1)) * 20;
+        return (min + player.getRNG().nextInt(max - min + 1)) * 20;
     }
 
     @Nullable
@@ -368,6 +364,6 @@ public final class ThrallDirector {
     }
 
     private static long now(@Nullable MinecraftServer server) {
-        return server == null ? 0L : server.overworld().getTotalWorldTime();
+        return server == null ? 0L : server.getWorld(0).getTotalWorldTime();
     }
 }

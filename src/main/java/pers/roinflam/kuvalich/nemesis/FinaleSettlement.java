@@ -16,7 +16,7 @@ import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.ephemera.EphemeraItem;
 import pers.roinflam.kuvalich.ephemera.EphemeraType;
 import pers.roinflam.kuvalich.mercy.MercyServer;
-import pers.roinflam.kuvalich.mixin.PlayerListSaveInvoker;
+import pers.roinflam.kuvalich.mc112.entity.PlayerListSave;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
@@ -130,8 +130,8 @@ public final class FinaleSettlement {
         }
         // 所属模组暂时没装、读不出来的条目照收件箱的规矩原样留着，不随清账丢掉；感化时读不出来的掉落同样不给
         NBTTagList unreadable = PlayerLedger.unreadableFinaleItems(p, !convert);
-        if (!unreadable.isEmpty()) {
-            LogUtil.warn(p.getGameProfile().getName() + " 的终结账里有 " + unreadable.size() + " 条读不出来的物品，原样放进收件箱");
+        if (!unreadable.hasNoTags()) {
+            LogUtil.warn(p.getGameProfile().getName() + " 的终结账里有 " + unreadable.tagCount() + " 条读不出来的物品，原样放进收件箱");
         }
 
         RequiemCard card = KuvaPlayerData.get().card(p);
@@ -151,7 +151,7 @@ public final class FinaleSettlement {
         } else if (card == null) {
             LogUtil.error("落定终结时 " + p.getGameProfile().getName() + " 没有安魂能力，武器等级上下限这次不提");
         }
-        NBTTagCompound ally = convert ? AllyRoster.entryOf(f, p.server.overworld().getTotalWorldTime()) : null;
+        NBTTagCompound ally = convert ? AllyRoster.entryOf(f, p.mcServer.getWorld(0).getTotalWorldTime()) : null;
 
         if (faultBeforeCommit != null) {
             faultBeforeCommit.run();
@@ -211,17 +211,17 @@ public final class FinaleSettlement {
 
     /** 重生后旧玩家对象作废，账要记在玩家列表里现在那个对象上 */
     private static EntityPlayerMP current(EntityPlayerMP player) {
-        EntityPlayerMP live = player.server.getPlayerList().getPlayer(player.getUniqueID());
+        EntityPlayerMP live = player.mcServer.getPlayerList().getPlayerByUUID(player.getUniqueID());
         return live != null ? live : player;
     }
 
     public static void saveNow(EntityPlayerMP player) {
         try {
-            ((PlayerListSaveInvoker) player.server.getPlayerList()).kuvalich$save(player);
+            PlayerListSave.save(player.mcServer.getPlayerList(), player);
         } catch (RuntimeException | LinkageError e) {
             LogUtil.error("单独保存 " + player.getGameProfile().getName() + " 的数据失败，改为保存全部玩家", e);
             try {
-                player.server.getPlayerList().saveAll();
+                player.mcServer.getPlayerList().saveAllPlayerData();
             } catch (RuntimeException e2) {
                 LogUtil.error("保存全部玩家数据也失败了", e2);
             }
@@ -233,7 +233,7 @@ public final class FinaleSettlement {
     @SubscribeEvent(order = 6)
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
-        int now = server.getTickCount();
+        int now = server.getTickCounter();
         if (now % PATROL_PERIOD != 0) {
             return;
         }

@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.nemesis;
 
-import net.minecraft.world.entity.MobSpawnType;
+import pers.roinflam.kuvalich.mc112.entity.MobSpawnType;
 import net.minecraft.util.math.ChunkPos;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -74,7 +74,7 @@ public final class NemesisSpawnRules {
 
     @SubscribeEvent(priority = EventPriority.HIGH, order = 1)
     public static void onJoinLevel(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof KuvaMasterEntity lich)) {
+        if (event.getLevel().isRemote || !(event.getEntity() instanceof KuvaMasterEntity lich)) {
             return;
         }
         if (lich.isDemo() || lich.isOwned() || lich.isAlly()) {
@@ -87,7 +87,7 @@ public final class NemesisSpawnRules {
             }
             if (ModConfig.KUVA_LICH.lichPurgeLegacy.get()) {
                 event.setCanceled(true);
-                PURGED.merge(lich.chunkPosition(), 1, Integer::sum);
+                PURGED.merge(new ChunkPos(lich.getPosition()), 1, Integer::sum);
             } else {
                 lich.markWild();
             }
@@ -96,7 +96,7 @@ public final class NemesisSpawnRules {
         if (isBlockedSource(lich.getFreshSpawnType())) {
             event.setCanceled(true);
             if (LogUtil.isDebugEnabled()) {
-                LogUtil.debug("拦下一只来源为 " + lich.getFreshSpawnType() + " 的赤毒玄骸 @ " + lich.blockPosition());
+                LogUtil.debug("拦下一只来源为 " + lich.getFreshSpawnType() + " 的赤毒玄骸 @ " + lich.getPosition());
             }
             return;
         }
