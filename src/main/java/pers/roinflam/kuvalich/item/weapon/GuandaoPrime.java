@@ -5,6 +5,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DamageSource;
 import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -31,8 +32,7 @@ import pers.roinflam.kuvalich.mc112.attr.Operation;
 @EventBusSubscriber
 public class GuandaoPrime extends AbstractKuvaWeapon {
 
-    public GuandaoPrime(@Nonnull Properties properties) {
-        super(properties);
+    public GuandaoPrime() {
     }
 
     @Override
@@ -43,11 +43,11 @@ public class GuandaoPrime extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 4)
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
-        if (event.getEntity().level().isRemote) return;
-        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
+        if (event.getEntity().world.isRemote) return;
+        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
 
         EntityLivingBase hurter = event.getEntity();
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
 
         ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, GuandaoPrime.class);
 
@@ -75,7 +75,7 @@ public class GuandaoPrime extends AbstractKuvaWeapon {
                 @Override
                 public void run() {
                     // 修复 3：实体被移除（卸载 / 消失 / 传送走）时也停止，不再对脱离世界的实体扣血
-                    if (++tick > 20 || hurter.isDeadOrDying() || hurter.isRemoved()) {
+                    if (++tick > 20 || hurter.getHealth() <= 0.0F || removedFromWorld(hurter)) {
                         this.cancel();
                         return;
                     }
@@ -86,7 +86,7 @@ public class GuandaoPrime extends AbstractKuvaWeapon {
                     if (healthBefore - dotDamage > 0.01f) {
                         LivingEntityUtil.damageHealthDirectly(hurter, dotDamage);
                     } else {
-                        LivingEntityUtil.kill(hurter, attacker.level().damageSources().indirectMagic(attacker, attacker));
+                        LivingEntityUtil.kill(hurter, DamageSource.causeIndirectMagicDamage(attacker, attacker));
                         this.cancel();
                     }
 
@@ -99,6 +99,11 @@ public class GuandaoPrime extends AbstractKuvaWeapon {
                 }
             }.start();
         }
+    }
+
+    // 1.12.2：卸区块、换维度不置 isDead，要连同 isAddedToWorld 一起看
+    private static boolean removedFromWorld(EntityLivingBase entity) {
+        return entity.isDead || !entity.isAddedToWorld();
     }
 
     @Override

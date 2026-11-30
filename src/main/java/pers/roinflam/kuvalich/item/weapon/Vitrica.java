@@ -30,8 +30,7 @@ public class Vitrica extends AbstractKuvaWeapon {
     /** 削弱叠层上限（amplifier 从 0 起算，7 即第 8 段） */
     private static final int MAX_AMPLIFIER = 7;
 
-    public Vitrica(@Nonnull Properties properties) {
-        super(properties);
+    public Vitrica() {
     }
 
     @Override
@@ -42,11 +41,11 @@ public class Vitrica extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 1)
     public static void onLivingAttack(LivingIncomingDamageEvent event) {
-        if (event.getEntity().level().isRemote) return;
-        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
+        if (event.getEntity().world.isRemote) return;
+        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
 
         EntityLivingBase hurter = event.getEntity();
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
 
         ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, Vitrica.class);
 
@@ -68,11 +67,11 @@ public class Vitrica extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 1)
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
-        if (event.getEntity().level().isRemote) return;
-        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
+        if (event.getEntity().world.isRemote) return;
+        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
 
         EntityLivingBase hurter = event.getEntity();
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
 
         ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, Vitrica.class);
 

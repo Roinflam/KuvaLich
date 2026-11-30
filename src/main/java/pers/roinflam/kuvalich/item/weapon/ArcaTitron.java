@@ -34,8 +34,7 @@ public class ArcaTitron extends AbstractKuvaWeapon {
     /** 每层给暴击伤害倍率的加成 */
     private static final float CRIT_BONUS_PER_STACK = 0.05f;
 
-    public ArcaTitron(@Nonnull Properties properties) {
-        super(properties);
+    public ArcaTitron() {
     }
 
     @Override
@@ -46,10 +45,10 @@ public class ArcaTitron extends AbstractKuvaWeapon {
 
     @SubscribeEvent(priority = EventPriority.LOWEST, order = 6)
     public static void onLivingDeath(LivingDeathEvent event) {
-        if (event.getEntity().level().isRemote) return;
-        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
+        if (event.getEntity().world.isRemote) return;
+        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
 
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
         ItemStack weapon = WeaponEventUtil.getActiveWeapon(attacker);
 
         if (weapon != null && weapon.getItem() instanceof ArcaTitron) {
@@ -70,7 +69,7 @@ public class ArcaTitron extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 1)
     public static void onCriticalHit(@Nonnull CriticalHitEvent event) {
-        if (event.getEntity().level().isRemote) return;
+        if (event.getEntity().world.isRemote) return;
         if (!(event.getTarget() instanceof EntityLivingBase)) return;
 
         EntityPlayer attacker = event.getEntity();

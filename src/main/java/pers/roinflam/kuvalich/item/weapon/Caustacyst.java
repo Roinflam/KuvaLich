@@ -26,8 +26,7 @@ import pers.roinflam.kuvalich.mc112.attr.Operation;
 @EventBusSubscriber
 public class Caustacyst extends AbstractKuvaWeapon {
 
-    public Caustacyst(@Nonnull Item.Properties properties) {
-        super(properties);
+    public Caustacyst() {
     }
 
     @Override
@@ -38,11 +37,11 @@ public class Caustacyst extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 6)
     public static void onLivingHurt(LivingHurtEvent event) {
-        if (event.getEntity().level().isRemote) return;
-        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
+        if (event.getEntity().world.isRemote) return;
+        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
 
         EntityLivingBase hurter = event.getEntity();
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
 
         ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, Caustacyst.class);
 

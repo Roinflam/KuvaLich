@@ -4,7 +4,7 @@ package pers.roinflam.kuvalich.item.module.weapon;
 
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.creativetab.CreativeTabs;
+import pers.roinflam.kuvalich.mc112.registry.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.util.EnumHand;
@@ -44,8 +44,7 @@ public class WeaponPrimeModule extends AbstractWeaponModule {
     public static volatile List<ItemStack> itemStackList = new ArrayList<>();
     private static boolean isInitialized = false;
 
-    public WeaponPrimeModule(Properties properties) {
-        super(properties);
+    public WeaponPrimeModule() {
     }
 
     public static ItemStack getRandomModule() {
@@ -501,7 +500,7 @@ public class WeaponPrimeModule extends AbstractWeaponModule {
         WeaponPrimeModule.itemStackList = itemStackList;
     }
 
-    public static void registerCreativeTabItems(CreativeTabs.Output output) {
+    public static void registerCreativeTabItems(CreativeModeTab.Output output) {
         if (itemStackList.isEmpty()) {
             initializeModuleList();
         }
@@ -524,9 +523,9 @@ public class WeaponPrimeModule extends AbstractWeaponModule {
     }
 
     @Override
-    public ActionResult<ItemStack> use(World level, EntityPlayer player, EnumHand hand) {
+    public ActionResult<ItemStack> onItemRightClick(World level, EntityPlayer player, EnumHand hand) {
         ItemStack itemstack = player.getHeldItem(hand);
-        if (!level.isClientSide() && AbstractWeaponModule.isRandom(itemstack) && hand.equals(EnumHand.MAIN_HAND)) {
+        if (!level.isRemote && AbstractWeaponModule.isRandom(itemstack) && hand.equals(EnumHand.MAIN_HAND)) {
             ensureInitialized();
             List<ItemStack> availableModules = ModuleRegistryHelper.filterDisabled(itemStackList);
             CustomModuleManager.getInstance().addCustomItemModulesToRandomList(availableModules, EnumRarity.EPIC);
@@ -539,12 +538,12 @@ public class WeaponPrimeModule extends AbstractWeaponModule {
 
 // 模组等级系统：赋予揭示等级
             ModuleLevelHelper.applyRevealLevel(module, player);
-            EntityItem entityItem = new EntityItem(level, player.getX(), player.getY(), player.getZ(), module);
+            EntityItem entityItem = new EntityItem(level, player.posX, player.posY, player.posZ, module);
             level.spawnEntity(entityItem);
             player.setHeldItem(hand, ItemStack.EMPTY);
             return ActionResult.newResult(EnumActionResult.SUCCESS, itemstack);
         }
-        return super.use(level, player, hand);
+        return super.onItemRightClick(level, player, hand);
     }
 
     @Override

@@ -7,8 +7,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemHoe;
 import net.minecraft.item.ItemSword;
-import net.minecraft.world.item.TieredItem;
+import net.minecraft.item.ItemTool;
 import pers.roinflam.kuvalich.bus.event.LivingDropsEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -29,8 +30,7 @@ import java.util.Collection;
 @EventBusSubscriber
 public class Machete extends AbstractKuvaWeapon {
 
-    public Machete(@Nonnull Item.Properties properties) {
-        super(properties);
+    public Machete() {
     }
 
     @Override
@@ -41,12 +41,13 @@ public class Machete extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 1)
     public static void onLivingDrops(LivingDropsEvent event) {
-        if (event.getEntity().level().isRemote) return;
-        if (!(event.getSource().getEntity() instanceof EntityPlayer)) return;
+        if (event.getEntity().world.isRemote) return;
+        if (!(event.getSource().getTrueSource() instanceof EntityPlayer)) return;
         if (!(event.getEntity() instanceof EntityAnimal || event.getEntity() instanceof EntityMob)) return;
-        if (!event.getEntity().canChangeDimensions()) return;
+        // 1.12.2 没有 canChangeDimensions，Boss 不能换维度那层意思由 isNonBoss 表达
+        if (!event.getEntity().isNonBoss()) return;
 
-        EntityPlayer player = (EntityPlayer) event.getSource().getEntity();
+        EntityPlayer player = (EntityPlayer) event.getSource().getTrueSource();
         ItemStack weapon = WeaponEventUtil.getActiveWeapon(player);
 
         if (weapon != null && weapon.getItem() instanceof Machete) {
@@ -55,7 +56,8 @@ public class Machete extends AbstractKuvaWeapon {
                 ItemStack dropStack = drop.getItem();
                 if (!(dropStack.getItem() instanceof ItemArmor) &&
                         !(dropStack.getItem() instanceof ItemSword) &&
-                        !(dropStack.getItem() instanceof TieredItem)) {
+                        !(dropStack.getItem() instanceof ItemTool) &&
+                        !(dropStack.getItem() instanceof ItemHoe)) {
                     dropStack.setCount(dropStack.getCount() * RandomUtil.getInt(1, 3));
                 }
             }

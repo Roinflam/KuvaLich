@@ -5,6 +5,7 @@ import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DamageSource;
 import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
 import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -28,8 +29,7 @@ import pers.roinflam.kuvalich.mc112.attr.Operation;
 @EventBusSubscriber
 public class Paracesis extends AbstractKuvaWeapon {
 
-    public Paracesis(@Nonnull Properties properties) {
-        super(properties);
+    public Paracesis() {
     }
 
     @Override
@@ -40,11 +40,11 @@ public class Paracesis extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 4)
     public static void onLivingHurt(LivingHurtEvent event) {
-        if (event.getEntity().level().isRemote) return;
-        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
+        if (event.getEntity().world.isRemote) return;
+        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
 
         EntityLivingBase hurter = event.getEntity();
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
 
         ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, Paracesis.class);
 
@@ -61,11 +61,11 @@ public class Paracesis extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 3)
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
-        if (event.getEntity().level().isRemote) return;
-        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
+        if (event.getEntity().world.isRemote) return;
+        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
 
         EntityLivingBase hurter = event.getEntity();
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
 
         ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, Paracesis.class);
 
@@ -80,7 +80,7 @@ public class Paracesis extends AbstractKuvaWeapon {
                 @Override
                 public void run() {
                     // 实体被移除（卸载 / 消失 / 传送走）时也停止，不再对脱离世界的实体扣血（与其他 DoT 一致）
-                    if (++tick > 100 || hurter.isDeadOrDying() || hurter.isRemoved()) {
+                    if (++tick > 100 || hurter.getHealth() <= 0.0F || removedFromWorld(hurter)) {
                         this.cancel();
                         return;
                     }
@@ -88,12 +88,17 @@ public class Paracesis extends AbstractKuvaWeapon {
                     if (hurter.getHealth() - dotDamage > 0.01f) {
                         LivingEntityUtil.damageHealthDirectly(hurter, dotDamage);
                     } else {
-                        LivingEntityUtil.kill(hurter, attacker.level().damageSources().indirectMagic(attacker, attacker));
+                        LivingEntityUtil.kill(hurter, DamageSource.causeIndirectMagicDamage(attacker, attacker));
                         this.cancel();
                     }
                 }
             }.start();
         }
+    }
+
+    // 1.12.2：卸区块、换维度不置 isDead，要连同 isAddedToWorld 一起看
+    private static boolean removedFromWorld(EntityLivingBase entity) {
+        return entity.isDead || !entity.isAddedToWorld();
     }
 
     @Override

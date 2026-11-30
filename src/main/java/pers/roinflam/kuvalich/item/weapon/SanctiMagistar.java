@@ -28,8 +28,7 @@ import pers.roinflam.kuvalich.mc112.attr.Operation;
 @EventBusSubscriber
 public class SanctiMagistar extends AbstractKuvaWeapon {
 
-    public SanctiMagistar(@Nonnull Item.Properties properties) {
-        super(properties);
+    public SanctiMagistar() {
     }
 
     @Override
@@ -40,7 +39,7 @@ public class SanctiMagistar extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 2)
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
-        if (event.getEntity().level().isRemote) return;
+        if (event.getEntity().world.isRemote) return;
 
         DamageSource damageSource = event.getSource();
         EntityLivingBase hurter = event.getEntity();

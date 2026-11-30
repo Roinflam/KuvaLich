@@ -36,8 +36,7 @@ import pers.roinflam.kuvalich.mc112.attr.Operation;
 @EventBusSubscriber
 public class ReaperPrime extends AbstractKuvaWeapon {
 
-    public ReaperPrime(@Nonnull Item.Properties properties) {
-        super(properties);
+    public ReaperPrime() {
     }
 
     @Override
@@ -48,10 +47,10 @@ public class ReaperPrime extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 1)
     public static void onLivingHurt(LivingHurtEvent event) {
-        if (event.getEntity().level().isRemote) return;
-        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
+        if (event.getEntity().world.isRemote) return;
+        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
 
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
         ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, ReaperPrime.class);
 
         if (weapon != null) {
@@ -61,28 +60,28 @@ public class ReaperPrime extends AbstractKuvaWeapon {
     }
 
     @Override
-    public @Nonnull ActionResult<ItemStack> use(@Nonnull World level, @Nonnull EntityPlayer player, @Nonnull EnumHand hand) {
+    public @Nonnull ActionResult<ItemStack> onItemRightClick(@Nonnull World level, @Nonnull EntityPlayer player, @Nonnull EnumHand hand) {
         ItemStack itemstack = player.getHeldItem(hand);
-        player.startUsingItem(hand);
+        player.setActiveHand(hand);
         return ActionResult.newResult(EnumActionResult.SUCCESS, itemstack);
     }
 
     @Override
-    public @Nonnull EnumAction getUseAnimation(@Nonnull ItemStack stack) {
+    public @Nonnull EnumAction getItemUseAction(@Nonnull ItemStack stack) {
         return EnumAction.BOW;
     }
 
     @Override
-    public int getUseDuration(@Nonnull ItemStack stack) {
+    public int getMaxItemUseDuration(@Nonnull ItemStack stack) {
         return 72000;
     }
 
     @Override
-    public void releaseUsing(@Nonnull ItemStack stack, @Nonnull World level, @Nonnull EntityLivingBase entity, int timeLeft) {
+    public void onPlayerStoppedUsing(@Nonnull ItemStack stack, @Nonnull World level, @Nonnull EntityLivingBase entity, int timeLeft) {
         if (!(entity instanceof EntityPlayer)) return;
 
         EntityPlayer player = (EntityPlayer) entity;
-        int chargeTime = (getUseDuration(stack) - timeLeft) * 2;
+        int chargeTime = (getMaxItemUseDuration(stack) - timeLeft) * 2;
 
         if (chargeTime >= 10) {
             double magnification = Mth.clamp(
@@ -93,12 +92,12 @@ public class ReaperPrime extends AbstractKuvaWeapon {
 
             double speed = KuvaWeaponUtil.getMagnification(
                     stack,
-                    player.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getValue(),
+                    player.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue(),
                     3
             );
 
             Vec3d lookVec = player.getLookVec();
-            player.push(
+            player.addVelocity(
                     lookVec.x * speed * 4.25 * 5 * magnification,
                     0,
                     lookVec.z * speed * 4.25 * 5 * magnification
@@ -107,8 +106,8 @@ public class ReaperPrime extends AbstractKuvaWeapon {
             // 冲刺的拖尾和起点地面环（a = 1 收割者·Prime；这一下不带范围伤害，命中数恒为 0）
             KuvaFx.tracking(player, FxId.WEAPON_DASH, 1, 0);
 
-            player.getCooldownTracker().addCooldown(stack.getItem(), (int) (60 * magnification));
-            player.awardStat(StatList.ITEM_USED.get(stack.getItem()));
+            player.getCooldownTracker().setCooldown(stack.getItem(), (int) (60 * magnification));
+            player.addStat(StatList.getObjectUseStats(stack.getItem()));
         }
     }
 
@@ -120,8 +119,8 @@ public class ReaperPrime extends AbstractKuvaWeapon {
      * 这一 tick 的剩余时长要减一以后才算进放开时的用时，所以看的是第 19 个 tick
      */
     @Override
-    public void onUseTick(@Nonnull World level, @Nonnull EntityLivingBase entity, @Nonnull ItemStack stack, int remaining) {
-        if (level.isRemote && getUseDuration(stack) - remaining == CHARGE_FULL_TICKS - 1) {
+    public void onUsingTick(@Nonnull ItemStack stack, @Nonnull EntityLivingBase entity, int remaining) {
+        if (entity.world.isRemote && getMaxItemUseDuration(stack) - remaining == CHARGE_FULL_TICKS - 1) {
             CHARGE_READY_FX.accept(entity);
         }
     }

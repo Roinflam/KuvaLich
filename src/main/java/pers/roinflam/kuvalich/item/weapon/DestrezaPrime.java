@@ -5,6 +5,7 @@ import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DamageSource;
 import pers.roinflam.kuvalich.bus.event.AttackEntityEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -27,8 +28,7 @@ import pers.roinflam.kuvalich.mc112.attr.Operation;
 @EventBusSubscriber
 public class DestrezaPrime extends AbstractKuvaWeapon {
 
-    public DestrezaPrime(@Nonnull Item.Properties properties) {
-        super(properties);
+    public DestrezaPrime() {
     }
 
     @Override
@@ -39,7 +39,7 @@ public class DestrezaPrime extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 3)
     public static void onAttackEntity(AttackEntityEvent event) {
-        if (event.getEntity().level().isRemote) return;
+        if (event.getEntity().world.isRemote) return;
         if (!(event.getTarget() instanceof EntityLivingBase)) return;
 
         EntityLivingBase hurter = (EntityLivingBase) event.getTarget();
@@ -52,8 +52,8 @@ public class DestrezaPrime extends AbstractKuvaWeapon {
             float mainDamage = PlayerUtil.getAttackDamage(attacker, hurter);
             float extraDamage = mainDamage * 0.333f * cooldownProgress;
 
-            if (hurter.hurt(attacker.level().damageSources().playerAttack(attacker), extraDamage)) {
-                hurter.invulnerableTime = hurter.invulnerableDuration / 2;
+            if (hurter.attackEntityFrom(DamageSource.causePlayerDamage(attacker), extraDamage)) {
+                hurter.hurtResistantTime = hurter.maxHurtResistantTime / 2;
             }
         }
     }

@@ -36,8 +36,7 @@ public class PrismaVeritux extends AbstractKuvaWeapon {
      */
     private static final UUID ENTITY_REACH_UUID = UUID.fromString("e4e74f53-41a0-f8ae-41e8-8de5cfd7f2ee");
 
-    public PrismaVeritux(@Nonnull Item.Properties properties) {
-        super(properties);
+    public PrismaVeritux() {
     }
 
     @Override
@@ -48,11 +47,11 @@ public class PrismaVeritux extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 2)
     public static void onLivingHurt(LivingHurtEvent event) {
-        if (event.getEntity().level().isRemote) return;
-        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
+        if (event.getEntity().world.isRemote) return;
+        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
 
         EntityLivingBase hurter = event.getEntity();
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
 
         ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, PrismaVeritux.class);
 
@@ -73,13 +72,13 @@ public class PrismaVeritux extends AbstractKuvaWeapon {
      * Override attribute modifiers to add reach distance
      */
     @Override
-    public @Nonnull Multimap<IAttribute, AttributeModifier> getAttributeModifiers(
+    public @Nonnull Multimap<String, AttributeModifier> getAttributeModifiers(
             @Nonnull EntityEquipmentSlot slot,
             @Nonnull ItemStack stack) {
 
         // 先获取基础属性（攻击力、攻速等）
         // First get base attributes (attack damage, speed, etc.)
-        Multimap<IAttribute, AttributeModifier> multimap = super.getAttributeModifiers(slot, stack);
+        Multimap<String, AttributeModifier> multimap = super.getAttributeModifiers(slot, stack);
 
         if (slot == EntityEquipmentSlot.MAINHAND) {
             double reachBonus = KuvaWeaponUtil.getMagnification(stack, 1, 2);
@@ -90,12 +89,12 @@ public class PrismaVeritux extends AbstractKuvaWeapon {
             IAttribute blockReach = Services.attributes().blockReach();
             if (blockReach != null) {
                 multimap.put(
-                        blockReach,
+                        blockReach.getName(),
                         new AttributeModifier(
                                 REACH_DISTANCE,  // 使用基类定义的UUID
                                 Reference.MOD_ID + ":block_reach",
                                 reachBonus,
-                                Operation.ADDITION
+                                Operation.ADDITION.id()
                         )
                 );
             }
@@ -105,12 +104,12 @@ public class PrismaVeritux extends AbstractKuvaWeapon {
             IAttribute entityReach = Services.attributes().entityReach();
             if (entityReach != null) {
                 multimap.put(
-                        entityReach,
+                        entityReach.getName(),
                         new AttributeModifier(
                                 ENTITY_REACH_UUID,  // 使用独立的UUID避免冲突
                                 Reference.MOD_ID + ":entity_reach",
                                 reachBonus,
-                                Operation.ADDITION
+                                Operation.ADDITION.id()
                         )
                 );
             }

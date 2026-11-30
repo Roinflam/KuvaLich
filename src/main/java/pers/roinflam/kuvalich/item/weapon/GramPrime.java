@@ -5,6 +5,7 @@ import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DamageSource;
 import pers.roinflam.kuvalich.bus.event.AttackEntityEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -29,8 +30,7 @@ import pers.roinflam.kuvalich.mc112.attr.Operation;
 @EventBusSubscriber
 public class GramPrime extends AbstractKuvaWeapon {
 
-    public GramPrime(@Nonnull Item.Properties properties) {
-        super(properties);
+    public GramPrime() {
     }
 
     @Override
@@ -41,7 +41,7 @@ public class GramPrime extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 2)
     public static void onAttackEntity(AttackEntityEvent event) {
-        if (event.getEntity().level().isRemote) return;
+        if (event.getEntity().world.isRemote) return;
         if (!(event.getTarget() instanceof EntityLivingBase)) return;
 
         EntityLivingBase hurter = (EntityLivingBase) event.getTarget();
@@ -62,7 +62,7 @@ public class GramPrime extends AbstractKuvaWeapon {
                 float mainTargetDamage = PlayerUtil.getAttackDamage(attacker, nearbyEnemy);
                 float aoeDamage = mainTargetDamage * 0.66f * cooldownProgress;
 
-                nearbyEnemy.hurt(attacker.level().damageSources().playerAttack(attacker), aoeDamage);
+                nearbyEnemy.attackEntityFrom(DamageSource.causePlayerDamage(attacker), aoeDamage);
             }
         }
     }

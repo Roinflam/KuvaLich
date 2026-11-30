@@ -10,6 +10,7 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DamageSource;
 import net.minecraft.item.EnumAction;
 import net.minecraft.world.World;
 import net.minecraft.util.math.Vec3d;
@@ -39,8 +40,7 @@ import pers.roinflam.kuvalich.mc112.attr.Operation;
 @EventBusSubscriber
 public class Pennant extends AbstractKuvaWeapon {
 
-    public Pennant(@Nonnull Properties properties) {
-        super(properties);
+    public Pennant() {
     }
 
     @Override
@@ -51,10 +51,10 @@ public class Pennant extends AbstractKuvaWeapon {
 
     @SubscribeEvent(order = 3)
     public static void onLivingHurt(LivingHurtEvent event) {
-        if (event.getEntity().level().isRemote) return;
-        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
+        if (event.getEntity().world.isRemote) return;
+        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
 
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
         ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, Pennant.class);
 
         if (weapon != null && RandomUtil.percentageChance(32)) {
@@ -63,33 +63,33 @@ public class Pennant extends AbstractKuvaWeapon {
     }
 
     @Override
-    public @Nonnull ActionResult<ItemStack> use(@Nonnull World level, @Nonnull EntityPlayer player, @Nonnull EnumHand hand) {
+    public @Nonnull ActionResult<ItemStack> onItemRightClick(@Nonnull World level, @Nonnull EntityPlayer player, @Nonnull EnumHand hand) {
         ItemStack itemstack = player.getHeldItem(hand);
-        player.startUsingItem(hand);
+        player.setActiveHand(hand);
         return ActionResult.newResult(EnumActionResult.SUCCESS, itemstack);
     }
 
     @Override
-    public @Nonnull EnumAction getUseAnimation(@Nonnull ItemStack stack) {
+    public @Nonnull EnumAction getItemUseAction(@Nonnull ItemStack stack) {
         return EnumAction.BOW;
     }
 
     @Override
-    public int getUseDuration(@Nonnull ItemStack stack) {
+    public int getMaxItemUseDuration(@Nonnull ItemStack stack) {
         return 72000;
     }
 
     @Override
-    public void releaseUsing(@Nonnull ItemStack stack, @Nonnull World level, @Nonnull EntityLivingBase entity, int timeLeft) {
+    public void onPlayerStoppedUsing(@Nonnull ItemStack stack, @Nonnull World level, @Nonnull EntityLivingBase entity, int timeLeft) {
         if (!(entity instanceof EntityPlayer)) return;
 
         EntityPlayer player = (EntityPlayer) entity;
-        int chargeTime = (getUseDuration(stack) - timeLeft) * 2;
+        int chargeTime = (getMaxItemUseDuration(stack) - timeLeft) * 2;
 
         if (chargeTime >= 40) {
-            double speed = player.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getValue();
+            double speed = player.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue();
             Vec3d lookVec = player.getLookVec();
-            player.push(
+            player.addVelocity(
                     lookVec.x * speed * 4.25 * 10,
                     0,
                     lookVec.z * speed * 4.25 * 10
@@ -104,8 +104,8 @@ public class Pennant extends AbstractKuvaWeapon {
             int hits = 0;
             for (@Nonnull EntityLivingBase hurter : entities) {
                 // 使用indirectMagic（原版自带无视护甲效果）
-                if (hurter.hurt(
-                        level.damageSources().indirectMagic(player, player),
+                if (hurter.attackEntityFrom(
+                        DamageSource.causeIndirectMagicDamage(player, player),
                         hurter.getHealth() * 0.2f)) {
                     hits++;
 
@@ -115,7 +115,7 @@ public class Pennant extends AbstractKuvaWeapon {
                         @Override
                         public void run() {
                             // 修复 3：实体被移除（卸载 / 消失 / 传送走）时也停止，不再对脱离世界的实体扣血
-                            if (++tick > 20 || hurter.isDeadOrDying() || hurter.isRemoved()) {
+                            if (++tick > 20 || hurter.getHealth() <= 0.0F || removedFromWorld(hurter)) {
                                 this.cancel();
                                 return;
                             }
@@ -131,7 +131,7 @@ public class Pennant extends AbstractKuvaWeapon {
                                 LivingEntityUtil.damageHealthDirectly(hurter, damage);
                             } else {
                                 // 使用indirectMagic
-                                LivingEntityUtil.kill(hurter, level.damageSources().indirectMagic(player, player));
+                                LivingEntityUtil.kill(hurter, DamageSource.causeIndirectMagicDamage(player, player));
                                 this.cancel();
                             }
 
@@ -150,8 +150,8 @@ public class Pennant extends AbstractKuvaWeapon {
             KuvaFx.tracking(player, FxId.WEAPON_DASH, 0, hits);
 
             player.resetCooldown();
-            player.getCooldownTracker().addCooldown(stack.getItem(), 200);
-            player.awardStat(StatList.ITEM_USED.get(stack.getItem()));
+            player.getCooldownTracker().setCooldown(stack.getItem(), 200);
+            player.addStat(StatList.getObjectUseStats(stack.getItem()));
         }
     }
 
@@ -163,10 +163,15 @@ public class Pennant extends AbstractKuvaWeapon {
      * 这一 tick 的剩余时长要减一以后才算进放开时的用时，所以看的是第 19 个 tick
      */
     @Override
-    public void onUseTick(@Nonnull World level, @Nonnull EntityLivingBase entity, @Nonnull ItemStack stack, int remaining) {
-        if (level.isRemote && getUseDuration(stack) - remaining == CHARGE_FULL_TICKS - 1) {
+    public void onUsingTick(@Nonnull ItemStack stack, @Nonnull EntityLivingBase entity, int remaining) {
+        if (entity.world.isRemote && getMaxItemUseDuration(stack) - remaining == CHARGE_FULL_TICKS - 1) {
             CHARGE_READY_FX.accept(entity);
         }
+    }
+
+    // 1.12.2：卸区块、换维度不置 isDead，要连同 isAddedToWorld 一起看
+    private static boolean removedFromWorld(EntityLivingBase entity) {
+        return entity.isDead || !entity.isAddedToWorld();
     }
 
     @Override
