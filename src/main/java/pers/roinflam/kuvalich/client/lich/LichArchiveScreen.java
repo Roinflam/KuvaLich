@@ -18,9 +18,7 @@ import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.item.ItemStack;
 import javax.annotation.Nullable;
 import org.lwjgl.opengl.GL11;
-import pers.roinflam.kuvalich.mc112.render.GlPreset;
 import pers.roinflam.kuvalich.mc112.render.GlPresets;
-import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderGuiLayerEvent;
@@ -81,8 +79,6 @@ public class LichArchiveScreen extends Screen {
     private static final ResourceLocation SMOKE = KuvaIds.of(Reference.MOD_ID, "textures/gui/archive/smoke.png");
     private static final ResourceLocation BACKLIGHT = KuvaIds.of(Reference.MOD_ID,
             "textures/gui/archive/backlight.png");
-    /** 1.12.2 默认丢 α < 0.1，背光的软边会被切成硬边；1.20.1 的贴图着色器只丢全透明 */
-    private static final GlPreset SOFT_EDGE = GlPresets.spec().alphaFunc(GL11.GL_GREATER, 0.0F);
 
     /**
      * 整张档案往屏幕外推这么多；模型、物品、提示框都在这之上再往外推，跟着一起挪。
@@ -603,10 +599,8 @@ public class LichArchiveScreen extends Screen {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, eFrame);
-            GlStateSnapshot soft = SOFT_EDGE.enter();
             g.blit(BACKLIGHT, Math.round(cx - bw * 0.5F), Math.round(h * 0.52F - bh * 0.5F), bw, bh, 0.0F, 0.0F,
                     128, 256, 128, 256);
-            soft.restore();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.disableBlend();
         }

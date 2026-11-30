@@ -481,7 +481,7 @@ public final class EphemeraRenderer {
         return typeTranslucent;
     }
 
-    /** 1.12.2：状态在 GlPresets 里，那边绑的是方块图集，进状态后改绑幻纹自己的图集 */
+    /** 1.12.2：状态在 GlPresets 里，预设不绑贴图，进状态后绑幻纹自己的图集 */
     private static final class Types {
         static RenderType createAdditive() {
             return withAtlas(GlPresets.EPHEMERA_ADD);

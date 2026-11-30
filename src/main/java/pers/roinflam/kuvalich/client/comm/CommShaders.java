@@ -53,7 +53,7 @@ public final class CommShaders {
 
     private static GlPreset art(int srcRgb, int dstRgb, int srcAlpha, int dstAlpha) {
         return GlPresets.spec().blend(true).blendFunc(srcRgb, dstRgb, srcAlpha, dstAlpha)
-                .alphaTest(true).alphaFunc(GL11.GL_GREATER, 0.0F).lighting(false).fog(false);
+                .lighting(false).fog(false);
     }
 
     /** 合成着色器；没建成时为 null（走退路） */

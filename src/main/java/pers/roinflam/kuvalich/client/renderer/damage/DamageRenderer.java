@@ -137,8 +137,6 @@ public class DamageRenderer {
     private static final GlPreset ICON_STATE = GlPresets.spec().bind(ICON_TEXTURE).texture(true).blend(true)
             .blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO)
             .cull(false).depthTest(false).depthMask(false).lighting(false);
-    // 1.12.2 默认丢 α < 0.1，淡出末段的描边（α × 0.85）会先没；1.20.1 的文字只丢全透明
-    private static final GlPreset SOFT_EDGE = GlPresets.spec().alphaFunc(GL11.GL_GREATER, 0.0F);
     private static final BufferBuilder ICON_BUFFER = new BufferBuilder(4096);
     /** 字形序列 → 拆好的文字段和图标，跟着数字一起丢 */
     private final Map<FormattedCharSequence, Layout> layouts = new WeakHashMap<>();
@@ -291,17 +289,12 @@ public class DamageRenderer {
         int outlineFrom = colored - MAX_OUTLINED;
 
         RenderSystem.disableDepthTest();
-        GlStateSnapshot alpha = SOFT_EDGE.enter();
-        try {
-            // 分两遍画：先全部的描边 / 阴影，冲掉批次再画正文。文字的渲染类型上传时按远近重排四边形，
-            // 同一批里描边、阴影和正文谁先谁后说不准，正文会被压成零星几个点
-            // 1.12.2：字是当场画的，图标每遍攒成一批，跟在这一遍的字后面画
-            for (int pass = 0; pass < 2; pass++) {
-                renderPass(poseStack, font, now, cameraPos, yaw, pitch, outlineFrom, pass == 0);
-                flushIcons();
-            }
-        } finally {
-            alpha.restore();
+        // 分两遍画：先全部的描边 / 阴影，冲掉批次再画正文。文字的渲染类型上传时按远近重排四边形，
+        // 同一批里描边、阴影和正文谁先谁后说不准，正文会被压成零星几个点
+        // 1.12.2：字是当场画的，图标每遍攒成一批，跟在这一遍的字后面画
+        for (int pass = 0; pass < 2; pass++) {
+            renderPass(poseStack, font, now, cameraPos, yaw, pitch, outlineFrom, pass == 0);
+            flushIcons();
         }
         RenderSystem.enableDepthTest();
     }

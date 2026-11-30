@@ -26,7 +26,6 @@ import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
 import pers.roinflam.kuvalich.mc112.util.Reflect;
 import net.minecraft.client.renderer.ActiveRenderInfo;
 import net.minecraft.util.math.Vec3d;
-import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -379,8 +378,7 @@ public final class LichNameplates {
     private static final Matrix4f PROJ_POSE = new Matrix4f();
     private static final Matrix4f VIEW_PROJ = new Matrix4f();
     private static final Quaternionf ORIENT = new Quaternionf();
-    private static final GlPreset TEXT_STATE = GlPresets.spec().lighting(false).lightmap(false)
-            .alphaFunc(GL11.GL_GREATER, 0.0F);
+    private static final GlPreset TEXT_STATE = GlPresets.spec().lighting(false).lightmap(false);
     @Nullable
     private static Field standHeight;
     private static boolean standHeightLooked;

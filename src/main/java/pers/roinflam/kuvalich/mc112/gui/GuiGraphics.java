@@ -18,6 +18,7 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.client.config.GuiUtils;
 import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
+import pers.roinflam.kuvalich.mc112.render.GlPreset;
 import pers.roinflam.kuvalich.mc112.render.GlPresets;
 import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
 import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
@@ -279,6 +280,7 @@ public final class GuiGraphics {
     }
 
     private static final Matrix4f IDENTITY = new Matrix4f();
+    private static final GlPreset BLIT_ALPHA = GlPresets.spec().alphaFunc(GL11.GL_GREATER, 0.0F);
 
     // 贴图
 
@@ -329,7 +331,13 @@ public final class GuiGraphics {
         texVertex(b, m, x1, y2, z, u0, v1);
         texVertex(b, m, x2, y2, z, u1, v1);
         texVertex(b, m, x2, y1, z, u1, v0);
-        net.minecraft.client.renderer.Tessellator.getInstance().draw();
+        // 1.20.1 的 position_tex 只丢 a = 0，1.12.2 默认丢 a < 0.1
+        GlStateSnapshot s = BLIT_ALPHA.enter();
+        try {
+            net.minecraft.client.renderer.Tessellator.getInstance().draw();
+        } finally {
+            s.restore();
+        }
     }
 
     private static void texVertex(net.minecraft.client.renderer.BufferBuilder b, Matrix4f m, float x, float y, float z,
@@ -487,14 +495,20 @@ public final class GuiGraphics {
         flushPending();
         RenderItem ri = minecraft.getRenderItem();
         float z = ri.zLevel;
+        boolean tinted = false;
         PoseStack.glPush(pose.last().pose());
         try {
             // 原版画在 z + 100，1.20.1 是 z + 150
             ri.zLevel = z + 50.0F;
             GlStateManager.enableDepth();
             RenderHelper.enableGUIStandardItemLighting();
+            float[] c = RenderSystem.getShaderColor();
+            tinted = ItemTint.begin(c[0], c[1], c[2], ItemTint.effectiveAlpha(stack, c[3]));
             ri.renderItemAndEffectIntoGUI(entity, stack, x, y);
         } finally {
+            if (tinted) {
+                ItemTint.end();
+            }
             ri.zLevel = z;
             RenderHelper.disableStandardItemLighting();
             PoseStack.glPop();

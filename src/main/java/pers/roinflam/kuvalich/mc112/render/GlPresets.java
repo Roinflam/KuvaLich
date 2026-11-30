@@ -52,13 +52,13 @@ public final class GlPresets {
     public static final RenderType LIGHTNING = RenderType.create("lightning", DefaultVertexFormats.POSITION_COLOR,
             Mode.QUADS, 256, colorGeometry(true, false));
 
-    /** 幻纹的加色批（kuvalich_ephemera_add）。粒子格式、方块图集、光照贴图开、加色、只写颜色、不剔除、关 alpha 测试、黑雾。 */
+    /** 幻纹的加色批（kuvalich_ephemera_add）。粒子格式、不绑贴图（幻纹自己的图集由调用方绑）、光照贴图开、加色、只写颜色、不剔除、关 alpha 测试、黑雾。 */
     public static final RenderType EPHEMERA_ADD = RenderType.create("kuvalich_ephemera_add",
-            DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP, Mode.QUADS, 8192, particleState(true, true));
+            DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP, Mode.QUADS, 8192, particleState(true));
 
     /** 幻纹的半透明批（kuvalich_ephemera_translucent）。同上，混合换成半透明，雾照常。 */
     public static final RenderType EPHEMERA_TRANSLUCENT = RenderType.create("kuvalich_ephemera_translucent",
-            DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP, Mode.QUADS, 8192, particleState(false, true));
+            DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP, Mode.QUADS, 8192, particleState(false));
 
     /** 特效几何的加色批（kuvalich_fx_add）：纯色、加色、只写颜色、不剔除、关 alpha 测试、黑雾。 */
     public static final RenderType FX_ADD = RenderType.create("kuvalich_fx_add", DefaultVertexFormats.POSITION_COLOR,
@@ -101,11 +101,11 @@ public final class GlPresets {
      * 不写深度、关 alpha 测试、黑雾。
      */
     public static final RenderType PARTICLE_ADD = RenderType.create("kuvalich_particle_add",
-            DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP, Mode.QUADS, 8192, particleState(true, false));
+            DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP, Mode.QUADS, 8192, particleState(true));
 
     /** 自制粒子的柔和批（粒子渲染类型 SOFT）：同上，混合换成半透明，雾照常。 */
     public static final RenderType PARTICLE_SOFT = RenderType.create("kuvalich_particle_soft",
-            DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP, Mode.QUADS, 8192, particleState(false, false));
+            DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP, Mode.QUADS, 8192, particleState(false));
 
     /**
      * 实体顶点格式：位置、颜色、贴图、光照贴图、法线（1.20.1 {@code NEW_ENTITY} 去掉覆盖层坐标；
@@ -183,13 +183,10 @@ public final class GlPresets {
         return blackFog ? s.blackFog() : s.fog(false);
     }
 
-    private static Spec particleState(boolean additive, boolean blockAtlas) {
+    private static Spec particleState(boolean additive) {
         Spec s = spec().texture(true).lighting(false).lightmap(true).alphaTest(false).blend(true)
                 .blendFunc(SRC_ALPHA, additive ? ONE : ONE_MINUS_SRC_ALPHA, ONE, additive ? ONE : ONE_MINUS_SRC_ALPHA)
                 .cull(false).depthTest(true).depthFunc(GL11.GL_LEQUAL).depthMask(false).white();
-        if (blockAtlas) {
-            s.bindBlockAtlas();
-        }
         return additive ? s.blackFog() : s;
     }
 

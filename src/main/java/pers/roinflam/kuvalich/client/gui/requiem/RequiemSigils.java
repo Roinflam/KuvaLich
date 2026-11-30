@@ -6,16 +6,13 @@ import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
 import pers.roinflam.kuvalich.mc112.render.BufferUploader;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import pers.roinflam.kuvalich.mc112.render.Camera;
-import pers.roinflam.kuvalich.mc112.render.GlPreset;
 import pers.roinflam.kuvalich.mc112.render.GlPresets;
-import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
 import pers.roinflam.kuvalich.mc112.render.Mode;
 import pers.roinflam.kuvalich.mc112.render.Tesselator;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
-import org.lwjgl.opengl.GL11;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
@@ -84,8 +81,6 @@ public final class RequiemSigils {
     private static final float ROW = 1.0F / 3.0F;
     /** 挑档时允许把一档缩小到多少：画 80 px 时用 96 档（缩一点），不用 48 档放大 */
     private static final float TIER_SLACK = 0.85F;
-    // 1.12.2 默认丢 α < 0.1 的片元，预模糊的光边、淡的光晕会被切掉；1.20.1 的贴图着色器只丢 α = 0
-    private static final GlPreset SOFT_EDGE = GlPresets.spec().alphaFunc(GL11.GL_GREATER, 0.0F);
 
     /** 点亮的外发光透明度（{@code KUVA_PALE}） */
     private static final float LIT_GLOW = 0.3F;
@@ -249,7 +244,6 @@ public final class RequiemSigils {
 
         GuiShapes.flush(g);
         Matrix4f m = g.pose().last().pose();
-        GlStateSnapshot alpha = SOFT_EDGE.enter();
         RenderSystem.enableBlend();
         RenderSystem.disableCull();
         // 光晕垫在填的下面：卡面里面是深红，光只从外轮廓往外透；没有填的时候（判错）整块透着红
@@ -279,7 +273,6 @@ public final class RequiemSigils {
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
-        alpha.restore();
     }
 
     // 1.12.2 没有 Util.getMillis

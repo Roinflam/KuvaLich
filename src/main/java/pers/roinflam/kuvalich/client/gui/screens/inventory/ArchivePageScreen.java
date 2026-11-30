@@ -10,7 +10,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import pers.roinflam.kuvalich.mc112.gui.Keys;
@@ -19,9 +18,7 @@ import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.gui.Ui;
 import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.math.Mth;
-import pers.roinflam.kuvalich.mc112.render.GlPreset;
 import pers.roinflam.kuvalich.mc112.render.GlPresets;
-import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.FormattedText;
 import pers.roinflam.kuvalich.mc112.text.Style;
@@ -69,8 +66,6 @@ import pers.roinflam.kuvalich.mc112.jdk.Compat;
 public abstract class ArchivePageScreen<M extends Container> extends GuiContainer {
 
     private static final int SLOT_HIGHLIGHT = 0x80FFFFFF;
-    // 1.12.2 默认丢 α < 0.1 的片元，墨烟和背光乘了透明度以后大片会被切掉；1.20.1 的贴图着色器只丢 α = 0
-    private static final GlPreset SOFT_EDGE = GlPresets.spec().alphaFunc(GL11.GL_GREATER, 0.0F);
 
     protected final M menu;
     protected final Component title;
@@ -1800,14 +1795,12 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
         float drift = (now / 1000.0F) * 0.01F * w;
         float u = (drift / tileW) * 256.0F % 256.0F;
         int uw = Math.max(1, Math.round(256.0F * w / tileW));
-        GlStateSnapshot soft = SOFT_EDGE.enter();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
         g.blit(SMOKE, 0, 0, w, h, u, 0.0F, uw, 128, 256, 128);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableBlend();
-        soft.restore();
     }
 
     /**
@@ -1840,13 +1833,11 @@ public abstract class ArchivePageScreen<M extends Container> extends GuiContaine
         if (alpha <= 0.004F) {
             return;
         }
-        GlStateSnapshot soft = SOFT_EDGE.enter();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
         g.blit(BACKLIGHT, x, y, w, h, 0.0F, 0.0F, 128, 256, 128, 256);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableBlend();
-        soft.restore();
     }
 }
