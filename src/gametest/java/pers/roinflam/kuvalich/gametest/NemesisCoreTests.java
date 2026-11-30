@@ -743,7 +743,7 @@ public final class NemesisCoreTests {
         BlockPos awayPos = new BlockPos(away);
         h.assertTrue(LichSpawner.standingAt(h.getLevel(), awayPos) != null, "挪过去的那一格应当站得住：" + awayPos + " "
                 + h.getLevel().getBlockState(awayPos.down()) + " / " + h.getLevel().getBlockState(awayPos)
-                + " / " + h.getLevel().getBlockState(awayPos.up(2)) + " 主人 " + p.getPosition());
+                + " / " + h.getLevel().getBlockState(awayPos.up(2)) + " 主人 " + new BlockPos(p));
         lich.setPositionAndUpdate(away.x, away.y, away.z);
         h.succeedWhen(() -> {
             LichDirector.HuntView view = LichDirector.view(p);
@@ -758,7 +758,7 @@ public final class NemesisCoreTests {
     /** 换位断言失败时的现场：玄骸在哪、在不在跑 tick、是不是在显形 / 离场，寻路和换位相关的配置读出来是多少 */
     private static String stuckDetail(GameTestHelper h, EntityPlayerMP p, KuvaMasterEntity lich,
                                       @Nullable LichDirector.HuntView view) {
-        BlockPos at = lich.getPosition();
+        BlockPos at = new BlockPos(lich);
         net.minecraft.pathfinding.Path path = lich.getNavigator().getPath();
         return "状态 " + (view == null ? "-" : view.state())
                 + "，玄骸 " + h.relativePos(at) + (lich.isDead ? " 已移除" : "")
@@ -805,13 +805,13 @@ public final class NemesisCoreTests {
         if (!LichDirector.summonNow(p, SummonMode.FRONT)) {
             StringBuilder sb = new StringBuilder();
             for (int dz = 5; dz <= 9; dz += 2) {
-                BlockPos col = p.getPosition().add(0, -1, dz);
+                BlockPos col = new BlockPos(p).add(0, -1, dz);
                 sb.append(" dz").append(dz).append(':').append(h.getLevel().isBlockLoaded(col) ? "" : "未载")
                         .append(h.getLevel().getBlockState(col.down()).getBlock().getUnlocalizedName().replace("tile.", ""))
                         .append('/').append(h.getLevel().getBlockState(col).getBlock().getUnlocalizedName().replace("tile.", ""))
                         .append('/').append(LichSpawner.standingAt(h.getLevel(), col) != null);
             }
-            h.fail("立即召唤应当成功（" + p.getPosition() + "，朝向 " + p.rotationYaw + "，有玄骸 " + card(p).hasLich()
+            h.fail("立即召唤应当成功（" + new BlockPos(p) + "，朝向 " + p.rotationYaw + "，有玄骸 " + card(p).hasLich()
                     + "，状态 " + LichDirector.stateOf(p) + "，前方" + sb + "）");
         }
         return LichDirector.getLich(p).orElseThrow(() -> new IllegalStateException("召唤后应当有在场的玄骸"));
@@ -837,7 +837,7 @@ public final class NemesisCoreTests {
     }
 
     private static List<KuvaMasterEntity> ownedBy(WorldServer level, EntityPlayerMP p) {
-        return level.getEntitiesWithinAABB(KuvaMasterEntity.class, new AxisAlignedBB(p.getPosition()).grow(96.0D),
+        return level.getEntitiesWithinAABB(KuvaMasterEntity.class, new AxisAlignedBB(new BlockPos(p)).grow(96.0D),
                 e -> e.isOwner(p) && !e.isDead);
     }
 

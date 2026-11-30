@@ -104,7 +104,7 @@ public final class LarvlingTests {
         LarvlingDirector.setWait(p, 0);
         LarvlingDirector.tick(p, now);
         KuvaLarvlingEntity l = LarvlingDirector.larvlingOf(p);
-        h.assertTrue(l != null, "到点应当出一只幼体（场地 " + p.getPosition() + "）");
+        h.assertTrue(l != null, "到点应当出一只幼体（场地 " + new BlockPos(p) + "）");
         h.assertTrue(p.getUniqueID().equals(l.getOwnerUUID()), "幼体应当记成他的");
         h.assertTrue(l.getWeaponIndex() == LichProfile.weaponIndex(l.getLichSeed(), KuvaLichItems.KUVA_WEAPONS.size()),
                 "武器应当按种子算");
@@ -491,7 +491,7 @@ public final class LarvlingTests {
             h.assertTrue(!placed.isEmpty(), "出生点半径外应当放得出来");
             for (KuvaSlaveEntity t : placed) {
                 h.assertTrue(!ThrallDirector.nearSpawn(level, t.posX, t.posZ),
-                        "落点不应当在出生点半径内：" + t.getPosition());
+                        "落点不应当在出生点半径内：" + new BlockPos(t));
             }
             discardThralls(h, p);
         } finally {

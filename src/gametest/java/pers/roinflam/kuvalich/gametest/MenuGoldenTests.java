@@ -1311,6 +1311,10 @@ public final class MenuGoldenTests {
         }
 
         private void loose(Map<String, Integer> m, ItemStack s) {
+            // 1.12.2 的光标挂在背包上、换界面不清，放下整堆后留着一个数量 0 的旧物品（NBT 还在），不能再展开数一遍
+            if (s.isEmpty()) {
+                return;
+            }
             add(m, s);
             KuvaItemData.readStacks(s, WEAPON_MODULES, "modules")
                     .forEach(slot -> add(m, slot.stack()));

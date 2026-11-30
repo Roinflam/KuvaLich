@@ -630,7 +630,7 @@ public final class MercyTests {
         h.assertTrue(thrall.getMercyState() == MercyState.DOWNED, "应当倒地");
         // 倒地时长的配置下限是 10 秒，这里用命令同一个入口把剩余时间改成 2 秒
         h.assertTrue(MercyServer.setTimer(thrall, 2), "改倒地剩余时间应当成功");
-        AxisAlignedBB area = new AxisAlignedBB(thrall.getPosition()).grow(12.0D);
+        AxisAlignedBB area = new AxisAlignedBB(new BlockPos(thrall)).grow(12.0D);
         clearItems(h, area);
         h.runAfterDelay(37, () -> h.assertTrue(thrall.getMercyState() == MercyState.DOWNED, "tick 37 还在倒地"));
         h.runAfterDelay(42, () -> h.assertTrue(thrall.getMercyState() == MercyState.LEAVING && !removed(thrall),
@@ -662,7 +662,7 @@ public final class MercyTests {
         bornByProgress(p, card);
         card.setDecryptionProgress(0);
         int stage = card.getUnlockedCardStatus();
-        AxisAlignedBB area = new AxisAlignedBB(p.getPosition()).grow(12.0D);
+        AxisAlignedBB area = new AxisAlignedBB(new BlockPos(p)).grow(12.0D);
         clearItems(h, area);
         KuvaSlaveEntity killed = spawnThrall(h, p.getPositionVector().addVector(0.0D, 0.0D, 2.0D));
         KuvaTestKit.killCommand(h, killed);
@@ -1134,7 +1134,7 @@ public final class MercyTests {
         thrall.setHealth(1.0F);
         boolean hit = thrall.attackEntityFrom(DamageSource.causePlayerDamage(p), 20.0F);
         h.assertTrue(thrall.getMercyState() == MercyState.DOWNED, "应当倒地：打进去 " + hit + "，" + downedDetail(h, thrall));
-        AxisAlignedBB area = new AxisAlignedBB(thrall.getPosition()).grow(12.0D);
+        AxisAlignedBB area = new AxisAlignedBB(new BlockPos(thrall)).grow(12.0D);
         clearItems(h, area);
         h.getLevel().getMinecraftServer().setDifficultyForAllWorlds(EnumDifficulty.PEACEFUL);
         h.runAfterDelay(2, () -> h.assertTrue(thrall.getMercyState() == MercyState.LEAVING && !removed(thrall),
@@ -1268,7 +1268,9 @@ public final class MercyTests {
             h.assertTrue(run(p, "kuvalich mercy down") == 0, "已经倒地的再 down 应当失败");
             h.assertTrue(run(p, "kuvalich mercy reset") == 1, "再 reset");
             KuvaSlaveEntity plain = spawnThrall(h, p.getPositionVector().addVector(-2.0D, 0.0D, 0.0D));
-            // 1.12.2：原版选择器按发令者本人的管理员身份放行（canUseCommand(1, "@")），不看指令源上给的权限，这一句临时给管理员
+            // 选择器两边都要管理员：1.20.1 看指令源有没有 2 级，1.12.2 的原版选择器看发令者本人（canUseCommand(1, "@")），
+            // 不认指令源上给的权限，所以这里临时给管理员
+
             p.mcServer.getPlayerList().addOp(p.getGameProfile());
             try {
                 h.assertTrue(run(p, "kuvalich mercy down @e[type=kuvalich:kuva_slave,r=6]") == 1, "down 选择器");
@@ -1450,7 +1452,7 @@ public final class MercyTests {
 
     /** 倒地断言失败时的现场：状态、死活、血量、位置和脚下、身上的方块 */
     private static String downedDetail(GameTestHelper h, AbstractKuva t) {
-        BlockPos at = t.getPosition();
+        BlockPos at = new BlockPos(t);
         return t.getMercyState() + "，活着 " + t.isEntityAlive() + "，移除 " + t.isDead + "，血 " + t.getHealth()
                 + "，难度 " + h.getLevel().getDifficulty() + "，倒地开关 " + ModConfig.KUVA_LICH.mercyEnabled.get()
                 + "/" + ModConfig.KUVA_LICH.mercyThralls.get() + "，在 " + shortString(at) + " 脚下 "
@@ -1463,13 +1465,13 @@ public final class MercyTests {
      * 原来按玄骸外扩 12 格，处决者那头可能没清到，又会把场地外的东西也算进来
      */
     private static AxisAlignedBB settleArea(KuvaMasterEntity lich, EntityPlayerMP p) {
-        return new AxisAlignedBB(lich.getPosition()).union(new AxisAlignedBB(p.getPosition())).grow(6.0D);
+        return new AxisAlignedBB(new BlockPos(lich)).union(new AxisAlignedBB(new BlockPos(p))).grow(6.0D);
     }
 
     /** 掉落 / 存活断言失败时的现场：死活、移除原因、怜悯之击状态、血量、位置 */
     private static String aliveDetail(AbstractKuva t) {
         return "活着 " + t.isEntityAlive() + "，移除 " + t.isDead + "，状态 " + t.getMercyState()
-                + "，血 " + t.getHealth() + "，在 " + shortString(t.getPosition());
+                + "，血 " + t.getHealth() + "，在 " + shortString(new BlockPos(t));
     }
 
     /** 不会走动的普通奴仆 */
@@ -1540,7 +1542,7 @@ public final class MercyTests {
         StringBuilder sb = new StringBuilder();
         for (EntityItem e : h.getLevel().getEntitiesWithinAABB(EntityItem.class, area, MercyTests::isOurDrop)) {
             sb.append(' ').append(e.getItem().getUnlocalizedName()).append('×').append(e.getItem().getCount())
-                    .append('@').append(shortString(e.getPosition()));
+                    .append('@').append(shortString(new BlockPos(e)));
         }
         return sb.toString();
     }

@@ -595,7 +595,7 @@ public final class NemesisExtraTests {
                 .thenExecute(() -> {
                     h.assertTrue(!LichDirector.getLich(p).isPresent(), "作废之后不应当再有在场的玄骸");
                     List<KuvaMasterEntity> left = h.getLevel().getEntitiesWithinAABB(KuvaMasterEntity.class,
-                            new AxisAlignedBB(p.getPosition()).grow(64.0D), e -> e.isOwner(p) && !e.isDead);
+                            new AxisAlignedBB(new BlockPos(p)).grow(64.0D), e -> e.isOwner(p) && !e.isDead);
                     h.assertTrue(left.isEmpty(), "世界里不应当留下他的玄骸：" + left.size());
                 })
                 .thenSucceed();

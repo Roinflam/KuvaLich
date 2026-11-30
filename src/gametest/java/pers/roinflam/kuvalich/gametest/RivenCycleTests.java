@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
 import pers.roinflam.kuvalich.mc112test.GameTestHolder;
 import pers.roinflam.kuvalich.mc112test.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
@@ -403,7 +404,7 @@ public final class RivenCycleTests {
     }
 
     private static RequiemEvolveMenu open(EntityPlayerMP p, int windowId) {
-        RequiemEvolveMenu menu = new RequiemEvolveMenu(windowId, p.inventory, p.world, p.getPosition());
+        RequiemEvolveMenu menu = new RequiemEvolveMenu(windowId, p.inventory, p.world, new BlockPos(p));
         p.openContainer = menu;
         return menu;
     }

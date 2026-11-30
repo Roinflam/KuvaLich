@@ -109,7 +109,7 @@ public final class WiringTests {
     /** 开着战甲军械库、幻纹格里那件拿在光标上 */
     private static RequiemWarframeTableMenu armoryWithEphemeraOnCursor(GameTestHelper h, EntityPlayerMP p) {
         wm(p).setEphemera(EphemeraItem.create(EphemeraType.ORBIT, "fire", "Vesk Arru"));
-        RequiemWarframeTableMenu menu = new RequiemWarframeTableMenu(0, p.inventory, p.world, p.getPosition());
+        RequiemWarframeTableMenu menu = new RequiemWarframeTableMenu(0, p.inventory, p.world, new BlockPos(p));
         p.openContainer = menu;
         menu.slotClick(EPH, 0, ClickType.PICKUP, p);
         h.assertTrue(p.inventory.getItemStack().getItem() == KuvaLichItems.EPHEMERA.get(), "幻纹应当拿在光标上");
@@ -333,7 +333,7 @@ public final class WiringTests {
         AxisAlignedBB box = sheep.getEntityBoundingBox().grow(3.0D);
         h.getLevel().getEntitiesWithinAABB(EntityItem.class, box).forEach(EntityItem::setDead);
         // 1.12.2 的剪羊毛：onSheared 只给出掉落清单，由剪刀（ItemShears）把它们扔到世界里
-        List<ItemStack> sheared = sheep.onSheared(new ItemStack(Items.SHEARS), h.getLevel(), sheep.getPosition(), 0);
+        List<ItemStack> sheared = sheep.onSheared(new ItemStack(Items.SHEARS), h.getLevel(), new BlockPos(sheep), 0);
         for (ItemStack st : sheared) {
             sheep.entityDropItem(st, 1.0F);
         }

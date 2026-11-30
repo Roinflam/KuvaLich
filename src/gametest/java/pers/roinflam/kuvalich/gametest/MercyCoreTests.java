@@ -292,7 +292,7 @@ public final class MercyCoreTests {
             MercyBeats.Lich b = MercyBeats.lich(MercyVariant.LICH_A);
             int g = b.fillTick(2);
             int leave = g + b.failLeaveTicks, remove = g + b.failRemoveTicks, award = g + b.failProgressTicks;
-            AxisAlignedBB area = new AxisAlignedBB(lich.getPosition()).grow(12.0D);
+            AxisAlignedBB area = new AxisAlignedBB(new BlockPos(lich)).grow(12.0D);
             clearItems(h, area);
             h.runAfterDelay(leave - 1, () -> h.assertTrue(lich.getMercyState() != MercyState.LEAVING,
                     "tick " + (leave - 1) + " 还不该离场"));
@@ -336,7 +336,7 @@ public final class MercyCoreTests {
             lich.forceDowned(p);
             MercyServer.setNextVariant(p, MercyVariant.LICH_A);
             h.assertTrue(MercyServer.executeNow(p, lich) == null, "应当能开始处决");
-            AxisAlignedBB area = new AxisAlignedBB(lich.getPosition()).grow(12.0D);
+            AxisAlignedBB area = new AxisAlignedBB(new BlockPos(lich)).grow(12.0D);
             clearItems(h, area);
             h.runAfterDelay(death - 1, () -> {
                 h.assertTrue(lich.isEntityAlive(), "tick " + (death - 1) + " 还活着");
@@ -493,7 +493,7 @@ public final class MercyCoreTests {
         card.setTwoCard(ItemStack.EMPTY);
         card.setThreeCard(ItemStack.EMPTY);
         p.inventory.clear();
-        RequiemGateMenu menu = new RequiemGateMenu(1, p.inventory, h.getLevel(), p.getPosition());
+        RequiemGateMenu menu = new RequiemGateMenu(1, p.inventory, h.getLevel(), new BlockPos(p));
         ItemStack oull = new ItemStack(KuvaLichItems.OULL_CARD.get());
         h.assertTrue(menu.getSlot(0).isItemValid(oull), "第一张 Oull 应当放得进");
         menu.getSlot(0).putStack(oull.copy());
@@ -525,7 +525,7 @@ public final class MercyCoreTests {
         card.setTwoCard(ItemStack.EMPTY);
         card.setThreeCard(ItemStack.EMPTY);
         p.inventory.clear();
-        RequiemGateMenu menu = new RequiemGateMenu(1, p.inventory, h.getLevel(), p.getPosition());
+        RequiemGateMenu menu = new RequiemGateMenu(1, p.inventory, h.getLevel(), new BlockPos(p));
         ItemStack first = new ItemStack(KuvaLichItems.getRequiemCard(1));
         menu.getSlot(0).putStack(first.copy());
         h.assertTrue(ItemStack.areItemStacksEqual(card.getOneCard(), first), "放进卡槽当下就该写进玩家数据");
@@ -533,7 +533,7 @@ public final class MercyCoreTests {
         h.assertTrue(!taken.isEmpty() && card.getOneCard().isEmpty(), "拿走当下玩家数据里也该清掉");
         // 重开界面：卡槽里放的是副本，拿出来的那张不会还挂在玩家数据上
         card.setTwoCard(first.copy());
-        RequiemGateMenu again = new RequiemGateMenu(2, p.inventory, h.getLevel(), p.getPosition());
+        RequiemGateMenu again = new RequiemGateMenu(2, p.inventory, h.getLevel(), new BlockPos(p));
         h.assertTrue(again.getSlot(1).getStack() != card.getTwoCard(), "卡槽和玩家数据不该共用同一个物品对象");
         again.getSlot(1).decrStackSize(1);
         h.assertTrue(card.getTwoCard().isEmpty(), "重开后拿走的卡也该从玩家数据里清掉");
@@ -546,7 +546,7 @@ public final class MercyCoreTests {
     public static void logoutClosesRequiemMenuBeforeSave(GameTestHelper h) {
         EntityPlayerMP p = KuvaTestKit.player(h);
         p.inventory.clear();
-        RequiemWeaponTableMenu menu = new RequiemWeaponTableMenu(1, p.inventory, h.getLevel(), p.getPosition());
+        RequiemWeaponTableMenu menu = new RequiemWeaponTableMenu(1, p.inventory, h.getLevel(), new BlockPos(p));
         menu.weaponHandler.setStackInSlot(0, new ItemStack(KuvaLichItems.KUVA_SHILDEG.get()));
         p.inventory.setItemStack(new ItemStack(KuvaLichItems.getRequiemCard(3)));
         p.openContainer = menu;
@@ -562,7 +562,7 @@ public final class MercyCoreTests {
     public static void logoutFullInventoryMenuSlotsToInbox(GameTestHelper h) {
         EntityPlayerMP p = KuvaTestKit.player(h);
         fillWithDirt(p);
-        RequiemWeaponTableMenu menu = new RequiemWeaponTableMenu(1, p.inventory, h.getLevel(), p.getPosition());
+        RequiemWeaponTableMenu menu = new RequiemWeaponTableMenu(1, p.inventory, h.getLevel(), new BlockPos(p));
         menu.weaponHandler.setStackInSlot(0, new ItemStack(KuvaLichItems.KUVA_SHILDEG.get()));
         p.inventory.setItemStack(new ItemStack(KuvaLichItems.getRequiemCard(3)));
         p.openContainer = menu;
@@ -586,7 +586,7 @@ public final class MercyCoreTests {
         // 平常关界面不受影响：背包满照旧扔在脚下，不进待领取
         EntityPlayerMP q = KuvaTestKit.player(h);
         fillWithDirt(q);
-        RequiemWeaponTableMenu qm = new RequiemWeaponTableMenu(2, q.inventory, h.getLevel(), q.getPosition());
+        RequiemWeaponTableMenu qm = new RequiemWeaponTableMenu(2, q.inventory, h.getLevel(), new BlockPos(q));
         qm.weaponHandler.setStackInSlot(0, new ItemStack(KuvaLichItems.KUVA_SHILDEG.get()));
         q.openContainer = qm;
         q.closeContainer();
@@ -603,7 +603,7 @@ public final class MercyCoreTests {
         MinecraftServer server = h.getLevel().getMinecraftServer();
         EntityPlayerMP p = KuvaTestKit.player(h);
         fillWithDirt(p);
-        RequiemWeaponTableMenu menu = new RequiemWeaponTableMenu(1, p.inventory, h.getLevel(), p.getPosition());
+        RequiemWeaponTableMenu menu = new RequiemWeaponTableMenu(1, p.inventory, h.getLevel(), new BlockPos(p));
         menu.weaponHandler.setStackInSlot(0, new ItemStack(KuvaLichItems.KUVA_SHILDEG.get()));
         p.openContainer = menu;
         RequiemMenuLogoutGuard.beforeRemove(p);
@@ -612,7 +612,7 @@ public final class MercyCoreTests {
         // 走一遍真的移除流程
         EntityPlayerMP q = KuvaTestKit.player(h);
         fillWithDirt(q);
-        RequiemWeaponTableMenu qm = new RequiemWeaponTableMenu(2, q.inventory, h.getLevel(), q.getPosition());
+        RequiemWeaponTableMenu qm = new RequiemWeaponTableMenu(2, q.inventory, h.getLevel(), new BlockPos(q));
         qm.weaponHandler.setStackInSlot(0, new ItemStack(KuvaLichItems.KUVA_SHILDEG.get()));
         q.inventory.setItemStack(new ItemStack(KuvaLichItems.getRequiemCard(3)));
         q.openContainer = qm;
@@ -735,7 +735,7 @@ public final class MercyCoreTests {
             lich.forceDowned(p);
             MercyServer.setNextVariant(p, MercyVariant.LICH_A);
             h.assertTrue(MercyServer.executeNow(p, lich) == null, "应当能开始处决");
-            AxisAlignedBB area = new AxisAlignedBB(lich.getPosition()).grow(12.0D);
+            AxisAlignedBB area = new AxisAlignedBB(new BlockPos(lich)).grow(12.0D);
             clearItems(h, area);
             // 判错那一格填满之后 failChatTicks 给；各套填格时刻不同，钉在正面直刺上按节拍表取
             MercyBeats.Lich b = MercyBeats.lich(MercyVariant.LICH_A);
@@ -781,7 +781,7 @@ public final class MercyCoreTests {
         h.assertTrue(thrall.getMercyQualified() != null && thrall.getMercyQualified().equals(p.getUniqueID()),
                 "资格人应当是打倒它的人");
         h.assertTrue(MercyServer.executeNow(p, thrall) == null, "应当能开始处决");
-        AxisAlignedBB area = new AxisAlignedBB(thrall.getPosition()).grow(12.0D);
+        AxisAlignedBB area = new AxisAlignedBB(new BlockPos(thrall)).grow(12.0D);
         clearItems(h, area);
         h.runAfterDelay(29, () -> {
             h.assertTrue(thrall.isEntityAlive(), "tick 29 还活着");
@@ -847,7 +847,7 @@ public final class MercyCoreTests {
                 h.assertTrue(KillStackManager.getStacks(p, StackType.BASE_DAMAGE) == stacks,
                         "处决词条没打死倒地的玄骸，不该加击杀叠层：" + stacks + " → "
                                 + KillStackManager.getStacks(p, StackType.BASE_DAMAGE));
-                AxisAlignedBB area = new AxisAlignedBB(lich.getPosition()).union(new AxisAlignedBB(p.getPosition())).grow(6.0D);
+                AxisAlignedBB area = new AxisAlignedBB(new BlockPos(lich)).union(new AxisAlignedBB(new BlockPos(p))).grow(6.0D);
                 clearItems(h, area);
                 // 死亡 / 发奖的 tick 按套路从节拍表取，钉在正面直刺上（随机到别的套路时写死的 tick 对不上）
                 MercyBeats.Lich b = MercyBeats.lich(MercyVariant.LICH_A);
@@ -1135,7 +1135,7 @@ public final class MercyCoreTests {
             p.setGameType(GameType.CREATIVE);
             KuvaSlaveEntity thrall = spawnThrall(h, p.getPositionVector().addVector(3.0D, 0.0D, 0.0D));
             KuvaMasterEntity lich = spawnWildLich(h, p.getPositionVector().addVector(-3.0D, 0.0D, 0.0D));
-            AxisAlignedBB area = new AxisAlignedBB(p.getPosition()).grow(12.0D);
+            AxisAlignedBB area = new AxisAlignedBB(new BlockPos(p)).grow(12.0D);
             clearItems(h, area);
             h.runAfterDelay(2, () -> {
                 h.assertTrue(!removed(thrall) && !removed(lich), "附近有人时当场不移除");
@@ -1393,7 +1393,7 @@ public final class MercyCoreTests {
         StringBuilder sb = new StringBuilder();
         for (EntityItem e : h.getLevel().getEntitiesWithinAABB(EntityItem.class, area, MercyCoreTests::isOurDrop)) {
             sb.append(' ').append(e.getItem().getUnlocalizedName()).append('×').append(e.getItem().getCount())
-                    .append('@').append(shortString(e.getPosition())).append("/age").append(ServerSafe.age(e));
+                    .append('@').append(shortString(new BlockPos(e))).append("/age").append(ServerSafe.age(e));
         }
         return sb.toString();
     }

@@ -386,7 +386,7 @@ public final class LogicGoldenTests {
     }
 
     private static void onlyRead(EntityPlayerMP p) {
-        RequiemGateMenu menu = new RequiemGateMenu(1, p.inventory, p.world, p.getPosition());
+        RequiemGateMenu menu = new RequiemGateMenu(1, p.inventory, p.world, new BlockPos(p));
         p.openContainer = menu;
         p.closeContainer();
         PlayerLedger.getFinale(p);
@@ -950,14 +950,14 @@ public final class LogicGoldenTests {
         pinModuleLevels();
         EntityPlayerMP p = KuvaTestKit.player(h);
         LogicText out = new LogicText("ExtraWeaponTake").alias(p.getUniqueID(), "玩家");
-        AxisAlignedBB area = new AxisAlignedBB(p.getPosition()).grow(8.0D);
+        AxisAlignedBB area = new AxisAlignedBB(new BlockPos(p)).grow(8.0D);
         String[] names = {"左键拿（PICKUP 键 0）", "右键拿（PICKUP 键 1）", "Q（THROW 键 0）", "Ctrl+Q（THROW 键 1）"};
         ClickType[] types = {ClickType.PICKUP, ClickType.PICKUP, ClickType.THROW, ClickType.THROW};
         int[] buttons = {0, 1, 0, 1};
         for (int i = 0; i < names.length; i++) {
             p.inventory.clear();
             h.getLevel().getEntitiesWithinAABB(EntityItem.class, area).forEach(Entity::setDead);
-            RequiemWeaponTableMenu menu = new RequiemWeaponTableMenu(20 + i, p.inventory, p.world, p.getPosition());
+            RequiemWeaponTableMenu menu = new RequiemWeaponTableMenu(20 + i, p.inventory, p.world, new BlockPos(p));
             p.openContainer = menu;
             menu.getSlot(8).putStack(fullWeapon());
             out.line("== " + names[i]);

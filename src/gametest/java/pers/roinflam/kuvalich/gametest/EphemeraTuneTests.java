@@ -7,6 +7,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import pers.roinflam.kuvalich.mc112.net.FriendlyByteBuf;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.world.WorldServer;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.ClickType;
 import net.minecraft.server.management.PlayerInteractionManager;
@@ -52,7 +53,7 @@ public final class EphemeraTuneTests {
     private static RequiemWarframeTableMenu openWith(EntityPlayerMP p, ItemStack eph, int containerId) {
         wm(p).setEphemera(eph.copy());
         RequiemWarframeTableMenu menu = new RequiemWarframeTableMenu(containerId, p.inventory, p.world,
-                p.getPosition());
+                new BlockPos(p));
         // 1.12.2：界面号由 FML 开界面时填，构造里不记；这里直接建的要自己填
         menu.windowId = containerId;
         p.openContainer = menu;

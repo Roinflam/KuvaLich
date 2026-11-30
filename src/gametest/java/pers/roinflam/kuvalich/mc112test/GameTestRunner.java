@@ -186,6 +186,8 @@ public final class GameTestRunner {
         info.setThundering(false);
         info.setGameType(GameType.CREATIVE);
         server.setDifficultyForAllWorlds(EnumDifficulty.NORMAL);
+        // 1.20.1 的 GameTestServer 不开 PVP，玩家打玩家不掉血；专用服的 server.properties 默认开着
+        server.setAllowPvp(false);
 
         List<TestFunction> functions = register();
         List<TestFunction> selected = select(functions);

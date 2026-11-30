@@ -3,6 +3,7 @@ package pers.roinflam.kuvalich.gametest;
 import io.netty.buffer.Unpooled;
 import pers.roinflam.kuvalich.mc112test.GameTest;
 import pers.roinflam.kuvalich.mc112test.GameTestHelper;
+import pers.roinflam.kuvalich.mc112test.ServerSafe;
 import net.minecraft.nbt.NBTTagCompound;
 import pers.roinflam.kuvalich.mc112.net.FriendlyByteBuf;
 import net.minecraft.network.datasync.EntityDataManager;
@@ -210,7 +211,7 @@ public final class EphemeraSyncTests {
         h.assertTrue(dirty != null, "绑主人后有脏数据要发");
         KuvaMasterEntity mirror = new KuvaMasterEntity(h.getLevel());
         h.assertTrue(mirror != null, "应当能造出玄骸");
-        mirror.getDataManager().setEntryValues(dirty);
+        ServerSafe.setEntryValues(mirror.getDataManager(), dirty);
         h.assertTrue(mirror.getEphemeraLook().equals(look), "同步数据往返一致");
         h.assertTrue(!lich.shouldBeSaved(), "有主的不存盘，每次现身都从卡上重读");
 

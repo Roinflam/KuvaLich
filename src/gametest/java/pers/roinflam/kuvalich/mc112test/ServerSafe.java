@@ -6,6 +6,8 @@ import net.minecraft.inventory.ClickType;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
+import net.minecraft.network.datasync.DataParameter;
+import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.network.play.client.CPacketClickWindow;
 import net.minecraft.network.play.client.CPacketCustomPayload;
 import net.minecraft.network.play.server.SPacketCustomPayload;
@@ -18,6 +20,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.List;
 
 /**
  * 原版里标了 {@code @SideOnly(CLIENT)} 的几个小方法的同义写法。测试服是专用服，这些方法在运行期被剥掉，
@@ -114,6 +117,25 @@ public final class ServerSafe {
         try {
             buf.readString(20);
             return new PacketBuffer(buf.readBytes(buf.readableBytes()));
+        } finally {
+            buf.release();
+        }
+    }
+
+    /** {@code EntityDataManager.setEntryValues}：照客户端收包那样先过一遍字节，再逐项写进去 */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void setEntryValues(EntityDataManager target, List<EntityDataManager.DataEntry<?>> entries) {
+        PacketBuffer buf = new PacketBuffer(Unpooled.buffer());
+        try {
+            EntityDataManager.writeEntries(entries, buf);
+            List<EntityDataManager.DataEntry<?>> read = EntityDataManager.readEntries(buf);
+            if (read != null) {
+                for (EntityDataManager.DataEntry<?> e : read) {
+                    target.set((DataParameter) e.getKey(), e.getValue());
+                }
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         } finally {
             buf.release();
         }

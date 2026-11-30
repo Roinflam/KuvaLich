@@ -331,7 +331,7 @@ public final class RequiemGateTests {
             RequiemGateMenu menu = open(p, 7);
             p.openContainer = menu;
 
-            lich.computeAndApplySuccess(p, card, lich.getPosition());
+            lich.computeAndApplySuccess(p, card, new BlockPos(lich));
             // 下一 tick 原版照常调 broadcastChanges
             menu.detectAndSendChanges();
             p.openContainer.detectAndSendChanges();
@@ -445,7 +445,7 @@ public final class RequiemGateTests {
     }
 
     private static RequiemGateMenu open(EntityPlayerMP p, int windowId) {
-        return new RequiemGateMenu(windowId, p.inventory, p.world, p.getPosition());
+        return new RequiemGateMenu(windowId, p.inventory, p.world, new BlockPos(p));
     }
 
     /** 像客户端那样发一个 Shift 点击包，走服务端处理点击包的原版代码（会先查界面还有没有效） */
