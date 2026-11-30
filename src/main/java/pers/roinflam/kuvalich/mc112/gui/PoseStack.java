@@ -108,11 +108,14 @@ public class PoseStack {
 
     /** GL 模型视图压栈并乘上 {@code m}。原版画法（字体、物品）要跟着姿态走时用，配 {@link #glPop()}。 */
     public static void glPush(@Nonnull Matrix4f m) {
+        // 攒着的色块在 CPU 上已经乘过姿态，留到推完矩阵再画会乘两次（z 翻倍后把同层的字盖掉）
+        GuiGraphics.flushPending();
         GlStateManager.pushMatrix();
         glMul(m);
     }
 
     public static void glPop() {
+        GuiGraphics.flushPending();
         GlStateManager.popMatrix();
     }
 

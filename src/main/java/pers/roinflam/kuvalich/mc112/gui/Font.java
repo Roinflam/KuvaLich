@@ -9,6 +9,7 @@ import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.FormattedCharSequence;
 import pers.roinflam.kuvalich.mc112.text.FormattedText;
 import net.minecraft.util.ResourceLocation;
+import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.mc112.text.Style;
 import pers.roinflam.kuvalich.mc112.text.TextColor;
 
@@ -275,6 +276,13 @@ public final class Font {
         GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
                 GlStateManager.DestFactor.ZERO);
+        // 1.12.2：同一 z 的底色是 CPU 上乘好矩阵再画的，字走 GL 矩阵，两条路算出的深度能差一两个精度单位，
+        // LEQUAL 也会把字判到底色后面（整段字不见）。往镜头挪几个单位，比界面上 1 个 z 小几个数量级
+        boolean offset = !GL11.glIsEnabled(GL11.GL_POLYGON_OFFSET_FILL);
+        if (offset) {
+            GlStateManager.enablePolygonOffset();
+            GlStateManager.doPolygonOffset(0.0F, -4.0F);
+        }
         try {
             float cx = x;
             for (Run r : runs) {
@@ -291,6 +299,10 @@ public final class Font {
             }
             return (int) cx + (shadow ? 1 : 0);
         } finally {
+            if (offset) {
+                GlStateManager.doPolygonOffset(0.0F, 0.0F);
+                GlStateManager.disablePolygonOffset();
+            }
             GlStateManager.disableBlend();
             end(prev);
             RenderSystem.restoreGlColor();
