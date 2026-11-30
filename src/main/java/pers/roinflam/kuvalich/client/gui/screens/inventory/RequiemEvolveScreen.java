@@ -154,7 +154,7 @@ public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
     }
 
     private void addStock(Item item, Row row) {
-        stocks.add(new Stock(new ItemStack(item), s -> s.is(item), bit(row), item.getDescription()));
+        stocks.add(new Stock(new ItemStack(item), s -> s.getItem() == item, bit(row), Component.translatable(item.getUnlocalizedName())));
     }
 
     private void addRow(Row row, Item icon) {
@@ -200,8 +200,8 @@ public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
         placeInventory();
         track(IN, MAT);
         // 格框占 y-1 ~ y+16，线从框外一格起步，落到结果格的框外一格
-        topPath = new int[]{inX, in.y - 2, inX, above, outX, above, outX, resultSlot.y - 2};
-        bottomPath = new int[]{matX, mat.y + 17, matX, below, outX, below, outX, resultSlot.y + 17};
+        topPath = new int[]{inX, in.yPos - 2, inX, above, outX, above, outX, resultSlot.yPos - 2};
+        bottomPath = new int[]{matX, mat.yPos + 17, matX, below, outX, below, outX, resultSlot.yPos + 17};
         int[] ids = registerFxPaths(topPath, bottomPath);
         pathFromInput = ids[0];
         pathFromMaterial = ids[1];
@@ -220,7 +220,7 @@ public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
      * 记下材料和结果的变化：结果从无到有的那一刻，把当时的材料（已经用光的话就是之前最后看到的那个）记成 madeWith
      */
     private void observe() {
-        ItemStack material = menu.getSlot(MAT).getItem();
+        ItemStack material = menu.getSlot(MAT).getStack();
         boolean hasResult = menu.getSlot(RES).getHasStack();
         if (hasResult && !hadResult) {
             madeWith = material.isEmpty() ? seenMaterial : material.getItem();
@@ -243,9 +243,9 @@ public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
         boolean locked = false;
         Slot out = menu.getSlot(RES);
         // 在 super 之前判：super 会在本地先把结果拿走
-        if (slot == out && ForgeOpClassifier.takesOutput(out, menu.getCarried(), button, type)) {
+        if (slot == out && ForgeOpClassifier.takesOutput(out, minecraft.player.inventory.getItemStack(), button, type)) {
             op = ForgeOpClassifier.classify(menu, madeWith);
-            ItemStack result = out.getItem();
+            ItemStack result = out.getStack();
             if (op == Op.RANK_UP || op == Op.MAX_RANK) {
                 level = ForgeOpClassifier.moduleLevel(result);
             } else if (op == Op.FORMA) {
@@ -333,7 +333,7 @@ public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
 
     @Override
     protected Component rejectMessage(Slot slot, ItemStack carried) {
-        if (slot.index == IN) {
+        if (slot.slotNumber == IN) {
             return Component.translatable(carried.getCount() > 1
                     ? "kuvalich.evolve.reject.one" : "kuvalich.evolve.reject.item");
         }
@@ -347,9 +347,9 @@ public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
         riven.frame(now);
         boolean rv = riven.active(now);
         float eT = phase(t, T_TEXT_IN, T_TEXT_DONE);
-        ItemStack in = menu.getSlot(IN).getItem();
-        ItemStack mat = menu.getSlot(MAT).getItem();
-        if (!ItemStack.matches(in, prevIn) || !ItemStack.matches(mat, prevMat)) {
+        ItemStack in = menu.getSlot(IN).getStack();
+        ItemStack mat = menu.getSlot(MAT).getStack();
+        if (!ItemStack.areItemStacksEqual(in, prevIn) || !ItemStack.areItemStacksEqual(mat, prevMat)) {
             prevIn = in.copy();
             prevMat = mat.copy();
             comboAt = now;
@@ -454,8 +454,8 @@ public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
     private void drawCaptions(GuiGraphics g, float eT) {
         Slot in = menu.getSlot(IN);
         Slot mat = menu.getSlot(MAT);
-        textC(g, tr("kuvalich.evolve.slot.item"), inX, in.y + 19, FxPalette.ASH, 0.6F * eT);
-        textC(g, tr("kuvalich.evolve.slot.material"), matX, mat.y - 11, FxPalette.ASH, 0.6F * eT);
+        textC(g, tr("kuvalich.evolve.slot.item"), inX, in.yPos + 19, FxPalette.ASH, 0.6F * eT);
+        textC(g, tr("kuvalich.evolve.slot.material"), matX, mat.yPos - 11, FxPalette.ASH, 0.6F * eT);
     }
 
     /**
@@ -464,11 +464,11 @@ public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
      */
     @Override
     protected void drawSpend(GuiGraphics g, Slot s, String text, float u, float a) {
-        if (s.index != MAT) {
+        if (s.slotNumber != MAT) {
             super.drawSpend(g, s, text, u, a);
             return;
         }
-        textR(g, text, s.x + 5, s.y + 19, FxPalette.KUVA, a);
+        textR(g, text, s.xPos + 5, s.yPos + 19, FxPalette.KUVA, a);
     }
 
     /** 状态行：提示 → 结果 → 凑不成的原因 → 还差哪一边 */
@@ -550,7 +550,7 @@ public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
 
     /** 有结果时：操作名、结果名、这一种操作要知道的、材料什么时候扣 */
     private void resultDetail(List<Line> out, ItemStack in) {
-        ItemStack res = resultSlot.getItem();
+        ItemStack res = resultSlot.getStack();
         Op op = resultOp;
         boolean preview = isPreview(op);
         String head = op == Op.NONE ? tr("kuvalich.evolve.output") : opName(op);
@@ -558,7 +558,7 @@ public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
             head += " · " + tr("kuvalich.evolve.preview");
         }
         out.add(new Line(head, resultRgb, 1.0F, 2));
-        out.add(new Line(typed(res.getDisplayName().getString(), resultAge()), FxPalette.BONE, 1.0F, 4));
+        out.add(new Line(typed(RivenCompare.plainName(res), resultAge()), FxPalette.BONE, 1.0F, 4));
         switch (op) {
             case FUSION -> {
                 if (!in.isEmpty()) {
@@ -642,10 +642,10 @@ public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
 
     /** 半亮哪几行：手上拿着的、或者鼠标停着的那件东西能参与的（放左格或放中格都算） */
     private int hintRows(int mx, int my) {
-        ItemStack s = menu.getCarried();
+        ItemStack s = minecraft.player.inventory.getItemStack();
         if (s.isEmpty()) {
             Slot over = slotAt(mx, my);
-            s = over == null || over == resultSlot ? ItemStack.EMPTY : over.getItem();
+            s = over == null || over == resultSlot ? ItemStack.EMPTY : over.getStack();
         }
         return s.isEmpty() ? 0 : leftRows(s) | matRows(s);
     }
@@ -755,12 +755,12 @@ public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
     private static String materialName(Row row) {
         return switch (row) {
             case FUSION -> tr("kuvalich.evolve.mat.kuva_weapon");
-            case IMBUE -> KuvaLichItems.RIVEN_SLIVER.get().getDescription().getString();
-            case FORMA -> KuvaLichItems.FORMA.get().getDescription().getString() + " / "
-                    + KuvaLichItems.SHADOW_FORMA.get().getDescription().getString();
-            case RIVEN -> KuvaLichItems.KUVA.get().getDescription().getString();
-            case RANK -> KuvaLichItems.ENDO.get().getDescription().getString();
-            case GUN -> KuvaLichItems.LICH_RELIQUARY.get().getDescription().getString();
+            case IMBUE -> tr(KuvaLichItems.RIVEN_SLIVER.get().getUnlocalizedName());
+            case FORMA -> tr(KuvaLichItems.FORMA.get().getUnlocalizedName()) + " / "
+                    + tr(KuvaLichItems.SHADOW_FORMA.get().getUnlocalizedName());
+            case RIVEN -> tr(KuvaLichItems.KUVA.get().getUnlocalizedName());
+            case RANK -> tr(KuvaLichItems.ENDO.get().getUnlocalizedName());
+            case GUN -> tr(KuvaLichItems.LICH_RELIQUARY.get().getUnlocalizedName());
         };
     }
 

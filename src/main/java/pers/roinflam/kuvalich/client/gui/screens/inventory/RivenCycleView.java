@@ -175,15 +175,15 @@ final class RivenCycleView {
     }
 
     private ItemStack in() {
-        return menu.getSlot(IN).getItem();
+        return menu.getSlot(IN).getStack();
     }
 
     private ItemStack mat() {
-        return menu.getSlot(MAT).getItem();
+        return menu.getSlot(MAT).getStack();
     }
 
     private ItemStack res() {
-        return menu.getSlot(RES).getItem();
+        return menu.getSlot(RES).getStack();
     }
 
     private boolean running(int type, long now) {
@@ -328,7 +328,7 @@ final class RivenCycleView {
     private void send(long now, byte action, int arg) {
         sentSerial = menu.rivenSerial();
         sentAt = now;
-        KuvaNet.toServer(new RivenCyclePacket(menu.containerId, action, sentSerial, arg));
+        KuvaNet.toServer(new RivenCyclePacket(menu.windowId, action, sentSerial, arg));
     }
 
     private int price(int n) {
@@ -338,9 +338,9 @@ final class RivenCycleView {
     /** 背包 36 格里和材料格同一种的赤毒 */
     private int inventoryKuva(ItemStack like) {
         int n = 0;
-        for (Slot sl : menu.slots) {
-            if (sl.container instanceof InventoryPlayer && sl.getContainerSlot() < 36) {
-                ItemStack st = sl.getItem();
+        for (Slot sl : menu.inventorySlots) {
+            if (sl.inventory instanceof InventoryPlayer && sl.getSlotIndex() < 36) {
+                ItemStack st = sl.getStack();
                 if (!st.isEmpty() && KuvaItemData.sameItemSameData(st, like)) {
                     n += st.getCount();
                 }
@@ -439,12 +439,12 @@ final class RivenCycleView {
         if (slot == null) {
             return false;
         }
-        boolean locked = menu.isPickingRiven() ? slot.index == IN || slot.index == MAT
-                : slot.index == IN && menu.isRivenInputLocked();
+        boolean locked = menu.isPickingRiven() ? slot.slotNumber == IN || slot.slotNumber == MAT
+                : slot.slotNumber == IN && menu.isRivenInputLocked();
         if (!locked) {
             return false;
         }
-        s.event(ArchivePageScreen.Ev.REJECT, slot.index, slot.getItem().copy(), 0L);
+        s.event(ArchivePageScreen.Ev.REJECT, slot.slotNumber, slot.getStack().copy(), 0L);
         return true;
     }
 
@@ -883,7 +883,7 @@ final class RivenCycleView {
             }
             s.text(g, tr("kuvalich.evolve.op.riven"), x, y, RIVEN, eF);
             y += 12;
-            s.text(g, s.fit(orig.getDisplayName().getString(), w), x, y, FxPalette.BONE, eF);
+            s.text(g, s.fit(RivenCompare.plainName(orig), w), x, y, FxPalette.BONE, eF);
             y += 12;
             y = attrList(g, origAttrs(orig), x, y, w, eF, maxY) + 3;
             List<ForgePageScreen.Line> lines = new ArrayList<>(2);
@@ -896,7 +896,7 @@ final class RivenCycleView {
         }
         s.text(g, s.fit(label, w), x, y, RIVEN, eF);
         y += 12;
-        s.text(g, s.fit(ForgePageScreen.typed(shown.getDisplayName().getString(), age), w), x, y, FxPalette.BONE, eF);
+        s.text(g, s.fit(ForgePageScreen.typed(RivenCompare.plainName(shown), age), w), x, y, FxPalette.BONE, eF);
         y += 13;
         // 宽屏下对照行不拉满整栏（涨跌离词条名太远就对不上了），最宽 150
         int cw = Math.min(w, 150);

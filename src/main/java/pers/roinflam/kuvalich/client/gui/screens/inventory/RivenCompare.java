@@ -2,6 +2,7 @@ package pers.roinflam.kuvalich.client.gui.screens.inventory;
 
 import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.text.TextFormatting;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
 import pers.roinflam.kuvalich.base.item.AbstractWeaponModule;
@@ -37,6 +38,13 @@ final class RivenCompare {
     }
 
     private RivenCompare() {
+    }
+
+    // 1.20.1 getHoverName().getString()：不带样式。1.12.2 带颜色的自定义名（裂罅的名字）存成 § 码，要去掉
+    static String plainName(ItemStack s) {
+        String name = s.getDisplayName();
+        String plain = TextFormatting.getTextWithoutFormattingCodes(name);
+        return plain == null ? name : plain;
     }
 
     /** 一张裂罅的词条（卡面顺序） */

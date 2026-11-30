@@ -15,8 +15,8 @@ public final class RivenCycleClient {
     public static void accept(int containerId, int serial, List<ItemStack> candidates, int paid, int rolled,
                               byte reason) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.player != null && mc.player.containerMenu instanceof RequiemEvolveMenu menu
-                && menu.containerId == containerId) {
+        if (mc.player != null && mc.player.openContainer instanceof RequiemEvolveMenu menu
+                && menu.windowId == containerId) {
             menu.acceptRivenState(serial, candidates, paid, rolled, reason);
         }
     }

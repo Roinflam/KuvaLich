@@ -10,7 +10,7 @@ import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
+import pers.roinflam.kuvalich.mc112.gui.Keys;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import pers.roinflam.kuvalich.client.KuvaKeyMappings;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
@@ -112,8 +112,8 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
                     AMBIENCE_VOLUME, AMBIENCE_FADE_IN_MS));
         }
         // 档案只能从这里进，档案键解绑了也照样显示入口，只是不带按键
-        linkText = KuvaKeyMappings.ARCHIVE.isUnbound() ? Component.translatable(KuvaKeyMappings.ARCHIVE.getName())
-                : Component.translatable("kuvalich.archive.open_hint", KuvaKeyMappings.ARCHIVE.getTranslatedKeyMessage());
+        linkText = KuvaKeyMappings.ARCHIVE.getKeyCode() == 0 ? Component.translatable(KuvaKeyMappings.ARCHIVE.getKeyDescription())
+                : Component.translatable("kuvalich.archive.open_hint", KuvaKeyMappings.ARCHIVE.getDisplayName());
     }
 
     /**
@@ -177,7 +177,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
     protected void onEvent(Ev type, int id, ItemStack stack, long delayMs) {
         if (type == Ev.PLACE && id >= 0 && id < 3) {
             Slot s = menu.getSlot(id);
-            burst(s.x + 8, s.y - 2, 6, -Mth.HALF_PI, 1.2F, 22.0F, 520.0F, 0.0F, FxPalette.KUVA, delayMs);
+            burst(s.xPos + 8, s.yPos - 2, 6, -Mth.HALF_PI, 1.2F, 22.0F, 520.0F, 0.0F, FxPalette.KUVA, delayMs);
         }
     }
 
@@ -370,7 +370,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
             return;
         }
         Slot slot = menu.getSlot(i);
-        ItemStack st = pending(Ev.PLACE, i) ? ItemStack.EMPTY : slot.getItem();
+        ItemStack st = pending(Ev.PLACE, i) ? ItemStack.EMPTY : slot.getStack();
         boolean has = !st.isEmpty();
         long rj = age(Ev.REJECT, i);
         int dx = rj < 300 ? Math.round(Mth.sin(rj / 22.0F) * 3.0F * (1.0F - rj / 300.0F)) : 0;
@@ -429,7 +429,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
         int sx = sockX[i];
         int cx0 = sx - 9;
         int cy0 = sockIY - 1;
-        boolean hv = isHovering(slot.x, slot.y, 16, 16, mx, my);
+        boolean hv = isHovering(slot.xPos, slot.yPos, 16, 16, mx, my);
         GuiShapes.begin(g);
         vl(g, x, by1, sockIY - 1, FxPalette.KUVA_PALE, 0.3F * eS);
         fill(g, cx0, cy0, cx0 + 18, cy0 + 18, INK, 0.7F * eS);
@@ -463,7 +463,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
 
         // 卡名：放进去时逐字打出
         if (has) {
-            String name = st.getDisplayName().getString();
+            String name = RivenCompare.plainName(st);
             float fullW = textW(name, 1.0F);
             int n = ins < 400 ? (int) Math.min(name.length(), ins / 40) : name.length();
             text(g, name.substring(0, n), Math.round(sx - fullW * 0.5F), sockIY + 26, FxPalette.BONE, 0.85F * eS, 1.0F);
@@ -475,7 +475,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
     /** 三个卡槽下面已经有次数点，槽里的卡不再画物品自带的耐久条（背包里的卡照常画） */
     @Override
     protected void renderPage(GuiGraphics g, int mx, int my, float partialTick) {
-        AbstractRequiemCard.hideBarFor(menu.getSlot(0).getItem(), menu.getSlot(1).getItem(), menu.getSlot(2).getItem());
+        AbstractRequiemCard.hideBarFor(menu.getSlot(0).getStack(), menu.getSlot(1).getStack(), menu.getSlot(2).getStack());
         try {
             super.renderPage(g, mx, my, partialTick);
         } finally {
@@ -513,10 +513,10 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
     private void drawDetail(GuiGraphics g, int mx, int my, long now, float a, int[] rd) {
         ItemStack focus = ItemStack.EMPTY;
         Component where = Component.empty();
-        for (Slot s : menu.slots) {
-            if (isHovering(s.x, s.y, 16, 16, mx, my) && s.getItem().getItem() instanceof AbstractRequiemCard) {
-                focus = s.getItem();
-                where = s.index < 3 ? Component.translatable("kuvalich.gate.where.slot", ROMAN[s.index])
+        for (Slot s : menu.inventorySlots) {
+            if (isHovering(s.xPos, s.yPos, 16, 16, mx, my) && s.getStack().getItem() instanceof AbstractRequiemCard) {
+                focus = s.getStack();
+                where = s.slotNumber < 3 ? Component.translatable("kuvalich.gate.where.slot", ROMAN[s.slotNumber])
                         : Component.translatable("kuvalich.gate.where.inventory");
                 break;
             }
@@ -530,7 +530,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
         }
         if (focus.isEmpty()) {
             Fx lp = lastPlace();
-            if (lp != null && lp.id() >= 0 && lp.id() < 3 && ItemStack.matches(menu.getSlot(lp.id()).getItem(), lp.stack())) {
+            if (lp != null && lp.id() >= 0 && lp.id() < 3 && ItemStack.areItemStacksEqual(menu.getSlot(lp.id()).getStack(), lp.stack())) {
                 focus = lp.stack();
                 where = Component.translatable("kuvalich.gate.where.slot", ROMAN[lp.id()]);
             }
@@ -538,7 +538,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
         if (focus.isEmpty()) {
             for (int i = 0; i < 3; i++) {
                 if (menu.getSlot(i).getHasStack()) {
-                    focus = menu.getSlot(i).getItem();
+                    focus = menu.getSlot(i).getStack();
                     where = Component.translatable("kuvalich.gate.where.slot", ROMAN[i]);
                     break;
                 }
@@ -558,7 +558,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
         int id = cardId(focus);
         int left = usesLeft(focus);
         drawCardSigil(g, id, x0 + 12, y + 13, DETAIL_SIGIL, a, 1.0F);
-        text(g, focus.getDisplayName().getString(), x0 + 28, y + 3, FxPalette.BONE, a, 1.0F);
+        text(g, RivenCompare.plainName(focus), x0 + 28, y + 3, FxPalette.BONE, a, 1.0F);
         GuiShapes.begin(g);
         // 次数点的亮芯和卡名的第一笔对齐（以前在卡名右边 2 格）
         for (int k = 0; k < DOT_COUNT; k++) {
@@ -574,7 +574,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
         y += 30;
         text(g, Component.translatable("kuvalich.gate.uses_left", left).getString(), x0, y, FxPalette.KUVA, 0.9F * a);
         y += 14;
-        String key = focus.getItem().getDescriptionId();
+        String key = focus.getItem().getUnlocalizedName();
         for (String part : new String[]{key + ".first_tooltip", key + ".second_tooltip"}) {
             for (String line : wrapEvenWithin(Component.translatable(part).getString(), cw)) {
                 text(g, line, x0, y, KuvaPalette.MUTED, 0.85F * a);
@@ -625,8 +625,8 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
         List<Component> out = new ArrayList<>();
         if (riddleBuffer[k] >= 0 && !riddleCards[k].isEmpty()) {
             ItemStack card = riddleCards[k];
-            out.add(card.getDisplayName().copy().withStyle(Style.EMPTY.withColor(TextColor.fromRgb(FxPalette.BONE))));
-            out.add(tip(card.getItem().getDescriptionId() + ".first_tooltip", KuvaPalette.MUTED));
+            out.add(Component.literal(RivenCompare.plainName(card)).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(FxPalette.BONE))));
+            out.add(tip(card.getItem().getUnlocalizedName() + ".first_tooltip", KuvaPalette.MUTED));
             out.add(tip("kuvalich.gate.where.murmur", FxPalette.ASH));
             return out;
         }
@@ -748,7 +748,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
         if (mc.player == null) {
             return;
         }
-        mc.player.closeContainer();
+        mc.player.closeScreen();
         LichArchiveKeys.open(mc);
     }
 
@@ -758,14 +758,14 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
      */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_TAB) {
+        if (keyCode == Keys.KEY_TAB) {
             Minecraft mc = Minecraft.getMinecraft();
             if (mc.player != null && mc.player.isCreative()) {
                 KuvaNet.toServer(new RequiemGateFillPacket());
                 return true;
             }
         }
-        if (KuvaKeyMappings.ARCHIVE.matches(keyCode, scanCode)) {
+        if (scanCode != 0 && KuvaKeyMappings.ARCHIVE.getKeyCode() == scanCode) {
             openArchive();
             return true;
         }

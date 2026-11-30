@@ -127,8 +127,8 @@ public class RequiemRecastScreen extends ForgePageScreen<RequiemRecastMenu> {
         stocks.add(new Stock(new ItemStack(KuvaLichItems.WARFRAME_RARE_MODULE.get()),
                 s -> s.getItem() instanceof AbstractWarframeModule, modules,
                 Component.translatable("kuvalich.recast.stock.warframe")));
-        stocks.add(new Stock(new ItemStack(KuvaLichItems.ENDO.get()), s -> s.is(KuvaLichItems.ENDO.get()),
-                1 << ROW_DECOMPOSE, KuvaLichItems.ENDO.get().getDescription()));
+        stocks.add(new Stock(new ItemStack(KuvaLichItems.ENDO.get()), s -> s.getItem() == KuvaLichItems.ENDO.get(),
+                1 << ROW_DECOMPOSE, Component.translatable(KuvaLichItems.ENDO.get().getUnlocalizedName())));
     }
 
     /**
@@ -174,13 +174,13 @@ public class RequiemRecastScreen extends ForgePageScreen<RequiemRecastMenu> {
         int source = -1;
         Slot out = menu.getSlot(OUT);
         // 在 super 之前判：super 会在本地先把输出拿走
-        if (slot == out && ForgeOpClassifier.takesOutput(out, menu.getCarried(), button, type)) {
+        if (slot == out && ForgeOpClassifier.takesOutput(out, minecraft.player.inventory.getItemStack(), button, type)) {
             op = ForgeOpClassifier.classify(menu);
             if (op == Op.DECOMPOSE) {
                 source = ForgeOpClassifier.singleModuleInput(menu);
-                rarity = ForgeOpClassifier.rarity(menu.getSlot(source).getItem());
+                rarity = ForgeOpClassifier.rarity(menu.getSlot(source).getStack());
             } else if (op == Op.MERGE) {
-                rarity = ForgeOpClassifier.rarity(out.getItem());
+                rarity = ForgeOpClassifier.rarity(out.getStack());
             }
         }
         super.slotClicked(slot, slotId, button, type);
@@ -342,21 +342,21 @@ public class RequiemRecastScreen extends ForgePageScreen<RequiemRecastMenu> {
             return out;
         }
         if (hasOut) {
-            ItemStack res = resultSlot.getItem();
+            ItemStack res = resultSlot.getStack();
             long r = resultAge();
             if (decompose) {
                 int src = ForgeOpClassifier.singleModuleInput(menu);
                 out.add(new Line(tr("kuvalich.recast.decompose"), FxPalette.TEXT_MID, 1.0F, 2));
-                out.add(new Line(typed(res.getDisplayName().getString() + " ×" + res.getCount(), r), ENDO, 1.0F, 4));
+                out.add(new Line(typed(RivenCompare.plainName(res) + " ×" + res.getCount(), r), ENDO, 1.0F, 4));
                 if (src >= 0) {
-                    out.add(new Line(tr("kuvalich.recast.decompose.from", menu.getSlot(src).getItem().getDisplayName()),
+                    out.add(new Line(tr("kuvalich.recast.decompose.from", RivenCompare.plainName(menu.getSlot(src).getStack())),
                             KuvaPalette.MUTED, 0.85F, 4));
                 }
                 out.add(new Line(tr("kuvalich.recast.decompose.warn"), FxPalette.KUVA, 0.9F, 3));
                 out.add(new Line(tr("kuvalich.recast.decompose.cancel"), FxPalette.ASH, 0.6F, 0));
             } else {
                 out.add(new Line(tr("kuvalich.recast.done"), FxPalette.TEXT_MID, 1.0F, 2));
-                out.add(new Line(typed(res.getDisplayName().getString(), r), resultRgb, 1.0F, 4));
+                out.add(new Line(typed(RivenCompare.plainName(res), r), resultRgb, 1.0F, 4));
                 if (res.getItem() instanceof AbstractRequiemCard) {
                     out.add(new Line(tr("kuvalich.recast.done.card"), KuvaPalette.MUTED, 0.85F, 3));
                 } else {
@@ -424,7 +424,7 @@ public class RequiemRecastScreen extends ForgePageScreen<RequiemRecastMenu> {
             if (decompose) {
                 return 1 << ROW_DECOMPOSE;
             }
-            return 1 << (resultSlot.getItem().getItem() instanceof AbstractRequiemCard ? ROW_CARDS : ROW_MODULES);
+            return 1 << (resultSlot.getStack().getItem() instanceof AbstractRequiemCard ? ROW_CARDS : ROW_MODULES);
         }
         return switch (plan.kind()) {
             case CARDS -> 1 << ROW_CARDS;
@@ -435,10 +435,10 @@ public class RequiemRecastScreen extends ForgePageScreen<RequiemRecastMenu> {
 
     /** 半亮哪几行：手上拿着的、或者鼠标停着的那件东西能走的 */
     private int hintRows(int mx, int my) {
-        ItemStack s = menu.getCarried();
+        ItemStack s = minecraft.player.inventory.getItemStack();
         if (s.isEmpty()) {
             Slot over = slotAt(mx, my);
-            s = over == null ? ItemStack.EMPTY : over.getItem();
+            s = over == null ? ItemStack.EMPTY : over.getStack();
         }
         if (s.getItem() instanceof AbstractRequiemCard) {
             return 1 << ROW_CARDS;
@@ -503,7 +503,7 @@ public class RequiemRecastScreen extends ForgePageScreen<RequiemRecastMenu> {
         int warframe = 0;
         int[] tiers = new int[5];
         for (int i = 0; i < 3; i++) {
-            ItemStack s = menu.getSlot(i).getItem();
+            ItemStack s = menu.getSlot(i).getStack();
             if (s.isEmpty()) {
                 continue;
             }
