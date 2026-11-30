@@ -26,7 +26,7 @@ public final class EphemeraTrace {
 
     static synchronized String start(String name, int frames) {
         stop();
-        Path p = Minecraft.getMinecraft().gameDirectory.toPath().resolve("ephemera-trace").resolve(name + ".csv");
+        Path p = Minecraft.getMinecraft().mcDataDir.toPath().resolve("ephemera-trace").resolve(name + ".csv");
         try {
             Files.createDirectories(p.getParent());
             out = Files.newBufferedWriter(p, StandardCharsets.UTF_8);
@@ -67,7 +67,7 @@ public final class EphemeraTrace {
         }
         try {
             out.write(String.format(Locale.ROOT, "%d,%d,%.5f,%.4f,%.5f,%.5f,%.5f,%.5f,%d,%.5f,%.4f,%.4f,%.4f,%.4f,%s,%s,%s%n",
-                    System.nanoTime(), clock, m.dt, pt, h.x(), h.y(), h.z(), le.getY(), h.onGround() ? 1 : 0, m.groundY,
+                    System.nanoTime(), clock, m.dt, pt, h.x(), h.y(), h.z(), le.posY, h.onGround() ? 1 : 0, m.groundY,
                     m.velX, m.velZ, h.vx() * 20, h.vz() * 20, num(ax), num(ay), num(az)));
         } catch (IOException ex) {
             stop();

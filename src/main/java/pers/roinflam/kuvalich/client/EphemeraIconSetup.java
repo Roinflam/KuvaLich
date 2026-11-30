@@ -36,7 +36,7 @@ public final class EphemeraIconSetup {
     static void registerItemProperties() {
         // 属性值会被夹到 0~1，所以第 n 款返回 n/20，最多 20 款；再加款要连 json 的刻度一起改
         Services.client().registerItemProperty(KuvaLichItems.EPHEMERA.get(), STYLE_PROPERTY,
-                (stack, level, entity, seed) -> {
+                (stack, level, entity) -> {
                     EphemeraType type = EphemeraItem.getType(stack);
                     int index = type == null ? -1 : ORDER.indexOf(type);
                     return index < 0 ? 0.0F : (index + 1) / 20.0F;

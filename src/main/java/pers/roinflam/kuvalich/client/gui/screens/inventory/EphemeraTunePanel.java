@@ -7,7 +7,7 @@ import pers.roinflam.kuvalich.mc112.gui.EditBox;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
+import pers.roinflam.kuvalich.mc112.gui.Keys;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.gui.requiem.GuiShapes;
 import pers.roinflam.kuvalich.ephemera.EphemeraItem;
@@ -276,7 +276,7 @@ final class EphemeraTunePanel {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.player != null) {
             // 服务端下一次同步会盖回真值
-            EphemeraStateTable.CLIENT.put(mc.player.getId(), look());
+            EphemeraStateTable.CLIENT.put(mc.player.getEntityId(), look());
         }
         if (commit) {
             pending = true;
@@ -447,7 +447,7 @@ final class EphemeraTunePanel {
     }
 
     boolean mouseClicked(double mx, double my, int button) {
-        if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (button != Keys.MOUSE_BUTTON_LEFT) {
             return true;
         }
         if (!inside(mx, my)) {
@@ -533,7 +533,7 @@ final class EphemeraTunePanel {
     /** 面板开着时键盘全归它：数字键换格、丢弃键都不能落到底下的格子上 */
     boolean keyPressed(int key, int scan, int mods) {
         boolean focused = hex.isFocused();
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+        if (key == Keys.KEY_ESCAPE) {
             if (focused) {
                 hex.setFocused(false);
                 refreshHex();
@@ -543,7 +543,7 @@ final class EphemeraTunePanel {
             return true;
         }
         if (focused) {
-            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+            if (key == Keys.KEY_ENTER || key == Keys.KEY_KP_ENTER) {
                 hex.setFocused(false);
                 refreshHex();
             } else {
@@ -551,7 +551,8 @@ final class EphemeraTunePanel {
             }
             return true;
         }
-        if (Minecraft.getMinecraft().gameSettings.keyInventory.matches(key, scan)) {
+        int code = Keys.toLwjgl(key);
+        if (code != 0 && code == Minecraft.getMinecraft().gameSettings.keyBindInventory.getKeyCode()) {
             close();
         }
         return true;

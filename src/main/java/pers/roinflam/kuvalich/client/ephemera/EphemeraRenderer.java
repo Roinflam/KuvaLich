@@ -1,20 +1,13 @@
 package pers.roinflam.kuvalich.client.ephemera;
 
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.render.VertexConsumer;
-import net.minecraft.client.renderer.vertex.VertexFormat;
-import com.mojang.blaze3d.platform.NativeImage;
+import it.unimi.dsi.fastutil.ints.AbstractIntComparator;
 import it.unimi.dsi.fastutil.ints.IntArrays;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.EntityRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.model.ModelBiped;
@@ -23,9 +16,16 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
 import pers.roinflam.kuvalich.mc112.math.Vector3f;
+import pers.roinflam.kuvalich.mc112.render.Camera;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
+import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventStage;
@@ -36,7 +36,6 @@ import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.bus.event.client.LevelEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
-import pers.roinflam.kuvalich.client.fx.KuvaParticleShaders;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.ephemera.EphemeraLook;
 import pers.roinflam.kuvalich.ephemera.EphemeraStateTable;
@@ -134,32 +133,33 @@ public final class EphemeraRenderer {
         Vec3d cam = camera.getPosition();
         Frustum frustum = event.getFrustum();
         float pt = event.getPartialTick();
-        boolean firstPerson = mc.gameSettings.getCameraType().isFirstPerson();
+        boolean firstPerson = mc.gameSettings.thirdPersonView == 0;
         double maxDist = EffectsDisplayConfig.ephemeraDistance();
         double maxDist2 = maxDist * maxDist;
 
         int n = 0;
         table.ids(IDS);
         for (int k = 0, size = IDS.size(); k < size; k++) {
-            Entity e = mc.world.getEntity(IDS.getInt(k));
-            if (!(e instanceof EntityLivingBase le) || le.isRemoved() || le.isDeadOrDying() || le.isSpectator()) {
+            Entity e = mc.world.getEntityByID(IDS.getInt(k));
+            if (!(e instanceof EntityLivingBase le) || le.isDead || !le.isAddedToWorld() || le.getHealth() <= 0.0F
+                    || le instanceof EntityPlayer p && p.isSpectator()) {
                 continue;
             }
             boolean self = e == mc.player;
             if (mode == EffectsDisplayConfig.EphemeraMode.SELF && !self) {
                 continue;
             }
-            if (mc.player != null && le.isInvisibleTo(mc.player)) {
+            if (mc.player != null && le.isInvisibleToPlayer(mc.player)) {
                 continue;
             }
-            double d2 = le.distanceToSqr(cam);
+            double d2 = le.getDistanceSq(cam.x, cam.y, cam.z);
             if (d2 > maxDist2) {
                 continue;
             }
-            EphemeraLook look = table.get(le.getId());
+            EphemeraLook look = table.get(le.getEntityId());
             EphemeraStyle style = EphemeraStyles.of(look.type());
             double grow = style.extent() * look.scale() * Math.max(1.0F, le.height / EphemeraHost.Pose.STAND.vanillaHeight);
-            if (frustum != null && !frustum.isVisible(le.getEntityBoundingBox().inflate(grow, grow + Math.abs(look.yOffset()), grow))) {
+            if (frustum != null && !frustum.isBoundingBoxInFrustum(le.getEntityBoundingBox().grow(grow, grow + Math.abs(look.yOffset()), grow))) {
                 continue;
             }
             if (n == candidates.length) {
@@ -198,8 +198,8 @@ public final class EphemeraRenderer {
         d.time = (modelTicks + pt) * 0.05D;
         d.tier = tierOverride != null ? tierOverride : EphemeraTier.CONVERGED;
         d.emitScale = EffectsDisplayConfig.intensity().budgetScale;
-        float daylight = (mc.world.getSkyDarken(pt) - 0.2F) / 0.8F;
-        boolean additive = EffectsDisplayConfig.additiveGlow() && KuvaParticleShaders.additive() != null;
+        float daylight = (mc.world.getSunBrightness(pt) - 0.2F) / 0.8F;
+        boolean additive = EffectsDisplayConfig.additiveGlow();
 
         STAGING.clearFrame();
         STAGING.additiveAllowed = additive;
@@ -209,11 +209,11 @@ public final class EphemeraRenderer {
             int idx = order[i];
             EntityLivingBase le = candidates[idx];
             boolean self = candSelf[idx];
-            EphemeraLook look = table.get(le.getId());
-            EphemeraInstance inst = INSTANCES.get(le.getId());
+            EphemeraLook look = table.get(le.getEntityId());
+            EphemeraInstance inst = INSTANCES.get(le.getEntityId());
             if (inst == null || !inst.look.equals(look)) {
-                inst = new EphemeraInstance(le.getId(), look, EphemeraStyles.of(look.type()));
-                INSTANCES.put(le.getId(), inst);
+                inst = new EphemeraInstance(le.getEntityId(), look, EphemeraStyles.of(look.type()));
+                INSTANCES.put(le.getEntityId(), inst);
             }
             EphemeraHost host = HOST.bind(le, pt, self).humanoid(humanoidArms(mc, le));
             inst.update(host, now, d.tier);
@@ -230,17 +230,18 @@ public final class EphemeraRenderer {
             d.full = mode != EffectsDisplayConfig.EphemeraMode.REDUCED
                     && (self || candDist[idx] <= EphemeraTier.REDUCED_BEYOND * EphemeraTier.REDUCED_BEYOND);
             d.firstPersonSelf = self && firstPerson;
-            BlockPos at = le.getPosition();
-            long cell = at.asLong();
+            // 1.12.2 的 getPosition 是按 posY + 0.5 取整的，和 1.20.1 的 blockPosition 差半格
+            BlockPos at = new BlockPos(le);
+            long cell = at.toLong();
             if (inst.snowCell != cell) {
                 inst.snowCell = cell;
-                inst.snowy = mc.world.getBiome(at).value().coldEnoughToSnow(at);
+                inst.snowy = mc.world.getBiome(at).getTemperature(at) < 0.15F;
             }
             d.glowAlpha = EphemeraTier.glowAlpha(daylight, inst.snowy);
             STAGING.nearFade = d.firstPersonSelf ? NEAR_FADE : NEAR_FADE_THIRD;
             float dist = (float) Math.sqrt(candDist[idx]);
             float farFade = Math.min(1.0F, Math.max(0.0F, ((float) maxDist - dist) / 4.0F));
-            STAGING.alphaMul = farFade * shown * (le.isCrouching() ? SNEAK_ALPHA : 1.0F);
+            STAGING.alphaMul = farFade * shown * (EntityHost.poseOf(le) == EphemeraHost.Pose.CROUCH ? SNEAK_ALPHA : 1.0F);
             try {
                 inst.style.draw(inst, host, d);
                 if (EphemeraTrace.on && self) {
@@ -281,15 +282,14 @@ public final class EphemeraRenderer {
         if (ysm) {
             return false;
         }
-        return mc.getRenderManager().getRenderer(le) instanceof RenderLivingBase<?, ?> r
-                && r.getModel() instanceof ModelBiped<?>;
+        return mc.getRenderManager().getEntityRenderObject(le) instanceof RenderLivingBase<?> r
+                && r.getMainModel() instanceof ModelBiped;
     }
 
     private static boolean lying(EntityLivingBase le) {
-        return switch (le.getPose()) {
-            case SWIMMING, FALL_FLYING, SPIN_ATTACK, SLEEPING, DYING -> true;
-            default -> false;
-        };
+        // 1.12.2 只剩鞘翅和睡觉；DYING 姿态对应血量见底
+        EphemeraHost.Pose pose = EntityHost.poseOf(le);
+        return pose == EphemeraHost.Pose.FLY || pose == EphemeraHost.Pose.SLEEP || le.getHealth() <= 0.0F;
     }
 
     private static void submit(PoseStack poseStack, Minecraft mc, boolean additive) {
@@ -298,7 +298,7 @@ public final class EphemeraRenderer {
         if (trans.quads() == 0 && add.quads() == 0) {
             return;
         }
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buffers = MultiBufferSource.shared();
         Matrix4f m = poseStack.last().pose();
         // 同 KuvaStateFx：粒子阶段全局模型视图矩阵里可能已经乘了相机旋转，临时换成单位阵，免得转两次
         PoseStack mv = RenderSystem.getModelViewStack();
@@ -363,7 +363,12 @@ public final class EphemeraRenderer {
             sortKey[i] = x * x + y * y + z * z;
         }
         final float[] key = sortKey;
-        IntArrays.quickSort(sortIdx, 0, n, (a, b) -> Float.compare(key[b], key[a]));
+        IntArrays.quickSort(sortIdx, 0, n, new AbstractIntComparator() {
+            @Override
+            public int compare(int a, int b) {
+                return Float.compare(key[b], key[a]);
+            }
+        });
         return sortIdx;
     }
 
@@ -378,15 +383,15 @@ public final class EphemeraRenderer {
         }
         atlasReady = true;
         int[] px = EphemeraSprites.generate();
-        NativeImage img = new NativeImage(EphemeraSprites.ATLAS, EphemeraSprites.ATLAS, false);
-        for (int y = 0; y < EphemeraSprites.ATLAS; y++) {
-            for (int x = 0; x < EphemeraSprites.ATLAS; x++) {
-                int c = px[y * EphemeraSprites.ATLAS + x];
-                // NativeImage 按 ABGR 存
-                img.setPixelRGBA(x, y, (c & 0xFF00FF00) | ((c & 0xFF) << 16) | ((c >> 16) & 0xFF));
-            }
-        }
-        mc.getTextureManager().register(ATLAS, new DynamicTexture(img));
+        // 1.12.2：DynamicTexture 直接按 ARGB 存
+        DynamicTexture tex = new DynamicTexture(EphemeraSprites.ATLAS, EphemeraSprites.ATLAS);
+        System.arraycopy(px, 0, tex.getTextureData(), 0, EphemeraSprites.ATLAS * EphemeraSprites.ATLAS);
+        tex.updateDynamicTexture();
+        mc.getTextureManager().loadTexture(ATLAS, tex);
+        // 上传时是最近邻，1.20.1 的渲染类型按线性过滤取这张图
+        mc.getTextureManager().bindTexture(ATLAS);
+        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
     }
 
     private static void grow() {
@@ -420,16 +425,16 @@ public final class EphemeraRenderer {
 
     @SubscribeEvent(order = 1)
     public static void onLevelUnload(LevelEvent.Unload event) {
-        if (event.getLevel().isClientSide()) {
+        if (event.getLevel().isRemote) {
             clearAll();
         }
     }
 
     @SubscribeEvent(order = 11)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
-        if (event.getLevel().isClientSide()) {
-            EphemeraStateTable.CLIENT.remove(event.getEntity().getId());
-            INSTANCES.remove(event.getEntity().getId());
+        if (event.getLevel().isRemote) {
+            EphemeraStateTable.CLIENT.remove(event.getEntity().getEntityId());
+            INSTANCES.remove(event.getEntity().getEntityId());
         }
     }
 
@@ -462,56 +467,36 @@ public final class EphemeraRenderer {
 
     // ==================== 渲染状态 ====================
 
-    private static RenderType typeAdd() {
+    static RenderType typeAdd() {
         if (typeAdd == null) {
             typeAdd = Types.createAdditive();
         }
         return typeAdd;
     }
 
-    private static RenderType typeTranslucent() {
+    static RenderType typeTranslucent() {
         if (typeTranslucent == null) {
             typeTranslucent = Types.createTranslucent();
         }
         return typeTranslucent;
     }
 
-    /** 借 RenderType 的子类拿到受保护的渲染状态；写法同 KuvaStateFx，光影包下加法批也照它的方式提交 */
-    private static final class Types extends RenderType {
-        private Types(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
-                      boolean affectsCrumbling, boolean sortOnUpload, Runnable setup, Runnable clear) {
-            super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setup, clear);
-        }
-
+    /** 1.12.2：状态在 GlPresets 里，那边绑的是方块图集，进状态后改绑幻纹自己的图集 */
+    private static final class Types {
         static RenderType createAdditive() {
-            return RenderType.create("kuvalich_ephemera_add", DefaultVertexFormats.PARTICLE, VertexFormat.Mode.QUADS,
-                    8192, false, false,
-                    CompositeState.builder()
-                            .setShaderState(new ShaderStateShard(() -> orParticle(KuvaParticleShaders.additive())))
-                            .setTextureState(new TextureStateShard(ATLAS, true, false))
-                            .setLightmapState(LIGHTMAP)
-                            .setTransparencyState(LIGHTNING_TRANSPARENCY)
-                            .setWriteMaskState(COLOR_WRITE)
-                            .setCullState(NO_CULL)
-                            .createCompositeState(false));
-        }
-
-        /** 自己的着色器没建成（资源出错、光影包接管）时退回原版粒子着色器，低透明度的边会被切掉，但不至于画不出来 */
-        private static ShaderInstance orParticle(ShaderInstance s) {
-            return s != null ? s : EntityRenderer.getParticleShader();
+            return withAtlas(GlPresets.EPHEMERA_ADD);
         }
 
         static RenderType createTranslucent() {
-            return RenderType.create("kuvalich_ephemera_translucent", DefaultVertexFormats.PARTICLE,
-                    VertexFormat.Mode.QUADS, 8192, false, false,
-                    CompositeState.builder()
-                            .setShaderState(new ShaderStateShard(() -> orParticle(KuvaParticleShaders.soft())))
-                            .setTextureState(new TextureStateShard(ATLAS, true, false))
-                            .setLightmapState(LIGHTMAP)
-                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                            .setWriteMaskState(COLOR_WRITE)
-                            .setCullState(NO_CULL)
-                            .createCompositeState(false));
+            return withAtlas(GlPresets.EPHEMERA_TRANSLUCENT);
+        }
+
+        private static RenderType withAtlas(RenderType base) {
+            return RenderType.create(base.name(), base.format(), base.mode(), base.bufferSize(), () -> {
+                GlStateSnapshot s = base.state().enter();
+                Minecraft.getMinecraft().getTextureManager().bindTexture(ATLAS);
+                return s;
+            });
         }
     }
 }

@@ -1,17 +1,15 @@
 package pers.roinflam.kuvalich.client.ephemera;
 
-import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.VertexFormat;
+import pers.roinflam.kuvalich.mc112.render.BufferUploader;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
+import pers.roinflam.kuvalich.mc112.render.Mode;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
+import pers.roinflam.kuvalich.mc112.render.Tesselator;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import net.minecraft.client.renderer.EntityRenderer;
-import net.minecraft.client.renderer.ShaderInstance;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
-import pers.roinflam.kuvalich.client.fx.KuvaParticleShaders;
 import pers.roinflam.kuvalich.ephemera.EphemeraLook;
 
 /**
@@ -110,30 +108,26 @@ public final class EphemeraPreview {
     private static void submit(GuiGraphics g, float cx, float feetY, float unit, boolean front) {
         Minecraft mc = Minecraft.getMinecraft();
         Matrix4f m = g.pose().last().pose();
-        float fogStart = RenderSystem.getShaderFogStart();
-        RenderSystem.setShaderFogStart(Float.MAX_VALUE);
-        RenderSystem.depthMask(false);
-        RenderSystem.disableCull();
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderTexture(0, EphemeraRenderer.atlas(mc));
-        mc.entityRenderer.lightTexture().turnOnLightLayer();
+        EphemeraRenderer.atlas(mc);
+        GuiGraphics.flushPending();
+        // 1.12.2：1.20.1 把雾起点推到无穷远来关雾，固定管线的线性雾这样反而全雾，直接关掉；
+        // 不写深度、不剔除、混合、图集、光照贴图都在两种幻纹状态里，画完各自还原
+        GlStateSnapshot noFog = NO_FOG.enter();
         try {
             // 半透明的托底先画，加法的光再叠上去；同一批里离镜头远的先画
             draw(m, STAGING.layer(EphemeraStaging.TRANSLUCENT), behind[EphemeraStaging.TRANSLUCENT], front, cx, feetY, unit,
-                    KuvaParticleShaders.soft());
+                    EphemeraRenderer.typeTranslucent());
             draw(m, STAGING.layer(EphemeraStaging.ADDITIVE), behind[EphemeraStaging.ADDITIVE], front, cx, feetY, unit,
-                    KuvaParticleShaders.additive());
+                    EphemeraRenderer.typeAdd());
         } finally {
-            mc.entityRenderer.lightTexture().turnOffLightLayer();
-            RenderSystem.depthMask(true);
-            RenderSystem.enableCull();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShaderFogStart(fogStart);
+            noFog.restore();
         }
     }
 
+    private static final GlPresets.Spec NO_FOG = GlPresets.spec().fog(false);
+
     private static void draw(Matrix4f m, EphemeraStaging.Layer l, boolean[] back, boolean front, float cx, float feetY, float unit,
-                             ShaderInstance shader) {
+                             RenderType type) {
         int n = l.quads();
         if (n == 0) {
             return;
@@ -147,10 +141,8 @@ public final class EphemeraPreview {
         if (drawn == 0) {
             return;
         }
-        ShaderInstance s = shader != null ? shader : EntityRenderer.getParticleShader();
-        RenderSystem.setShader(() -> s);
-        BufferBuilder bb = Tessellator.getInstance().getBuilder();
-        bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.PARTICLE);
+        BufferBuilder bb = Tesselator.getInstance().getBuilder();
+        bb.begin(Mode.QUADS, type.format());
         float[] p = l.positions();
         int[] c = l.colors();
         float[] uv = l.uvs();
@@ -167,7 +159,12 @@ public final class EphemeraPreview {
                         .color((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, argb >>> 24).uv2(0xF000F0).endVertex();
             }
         }
-        BufferUploader.drawWithShader(bb.end());
+        GlStateSnapshot s = type.state().enter();
+        try {
+            BufferUploader.drawWithShader(bb.end());
+        } finally {
+            s.restore();
+        }
     }
 
     /** 站在原点、面朝屏幕不动的假宿主 */
