@@ -61,10 +61,10 @@ public final class RequiemMenuLogoutGuard {
         if (!event.isCanceled() && event.getEntity() instanceof EntityPlayerMP player
                 && player.openContainer instanceof RequiemWarframeTableMenu) {
             // 这时血量已经是 0，giveOrDrop 会当死人直接扔地上；背包还没掉落，直接放进去
-            ItemStack carried = player.openContainer.getCarried();
+            ItemStack carried = player.inventory.getItemStack();
             if (!carried.isEmpty()) {
-                player.openContainer.setCarried(ItemStack.EMPTY);
-                player.getInventory().placeItemBackInInventory(carried);
+                player.inventory.setItemStack(ItemStack.EMPTY);
+                player.inventory.placeItemBackInInventory(player.world, carried);
             }
             player.closeScreen();
         }
@@ -76,9 +76,9 @@ public final class RequiemMenuLogoutGuard {
     public static void closeArmoryBeforeTravel(EntityTravelToDimensionEvent event) {
         if (!event.isCanceled() && event.getEntity() instanceof EntityPlayerMP player
                 && isRequiemMenu(player.openContainer)) {
-            ItemStack carried = player.openContainer.getCarried();
+            ItemStack carried = player.inventory.getItemStack();
             if (!carried.isEmpty()) {
-                player.openContainer.setCarried(ItemStack.EMPTY);
+                player.inventory.setItemStack(ItemStack.EMPTY);
                 InventoryUtil.giveOrDrop(player, carried);
             }
             player.closeScreen();
@@ -116,18 +116,18 @@ public final class RequiemMenuLogoutGuard {
         boolean outerInboxed = inboxedOnLogout;
         inboxedOnLogout = false;
         try {
-            ItemStack carried = player.openContainer.getCarried();
+            ItemStack carried = player.inventory.getItemStack();
             if (!carried.isEmpty()) {
                 if (!alive) {
-                    player.openContainer.setCarried(ItemStack.EMPTY);
+                    player.inventory.setItemStack(ItemStack.EMPTY);
                     InventoryUtil.giveOrDrop(player, carried);
                 } else if (stowOrInbox(player, carried)) {
                     // 安置好了才清光标：没安置成的留在光标上，后面关界面时还会扔出来，不至于凭空没了
-                    player.openContainer.setCarried(ItemStack.EMPTY);
+                    player.inventory.setItemStack(ItemStack.EMPTY);
                 }
             }
             closingOnLogout = alive ? player : null;
-            player.doCloseContainer();
+            player.closeContainer();
         } finally {
             boolean inboxed = inboxedOnLogout;
             closingOnLogout = outer;
@@ -144,26 +144,28 @@ public final class RequiemMenuLogoutGuard {
      * @return 东西有了去处（背包、待领取或地上）；false 是连扔都扔不出去，还在 {@code stack} 里
      */
     private static boolean stowOrInbox(EntityPlayerMP player, ItemStack stack) {
-        InventoryPlayer inv = player.getInventory();
+        InventoryPlayer inv = player.inventory;
         try {
             while (!stack.isEmpty()) {
-                int slot = inv.getSlotWithRemainingSpace(stack);
+                int slot = inv.storeItemStack(stack);
                 if (slot < 0) {
-                    slot = inv.getFreeSlot();
+                    slot = inv.getFirstEmptyStack();
                 }
                 if (slot < 0) {
                     break;
                 }
-                ItemStack there = inv.getItem(slot);
-                int room = there.isEmpty() ? Math.min(stack.getMaxStackSize(), inv.getMaxStackSize())
-                        : Math.min(there.getMaxStackSize(), inv.getMaxStackSize()) - there.getCount();
+                ItemStack there = inv.getStackInSlot(slot);
+                int room = there.isEmpty() ? Math.min(stack.getMaxStackSize(), inv.getInventoryStackLimit())
+                        : Math.min(there.getMaxStackSize(), inv.getInventoryStackLimit()) - there.getCount();
                 if (room <= 0) {
                     break;
                 }
                 // 自己放，不走 Inventory.add：创造模式下它会把放不进的抹掉。放进去之后才从 stack 里扣
                 int n = Math.min(room, stack.getCount());
                 if (there.isEmpty()) {
-                    inv.setItem(slot, stack.copyWithCount(n));
+                    ItemStack part = stack.copy();
+                    part.setCount(n);
+                    inv.setInventorySlotContents(slot, part);
                 } else {
                     there.grow(n);
                 }
@@ -172,19 +174,19 @@ public final class RequiemMenuLogoutGuard {
         } catch (RuntimeException e) {
             LogUtil.error("下线时把 " + player.getGameProfile().getName() + " 的 " + stack + " 放回背包出错，剩下的进待领取", e);
         }
-        inv.setChanged();
+        inv.markDirty();
         if (stack.isEmpty()) {
             return true;
         }
         // 序列化会跑到物品自己的代码，可能抛；先做完再写待领取，写进去之后就不会再走扔地上那条，不会两边各一份
         NBTTagList tags;
         try {
-            tags = PlayerLedger.writeItems(Compat.listOf(stack), player.level().registryAccess());
+            tags = PlayerLedger.writeItems(Compat.listOf(stack));
         } catch (RuntimeException | LinkageError e) {
             LogUtil.error("下线时 " + player.getGameProfile().getName() + " 的物品写不进待领取，改为扔在原地", e);
             try {
                 // 扔原件：序列化都抛了，拷一份多半也抛
-                player.drop(stack, false);
+                player.dropItem(stack, false);
                 return true;
             } catch (RuntimeException | LinkageError e2) {
                 LogUtil.error("下线时 " + player.getGameProfile().getName() + " 的物品也扔不出去", e2);

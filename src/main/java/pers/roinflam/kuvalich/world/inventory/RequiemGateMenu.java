@@ -5,7 +5,8 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.Container;
+import net.minecraft.inventory.ClickType;
+import pers.roinflam.kuvalich.mc112.menu.AbstractContainerMenu;
 import pers.roinflam.kuvalich.mc112.menu.ContainerData;
 import pers.roinflam.kuvalich.mc112.menu.SimpleContainerData;
 import net.minecraft.inventory.Slot;
@@ -17,7 +18,6 @@ import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.capability.RequiemCard;
-import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
 import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
 import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
 import pers.roinflam.kuvalich.mercy.MercyServer;
@@ -46,7 +46,7 @@ import java.util.function.IntPredicate;
  *
  * 新增：autoFillAnswerCards —— 创造模式一键补全正确答案卡片（由 RequiemGateFillPacket 调用）
  */
-public class RequiemGateMenu extends Container {
+public class RequiemGateMenu extends AbstractContainerMenu {
 
     private final EntityPlayer player;
     private final World level;
@@ -77,8 +77,6 @@ public class RequiemGateMenu extends Container {
      * Server-side constructor (opened from block)
      */
     public RequiemGateMenu(int windowId, InventoryPlayer playerInventory, World level, BlockPos pos) {
-        super(KuvaLichMenuTypes.REQUIEM_GATE.get(), windowId);
-
         this.player = playerInventory.player;
         this.level = level;
         this.pos = pos;
@@ -150,7 +148,7 @@ public class RequiemGateMenu extends Container {
                         loading = false;
                     }
 
-                    LogUtil.debugEvent("灭骸之扉菜单创建", player.getName().getString(),
+                    LogUtil.debugEvent("灭骸之扉菜单创建", player.getName(),
                             "已加载玩家的卡片配置");
                 }
             }
@@ -206,7 +204,7 @@ public class RequiemGateMenu extends Container {
             for (int i = 0; i < 3; i++) {
                 ItemStack inSlot = cardHandler.getStackInSlot(i);
                 ItemStack card = inSlot.getItem() instanceof AbstractRequiemCard ? inSlot : ItemStack.EMPTY;
-                if (ItemStack.matches(saved[i], card)) {
+                if (ItemStack.areItemStacksEqual(saved[i], card)) {
                     continue;
                 }
                 switch (i) {
@@ -225,10 +223,10 @@ public class RequiemGateMenu extends Container {
     @Override
     public @Nonnull ItemStack transferStackInSlot(@Nonnull EntityPlayer player, int index) {
         ItemStack itemstack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(index);
+        Slot slot = this.inventorySlots.get(index);
 
         if (slot != null && slot.getHasStack()) {
-            ItemStack slotStack = slot.getItem();
+            ItemStack slotStack = slot.getStack();
             itemstack = slotStack.copy();
 
             // 从容器转移到背包 / From container to inventory
@@ -245,7 +243,7 @@ public class RequiemGateMenu extends Container {
             }
 
             if (slotStack.isEmpty()) {
-                slot.set(ItemStack.EMPTY);
+                slot.putStack(ItemStack.EMPTY);
             } else {
                 slot.onSlotChanged();
             }
@@ -258,7 +256,18 @@ public class RequiemGateMenu extends Container {
      * Handle container close
      */
     @Override
+    public ItemStack slotClick(int slotId, int dragType, ClickType clickType, EntityPlayer player) {
+        if (RequiemMenuClicks.refuse(this, player)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack result = super.slotClick(slotId, dragType, clickType, player);
+        RequiemMenuClicks.afterClick(this, player);
+        return result;
+    }
+
+    @Override
     public void onContainerClosed(@Nonnull EntityPlayer player) {
+        RequiemMenuClicks.returnCarried(player);
         super.onContainerClosed(player);
 
         // 只存一次：存完卡槽的数量已经清零，同一个界面再关一次就会拿空卡槽把玩家数据里的卡全清掉
@@ -290,7 +299,7 @@ public class RequiemGateMenu extends Container {
             for (int i = 0; i < 3; i++) {
                 ItemStack stack = cardHandler.getStackInSlot(i);
                 if (!stack.isEmpty() && !(stack.getItem() instanceof AbstractRequiemCard)) {
-                    LogUtil.warn("检测到非法物品在卡片槽位" + i + ": " + stack.getDisplayName().getString() + " - 正在返还");
+                    LogUtil.warn("检测到非法物品在卡片槽位" + i + ": " + stack.getDisplayName() + " - 正在返还");
                     InventoryUtil.giveOrDrop(player, stack.copy());
                     stack.setCount(0);
                 }
@@ -311,7 +320,7 @@ public class RequiemGateMenu extends Container {
                 twoCard.setCount(0);
                 threeCard.setCount(0);
 
-                LogUtil.debugEvent("灭骸之扉菜单关闭", player.getName().getString(), "卡片配置已保存");
+                LogUtil.debugEvent("灭骸之扉菜单关闭", player.getName(), "卡片配置已保存");
             }
         } catch (Exception e) {
             LogUtil.error("保存卡片配置时发生错误", e);
@@ -361,7 +370,7 @@ public class RequiemGateMenu extends Container {
             // 立即同步卡槽变更到客户端
             detectAndSendChanges();
 
-            LogUtil.debugEvent("灭骸之扉一键补全", serverPlayer.getName().getString(),
+            LogUtil.debugEvent("灭骸之扉一键补全", serverPlayer.getName(),
                     "答案: " + oneAnswer + " / " + twoAnswer + " / " + threeAnswer);
         }
     }
@@ -388,14 +397,14 @@ public class RequiemGateMenu extends Container {
      * Check if player can interact with menu
      */
     @Override
-    public boolean stillValid(@Nonnull EntityPlayer player) {
+    public boolean canInteractWith(@Nonnull EntityPlayer player) {
         // 处决中（含结束后那一小段余量）卡槽不许动：处决开始时就按当时放的卡定了结果，中途把卡拿走，成功时就扣不到卡。
         // 正常客户端开着界面按不出处决键，这里挡的是改过的客户端。失效的界面原版不处理点击，下一 tick 关掉（关时照常存卡）
         if (player instanceof EntityPlayerMP serverPlayer && MercyServer.isBusy(serverPlayer)) {
             return false;
         }
-        return player.level().equals(this.level) &&
-                player.getPosition().distanceSq(this.pos) <= 64;
+        return player.world.equals(this.level) &&
+                new BlockPos(player).distanceSq(this.pos) <= 64;
     }
 
     /**
@@ -449,11 +458,11 @@ public class RequiemGateMenu extends Container {
          */
         @Override
         public boolean isItemValid(@Nonnull ItemStack stack) {
-            if (!(stack.getItem() instanceof AbstractRequiemCard) || unreadable.test(getContainerSlot())
+            if (!(stack.getItem() instanceof AbstractRequiemCard) || unreadable.test(getSlotIndex())
                     || !super.isItemValid(stack)) {
                 return false;
             }
-            return !hasSameCardElsewhere(getItemHandler(), getContainerSlot(), stack);
+            return !hasSameCardElsewhere(getItemHandler(), getSlotIndex(), stack);
         }
     }
 
@@ -489,7 +498,7 @@ public class RequiemGateMenu extends Container {
         for (ItemStack stack : extra) {
             InventoryUtil.giveOrDrop(player, stack);
         }
-        LogUtil.info("灭骸之扉：" + player.getName().getString() + " 的卡槽里有 " + extra.size() + " 张重复的安魂卡，已退还");
+        LogUtil.info("灭骸之扉：" + player.getName() + " 的卡槽里有 " + extra.size() + " 张重复的安魂卡，已退还");
         PlayerFeedback.chat(player, KuvaPalette.WARN, "kuvalich.gate.duplicates_returned", extra.size());
         return extra.size();
     }

@@ -6,7 +6,8 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.Container;
+import net.minecraft.inventory.ClickType;
+import pers.roinflam.kuvalich.mc112.menu.AbstractContainerMenu;
 import pers.roinflam.kuvalich.mc112.menu.DataSlot;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.Item;
@@ -16,9 +17,7 @@ import net.minecraft.world.World;
 import javax.annotation.Nonnull;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.capability.RequiemCard;
-import pers.roinflam.kuvalich.compat.tacz.TaczGunEnhanceUtil;
 import pers.roinflam.kuvalich.config.ModConfig;
-import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
 import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
 import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
 import pers.roinflam.kuvalich.item.Endo;
@@ -65,7 +64,7 @@ import java.util.List;
  * 赤毒先扣材料格、不够再扣背包，扣完从背包把材料格补满。挑的时候物品格、材料格锁住；
  * 关界面 = 候选作废、原卡退回、赤毒不退。</p>
  */
-public class RequiemEvolveMenu extends Container {
+public class RequiemEvolveMenu extends AbstractContainerMenu {
 
     /** 一次最多洗几张 */
     public static final int RIVEN_MAX_ROLL = 10;
@@ -131,7 +130,6 @@ public class RequiemEvolveMenu extends Container {
     private final DataSlot rivenPreviewFlag = DataSlot.standalone();
 
     public RequiemEvolveMenu(int windowId, InventoryPlayer playerInventory, World level, BlockPos pos) {
-        super(KuvaLichMenuTypes.REQUIEM_EVOLVE.get(), windowId);
         this.level = level;
         this.pos = pos;
         this.player = playerInventory.player;
@@ -164,9 +162,9 @@ public class RequiemEvolveMenu extends Container {
         // 单张预览时物品格锁住：Shift 点物品格拿不出（放进去由 WeaponSlot#mayPlace 拦）
         if (index == 0 && isRivenInputLocked()) { return ItemStack.EMPTY; }
         ItemStack itemstack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(index);
+        Slot slot = this.inventorySlots.get(index);
         if (slot == null || !slot.getHasStack()) { return itemstack; }
-        ItemStack slotStack = slot.getItem();
+        ItemStack slotStack = slot.getStack();
         itemstack = slotStack.copy();
 
         // 从容器转移到玩家背包
@@ -189,7 +187,7 @@ public class RequiemEvolveMenu extends Container {
             if (!transferred) { return ItemStack.EMPTY; }
         }
 
-        if (slotStack.isEmpty()) { slot.set(ItemStack.EMPTY); } else { slot.onSlotChanged(); }
+        if (slotStack.isEmpty()) { slot.putStack(ItemStack.EMPTY); } else { slot.onSlotChanged(); }
         if (slotStack.getCount() == itemstack.getCount()) { return ItemStack.EMPTY; }
         slot.onTake(player, slotStack);
         return itemstack;
@@ -214,18 +212,11 @@ public class RequiemEvolveMenu extends Container {
         super.detectAndSendChanges();
     }
 
-    @Override
-    public void broadcastFullState() {
-        if (!level.isRemote) { checkAndProcessCrafting(); rivenPreviewFlag.set(hasRivenPreview() ? 1 : 0); }
-        super.broadcastFullState();
-    }
-
     private void forceContainerSlotSync() {
         if (!(player instanceof EntityPlayerMP serverPlayer)) { return; }
-        int stateId = this.incrementStateId();
         for (int i = 0; i < 3; i++) {
-            serverPlayer.connection.send(new SPacketSetSlot(
-                    this.containerId, stateId, i, this.slots.get(i).getItem().copy()));
+            serverPlayer.connection.sendPacket(new SPacketSetSlot(
+                    this.windowId, i, this.inventorySlots.get(i).getStack().copy()));
         }
     }
 
@@ -242,7 +233,7 @@ public class RequiemEvolveMenu extends Container {
         }
         // 裂罅循环的预览已经付过赤毒：原卡还在就一直留着，往材料格添、取赤毒都不动它；原卡拿走或换了才作废（赤毒不退）
         if (cycleMode) {
-            if (!currentResult.isEmpty() && ItemStack.matches(currentWeapon, lastWeapon)) {
+            if (!currentResult.isEmpty() && ItemStack.areItemStacksEqual(currentWeapon, lastWeapon)) {
                 lastMaterial = currentMaterial.copy();
                 return;
             }
@@ -250,7 +241,7 @@ public class RequiemEvolveMenu extends Container {
             currentResult = ItemStack.EMPTY;
             cycleMode = false;
         }
-        boolean inputChanged = !ItemStack.matches(currentWeapon, lastWeapon) || !ItemStack.matches(currentMaterial, lastMaterial);
+        boolean inputChanged = !ItemStack.areItemStacksEqual(currentWeapon, lastWeapon) || !ItemStack.areItemStacksEqual(currentMaterial, lastMaterial);
 
         if (inputChanged && !currentResult.isEmpty() && (evolveMode || cycleMode || upgradeMode)) {
             resultHandler.setStackInSlot(0, ItemStack.EMPTY);
@@ -534,11 +525,11 @@ public class RequiemEvolveMenu extends Container {
             return;
         }
         ItemStack chosen = rivenCandidates.get(index).copy();
-        boolean intact = ItemStack.matches(weaponHandler.getStackInSlot(0), rivenOriginal);
+        boolean intact = ItemStack.areItemStacksEqual(weaponHandler.getStackInSlot(0), rivenOriginal);
         clearRivenCandidates();
         rivenSerial++;
         if (!intact) {
-            LogUtil.warn("裂罅循环挑选时物品格里已经不是原卡，候选作废：" + sp.getName().getString());
+            LogUtil.warn("裂罅循环挑选时物品格里已经不是原卡，候选作废：" + sp.getName());
             detectAndSendChanges();
             sendRivenState(sp, 0, 0, RIVEN_INVALID);
             return;
@@ -569,7 +560,7 @@ public class RequiemEvolveMenu extends Container {
             return;
         }
         if (!rivenPreviewIntact()) {
-            LogUtil.warn("裂罅循环换上时物品格里已经不是原卡，预览作废：" + sp.getName().getString());
+            LogUtil.warn("裂罅循环换上时物品格里已经不是原卡，预览作废：" + sp.getName());
             resultHandler.setStackInSlot(0, ItemStack.EMPTY);
             cycleMode = false;
             rivenPreviewOf = ItemStack.EMPTY;
@@ -596,7 +587,7 @@ public class RequiemEvolveMenu extends Container {
 
     /** 单张洗的预览还对得上物品格里的原卡（不是预览状态时恒为 true，只在服务端有意义） */
     private boolean rivenPreviewIntact() {
-        return !cycleMode || rivenPreviewOf.isEmpty() || ItemStack.matches(weaponHandler.getStackInSlot(0), rivenPreviewOf);
+        return !cycleMode || rivenPreviewOf.isEmpty() || ItemStack.areItemStacksEqual(weaponHandler.getStackInSlot(0), rivenPreviewOf);
     }
 
     /** 记下现在两格的东西，下一次 broadcastChanges 不把自己刚做的改动当成「玩家换了输入」 */
@@ -607,10 +598,10 @@ public class RequiemEvolveMenu extends Container {
 
     /** 玩家背包 36 格（含快捷栏）里和 {@code like} 同一种、同样数据的东西有几个 */
     private static int countLike(EntityPlayer p, ItemStack like) {
-        InventoryPlayer inv = p.getInventory();
+        InventoryPlayer inv = p.inventory;
         int n = 0;
         for (int i = 0; i < 36; i++) {
-            ItemStack s = inv.items.get(i);
+            ItemStack s = inv.mainInventory.get(i);
             if (!s.isEmpty() && KuvaItemData.sameItemSameData(s, like)) {
                 n += s.getCount();
             }
@@ -623,14 +614,15 @@ public class RequiemEvolveMenu extends Container {
      * 扣完再从背包把材料格补满（一组）。调用前已核对过总数够
      */
     private void payKuva(EntityPlayer p, ItemStack kuva, int price) {
-        ItemStack like = kuva.copyWithCount(1);
+        ItemStack like = kuva.copy();
+        like.setCount(1);
         ItemStack slot = kuva.copy();
         int fromSlot = Math.min(slot.getCount(), price);
         slot.shrink(fromSlot);
         int left = price - fromSlot;
-        InventoryPlayer inv = p.getInventory();
+        InventoryPlayer inv = p.inventory;
         for (int i = 35; i >= 0 && left > 0; i--) {
-            ItemStack s = inv.items.get(i);
+            ItemStack s = inv.mainInventory.get(i);
             if (!s.isEmpty() && KuvaItemData.sameItemSameData(s, like)) {
                 int take = Math.min(s.getCount(), left);
                 s.shrink(take);
@@ -639,11 +631,12 @@ public class RequiemEvolveMenu extends Container {
         }
         int room = Math.min(like.getMaxStackSize(), materialHandler.getSlotLimit(0)) - slot.getCount();
         for (int i = 35; i >= 0 && room > 0; i--) {
-            ItemStack s = inv.items.get(i);
+            ItemStack s = inv.mainInventory.get(i);
             if (!s.isEmpty() && KuvaItemData.sameItemSameData(s, like)) {
                 int take = Math.min(s.getCount(), room);
                 if (slot.isEmpty()) {
-                    slot = like.copyWithCount(take);
+                    slot = like.copy();
+                    slot.setCount(take);
                 } else {
                     slot.grow(take);
                 }
@@ -652,9 +645,9 @@ public class RequiemEvolveMenu extends Container {
             }
         }
         materialHandler.setStackInSlot(0, slot);
-        inv.onSlotChanged();
+        inv.markDirty();
         if (left > 0) {
-            LogUtil.warn("裂罅循环扣赤毒时少扣了 " + left + " 个：" + p.getName().getString());
+            LogUtil.warn("裂罅循环扣赤毒时少扣了 " + left + " 个：" + p.getName());
         }
     }
 
@@ -664,7 +657,7 @@ public class RequiemEvolveMenu extends Container {
             copies.add(s.copy());
         }
         KuvaNet.toPlayer(sp,
-                new RivenCycleStatePacket(this.containerId, rivenSerial, copies, paid, rolled, reason));
+                new RivenCycleStatePacket(this.windowId, rivenSerial, copies, paid, rolled, reason));
     }
 
     private void processFormaReroll(ItemStack weaponStack, ItemStack materialStack) {
@@ -675,7 +668,7 @@ public class RequiemEvolveMenu extends Container {
             if (ModConfig.KUVA_LICH.formaLockEnabled.get()) {
                 double lockChance = ModConfig.KUVA_LICH.formaLockChance.get();
                 if (lockChance > 0) {
-                    double roll = level.random.nextDouble() * 100.0;
+                    double roll = level.rand.nextDouble() * 100.0;
                     if (roll < lockChance) { WeaponModuleHandler.setFormaLocked(newWeapon); }
                 }
             }
@@ -746,7 +739,7 @@ public class RequiemEvolveMenu extends Container {
             resultHandler.setStackInSlot(0, upgradedModule);
             upgradeMode = true;
 
-            LogUtil.debugEvent("模组升级预览", moduleStack.getDisplayName().getString(),
+            LogUtil.debugEvent("模组升级预览", moduleStack.getDisplayName(),
                     "等级: " + currentLevel + " → " + newLevel + ", 所需内融核心: " + cost);
         } catch (Exception e) {
             LogUtil.error("模组升级预览失败", e);
@@ -788,7 +781,7 @@ public class RequiemEvolveMenu extends Container {
                 }
             }
 
-            LogUtil.debugEvent("模组升级确认", moduleStack.getDisplayName().getString(),
+            LogUtil.debugEvent("模组升级确认", moduleStack.getDisplayName(),
                     "等级: " + currentLevel + " → " + newLevel + ", 消耗内融核心: " + cost);
             upgradeMode = false;
         }
@@ -798,7 +791,18 @@ public class RequiemEvolveMenu extends Container {
     }
 
     @Override
+    public ItemStack slotClick(int slotId, int dragType, ClickType clickType, EntityPlayer player) {
+        if (RequiemMenuClicks.refuse(this, player)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack result = super.slotClick(slotId, dragType, clickType, player);
+        RequiemMenuClicks.afterClick(this, player);
+        return result;
+    }
+
+    @Override
     public void onContainerClosed(@Nonnull EntityPlayer player) {
+        RequiemMenuClicks.returnCarried(player);
         super.onContainerClosed(player);
         if (!level.isRemote) {
             // 多张洗没挑就关界面（含下线）：候选作废、赤毒不退，物品格里的原卡照常退回
@@ -834,8 +838,30 @@ public class RequiemEvolveMenu extends Container {
     }
 
     @Override
-    public boolean stillValid(@Nonnull EntityPlayer player) {
-        return player.level().equals(this.level) && player.getPosition().distanceSq(this.pos) <= 64;
+    public boolean canInteractWith(@Nonnull EntityPlayer player) {
+        return player.world.equals(this.level) && new BlockPos(player).distanceSq(this.pos) <= 64;
+    }
+
+    // 1.12.2 没有 TACZ，照 1.20.1 没装 TACZ 时的分支走：认不出枪，枪械强化这条路进不来
+    private static final class TaczGunEnhanceUtil {
+        static boolean isTaczGun(ItemStack stack) {
+            return false;
+        }
+
+        static boolean isEnhanceableTaczGun(ItemStack stack) {
+            return false;
+        }
+
+        static boolean isLichReliquary(ItemStack stack) {
+            return !stack.isEmpty() && stack.getItem() instanceof LichReliquary;
+        }
+
+        static int getEnhanceCount(ItemStack gunStack) {
+            return 0;
+        }
+
+        static void setEnhanceCount(ItemStack gunStack, int count) {
+        }
     }
 
     // ============================== 内部槽位类 ==============================
@@ -855,7 +881,7 @@ public class RequiemEvolveMenu extends Container {
         }
 
         @Override
-        public boolean isActive() {
+        public boolean isEnabled() {
             return !menu.clientHideInput;
         }
 
@@ -927,14 +953,14 @@ public class RequiemEvolveMenu extends Container {
         }
 
         @Override
-        public boolean isActive() {
+        public boolean isEnabled() {
             return !menu.clientHideResult;
         }
 
         @Override
-        public void onTake(@Nonnull EntityPlayer player, @Nonnull ItemStack stack) {
+        public ItemStack onTake(@Nonnull EntityPlayer player, @Nonnull ItemStack stack) {
             menu.onResultTaken();
-            super.onTake(player, stack);
+            return super.onTake(player, stack);
         }
     }
 
@@ -948,7 +974,7 @@ public class RequiemEvolveMenu extends Container {
         }
 
         @Override
-        public boolean isActive() {
+        public boolean isEnabled() {
             return !menu.clientHideInventory;
         }
     }

@@ -4,6 +4,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.ClickType;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
@@ -13,7 +14,6 @@ import pers.roinflam.kuvalich.module.ModulePlacementValidator;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
 import pers.roinflam.kuvalich.capability.WarframeModules;
-import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
 import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
 import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
 import pers.roinflam.kuvalich.item.module.warframe.WarframeRivenModule;
@@ -44,8 +44,6 @@ public class RequiemWarframeTableMenu extends Container {
     public final KuvaItemHandler ephemeraHandler = new KuvaItemHandler(1);
 
     public RequiemWarframeTableMenu(int windowId, InventoryPlayer playerInventory, World level, BlockPos pos) {
-        super(KuvaLichMenuTypes.REQUIEM_WARFRAME_TABLE.get(), windowId);
-
         this.level = level;
         this.pos = pos;
         this.player = playerInventory.player;
@@ -139,7 +137,7 @@ public class RequiemWarframeTableMenu extends Container {
                 this.moduleHandler.insertItem(5, warframeModules.getSix(), false);
                 this.moduleHandler.insertItem(6, warframeModules.getSeven(), false);
                 this.moduleHandler.insertItem(7, warframeModules.getEight(), false);
-                LogUtil.debugEvent("战甲军械库菜单创建", player.getName().getString(), "已加载玩家的战甲模组配置");
+                LogUtil.debugEvent("战甲军械库菜单创建", player.getName(), "已加载玩家的战甲模组配置");
             }
         } catch (Exception e) { LogUtil.error("加载战甲模组时发生错误", e); }
     }
@@ -147,14 +145,14 @@ public class RequiemWarframeTableMenu extends Container {
     @Override
     public @Nonnull ItemStack transferStackInSlot(@Nonnull EntityPlayer player, int index) {
         ItemStack itemstack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(index);
+        Slot slot = this.inventorySlots.get(index);
         if (slot == null || !slot.getHasStack()) return itemstack;
 
-        ItemStack slotStack = slot.getItem();
+        ItemStack slotStack = slot.getStack();
         itemstack = slotStack.copy();
 
         if (index < INV_START) {
-            LogUtil.debug("从战甲模组槽位" + index + "转移到背包: " + slotStack.getDisplayName().getString());
+            LogUtil.debug("从战甲模组槽位" + index + "转移到背包: " + slotStack.getDisplayName());
             if (!this.mergeItemStack(slotStack, INV_START, INV_END, true)) {
                 LogUtil.debug("背包已满，无法转移");
                 return ItemStack.EMPTY;
@@ -175,7 +173,7 @@ public class RequiemWarframeTableMenu extends Container {
                 for (int i = 0; i < 8; i++) {
                     if (this.mergeItemStack(slotStack, i, i + 1, false)) {
                         success = true;
-                        LogUtil.debug("战甲模组从背包转移到槽位" + i + ": " + slotStack.getDisplayName().getString());
+                        LogUtil.debug("战甲模组从背包转移到槽位" + i + ": " + slotStack.getDisplayName());
                         break;
                     }
                 }
@@ -184,19 +182,30 @@ public class RequiemWarframeTableMenu extends Container {
                     return ItemStack.EMPTY;
                 }
             } else {
-                LogUtil.debug("拒绝转移：不是战甲模组 - " + slotStack.getDisplayName().getString());
+                LogUtil.debug("拒绝转移：不是战甲模组 - " + slotStack.getDisplayName());
                 return ItemStack.EMPTY;
             }
         }
 
-        if (slotStack.isEmpty()) { slot.set(ItemStack.EMPTY); } else { slot.onSlotChanged(); }
+        if (slotStack.isEmpty()) { slot.putStack(ItemStack.EMPTY); } else { slot.onSlotChanged(); }
         if (slotStack.getCount() == itemstack.getCount()) return ItemStack.EMPTY;
         slot.onTake(player, slotStack);
         return itemstack;
     }
 
     @Override
+    public ItemStack slotClick(int slotId, int dragType, ClickType clickType, EntityPlayer player) {
+        if (RequiemMenuClicks.refuse(this, player)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack result = super.slotClick(slotId, dragType, clickType, player);
+        RequiemMenuClicks.afterClick(this, player);
+        return result;
+    }
+
+    @Override
     public void onContainerClosed(@Nonnull EntityPlayer player) {
+        RequiemMenuClicks.returnCarried(player);
         super.onContainerClosed(player);
         if (!level.isRemote) {
             saveModulesToCapability(player);
@@ -231,7 +240,7 @@ public class RequiemWarframeTableMenu extends Container {
         moduleHandler.setStackInSlot(slot, module);
         saveModulesToCapability(player);
         detectAndSendChanges();
-        LogUtil.debugEvent("图鉴一键装配（战甲）", module.getDisplayName().getString(), "槽位: " + slot);
+        LogUtil.debugEvent("图鉴一键装配（战甲）", module.getDisplayName(), "槽位: " + slot);
         return true;
     }
 
@@ -246,7 +255,7 @@ public class RequiemWarframeTableMenu extends Container {
                 for (int i = 0; i < 8; i++) {
                     ItemStack stack = moduleHandler.getStackInSlot(i);
                     if (!stack.isEmpty() && !(stack.getItem() instanceof AbstractWarframeModule)) {
-                        LogUtil.warn("检测到非法物品在战甲军械库槽位" + i + ": " + stack.getDisplayName().getString() + " - 正在返还");
+                        LogUtil.warn("检测到非法物品在战甲军械库槽位" + i + ": " + stack.getDisplayName() + " - 正在返还");
                         // 优先快捷栏
                         InventoryUtil.giveOrDrop(player, stack.copy());
                         moduleHandler.setStackInSlot(i, ItemStack.EMPTY);
@@ -261,14 +270,14 @@ public class RequiemWarframeTableMenu extends Container {
                 warframeModules.setSix(moduleHandler.getStackInSlot(5));
                 warframeModules.setSeven(moduleHandler.getStackInSlot(6));
                 warframeModules.setEight(moduleHandler.getStackInSlot(7));
-                LogUtil.debugEvent("战甲军械库菜单关闭", player.getName().getString(), "战甲模组配置已保存");
+                LogUtil.debugEvent("战甲军械库菜单关闭", player.getName(), "战甲模组配置已保存");
             }
         } catch (Exception e) { LogUtil.error("保存战甲模组时发生错误", e); }
     }
 
     @Override
-    public boolean stillValid(@Nonnull EntityPlayer player) {
-        return player.level().equals(this.level) && player.getPosition().distanceSq(this.pos) <= 64;
+    public boolean canInteractWith(@Nonnull EntityPlayer player) {
+        return player.world.equals(this.level) && new BlockPos(player).distanceSq(this.pos) <= 64;
     }
 
     // ============================== 内部槽位类 ==============================
@@ -284,14 +293,15 @@ public class RequiemWarframeTableMenu extends Container {
         }
 
         @Override
-        public void onTake(@Nonnull EntityPlayer player, @Nonnull ItemStack stack) {
-            super.onTake(player, stack);
+        public ItemStack onTake(@Nonnull EntityPlayer player, @Nonnull ItemStack stack) {
+            ItemStack result = super.onTake(player, stack);
             if (!menu.level.isRemote) {
                 try {
-                    LogUtil.debugEvent("战甲模组取出", stack.getDisplayName().getString(), "槽位: " + slotIndex);
+                    LogUtil.debugEvent("战甲模组取出", stack.getDisplayName(), "槽位: " + slotIndex);
                     syncToCapability();
                 } catch (Exception e) { LogUtil.error("战甲模组取出时同步失败", e); }
             }
+            return result;
         }
 
         /**
@@ -312,20 +322,20 @@ public class RequiemWarframeTableMenu extends Container {
         }
 
         @Override
-        public void set(@Nonnull ItemStack stack) {
+        public void putStack(@Nonnull ItemStack stack) {
             // 先判再放：super.set 里的 setChanged 会把它同步进能力，之后只清格子的话能力里还留着一份，下次开界面又出来
             if (!menu.level.isRemote && !stack.isEmpty() && !(stack.getItem() instanceof AbstractWarframeModule)) {
-                LogUtil.error("警告：非战甲模组被放入槽位" + slotIndex + " - " + stack.getDisplayName().getString() + "，退回背包");
+                LogUtil.error("警告：非战甲模组被放入槽位" + slotIndex + " - " + stack.getDisplayName() + "，退回背包");
                 menu.moduleHandler.setStackInSlot(slotIndex, ItemStack.EMPTY);
                 menu.returnToPlayer(stack.copy());
                 onSlotChanged();
                 return;
             }
-            super.set(stack);
+            super.putStack(stack);
             if (!menu.level.isRemote) {
                 try {
                     if (!stack.isEmpty()) {
-                        LogUtil.debugEvent("战甲模组装备", stack.getDisplayName().getString(), "槽位: " + slotIndex);
+                        LogUtil.debugEvent("战甲模组装备", stack.getDisplayName(), "槽位: " + slotIndex);
                     }
                     syncToCapability();
                 } catch (Exception e) { LogUtil.error("战甲模组装备时同步失败", e); }

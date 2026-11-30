@@ -6,6 +6,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.ClickType;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
@@ -14,7 +15,6 @@ import javax.annotation.Nonnull;
 import pers.roinflam.kuvalich.module.ModulePlacementValidator;
 import pers.roinflam.kuvalich.base.item.AbstractWeaponModule;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
-import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
 import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
 import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
 import pers.roinflam.kuvalich.item.module.weapon.WeaponRivenModule;
@@ -54,8 +54,6 @@ public class RequiemWeaponTableMenu extends Container {
     private final NBTTagCompound[] unreadable = new NBTTagCompound[8];
 
     public RequiemWeaponTableMenu(int windowId, InventoryPlayer playerInventory, World level, BlockPos pos) {
-        super(KuvaLichMenuTypes.REQUIEM_WEAPON_TABLE.get(), windowId);
-
         this.level = level;
         this.pos = pos;
         this.player = playerInventory.player;
@@ -81,7 +79,7 @@ public class RequiemWeaponTableMenu extends Container {
             }
         }
 
-        LogUtil.debugEvent("武器军械库菜单创建", player.getName().getString(), "位置: " + pos.toString());
+        LogUtil.debugEvent("武器军械库菜单创建", player.getName(), "位置: " + pos.toString());
     }
 
     /**
@@ -134,23 +132,23 @@ public class RequiemWeaponTableMenu extends Container {
         moduleHandler.setStackInSlot(slot, module);
         syncAllModulesToWeapon();
         detectAndSendChanges();
-        LogUtil.debugEvent("图鉴一键装配（武器）", module.getDisplayName().getString(), "槽位: " + slot);
+        LogUtil.debugEvent("图鉴一键装配（武器）", module.getDisplayName(), "槽位: " + slot);
         return true;
     }
 
     @Override
     public @Nonnull ItemStack transferStackInSlot(@Nonnull EntityPlayer player, int index) {
         ItemStack itemstack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(index);
+        Slot slot = this.inventorySlots.get(index);
 
         if (slot == null || !slot.getHasStack()) return itemstack;
 
-        ItemStack slotStack = slot.getItem();
+        ItemStack slotStack = slot.getStack();
         itemstack = slotStack.copy();
 
         if (index < 9) {
             if (index == 8) {
-                LogUtil.debug("Shift取出武器: " + slotStack.getDisplayName().getString());
+                LogUtil.debug("Shift取出武器: " + slotStack.getDisplayName());
                 if (!level.isRemote) { syncAllModulesToWeapon(); }
                 if (!this.mergeItemStack(slotStack, 9, 45, true)) {
                     LogUtil.debug("背包已满，无法转移武器");
@@ -159,13 +157,13 @@ public class RequiemWeaponTableMenu extends Container {
                 if (!level.isRemote) {
                     LogUtil.debug("武器被取出，清空所有模组槽");
                     for (int i = 0; i < 8; i++) {
-                        this.getSlot(i).set(ItemStack.EMPTY);
+                        this.getSlot(i).putStack(ItemStack.EMPTY);
                         this.moduleHandler.setStackInSlot(i, ItemStack.EMPTY);
                     }
                     this.detectAndSendChanges();
                 }
             } else {
-                LogUtil.debug("从模组槽位" + index + "转移到背包: " + slotStack.getDisplayName().getString());
+                LogUtil.debug("从模组槽位" + index + "转移到背包: " + slotStack.getDisplayName());
                 if (!this.mergeItemStack(slotStack, 9, 45, true)) {
                     LogUtil.debug("背包已满，无法转移");
                     return ItemStack.EMPTY;
@@ -189,7 +187,7 @@ public class RequiemWeaponTableMenu extends Container {
             }
         }
 
-        if (slotStack.isEmpty()) { slot.set(ItemStack.EMPTY); } else { slot.onSlotChanged(); }
+        if (slotStack.isEmpty()) { slot.putStack(ItemStack.EMPTY); } else { slot.onSlotChanged(); }
         if (slotStack.getCount() == itemstack.getCount()) return ItemStack.EMPTY;
         slot.onTake(player, slotStack);
         return itemstack;
@@ -201,10 +199,10 @@ public class RequiemWeaponTableMenu extends Container {
         try {
             weaponItemStack = weaponItemStack.copy();
             NBTTagCompound[] displaced = new NBTTagCompound[8];
-            KuvaItemData.writeStacks(weaponItemStack, WEAPON_MODULES, MODULES, slotsForWrite(displaced), level.registryAccess());
+            KuvaItemData.writeStacks(weaponItemStack, WEAPON_MODULES, MODULES, slotsForWrite(displaced));
             weaponHandler.setStackInSlot(0, weaponItemStack);
             displacedToInbox(displaced);
-            this.slots.get(8).set(weaponItemStack);
+            this.inventorySlots.get(8).putStack(weaponItemStack);
             LogUtil.debug("武器模组数据同步完成（Shift转移前）");
         } catch (Exception e) { LogUtil.error("同步武器模组数据时发生错误", e); }
     }
@@ -237,7 +235,7 @@ public class RequiemWeaponTableMenu extends Container {
             }
             unreadable[i] = null;
             PlayerLedger.displacedToInbox(player, displaced[i], "武器军械库第 " + i + " 格是读不出的卡，却放进了 "
-                    + moduleHandler.getStackInSlot(i).getDisplayName().getString());
+                    + moduleHandler.getStackInSlot(i).getDisplayName());
         }
     }
 
@@ -245,7 +243,18 @@ public class RequiemWeaponTableMenu extends Container {
      * 关闭时返还武器：使用 Inventory.add() 优先快捷栏
      */
     @Override
+    public ItemStack slotClick(int slotId, int dragType, ClickType clickType, EntityPlayer player) {
+        if (RequiemMenuClicks.refuse(this, player)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack result = super.slotClick(slotId, dragType, clickType, player);
+        RequiemMenuClicks.afterClick(this, player);
+        return result;
+    }
+
+    @Override
     public void onContainerClosed(@Nonnull EntityPlayer player) {
+        RequiemMenuClicks.returnCarried(player);
         super.onContainerClosed(player);
 
         if (!level.isRemote) {
@@ -261,8 +270,8 @@ public class RequiemWeaponTableMenu extends Container {
     }
 
     @Override
-    public boolean stillValid(@Nonnull EntityPlayer player) {
-        return player.level().equals(this.level) && player.getPosition().distanceSq(this.pos) <= 64;
+    public boolean canInteractWith(@Nonnull EntityPlayer player) {
+        return player.world.equals(this.level) && new BlockPos(player).distanceSq(this.pos) <= 64;
     }
 
     // ============================== 内部槽位类 ==============================
@@ -286,29 +295,29 @@ public class RequiemWeaponTableMenu extends Container {
         // 只放一件：可叠的物品整组放进来再拿走一半，拿走的和留下的会各带一份模组。
         // 点击、拖放、数字键走带参数的那个，Shift 移入（moveItemStackTo）走不带参数的，两个都要压
         @Override
-        public int getMaxStackSize() {
+        public int getSlotStackLimit() {
             return 1;
         }
 
         @Override
-        public int getMaxStackSize(@Nonnull ItemStack stack) {
+        public int getItemStackLimit(@Nonnull ItemStack stack) {
             return 1;
         }
 
         @Override
-        public void set(@Nonnull ItemStack weaponItemStack) {
+        public void putStack(@Nonnull ItemStack weaponItemStack) {
             try {
                 if (weaponItemStack == null || weaponItemStack.isEmpty()) {
                     if (!menu.level.isRemote && !menu.synchronize) {
                         LogUtil.debugEvent("武器从军械库移除", "清空模组", "清空所有8个模组槽位");
                         for (int i = 0; i < 8; i++) {
-                            menu.getSlot(i).set(ItemStack.EMPTY);
+                            menu.getSlot(i).putStack(ItemStack.EMPTY);
                             menu.moduleHandler.setStackInSlot(i, ItemStack.EMPTY);
                         }
                     }
                     // 上面清格子时武器可能还在格子里、会被写回一次，锁着的那几格要等写完再放掉
                     Arrays.fill(menu.unreadable, null);
-                    super.set(weaponItemStack);
+                    super.putStack(weaponItemStack);
                     return;
                 }
                 // 日志用的上限也走同一套判定（NBT 显式值优先，否则按武器等级算），
@@ -316,11 +325,10 @@ public class RequiemWeaponTableMenu extends Container {
                 int limit = ModulePlacementValidator.readModuleLimit(weaponItemStack);
 
                 LogUtil.debugEvent("武器放入军械库", "武器",
-                        weaponItemStack.getDisplayName().getString() + " (槽位限制: " + limit + ")");
+                        weaponItemStack.getDisplayName() + " (槽位限制: " + limit + ")");
 
-                List<KuvaStackIO.Loaded> loaded = KuvaItemData.readStacks(weaponItemStack, WEAPON_MODULES, MODULES,
-                        menu.level.registryAccess());
-                if (loaded.isEmpty()) { Arrays.fill(menu.unreadable, null); super.set(weaponItemStack); return; }
+                List<KuvaStackIO.Loaded> loaded = KuvaItemData.readStacks(weaponItemStack, WEAPON_MODULES, MODULES);
+                if (loaded.isEmpty()) { Arrays.fill(menu.unreadable, null); super.putStack(weaponItemStack); return; }
 
                 int loadedCount = 0;
                 // 同步写回后也会走到这里，按换上去的这件重新认一遍；先读进局部的，读完再换，中途抛了不会把锁格清掉
@@ -344,27 +352,27 @@ public class RequiemWeaponTableMenu extends Container {
                     }
                     ItemStack stack = slot.stack();
                     if (!stack.isEmpty()) {
-                        menu.getSlot(i).set(stack);
+                        menu.getSlot(i).putStack(stack);
                         menu.moduleHandler.setStackInSlot(i, stack);
                         loadedCount++;
                     }
                 }
                 System.arraycopy(found, 0, menu.unreadable, 0, found.length);
                 menu.synchronize = false;
-                LogUtil.debugEvent("模组加载完成", weaponItemStack.getDisplayName().getString(),
+                LogUtil.debugEvent("模组加载完成", weaponItemStack.getDisplayName(),
                         "成功加载 " + loadedCount + " 个模组（限制: " + limit + "）");
             } catch (Exception e) {
                 LogUtil.error("武器放入军械库时发生错误", e);
                 // 清格子时别写回武器：写回的是清空以后的 8 格，武器上的卡会跟着没了
                 menu.synchronize = true;
                 for (int i = 0; i < 8; i++) {
-                    menu.getSlot(i).set(ItemStack.EMPTY);
+                    menu.getSlot(i).putStack(ItemStack.EMPTY);
                     menu.moduleHandler.setStackInSlot(i, ItemStack.EMPTY);
                 }
             } finally {
                 menu.synchronize = false;
             }
-            super.set(weaponItemStack);
+            super.putStack(weaponItemStack);
         }
     }
 
@@ -379,14 +387,15 @@ public class RequiemWeaponTableMenu extends Container {
         }
 
         @Override
-        public void onTake(@Nonnull EntityPlayer player, @Nonnull ItemStack stack) {
-            super.onTake(player, stack);
+        public ItemStack onTake(@Nonnull EntityPlayer player, @Nonnull ItemStack stack) {
+            ItemStack result = super.onTake(player, stack);
             if (!menu.level.isRemote) {
                 try {
-                    LogUtil.debugEvent("模组从军械库取出", stack.getDisplayName().getString(), "槽位: " + slotIndex);
+                    LogUtil.debugEvent("模组从军械库取出", stack.getDisplayName(), "槽位: " + slotIndex);
                     syncWeaponNBT();
                 } catch (Exception e) { LogUtil.error("模组取出时同步失败", e); }
             }
+            return result;
         }
 
         /**
@@ -413,12 +422,12 @@ public class RequiemWeaponTableMenu extends Container {
         }
 
         @Override
-        public void set(@Nonnull ItemStack stack) {
-            super.set(stack);
+        public void putStack(@Nonnull ItemStack stack) {
+            super.putStack(stack);
             if (!menu.synchronize && !menu.level.isRemote) {
                 try {
                     if (stack != null && !stack.isEmpty()) {
-                        LogUtil.debugEvent("模组装备到军械库", stack.getDisplayName().getString(), "槽位: " + slotIndex);
+                        LogUtil.debugEvent("模组装备到军械库", stack.getDisplayName(), "槽位: " + slotIndex);
                     }
                     syncWeaponNBT();
                 } catch (Exception e) { LogUtil.error("模组装备时同步失败", e); }
@@ -442,11 +451,10 @@ public class RequiemWeaponTableMenu extends Container {
             try {
                 weaponItemStack = weaponItemStack.copy();
                 NBTTagCompound[] displaced = new NBTTagCompound[8];
-                KuvaItemData.writeStacks(weaponItemStack, WEAPON_MODULES, MODULES, menu.slotsForWrite(displaced),
-                        menu.level.registryAccess());
+                KuvaItemData.writeStacks(weaponItemStack, WEAPON_MODULES, MODULES, menu.slotsForWrite(displaced));
                 menu.weaponHandler.setStackInSlot(0, weaponItemStack);
                 menu.displacedToInbox(displaced);
-                menu.slots.get(8).set(weaponItemStack);
+                menu.inventorySlots.get(8).putStack(weaponItemStack);
                 if (menu.player instanceof EntityPlayerMP serverPlayer) { serverPlayer.openContainer.detectAndSendChanges(); }
                 LogUtil.debug("武器NBT同步成功");
             } catch (Exception e) { LogUtil.error("同步武器NBT时发生错误", e); }

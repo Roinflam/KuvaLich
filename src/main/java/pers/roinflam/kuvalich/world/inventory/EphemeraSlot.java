@@ -26,42 +26,43 @@ public class EphemeraSlot extends KuvaHandlerSlot {
     }
 
     @Override
-    public boolean mayPlace(@Nonnull ItemStack stack) {
-        return accepts(stack) && !menu.slotUnreadable(8) && super.mayPlace(stack);
+    public boolean isItemValid(@Nonnull ItemStack stack) {
+        return accepts(stack) && !menu.slotUnreadable(8) && super.isItemValid(stack);
     }
 
     @Override
-    public int getMaxStackSize() {
+    public int getSlotStackLimit() {
         return 1;
     }
 
     @Override
-    public int getMaxStackSize(@Nonnull ItemStack stack) {
+    public int getItemStackLimit(@Nonnull ItemStack stack) {
         return 1;
     }
 
     @Override
-    public void set(@Nonnull ItemStack stack) {
+    public void putStack(@Nonnull ItemStack stack) {
         // 客户端照服务端发来的内容摆，不做判断
         if (menu.isClientSide() || stack.isEmpty() || accepts(stack)) {
-            super.set(stack);
+            super.putStack(stack);
             return;
         }
-        LogUtil.warn("幻纹格被直接放进了别的物品，退回背包：" + stack.getDisplayName().getString());
+        LogUtil.warn("幻纹格被直接放进了别的物品，退回背包：" + stack.getDisplayName());
         getItemHandler().setStackInSlot(0, ItemStack.EMPTY);
         menu.returnToPlayer(stack.copy());
-        setChanged();
+        onSlotChanged();
     }
 
     @Override
-    public void setChanged() {
-        super.setChanged();
+    public void onSlotChanged() {
+        super.onSlotChanged();
         menu.writeBackEphemera();
     }
 
     @Override
-    public void onTake(@Nonnull EntityPlayer player, @Nonnull ItemStack stack) {
-        super.onTake(player, stack);
+    public ItemStack onTake(@Nonnull EntityPlayer player, @Nonnull ItemStack stack) {
+        ItemStack result = super.onTake(player, stack);
         menu.writeBackEphemera();
+        return result;
     }
 }

@@ -17,7 +17,7 @@ import javax.annotation.Nonnull;
  */
 public class KuvaHandlerSlot extends Slot {
 
-    private static final IInventory EMPTY_INVENTORY = new InventoryBasic(0);
+    private static final IInventory EMPTY_INVENTORY = new InventoryBasic("", false, 0);
 
     private final KuvaItemHandler itemHandler;
     // 私有，和 Forge 一样：子类里写 index 指的是 Slot 上那个菜单序号，别改成 protected
@@ -38,22 +38,22 @@ public class KuvaHandlerSlot extends Slot {
 
     @Override
     @Nonnull
-    public ItemStack getItem() {
+    public ItemStack getStack() {
         return this.getItemHandler().getStackInSlot(index);
     }
 
     @Override
-    public void set(@Nonnull ItemStack stack) {
+    public void putStack(@Nonnull ItemStack stack) {
         this.getItemHandler().setStackInSlot(index, stack);
         this.onSlotChanged();
     }
 
     @Override
-    public void onQuickCraft(@Nonnull ItemStack oldStackIn, @Nonnull ItemStack newStackIn) {
+    public void onSlotChange(@Nonnull ItemStack oldStackIn, @Nonnull ItemStack newStackIn) {
     }
 
     @Override
-    public int getMaxStackSize() {
+    public int getSlotStackLimit() {
         return this.itemHandler.getSlotLimit(this.index);
     }
 
@@ -62,7 +62,7 @@ public class KuvaHandlerSlot extends Slot {
      * 中间格子是空的。和 Forge 一致，别改成只算不写。
      */
     @Override
-    public int getMaxStackSize(@Nonnull ItemStack stack) {
+    public int getItemStackLimit(@Nonnull ItemStack stack) {
         ItemStack maxAdd = stack.copy();
         int maxInput = stack.getMaxStackSize();
         maxAdd.setCount(maxInput);
@@ -87,8 +87,14 @@ public class KuvaHandlerSlot extends Slot {
 
     @Override
     @Nonnull
-    public ItemStack remove(int amount) {
-        return this.getItemHandler().extractItem(index, amount, false);
+    public ItemStack decrStackSize(int amount) {
+        ItemStack taken = this.getItemHandler().extractItem(index, amount, false);
+        // 1.12.2 的 slotClick 拿走、扔出都只调这里，不像 1.20.1 的 tryRemove 拿空后再 set(EMPTY)；
+        // 武器格靠 set(EMPTY) 清模组格，不补这一下卡能白拿一份
+        if (!taken.isEmpty() && this.getStack().isEmpty()) {
+            this.putStack(ItemStack.EMPTY);
+        }
+        return taken;
     }
 
     public KuvaItemHandler getItemHandler() {

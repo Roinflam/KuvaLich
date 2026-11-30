@@ -5,6 +5,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.ClickType;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.Item;
@@ -17,7 +18,6 @@ import pers.roinflam.kuvalich.item.card.OULL;
 import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
-import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
 import pers.roinflam.kuvalich.inventory.KuvaHandlerSlot;
 import pers.roinflam.kuvalich.inventory.KuvaItemHandler;
 import pers.roinflam.kuvalich.item.module.weapon.*;
@@ -80,8 +80,6 @@ public class RequiemRecastMenu extends Container {
     private boolean processing = false;
 
     public RequiemRecastMenu(int windowId, InventoryPlayer playerInventory, World level, BlockPos pos) {
-        super(KuvaLichMenuTypes.REQUIEM_RECAST.get(), windowId);
-
         this.level = level;
         this.pos = pos;
         this.player = playerInventory.player;
@@ -102,19 +100,19 @@ public class RequiemRecastMenu extends Container {
             }
         }
 
-        LogUtil.debugEvent("安魂之铸菜单创建", player.getName().getString(), "位置: " + pos.toString());
+        LogUtil.debugEvent("安魂之铸菜单创建", player.getName(), "位置: " + pos.toString());
     }
 
     @Override
     public @Nonnull ItemStack transferStackInSlot(@Nonnull EntityPlayer player, int index) {
         ItemStack itemstack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(index);
+        Slot slot = this.inventorySlots.get(index);
 
         if (slot == null || !slot.getHasStack()) {
             return itemstack;
         }
 
-        ItemStack slotStack = slot.getItem();
+        ItemStack slotStack = slot.getStack();
         itemstack = slotStack.copy();
 
         if (index < 4) {
@@ -128,7 +126,7 @@ public class RequiemRecastMenu extends Container {
         }
 
         if (slotStack.isEmpty()) {
-            slot.set(ItemStack.EMPTY);
+            slot.putStack(ItemStack.EMPTY);
         } else {
             slot.onSlotChanged();
         }
@@ -164,9 +162,9 @@ public class RequiemRecastMenu extends Container {
             ItemStack slot2 = cardHandler.getStackInSlot(2);
             ItemStack output = cardHandler.getStackInSlot(3);
 
-            boolean inputChanged = !ItemStack.matches(slot0, lastInput0) ||
-                    !ItemStack.matches(slot1, lastInput1) ||
-                    !ItemStack.matches(slot2, lastInput2);
+            boolean inputChanged = !ItemStack.areItemStacksEqual(slot0, lastInput0) ||
+                    !ItemStack.areItemStacksEqual(slot1, lastInput1) ||
+                    !ItemStack.areItemStacksEqual(slot2, lastInput2);
 
             // 分解预览模式：输入发生变化时，先清空旧的内融核心预览，避免输入变更后残留旧预览
             if (inputChanged && decomposeMode && !output.isEmpty()) {
@@ -227,14 +225,14 @@ public class RequiemRecastMenu extends Container {
     private void processRequiemCardCrafting() {
         try {
             // 只在八张普通卡（0~7）里抽，不出 Oull
-            int randomId = level.random.nextInt(8);
+            int randomId = level.rand.nextInt(8);
             ItemStack result = new ItemStack(AbstractRequiemCard.getCard(randomId));
             cardHandler.setStackInSlot(3, result);
             cardHandler.setStackInSlot(0, ItemStack.EMPTY);
             cardHandler.setStackInSlot(1, ItemStack.EMPTY);
             cardHandler.setStackInSlot(2, ItemStack.EMPTY);
             broadcastFullState();
-            LogUtil.debugEvent("安魂卡合成", "成功", result.getDisplayName().getString());
+            LogUtil.debugEvent("安魂卡合成", "成功", result.getDisplayName());
         } catch (Exception e) { LogUtil.error("安魂卡合成失败", e); }
     }
 
@@ -275,13 +273,13 @@ public class RequiemRecastMenu extends Container {
             if (tier0 == TIER_RIVEN && tier1 == TIER_RIVEN && tier2 == TIER_RIVEN) {
                 if (!ModConfig.KUVA_LICH.enableRivenModuleRecast.get()) return;
                 ItemStack result = getRandomWeaponModuleByTier(TIER_RIVEN);
-                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("武器裂罅三合一", "成功", result.getDisplayName().getString()); }
+                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("武器裂罅三合一", "成功", result.getDisplayName()); }
                 return;
             }
             if (tier0 == TIER_PRIME && tier1 == TIER_PRIME && tier2 == TIER_PRIME) {
                 if (!ModConfig.KUVA_LICH.enablePrimeModuleRecast.get()) return;
                 ItemStack result = getRandomWeaponModuleByTier(TIER_PRIME);
-                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("武器Prime三合一", "成功", result.getDisplayName().getString()); }
+                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("武器Prime三合一", "成功", result.getDisplayName()); }
                 return;
             }
 
@@ -291,12 +289,12 @@ public class RequiemRecastMenu extends Container {
             boolean allSameTier = (tier0 == tier1 && tier1 == tier2);
             if (allSameTier) {
                 ItemStack result = getRandomWeaponModuleByTier(tier0);
-                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("武器模组三合一", "同品质", result.getDisplayName().getString()); }
+                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("武器模组三合一", "同品质", result.getDisplayName()); }
             } else {
                 if (!ModConfig.KUVA_LICH.enableCrossTierRecast.get()) return;
                 int selectedTier = selectTierByRatio(tier0, tier1, tier2);
                 ItemStack result = getRandomWeaponModuleByTier(selectedTier);
-                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("武器模组跨品质三合一", "品质=" + selectedTier, result.getDisplayName().getString()); }
+                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("武器模组跨品质三合一", "品质=" + selectedTier, result.getDisplayName()); }
             }
         } catch (Exception e) { LogUtil.error("武器模组三合一失败", e); }
     }
@@ -331,13 +329,13 @@ public class RequiemRecastMenu extends Container {
             if (tier0 == TIER_RIVEN && tier1 == TIER_RIVEN && tier2 == TIER_RIVEN) {
                 if (!ModConfig.KUVA_LICH.enableWarframeRivenModuleRecast.get()) return;
                 ItemStack result = getRandomWarframeModuleByTier(TIER_RIVEN);
-                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("战甲裂罅三合一", "成功", result.getDisplayName().getString()); }
+                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("战甲裂罅三合一", "成功", result.getDisplayName()); }
                 return;
             }
             if (tier0 == TIER_PRIME && tier1 == TIER_PRIME && tier2 == TIER_PRIME) {
                 if (!ModConfig.KUVA_LICH.enableWarframePrimeModuleRecast.get()) return;
                 ItemStack result = getRandomWarframeModuleByTier(TIER_PRIME);
-                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("战甲Prime三合一", "成功", result.getDisplayName().getString()); }
+                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("战甲Prime三合一", "成功", result.getDisplayName()); }
                 return;
             }
 
@@ -347,12 +345,12 @@ public class RequiemRecastMenu extends Container {
             boolean allSameTier = (tier0 == tier1 && tier1 == tier2);
             if (allSameTier) {
                 ItemStack result = getRandomWarframeModuleByTier(tier0);
-                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("战甲模组三合一", "同品质", result.getDisplayName().getString()); }
+                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("战甲模组三合一", "同品质", result.getDisplayName()); }
             } else {
                 if (!ModConfig.KUVA_LICH.enableWarframeCrossTierRecast.get()) return;
                 int selectedTier = selectTierByRatio(tier0, tier1, tier2);
                 ItemStack result = getRandomWarframeModuleByTier(selectedTier);
-                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("战甲模组跨品质三合一", "品质=" + selectedTier, result.getDisplayName().getString()); }
+                if (result != null) { consumeAndOutput(result); LogUtil.debugEvent("战甲模组跨品质三合一", "品质=" + selectedTier, result.getDisplayName()); }
             }
         } catch (Exception e) { LogUtil.error("战甲模组三合一失败", e); }
     }
@@ -366,7 +364,7 @@ public class RequiemRecastMenu extends Container {
         tierCounts.merge(tier0, 1, Integer::sum);
         tierCounts.merge(tier1, 1, Integer::sum);
         tierCounts.merge(tier2, 1, Integer::sum);
-        double random = level.random.nextDouble() * 3.0;
+        double random = level.rand.nextDouble() * 3.0;
         double cumulative = 0.0;
         for (Map.Entry<Integer, Integer> entry : tierCounts.entrySet()) {
             cumulative += entry.getValue();
@@ -440,7 +438,7 @@ public class RequiemRecastMenu extends Container {
             cardHandler.setStackInSlot(3, beans);
             decomposeMode = true;
             broadcastFullState();
-            LogUtil.debugEvent("模组分解预览", card.getDisplayName().getString(),
+            LogUtil.debugEvent("模组分解预览", card.getDisplayName(),
                     "分解为内融核心 x" + beanCount);
         } catch (Exception e) {
             LogUtil.error("模组分解预览失败", e);
@@ -561,7 +559,18 @@ public class RequiemRecastMenu extends Container {
      * 分解预览中的内融核心（输出槽）不返还，因对应模组卡仍在输入槽且会被返还。
      */
     @Override
+    public ItemStack slotClick(int slotId, int dragType, ClickType clickType, EntityPlayer player) {
+        if (RequiemMenuClicks.refuse(this, player)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack result = super.slotClick(slotId, dragType, clickType, player);
+        RequiemMenuClicks.afterClick(this, player);
+        return result;
+    }
+
+    @Override
     public void onContainerClosed(@Nonnull EntityPlayer player) {
+        RequiemMenuClicks.returnCarried(player);
         super.onContainerClosed(player);
 
         if (!level.isRemote) {
@@ -582,9 +591,9 @@ public class RequiemRecastMenu extends Container {
     }
 
     @Override
-    public boolean stillValid(@Nonnull EntityPlayer player) {
-        return player.level().equals(this.level) &&
-                player.getPosition().distanceSq(this.pos) <= 64;
+    public boolean canInteractWith(@Nonnull EntityPlayer player) {
+        return player.world.equals(this.level) &&
+                new BlockPos(player).distanceSq(this.pos) <= 64;
     }
 
     public static class InputSlot extends KuvaHandlerSlot {
@@ -619,10 +628,10 @@ public class RequiemRecastMenu extends Container {
         public boolean isItemValid(@Nonnull ItemStack stack) { return false; }
 
         @Override
-        public void onTake(@Nonnull EntityPlayer player, @Nonnull ItemStack stack) {
+        public ItemStack onTake(@Nonnull EntityPlayer player, @Nonnull ItemStack stack) {
             // 取走分解产物时消耗输入模组卡（三合一产物 decomposeMode=false，不受影响）
             menu.onDecomposeResultTaken();
-            super.onTake(player, stack);
+            return super.onTake(player, stack);
         }
     }
 }
