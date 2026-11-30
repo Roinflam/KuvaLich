@@ -283,8 +283,11 @@ public final class ChoiceTests {
     public static void targetDiscardedInWindowVanquishes(GameTestHelper h) {
         execute(h, 0, null, (p, card, lich) -> {
             lich.setDead();
-            assertVanquishedOnce(h, p, lich, "窗口里玄骸被移除");
-            h.assertTrue(!MercyServer.hasActiveExec(p.getUniqueID()), "这一场结束");
+            // 1.12.2：setDead 只打标记，世界下一 tick 才移走、走 onRemovedFromWorld
+            h.runAfterDelay(1, () -> {
+                assertVanquishedOnce(h, p, lich, "窗口里玄骸被移除");
+                h.assertTrue(!MercyServer.hasActiveExec(p.getUniqueID()), "这一场结束");
+            });
             h.runAfterDelay(60, () -> {
                 assertVanquishedOnce(h, p, lich, "之后");
                 h.succeed();

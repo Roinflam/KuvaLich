@@ -33,7 +33,7 @@ public interface TestPlatform {
 
     /**
      * 测试要读移出世界那一刻的数据、或模拟重新登录时先恢复，用完再 {@link #invalidatePlayerData} 失效回去。
-     * 1.12.2：能力不会失效，两个都是空操作。
+     * 1.12.2：能力本身不失效，失效是 ForgePlayerData 对已移出的玩家装的，这里开关的是它。
      */
     void revivePlayerData(EntityPlayer player);
 

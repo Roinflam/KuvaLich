@@ -1,6 +1,7 @@
 package pers.roinflam.kuvalich.gametest;
 
 import net.minecraft.util.math.BlockPos;
+import pers.roinflam.kuvalich.mc112test.ServerSafe;
 import pers.roinflam.kuvalich.mc112test.AfterBatch;
 import pers.roinflam.kuvalich.mc112test.GameTest;
 import pers.roinflam.kuvalich.mc112test.GameTestHelper;
@@ -18,6 +19,7 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.ClickType;
 import net.minecraft.item.EnumDyeColor;
+import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.util.ITeleporter;
 import net.minecraft.item.ItemStack;
 import net.minecraft.init.Items;
@@ -133,7 +135,7 @@ public final class WiringTests {
 
     private static int ephemeraOnGround(WorldServer level, Vec3d at) {
         int n = 0;
-        for (EntityItem e : level.getEntitiesWithinAABB(EntityItem.class, new AxisAlignedBB(at, at).grow(6.0D))) {
+        for (EntityItem e : level.getEntitiesWithinAABB(EntityItem.class, ServerSafe.box(at, at).grow(6.0D))) {
             if (e.getItem().getItem() == KuvaLichItems.EPHEMERA.get()) {
                 n += e.getItem().getCount();
             }
@@ -202,14 +204,16 @@ public final class WiringTests {
         AxisAlignedBB around = p.getEntityBoundingBox().grow(8.0D);
         h.getLevel().getEntitiesWithinAABB(EntityItem.class, around).forEach(EntityItem::setDead);
         try {
-            // 1.12.2：第三个参数是「记下扔出者」，对应 1.20.1 drop(stack, true)
-            p.dropItem(new ItemStack(Items.ARROW, 12), false, true);
+            // 1.12.2：对应 1.20.1 drop(stack, true) 的是发扔出事件、记下扔出者的这一个；三个参数的 dropItem 不发事件
+            ForgeHooks.onPlayerTossEvent(p, new ItemStack(Items.ARROW, 12), true);
             p.inventory.currentItem = 0;
             p.inventory.setInventorySlotContents(0, new ItemStack(Items.GOLD_INGOT, 5));
             p.dropItem(false);
             int ground = 0;
             for (EntityItem e : h.getLevel().getEntitiesWithinAABB(EntityItem.class, around)) {
-                ground += e.getItem().getCount();
+                if (!e.isDead) {
+                    ground += e.getItem().getCount();
+                }
             }
             h.assertTrue(ground == 0, "锁定中扔的东西不该落地，地上 " + ground + " 件");
             h.assertTrue(countItem(p, Items.ARROW) == 12, "drop(stack, true) 的箭应当回背包，实际 "
@@ -249,7 +253,8 @@ public final class WiringTests {
     private static int diamondsNear(GameTestHelper h, EntityLivingBase e) {
         int n = 0;
         for (EntityItem it : h.getLevel().getEntitiesWithinAABB(EntityItem.class, e.getEntityBoundingBox().grow(4.0D))) {
-            if (it.getItem().getItem() == Items.DIAMOND) {
+            // 1.12.2：setDead 过的掉落物要到下一 tick 才从世界里拿走，同一 tick 里还查得到
+            if (!it.isDead && it.getItem().getItem() == Items.DIAMOND) {
                 n += it.getItem().getCount();
             }
         }

@@ -646,7 +646,8 @@ public final class FinaleTests {
     public static void targetDiscardedAfterSettle(GameTestHelper h) {
         afterSettle(h, (p, lich) -> {
             lich.setDead();
-            assertSettledOnce(h, p, "玄骸被别的模组移除");
+            // 1.12.2：setDead 只打标记，世界下一 tick 才移走、走 onRemovedFromWorld
+            h.runAfterDelay(1, () -> assertSettledOnce(h, p, "玄骸被别的模组移除"));
         }, 160, (p, lich) -> assertSettledOnce(h, p, "等过原来发奖那一拍"));
     }
 

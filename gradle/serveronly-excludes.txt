@@ -1,4 +1,4 @@
-# 只编逻辑侧时排除的源码（相对 src/main/java 的 Ant 通配），排掉的客户端入口在 src/serverstub/java 放同名空桩
+# 只编逻辑侧时排除的源码（相对源码根的 Ant 通配，src/main/java 和 src/gametest/java 都按这张表排），排掉的客户端入口在 src/serverstub/java 放同名空桩
 pers/roinflam/kuvalich/client/**
 pers/roinflam/kuvalich/mixin/client/**
 pers/roinflam/kuvalich/bus/event/client/**
@@ -12,3 +12,6 @@ pers/roinflam/kuvalich/forge/ForgeClientEntry.java
 pers/roinflam/kuvalich/platform/ClientPlatform.java
 pers/roinflam/kuvalich/mc112/menu/client/**
 pers/roinflam/kuvalich/mc112/geo/client/**
+pers/roinflam/kuvalich/mc112/command/client/**
+pers/roinflam/kuvalich/gametest/EphemeraStyleTests.java
+pers/roinflam/kuvalich/gametest/EphemeraSyncTests.java

@@ -3,6 +3,7 @@ package pers.roinflam.kuvalich.gametest;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
+import pers.roinflam.kuvalich.mc112test.ServerSafe;
 import pers.roinflam.kuvalich.mc112test.AfterBatch;
 import pers.roinflam.kuvalich.mc112test.BeforeBatch;
 import pers.roinflam.kuvalich.mc112test.GameTest;
@@ -1392,7 +1393,7 @@ public final class MercyCoreTests {
         StringBuilder sb = new StringBuilder();
         for (EntityItem e : h.getLevel().getEntitiesWithinAABB(EntityItem.class, area, MercyCoreTests::isOurDrop)) {
             sb.append(' ').append(e.getItem().getUnlocalizedName()).append('×').append(e.getItem().getCount())
-                    .append('@').append(shortString(e.getPosition())).append("/age").append(e.getAge());
+                    .append('@').append(shortString(e.getPosition())).append("/age").append(ServerSafe.age(e));
         }
         return sb.toString();
     }

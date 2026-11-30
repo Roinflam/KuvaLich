@@ -3,6 +3,7 @@ package pers.roinflam.kuvalich.gametest;
 import pers.roinflam.kuvalich.mc112.command.brigadier.exceptions.CommandSyntaxException;
 import pers.roinflam.kuvalich.mc112.command.CommandSourceStack;
 import net.minecraft.util.math.BlockPos;
+import pers.roinflam.kuvalich.mc112test.ServerSafe;
 import pers.roinflam.kuvalich.mc112test.AfterBatch;
 import pers.roinflam.kuvalich.mc112test.BeforeBatch;
 import pers.roinflam.kuvalich.mc112test.GameTest;
@@ -1407,7 +1408,7 @@ public final class MercyTests {
     /** 让玩家看着这只实体的中心（命令里「准星指着的」就是它） */
     private static void aimAt(EntityPlayerMP p, AbstractKuva e) {
         Vec3d eye = p.getPositionEyes(1.0F);
-        Vec3d to = e.getEntityBoundingBox().getCenter();
+        Vec3d to = ServerSafe.center(e.getEntityBoundingBox());
         double dx = to.x - eye.x, dy = to.y - eye.y, dz = to.z - eye.z;
         float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
         float pitch = (float) -(Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG);

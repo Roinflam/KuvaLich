@@ -1,10 +1,10 @@
 package pers.roinflam.kuvalich.gametest;
 
 import net.minecraft.util.math.BlockPos;
+import pers.roinflam.kuvalich.mc112test.ServerSafe;
 import pers.roinflam.kuvalich.mc112test.AfterBatch;
 import pers.roinflam.kuvalich.mc112test.GameTest;
 import pers.roinflam.kuvalich.mc112test.GameTestHelper;
-import net.minecraft.network.play.client.CPacketClickWindow;
 import net.minecraft.world.WorldServer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.item.EntityItem;
@@ -185,10 +185,10 @@ public final class RequiemGateTests {
         menu.slotClick(1, 1, ClickType.PICKUP, p);
         h.assertTrue(menu.getSlot(1).getStack().isEmpty() && p.inventory.getItemStack().getItem() == cardItem(NETRA), "右键点：第二张留在光标上");
         // 拖放
-        menu.slotClick(-999, Container.getQuickcraftMask(0, 0), ClickType.QUICK_CRAFT, p);
-        menu.slotClick(1, Container.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, p);
-        menu.slotClick(2, Container.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, p);
-        menu.slotClick(-999, Container.getQuickcraftMask(2, 0), ClickType.QUICK_CRAFT, p);
+        menu.slotClick(-999, ServerSafe.quickcraftMask(0, 0), ClickType.QUICK_CRAFT, p);
+        menu.slotClick(1, ServerSafe.quickcraftMask(1, 0), ClickType.QUICK_CRAFT, p);
+        menu.slotClick(2, ServerSafe.quickcraftMask(1, 0), ClickType.QUICK_CRAFT, p);
+        menu.slotClick(-999, ServerSafe.quickcraftMask(2, 0), ClickType.QUICK_CRAFT, p);
         h.assertTrue(menu.getSlot(1).getStack().isEmpty() && menu.getSlot(2).getStack().isEmpty() && p.inventory.getItemStack().getItem() == cardItem(NETRA),
                 "拖放：第二张留在光标上");
         p.inventory.setItemStack(ItemStack.EMPTY);
@@ -450,7 +450,7 @@ public final class RequiemGateTests {
 
     /** 像客户端那样发一个 Shift 点击包，走服务端处理点击包的原版代码（会先查界面还有没有效） */
     private static void shiftClickPacket(EntityPlayerMP p, RequiemGateMenu menu, int slot) {
-        p.connection.processClickWindow(new CPacketClickWindow(menu.windowId, slot, 0, ClickType.QUICK_MOVE,
+        p.connection.processClickWindow(ServerSafe.clickPacket(menu.windowId, slot, 0, ClickType.QUICK_MOVE,
                 ItemStack.EMPTY, (short) 0));
     }
 

@@ -1,6 +1,7 @@
 package pers.roinflam.kuvalich.gametest;
 
 import net.minecraft.util.math.BlockPos;
+import pers.roinflam.kuvalich.mc112test.ServerSafe;
 import pers.roinflam.kuvalich.mc112test.AfterBatch;
 import pers.roinflam.kuvalich.mc112test.GameTest;
 import pers.roinflam.kuvalich.mc112test.GameTestHelper;
@@ -23,8 +24,8 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.math.AxisAlignedBB;
 import pers.roinflam.kuvalich.mc112test.GameTestHolder;
 import pers.roinflam.kuvalich.mc112test.PrefixGameTestTemplate;
-import pers.roinflam.kuvalich.forge.platform.ForgePlayerData;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import pers.roinflam.kuvalich.capability.RequiemCard;
@@ -1204,11 +1205,11 @@ public final class MenuGoldenTests {
         /** 拖拽三段：开始、逐格经过、松手。type 0 是左键平分，1 是右键每格一个 */
         void drag(String label, int type, int... slots) {
             act(label, () -> {
-                clickRaw(-999, Container.getQuickcraftMask(0, type), ClickType.QUICK_CRAFT);
+                clickRaw(-999, ServerSafe.quickcraftMask(0, type), ClickType.QUICK_CRAFT);
                 for (int s : slots) {
-                    clickRaw(s, Container.getQuickcraftMask(1, type), ClickType.QUICK_CRAFT);
+                    clickRaw(s, ServerSafe.quickcraftMask(1, type), ClickType.QUICK_CRAFT);
                 }
-                clickRaw(-999, Container.getQuickcraftMask(2, type), ClickType.QUICK_CRAFT);
+                clickRaw(-999, ServerSafe.quickcraftMask(2, type), ClickType.QUICK_CRAFT);
             });
         }
 
@@ -1396,11 +1397,11 @@ public final class MenuGoldenTests {
         if (live != null) {
             return live;
         }
-        ForgePlayerData.revive(p);
+        Services.testing().revivePlayerData(p);
         try {
             return KuvaTestKit.require(get.apply(p), () -> new IllegalStateException("测试玩家没有这项能力"));
         } finally {
-            ForgePlayerData.invalidate(p);
+            Services.testing().invalidatePlayerData(p);
         }
     }
 

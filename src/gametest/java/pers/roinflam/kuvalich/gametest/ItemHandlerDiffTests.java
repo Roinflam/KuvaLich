@@ -2,6 +2,7 @@ package pers.roinflam.kuvalich.gametest;
 
 import org.apache.logging.log4j.LogManager;
 import net.minecraft.util.NonNullList;
+import pers.roinflam.kuvalich.mc112test.ServerSafe;
 import pers.roinflam.kuvalich.mc112test.GameTest;
 import pers.roinflam.kuvalich.mc112test.GameTestHelper;
 import net.minecraft.nbt.NBTTagCompound;
@@ -1230,7 +1231,7 @@ public final class ItemHandlerDiffTests {
                     .append(" getContainerSlot=").append(s.getSlotIndex())
                     .append(" getSlotIndex=").append(s.slotNumber)
                     .append(" getMaxStackSize=").append(s.getSlotStackLimit())
-                    .append(" isActive=").append(s.isEnabled())
+                    .append(" isActive=").append(ServerSafe.enabled(s))
                     .append('\n');
         }
         return sb.toString();

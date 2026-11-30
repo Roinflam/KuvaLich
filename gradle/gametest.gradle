@@ -11,6 +11,18 @@ sourceSets {
     }
 }
 
+// -PserverOnly 时引用客户端包的测试类也按 serveronly-excludes.txt 排掉
+if (project.hasProperty('serverOnly')) {
+    def gtJava = file('src/gametest/java').toPath()
+    def patterns = file('gradle/serveronly-excludes.txt').readLines()*.trim().findAll { it && !it.startsWith('#') }
+    sourceSets.gametest.java {
+        exclude { el ->
+            !el.directory && el.file.toPath().startsWith(gtJava) &&
+                    patterns.any { org.apache.tools.ant.types.selectors.SelectorUtils.matchPath(it, el.relativePath.pathString) }
+        }
+    }
+}
+
 // 编译参数跟着 main 走（以后 main 换编译器、加编译插件，这里不用跟着改）
 afterEvaluate {
     tasks.compileGametestJava { t ->
@@ -60,5 +72,28 @@ gradle.projectsEvaluated {
     tasks.matching { it.name == 'runGameTestServer' }.all { t ->
         t.dependsOn tasks.gametestClasses
         t.classpath = sourceSets.gametest.output + t.classpath
+        if (tasks.findByName('scanIndexForTests') != null) {
+            t.dependsOn tasks.scanIndexForTests
+            t.classpath = files(scanIndexTestDir) + t.classpath
+        }
+    }
+}
+
+// 主构建还没有生成 subscribers.idx 的任务时，测试服自己扫一遍主源码集的编译输出顶上，不然模组启动就报找不到类清单。
+// 主构建里有了 generateScanIndex 就不再生成，免得类路径上有两份
+ext.scanIndexTestDir = file("$buildDir/generated/scanindex-test")
+afterEvaluate {
+    if (tasks.findByName('generateScanIndex') == null) {
+        task scanIndexForTests(type: JavaExec) {
+            dependsOn tasks.classes
+            inputs.files(sourceSets.main.output.classesDirs)
+            outputs.dir(scanIndexTestDir)
+            classpath = sourceSets.main.runtimeClasspath
+            main = 'pers.roinflam.kuvalich.scan.ScanIndexScanner'
+            doFirst {
+                project.delete(scanIndexTestDir)
+                args = [scanIndexTestDir.absolutePath] + sourceSets.main.output.classesDirs.files.findAll { it.exists() }.collect { it.absolutePath }
+            }
+        }
     }
 }

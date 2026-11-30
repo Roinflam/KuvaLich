@@ -423,6 +423,17 @@ public class RequiemMenuClickRulesTest {
             return null;
         }
 
+        // 跳过了构造，dataManager 是空的，血量读不出来
+        @Override
+        public boolean isEntityAlive() {
+            return true;
+        }
+
+        @Override
+        public String getName() {
+            return "fake";
+        }
+
         @Override
         public boolean isSpectator() {
             return false;

@@ -1,6 +1,7 @@
 package pers.roinflam.kuvalich.gametest;
 
 import net.minecraft.util.math.BlockPos;
+import pers.roinflam.kuvalich.mc112test.ServerSafe;
 import pers.roinflam.kuvalich.mc112test.AfterBatch;
 import pers.roinflam.kuvalich.mc112test.GameTest;
 import pers.roinflam.kuvalich.mc112test.GameTestHelper;
@@ -18,7 +19,6 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.IInventory;
 import net.minecraftforge.common.util.ITeleporter;
-import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.mc112test.GameTestHolder;
 import pers.roinflam.kuvalich.mc112test.PrefixGameTestTemplate;
@@ -370,8 +370,8 @@ public final class RequiemMenuReturnTests {
 
     private static int onGround(WorldServer level, Vec3d at) {
         int n = 0;
-        for (EntityItem e : level.getEntitiesWithinAABB(EntityItem.class, new AxisAlignedBB(at, at).grow(8.0D))) {
-            if (!IGNORED_ON_GROUND.contains(e.getItem().getItem()) && e.getAge() <= LEFTOVER_AGE) {
+        for (EntityItem e : level.getEntitiesWithinAABB(EntityItem.class, ServerSafe.box(at, at).grow(8.0D))) {
+            if (!IGNORED_ON_GROUND.contains(e.getItem().getItem()) && ServerSafe.age(e) <= LEFTOVER_AGE) {
                 n += e.getItem().getCount();
             }
         }

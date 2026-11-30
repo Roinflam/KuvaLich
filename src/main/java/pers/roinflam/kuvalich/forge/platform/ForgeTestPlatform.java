@@ -42,10 +42,12 @@ public final class ForgeTestPlatform implements TestPlatform {
 
     @Override
     public void revivePlayerData(EntityPlayer player) {
+        ForgePlayerData.revive(player);
     }
 
     @Override
     public void invalidatePlayerData(EntityPlayer player) {
+        ForgePlayerData.invalidate(player);
     }
 
     @Override

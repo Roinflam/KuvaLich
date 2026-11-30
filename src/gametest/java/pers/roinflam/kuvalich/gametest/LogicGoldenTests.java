@@ -988,7 +988,8 @@ public final class LogicGoldenTests {
             }
         }
         List<String> drops = new ArrayList<>();
-        for (EntityItem e : level.getEntitiesWithinAABB(EntityItem.class, area)) {
+        // 1.12.2：上一步 setDead 清掉的掉落物同一 tick 里还查得到
+        for (EntityItem e : level.getEntitiesWithinAABB(EntityItem.class, area, e -> !e.isDead)) {
             drops.add(LogicText.item(e.getItem()));
         }
         drops.sort(null);
@@ -1059,8 +1060,9 @@ public final class LogicGoldenTests {
                 p.setHeldItem(EnumHand.MAIN_HAND, tool);
                 p.interactionManager.tryHarvestBlock(abs);
                 AxisAlignedBB box = new AxisAlignedBB(abs).grow(3.0D);
-                // 1.12.2：经验球不合并，每个球的值就是它自己的
-                int xp = h.getLevel().getEntitiesWithinAABB(EntityXPOrb.class, box).stream().mapToInt(EntityXPOrb::getXpValue).sum();
+                // 1.12.2：经验球不合并，每个球的值就是它自己的；上一把 setDead 的球同一 tick 里还查得到，要跳过
+                int xp = h.getLevel().getEntitiesWithinAABB(EntityXPOrb.class, box).stream().filter(o -> !o.isDead)
+                        .mapToInt(EntityXPOrb::getXpValue).sum();
                 out.line("安魂矿 " + LogicText.item(tool) + " | 方块还在 " + !h.getLevel().isAirBlock(abs)
                         + " | 事件里 " + last[0] + " | 掉出经验 " + xp);
                 last[0] = -1;

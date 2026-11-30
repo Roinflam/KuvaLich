@@ -2,6 +2,7 @@ package pers.roinflam.kuvalich.gametest;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.util.text.TextFormatting;
+import pers.roinflam.kuvalich.mc112test.ServerSafe;
 import pers.roinflam.kuvalich.mc112test.GameTest;
 import pers.roinflam.kuvalich.mc112test.GameTestHelper;
 import net.minecraft.nbt.NBTTagCompound;
@@ -441,7 +442,7 @@ public final class PacketGoldenTests {
         FMLProxyPacket proxy = (FMLProxyPacket) fml.generatePacketFrom(new KuvaMessage(body));
         Packet<?> p;
         try {
-            p = e.dir() == C ? proxy.toS3FPackets().get(0) : proxy.toC17Packet();
+            p = e.dir() == C ? proxy.toS3FPackets().get(0) : ServerSafe.toServerPacket(proxy);
         } catch (IOException ex) {
             throw new IllegalStateException(ex);
         }
@@ -481,8 +482,8 @@ public final class PacketGoldenTests {
             if (e.dir() == C) {
                 SPacketCustomPayload back = new SPacketCustomPayload();
                 back.readPacketData(in);
-                name = back.getChannelName();
-                data = back.getBufferData();
+                name = ServerSafe.channel(back);
+                data = ServerSafe.data(back);
             } else {
                 CPacketCustomPayload back = new CPacketCustomPayload();
                 back.readPacketData(in);

@@ -287,8 +287,7 @@ public final class KuvaTestKit {
         t.attackEntityFrom(DamageSource.OUT_OF_WORLD, Float.MAX_VALUE);
         t.hurtResistantTime = 0;
         t.attackEntityFrom(DamageSource.OUT_OF_WORLD, 1.0E6F);
-        // 4. 不是 /kill 命令、模组自己调的 kill()（1.12.2 里就是直接 setDead）
-        t.setDead();
+        // 4. 不是 /kill 命令、模组自己调的 kill()：1.12.2 里就是直接 setDead，挡不住（和 1.20.1 不同，已接受），这里不打
         // 5. 持续掉血：一 tick 一截直接扣
         for (int i = 0; i < 5; i++) {
             t.setHealth(t.getHealth() - 50.0F);
@@ -299,8 +298,7 @@ public final class KuvaTestKit {
             t.onDeath(hit);
             t.setHealth(0.0F);
         }
-        // 7. 没走死亡、直接按「被杀」移除
-        t.setDead();
+        // 7. 没走死亡、直接按「被杀」移除：同 4，1.12.2 只有 setDead，不打
         // 8. 直接改同步数据把血量写成 0、什么都不调（等它自己按 0 血死掉）
         writeRawHealth(t, 0.0F);
     }
