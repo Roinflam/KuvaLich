@@ -6,6 +6,10 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.IProjectile;
+import net.minecraft.entity.projectile.EntityFireball;
+import net.minecraft.entity.projectile.EntityLlamaSpit;
+import net.minecraft.entity.projectile.EntityShulkerBullet;
+import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
@@ -13,7 +17,6 @@ import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
 
-import java.util.Optional;
 
 /**
  * 玄骸 / 奴仆身上机制的「看得见」：服务端在适应叠层、伤害被挡住、打中弱点 / 被抗性削、命中吸血这几个时刻发
@@ -77,7 +80,7 @@ public final class KuvaStateServer {
      */
     public static void onAdapt(AbstractKuva target, DamageSource source, AbstractKuva.DamageCategory category,
                                int layers, boolean added) {
-        if (!(target.level() instanceof WorldServer level) || layers <= 0) {
+        if (!(target.world instanceof WorldServer level) || layers <= 0) {
             return;
         }
         Track t = target.stateTrack;
@@ -122,7 +125,7 @@ public final class KuvaStateServer {
      * @param after     两层都过完的伤害
      */
     public static void onGuard(AbstractKuva target, DamageSource source, float before, float afterBurst, float after) {
-        if (!(target.level() instanceof WorldServer level) || before <= 0.0F) {
+        if (!(target.world instanceof WorldServer level) || before <= 0.0F) {
             return;
         }
         float cut = 1.0F - after / before;
@@ -151,7 +154,7 @@ public final class KuvaStateServer {
      * @param multiplier 这一下按伤害类型吃到的倍率
      */
     public static void onAffinityHit(AbstractKuva target, DamageSource source, float multiplier) {
-        if (!(target.level() instanceof WorldServer level) || multiplier == 1.0F) {
+        if (!(target.world instanceof WorldServer level) || multiplier == 1.0F) {
             return;
         }
         long now = level.getTotalWorldTime();
@@ -172,9 +175,9 @@ public final class KuvaStateServer {
         t.resistAt = now;
         // 弹射物从它此刻的位置闪，近战、手里放的法术从胸口闪（客户端再夹到包围盒上）
         Entity hitter = source.getImmediateSource();
-        Vec3d at = hitter != null && hitter != attacker ? hitter.position() : target.chest();
-        KuvaFx.player(attacker, FxId.KUVA_STATE, at, target.getId(),
-                KuvaStateKind.pack(KuvaStateKind.RESIST, 0), attacker.getId() + 1);
+        Vec3d at = hitter != null && hitter != attacker ? hitter.getPositionVector() : target.chest();
+        KuvaFx.player(attacker, FxId.KUVA_STATE, at, target.getEntityId(),
+                KuvaStateKind.pack(KuvaStateKind.RESIST, 0), attacker.getEntityId() + 1);
         SENT[KuvaStateKind.RESIST]++;
     }
 
@@ -186,7 +189,7 @@ public final class KuvaStateServer {
      * @param drained 这一下实际回了多少血
      */
     public static void onStrike(AbstractKuva attacker, Entity victim, float drained) {
-        if (!(attacker.level() instanceof WorldServer level)) {
+        if (!(attacker.world instanceof WorldServer level)) {
             return;
         }
         long now = level.getTotalWorldTime();
@@ -194,7 +197,7 @@ public final class KuvaStateServer {
         if (now - t.strikeAt < STRIKE_TICKS) {
             return;
         }
-        Vec3d v = victim.getDeltaMovement();
+        Vec3d v = new Vec3d(victim.motionX, victim.motionY, victim.motionZ);
         boolean heavy = v.x * v.x + v.z * v.z > HEAVY_KNOCKBACK * HEAVY_KNOCKBACK;
         int drainTenths = Math.round(Math.max(0.0F, drained) * 10.0F);
         if (drainTenths <= 0 && !heavy) {
@@ -202,7 +205,7 @@ public final class KuvaStateServer {
         }
         t.strikeAt = now;
         int param = KuvaStateKind.strikeParam(drainTenths, heavy);
-        send(level, attacker, victim.position(), KuvaStateKind.STRIKE, param, victim.getId() + 1);
+        send(level, attacker, victim.getPositionVector(), KuvaStateKind.STRIKE, param, victim.getEntityId() + 1);
     }
 
     // ==================== 演示命令 ====================
@@ -212,11 +215,11 @@ public final class KuvaStateServer {
      * 原点取胸口；{@code attacker} 给了就按它的位置算朝向
      */
     public static void demo(AbstractKuva target, int kind, int param, @Nullable Entity attacker) {
-        if (!(target.level() instanceof WorldServer level)) {
+        if (!(target.world instanceof WorldServer level)) {
             return;
         }
         Vec3d at = attacker == null ? target.chest() : towardChest(target, attacker.getPositionEyes(1.0F));
-        int b = kind == KuvaStateKind.WEAK ? 0 : attacker == null ? 0 : attacker.getId() + 1;
+        int b = kind == KuvaStateKind.WEAK ? 0 : attacker == null ? 0 : attacker.getEntityId() + 1;
         send(level, target, at, kind, kind == KuvaStateKind.WEAK ? 0 : param, b);
     }
 
@@ -231,7 +234,7 @@ public final class KuvaStateServer {
 
     private static int attackerArg(DamageSource source) {
         Entity e = source.getTrueSource();
-        return e == null ? 0 : e.getId() + 1;
+        return e == null ? 0 : e.getEntityId() + 1;
     }
 
     /**
@@ -243,8 +246,8 @@ public final class KuvaStateServer {
         Entity direct = source.getImmediateSource();
         AxisAlignedBB box = target.getEntityBoundingBox();
         Vec3d p;
-        if (direct instanceof IProjectile) {
-            Vec3d at = direct.position();
+        if (isProjectile(direct)) {
+            Vec3d at = direct.getPositionVector();
             p = new Vec3d(clamp(at.x, box.minX, box.maxX), clamp(at.y, box.minY, box.maxY), clamp(at.z, box.minZ, box.maxZ));
         } else if (source.getTrueSource() instanceof EntityLivingBase attacker) {
             return towardChest(target, attacker.getPositionEyes(1.0F));
@@ -256,13 +259,19 @@ public final class KuvaStateServer {
 
     private static Vec3d towardChest(AbstractKuva target, Vec3d from) {
         Vec3d chest = target.chest();
-        Optional<Vec3d> hit = target.getEntityBoundingBox().clip(from, chest);
-        return hit.map(v -> inset(v, chest)).orElse(chest);
+        RayTraceResult hit = target.getEntityBoundingBox().calculateIntercept(from, chest);
+        return hit == null ? chest : inset(hit.hitVec, chest);
+    }
+
+    // 1.12.2 的火球、羊驼唾沫、潜影贝导弹不实现 IProjectile，1.20.1 它们都是 Projectile
+    private static boolean isProjectile(@Nullable Entity e) {
+        return e instanceof IProjectile || e instanceof EntityFireball
+                || e instanceof EntityLlamaSpit || e instanceof EntityShulkerBullet;
     }
 
     private static Vec3d inset(Vec3d p, Vec3d chest) {
         Vec3d d = chest.subtract(p);
-        double len = d.length();
+        double len = d.lengthVector();
         if (len <= INSET) {
             return chest;
         }

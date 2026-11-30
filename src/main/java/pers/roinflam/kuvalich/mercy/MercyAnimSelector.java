@@ -3,7 +3,7 @@ package pers.roinflam.kuvalich.mercy;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
-import software.bernie.geckolib3.core.event.predicate.AnimationEvent;
+import pers.roinflam.kuvalich.mc112.geo.AnimationState;
 import pers.roinflam.kuvalich.mc112.geo.RawAnimation;
 
 import java.util.Collections;
@@ -81,7 +81,7 @@ public final class MercyAnimSelector {
      * 开发命令强制播的片段：返回非 {@code null} 时不管怜悯之击状态，直接播它（准星指着的实体播某一段、冻帧）。
      * 正式版里保持默认，永远是 {@code null}
      */
-    public static BiFunction<AbstractKuva, AnimationEvent<?>, RawAnimation> devOverride = (e, s) -> null;
+    public static BiFunction<AbstractKuva, AnimationState<?>, RawAnimation> devOverride = (e, s) -> null;
 
     // ==================== 只在这里用到的片段名 ====================
 
@@ -242,7 +242,7 @@ public final class MercyAnimSelector {
      * @return 要播的片段；没有处于倒地 / 处决状态时返回 {@code null}，交给原来的行走、待机控制器
      */
     @Nullable
-    public static RawAnimation pick(AbstractKuva entity, AnimationEvent<?> state) {
+    public static RawAnimation pick(AbstractKuva entity, AnimationState<?> state) {
         RawAnimation forced = devOverride.apply(entity, state);
         if (forced != null) {
             return forced;
@@ -381,7 +381,7 @@ public final class MercyAnimSelector {
     }
 
     /** 倒地：刚倒下时先播倒下去那一下（播完自己接倒地循环），倒稳了只播循环 */
-    private static RawAnimation downed(AbstractKuva entity, AnimationEvent<?> state, boolean thrall,
+    private static RawAnimation downed(AbstractKuva entity, AnimationState<?> state, boolean thrall,
                                        @Nullable RawAnimation current) {
         RawAnimation enter = thrall ? T_ENTER : L_ENTER;
         if (current == enter) {
@@ -390,7 +390,7 @@ public final class MercyAnimSelector {
         double tick = state.getAnimationTick();
         if (Double.isNaN(entity.downedEnterTick)) {
             // 进入时刻只在回到 NONE 时清掉：处决被打断、回到倒地时不该再从站姿倒一次
-            entity.downedEnterTick = entity.tickCount < LATE_VIEW_TICKS ? Double.NEGATIVE_INFINITY : tick;
+            entity.downedEnterTick = entity.ticksExisted < LATE_VIEW_TICKS ? Double.NEGATIVE_INFINITY : tick;
         }
         int enterMs = thrall ? THRALL_ENTER_MS : LICH_ENTER_MS;
         if ((tick - entity.downedEnterTick) * 50.0D < enterMs) {

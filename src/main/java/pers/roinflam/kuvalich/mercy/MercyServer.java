@@ -1,7 +1,6 @@
 package pers.roinflam.kuvalich.mercy;
 
 import pers.roinflam.kuvalich.mc112.text.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.WorldServer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import pers.roinflam.kuvalich.mc112.damage.DamageTags;
@@ -9,15 +8,12 @@ import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.util.DamageSource;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.IEntityOwnable;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.World;
 import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
@@ -163,7 +159,7 @@ public final class MercyServer {
     private static final Map<UUID, Outcome> NEXT_OUTCOME = new HashMap<>();
     private static final Map<UUID, DemoCards> DEMO_CARDS = new HashMap<>();
     /** 倒地计时冻结着的世界（演示用，不存盘） */
-    private static final Set<ResourceKey<World>> FROZEN = new HashSet<>();
+    private static final Set<Integer> FROZEN = new HashSet<>();
     /** 自己数的服务端 tick */
     private static long serverTicks;
     /** GameTest 用：不为 null 时每场处决每 tick 推进前调一下，在里面抛异常就是「推进出错」 */
@@ -318,7 +314,7 @@ public final class MercyServer {
 
     /** 这个世界的倒地计时是不是被冻结了（演示命令） */
     public static boolean isFrozen(World level) {
-        return !FROZEN.isEmpty() && FROZEN.contains(level.dimension());
+        return !FROZEN.isEmpty() && FROZEN.contains(level.provider.getDimension());
     }
 
     /**
@@ -333,7 +329,7 @@ public final class MercyServer {
      * </ul>
      */
     public static boolean interceptDeparture(KuvaMasterEntity lich) {
-        if (lich.level().isRemote) {
+        if (lich.world.isRemote) {
             return false;
         }
         MercyState state = lich.getMercyState();
@@ -381,7 +377,7 @@ public final class MercyServer {
             return;
         }
         LAST_REQUEST.put(id, serverTicks);
-        if (!(player.level().getEntity(entityId) instanceof AbstractKuva target) || !target.isEntityAlive()) {
+        if (!(player.world.getEntityByID(entityId) instanceof AbstractKuva target) || !target.isEntityAlive()) {
             return;
         }
         MercyState state = target.getMercyState();
@@ -452,9 +448,9 @@ public final class MercyServer {
     private static void beginDowned(AbstractKuva target, @Nullable UUID qualified) {
         target.setMercyQualified(qualified);
         target.setAttackTarget(null);
-        target.getNavigation().stop();
-        Vec3d v = target.getDeltaMovement();
-        target.setDeltaMovement(0.0D, v.y, 0.0D);
+        target.getNavigator().clearPath();
+        target.motionX = 0.0D;
+        target.motionZ = 0.0D;
         target.setMercyRemaining(target.downedSeconds() * 20);
         target.setMercyActorId(resolveQualifiedId(target));
         target.setMercyPlanBits(0);
@@ -465,7 +461,7 @@ public final class MercyServer {
         if (target instanceof KuvaMasterEntity lich) {
             downedChanged(lich, true);
             ServerFxQueue.schedule(DOWNED_COMM_DELAY, null, () -> {
-                if (lich.isEntityAlive() && !lich.isRemoved() && lich.getMercyState() == MercyState.DOWNED) {
+                if (lich.isEntityAlive() && !removed(lich) && lich.getMercyState() == MercyState.DOWNED) {
                     sayAs(lich, LichLine.DOWNED, playerByUuid(lich, lich.getMercyQualified()));
                 }
             });
@@ -509,20 +505,20 @@ public final class MercyServer {
     /** 资格人此刻在这个世界里的实体 id，不在为 -1 */
     public static int resolveQualifiedId(AbstractKuva target) {
         EntityPlayer p = playerByUuid(target, target.getMercyQualified());
-        return p == null ? -1 : p.getId();
+        return p == null ? -1 : p.getEntityId();
     }
 
     @Nullable
     private static EntityPlayerMP playerByUuid(Entity near, @Nullable UUID id) {
-        if (id == null || !(near.level() instanceof WorldServer level)) {
+        if (id == null || !(near.world instanceof WorldServer level)) {
             return null;
         }
-        EntityPlayer p = level.getPlayerByUUID(id);
+        EntityPlayer p = level.getPlayerEntityByUUID(id);
         return p instanceof EntityPlayerMP sp ? sp : null;
     }
 
     private static void sendDowned(AbstractKuva target, boolean resumed) {
-        if (!(target.level() instanceof WorldServer level)) {
+        if (!(target.world instanceof WorldServer level)) {
             return;
         }
         double range = target instanceof KuvaMasterEntity ? LICH_RANGE : THRALL_DOWNED_RANGE;
@@ -586,9 +582,9 @@ public final class MercyServer {
 
     private static void start(EntityPlayerMP player, AbstractKuva target, boolean placeNow) {
         boolean thrall = target instanceof KuvaSlaveEntity;
-        WorldServer level = (WorldServer) target.level();
-        Vec3d pl = target.position();
-        Vec3d f = horizontalDir(player.position().subtract(pl), target.rotationYaw);
+        WorldServer level = (WorldServer) target.world;
+        Vec3d pl = target.getPositionVector();
+        Vec3d f = horizontalDir(player.getPositionVector().subtract(pl), target.rotationYaw);
         MercyVariant variant = pickVariant(player, thrall, level, pl, f);
         boolean mirror = variant.orbits() && orbitSide(level, player, pl, f, variant) < 0;
         MercyPlan.Plan plan = buildPlan(player, target, variant, mirror);
@@ -603,8 +599,8 @@ public final class MercyServer {
         }
 
         target.setAttackTarget(null);
-        target.getNavigation().stop();
-        target.setMercyActorId(player.getId());
+        target.getNavigator().clearPath();
+        target.setMercyActorId(player.getEntityId());
         target.setMercyPlanBits(e.planBits);
         target.setMercyChoice(AbstractKuva.CHOICE_NONE);
         target.setMercyState(MercyState.EXECUTING);
@@ -614,15 +610,19 @@ public final class MercyServer {
         }
 
         double range = thrall ? THRALL_BEGIN_RANGE : LICH_RANGE;
-        KuvaFx.near(level, pe, range, FxId.MERCY_BEGIN, target, player.getId() + 1, e.planBits);
+        KuvaFx.near(level, pe, range, FxId.MERCY_BEGIN, target, player.getEntityId() + 1, e.planBits);
 
         buildSteps(e);
         ACTIVE.add(e);
         LOCKED.put(e.executorId, e);
+        // 1.12.2：界面里扔出的掉落物不记扔出者，onItemToss 拦不住，锁定开始时先把开着的界面关掉；锁定期间再开的由 onContainerOpen 关
+        if (player.openContainer != player.inventoryContainer) {
+            player.closeScreen();
+        }
         GRACE.remove(e.executorId);
         (thrall ? LAST_THRALL : LAST_LICH).put(e.executorId, variant);
         if (LogUtil.isDebugEnabled()) {
-            LogUtil.debug("怜悯之击开始：" + player.getGameProfile().getName() + " → " + target.getName().getString()
+            LogUtil.debug("怜悯之击开始：" + player.getGameProfile().getName() + " → " + target.getName()
                     + "，套路 " + variant + "，刀数 " + plan.stabs() + "，前缀 " + plan.prefix()
                     + (plan.demo() ? "（演示）" : ""));
         }
@@ -696,8 +696,7 @@ public final class MercyServer {
             double a = Math.toRadians(p[0]);
             Vec3d at = pl.add(f.scale(Math.cos(a) * p[1])).add(s.scale(Math.sin(a) * p[1]));
             at = p[2] > 0.0D ? new Vec3d(at.x, pl.y + p[2], at.z) : snapToGround(level, player, at);
-            Pose pose = p[3] > 0.5D ? Pose.CROUCHING : Pose.STANDING;
-            if (!level.noCollision(player, player.getDimensions(pose).makeBoundingBox(at))) {
+            if (!noCollision(level, player, playerBox(at, p[3] > 0.5D))) {
                 return false;
             }
         }
@@ -706,8 +705,8 @@ public final class MercyServer {
 
     /** 踏背下刺：蹲在它后背上（离地约 1.75 格）、闪到它正面、再蹬开往外落 1.5 格，三处都要空着 */
     private static boolean vaultClear(WorldServer level, EntityPlayerMP player, Vec3d pl, Vec3d f, MercyVariant v) {
-        Vec3d onBack = pl.add(0.0D, VAULT_BACK_UP, 0.0D);
-        if (!level.noCollision(player, player.getDimensions(Pose.CROUCHING).makeBoundingBox(onBack))) {
+        Vec3d onBack = pl.addVector(0.0D, VAULT_BACK_UP, 0.0D);
+        if (!noCollision(level, player, playerBox(onBack, true))) {
             return false;
         }
         double front = v.standDist + VAULT_FRONT_GAP;
@@ -733,7 +732,7 @@ public final class MercyServer {
             double a = Math.toRadians(deg);
             Vec3d at = pl.add(f.scale(Math.cos(a) * r)).add(s.scale(Math.sin(a) * r));
             at = snapToGround(level, player, at);
-            if (!level.noCollision(player, player.getDimensions(Pose.CROUCHING).makeBoundingBox(at))) {
+            if (!noCollision(level, player, playerBox(at, true))) {
                 return false;
             }
         }
@@ -745,7 +744,7 @@ public final class MercyServer {
     }
 
     private static boolean standable(WorldServer level, EntityPlayerMP player, Vec3d at) {
-        return level.noCollision(player, player.getDimensions(Pose.STANDING).makeBoundingBox(at));
+        return noCollision(level, player, playerBox(at, false));
     }
 
     /** 落到目标身后的位置；演示强行指定的套路身后站不下时留在原站位 */
@@ -843,13 +842,13 @@ public final class MercyServer {
      * 站不下就每次往外挪 0.2 格直到玩家现在的距离，都不行就原地开始（不拉人）
      */
     private static Vec3d standPosition(WorldServer level, EntityPlayerMP player, Vec3d pl, Vec3d f, double standDist) {
-        Vec3d here = player.position();
+        Vec3d here = player.getPositionVector();
         double current = Math.sqrt((here.x - pl.x) * (here.x - pl.x) + (here.z - pl.z) * (here.z - pl.z));
         for (double dist = standDist; ; dist += STAND_STEP) {
             Vec3d at = new Vec3d(pl.x + f.x * dist, here.y, pl.z + f.z * dist);
             at = snapToGround(level, player, at);
-            AxisAlignedBB box = player.getDimensions(Pose.STANDING).makeBoundingBox(at);
-            if (level.noCollision(player, box)) {
+            AxisAlignedBB box = playerBox(at, false);
+            if (noCollision(level, player, box)) {
                 return at;
             }
             if (dist + STAND_STEP > current) {
@@ -859,13 +858,35 @@ public final class MercyServer {
     }
 
     private static Vec3d snapToGround(WorldServer level, Entity who, Vec3d at) {
-        Vec3d top = at.add(0.0D, GROUND_SNAP, 0.0D);
+        Vec3d top = at.addVector(0.0D, GROUND_SNAP, 0.0D);
         Vec3d bottom = at.subtract(0.0D, GROUND_SNAP, 0.0D);
-        BlockHitResult hit = level.clip(new ClipContext(top, bottom, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who));
-        if (hit.getType() == RayTraceResult.Type.BLOCK) {
-            return new Vec3d(at.x, hit.getLocation().y, at.z);
+        // 1.12.2：跳过没有碰撞箱的方块、不停在液体上，对应 COLLIDER + Fluid.NONE；没打中返回 null
+        RayTraceResult hit = level.rayTraceBlocks(top, bottom, false, true, false);
+        if (hit != null && hit.typeOfHit == RayTraceResult.Type.BLOCK) {
+            return new Vec3d(at.x, hit.hitVec.y, at.z);
         }
         return at;
+    }
+
+    // 1.12.2 没有姿态尺寸，玩家下蹲也不变矮：照 1.20.1 站着 0.6×1.8、蹲着 0.6×1.5、站着的眼高 1.62 自己算
+    static final double PLAYER_WIDTH = 0.6D;
+    static final double STAND_HEIGHT = 1.8D;
+    static final double CROUCH_HEIGHT = 1.5D;
+    static final double STAND_EYE_HEIGHT = 1.62D;
+
+    private static AxisAlignedBB playerBox(Vec3d at, boolean crouching) {
+        double r = PLAYER_WIDTH / 2.0D;
+        return new AxisAlignedBB(at.x - r, at.y, at.z - r, at.x + r, at.y + (crouching ? CROUCH_HEIGHT : STAND_HEIGHT), at.z + r);
+    }
+
+    // getCollisionBoxes 带实体时会算上世界边界和船、潜影贝这类能撞的实体，和 1.20.1 的 noCollision 一样
+    private static boolean noCollision(World level, Entity who, AxisAlignedBB box) {
+        return level.getCollisionBoxes(who, box).isEmpty();
+    }
+
+    // 1.12.2 卸区块、换维度不置 isDead，只看它会把已经不在世界里的当成还在
+    private static boolean removed(Entity e) {
+        return e.isDead || !e.isAddedToWorld();
     }
 
     /** 水平单位向量；长度为 0 时按 {@code fallbackYaw} 的朝向 */
@@ -1002,7 +1023,7 @@ public final class MercyServer {
 
     /** 挣开：下一段满血、护盾回满，进起身；演完自己回到能打的状态 */
     private static void rise(Exec e, KuvaMasterEntity lich) {
-        if (!lich.isEntityAlive() || lich.isRemoved() || lich.getMercyState() != MercyState.EXECUTING) {
+        if (!lich.isEntityAlive() || removed(lich) || lich.getMercyState() != MercyState.EXECUTING) {
             return;
         }
         lich.advanceSegment();
@@ -1034,23 +1055,23 @@ public final class MercyServer {
             e.rankAfter = lich.applyFailure(card);
             e.oullDrop = rollOull(k - 1);
         }
-        KuvaFx.player(owner, FxId.RANK_UP, lich.chest(), lich.getId(), e.rankAfter, 1 | (k << 1));
+        KuvaFx.player(owner, FxId.RANK_UP, lich.chest(), lich.getEntityId(), e.rankAfter, 1 | (k << 1));
     }
 
     /** 目标死亡：玄骸成功收尾放 REQUIEM 消散，奴仆走自己的死亡结算 */
     private static void kill(Exec e) {
         AbstractKuva t = e.target;
-        if (!t.isEntityAlive() || t.isRemoved()) {
+        if (!t.isEntityAlive() || removed(t)) {
             return;
         }
-        if (e.lich && t.level() instanceof WorldServer level) {
+        if (e.lich && t.world instanceof WorldServer level) {
             t.holdDeathTicks(SUCCESS_HOLD_TICKS);
-            KuvaFx.near(level, t.chest(), LICH_RANGE, FxId.LICH_DEATH, t, e.executor.getId() + 1, 2);
+            KuvaFx.near(level, t.chest(), LICH_RANGE, FxId.LICH_DEATH, t, e.executor.getEntityId() + 1, 2);
             t.markDeathFxSent();
         }
         t.setMercyFinishing(true);
         t.setHealth(0.0F);
-        t.die(t.damageSources().playerAttack(e.executor));
+        t.onDeath(DamageSource.causePlayerDamage(e.executor));
     }
 
     /**
@@ -1116,7 +1137,7 @@ public final class MercyServer {
         e.choiceDeadline = serverTicks + ticks;
         lich.setMercyChoice(AbstractKuva.CHOICE_WAITING);
         String release = ledger && e.allowConvert ? AllyRoster.wouldRelease(e.executor) : "";
-        MercyChoiceOpenPacket.send(e.executor, new MercyChoiceOpenPacket(lich.getId(), e.allowConvert, ticks, release));
+        MercyChoiceOpenPacket.send(e.executor, new MercyChoiceOpenPacket(lich.getEntityId(), e.allowConvert, ticks, release));
     }
 
     /**
@@ -1190,7 +1211,7 @@ public final class MercyServer {
 
     /** 感化：玄骸化雾离场。不走 beginDeparture，那里会先问 interceptDeparture，这一场还活着会被当成快进拦下 */
     private static void convertLeave(Exec e, KuvaMasterEntity lich) {
-        if (!lich.isEntityAlive() || lich.isRemoved()) {
+        if (!lich.isEntityAlive() || removed(lich)) {
             return;
         }
         e.expectRemoval = true;
@@ -1252,7 +1273,7 @@ public final class MercyServer {
         InventoryUtil.giveOrDrop(p, new ItemStack(KuvaLichItems.OULL_CARD.get()));
         if (!p.hasDisconnected()) {
             PlayerFeedback.chat(p, KuvaPalette.ACCENT, "message.kuvalich.mercy.oull",
-                    Component.translatable(KuvaLichItems.OULL_CARD.get().getDescriptionId()));
+                    Component.translatable(KuvaLichItems.OULL_CARD.get().getUnlocalizedName()));
         }
     }
 
@@ -1271,7 +1292,7 @@ public final class MercyServer {
      * 被中断快进时要它自己演一遍赤毒雾离场
      */
     private static void escape(Exec e, KuvaMasterEntity lich, boolean withFx) {
-        if (!lich.isEntityAlive() || lich.isRemoved()) {
+        if (!lich.isEntityAlive() || removed(lich)) {
             return;
         }
         if (lich.getMercyState() != MercyState.LEAVING) {
@@ -1343,7 +1364,7 @@ public final class MercyServer {
                 }
             }
             AbstractKuva t = e.target;
-            if (!t.isEntityAlive() || t.isRemoved()) {
+            if (!t.isEntityAlive() || removed(t)) {
                 return;
             }
             if (!(t instanceof KuvaMasterEntity lich)) {
@@ -1382,7 +1403,7 @@ public final class MercyServer {
                 unlock(e);
             }
         }
-        if (e.target.isRemoved()) {
+        if (removed(e.target)) {
             if (!e.finished && !e.expectRemoval) {
                 interrupt(e, Gone.TARGET_GONE);
             }
@@ -1401,20 +1422,21 @@ public final class MercyServer {
     /** 目标每 tick 锁朝向、速度清零 */
     private static void lockTarget(Exec e) {
         AbstractKuva t = e.target;
-        t.setYRot(e.targetYaw);
+        t.rotationYaw = e.targetYaw;
         t.prevRotationYaw = e.targetYaw;
-        t.setYBodyRot(e.targetYaw);
-        t.setYHeadRot(e.targetYaw);
-        Vec3d v = t.getDeltaMovement();
-        t.setDeltaMovement(0.0D, Math.min(0.0D, v.y), 0.0D);
+        t.renderYawOffset = e.targetYaw;
+        t.setRotationYawHead(e.targetYaw);
+        t.motionX = 0.0D;
+        t.motionY = Math.min(0.0D, t.motionY);
+        t.motionZ = 0.0D;
     }
 
     private static boolean executorGone(Exec e) {
         EntityPlayerMP p = e.executor;
-        if (p.hasDisconnected() || p.isRemoved() || !p.isEntityAlive() || p.isSpectator() || p.level() != e.target.level()) {
+        if (p.hasDisconnected() || removed(p) || !p.isEntityAlive() || p.isSpectator() || p.world != e.target.world) {
             return true;
         }
-        return e.age >= ENFORCE_FROM && p.position().distanceTo(e.lockPos) > INTERRUPT_DISTANCE;
+        return e.age >= ENFORCE_FROM && p.getPositionVector().distanceTo(e.lockPos) > INTERRUPT_DISTANCE;
     }
 
     /** 处决者：第 6 tick 起强制站位（差得多就拉回来、差一点只清速度），判错后的推开每 tick 走一小段 */
@@ -1426,8 +1448,8 @@ public final class MercyServer {
         if (e.pushLeft > 0) {
             e.pushLeft--;
             Vec3d next = e.lockPos.add(e.f.scale(PUSH_STEP));
-            AxisAlignedBB box = p.getDimensions(Pose.STANDING).makeBoundingBox(next);
-            if (p.level().noCollision(p, box)) {
+            AxisAlignedBB box = playerBox(next, false);
+            if (noCollision(p.world, p, box)) {
                 e.lockPos = next;
                 snapExecutor(e);
                 return;
@@ -1435,12 +1457,14 @@ public final class MercyServer {
             // 路上有墙就停在墙前
             e.pushLeft = 0;
         }
-        double d = p.position().distanceTo(e.lockPos);
+        double d = p.getPositionVector().distanceTo(e.lockPos);
         if (d > SNAP_DISTANCE) {
             snapExecutor(e);
         } else if (d > DRIFT_DISTANCE) {
-            p.setDeltaMovement(Vec3d.ZERO);
-            p.hurtMarked = true;
+            p.motionX = 0.0D;
+            p.motionY = 0.0D;
+            p.motionZ = 0.0D;
+            p.velocityChanged = true;
         }
     }
 
@@ -1448,11 +1472,13 @@ public final class MercyServer {
     private static void snapExecutor(Exec e) {
         EntityPlayerMP p = e.executor;
         Vec3d at = e.lockPos;
-        Vec3d look = MercyRules.anchor(e.target).subtract(at.add(0.0D, p.getEyeHeight(Pose.STANDING), 0.0D));
+        Vec3d look = MercyRules.anchor(e.target).subtract(at.addVector(0.0D, STAND_EYE_HEIGHT, 0.0D));
         float yaw = yawOf(look);
         float pitch = (float) (-Mth.atan2(look.y, Math.sqrt(look.x * look.x + look.z * look.z)) * Mth.RAD_TO_DEG);
-        p.connection.teleport(at.x, at.y, at.z, yaw, pitch);
-        p.setDeltaMovement(Vec3d.ZERO);
+        p.connection.setPlayerLocation(at.x, at.y, at.z, yaw, pitch);
+        p.motionX = 0.0D;
+        p.motionY = 0.0D;
+        p.motionZ = 0.0D;
     }
 
     // ==================== 中断、快进、解锁 ====================
@@ -1476,7 +1502,7 @@ public final class MercyServer {
         finish(e);
         unlock(e);
         AbstractKuva t = e.target;
-        if (!t.isEntityAlive() || t.isRemoved() || t.getMercyState() != MercyState.EXECUTING) {
+        if (!t.isEntityAlive() || removed(t) || t.getMercyState() != MercyState.EXECUTING) {
             return;
         }
         int floor = ModConfig.KUVA_LICH.mercyResumeFloorSeconds.get() * 20;
@@ -1577,7 +1603,7 @@ public final class MercyServer {
     @SubscribeEvent(priority = EventPriority.HIGH, order = 1)
     public static void onLivingAttack(LivingIncomingDamageEvent event) {
         Entity e = event.getEntity();
-        if (!(e instanceof EntityPlayerMP) || event.getSource().is(DamageTags.BYPASSES_INVULNERABILITY)) {
+        if (!(e instanceof EntityPlayerMP) || DamageTags.is(event.getSource(), DamageTags.BYPASSES_INVULNERABILITY)) {
             return;
         }
         UUID id = e.getUniqueID();
@@ -1648,20 +1674,21 @@ public final class MercyServer {
             return;
         }
         EntityItem item = event.getEntity();
-        if (item.getOwner() != p) {
+        // 1.12.2 的掉落物只记扔出者的名字；快捷栏按 Q 才记，界面里扔出的不记（锁定开始时已经把界面关了）
+        if (!p.getName().equals(item.getThrower())) {
             return;
         }
         ItemStack stack = item.getItem();
         int total = stack.getCount();
-        int kept = putBack(p.getInventory(), stack);
+        int kept = putBack(p.inventory, stack);
         if (kept <= 0) {
             return;
         }
-        p.getInventory().setChanged();
+        p.inventory.markDirty();
         if (kept >= total) {
             event.setCanceled(true);
         } else {
-            item.setItem(stack.copyWithCount(total - kept));
+            item.setItem(copyWithCount(stack, total - kept));
         }
     }
 
@@ -1671,28 +1698,37 @@ public final class MercyServer {
     private static int putBack(InventoryPlayer inv, ItemStack stack) {
         int kept = 0;
         while (kept < stack.getCount()) {
-            int slot = inv.getSlotWithRemainingSpace(stack);
+            int slot = inv.storeItemStack(stack);
             if (slot < 0) {
-                slot = inv.getFreeSlot();
+                slot = inv.getFirstEmptyStack();
             }
             if (slot < 0) {
                 break;
             }
-            ItemStack there = inv.getItem(slot);
-            int room = there.isEmpty() ? Math.min(stack.getMaxStackSize(), inv.getMaxStackSize())
-                    : Math.min(there.getMaxStackSize(), inv.getMaxStackSize()) - there.getCount();
+            ItemStack there = inv.getStackInSlot(slot);
+            int room = there.isEmpty() ? Math.min(stack.getMaxStackSize(), inv.getInventoryStackLimit())
+                    : Math.min(there.getMaxStackSize(), inv.getInventoryStackLimit()) - there.getCount();
             int n = Math.min(room, stack.getCount() - kept);
             if (n <= 0) {
                 break;
             }
             if (there.isEmpty()) {
-                inv.setItem(slot, stack.copyWithCount(n));
+                inv.setInventorySlotContents(slot, copyWithCount(stack, n));
             } else {
                 there.grow(n);
             }
             kept += n;
         }
         return kept;
+    }
+
+    private static ItemStack copyWithCount(ItemStack stack, int count) {
+        if (stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack copy = stack.copy();
+        copy.setCount(count);
+        return copy;
     }
 
     @SubscribeEvent(order = 1)
@@ -1734,7 +1770,7 @@ public final class MercyServer {
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true, order = 5)
     public static void onFinishingBlowCanceled(LivingDeathEvent event) {
         if (event.isCanceled() && event.getEntity() instanceof AbstractKuva target
-                && !target.level().isRemote && target.isMercyFinishing()) {
+                && !target.world.isRemote && target.isMercyFinishing()) {
             event.setCanceled(false);
             target.setHealth(0.0F);
         }
@@ -1743,7 +1779,7 @@ public final class MercyServer {
     /** 目标被别的东西直接移除（别的模组 discard、区块卸载）当中断；处决者离开世界同理 */
     @SubscribeEvent(order = 3)
     public static void onLeaveLevel(EntityLeaveLevelEvent event) {
-        if (event.getLevel().isClientSide() || ACTIVE.isEmpty()) {
+        if (event.getLevel().isRemote || ACTIVE.isEmpty()) {
             return;
         }
         Entity entity = event.getEntity();
@@ -1854,7 +1890,7 @@ public final class MercyServer {
         if (!target.isEntityAlive() || target.getMercyState() != MercyState.DOWNED) {
             return "target is not down";
         }
-        if (target.level() != player.level()) {
+        if (target.world != player.world) {
             return "target is in another dimension";
         }
         if (LOCKED.containsKey(player.getUniqueID())) {
@@ -1869,7 +1905,7 @@ public final class MercyServer {
             }
         } else {
             target.setMercyQualified(player.getUniqueID());
-            target.setMercyActorId(player.getId());
+            target.setMercyActorId(player.getEntityId());
         }
         start(player, target, true);
         return null;
@@ -1888,9 +1924,9 @@ public final class MercyServer {
     /** 冻结 / 恢复这个世界里所有倒地计时（不存盘，关服就没了） */
     public static void setFrozen(WorldServer level, boolean frozen) {
         if (frozen) {
-            FROZEN.add(level.dimension());
+            FROZEN.add(level.provider.getDimension());
         } else {
-            FROZEN.remove(level.dimension());
+            FROZEN.remove(level.provider.getDimension());
         }
     }
 

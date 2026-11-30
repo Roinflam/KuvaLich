@@ -485,7 +485,8 @@ public final class MercyCameraPath {
         }
         double ang = aa + d * x;
         double r = ra + (rb - ra) * x;
-        Vec3d look = fromLook.lerp(toLook, x);
+        Vec3d look = new Vec3d(fromLook.x + x * (toLook.x - fromLook.x), fromLook.y + x * (toLook.y - fromLook.y),
+                fromLook.z + x * (toLook.z - fromLook.z));
         return new Vec3d(look.x + Math.cos(ang) * r, look.y + a.y + (b.y - a.y) * x, look.z + Math.sin(ang) * r);
     }
 

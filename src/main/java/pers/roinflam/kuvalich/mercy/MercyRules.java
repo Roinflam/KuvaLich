@@ -90,13 +90,13 @@ public final class MercyRules {
     /** 处决锚点：玄骸胸口、奴仆头部，按当前（倒地后变矮的）碰撞箱算 */
     public static Vec3d anchor(AbstractKuva e) {
         double k = e instanceof KuvaMasterEntity ? LICH_ANCHOR : THRALL_ANCHOR;
-        return e.position().add(0.0D, e.height * k, 0.0D);
+        return e.getPositionVector().addVector(0.0D, e.height * k, 0.0D);
     }
 
     /** 玩家眼睛到锚点的距离在 {@code reach + slack} 以内 */
     public static boolean inReach(EntityPlayer p, AbstractKuva e, double slack) {
         double max = reach() + slack;
-        return p.getPositionEyes(1.0F).distanceToSqr(anchor(e)) <= max * max;
+        return p.getPositionEyes(1.0F).squareDistanceTo(anchor(e)) <= max * max;
     }
 
     /** 玩家看得见它（原版视线判定：眼睛到眼睛之间没有挡视线的方块） */
@@ -106,6 +106,6 @@ public final class MercyRules {
 
     /** 玩家此刻能不能当处决者：活着、不是旁观、不在载具上、没睡觉 */
     public static boolean canAct(EntityPlayer p) {
-        return p.isEntityAlive() && !p.isSpectator() && !p.isRiding() && !p.isSleeping();
+        return p.isEntityAlive() && !p.isSpectator() && !p.isRiding() && !p.isPlayerSleeping();
     }
 }
