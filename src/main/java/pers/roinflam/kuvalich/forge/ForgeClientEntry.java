@@ -1,138 +1,91 @@
 package pers.roinflam.kuvalich.forge;
 
-import net.minecraft.client.particle.IParticleFactory;
-import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.renderer.entity.RenderLivingBase;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.color.ItemColors;
 import net.minecraft.client.renderer.entity.RenderPlayer;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
-import net.minecraftforge.client.event.RegisterColorHandlersEvent;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.client.event.RegisterShadersEvent;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.fml.common.eventhandler.EventBus;
+import net.minecraft.client.resources.IReloadableResourceManager;
+import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.item.Item;
+import net.minecraftforge.client.event.ColorHandlerEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import pers.roinflam.kuvalich.client.KuvaClient;
-import pers.roinflam.kuvalich.client.network.KuvaClientPackets;
 import pers.roinflam.kuvalich.client.KuvaHudLayers;
 import pers.roinflam.kuvalich.client.KuvaKeyMappings;
+import pers.roinflam.kuvalich.client.network.KuvaClientPackets;
 import pers.roinflam.kuvalich.config.KuvaConfigs;
-import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.forge.forward.client.ClientForwarders;
+import pers.roinflam.kuvalich.forge.forward.client.HudLayerHost;
+import pers.roinflam.kuvalich.forge.platform.KuvaSpawnEggItem;
+import pers.roinflam.kuvalich.mc112.command.client.ClientCommands;
+import pers.roinflam.kuvalich.mc112.util.ServerLifecycle;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
-import java.util.List;
-import java.util.function.Function;
+import java.util.Map;
 
 /**
- * Forge 客户端入口：MOD 总线上的客户端事件都在这里接，转给 {@link KuvaClient} 等通用的登记表。
- * 只在客户端由主类构造函数调 {@link #register}，专用服上不加载这个类。
+ * Forge 客户端入口：只在物理客户端由主类的预初始化调 {@link #init()}，专用服上不加载这个类。
+ * 1.12.2 没有 MOD 总线的那些登记事件，按时机分开：预初始化里能做的当场做，其余挂到初始化和物品染色事件上。
  */
 public final class ForgeClientEntry {
+
+    private static boolean initialized;
 
     private ForgeClientEntry() {
     }
 
-    public static void register(EventBus modBus) {
-        // 配置在构造函数里登记、构造完才加载，这里设上就赶得上第一次加载
+    public static synchronized void init() {
+        if (initialized) {
+            return;
+        }
+        initialized = true;
+        // 转发要赶在别的模组之前登记到 Forge 总线
+        ClientForwarders.register();
+        // 配置在预初始化里登记、之后才加载，这里设上就赶得上第一次加载
         KuvaConfigs.setClientListener((fileName, type) -> KuvaClient.onConfigEvent());
-        modBus.register(ForgeClientEntry.class);
         KuvaClientPackets.register();
+        HudLayerHost.install(KuvaHudLayers.all());
+        ClientCommands.init();
+        MinecraftForge.EVENT_BUS.register(ForgeClientEntry.class);
+        ServerLifecycle.listen(FMLInitializationEvent.class, e -> onInit());
     }
 
-    @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(KuvaClient::setup);
+    private static void onInit() {
+        for (KeyBinding key : KuvaKeyMappings.all()) {
+            ClientRegistry.registerKeyBinding(key);
+        }
+        Minecraft mc = Minecraft.getMinecraft();
+        Map<String, RenderPlayer> skins = mc.getRenderManager().getSkinMap();
+        for (Map.Entry<String, RenderPlayer> skin : skins.entrySet()) {
+            RenderPlayer renderer = skin.getValue();
+            KuvaClient.addPlayerLayers(renderer, "slim".equals(skin.getKey()), renderer::addLayer);
+        }
+        IResourceManager resources = mc.getResourceManager();
+        if (resources instanceof IReloadableResourceManager) {
+            IReloadableResourceManager reloadable = (IReloadableResourceManager) resources;
+            // 1.12.2：登记时当场跑一次重载
+            KuvaClient.reloadListeners((id, listener) -> reloadable.registerReloadListener(listener));
+        }
+        KuvaClient.setup();
         LogUtil.debug("赤毒玄骸模组客户端设置完成");
     }
 
+    /** 物品染色表在预初始化和初始化之间建好，建好时发这个事件。 */
     @SubscribeEvent
-    public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
-        KuvaClient.particleProviders(new KuvaClient.ParticleSink() {
-            @Override
-            public <T extends ParticleOptions> void registerSpriteSet(ParticleType<T> type,
-                                                                      Function<SpriteSet, IParticleFactory<T>> factory) {
-                event.registerSpriteSet(type, factory::apply);
-            }
-        });
-    }
-
-    @SubscribeEvent
-    public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
-        KuvaClient.itemColors(event::register);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
-        KuvaKeyMappings.all().forEach(event::register);
-    }
-
-    /**
-     * 表里是最终从下往上的先后。{@code registerBelowAll} 每次插到整张层表最前面，所以这一组倒着登记；
-     * 另两组按表的先后登记，插进去的位置就是表里的先后。
-     */
-    @SubscribeEvent
-    public static void onRegisterGuiOverlays(RegisterGuiOverlaysEvent event) {
-        List<KuvaHudLayers.Layer> layers = KuvaHudLayers.all();
-        for (int i = layers.size() - 1; i >= 0; i--) {
-            KuvaHudLayers.Layer layer = layers.get(i);
-            if (layer.anchor() == KuvaHudLayers.Anchor.BELOW_ALL) {
-                event.registerBelowAll(path(layer), overlay(layer));
+    public static void onItemColors(ColorHandlerEvent.Item event) {
+        ItemColors colors = event.getItemColors();
+        KuvaClient.itemColors(colors::registerItemColorHandler);
+        for (Item item : ForgeRegistries.ITEMS.getValuesCollection()) {
+            if (item instanceof KuvaSpawnEggItem && item.getRegistryName() != null
+                    && Reference.MOD_ID.equals(item.getRegistryName().getResourceDomain())) {
+                KuvaSpawnEggItem egg = (KuvaSpawnEggItem) item;
+                colors.registerItemColorHandler((stack, tintIndex) -> egg.getColor(tintIndex), egg);
             }
         }
-        for (KuvaHudLayers.Layer layer : layers) {
-            switch (layer.anchor()) {
-                case BELOW_CHAT -> event.registerBelow(VanillaGuiOverlay.CHAT_PANEL.id(), path(layer), overlay(layer));
-                case ABOVE_ALL -> event.registerAboveAll(path(layer), overlay(layer));
-                case BELOW_ALL -> {
-                }
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onRegisterShaders(RegisterShadersEvent event) {
-        KuvaClient.shaders((name, format, onLoaded) -> event.registerShader(
-                Services.client().createShader(event.getResourceProvider(), name, format), onLoaded));
-    }
-
-    @SubscribeEvent
-    public static void onRegisterTooltipFactories(RegisterClientTooltipComponentFactoriesEvent event) {
-        KuvaClient.tooltipFactories(event::register);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
-        KuvaClient.reloadListeners((id, listener) -> event.registerReloadListener(listener));
-    }
-
-    @SubscribeEvent
-    public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
-        for (String skin : event.getSkins()) {
-            RenderLivingBase<?, ?> renderer = event.getSkin(skin);
-            if (renderer instanceof RenderPlayer player) {
-                KuvaClient.addPlayerLayers(player, "slim".equals(skin), player::addLayer);
-            }
-        }
-    }
-
-    // 层 id 只带路径登记，命名空间由 Forge 取当前模组的；表里全是本模组的 id
-    private static String path(KuvaHudLayers.Layer layer) {
-        if (!Reference.MOD_ID.equals(layer.id().getNamespace())) {
-            throw new IllegalArgumentException("HUD 层只能用本模组的命名空间：" + layer.id());
-        }
-        return layer.id().getPath();
-    }
-
-    private static IGuiOverlay overlay(KuvaHudLayers.Layer layer) {
-        KuvaHudLayers.Painter painter = layer.painter();
-        return (gui, graphics, partialTick, width, height) -> painter.render(graphics, partialTick, width, height);
     }
 }

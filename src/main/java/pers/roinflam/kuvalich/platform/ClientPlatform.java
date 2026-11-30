@@ -76,6 +76,35 @@ public interface ClientPlatform {
     /** 画物品提示框，带上物品本身（别的模组改提示框外观时认得出是哪个物品）。1.12.2：没有提示框图片。 */
     void renderItemTooltip(GuiGraphics graphics, Font font, List<Component> lines, ItemStack stack, int mouseX, int mouseY);
 
+    // 自己画整块提示框时照原版的顺序发这四个事件给别的模组（Pre → Color → PostBackground → PostText）。
+    // 1.12.2：事件里的行是带 § 码的字符串，传的是给别的模组看的那份，它们改了也不影响自己画的。
+
+    /**
+     * 原版提示框画之前那个事件，坐标是鼠标位置。被取消返回 null；
+     * 否则返回别的模组改过之后的位置、屏幕尺寸、最大宽度和字体。
+     */
+    @Nullable
+    TooltipPlacement fireTooltipPre(ItemStack stack, List<String> lines, int mouseX, int mouseY,
+                                    int screenWidth, int screenHeight, int maxWidth, Font font);
+
+    /** 定配色。{@code x}、{@code y} 是文字区左上角（不含 3 像素内边距和边框）。返回别的模组改过之后的颜色。 */
+    TooltipColors fireTooltipColor(ItemStack stack, List<String> lines, int x, int y, Font font, TooltipColors original);
+
+    /** 背景和边框画完。{@code width}、{@code height} 是文字区的宽高。 */
+    void fireTooltipPostBackground(ItemStack stack, List<String> lines, int x, int y, Font font, int width, int height);
+
+    /** 文字画完。 */
+    void fireTooltipPostText(ItemStack stack, List<String> lines, int x, int y, Font font, int width, int height);
+
+    @Desugar
+    record TooltipPlacement(int x, int y, int screenWidth, int screenHeight, int maxWidth, Font font) {
+    }
+
+    /** ARGB。原版默认 0xF0100010、0x505000FF、0x5028007F。 */
+    @Desugar
+    record TooltipColors(int background, int borderStart, int borderEnd) {
+    }
+
     /**
      * @param name         翻译键
      * @param defaultKey   默认键（1.12.2：LWJGL 2 键码）
