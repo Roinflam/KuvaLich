@@ -163,13 +163,13 @@ public class DynamicAttributeManager {
     private static boolean modifiersIntact(@Nonnull EntityLivingBase entity, @Nonnull DynamicAttributeInstance instance) {
         DynamicAttribute attribute = instance.getAttribute();
         for (Map.Entry<IAttribute, DynamicAttribute.ModifierConfig> entry : attribute.getModifierConfigs().entrySet()) {
-            IAttributeInstance attrInstance = entity.getAttribute(entry.getKey());
+            IAttributeInstance attrInstance = entity.getEntityAttribute(entry.getKey());
             if (attrInstance == null) continue;
 
             AttributeModifier existing = attrInstance.getModifier(getModifierUUID(attribute.getRegistryName(), entry.getKey()));
             DynamicAttribute.ModifierConfig config = entry.getValue();
             if (existing == null
-                    || existing.getOperation() != config.operation
+                    || existing.getOperation() != config.operation.id()
                     || Double.compare(existing.getAmount(), config.calculate(instance.getAmplifier())) != 0) {
                 return false;
             }
@@ -331,7 +331,7 @@ public class DynamicAttributeManager {
             IAttribute targetAttr = entry.getKey();
             DynamicAttribute.ModifierConfig config = entry.getValue();
 
-            IAttributeInstance attrInstance = entity.getAttribute(targetAttr);
+            IAttributeInstance attrInstance = entity.getEntityAttribute(targetAttr);
             if (attrInstance == null) continue;
 
             UUID modifierId = getModifierUUID(attribute.getRegistryName(), targetAttr);
@@ -350,10 +350,10 @@ public class DynamicAttributeManager {
                     modifierId,
                     MODIFIER_NAME_PREFIX + attribute.getRegistryName(),
                     finalValue,
-                    config.operation
+                    config.operation.id()
             );
 
-            attrInstance.addPermanentModifier(newModifier);
+            attrInstance.applyModifier(newModifier);
         }
     }
 
@@ -367,7 +367,7 @@ public class DynamicAttributeManager {
         DynamicAttribute attribute = instance.getAttribute();
 
         for (IAttribute targetAttr : attribute.getModifierConfigs().keySet()) {
-            IAttributeInstance attrInstance = entity.getAttribute(targetAttr);
+            IAttributeInstance attrInstance = entity.getEntityAttribute(targetAttr);
             if (attrInstance == null) continue;
 
             UUID modifierId = getModifierUUID(attribute.getRegistryName(), targetAttr);
@@ -401,12 +401,36 @@ public class DynamicAttributeManager {
     private static UUID getModifierUUID(String attributeName, IAttribute targetAttr) {
         // 使用命名空间作为前缀，确保唯一性
         String namespace = "kuvalich:dynamic_attribute:";
-        String fullName = namespace + attributeName + ":" + targetAttr.getDescriptionId();
+        String fullName = namespace + attributeName + ":" + descriptionId(targetAttr);
 
         // 使用UUID.nameUUIDFromBytes生成确定性UUID，结果缓存，避免重复算MD5
         // 相同的输入永远生成相同的UUID
         return MODIFIER_UUID_CACHE.computeIfAbsent(fullName,
                 key -> UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    // 1.12.2：属性没有 descriptionId，按 1.20.1 的写法对回去，算出来的 UUID 才和 1.20.1 逐个相同。
+    // 别的模组的属性对不上就用 1.12.2 的名字，只要求自己前后一致。
+    private static final Map<String, String> DESCRIPTION_IDS = new HashMap<>();
+
+    static {
+        DESCRIPTION_IDS.put("generic.maxHealth", "attribute.name.generic.max_health");
+        DESCRIPTION_IDS.put("generic.followRange", "attribute.name.generic.follow_range");
+        DESCRIPTION_IDS.put("generic.knockbackResistance", "attribute.name.generic.knockback_resistance");
+        DESCRIPTION_IDS.put("generic.movementSpeed", "attribute.name.generic.movement_speed");
+        DESCRIPTION_IDS.put("generic.flyingSpeed", "attribute.name.generic.flying_speed");
+        DESCRIPTION_IDS.put("generic.attackDamage", "attribute.name.generic.attack_damage");
+        DESCRIPTION_IDS.put("generic.attackSpeed", "attribute.name.generic.attack_speed");
+        DESCRIPTION_IDS.put("generic.armor", "attribute.name.generic.armor");
+        DESCRIPTION_IDS.put("generic.armorToughness", "attribute.name.generic.armor_toughness");
+        DESCRIPTION_IDS.put("generic.luck", "attribute.name.generic.luck");
+        DESCRIPTION_IDS.put("generic.reachDistance", "forge.block_reach");
+        DESCRIPTION_IDS.put("kuvalich.entity_reach", "forge.entity_reach");
+    }
+
+    private static String descriptionId(IAttribute attribute) {
+        String id = DESCRIPTION_IDS.get(attribute.getName());
+        return id != null ? id : attribute.getName();
     }
 
     /**
@@ -415,7 +439,7 @@ public class DynamicAttributeManager {
      */
     @SubscribeEvent(order = 6)
     public static void onPlayerTick(PlayerTickEvent.Pre event) {
-        if (event.getEntity().level().isClientSide()) {
+        if (event.getEntity().world.isRemote) {
             return;
         }
 
@@ -431,7 +455,7 @@ public class DynamicAttributeManager {
         EntityLivingBase entity = event.getEntity();
 
         // 跳过玩家（玩家由onPlayerTick处理）
-        if (entity.level().isClientSide() || entity instanceof net.minecraft.entity.player.EntityPlayer) {
+        if (entity.world.isRemote || entity instanceof net.minecraft.entity.player.EntityPlayer) {
             return;
         }
 
@@ -453,7 +477,7 @@ public class DynamicAttributeManager {
     @SubscribeEvent(priority = EventPriority.LOWEST, order = 7)
     public static void onLivingDeath(LivingDeathEvent event) {
         EntityLivingBase entity = event.getEntity();
-        if (entity == null || entity.level().isClientSide()) {
+        if (entity == null || entity.world.isRemote) {
             return;
         }
         clearAll(entity);
@@ -469,7 +493,7 @@ public class DynamicAttributeManager {
      */
     @SubscribeEvent(order = 4)
     public static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
-        if (event.getLevel().isClientSide()) {
+        if (event.getLevel().isRemote) {
             return;
         }
         if (event.getEntity() instanceof EntityLivingBase living) {
@@ -495,7 +519,7 @@ public class DynamicAttributeManager {
      */
     @SubscribeEvent(order = 2)
     public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide()) {
+        if (event.getLevel().isRemote) {
             return;
         }
         if (!(event.getEntity() instanceof EntityLivingBase living)) {
@@ -523,7 +547,7 @@ public class DynamicAttributeManager {
     private static void purgeStaleModifiers(@Nonnull EntityLivingBase entity) {
         int removed = 0;
         for (Map.Entry<IAttribute, List<UUID>> entry : TrackedModifiers.INDEX.entrySet()) {
-            IAttributeInstance attrInstance = entity.getAttribute(entry.getKey());
+            IAttributeInstance attrInstance = entity.getEntityAttribute(entry.getKey());
             if (attrInstance == null) {
                 continue;
             }
@@ -536,7 +560,7 @@ public class DynamicAttributeManager {
             }
         }
         if (removed > 0) {
-            LogUtil.debug("[动态属性] 实体 " + entity.getName().getString() + " 加载时清理了 " + removed + " 个残留修饰符");
+            LogUtil.debug("[动态属性] 实体 " + entity.getName() + " 加载时清理了 " + removed + " 个残留修饰符");
         }
     }
 

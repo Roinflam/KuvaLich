@@ -4,7 +4,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.ai.attributes.IAttribute;
-import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.SharedMonsterAttributes;
 import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -182,9 +181,9 @@ public class DynamicAttributes {
                     return;
                 }
 
-                List<EntityLivingBase> nearbyEntities = entity.level().getEntitiesWithinAABB(
+                List<EntityLivingBase> nearbyEntities = entity.world.getEntitiesWithinAABB(
                         EntityLivingBase.class,
-                        entity.getEntityBoundingBox().inflate(24),
+                        entity.getEntityBoundingBox().grow(24),
                         e -> e.isEntityAlive() && !e.equals(entity)
                 );
 
@@ -193,10 +192,10 @@ public class DynamicAttributes {
                 }
 
                 EntityLivingBase target = nearbyEntities.stream()
-                        .filter(e -> e.getType().equals(entity.getType()))
-                        .min(Comparator.comparingDouble(entity::distanceToSqr))
+                        .filter(e -> e.getClass() == entity.getClass())
+                        .min(Comparator.comparingDouble(entity::getDistanceSq))
                         .orElseGet(() -> nearbyEntities.stream()
-                                .min(Comparator.comparingDouble(entity::distanceToSqr))
+                                .min(Comparator.comparingDouble(entity::getDistanceSq))
                                 .orElse(null));
 
                 if (target != null) {
@@ -313,7 +312,7 @@ public class DynamicAttributes {
         @SubscribeEvent(order = 8)
         public static void onLivingHurt(LivingHurtEvent event) {
             EntityLivingBase victim = event.getEntity();
-            if (victim == null || victim.level().isClientSide()) {
+            if (victim == null || victim.world.isRemote) {
                 return;
             }
 
@@ -352,13 +351,13 @@ public class DynamicAttributes {
          * 穿刺：<b>攻击方</b>身上挂着穿刺时，它造成的伤害降低
          *
          * <p>2026-09-25 改方向：原先判的是受击方（挂穿刺的目标被生物近战打中时减伤），
-         * 玩家给怪挂上穿刺反而削弱自己的近战。现在看伤害归属者（{@code getEntity()}，
+         * 玩家给怪挂上穿刺反而削弱自己的近战。现在看伤害归属者（{@code getTrueSource()}，
          * 含它射出的箭、火球等），与原作「穿刺削弱敌人输出」一致；没有归属者的伤害（摔落、DoT）不受影响。</p>
          *
          * @param event 生物受伤事件
          */
         private static void applyPuncture(LivingHurtEvent event) {
-            if (!(event.getSource().getEntity() instanceof EntityLivingBase attacker)) {
+            if (!(event.getSource().getTrueSource() instanceof EntityLivingBase attacker)) {
                 return;
             }
             // 溅射以主目标最终伤害为基数：主目标那一下（本监听器 NORMAL 先于 WeaponCombatHandler 的 LOWEST）
@@ -378,7 +377,7 @@ public class DynamicAttributes {
          * 辐射：<b>攻击方</b>带辐射且打的是同类型生物时增伤
          * 等价于旧 {@code onAttack}（那里绑定的是攻击方的 UUID，不是受击方）
          *
-         * <p>旧代码把 {@code event.getSource().getEntity()} 直接强转成 LivingEntity，
+         * <p>旧代码把 {@code event.getSource().getTrueSource()} 直接强转成 LivingEntity，
          * 只因为它一定等于当初绑定的那个 LivingEntity 才没炸；
          * 静态监听器没有这层保证，这里必须用 instanceof 兜住（箭矢、TNT 等非生物伤害源）。</p>
          *
@@ -386,11 +385,11 @@ public class DynamicAttributes {
          * @param victim 受击方
          */
         private static void applyRadiation(LivingHurtEvent event, EntityLivingBase victim) {
-            Entity sourceEntity = event.getSource().getEntity();
+            Entity sourceEntity = event.getSource().getTrueSource();
             if (!(sourceEntity instanceof EntityLivingBase attacker)) {
                 return;
             }
-            if (!victim.getType().equals(attacker.getType())) {
+            if (victim.getClass() != attacker.getClass()) {
                 return;
             }
             int level = DynamicAttributeManager.getAmplifier(attacker, RADIATION);

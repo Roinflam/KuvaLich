@@ -18,6 +18,6 @@ public final class WarframeEffectHandler {
     }
 
     public static void onLivingDrops(LivingDropsEvent evt) {
-        WarframeEffects.applyDrops(evt.getEntity(), evt.getSource(), evt.getDrops());
+        WarframeEffects.applyDrops(evt.getEntityLiving(), evt.getSource(), evt.getDrops());
     }
 }

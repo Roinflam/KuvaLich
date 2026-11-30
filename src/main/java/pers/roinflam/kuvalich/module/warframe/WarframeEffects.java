@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.module.warframe;
 
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.entity.EntityList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.DamageSource;
@@ -18,11 +18,12 @@ import net.minecraft.item.ItemElytra;
 import net.minecraft.item.ItemFishingRod;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.item.ItemBow;
 import net.minecraft.item.ItemShears;
 import net.minecraft.item.ItemShield;
-import net.minecraft.world.item.TieredItem;
-import net.minecraft.world.item.TridentItem;
+import net.minecraft.item.ItemHoe;
+import net.minecraft.item.ItemSword;
+import net.minecraft.item.ItemTool;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -116,7 +117,7 @@ public class WarframeEffects {
 
     @SubscribeEvent(order = 1)
     public static void onEntityJoinLevel(@Nonnull EntityJoinLevelEvent evt) {
-        if (!evt.getLevel().isClientSide() && evt.getEntity() instanceof EntityPlayer) {
+        if (!evt.getLevel().isRemote && evt.getEntity() instanceof EntityPlayer) {
             // 预留位置：可以在这里初始化玩家数据
         }
     }
@@ -129,10 +130,10 @@ public class WarframeEffects {
      */
     @SubscribeEvent(order = 5)
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity().level().isClientSide()) return;
+        if (event.getEntity().world.isRemote) return;
         if (!(event.getEntity() instanceof EntityPlayerMP player)) return;
 
-        player.getServer().execute(() -> {
+        player.getServer().addScheduledTask(() -> {
             WarframeModuleSyncPacket.syncToPlayer(player);
         });
     }
@@ -146,10 +147,10 @@ public class WarframeEffects {
      */
     @SubscribeEvent(priority = EventPriority.LOW, order = 1)
     public static void onPlayerClone(PlayerEvent.Clone event) {
-        if (event.getEntity().level().isClientSide()) return;
+        if (event.getEntity().world.isRemote) return;
         if (!(event.getEntity() instanceof EntityPlayerMP player)) return;
 
-        player.getServer().execute(() -> {
+        player.getServer().addScheduledTask(() -> {
             WarframeModuleSyncPacket.syncToPlayer(player);
         });
     }
@@ -164,7 +165,7 @@ public class WarframeEffects {
      */
     @SubscribeEvent(priority = EventPriority.LOWEST, order = 2)
     public static void onLivingDamage(LivingDamageEvent.Pre evt) {
-        if (!evt.getEntity().level().isClientSide()) {
+        if (!evt.getEntity().world.isRemote) {
             DamageSource damageSource = evt.getSource();
 
             // 情况1：玩家受伤
@@ -183,12 +184,12 @@ public class WarframeEffects {
                 cooldownTicks.put(player.getUniqueID(), cooldown);
 
                 // 各种抗性
-                if (damageSource.is(pers.roinflam.kuvalich.mc112.damage.DamageTags.IS_FIRE)) {
+                if (pers.roinflam.kuvalich.mc112.damage.DamageTags.is(damageSource, pers.roinflam.kuvalich.mc112.damage.DamageTags.IS_FIRE)) {
                     double damageMultiplier = attributes.getOrDefault("fireProtection", 1.0);
                     evt.setAmount((float) (evt.getAmount() * damageMultiplier));
                 }
 
-                if (damageSource.is(pers.roinflam.kuvalich.mc112.damage.DamageTags.IS_LIGHTNING)) {
+                if (pers.roinflam.kuvalich.mc112.damage.DamageTags.is(damageSource, pers.roinflam.kuvalich.mc112.damage.DamageTags.IS_LIGHTNING)) {
                     double damageMultiplier = attributes.getOrDefault("electricProtection", 1.0);
                     evt.setAmount((float) (evt.getAmount() * damageMultiplier));
                 }
@@ -198,7 +199,7 @@ public class WarframeEffects {
                     evt.setAmount((float) (evt.getAmount() * damageMultiplier));
                 }
 
-                if (damageSource.is(pers.roinflam.kuvalich.mc112.damage.DamageTags.IS_FALL)) {
+                if (pers.roinflam.kuvalich.mc112.damage.DamageTags.is(damageSource, pers.roinflam.kuvalich.mc112.damage.DamageTags.IS_FALL)) {
                     double damageMultiplier = attributes.getOrDefault("fallProtection", 1.0);
                     evt.setAmount((float) (evt.getAmount() * damageMultiplier));
                 }
@@ -234,7 +235,7 @@ public class WarframeEffects {
 
     @SubscribeEvent(order = 1)
     public static void onLivingJump(LivingEvent.LivingJumpEvent evt) {
-        if (!evt.getEntity().level().isClientSide() && evt.getEntity() instanceof EntityPlayer) {
+        if (!evt.getEntity().world.isRemote && evt.getEntity() instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) evt.getEntity();
 
             HashMap<String, Double> attributes = WarframeModuleHandler.getCachedAttributes(player);
@@ -245,16 +246,12 @@ public class WarframeEffects {
             if (jumpBoostObj != null && jumpBoostObj != 0.0) {
                 double jumpBoost = jumpBoostObj;
 
-                player.setDeltaMovement(
-                        player.getDeltaMovement().x,
-                        player.getDeltaMovement().y * Math.sqrt(1.0 + jumpBoost),
-                        player.getDeltaMovement().z
-                );
+                player.motionY = player.motionY * Math.sqrt(1.0 + jumpBoost);
 
                 if (player instanceof EntityPlayerMP) {
                     EntityPlayerMP serverPlayer = (EntityPlayerMP) player;
-                    serverPlayer.connection.send(
-                            new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player)
+                    serverPlayer.connection.sendPacket(
+                            new net.minecraft.network.play.server.SPacketEntityVelocity(player)
                     );
                 }
             }
@@ -306,7 +303,7 @@ public class WarframeEffects {
      * @param drops  这次的掉落，就地增删
      */
     public static void applyDrops(EntityLivingBase victim, DamageSource source, Collection<EntityItem> drops) {
-        if (victim.level().isClientSide()) {
+        if (victim.world.isRemote) {
             return;
         }
         if (!(victim instanceof EntityAnimal || victim instanceof EntityMob || isCustomNpc(victim))) {
@@ -314,7 +311,7 @@ public class WarframeEffects {
         }
         Entity lastHit = source.getTrueSource();
         EntityPlayer player;
-        if (Services.entityData().get(victim).hasUUID(LOOT_OWNER_KEY)) {
+        if (Services.entityData().get(victim).hasUniqueId(LOOT_OWNER_KEY)) {
             // 掉落归属玩家：按他的词条算，不看最后一击是谁；他不在线就不乘
             player = lootOwner(victim);
             if (player == null) {
@@ -445,16 +442,16 @@ public class WarframeEffects {
                 int give = Math.min(left, perStack);
                 ItemStack piece = proto.copy();
                 piece.setCount(give);
-                EntityItem extra = new EntityItem(template.level(),
-                        template.getX(), template.getY(), template.getZ(), piece);
-                extra.setDefaultPickUpDelay();
+                EntityItem extra = new EntityItem(template.world,
+                        template.posX, template.posY, template.posZ, piece);
+                extra.setDefaultPickupDelay();
                 spilled.add(extra);
                 left -= give;
             }
         }
 
-        // Forge 在事件返回 false 之后会 drops.forEach(level::addFreshEntity)，
-        // 所以加进这个集合的新实体照常生成，不需要自己 addFreshEntity。
+        // Forge 在事件返回 false 之后会把 drops 逐个 world.spawnEntity，
+        // 所以加进这个集合的新实体照常生成，不需要自己 spawnEntity。
         drops.addAll(spilled);
         drops.removeIf(drop -> drop.getItem().isEmpty());
     }
@@ -500,11 +497,11 @@ public class WarframeEffects {
      * @return 在线的那个玩家；不在线返回 null
      */
     private static EntityPlayer lootOwner(Entity victim) {
-        UUID owner = Services.entityData().get(victim).getUUID(LOOT_OWNER_KEY);
+        UUID owner = Services.entityData().get(victim).getUniqueId(LOOT_OWNER_KEY);
         if (victim.getServer() == null) {
             return null;
         }
-        return victim.getServer().getPlayerList().getPlayer(owner);
+        return victim.getServer().getPlayerList().getPlayerByUUID(owner);
     }
 
     /**
@@ -518,7 +515,7 @@ public class WarframeEffects {
      */
     private static boolean isCustomNpc(Entity entity) {
         if (entity == null) { return false; }
-        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        ResourceLocation id = EntityList.getKey(entity);
         return id != null && CUSTOM_NPC_NAMESPACE.equals(id.getResourceDomain());
     }
 
@@ -554,9 +551,11 @@ public class WarframeEffects {
         return item instanceof ItemArmor
                 || item instanceof ItemElytra
                 || item instanceof ItemShield
-                || item instanceof TieredItem
-                || item instanceof ProjectileWeaponItem
-                || item instanceof TridentItem
+                // 1.12.2 没有有阶物品的公共基类、没有弩和三叉戟：剑、工具、锄分开认，弓只有 ItemBow
+                || item instanceof ItemSword
+                || item instanceof ItemTool
+                || item instanceof ItemHoe
+                || item instanceof ItemBow
                 || item instanceof ItemShears
                 || item instanceof ItemFishingRod;
     }
@@ -587,7 +586,7 @@ public class WarframeEffects {
 
     @SubscribeEvent(order = 1)
     public static void onLivingHeal(LivingHealEvent evt) {
-        if (!evt.getEntity().level().isClientSide() && evt.getEntity() instanceof EntityPlayer) {
+        if (!evt.getEntity().world.isRemote && evt.getEntity() instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) evt.getEntity();
 
             HashMap<String, Double> attributes = WarframeModuleHandler.getCachedAttributes(player);
@@ -633,7 +632,7 @@ public class WarframeEffects {
      * 应用固定生命值上限（覆盖所有其他生命值加成）
      */
     private static void applyFixedHealthCap(EntityPlayer player, double fixedHealth) {
-        IAttributeInstance maxHealthAttribute = player.getAttribute(SharedMonsterAttributes.MAX_HEALTH);
+        IAttributeInstance maxHealthAttribute = player.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH);
         if (maxHealthAttribute == null) return;
 
         AttributeModifier oldModifier = maxHealthAttribute.getModifier(FIXED_HEALTH_MODIFIER_UUID);
@@ -650,10 +649,10 @@ public class WarframeEffects {
                     FIXED_HEALTH_MODIFIER_UUID,
                     "Warframe Fixed Health Cap",
                     operation,
-                    Operation.ADDITION
+                    Operation.ADDITION.id()
             );
 
-            maxHealthAttribute.addPermanentModifier(newModifier);
+            maxHealthAttribute.applyModifier(newModifier);
 
             if (player.getHealth() > cappedHealth) {
                 player.setHealth((float) cappedHealth);
@@ -665,7 +664,7 @@ public class WarframeEffects {
      * 应用固定护甲上限（覆盖所有其他护甲加成）
      */
     private static void applyFixedArmorCap(EntityPlayer player, double fixedArmor) {
-        IAttributeInstance armorAttribute = player.getAttribute(SharedMonsterAttributes.ARMOR);
+        IAttributeInstance armorAttribute = player.getEntityAttribute(SharedMonsterAttributes.ARMOR);
         if (armorAttribute == null) return;
 
         AttributeModifier oldModifier = armorAttribute.getModifier(FIXED_ARMOR_MODIFIER_UUID);
@@ -675,17 +674,17 @@ public class WarframeEffects {
 
         if (fixedArmor > 0) {
             double cappedArmor = Math.max(0.0, fixedArmor);
-            double currentTotalArmor = armorAttribute.getValue();
+            double currentTotalArmor = armorAttribute.getAttributeValue();
             double operation = cappedArmor - currentTotalArmor;
 
             AttributeModifier newModifier = new AttributeModifier(
                     FIXED_ARMOR_MODIFIER_UUID,
                     "Warframe Fixed Armor Cap",
                     operation,
-                    Operation.ADDITION
+                    Operation.ADDITION.id()
             );
 
-            armorAttribute.addPermanentModifier(newModifier);
+            armorAttribute.applyModifier(newModifier);
         }
     }
 
@@ -705,12 +704,12 @@ public class WarframeEffects {
 
     @SubscribeEvent(order = 1)
     public static void onPlayerTick(@Nonnull PlayerTickEvent.Pre evt) {
-        if (!evt.getEntity().level().isClientSide()) {
+        if (!evt.getEntity().world.isRemote) {
             @Nonnull EntityPlayer player = evt.getEntity();
             if (player.isEntityAlive()) {
 
                 // ═══ 每秒：护盾恢复 ═══
-                if (player.level().getTotalWorldTime() % 20 == 0) {
+                if (player.world.getTotalWorldTime() % 20 == 0) {
                     if (cooldownTicks.containsKey(player.getUniqueID())) {
                         if (cooldownTicks.get(player.getUniqueID()) > 1) {
                             cooldownTicks.put(player.getUniqueID(),
@@ -757,7 +756,7 @@ public class WarframeEffects {
                 }
 
                 // ═══ 每0.25秒：属性效果 + 战甲模组同步 + 固定上限 ═══
-                if (player.level().getTotalWorldTime() % 5 == 0) {
+                if (player.world.getTotalWorldTime() % 5 == 0) {
                     HashMap<String, Double> attributes = WarframeModuleHandler.getCachedAttributes(player);
                     WarframeModuleHandler.applyWarframeKillStackEffects(player, attributes);
 
@@ -766,7 +765,7 @@ public class WarframeEffects {
                     if (fixedHealth > 0) {
                         applyFixedHealthCap(player, fixedHealth);
                     } else {
-                        IAttributeInstance maxHealthAttribute = player.getAttribute(SharedMonsterAttributes.MAX_HEALTH);
+                        IAttributeInstance maxHealthAttribute = player.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH);
                         if (maxHealthAttribute != null) {
                             AttributeModifier oldModifier = maxHealthAttribute.getModifier(FIXED_HEALTH_MODIFIER_UUID);
                             if (oldModifier != null) {
@@ -792,7 +791,7 @@ public class WarframeEffects {
                     if (fixedArmor > 0) {
                         applyFixedArmorCap(player, fixedArmor);
                     } else {
-                        IAttributeInstance armorAttribute = player.getAttribute(SharedMonsterAttributes.ARMOR);
+                        IAttributeInstance armorAttribute = player.getEntityAttribute(SharedMonsterAttributes.ARMOR);
                         if (armorAttribute != null) {
                             AttributeModifier oldModifier = armorAttribute.getModifier(FIXED_ARMOR_MODIFIER_UUID);
                             if (oldModifier != null) {
@@ -862,7 +861,7 @@ public class WarframeEffects {
         cooldownTicks.remove(uuid);
         WarframeModuleHandler.cleanupCache(uuid);
 
-        if (evt.getEntity().level().isClientSide()) {
+        if (evt.getEntity().world.isRemote) {
             // 客户端：清理同步缓存
             WarframeModuleHandler.clearClientCache();
             KillStackManager.clearClientStacks();

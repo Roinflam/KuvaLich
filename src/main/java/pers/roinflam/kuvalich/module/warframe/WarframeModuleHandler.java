@@ -226,7 +226,7 @@ public class WarframeModuleHandler {
      */
     public static HashMap<String, Double> getCachedAttributes(EntityPlayer player) {
         // 客户端：使用同步包缓存数据
-        if (player.level().isClientSide()) {
+        if (player.world.isRemote) {
             HashMap<String, Double> cached = clientBaseAttrCache;
             if (cached != null) {
                 return new HashMap<>(cached);
@@ -381,7 +381,7 @@ public class WarframeModuleHandler {
      * @param attributes 属性Map（会被原地修改）
      */
     public static void applyWarframeKillStackEffects(EntityPlayer player, HashMap<String, Double> attributes) {
-        if (player.level().isClientSide()) {
+        if (player.world.isRemote) {
             // 客户端：使用同步包缓存的叠层数据
             applyKillStackEffectsInternal(attributes,
                     type -> getClientKillStacks(type));

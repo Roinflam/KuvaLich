@@ -34,11 +34,11 @@ public class EndoDropHandler {
     @SubscribeEvent(order = 2)
     public static void onLivingDeath(@Nonnull LivingDeathEvent event) {
         if (!ModuleLevelHelper.isLevelSystemEnabled()) { return; }
-        if (event.getEntity().level().isClientSide()) { return; }
+        if (event.getEntity().world.isRemote) { return; }
         if (!(event.getEntity() instanceof EntityMob)) { return; }
 
         // 击杀者必须是LivingEntity（玩家、女仆、铁傀儡等均可）
-        if (!(event.getSource().getEntity() instanceof EntityLivingBase killer)) { return; }
+        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase killer)) { return; }
 
         // 击杀者主手必须持有已开光的武器
         ItemStack weapon = killer.getHeldItemMainhand();
@@ -55,9 +55,9 @@ public class EndoDropHandler {
 
         // 掉落内融核心（在被击杀怪物的位置）
         ItemStack endoStack = new ItemStack(KuvaLichItems.ENDO.get(), amount);
-        WorldServer level = (WorldServer) event.getEntity().level();
+        WorldServer level = (WorldServer) event.getEntity().world;
         EntityItem entityItem = new EntityItem(level,
-                event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), endoStack);
+                event.getEntity().posX, event.getEntity().posY, event.getEntity().posZ, endoStack);
         level.spawnEntity(entityItem);
     }
 }

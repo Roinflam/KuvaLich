@@ -65,7 +65,7 @@ public final class ModuleLevelHelper {
     public static void setModuleLevel(ItemStack moduleStack, int level) {
         if (moduleStack == null || moduleStack.isEmpty()) { return; }
         int clampedLevel = Math.max(1, Math.min(level, getMaxLevel()));
-        KuvaItemData.updateSub(moduleStack, MODULE_TAG, t -> t.putInt(LEVEL_KEY, clampedLevel));
+        KuvaItemData.updateSub(moduleStack, MODULE_TAG, t -> t.setInteger(LEVEL_KEY, clampedLevel));
     }
 
     /**

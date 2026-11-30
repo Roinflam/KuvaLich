@@ -216,7 +216,7 @@ public class KillStackManager {
      * 玩家击杀时添加叠层
      */
     public static void addStack(EntityPlayer player, StackType stackType) {
-        if (player == null || player.level().isClientSide()) {
+        if (player == null || player.world.isRemote) {
             return;
         }
 
@@ -249,7 +249,7 @@ public class KillStackManager {
         //    很容易先去怀疑同步包、怀疑 NBT、绕一大圈才想到是读取入口选错了。
         //    客户端的战甲叠层其实一直都有（WarframeModuleHandler.clientSyncedKillStacks），
         //    只是存在另一条独立的镜像通道里。现在这个方法覆盖全部 20 种类型。
-        if (player.level().isClientSide()) {
+        if (player.world.isRemote) {
             int[] mirror = CLIENT_WEAPON_STACKS.get(player.getUniqueID());
             if (mirror != null) {
                 for (int i = 0; i < WEAPON_STACK_TYPES.length; i++) {
@@ -367,7 +367,7 @@ public class KillStackManager {
      */
     @SubscribeEvent(order = 2)
     public static void onPlayerTick(PlayerTickEvent.Pre evt) {
-        if (evt.getEntity().level().isClientSide()) {
+        if (evt.getEntity().world.isRemote) {
             return;
         }
 

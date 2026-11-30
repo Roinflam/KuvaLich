@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.dynamicattribute;
 
 import net.minecraft.entity.ai.attributes.IAttribute;
-import net.minecraft.entity.ai.attributes.AttributeModifier;
+import pers.roinflam.kuvalich.mc112.attr.Operation;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
