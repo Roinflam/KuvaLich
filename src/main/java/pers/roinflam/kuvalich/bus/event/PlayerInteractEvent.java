@@ -7,7 +7,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.bus.ICancellableEvent;
 
@@ -49,7 +48,7 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
     }
 
     public World getLevel() {
-        return getEntity().level();
+        return getEntity().world;
     }
 
     /** Forge：PlayerInteractEvent.EntityInteractSpecific；NeoForge 1.21.1：PlayerInteractEvent.EntityInteractSpecific。 */
@@ -91,14 +90,18 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
     /** Forge：PlayerInteractEvent.RightClickBlock；NeoForge 1.21.1：PlayerInteractEvent.RightClickBlock。 */
     public static class RightClickBlock extends PlayerInteractEvent implements ICancellableEvent {
 
-        private final BlockHitResult hitVec;
+        @Nullable
+        private final Vec3d hitVec;
 
-        public RightClickBlock(EntityPlayer player, EnumHand hand, BlockPos pos, BlockHitResult hitVec) {
-            super(player, hand, pos, hitVec.getDirection());
+        // 1.12.2：没有 BlockHitResult，点中的面和位置分开给；位置是世界坐标，取不到时为 null
+        public RightClickBlock(EntityPlayer player, EnumHand hand, BlockPos pos, @Nullable EnumFacing face,
+                               @Nullable Vec3d hitVec) {
+            super(player, hand, pos, face);
             this.hitVec = hitVec;
         }
 
-        public BlockHitResult getHitVec() {
+        @Nullable
+        public Vec3d getHitVec() {
             return hitVec;
         }
     }

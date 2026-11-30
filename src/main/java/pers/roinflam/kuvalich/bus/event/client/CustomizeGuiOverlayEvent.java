@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.bus.event.client;
 
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import net.minecraft.client.gui.components.LerpingBossEvent;
+import net.minecraft.client.gui.BossInfoClient;
 import pers.roinflam.kuvalich.bus.Event;
 import pers.roinflam.kuvalich.bus.ICancellableEvent;
 
@@ -15,7 +15,7 @@ public abstract class CustomizeGuiOverlayEvent extends Event {
     /** 每条 Boss 血条画之前发一次。取消就不画这一条，下一条照样往下挪 {@link #getIncrement()}。 */
     public abstract static class BossEventProgress extends CustomizeGuiOverlayEvent implements ICancellableEvent {
 
-        public abstract LerpingBossEvent getBossEvent();
+        public abstract BossInfoClient getBossEvent();
 
         public abstract int getY();
 

@@ -10,12 +10,13 @@ import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.world.inventory.RequiemMenuLogoutGuard;
 
 /**
- * 下线时赶在部分混合端服务端收光标之前处理安魂界面，见 {@link RequiemMenuLogoutGuard}。Mojmap 名，由 Mixin 重映射
+ * 下线时赶在部分混合端服务端收光标之前处理安魂界面，见 {@link RequiemMenuLogoutGuard}。MCP 名，由 Mixin 重映射。
+ * 1.12.2 纯 Forge 下 playerLoggedOut 第一句就发下线事件、比存档早，事件那边已经够了；这处只给混合端兜底，挂不上不要紧
  */
 @Mixin(PlayerList.class)
 public abstract class MixinPlayerListRemove {
 
-    @Inject(method = "remove(Lnet/minecraft/server/level/ServerPlayer;)V", at = @At("HEAD"))
+    @Inject(method = "playerLoggedOut(Lnet/minecraft/entity/player/EntityPlayerMP;)V", at = @At("HEAD"))
     private void kuvalich$beforeRemove(EntityPlayerMP player, CallbackInfo ci) {
         // 这里抛出去整个移除就断了，人会一直挂在在线名单里
         try {

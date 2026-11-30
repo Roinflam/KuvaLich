@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.bus.event;
 
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.world.entity.MobSpawnType;
+import pers.roinflam.kuvalich.mc112.entity.MobSpawnType;
 import net.minecraft.tileentity.MobSpawnerBaseLogic;
 import net.minecraft.world.WorldServer;
 
@@ -56,7 +56,7 @@ public abstract class MobSpawnEvent extends EntityEvent {
         private Result result = Result.DEFAULT;
 
         public PositionCheck(EntityLiving mob, WorldServer level, MobSpawnType spawnType, @Nullable MobSpawnerBaseLogic spawner) {
-            super(mob, level, mob.getX(), mob.getY(), mob.getZ());
+            super(mob, level, mob.posX, mob.posY, mob.posZ);
             this.spawnType = spawnType;
             this.spawner = spawner;
         }

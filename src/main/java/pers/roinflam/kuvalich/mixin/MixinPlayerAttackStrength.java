@@ -16,18 +16,18 @@ import pers.roinflam.kuvalich.module.weapon.WeaponCombatHandler;
  * 发出 {@code AttackEntityEvent} 再直接 {@code hurt}，原版冷却根本不归它管，几乎每一刀都停在刚重置的状态
  * （攻速低的刀只有 0.0 几）。以前在事件里照读冷却，开光后的拔刀剑伤害被乘成 0.0 几，比没开光还低。</p>
  *
- * <p>{@code Player.class} 不带 {@code remap}，方法写 Mojmap 名 {@code attack}，由 Loom 出包时换成 SRG。
+ * <p>1.12.2 的原版挥击是 {@code EntityPlayer.attackTargetEntityWithCurrentItem}，方法写 MCP 名，出包时按映射表换成 SRG。
  * HEAD 置位、RETURN 清位（含事件取消的提前返回）；中途抛异常留下的标记由服务端 tick END 兜底清掉。</p>
  */
 @Mixin(EntityPlayer.class)
 public abstract class MixinPlayerAttackStrength {
 
-    @Inject(method = "attack", at = @At("HEAD"))
+    @Inject(method = "attackTargetEntityWithCurrentItem", at = @At("HEAD"))
     private void kuvalich$beginVanillaAttack(Entity target, CallbackInfo ci) {
         WeaponCombatHandler.beginVanillaAttack();
     }
 
-    @Inject(method = "attack", at = @At("RETURN"))
+    @Inject(method = "attackTargetEntityWithCurrentItem", at = @At("RETURN"))
     private void kuvalich$endVanillaAttack(Entity target, CallbackInfo ci) {
         WeaponCombatHandler.endVanillaAttack();
     }

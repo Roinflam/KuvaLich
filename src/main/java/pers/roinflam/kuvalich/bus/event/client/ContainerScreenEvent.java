@@ -7,7 +7,7 @@ import pers.roinflam.kuvalich.bus.Event;
 // Forge: ContainerScreenEvent；NeoForge 1.21.1: ContainerScreenEvent
 public abstract class ContainerScreenEvent extends Event {
 
-    public abstract GuiContainer<?> getContainerScreen();
+    public abstract GuiContainer getContainerScreen();
 
     public abstract static class Render extends ContainerScreenEvent {
 

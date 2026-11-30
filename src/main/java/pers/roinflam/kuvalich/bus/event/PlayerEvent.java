@@ -1,7 +1,6 @@
 package pers.roinflam.kuvalich.bus.event;
 
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
@@ -130,20 +129,20 @@ public abstract class PlayerEvent extends LivingEvent {
     /** Forge：PlayerEvent.PlayerChangedDimensionEvent；NeoForge 1.21.1：PlayerEvent.PlayerChangedDimensionEvent。 */
     public static class PlayerChangedDimensionEvent extends PlayerEvent {
 
-        private final ResourceKey<World> from;
-        private final ResourceKey<World> to;
+        private final int from;
+        private final int to;
 
-        public PlayerChangedDimensionEvent(EntityPlayer player, ResourceKey<World> from, ResourceKey<World> to) {
+        public PlayerChangedDimensionEvent(EntityPlayer player, int from, int to) {
             super(player);
             this.from = from;
             this.to = to;
         }
 
-        public ResourceKey<World> getFrom() {
+        public int getFrom() {
             return from;
         }
 
-        public ResourceKey<World> getTo() {
+        public int getTo() {
             return to;
         }
     }

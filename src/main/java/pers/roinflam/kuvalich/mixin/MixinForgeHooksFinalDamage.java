@@ -117,7 +117,7 @@ public class MixinForgeHooksFinalDamage {
     @Inject(method = "onLivingDamage", at = @At("RETURN"), require = 1)
     private static void kuvalich$captureFinalDamage(EntityLivingBase entity, DamageSource source,
                                                     float amount, CallbackInfoReturnable<Float> cir) {
-        if (entity == null || entity.level().isClientSide()) {
+        if (entity == null || entity.world.isRemote) {
             return;
         }
 

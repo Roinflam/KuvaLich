@@ -1,45 +1,86 @@
 package pers.roinflam.kuvalich.forge.forward;
 
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fml.common.gameevent.TickEvent;
+import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.common.eventhandler.EventBus;
-import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
+import net.minecraftforge.fml.common.eventhandler.IEventListener;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import pers.roinflam.kuvalich.bus.Event;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.bus.PhasedForwarder;
+import pers.roinflam.kuvalich.mc112.util.Reflect;
+import pers.roinflam.kuvalich.mc112.util.ServerLifecycle;
 
 import javax.annotation.Nullable;
+import java.lang.reflect.Field;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
  * Forge 侧把逻辑事件转发进 {@link KuvaBus}（客户端事件在 {@code client/ClientForwarders}）。
  * <p>
- * 每种 Forge 事件在 Forge 总线的五档上各挂一个 {@code receiveCanceled = true} 的监听，第 N 档只跑本模组总线上这一档的监听，
+ * 每种 Forge 事件在 Forge 总线的五档上各挂一个监听，不管事件取没取消都会收到，第 N 档只跑本模组总线上这一档的监听，
  * 本模组监听和别的模组监听之间的先后、改值、取消都和直接挂在 Forge 总线上一样。五档全挂，不按现有监听省，
  * 不然以后新监听用了没挂的档会静默不触发。
  * </p>
  * <p>
- * {@link #register} 必须在模组构造函数里调，不能挪到 setup：转发监听要和原来注解登记的监听一样在构造期进 Forge 的监听表，
- * 外部服务端模组 的掉落归属到加载完成才挂 LOWEST，靠的就是本模组的掉落倍率排在它前面。
+ * {@link #register} 在 preInit 里调：转发监听要在别的模组 init 之后挂的监听之前进 Forge 的监听表，
+ * 同一档里先登记的先跑。
  * </p>
  */
 public final class Forwarders {
 
     private static boolean registered;
+    @Nullable
+    private static EventBus bus;
+    private static int busId;
 
     private Forwarders() {
     }
 
-    /** 装逻辑事件的转发，并在加载完成时核对「有监听的事件都有人转发」。只装一次。 */
-    public static synchronized void register(EventBus modEventBus) {
+    /** 装逻辑事件的转发，并在加载完成时核对「有监听的事件都有人转发」。只装一次。传 Forge 主总线。 */
+    public static synchronized void register(EventBus forgeBus) {
         if (registered) {
             return;
         }
         registered = true;
+        bind(forgeBus);
         LogicForwards.register();
-        modEventBus.addListener(net.minecraftforge.fml.common.eventhandler.EventPriority.NORMAL, false,
-                FMLLoadCompleteEvent.class, e -> KuvaBus.verifyProvided());
+        ServerLifecycle.listen(FMLLoadCompleteEvent.class, e -> KuvaBus.verifyProvided());
+    }
+
+    // 1.12.2 的 EventBus 没有运行期挂监听的公开方法，只能按总线编号直接往事件类的监听表里登记
+    private static synchronized void bind(EventBus forgeBus) {
+        if (bus != null) {
+            return;
+        }
+        Field f = Reflect.fieldOrNull(EventBus.class, "busID", "busID");
+        if (f == null) {
+            throw new IllegalStateException("当前服务端的 Forge 事件总线没有 busID 字段，事件转发挂不上");
+        }
+        busId = Reflect.<Integer>get(f, forgeBus);
+        bus = forgeBus;
+    }
+
+    /**
+     * 往 Forge 总线的某一档直接挂一个监听，取消了的事件也会收到。
+     * 事件类要能无参构造（Forge 加载时给每个事件类补了无参构造），拿它取这个类的监听表。
+     */
+    @SuppressWarnings("unchecked")
+    public static <P extends net.minecraftforge.fml.common.eventhandler.Event> void listen(
+            Class<P> platformType, net.minecraftforge.fml.common.eventhandler.EventPriority priority,
+            Consumer<P> listener) {
+        if (bus == null) {
+            throw new IllegalStateException("转发还没装：先调 Forwarders.register");
+        }
+        net.minecraftforge.fml.common.eventhandler.Event probe;
+        try {
+            probe = platformType.getConstructor().newInstance();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            throw new IllegalStateException("取不到 " + platformType.getName() + " 的监听表", e);
+        }
+        IEventListener l = e -> listener.accept((P) e);
+        probe.getListenerList().register(busId, priority, l);
     }
 
     /**
@@ -50,9 +91,7 @@ public final class Forwarders {
             Class<P> platformType, Class<? extends Event> busType, Class<W> wrapperType, Function<P, W> wrap) {
         Target<P> target = target(busType, wrapperType, wrap);
         for (EventPriority phase : EventPriority.values()) {
-            // 按名字对：Mohist 系混合端的总线多一档 MONITOR，按序号会错位
-            MinecraftForge.EVENT_BUS.addListener(forgePriority(phase), true, platformType,
-                    e -> target.forwarder.phase(e, phase));
+            listen(platformType, forgePriority(phase), e -> target.forwarder.phase(e, phase));
         }
         KuvaBus.provide(busType);
     }
@@ -70,7 +109,7 @@ public final class Forwarders {
     public static <P extends TickEvent> void forwardTick(Class<P> platformType, @Nullable Target<P> start,
                                                          @Nullable Target<P> end) {
         for (EventPriority phase : EventPriority.values()) {
-            MinecraftForge.EVENT_BUS.addListener(forgePriority(phase), true, platformType, e -> {
+            listen(platformType, forgePriority(phase), e -> {
                 Target<P> t = e.phase == TickEvent.Phase.START ? start : end;
                 if (t != null) {
                     t.forwarder.phase(e, phase);
@@ -93,6 +132,7 @@ public final class Forwarders {
         return new Target<>(busType, new PhasedForwarder<>(KuvaBus.get(), wrapperType, wrap));
     }
 
+    // 按名字对：混合端的总线可能多出档位，按序号会错位
     private static net.minecraftforge.fml.common.eventhandler.EventPriority forgePriority(EventPriority phase) {
         return net.minecraftforge.fml.common.eventhandler.EventPriority.valueOf(phase.name());
     }

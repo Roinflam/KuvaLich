@@ -1,8 +1,16 @@
 package pers.roinflam.kuvalich.forge.forward;
 
+import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.world.World;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.WorldServer;
+import net.minecraftforge.fml.common.FMLCommonHandler;
+import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
+import net.minecraftforge.fml.common.event.FMLServerStoppingEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
+import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.bus.WeakEventRef;
 import pers.roinflam.kuvalich.bus.event.ArrowLooseEvent;
 import pers.roinflam.kuvalich.bus.event.AttackEntityEvent;
@@ -32,6 +40,12 @@ import pers.roinflam.kuvalich.bus.event.RegisterCommandsEvent;
 import pers.roinflam.kuvalich.bus.event.ServerStoppedEvent;
 import pers.roinflam.kuvalich.bus.event.ServerStoppingEvent;
 import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
+import pers.roinflam.kuvalich.mc112.entity.MobSpawnType;
+import pers.roinflam.kuvalich.mc112.util.EntityLeaveTracker;
+import pers.roinflam.kuvalich.mc112.util.ServerLifecycle;
+
+import javax.annotation.Nullable;
+import java.util.function.BooleanSupplier;
 
 import static pers.roinflam.kuvalich.forge.forward.Forwarders.forward;
 import static pers.roinflam.kuvalich.forge.forward.Forwarders.forwardTick;
@@ -70,8 +84,8 @@ final class LogicForwards {
         forward(net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent.class,
                 EntityTickEvent.Pre.class, LivingTick.class, LivingTick::new);
         forward(net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent.class,
-                LivingEvent.LivingJumpEvent.class, e -> new LivingEvent.LivingJumpEvent(e.getEntity()));
-        forward(net.minecraftforge.event.entity.living.LivingChangeTargetEvent.class,
+                LivingEvent.LivingJumpEvent.class, e -> new LivingEvent.LivingJumpEvent(e.getEntityLiving()));
+        forward(net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent.class,
                 LivingChangeTargetEvent.class, ChangeTarget.class, ChangeTarget::new);
         forward(net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Start.class,
                 LivingEntityUseItemEvent.Start.class, UseItemStart.class, UseItemStart::new);
@@ -79,46 +93,50 @@ final class LogicForwards {
                 LivingEntityUseItemEvent.Tick.class, UseItemTick.class, UseItemTick::new);
         forward(net.minecraftforge.event.entity.player.ArrowLooseEvent.class,
                 ArrowLooseEvent.class, ArrowLoose.class, ArrowLoose::new);
-        forward(net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck.class,
+        forward(net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn.class,
                 MobSpawnEvent.PositionCheck.class, PositionCheck.class, PositionCheck::new);
 
         // 实体进出世界、换维度
         forward(net.minecraftforge.event.entity.EntityJoinWorldEvent.class,
                 EntityJoinLevelEvent.class, JoinLevel.class, JoinLevel::new);
-        forward(net.minecraftforge.event.entity.EntityLeaveLevelEvent.class,
-                EntityLeaveLevelEvent.class, e -> new EntityLeaveLevelEvent(e.getEntity(), e.getLevel()));
+        // 1.12.2 没有离开世界的事件，由世界监听回调，整个发一次（Forge 总线上没有这个事件，不用分档）
+        EntityLeaveTracker.addListener(entity -> KuvaBus.post(new EntityLeaveLevelEvent(entity, entity.world)));
+        KuvaBus.provide(EntityLeaveLevelEvent.class);
         forward(net.minecraftforge.event.entity.EntityTravelToDimensionEvent.class,
                 EntityTravelToDimensionEvent.class, TravelToDimension.class, TravelToDimension::new);
 
         // 玩家生命周期
-        forward(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent.class,
-                PlayerEvent.PlayerLoggedInEvent.class, e -> new PlayerEvent.PlayerLoggedInEvent(e.getEntity()));
-        forward(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent.class,
-                PlayerEvent.PlayerLoggedOutEvent.class, e -> new PlayerEvent.PlayerLoggedOutEvent(e.getEntity()));
-        forward(net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent.class,
+        forward(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent.class,
+                PlayerEvent.PlayerLoggedInEvent.class, e -> new PlayerEvent.PlayerLoggedInEvent(e.player));
+        forward(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent.class,
+                PlayerEvent.PlayerLoggedOutEvent.class, e -> new PlayerEvent.PlayerLoggedOutEvent(e.player));
+        forward(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerRespawnEvent.class,
                 PlayerEvent.PlayerRespawnEvent.class,
-                e -> new PlayerEvent.PlayerRespawnEvent(e.getEntity(), e.isEndConquered()));
-        forward(net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent.class,
+                e -> new PlayerEvent.PlayerRespawnEvent(e.player, e.isEndConquered()));
+        forward(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerChangedDimensionEvent.class,
                 PlayerEvent.PlayerChangedDimensionEvent.class,
-                e -> new PlayerEvent.PlayerChangedDimensionEvent(e.getEntity(), e.getFrom(), e.getTo()));
+                e -> new PlayerEvent.PlayerChangedDimensionEvent(e.player, e.fromDim, e.toDim));
         forward(net.minecraftforge.event.entity.player.PlayerEvent.Clone.class,
-                PlayerEvent.Clone.class, e -> new PlayerEvent.Clone(e.getEntity(), e.getOriginal(), e.isWasDeath()));
+                PlayerEvent.Clone.class,
+                e -> new PlayerEvent.Clone(e.getEntityPlayer(), e.getOriginal(), e.isWasDeath()));
         forward(net.minecraftforge.event.entity.player.PlayerEvent.StartTracking.class,
-                PlayerEvent.StartTracking.class, e -> new PlayerEvent.StartTracking(e.getEntity(), e.getTarget()));
+                PlayerEvent.StartTracking.class,
+                e -> new PlayerEvent.StartTracking(e.getEntityPlayer(), e.getTarget()));
 
         // 玩家操作
         forward(net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed.class,
                 PlayerEvent.BreakSpeed.class, BreakSpeed.class, BreakSpeed::new);
-        forward(net.minecraftforge.event.level.BlockEvent.BreakEvent.class,
+        forward(net.minecraftforge.event.world.BlockEvent.BreakEvent.class,
                 BlockEvent.BreakEvent.class, BlockBreak.class, BlockBreak::new);
         forward(net.minecraftforge.event.entity.player.EntityItemPickupEvent.class,
                 ItemEntityPickupEvent.Pre.class, PickupPre.class, PickupPre::new);
-        forward(net.minecraftforge.event.entity.player.PlayerEvent.ItemPickupEvent.class,
+        forward(net.minecraftforge.fml.common.gameevent.PlayerEvent.ItemPickupEvent.class,
                 ItemEntityPickupEvent.Post.class,
-                e -> new ItemEntityPickupEvent.Post(e.getEntity(), e.getOriginalEntity(), e.getStack()));
+                e -> new ItemEntityPickupEvent.Post(e.player, e.getOriginalEntity(), e.getStack()));
         forward(net.minecraftforge.event.entity.item.ItemTossEvent.class, ItemTossEvent.class, ItemToss.class, ItemToss::new);
         forward(net.minecraftforge.event.entity.player.PlayerContainerEvent.Open.class,
-                PlayerContainerEvent.Open.class, e -> new PlayerContainerEvent.Open(e.getEntity(), e.getContainer()));
+                PlayerContainerEvent.Open.class,
+                e -> new PlayerContainerEvent.Open(e.getEntityPlayer(), e.getContainer()));
         forward(net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific.class,
                 PlayerInteractEvent.EntityInteractSpecific.class, InteractSpecific.class, InteractSpecific::new);
         forward(net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract.class,
@@ -137,25 +155,35 @@ final class LogicForwards {
                 target(PlayerTickEvent.Post.class, PlayerTickEvent.Post.class,
                         (TickEvent.PlayerTickEvent e) -> new PlayerTickEvent.Post(e.player)));
         forwardTick(TickEvent.ServerTickEvent.class,
-                target(ServerTickEvent.Pre.class, ServerTickEvent.Pre.class, LogicForwards::serverTickPre),
-                target(ServerTickEvent.Post.class, ServerTickEvent.Post.class, LogicForwards::serverTickPost));
-        forward(net.minecraftforge.event.server.ServerStoppingEvent.class,
-                ServerStoppingEvent.class, e -> new ServerStoppingEvent(e.getServer()));
-        forward(net.minecraftforge.fml.common.event.FMLServerStoppedEvent.class,
-                ServerStoppedEvent.class, e -> new ServerStoppedEvent(e.getServer()));
-        forward(net.minecraftforge.event.RegisterCommandsEvent.class, RegisterCommandsEvent.class,
-                e -> new RegisterCommandsEvent(e.getDispatcher(), e.getCommandSelection(), e.getBuildContext()));
+                target(ServerTickEvent.Pre.class, ServerTickEvent.Pre.class,
+                        (TickEvent.ServerTickEvent e) -> new ServerTickEvent.Pre(ALWAYS_HAS_TIME, server())),
+                target(ServerTickEvent.Post.class, ServerTickEvent.Post.class,
+                        (TickEvent.ServerTickEvent e) -> new ServerTickEvent.Post(ALWAYS_HAS_TIME, server())));
+        // 停服两个事件是 FML 生命周期事件，只发给主类，不走 Forge 总线
+        ServerLifecycle.listen(FMLServerStoppingEvent.class, e -> KuvaBus.post(new ServerStoppingEvent(server())));
+        ServerLifecycle.listen(FMLServerStoppedEvent.class, e -> KuvaBus.post(new ServerStoppedEvent(server())));
+        KuvaBus.provide(ServerStoppingEvent.class, ServerStoppedEvent.class);
+        // 指令注册由主类在开服时建好 Commands 直接发
+        KuvaBus.provide(RegisterCommandsEvent.class);
     }
 
-    // haveTime 每次读都要现问 Forge 事件；只经弱引用拿，免得包装对象拴住 Forge 事件
-    private static ServerTickEvent.Pre serverTickPre(TickEvent.ServerTickEvent e) {
-        WeakEventRef<TickEvent.ServerTickEvent> ref = new WeakEventRef<>(e);
-        return new ServerTickEvent.Pre(() -> ref.get().haveTime(), e.getServer());
+    // 1.12.2 的服务器 tick 不告诉还剩多少时间，按一直有空算
+    private static final BooleanSupplier ALWAYS_HAS_TIME = () -> true;
+
+    private static MinecraftServer server() {
+        return FMLCommonHandler.instance().getMinecraftServerInstance();
     }
 
-    private static ServerTickEvent.Post serverTickPost(TickEvent.ServerTickEvent e) {
-        WeakEventRef<TickEvent.ServerTickEvent> ref = new WeakEventRef<>(e);
-        return new ServerTickEvent.Post(() -> ref.get().haveTime(), e.getServer());
+    // 1.12.2 没有 loadedFromDisk：读区块时实体先进了区块再发加入事件，新放的实体发事件时还没进区块。
+    // 玩家登录也走 spawnEntity，照 1.20.1 不算读档
+    static boolean loadedFromDisk(net.minecraft.entity.Entity entity) {
+        return entity.addedToChunk && !(entity instanceof EntityPlayer);
+    }
+
+    // 1.12.2 拿不到位置时给的是 (0, -1, 0)
+    @Nullable
+    static BlockPos breakPos(@Nullable BlockPos pos) {
+        return pos == null || pos.getY() < 0 ? null : pos;
     }
 
     // ==================== 伤害链 ====================
@@ -164,7 +192,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.living.LivingAttackEvent> e;
 
         IncomingDamage(net.minecraftforge.event.entity.living.LivingAttackEvent e) {
-            super(e.getEntity(), e.getSource(), e.getAmount());
+            super(e.getEntityLiving(), e.getSource(), e.getAmount());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -183,7 +211,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.living.LivingHurtEvent> e;
 
         Hurt(net.minecraftforge.event.entity.living.LivingHurtEvent e) {
-            super(e.getEntity(), e.getSource(), e.getAmount());
+            super(e.getEntityLiving(), e.getSource(), e.getAmount());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -212,7 +240,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.living.LivingDamageEvent> e;
 
         DamagePre(net.minecraftforge.event.entity.living.LivingDamageEvent e) {
-            super(e.getEntity(), e.getSource(), e.getAmount());
+            super(e.getEntityLiving(), e.getSource(), e.getAmount());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -241,7 +269,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.living.LivingDeathEvent> e;
 
         Death(net.minecraftforge.event.entity.living.LivingDeathEvent e) {
-            super(e.getEntity(), e.getSource());
+            super(e.getEntityLiving(), e.getSource());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -260,7 +288,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.living.LivingDropsEvent> e;
 
         Drops(net.minecraftforge.event.entity.living.LivingDropsEvent e) {
-            super(e.getEntity(), e.getSource(), e.getDrops(), e.getLootingLevel(), e.isRecentlyHit());
+            super(e.getEntityLiving(), e.getSource(), e.getDrops(), e.getLootingLevel(), e.isRecentlyHit());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -279,7 +307,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.living.LivingHealEvent> e;
 
         Heal(net.minecraftforge.event.entity.living.LivingHealEvent e) {
-            super(e.getEntity(), e.getAmount());
+            super(e.getEntityLiving(), e.getAmount());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -308,7 +336,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.player.AttackEntityEvent> e;
 
         AttackEntity(net.minecraftforge.event.entity.player.AttackEntityEvent e) {
-            super(e.getEntity(), e.getTarget());
+            super(e.getEntityPlayer(), e.getTarget());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -327,7 +355,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.player.CriticalHitEvent> e;
 
         CriticalHit(net.minecraftforge.event.entity.player.CriticalHitEvent e) {
-            super(e.getEntity(), e.getTarget(), e.getOldDamageModifier(), e.isVanillaCritical());
+            super(e.getEntityPlayer(), e.getTarget(), e.getOldDamageModifier(), e.isVanillaCritical());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -348,7 +376,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent> e;
 
         LivingTick(net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent e) {
-            super(e.getEntity());
+            super(e.getEntityLiving());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -363,32 +391,48 @@ final class LogicForwards {
         }
     }
 
+    // 1.12.2 的 LivingSetAttackTargetEvent 在目标已经换上之后才发，不能取消、不能改目标。
+    // 取消落成事后把目标清掉，改目标落成事后换上；setRevengeTarget 也发这个事件，那种不动反击目标
     static final class ChangeTarget extends LivingChangeTargetEvent {
-        private final WeakEventRef<net.minecraftforge.event.entity.living.LivingChangeTargetEvent> e;
+        private final boolean attackTargetPath;
+        private boolean canceled;
 
-        ChangeTarget(net.minecraftforge.event.entity.living.LivingChangeTargetEvent e) {
-            super(e.getEntity(), e.getOriginalTarget());
-            this.e = new WeakEventRef<>(e);
+        ChangeTarget(net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent e) {
+            super(e.getEntityLiving(), e.getTarget());
+            this.attackTargetPath = e.getEntityLiving() instanceof EntityLiving mob && mob.getAttackTarget() == e.getTarget();
         }
 
         @Override
-        public EntityLivingBase getNewTarget() {
-            return e.get().getNewTarget();
-        }
-
-        @Override
-        public void setNewTarget(EntityLivingBase newTarget) {
-            e.get().setNewTarget(newTarget);
+        public void setNewTarget(@Nullable EntityLivingBase newTarget) {
+            super.setNewTarget(newTarget);
+            if (!this.canceled) {
+                this.apply(newTarget);
+            }
         }
 
         @Override
         public boolean isCanceled() {
-            return e.get().isCanceled();
+            return this.canceled;
         }
 
         @Override
         public void setCanceled(boolean canceled) {
-            e.get().setCanceled(canceled);
+            if (this.canceled == canceled) {
+                return;
+            }
+            this.canceled = canceled;
+            this.apply(canceled ? null : this.getNewTarget());
+        }
+
+        private void apply(@Nullable EntityLivingBase target) {
+            if (!this.attackTargetPath || !(this.getEntity() instanceof EntityLiving mob)) {
+                return;
+            }
+            EntityLivingBase current = mob.getAttackTarget();
+            // 只在目标还是这次事件换上的那个（或者是本事件自己清掉的）时才动，别的地方已经又换过就不管
+            if (current != target && (current == this.getOriginalTarget() || current == null)) {
+                mob.setAttackTarget(target);
+            }
         }
     }
 
@@ -396,7 +440,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Start> e;
 
         UseItemStart(net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Start e) {
-            super(e.getEntity(), e.getItem(), e.getDuration());
+            super(e.getEntityLiving(), e.getItem(), e.getDuration());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -425,7 +469,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Tick> e;
 
         UseItemTick(net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Tick e) {
-            super(e.getEntity(), e.getItem(), e.getDuration());
+            super(e.getEntityLiving(), e.getItem(), e.getDuration());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -454,7 +498,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.player.ArrowLooseEvent> e;
 
         ArrowLoose(net.minecraftforge.event.entity.player.ArrowLooseEvent e) {
-            super(e.getEntity(), e.getBow(), e.getLevel(), e.getCharge(), e.hasAmmo());
+            super(e.getEntityPlayer(), e.getBow(), e.getWorld(), e.getCharge(), e.hasAmmo());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -480,10 +524,12 @@ final class LogicForwards {
     }
 
     static final class PositionCheck extends MobSpawnEvent.PositionCheck {
-        private final WeakEventRef<net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck> e;
+        private final WeakEventRef<net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn> e;
 
-        PositionCheck(net.minecraftforge.event.entity.living.MobSpawnEvent.PositionCheck e) {
-            super(e.getEntity(), e.getLevel(), e.getSpawnType(), e.getSpawner());
+        // 1.12.2 只告诉是不是刷怪笼；这个事件只在服务端的刷怪里发
+        PositionCheck(net.minecraftforge.event.entity.living.LivingSpawnEvent.CheckSpawn e) {
+            super((EntityLiving) e.getEntityLiving(), (WorldServer) e.getWorld(),
+                    e.getSpawner() != null ? MobSpawnType.SPAWNER : MobSpawnType.NATURAL, e.getSpawner());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -512,7 +558,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.EntityJoinWorldEvent> e;
 
         JoinLevel(net.minecraftforge.event.entity.EntityJoinWorldEvent e) {
-            super(e.getEntity(), e.getLevel(), e.loadedFromDisk());
+            super(e.getEntity(), e.getWorld(), LogicForwards.loadedFromDisk(e.getEntity()));
             this.e = new WeakEventRef<>(e);
         }
 
@@ -552,7 +598,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed> e;
 
         BreakSpeed(net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed e) {
-            super(e.getEntity(), e.getState(), e.getOriginalSpeed(), e.getPosition().orElse(null));
+            super(e.getEntityPlayer(), e.getState(), e.getOriginalSpeed(), breakPos(e.getPos()));
             this.e = new WeakEventRef<>(e);
         }
 
@@ -578,11 +624,10 @@ final class LogicForwards {
     }
 
     static final class BlockBreak extends BlockEvent.BreakEvent {
-        private final WeakEventRef<net.minecraftforge.event.level.BlockEvent.BreakEvent> e;
+        private final WeakEventRef<net.minecraftforge.event.world.BlockEvent.BreakEvent> e;
 
-        // Forge 的 BreakEvent 只能用 Level 构造，getLevel() 声明成 LevelAccessor 而已
-        BlockBreak(net.minecraftforge.event.level.BlockEvent.BreakEvent e) {
-            super((World) e.getLevel(), e.getPos(), e.getState(), e.getPlayer(), e.getExpToDrop());
+        BlockBreak(net.minecraftforge.event.world.BlockEvent.BreakEvent e) {
+            super(e.getWorld(), e.getPos(), e.getState(), e.getPlayer(), e.getExpToDrop());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -611,7 +656,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.player.EntityItemPickupEvent> e;
 
         PickupPre(net.minecraftforge.event.entity.player.EntityItemPickupEvent e) {
-            super(e.getEntity(), e.getItem());
+            super(e.getEntityPlayer(), e.getItem());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -630,7 +675,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.item.ItemTossEvent> e;
 
         ItemToss(net.minecraftforge.event.entity.item.ItemTossEvent e) {
-            super(e.getEntity(), e.getPlayer());
+            super(e.getEntityItem(), e.getPlayer());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -649,7 +694,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific> e;
 
         InteractSpecific(net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific e) {
-            super(e.getEntity(), e.getHand(), e.getTarget(), e.getLocalPos());
+            super(e.getEntityPlayer(), e.getHand(), e.getTarget(), e.getLocalPos());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -668,7 +713,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract> e;
 
         InteractEntity(net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract e) {
-            super(e.getEntity(), e.getHand(), e.getTarget());
+            super(e.getEntityPlayer(), e.getHand(), e.getTarget());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -687,7 +732,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock> e;
 
         RightClickBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
-            super(e.getEntity(), e.getHand(), e.getPos(), e.getHitVec());
+            super(e.getEntityPlayer(), e.getHand(), e.getPos(), e.getFace(), e.getHitVec());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -706,7 +751,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem> e;
 
         RightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem e) {
-            super(e.getEntity(), e.getHand());
+            super(e.getEntityPlayer(), e.getHand());
             this.e = new WeakEventRef<>(e);
         }
 
@@ -725,7 +770,7 @@ final class LogicForwards {
         private final WeakEventRef<net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock> e;
 
         LeftClickBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock e) {
-            super(e.getEntity(), e.getPos(), e.getFace());
+            super(e.getEntityPlayer(), e.getPos(), e.getFace());
             this.e = new WeakEventRef<>(e);
         }
 

@@ -9,12 +9,12 @@ import pers.roinflam.kuvalich.bus.Event;
 import pers.roinflam.kuvalich.bus.ICancellableEvent;
 
 // Forge: RenderLivingEvent；NeoForge 1.21.1: RenderLivingEvent
-// 类型参数照 Forge 留着，监听里 RenderLivingEvent.Post<?, ?> 和 getRenderer().getModel() 的写法不用改
-public abstract class RenderLivingEvent<T extends EntityLivingBase, M extends ModelBase<T>> extends Event {
+// 类型参数照 Forge 留着，监听里 RenderLivingEvent.Post<?, ?> 的写法不用改。1.12.2 的模型类不带类型参数，渲染器只有一个
+public abstract class RenderLivingEvent<T extends EntityLivingBase, M extends ModelBase> extends Event {
 
     public abstract EntityLivingBase getEntity();
 
-    public abstract RenderLivingBase<T, M> getRenderer();
+    public abstract RenderLivingBase<T> getRenderer();
 
     public abstract float getPartialTick();
 
@@ -25,10 +25,10 @@ public abstract class RenderLivingEvent<T extends EntityLivingBase, M extends Mo
     public abstract int getPackedLight();
 
     /** 生物渲染器画之前。取消就这一帧不画这个生物，也不发 {@link Post}。 */
-    public abstract static class Pre<T extends EntityLivingBase, M extends ModelBase<T>> extends RenderLivingEvent<T, M>
+    public abstract static class Pre<T extends EntityLivingBase, M extends ModelBase> extends RenderLivingEvent<T, M>
             implements ICancellableEvent {
     }
 
-    public abstract static class Post<T extends EntityLivingBase, M extends ModelBase<T>> extends RenderLivingEvent<T, M> {
+    public abstract static class Post<T extends EntityLivingBase, M extends ModelBase> extends RenderLivingEvent<T, M> {
     }
 }

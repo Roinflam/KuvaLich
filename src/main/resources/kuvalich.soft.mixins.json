@@ -3,11 +3,15 @@
   "minVersion": "0.8",
   "package": "pers.roinflam.kuvalich.mixin",
   "refmap": "kuvalich.refmap.json",
+  "plugin": "pers.roinflam.kuvalich.forge.SoftMixinPlugin",
   "compatibilityLevel": "JAVA_8",
   "injectors": {
     "defaultRequire": 0
   },
-  "mixins": [],
+  "mixins": [
+    "MixinPlayerListRemove",
+    "MixinServerEntityReach"
+  ],
   "client": [],
   "server": []
 }
