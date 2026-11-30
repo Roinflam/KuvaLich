@@ -1,0 +1,64 @@
+// GameTest 源码集和测试专用服，不进发布 jar。用法见 src/gametest/java/pers/roinflam/kuvalich/mc112test/README.md
+//   gradle runGameTestServer [-PgametestFilter=<batch 或测试名前缀，逗号分隔>]
+// 跑完退出码 = 失败条数，报告在 run-gametest/gametest-report.xml
+
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+        // 和 main 一样把资源和类放在同一个目录，FML 按目录认模组
+        output.resourcesDir = java.outputDir
+    }
+}
+
+// 编译参数跟着 main 走（以后 main 换编译器、加编译插件，这里不用跟着改）
+afterEvaluate {
+    tasks.compileGametestJava { t ->
+        def main = tasks.compileJava
+        t.sourceCompatibility = main.sourceCompatibility
+        t.targetCompatibility = main.targetCompatibility
+        t.options.encoding = main.options.encoding ?: 'UTF-8'
+        t.options.fork = main.options.fork
+        if (main.options.forkOptions.javaHome != null) t.options.forkOptions.javaHome = main.options.forkOptions.javaHome
+        if (main.options.forkOptions.executable != null) t.options.forkOptions.executable = main.options.forkOptions.executable
+        t.options.forkOptions.jvmArgs = new ArrayList(main.options.forkOptions.jvmArgs ?: [])
+        t.options.compilerArgs = new ArrayList(main.options.compilerArgs)
+        if (main.options.annotationProcessorPath != null) {
+            t.options.annotationProcessorPath = main.options.annotationProcessorPath
+        }
+    }
+}
+
+minecraft {
+    runs {
+        gameTestServer {
+            parent minecraft.runs.maybeCreate('server')
+            workingDirectory project.file('run-gametest')
+            args 'nogui'
+            property 'java.awt.headless', 'true'
+            property 'kuvalich.gametest', 'true'
+            if (project.hasProperty('gametestFilter')) {
+                property 'kuvalich.gametest.filter', project.property('gametestFilter').toString()
+            }
+        }
+    }
+}
+
+// 测试专用服的类路径前面加上 gametest 的输出（测试台本身是个小模组，FML 扫类路径上的目录找到它）
+gradle.projectsEvaluated {
+    // parent 只带过来 build.gradle 里 server 那段写的东西；主类和启动环境是 ForgeGradle 后来从模板并进 server 的，这里补上
+    def server = minecraft.runs.server
+    def gt = minecraft.runs.gameTestServer
+    if (gt.main == null) {
+        gt.main server.main
+    }
+    server.environment.each { k, v ->
+        if (!gt.environment.containsKey(k)) {
+            gt.environment(k.toString(), v.toString())
+        }
+    }
+    tasks.matching { it.name == 'runGameTestServer' }.all { t ->
+        t.dependsOn tasks.gametestClasses
+        t.classpath = sourceSets.gametest.output + t.classpath
+    }
+}
