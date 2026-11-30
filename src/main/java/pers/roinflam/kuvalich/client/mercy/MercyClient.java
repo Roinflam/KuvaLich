@@ -253,7 +253,8 @@ public final class MercyClient {
 
         @Nullable
         Entity target() {
-            WorldClient level = Minecraft.getMinecraft().world;
+            Minecraft mc = Minecraft.getMinecraft();
+            WorldClient level = mc == null ? null : mc.world;
             return level == null ? null : level.getEntityByID(targetId);
         }
 
