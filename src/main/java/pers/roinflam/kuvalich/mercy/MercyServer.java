@@ -1935,7 +1935,8 @@ public final class MercyServer {
      */
     public static int resetAround(WorldServer level, Vec3d center, double radius) {
         int n = 0;
-        AxisAlignedBB box = new AxisAlignedBB(center, center).grow(radius);
+        // 1.12.2：两个 Vec3d 的构造只在客户端有
+        AxisAlignedBB box = new AxisAlignedBB(center.x, center.y, center.z, center.x, center.y, center.z).grow(radius);
         for (AbstractKuva t : level.getEntitiesWithinAABB(AbstractKuva.class, box,
                 k -> k.isEntityAlive() && (k.getMercyState() == MercyState.DOWNED || k.getMercyState() == MercyState.EXECUTING
                         || k.getMercyState() == MercyState.RISING))) {

@@ -501,6 +501,12 @@ public abstract class AbstractKuva extends EntityMob implements GeoEntity {
         return EnumCreatureAttribute.UNDEAD;
     }
 
+    // 1.12.2：原版只有水生生物能在水下呼吸；1.20.1 的亡灵本来就不会淹
+    @Override
+    public boolean canBreatheUnderwater() {
+        return true;
+    }
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<AbstractKuva> main = new AnimationController<>(this, "controller", 0, state -> {

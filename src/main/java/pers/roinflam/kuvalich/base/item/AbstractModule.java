@@ -60,7 +60,8 @@ public abstract class AbstractModule extends Item {
             return;
         }
         NonNullList<ItemStack> all = NonNullList.create();
-        getCreativeTab().displayAllRelevantItems(all);
+        // 1.12.2：CreativeTabs 上的这个方法只在客户端有，经自己的子类调才不会在专用服上找不到
+        ((CreativeModeTab) getCreativeTab()).displayAllRelevantItems(all);
         for (ItemStack stack : all) {
             if (stack.getItem() == this) {
                 items.add(stack);

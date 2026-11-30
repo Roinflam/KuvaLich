@@ -133,8 +133,18 @@ public class FriendlyByteBuf extends PacketBuffer {
         return new UUID(readLong(), readLong());
     }
 
+    // 1.12.2：PacketBuffer.readLongArray 只在客户端有，专用服上照原版的写法自己读
     public long[] readLongArray() {
-        return readLongArray(null);
+        int n = readVarInt();
+        int max = readableBytes() / 8;
+        if (n > max) {
+            throw new DecoderException("LongArray with size " + n + " is bigger than allowed " + max);
+        }
+        long[] out = new long[n];
+        for (int i = 0; i < n; i++) {
+            out[i] = readLong();
+        }
+        return out;
     }
 
     public FriendlyByteBuf writeBitSet(BitSet bits) {

@@ -6,6 +6,7 @@ import pers.roinflam.kuvalich.mc112.damage.DamageTypes;
 import pers.roinflam.kuvalich.mc112.damage.MobType;
 import net.minecraft.util.DamageSource;
 import net.minecraft.potion.Potion;
+import pers.roinflam.kuvalich.mc112.util.Reflect;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.entity.Entity;
@@ -48,6 +49,7 @@ import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.lang.reflect.Field;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import com.github.bsideup.jabel.Desugar;
@@ -178,6 +180,13 @@ public class WeaponCombatHandler {
      * <p>{@code entity.hurt(...)} 在同一线程同一调用栈内同步触发事件链，
      * 因此 ThreadLocal 判定不会误伤其他玩家的并行攻击。</p>
      */
+    // 1.12.2：Potion.isBeneficial() 只在客户端有，专用服上直接读字段
+    private static final Field POTION_BENEFICIAL = Reflect.field(Potion.class, "beneficial", "field_188415_h");
+
+    private static boolean isBeneficial(Potion potion) {
+        return Reflect.<Boolean>get(POTION_BENEFICIAL, potion);
+    }
+
     private static final ThreadLocal<Boolean> SPLASH_REENTRY = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     /**
@@ -1245,8 +1254,8 @@ public class WeaponCombatHandler {
 
         List<Potion> beneficial = new ArrayList<>();
         for (PotionEffect instance : hurter.getActivePotionEffects()) {
-            // 1.12.2 的药水没有 MobEffectCategory：有益看 isBeneficial，中性的两样都不是
-            if (instance.getPotion().isBeneficial()) {
+            // 1.12.2 的药水没有 MobEffectCategory：有益看 beneficial 标记，中性的两样都不是
+            if (isBeneficial(instance.getPotion())) {
                 beneficial.add(instance.getPotion());
             }
         }

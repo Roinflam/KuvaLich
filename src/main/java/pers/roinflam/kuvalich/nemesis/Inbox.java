@@ -8,10 +8,12 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.mc112.util.Reflect;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 
+import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -213,6 +215,13 @@ public final class Inbox {
      * 背包的指纹：主背包 36 格加副手（投递只往这些格子放）每格的物品和数量，再加 {@code getTimesChanged()}。
      * 光看计数不够：吃东西、Q 扔、放方块这些在服务端直接改堆叠，不走 {@code setChanged}
      */
+    // 1.12.2：getTimesChanged() 只在客户端有，专用服上直接读字段
+    private static final Field TIMES_CHANGED = Reflect.field(InventoryPlayer.class, "timesChanged", "field_194017_h");
+
+    private static int timesChanged(InventoryPlayer inv) {
+        return Reflect.<Integer>get(TIMES_CHANGED, inv);
+    }
+
     private static final class Stuck {
         final InventoryPlayer inv;
         final int changes;
@@ -223,7 +232,7 @@ public final class Inbox {
 
         Stuck(InventoryPlayer inv, int left) {
             this.inv = inv;
-            this.changes = inv.getTimesChanged();
+            this.changes = timesChanged(inv);
             this.left = left;
             int n = inv.mainInventory.size() + inv.offHandInventory.size();
             items = new Item[n];
@@ -237,7 +246,7 @@ public final class Inbox {
 
         boolean sameAs(InventoryPlayer now) {
             // 重生后背包是新对象
-            if (now != inv || now.getTimesChanged() != changes || now.mainInventory.size() + now.offHandInventory.size() != items.length) {
+            if (now != inv || timesChanged(now) != changes || now.mainInventory.size() + now.offHandInventory.size() != items.length) {
                 return false;
             }
             for (int i = 0; i < items.length; i++) {
