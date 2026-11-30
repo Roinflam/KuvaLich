@@ -1,7 +1,5 @@
 package pers.roinflam.kuvalich.client.fx;
 
-import net.minecraft.Util;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.util.math.BlockPos;
@@ -9,6 +7,7 @@ import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import pers.roinflam.kuvalich.bus.EventStage;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
@@ -98,20 +97,20 @@ public final class KuvaFxDirector {
         return additiveScale(pos.x, pos.y, pos.z);
     }
 
-    /** 同 {@link #additiveScale(Vec3)}，不用先建一个向量 */
+    /** 同 {@link #additiveScale(Vec3d)}，不用先建一个向量 */
     public static float additiveScale(double x, double y, double z) {
         WorldClient level = Minecraft.getMinecraft().world;
         if (level == null) {
             return 1.0F;
         }
         float pt = Minecraft.getMinecraft().getRenderPartialTicks();
-        // getSkyDarken(pt) 名字是「变暗」，实际是天空亮度：正午 1.0、夜里 0.2
-        float day = Mth.clamp((level.getSkyDarken(pt) - 0.2F) / 0.8F, 0.0F, 1.0F);
+        // getSunBrightness(pt) 是天空亮度：正午 1.0、夜里 0.2
+        float day = Mth.clamp((level.getSunBrightness(pt) - 0.2F) / 0.8F, 0.0F, 1.0F);
         if (day <= 0.0F) {
             return 1.0F;
         }
-        SCRATCH_POS.set(Mth.floor(x), Mth.floor(y), Mth.floor(z));
-        float sky = level.getBrightness(EnumSkyBlock.SKY, SCRATCH_POS) / 15.0F;
+        SCRATCH_POS.setPos(Mth.floor(x), Mth.floor(y), Mth.floor(z));
+        float sky = level.getLightFor(EnumSkyBlock.SKY, SCRATCH_POS) / 15.0F;
         float exposure = day * sky;
         return 1.0F - ADDITIVE_DAY_CUT * Mth.clamp((exposure - 0.2F) / 0.8F, 0.0F, 1.0F);
     }
@@ -130,12 +129,12 @@ public final class KuvaFxDirector {
         return heroActiveNear(p.x, p.y, p.z);
     }
 
-    /** 同 {@link #heroActiveNear(Vec3)}，不用先建一个向量 */
+    /** 同 {@link #heroActiveNear(Vec3d)}，不用先建一个向量 */
     public static boolean heroActiveNear(double x, double y, double z) {
         double r2 = HERO_RADIUS * HERO_RADIUS;
         for (int i = 0, n = ACTIVE.size(); i < n; i++) {
             FxTimeline tl = ACTIVE.get(i);
-            if (tl.tier() == FxTier.S && !tl.isDead() && tl.origin().distanceToSqr(x, y, z) <= r2) {
+            if (tl.tier() == FxTier.S && !tl.isDead() && tl.origin().squareDistanceTo(x, y, z) <= r2) {
                 return true;
             }
         }
@@ -153,8 +152,8 @@ public final class KuvaFxDirector {
         if (mc.entityRenderer == null) {
             return null;
         }
-        Camera cam = mc.entityRenderer.getMainCamera();
-        return cam != null && cam.isInitialized() ? cam : null;
+        Camera cam = Camera.main();
+        return cam.isInitialized() ? cam : null;
     }
 
     static FxTimeline current() {
@@ -189,7 +188,7 @@ public final class KuvaFxDirector {
     /** 每帧开头走时钟 */
     @SubscribeEvent(order = 6)
     public static void onRenderTick(RenderFrameEvent.Pre event) {
-        long now = Util.getNanos();
+        long now = System.nanoTime();
         if (lastNanos < 0L) {
             lastNanos = now;
             return;

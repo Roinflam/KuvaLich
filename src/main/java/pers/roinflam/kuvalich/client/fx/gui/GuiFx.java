@@ -2,11 +2,10 @@ package pers.roinflam.kuvalich.client.fx.gui;
 
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.render.VertexConsumer;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
 import net.minecraft.util.SoundEvent;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import java.util.Random;
@@ -33,7 +32,7 @@ import pers.roinflam.kuvalich.init.KuvaLichSounds;
  *   <li>全部是像素对齐的矩形，和界面贴图同一种像素风，斜线、六边形都用阶梯拼；</li>
  *   <li>层次放在 z = 300，盖过格子里的物品图标、低于提示框（400）；手上拿着物品时降到 200，
  *       不压到鼠标上那件东西；</li>
- *   <li>时间用 {@link Util#getMillis()}：声音按实时播放，画面的爆发点要和声音的爆发点对上，
+ *   <li>时间用 {@link Minecraft#getSystemTime()}：声音按实时播放，画面的爆发点要和声音的爆发点对上，
  *       不能跟着游戏暂停或低帧率时被截断的帧间隔走。</li>
  * </ul>
  */
@@ -132,7 +131,7 @@ public final class GuiFx {
     private final int[] pathLen = new int[MAX_PATHS];
     private int pathCount;
 
-    private final Random random = Random.create();
+    private final Random random = new Random();
 
     // 画的时候用的临时状态
     private final Vector3f tmp = new Vector3f();
@@ -152,7 +151,7 @@ public final class GuiFx {
         if (count == 0) {
             return;
         }
-        long now = Util.getMillis();
+        long now = millis();
         compact(now);
         if (count == 0) {
             return;
@@ -507,7 +506,7 @@ public final class GuiFx {
 
     /** 「+N」：从 (ax, ay) 往上浮 r1 px，前一半不透明，后一半淡出 */
     private void drawLabels(GuiGraphics g, long now) {
-        Font font = Minecraft.getMinecraft().font;
+        Font font = Font.get();
         for (int i = 0; i < count; i++) {
             if (kind[i] != LABEL) {
                 continue;
@@ -659,7 +658,7 @@ public final class GuiFx {
         }
         int i = count++;
         kind[i] = k;
-        start[i] = Util.getMillis() + Math.max(0, delayMs);
+        start[i] = millis() + Math.max(0, delayMs);
         dur[i] = Math.max(1, durMs);
         ax[i] = 0.0F;
         ay[i] = 0.0F;
@@ -753,8 +752,8 @@ public final class GuiFx {
         if (i < 0) {
             return;
         }
-        ax[i] = s.x + 8;
-        ay[i] = s.y + 8;
+        ax[i] = s.xPos + 8;
+        ay[i] = s.yPos + 8;
         r0[i] = 9.0F + extraFrom;
         r1[i] = 9.0F + extraTo;
         col0[i] = rgb;
@@ -766,8 +765,8 @@ public final class GuiFx {
         if (i < 0) {
             return;
         }
-        ax[i] = s.x + 8;
-        ay[i] = s.y + 8;
+        ax[i] = s.xPos + 8;
+        ay[i] = s.yPos + 8;
         r0[i] = radFrom;
         r1[i] = radTo;
         col0[i] = rgb;
@@ -779,8 +778,8 @@ public final class GuiFx {
         if (i < 0) {
             return;
         }
-        ax[i] = s.x + 8;
-        ay[i] = s.y + 8;
+        ax[i] = s.xPos + 8;
+        ay[i] = s.yPos + 8;
         r0[i] = 9.0F + extraFrom;
         r1[i] = 9.0F;
         arg[i] = back ? 1 : 0;
@@ -793,8 +792,8 @@ public final class GuiFx {
         if (i < 0) {
             return;
         }
-        ax[i] = s.x;
-        ay[i] = s.y;
+        ax[i] = s.xPos;
+        ay[i] = s.yPos;
         col0[i] = rgb;
         arg[i] = jumps;
     }
@@ -804,8 +803,8 @@ public final class GuiFx {
         if (i < 0) {
             return;
         }
-        ax[i] = s.x;
-        ay[i] = s.y;
+        ax[i] = s.xPos;
+        ay[i] = s.yPos;
         col0[i] = rgb;
         alpha[i] = a;
     }
@@ -830,8 +829,8 @@ public final class GuiFx {
         if (i < 0) {
             return;
         }
-        ax[i] = s.x + 8;
-        ay[i] = s.y + 8;
+        ax[i] = s.xPos + 8;
+        ay[i] = s.yPos + 8;
         col0[i] = rgb;
         alpha[i] = a;
         arg2[i] = mode;
@@ -845,8 +844,8 @@ public final class GuiFx {
         if (i < 0) {
             return;
         }
-        ax[i] = s.x;
-        ay[i] = s.y;
+        ax[i] = s.xPos;
+        ay[i] = s.yPos;
         arg2[i] = slideMs;
         col0[i] = rgb;
     }
@@ -856,8 +855,8 @@ public final class GuiFx {
         if (i < 0) {
             return;
         }
-        ax[i] = s.x + 8;
-        ay[i] = s.y - 10;
+        ax[i] = s.xPos + 8;
+        ay[i] = s.yPos - 10;
         r1[i] = 6.0F;
         arg[i] = value;
         col0[i] = rgb;
@@ -899,7 +898,7 @@ public final class GuiFx {
         scan(0, result, 160, FxPalette.TECH, 0);
         flash(160, result, 220, FxPalette.WHITE, 0.8F);
         hex(160, result, 10.0F, 36.0F, 400, FxPalette.TECH, false);
-        sparkBurst(160, result.x + 8, result.y + 8, scaled(10, 3), 60.0F, 120.0F, 300, FxPalette.TECH_PALE);
+        sparkBurst(160, result.xPos + 8, result.yPos + 8, scaled(10, 3), 60.0F, 120.0F, 300, FxPalette.TECH_PALE);
         if (locked) {
             bars(420, result, 120, 600, LOCK_RED);
             soundLater(KuvaLichSounds.FORGE_FORMA_LOCK.get(), 0.9F, 1.0F, 420);
@@ -917,7 +916,7 @@ public final class GuiFx {
         flash(160, result, 260, SHADOW_DARK, 0.7F);
         frame(200, result, 320, ORDIS, 1.0F, FRAME_ENVELOPE, 40.0F, 80.0F, 0);
         hex(160, result, 10.0F, 36.0F, 400, ORDIS, true);
-        sparkBurst(160, result.x + 8, result.y + 8, scaled(10, 3), 60.0F, 120.0F, 300, FxPalette.TECH_PALE);
+        sparkBurst(160, result.xPos + 8, result.yPos + 8, scaled(10, 3), 60.0F, 120.0F, 300, FxPalette.TECH_PALE);
     }
 
     /**
@@ -943,10 +942,10 @@ public final class GuiFx {
             t = KuvaSoundPlayer.scaleT(280, pitch);
             color = FxPalette.TECH;
         }
-        float x0 = endo.x + 8;
-        float y0 = endo.y + 8;
-        float x1 = module.x + 8;
-        float y1 = module.y + 8;
+        float x0 = endo.xPos + 8;
+        float y0 = endo.yPos + 8;
+        float x1 = module.xPos + 8;
+        float y1 = module.yPos + 8;
         float cx = (x0 + x1) * 0.5F;
         float cy = Math.min(y0, y1) - 20.0F;
         int n = scaled(8, 3);
@@ -996,10 +995,10 @@ public final class GuiFx {
      */
     public void imbue(Slot material, Slot weapon) {
         sound(KuvaLichSounds.FORGE_IMBUE.get(), 0.9F, 1.0F);
-        float x0 = material.x + 8;
-        float y0 = material.y + 8;
-        float x1 = weapon.x + 8;
-        float y1 = weapon.y + 8;
+        float x0 = material.xPos + 8;
+        float y0 = material.yPos + 8;
+        float x1 = weapon.xPos + 8;
+        float y1 = weapon.yPos + 8;
         float cx = (x0 + x1) * 0.5F;
         float cy = Math.min(y0, y1) - 14.0F;
         int n = scaled(6, 2);
@@ -1030,10 +1029,10 @@ public final class GuiFx {
     }
 
     private void mergeFrom(Slot from, Slot out, int n, int t, int color) {
-        float x0 = from.x + 8;
-        float y0 = from.y + 8;
-        float x1 = out.x + 8;
-        float y1 = out.y + 8;
+        float x0 = from.xPos + 8;
+        float y0 = from.yPos + 8;
+        float x1 = out.xPos + 8;
+        float y1 = out.yPos + 8;
         for (int k = 0; k < n; k++) {
             int delay = 30 * k;
             float cx = x0 + (x1 - x0) * 0.25F + (random.nextFloat() - 0.5F) * 12.0F;
@@ -1047,8 +1046,8 @@ public final class GuiFx {
         if (KuvaSoundPlayer.gate("kuvalich.forge.decompose", 80)) {
             sound(KuvaLichSounds.FORGE_RECAST_DECOMPOSE.get(), 0.7F, KuvaSoundPlayer.jitter(1.0F, 0.04F));
         }
-        float x0 = card.x + 8;
-        float y0 = card.y + 8;
+        float x0 = card.xPos + 8;
+        float y0 = card.yPos + 8;
         int color = rarity >= 0 ? rarityColor(rarity) : FxPalette.ASH;
         int shards = scaled(8, 3);
         for (int k = 0; k < shards; k++) {
@@ -1056,8 +1055,8 @@ public final class GuiFx {
                     (random.nextFloat() - 0.5F) * 90.0F, -20.0F - random.nextFloat() * 50.0F,
                     380 + random.nextInt(140), color);
         }
-        float x1 = out.x + 8;
-        float y1 = out.y + 8;
+        float x1 = out.xPos + 8;
+        float y1 = out.yPos + 8;
         int motes = scaled(4, 2);
         for (int k = 0; k < motes; k++) {
             float cx = (x0 + x1) * 0.5F + (random.nextFloat() - 0.5F) * 16.0F;
@@ -1141,5 +1140,10 @@ public final class GuiFx {
     /** 延后 {@code delayMs} 再放（按 tick 取整，误差不到 25 ms） */
     private static void soundLater(SoundEvent ev, float vol, float pitch, int delayMs) {
         KuvaSoundPlayer.play(KuvaSoundPlayer.ui(ev, vol, pitch), Math.round(delayMs / 50.0F));
+    }
+
+    // 1.12.2 没有 Util.getMillis，用同样单调的系统毫秒钟
+    private static long millis() {
+        return Minecraft.getSystemTime();
     }
 }

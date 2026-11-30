@@ -20,7 +20,7 @@ public final class FxDebugOverlay {
     @SubscribeEvent(order = 1)
     public static void onDebugText(CustomizeGuiOverlayEvent.DebugText event) {
         // 这个事件不开 F3 也会触发（只是左右栏是空的），往里加了字就会一直显示，所以自己判断 F3 开没开
-        if (!Services.platform().isDevEnv() || !Minecraft.getMinecraft().gameSettings.renderDebug) {
+        if (!Services.platform().isDevEnv() || !Minecraft.getMinecraft().gameSettings.showDebugInfo) {
             return;
         }
         event.getLeft().add("KuvaFx: particles " + FxBudget.liveParticles() + " (+" + FxBudget.newThisTick() + ")"

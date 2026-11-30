@@ -148,7 +148,7 @@ public final class CombatDevTools {
         double bestD = Double.MAX_VALUE;
         for (EntityLivingBase e : mc.world.getEntitiesWithinAABB(EntityLivingBase.class, mc.player.getEntityBoundingBox().grow(16.0D),
                 e -> e != mc.player && e.isEntityAlive())) {
-            double d = e.distanceToSqr(mc.player);
+            double d = e.getDistanceSq(mc.player);
             if (d < bestD) {
                 bestD = d;
                 best = e;
@@ -185,12 +185,12 @@ public final class CombatDevTools {
     }
 
     private static Vec3d head(EntityLivingBase e) {
-        return e.position().add(0.0D, e.height + 0.3D, 0.0D);
+        return e.getPositionVector().addVector(0.0D, e.height + 0.3D, 0.0D);
     }
 
     private static KuvaFxPacket packet(FxId fx, EntityLivingBase e, int a, int b) {
-        Vec3d c = e.position().add(0.0D, e.height * 0.5D, 0.0D);
-        return new KuvaFxPacket(fx.id, e.getId() + 1, (float) c.x, (float) c.y, (float) c.z, a, b);
+        Vec3d c = e.getPositionVector().addVector(0.0D, e.height * 0.5D, 0.0D);
+        return new KuvaFxPacket(fx.id, e.getEntityId() + 1, (float) c.x, (float) c.y, (float) c.z, a, b);
     }
 
     // ==================== 伤害数字 ====================
@@ -240,7 +240,7 @@ public final class CombatDevTools {
         LOGGER.info(line);
         ctx.getSource().sendSuccess(() -> Component.literal(line + " (frozen; /kuvafxc freeze off)"), false);
         if (mc.player != null) {
-            LOGGER.info("popframes camera {} target {}", mc.player.position(), t.position());
+            LOGGER.info("popframes camera {} target {}", mc.player.getPositionVector(), t.getPositionVector());
         }
         return 1;
     }
@@ -253,7 +253,7 @@ public final class CombatDevTools {
         if (t == null || mc.player == null) {
             return 0;
         }
-        CombatFx.crit(packet(FxId.CRIT, t, tier, mc.player.getId() + 1));
+        CombatFx.crit(packet(FxId.CRIT, t, tier, mc.player.getEntityId() + 1));
         LOGGER.info("crit tier {} at clock {} gameTime {}", tier, KuvaFxDirector.clockMs(), mc.world.getTotalWorldTime());
         ctx.getSource().sendSuccess(() -> Component.literal("crit " + tier), false);
         return 1;
@@ -269,9 +269,9 @@ public final class CombatDevTools {
         // 电击带麻痹 tick、切割带流血轮数，其余不用
         int extra = idx == ElementFx.ELECTRICITY ? 40 : idx == ElementFx.SLASH ? 6 : 0;
         int a = idx | (Math.min(amp, 0xFF) << 8) | (extra << 16);
-        ElementFx.proc(packet(FxId.ELEMENT_PROC, t, a, mc.player.getId() + 1));
+        ElementFx.proc(packet(FxId.ELEMENT_PROC, t, a, mc.player.getEntityId() + 1));
         if (idx != ElementFx.ELECTRICITY && idx != ElementFx.SLASH) {
-            ElementDebuffTracker.apply(t.getId(), DamageInfo.elementName(idx), 100, amp);
+            ElementDebuffTracker.apply(t.getEntityId(), DamageInfo.elementName(idx), 100, amp);
         }
         ctx.getSource().sendSuccess(() -> Component.literal("elem " + DamageInfo.elementName(idx) + " amp " + amp), false);
         return 1;
@@ -302,7 +302,7 @@ public final class CombatDevTools {
             if (idx == ElementFx.ELECTRICITY || idx == ElementFx.SLASH) {
                 ElementStatusFx.devApply(e, idx, ticks);
             } else {
-                ElementDebuffTracker.apply(e.getId(), DamageInfo.elementName(idx), ticks, amp);
+                ElementDebuffTracker.apply(e.getEntityId(), DamageInfo.elementName(idx), ticks, amp);
                 if (idx == ElementFx.VIRUS) {
                     ElementStatusFx.devApply(e, idx, ticks);
                 }
@@ -319,9 +319,9 @@ public final class CombatDevTools {
         if (t == null || mc.player == null) {
             return 0;
         }
-        Vec3d c = t.position().add(0.0D, 0.6D, 0.0D);
+        Vec3d c = t.getPositionVector().addVector(0.0D, 0.6D, 0.0D);
         ElementFx.gasCloud(new KuvaFxPacket(FxId.GAS_CLOUD.id, 0, (float) c.x, (float) c.y, (float) c.z,
-                seconds * 20, mc.player.getId() + 1));
+                seconds * 20, mc.player.getEntityId() + 1));
         ctx.getSource().sendSuccess(() -> Component.literal("gas " + seconds + " s"), false);
         return 1;
     }
@@ -380,7 +380,7 @@ public final class CombatDevTools {
             LOGGER.info(line);
             Minecraft mc = Minecraft.getMinecraft();
             if (mc.player != null) {
-                mc.player.sendStatusMessage(Component.literal(line), false);
+                mc.player.sendStatusMessage(Component.literal(line).toVanilla(), false);
             }
         }
     }

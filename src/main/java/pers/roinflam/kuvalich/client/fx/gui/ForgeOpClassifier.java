@@ -93,9 +93,9 @@ public final class ForgeOpClassifier {
      * @param madeWith 结果出现那一刻材料格里的物品（材料当时已经用光时，是之前最后一次看到的材料）；不知道传 null
      */
     public static Op classify(RequiemEvolveMenu menu, @Nullable Item madeWith) {
-        ItemStack input = menu.getSlot(EVOLVE_INPUT).getItem();
-        ItemStack material = menu.getSlot(EVOLVE_MATERIAL).getItem();
-        ItemStack result = menu.getSlot(EVOLVE_RESULT).getItem();
+        ItemStack input = menu.getSlot(EVOLVE_INPUT).getStack();
+        ItemStack material = menu.getSlot(EVOLVE_MATERIAL).getStack();
+        ItemStack result = menu.getSlot(EVOLVE_RESULT).getStack();
         if (result.isEmpty()) {
             return Op.NONE;
         }
@@ -145,7 +145,7 @@ public final class ForgeOpClassifier {
      * 其余都是三合一（三合一当场就把三张输入扣掉了，之后玩家往输入里放什么都不影响输出格）
      */
     public static Op classify(RequiemRecastMenu menu) {
-        ItemStack out = menu.getSlot(RECAST_OUTPUT).getItem();
+        ItemStack out = menu.getSlot(RECAST_OUTPUT).getStack();
         if (out.isEmpty()) {
             return Op.NONE;
         }
@@ -159,7 +159,7 @@ public final class ForgeOpClassifier {
     public static int singleModuleInput(RequiemRecastMenu menu) {
         int found = -1;
         for (int i = 0; i < RECAST_OUTPUT; i++) {
-            ItemStack s = menu.getSlot(i).getItem();
+            ItemStack s = menu.getSlot(i).getStack();
             if (s.isEmpty()) {
                 continue;
             }
@@ -171,7 +171,7 @@ public final class ForgeOpClassifier {
         if (found < 0) {
             return -1;
         }
-        ItemStack card = menu.getSlot(found).getItem();
+        ItemStack card = menu.getSlot(found).getStack();
         boolean module = card.getItem() instanceof AbstractWeaponModule || card.getItem() instanceof AbstractWarframeModule;
         return module && card.getCount() == 1 ? found : -1;
     }
@@ -189,7 +189,7 @@ public final class ForgeOpClassifier {
                 if (carried.isEmpty()) {
                     return true;
                 }
-                return KuvaItemData.sameItemSameData(carried, out.getItem()) && carried.getCount() < carried.getMaxStackSize();
+                return KuvaItemData.sameItemSameData(carried, out.getStack()) && carried.getCount() < carried.getMaxStackSize();
             }
             case QUICK_MOVE -> {
                 return true;
@@ -199,7 +199,7 @@ public final class ForgeOpClassifier {
                 if (player == null || button < 0 || (button > 8 && button != 40)) {
                     return false;
                 }
-                return player.getInventory().getItem(button).isEmpty();
+                return player.inventory.getStackInSlot(button).isEmpty();
             }
             default -> {
                 return false;
@@ -250,7 +250,7 @@ public final class ForgeOpClassifier {
      * <p>不挂在点击上，是因为装卸的路子太多：点击、Shift 点击、数字键、图鉴一键装配（从图鉴回来时才看到变化），
      * 比快照一处就全覆盖了。几条规则：</p>
      * <ul>
-     *   <li>菜单的初始内容到了才建第一份快照（{@code getStateId()} 不再是 0），只建不放，
+     *   <li>菜单的初始内容到了才建第一份快照（打开后的第二个 tick），只建不放，
      *       免得打开界面时同步过来的模组被当成一排「装入」；</li>
      *   <li>武器格 空→有 的那一 tick 只放「武器上台」，模组格那一排是从武器上读出来的，不算装入；</li>
      *   <li>武器格是空的时候模组格的任何变化都不算：取下武器时服务端清空模组格的同步要晚一两个 tick 才到，
@@ -272,6 +272,7 @@ public final class ForgeOpClassifier {
         private final int[] rarity;
         private boolean weapon;
         private boolean ready;
+        private boolean firstTickSeen;
 
         /**
          * @param modules      模组格个数（菜单里的 0 ~ modules-1）
@@ -291,7 +292,9 @@ public final class ForgeOpClassifier {
         /** 在界面的 {@code containerTick} 里调 */
         public void tick(Container menu, GuiFx fx) {
             if (!ready) {
-                if (menu.getStateId() == 0) {
+                // 1.12.2 菜单没有状态号。开界面和初始内容是前后脚到的两个包，晚一 tick 再建快照
+                if (!firstTickSeen) {
+                    firstTickSeen = true;
                     return;
                 }
                 snapshot(menu);
@@ -313,7 +316,7 @@ public final class ForgeOpClassifier {
             }
             Slot weaponHolder = weaponSlot >= 0 ? menu.getSlot(weaponSlot) : null;
             for (int i = 0; i < modules; i++) {
-                ItemStack s = menu.getSlot(i).getItem();
+                ItemStack s = menu.getSlot(i).getStack();
                 Item it = s.isEmpty() ? null : s.getItem();
                 int hash = hashOf(i, s);
                 if (it != null && (items[i] == null || it != items[i] || hash != tagHash[i])) {
@@ -329,7 +332,7 @@ public final class ForgeOpClassifier {
         private void snapshot(Container menu) {
             weapon = weaponSlot < 0 || menu.getSlot(weaponSlot).getHasStack();
             for (int i = 0; i < modules; i++) {
-                ItemStack s = menu.getSlot(i).getItem();
+                ItemStack s = menu.getSlot(i).getStack();
                 remember(i, s, s.isEmpty() ? null : s.getItem(), hashOf(i, s));
             }
         }

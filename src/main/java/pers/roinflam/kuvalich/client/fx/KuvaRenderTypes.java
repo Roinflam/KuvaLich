@@ -1,12 +1,10 @@
 package pers.roinflam.kuvalich.client.fx;
 
-import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.vertex.VertexFormat;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
-import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -43,7 +41,7 @@ public final class KuvaRenderTypes {
      */
     public static RenderType rimHull() {
         if (rimHull == null) {
-            rimHull = Types.createRimHull();
+            rimHull = createRimHull();
         }
         return rimHull;
     }
@@ -53,39 +51,12 @@ public final class KuvaRenderTypes {
         return EffectsDisplayConfig.additiveGlow() ? 1.0F : 0.6F;
     }
 
-    /** 借 RenderType 的子类拿到受保护的渲染状态 */
-    private static final class Types extends RenderType {
-        private Types(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
-                      boolean affectsCrumbling, boolean sortOnUpload, Runnable setup, Runnable clear) {
-            super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setup, clear);
-        }
-
-        /** 剔正面：只剩背面朝着相机的那半个壳 */
-        private static final CullStateShard CULL_FRONT = new CullStateShard(true) {
-            @Override
-            public void setupRenderState() {
-                RenderSystem.enableCull();
-                GL11.glCullFace(GL11.GL_FRONT);
-            }
-
-            @Override
-            public void clearRenderState() {
-                GL11.glCullFace(GL11.GL_BACK);
-            }
-        };
-
-        static RenderType createRimHull() {
-            // 不按距离排序：同一圈壳是同一个颜色、同一个透明度，片与片谁先画叠出来都一样，排序是白花的（围上来二十只时约占一成帧时间）
-            return RenderType.create("kuvalich_rim_hull", DefaultVertexFormats.NEW_ENTITY, VertexFormat.Mode.QUADS,
-                    256, true, false,
-                    CompositeState.builder()
-                            .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
-                            .setTextureState(new TextureStateShard(WHITE, false, false))
-                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                            .setCullState(CULL_FRONT)
-                            .setWriteMaskState(COLOR_WRITE)
-                            .setOverlayState(OVERLAY)
-                            .createCompositeState(false));
-        }
+    private static RenderType createRimHull() {
+        // 1.12.2：剔正面、关光照这些状态在 GlPresets.RIM_HULL 里，那边不绑贴图，进状态前在这里绑白图
+        RenderType base = GlPresets.RIM_HULL;
+        return RenderType.create(base.name(), base.format(), base.mode(), base.bufferSize(), () -> {
+            Minecraft.getMinecraft().getTextureManager().bindTexture(WHITE);
+            return base.state().enter();
+        });
     }
 }

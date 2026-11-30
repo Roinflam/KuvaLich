@@ -1,7 +1,6 @@
 package pers.roinflam.kuvalich.client.fx;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.ParticleStatus;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 
@@ -30,6 +29,9 @@ public final class FxBudget {
     public static final int ACTIVE_GEOMETRY = 96;
     /** B / C 级能用到的比例 */
     private static final float MINOR_SHARE = 0.6F;
+    // 1.12.2：原版粒子选项是个整数，0 全部、1 减少、2 最少
+    private static final int PARTICLES_DECREASED = 1;
+    private static final int PARTICLES_MINIMAL = 2;
 
     private static final List<KuvaParticle> LIVE = new ArrayList<>();
     private static int tickCounter;
@@ -45,8 +47,8 @@ public final class FxBudget {
      */
     public static boolean tryParticle(FxTier tier, boolean core, Vec3d pos) {
         EffectsDisplayConfig.Intensity intensity = EffectsDisplayConfig.intensity();
-        ParticleStatus vanilla = Minecraft.getMinecraft().gameSettings.particles().get();
-        boolean minimal = intensity == EffectsDisplayConfig.Intensity.MINIMAL || vanilla == ParticleStatus.MINIMAL;
+        int vanilla = Minecraft.getMinecraft().gameSettings.particleSetting;
+        boolean minimal = intensity == EffectsDisplayConfig.Intensity.MINIMAL || vanilla == PARTICLES_MINIMAL;
         if (minimal && !core) {
             return false;
         }
@@ -54,7 +56,7 @@ public final class FxBudget {
         if (d > KuvaFxDirector.LOD_CULL_DIST || (d > KuvaFxDirector.LOD_CORE_DIST && !core)) {
             return false;
         }
-        float scale = intensity.budgetScale * (vanilla == ParticleStatus.DECREASED ? 0.5F : 1.0F);
+        float scale = intensity.budgetScale * (vanilla == PARTICLES_DECREASED ? 0.5F : 1.0F);
         int perTick = Math.max(4, Math.round(NEW_PER_TICK_FULL * scale));
         int active = Math.max(16, Math.round(ACTIVE_PARTICLES_FULL * scale));
         boolean major = tier.isMajor();

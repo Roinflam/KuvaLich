@@ -1,12 +1,15 @@
 package pers.roinflam.kuvalich.client.fx;
 
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
-import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBase;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.entity.RenderManager;
 import pers.roinflam.kuvalich.mc112.text.Component;
+import pers.roinflam.kuvalich.mc112.math.Axis;
+import pers.roinflam.kuvalich.mc112.math.Matrix4f;
 import pers.roinflam.kuvalich.mc112.math.Mth;
+import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -72,23 +75,23 @@ public final class FxShowcase {
             }
         } else if (a == 41) {
             Entity e = nearest(o, EntityLivingBase.class);
-            Vec3d c = e != null ? e.position().add(0.0D, e.height * 0.62D, 0.0D) : o;
-            RequiemFx.success(new KuvaFxPacket(FxId.REQUIEM_SUCCESS.id, e != null ? e.getId() + 1 : 0,
-                    (float) c.x, (float) c.y, (float) c.z, mc.player.getId() + 1, p.b));
+            Vec3d c = e != null ? e.getPositionVector().addVector(0.0D, e.height * 0.62D, 0.0D) : o;
+            RequiemFx.success(new KuvaFxPacket(FxId.REQUIEM_SUCCESS.id, e != null ? e.getEntityId() + 1 : 0,
+                    (float) c.x, (float) c.y, (float) c.z, mc.player.getEntityId() + 1, p.b));
         } else if (a >= 42 && a <= 45) {
             Entity e = nearest(o, EntityLivingBase.class);
-            Vec3d c = e != null ? e.position().add(0.0D, e.height * 0.5D, 0.0D) : o;
-            KuvaFxPacket crit = new KuvaFxPacket(FxId.CRIT.id, e != null ? e.getId() + 1 : 0,
-                    (float) c.x, (float) c.y, (float) c.z, Math.min(3, a - 41), mc.player.getId() + 1);
+            Vec3d c = e != null ? e.getPositionVector().addVector(0.0D, e.height * 0.5D, 0.0D) : o;
+            KuvaFxPacket crit = new KuvaFxPacket(FxId.CRIT.id, e != null ? e.getEntityId() + 1 : 0,
+                    (float) c.x, (float) c.y, (float) c.z, Math.min(3, a - 41), mc.player.getEntityId() + 1);
             if (a == 45) {
-                HitBus.post(mc.player.getId(), crit.entityId(), HitBus.Kind.CRIT, CombatFx.LITE, crit);
+                HitBus.post(mc.player.getEntityId(), crit.entityId(), HitBus.Kind.CRIT, CombatFx.LITE, crit);
             } else {
                 CombatFx.crit(crit);
             }
         } else if (a == 50) {
             Entity e = nearest(o, EntityLivingBase.class);
             if (e != null) {
-                rimTarget = e.getId();
+                rimTarget = e.getEntityId();
                 rimUntil = KuvaFxDirector.clockMs() + 4000L;
                 rimRgb = p.b != 0 ? FxPalette.KUVA : FxPalette.THRALL_RIM;
             }
@@ -105,7 +108,7 @@ public final class FxShowcase {
             if (e == mc.player) {
                 continue;
             }
-            double d = e.position().add(0.0D, e.height * 0.5D, 0.0D).distanceToSqr(o);
+            double d = e.getPositionVector().addVector(0.0D, e.height * 0.5D, 0.0D).squareDistanceTo(o);
             if (d < bestD) {
                 bestD = d;
                 best = e;
@@ -116,7 +119,7 @@ public final class FxShowcase {
 
     private static void particles(int a, Vec3d ground) {
         // 准星多半指着地面：贴地的溅痕、往下掉的液滴照原点，其余抬高一点，免得一半埋在方块里
-        Vec3d o = a == 8 || a == 9 ? ground : ground.add(0.0D, 0.6D, 0.0D);
+        Vec3d o = a == 8 || a == 9 ? ground : ground.addVector(0.0D, 0.6D, 0.0D);
         FxTimeline tl = KuvaFxDirector.start("showcase particle " + a, o, FxTier.A);
         KuvaParticles.Kind kind = switch (a) {
             case 0 -> KuvaParticles.Kind.GLOW;
@@ -170,7 +173,7 @@ public final class FxShowcase {
 
     private static void geometry(int a, Vec3d ground) {
         // 地面环、光柱、扫描环贴着原点，其余朝相机的图元抬到胸口高度
-        Vec3d o = a == 20 || a == 25 || a == 27 ? ground : ground.add(0.0D, 1.0D, 0.0D);
+        Vec3d o = a == 20 || a == 25 || a == 27 ? ground : ground.addVector(0.0D, 1.0D, 0.0D);
         FxTimeline tl = KuvaFxDirector.start("showcase geometry " + a, o, FxTier.A);
         tl.at(0, () -> {
             switch (a) {
@@ -181,7 +184,7 @@ public final class FxShowcase {
                         .alpha(0.9F, FxCurve.FADE_SQ).life(1200).add();
                 case 23 -> KuvaFxGeometry.flare(o).width(4.0F, 2.0F, FxCurve.OUT_CUBIC).color(FxPalette.KUVA_HOT)
                         .alpha(0.95F, FxCurve.FADE_SQ).life(600).add();
-                case 24 -> KuvaFxGeometry.tether(o, o.add(1.4D, 0.8D, 0.0D), o.add(-1.4D, 0.8D, 0.0D), o.add(0.0D, -1.5D, 0.0D))
+                case 24 -> KuvaFxGeometry.tether(o, o.addVector(1.4D, 0.8D, 0.0D), o.addVector(-1.4D, 0.8D, 0.0D), o.addVector(0.0D, -1.5D, 0.0D))
                         .draw(0, 0, 120).draw(1, 200, 120).draw(2, 400, 120).snap(-1, 900).width(0.035F)
                         .color(FxPalette.KUVA_PALE).alpha(0.9F, FxCurve.HOLD_THEN_FADE).life(1400).add();
                 case 25 -> {
@@ -200,7 +203,7 @@ public final class FxShowcase {
                 }
                 case 27 -> KuvaFxGeometry.column(o).radius(0.15F, 0.6F, FxCurve.OUT_CUBIC).height(0.0F, 8.0F, 220, FxCurve.OUT_QUART)
                         .core(FxPalette.KUVA_PALE).color(FxPalette.KUVA).alpha(0.9F, FxCurve.HOLD_THEN_FADE).life(1400).add();
-                default -> KuvaFxGeometry.bolt(o.add(-1.6D, 1.0D, 0.0D), o.add(1.6D, -0.2D, 0.4D)).segments(8).jitter(0.25F)
+                default -> KuvaFxGeometry.bolt(o.addVector(-1.6D, 1.0D, 0.0D), o.addVector(1.6D, -0.2D, 0.4D)).segments(8).jitter(0.25F)
                         .width(0.05F).forks(2).rejitter(50).color(FxPalette.ELEC).core(FxPalette.ELEC_CORE)
                         .alpha(1.0F, FxCurve.HOLD_THEN_FADE).life(700).add();
             }
@@ -210,10 +213,10 @@ public final class FxShowcase {
     /** 51：左右两组同样的加法光（光晕、光环、火花），左边照常乘白天补偿，右边不乘 */
     private static void additiveCompare(Vec3d ground) {
         Minecraft mc = Minecraft.getMinecraft();
-        Vec3d o = ground.add(0.0D, 1.0D, 0.0D);
+        Vec3d o = ground.addVector(0.0D, 1.0D, 0.0D);
         float k = KuvaFxDirector.additiveScale(o);
-        mc.player.sendStatusMessage(Component.literal(String.format("additiveScale = %.2f（左：乘补偿 / 右：不乘）", k)), true);
-        Vec3d side = Vec3d.directionFromRotation(0.0F, mc.player.rotationYaw - 90.0F).scale(1.3D);
+        mc.player.sendStatusMessage(Component.literal(String.format("additiveScale = %.2f（左：乘补偿 / 右：不乘）", k)).toVanilla(), true);
+        Vec3d side = Vec3d.fromPitchYaw(0.0F, mc.player.rotationYaw - 90.0F).scale(1.3D);
         FxTimeline tl = KuvaFxDirector.start("showcase additive", o, FxTier.A);
         tl.at(0, () -> {
             for (int s = 0; s < 2; s++) {
@@ -240,7 +243,7 @@ public final class FxShowcase {
             return;
         }
         EntityLivingBase e = event.getEntity();
-        if (e.getId() != rimTarget) {
+        if (e.getEntityId() != rimTarget) {
             return;
         }
         long now = KuvaFxDirector.clockMs();
@@ -248,7 +251,7 @@ public final class FxShowcase {
             rimTarget = -1;
             return;
         }
-        ModelBase<?> model = event.getRenderer().getModel();
+        ModelBase model = event.getRenderer().getMainModel();
         PoseStack ps = event.getPoseStack();
         float pt = event.getPartialTick();
         float t = 1.0F - (rimUntil - now) / 4000.0F;
@@ -265,8 +268,41 @@ public final class FxShowcase {
         ps.scale(KuvaRenderTypes.RIM_HULL_SCALE, KuvaRenderTypes.RIM_HULL_SCALE, KuvaRenderTypes.RIM_HULL_SCALE);
         ps.translate(0.0F, -cy, 0.0F);
         float r = ((rimRgb >> 16) & 0xFF) / 255.0F, g = ((rimRgb >> 8) & 0xFF) / 255.0F, b = (rimRgb & 0xFF) / 255.0F;
-        model.renderToBuffer(ps, event.getMultiBufferSource().getBuffer(KuvaRenderTypes.rimHull()), 0xF000F0,
-                OverlayTexture.NO_OVERLAY, r, g, b, alpha);
+        drawHull(model, e, ps.last().pose(), pt, r, g, b, alpha);
         ps.popPose();
+    }
+
+    /**
+     * 1.12.2：原版模型只能直接往 GL 里画，没有往缓冲里写顶点的画法。这里把 GL 挪到实体那里、乘上姿态，
+     * 用和原版生物渲染器同样算出来的动作参数再画一遍模型，状态用外壳描边那一套。
+     */
+    private static void drawHull(ModelBase model, EntityLivingBase e, Matrix4f pose, float pt,
+                                 float r, float g, float b, float alpha) {
+        RenderManager rm = Minecraft.getMinecraft().getRenderManager();
+        float x = (float) (Mth.lerp(pt, e.lastTickPosX, e.posX) - rm.viewerPosX);
+        float y = (float) (Mth.lerp(pt, e.lastTickPosY, e.posY) - rm.viewerPosY);
+        float z = (float) (Mth.lerp(pt, e.lastTickPosZ, e.posZ) - rm.viewerPosZ);
+        Matrix4f m = new Matrix4f().translation(x, y, z).mul(pose);
+
+        // 同 RenderLivingBase.doRender 里给 model.render 的几个参数（不含骑乘时的转头修正）
+        float bodyYaw = Mth.rotLerp(pt, e.prevRenderYawOffset, e.renderYawOffset);
+        float headYaw = Mth.rotLerp(pt, e.prevRotationYawHead, e.rotationYawHead);
+        float headPitch = Mth.lerp(pt, e.prevRotationPitch, e.rotationPitch);
+        float limbAmount = Math.min(1.0F, Mth.lerp(pt, e.prevLimbSwingAmount, e.limbSwingAmount));
+        float limbSwing = e.limbSwing - e.limbSwingAmount * (1.0F - pt);
+        if (e.isChild()) {
+            limbSwing *= 3.0F;
+        }
+
+        GlStateSnapshot saved = KuvaRenderTypes.rimHull().state().enter();
+        RenderSystem.setShaderColor(r, g, b, alpha);
+        PoseStack.glPush(m);
+        try {
+            model.render(e, limbSwing, limbAmount, e.ticksExisted + pt, headYaw - bodyYaw, headPitch, 0.0625F);
+        } finally {
+            PoseStack.glPop();
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            saved.restore();
+        }
     }
 }

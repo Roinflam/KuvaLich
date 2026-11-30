@@ -56,8 +56,8 @@ public final class KuvaThrallRim {
 
     @SubscribeEvent(order = 9)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
-        if (event.getLevel().isClientSide()) {
-            int id = event.getEntity().getId();
+        if (event.getLevel().isRemote) {
+            int id = event.getEntity().getEntityId();
             START.remove(id);
             LENGTH.remove(id);
         }

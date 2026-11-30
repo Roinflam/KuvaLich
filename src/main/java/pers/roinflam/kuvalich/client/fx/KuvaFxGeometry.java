@@ -1,18 +1,18 @@
 package pers.roinflam.kuvalich.client.fx;
 
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.render.VertexConsumer;
-import net.minecraft.client.renderer.vertex.VertexFormat;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import pers.roinflam.kuvalich.mc112.render.Camera;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
+import pers.roinflam.kuvalich.mc112.math.Vector3f;
 import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 
@@ -45,8 +45,6 @@ public final class KuvaFxGeometry {
 
     private static final List<Prim<?>> ACTIVE = new ArrayList<>();
 
-    private static RenderType typeAdd;
-    private static RenderType typeTranslucent;
     /** 每帧复用的绘制上下文（只在渲染线程用） */
     private static final Ctx CTX = new Ctx();
 
@@ -143,11 +141,11 @@ public final class KuvaFxGeometry {
         if (ACTIVE.isEmpty()) {
             return;
         }
-        Minecraft mc = Minecraft.getMinecraft();
         Camera cam = event.getCamera();
-        boolean additive = EffectsDisplayConfig.additiveGlow() && KuvaParticleShaders.geometry() != null;
-        RenderType type = additive ? typeAdd() : typeTranslucent();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        // 1.12.2：加法几何不靠着色器，固定管线总能画，不再看着色器载没载上
+        boolean additive = EffectsDisplayConfig.additiveGlow();
+        RenderType type = additive ? GlPresets.FX_ADD : GlPresets.FX_TRANSLUCENT;
+        MultiBufferSource.BufferSource buffers = MultiBufferSource.shared();
 
         Ctx ctx = CTX;
         ctx.vc = buffers.getBuffer(type);
@@ -156,9 +154,9 @@ public final class KuvaFxGeometry {
         ctx.cx = cp.x;
         ctx.cy = cp.y;
         ctx.cz = cp.z;
-        ctx.left = new Vec3d(cam.getLeftVector());
-        ctx.up = new Vec3d(cam.getUpVector());
-        ctx.look = new Vec3d(cam.getLookVector());
+        ctx.left = vec(cam.getLeftVector());
+        ctx.up = vec(cam.getUpVector());
+        ctx.look = vec(cam.getLookVector());
         ctx.pt = event.getPartialTick();
         ctx.alphaMul = additive ? 1.0F : 1.3F;
         ctx.now = now;
@@ -180,7 +178,7 @@ public final class KuvaFxGeometry {
                     continue;
                 }
                 Vec3d pos = p.posAt(ctx.pt);
-                if (pos.distanceToSqr(cp) > cull2) {
+                if (pos.squareDistanceTo(cp) > cull2) {
                     continue;
                 }
                 ctx.alphaMul = additive ? p.addScale : 1.3F;
@@ -193,64 +191,24 @@ public final class KuvaFxGeometry {
         }
     }
 
-    private static RenderType typeAdd() {
-        if (typeAdd == null) {
-            typeAdd = Types.createAdditive();
-        }
-        return typeAdd;
-    }
-
-    private static RenderType typeTranslucent() {
-        if (typeTranslucent == null) {
-            typeTranslucent = Types.createTranslucent();
-        }
-        return typeTranslucent;
-    }
-
-    /** 借 RenderType 的子类拿到受保护的渲染状态 */
-    private static final class Types extends RenderType {
-        private Types(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
-                      boolean affectsCrumbling, boolean sortOnUpload, Runnable setup, Runnable clear) {
-            super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setup, clear);
-        }
-
-        static RenderType createAdditive() {
-            return RenderType.create("kuvalich_fx_add", DefaultVertexFormats.POSITION_COLOR, VertexFormat.Mode.QUADS,
-                    8192, false, false,
-                    CompositeState.builder()
-                            .setShaderState(new ShaderStateShard(KuvaParticleShaders::geometry))
-                            .setTransparencyState(LIGHTNING_TRANSPARENCY)
-                            .setWriteMaskState(COLOR_WRITE)
-                            .setCullState(NO_CULL)
-                            .createCompositeState(false));
-        }
-
-        static RenderType createTranslucent() {
-            return RenderType.create("kuvalich_fx_translucent", DefaultVertexFormats.POSITION_COLOR, VertexFormat.Mode.QUADS,
-                    8192, false, false,
-                    CompositeState.builder()
-                            .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
-                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                            .setWriteMaskState(COLOR_WRITE)
-                            .setCullState(NO_CULL)
-                            .createCompositeState(false));
-        }
-    }
-
     // ==================== 小工具 ====================
 
+    private static Vec3d vec(Vector3f v) {
+        return new Vec3d(v.x(), v.y(), v.z());
+    }
+
     private static Vec3d lerpPos(Entity e, float pt, float yFrac) {
-        double x = Mth.lerp(pt, e.lastTickPosX, e.getX());
-        double y = Mth.lerp(pt, e.lastTickPosY, e.getY()) + e.height * yFrac;
-        double z = Mth.lerp(pt, e.lastTickPosZ, e.getZ());
+        double x = Mth.lerp(pt, e.lastTickPosX, e.posX);
+        double y = Mth.lerp(pt, e.lastTickPosY, e.posY) + e.height * yFrac;
+        double z = Mth.lerp(pt, e.lastTickPosZ, e.posZ);
         return new Vec3d(x, y, z);
     }
 
     /** 和法线 n 垂直的两个单位向量 */
     private static Vec3d[] basis(Vec3d n) {
         Vec3d a = Math.abs(n.y) < 0.99D ? new Vec3d(0.0D, 1.0D, 0.0D) : new Vec3d(1.0D, 0.0D, 0.0D);
-        Vec3d u = n.cross(a).normalize();
-        Vec3d v = n.cross(u).normalize();
+        Vec3d u = n.crossProduct(a).normalize();
+        Vec3d v = n.crossProduct(u).normalize();
         return new Vec3d[]{u, v};
     }
 
@@ -316,7 +274,7 @@ public final class KuvaFxGeometry {
         }
         Vec3d mid = p.add(q).scale(0.5D);
         Vec3d toCam = new Vec3d(ctx.cx, ctx.cy, ctx.cz).subtract(mid);
-        Vec3d side = dir.cross(toCam);
+        Vec3d side = dir.crossProduct(toCam);
         if (side.lengthSquared() < 1.0E-8D) {
             side = ctx.up;
         }
@@ -505,7 +463,7 @@ public final class KuvaFxGeometry {
         }
 
         Vec3d posAt(float pt) {
-            if (followEntity != null && !followEntity.isRemoved()) {
+            if (followEntity != null && !isRemoved(followEntity)) {
                 pos = lerpPos(followEntity, pt, followYFrac);
             }
             return pos;
@@ -1175,7 +1133,7 @@ public final class KuvaFxGeometry {
         int sweepMs = 500;
 
         Scan(Entity e) {
-            super(e.position());
+            super(e.getPositionVector());
             this.entity = e;
             this.followEntity = e;
             this.followYFrac = 0.0F;
@@ -1213,16 +1171,21 @@ public final class KuvaFxGeometry {
             }
             double y = h * FxCurve.easeOutCubic(k);
             int rgb = colorAt(age);
-            Vec3d c = feet.add(0.0D, y, 0.0D);
+            Vec3d c = feet.addVector(0.0D, y, 0.0D);
             double step = Math.PI * 2.0D / RING_SEGMENTS;
             Vec3d up = new Vec3d(0.0D, thick, 0.0D);
             for (int i = 0; i < RING_SEGMENTS; i++) {
                 double t0 = i * step, t1 = (i + 1) * step;
-                Vec3d m0 = c.add(Math.cos(t0) * radius, 0.0D, Math.sin(t0) * radius);
-                Vec3d m1 = c.add(Math.cos(t1) * radius, 0.0D, Math.sin(t1) * radius);
+                Vec3d m0 = c.addVector(Math.cos(t0) * radius, 0.0D, Math.sin(t0) * radius);
+                Vec3d m1 = c.addVector(Math.cos(t1) * radius, 0.0D, Math.sin(t1) * radius);
                 ctx.quad(m0.subtract(up), rgb, 0.0F, m1.subtract(up), rgb, 0.0F, m1, white(rgb, 0.3F), a, m0, white(rgb, 0.3F), a);
                 ctx.quad(m0, white(rgb, 0.3F), a, m1, white(rgb, 0.3F), a, m1.add(up), rgb, 0.0F, m0.add(up), rgb, 0.0F);
             }
         }
+    }
+
+    // 1.12.2 没有 isRemoved：死了、或者区块卸载后被移出世界都算
+    private static boolean isRemoved(Entity e) {
+        return e.isDead || !e.isAddedToWorld();
     }
 }

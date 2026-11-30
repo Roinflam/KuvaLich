@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.client.renderer.ElementDebuffTracker;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 
 /**
  * 元素状态对整只生物的染色
@@ -78,10 +79,10 @@ public final class ElementTint {
         if (mc.entityRenderer == null) {
             return false;
         }
-        Vec3d cam = mc.entityRenderer.getMainCamera().getPosition();
-        double dx = cam.x - entity.getX();
-        double dy = cam.y - entity.getY();
-        double dz = cam.z - entity.getZ();
+        Vec3d cam = Camera.main().getPosition();
+        double dx = cam.x - entity.posX;
+        double dy = cam.y - entity.posY;
+        double dz = cam.z - entity.posZ;
         return dx * dx + dy * dy + dz * dz > MAX_DIST_SQR;
     }
 

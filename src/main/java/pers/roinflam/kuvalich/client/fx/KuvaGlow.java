@@ -214,10 +214,10 @@ public final class KuvaGlow {
     /** 此刻的总亮度乘子，1 = 不变 */
     public static float multiplier(Entity entity, float partialTick) {
         long now = KuvaFxDirector.clockMs();
-        State s = STATES.get(entity.getId());
+        State s = STATES.get(entity.getEntityId());
         Mode mode = s == null ? Mode.NORMAL : s.mode;
 
-        float ticks = entity.tickCount + partialTick;
+        float ticks = entity.ticksExisted + partialTick;
         float base;
         if (mode == Mode.DISSOLVE) {
             base = 1.0F;
@@ -237,7 +237,7 @@ public final class KuvaGlow {
         }
         // 没走消散演出的死亡（收不到离场包时的兜底）：前 4 tick 亮一下，之后随模型透明度熄灭
         if (entity instanceof EntityLivingBase living && living.deathTime > 0 && living.deathTime < 4
-                && !LichFx.isDissolving(entity.getId())) {
+                && !LichFx.isDissolving(entity.getEntityId())) {
             base = Math.max(base, 1.6F);
         }
         if (s == null) {
@@ -263,10 +263,15 @@ public final class KuvaGlow {
                 }
             }
         }
-        if (entity instanceof EntityLiving mob && mob.isAggressive()) {
+        if (entity instanceof EntityLiving mob && isAggressive(mob)) {
             period *= 0.5F;
         }
         return period;
+    }
+
+    // 1.12.2 没有同步到客户端的「正在进攻」标记，客户端的攻击目标也不同步，这里基本恒为 false
+    private static boolean isAggressive(EntityLiving mob) {
+        return mob.getAttackTarget() != null;
     }
 
     /** 倒地剩余时间的比例 0~1；没有倒地计时时按 1 */
@@ -306,8 +311,8 @@ public final class KuvaGlow {
 
     @SubscribeEvent(order = 10)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
-        if (event.getLevel().isClientSide()) {
-            STATES.remove(event.getEntity().getId());
+        if (event.getLevel().isRemote) {
+            STATES.remove(event.getEntity().getEntityId());
         }
     }
 

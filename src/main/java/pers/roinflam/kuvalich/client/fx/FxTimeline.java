@@ -122,7 +122,7 @@ public final class FxTimeline {
      */
     public FxTimeline onlyFor(int playerEntityId, Runnable stage) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (!dead && mc.player != null && mc.player.getId() == playerEntityId) {
+        if (!dead && mc.player != null && mc.player.getEntityId() == playerEntityId) {
             stage.run();
         }
         return this;
@@ -167,10 +167,10 @@ public final class FxTimeline {
     /** 跟随实体时更新原点 */
     void updateOrigin() {
         if (follow != null) {
-            if (follow.isRemoved()) {
+            if (isRemoved(follow)) {
                 follow = null;
             } else {
-                origin = follow.position().add(0.0D, follow.height * 0.5D, 0.0D);
+                origin = follow.getPositionVector().addVector(0.0D, follow.height * 0.5D, 0.0D);
             }
         }
     }
@@ -204,5 +204,10 @@ public final class FxTimeline {
                 LogUtil.error("特效时间轴 " + name + " 在 " + s.ms + " ms 的阶段出错", e);
             }
         }
+    }
+
+    // 1.12.2 没有 isRemoved：死了、或者区块卸载后被移出世界都算
+    private static boolean isRemoved(Entity e) {
+        return e.isDead || !e.isAddedToWorld();
     }
 }

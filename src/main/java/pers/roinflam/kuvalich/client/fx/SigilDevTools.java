@@ -6,6 +6,7 @@ import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.IntegerArgumentT
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.command.CommandSourceStack;
 import pers.roinflam.kuvalich.mc112.command.Commands;
 import pers.roinflam.kuvalich.mc112.text.Component;
@@ -133,7 +134,7 @@ public final class SigilDevTools {
     /** 八行卡 + 一行占位 × 六列画法，外加一行图元 */
     private static void drawGrid(GuiGraphics g) {
         Minecraft mc = Minecraft.getMinecraft();
-        Font font = mc.font;
+        Font font = Font.get();
         int w = g.guiWidth(), h = g.guiHeight();
         float cell = h / 13.5F;
         float size = cell * 0.62F;
@@ -186,13 +187,13 @@ public final class SigilDevTools {
                     GuiShapes.argb(i == 2 ? FxPalette.ASH : FxPalette.KUVA_PALE, i == 2 ? 0.35F : 0.95F));
         }
         GuiShapes.end();
-        g.drawString(font, "lw " + lw + " px, gui x" + (int) mc.getWindow().getGuiScale(), 4, 4, 0xFF8496A0);
+        g.drawString(font, "lw " + lw + " px, gui x" + (int) Window.get().getGuiScale(), 4, 4, 0xFF8496A0);
     }
 
     /** 同一张卡按实际用到的尺寸各画一枚：左边中央大符文（点亮 / 判错），右边三格、揭示、档案 */
     private static void drawSizes(GuiGraphics g, int card) {
         Minecraft mc = Minecraft.getMinecraft();
-        Font font = mc.font;
+        Font font = Font.get();
         int w = g.guiWidth(), h = g.guiHeight();
         g.fill(0, 0, w, h, 0xE6060A0C);
         int lw = GuiShapes.lineWidthPx();
@@ -214,6 +215,6 @@ public final class SigilDevTools {
         }
         String id = card < RequiemSigils.CARD_COUNT ? CARD_NAMES[card] : "id " + card;
         g.drawString(font, id + "  center 0.216H / cells 0.07H / reveal 0.075H / archive 22 gui px, gui x"
-                + (int) mc.getWindow().getGuiScale(), 4, 4, 0xFF8496A0);
+                + (int) Window.get().getGuiScale(), 4, 4, 0xFF8496A0);
     }
 }
