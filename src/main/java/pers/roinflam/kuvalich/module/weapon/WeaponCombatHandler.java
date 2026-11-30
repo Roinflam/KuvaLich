@@ -55,6 +55,7 @@ import net.minecraft.init.Items;
 import net.minecraft.item.ItemArrow;
 import net.minecraft.item.ItemBow;
 import net.minecraft.item.ItemStack;
+import pers.roinflam.kuvalich.mc112.entity.Entities;
 
 /**
  * 武器战斗事件处理器
@@ -1312,7 +1313,7 @@ public class WeaponCombatHandler {
                 if (hurter.getHealth() <= 0.0F) { return; }
                 LivingEntityUtil.kill(hurter, exSource);
                 // 真死了才算一次击杀：倒地的玄骸 / 奴仆、锁血的 Boss、死亡被别的模组取消的，都不加叠层
-                if (stackOwner != null && (hurter.getHealth() <= 0.0F) && !stackOwner.isDead) {
+                if (stackOwner != null && (hurter.getHealth() <= 0.0F) && !Entities.isRemoved(stackOwner)) {
                     addWeaponKillStacks(stackOwner, attributes);
                 }
             }
@@ -1473,7 +1474,7 @@ public class WeaponCombatHandler {
             SynchronizationTask task = new SynchronizationTask(DOT_ROUND_INTERVAL, DOT_ROUND_INTERVAL) {
                 @Override
                 public void run() {
-                    if (state.remainingRounds <= 0 || target.isDead
+                    if (state.remainingRounds <= 0 || Entities.isRemoved(target)
                             || (state.stopOnDeath && (target.getHealth() <= 0.0F))) {
                         finish();
                         return;

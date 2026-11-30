@@ -6,6 +6,7 @@ import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import com.github.bsideup.jabel.Desugar;
+import pers.roinflam.kuvalich.mc112.entity.Entities;
 
 /**
  * 暴击效果包的攻击者节流
@@ -60,7 +61,7 @@ public final class CritFxGate {
                         Long.MIN_VALUE / 2, 0L});
                 s[3] = tick;
                 int i = p.tier() - 1;
-                if (tick - s[i] < MIN_GAP[i] || p.hurter().isDead) {
+                if (tick - s[i] < MIN_GAP[i] || Entities.isRemoved(p.hurter())) {
                     continue;
                 }
                 s[i] = tick;
