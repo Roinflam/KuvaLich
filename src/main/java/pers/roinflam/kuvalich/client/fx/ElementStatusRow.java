@@ -54,7 +54,7 @@ public final class ElementStatusRow {
         if (a < 8) {
             return 0;
         }
-        Font font = Minecraft.getMinecraft().font;
+        Font font = Font.get();
         g.drawString(font, row.text, cx - row.width / 2, y, (a << 24) | TEXT_RGB, true);
         return font.lineHeight + 1;
     }
@@ -74,10 +74,10 @@ public final class ElementStatusRow {
         if (sig == 0L) {
             return null;
         }
-        Row row = CACHE.get(entity.getId());
+        Row row = CACHE.get(entity.getEntityId());
         if (row == null) {
             row = new Row();
-            CACHE.put(entity.getId(), row);
+            CACHE.put(entity.getEntityId(), row);
         }
         row.lastUseMs = now;
         if (row.signature != sig) {
@@ -97,7 +97,7 @@ public final class ElementStatusRow {
                 }
             }
             row.text = SB.toString();
-            row.width = Minecraft.getMinecraft().font.width(row.text);
+            row.width = Font.get().width(row.text);
         }
         return row;
     }

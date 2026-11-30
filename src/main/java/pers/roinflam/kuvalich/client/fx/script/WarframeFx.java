@@ -37,7 +37,7 @@ import java.util.Map;
 @EventBusSubscriber(side = EventBusSubscriber.Side.CLIENT)
 public final class WarframeFx {
 
-    private static final Random RANDOM = Random.create();
+    private static final Random RANDOM = new Random();
 
     /** 模组稀有度色：普通铜 / 罕见银 / 稀有金 / Prime 白金 / 紫卡 */
     private static final int[] RARITY = {0xC08A5A, 0xC8D2DA, 0xFFC861, 0xE8ECFF, 0xC864FF};
@@ -60,7 +60,7 @@ public final class WarframeFx {
             return;
         }
         int rarity = Math.max(0, Math.min(4, p.a));
-        Entity who = p.entityId() >= 0 ? mc.world.getEntity(p.entityId()) : null;
+        Entity who = p.entityId() >= 0 ? mc.world.getEntityByID(p.entityId()) : null;
         Vec3d at = who != null ? handFront(who) : p.pos();
         boolean epic = rarity >= 3;
         int c = RARITY[rarity];
@@ -101,7 +101,7 @@ public final class WarframeFx {
     /** 实体的手前方：眼睛往视线方向 0.6 格、往下 0.35 格 */
     private static Vec3d handFront(Entity e) {
         Vec3d look = e.getLookVec();
-        return e.getPositionEyes(1.0F).add(look.x * 0.6D, look.y * 0.6D - 0.35D, look.z * 0.6D);
+        return e.getPositionEyes(1.0F).addVector(look.x * 0.6D, look.y * 0.6D - 0.35D, look.z * 0.6D);
     }
 
     // ==================== V23 死亡抵抗 ====================
@@ -112,9 +112,9 @@ public final class WarframeFx {
         if (mc.world == null) {
             return;
         }
-        Entity who = p.entityId() >= 0 ? mc.world.getEntity(p.entityId()) : null;
-        Vec3d c = who != null ? who.position().add(0.0D, who.height * 0.5D, 0.0D) : p.pos();
-        Vec3d foot = who != null ? who.position().add(0.0D, 0.05D, 0.0D) : c;
+        Entity who = p.entityId() >= 0 ? mc.world.getEntityByID(p.entityId()) : null;
+        Vec3d c = who != null ? who.getPositionVector().addVector(0.0D, who.height * 0.5D, 0.0D) : p.pos();
+        Vec3d foot = who != null ? who.getPositionVector().addVector(0.0D, 0.05D, 0.0D) : c;
         float h = who != null ? who.height : 1.8F;
         FxTimeline tl = KuvaFxDirector.start("V23 last stand", c, FxTier.A);
         if (who != null) {
@@ -123,7 +123,7 @@ public final class WarframeFx {
         tl.sound(0, KuvaLichSounds.WARFRAME_LAST_STAND.get(), SoundCategory.PLAYERS, 1.0F, 1.0F);
         // 0~200 ms：护壳上的六边形一片片亮起
         tl.every(0, 160, 40, ms -> {
-            Vec3d base = who != null ? who.position().add(0.0D, h * 0.5D, 0.0D) : c;
+            Vec3d base = who != null ? who.getPositionVector().addVector(0.0D, h * 0.5D, 0.0D) : c;
             for (int i = 0; i < 3; i++) {
                 double th = RANDOM.nextDouble() * Math.PI * 2.0D;
                 double ph = Math.acos(RANDOM.nextDouble() * 1.6D - 0.8D);
@@ -135,7 +135,7 @@ public final class WarframeFx {
             }
         });
         tl.at(200, () -> {
-            Vec3d f = who != null ? who.position().add(0.0D, 0.05D, 0.0D) : foot;
+            Vec3d f = who != null ? who.getPositionVector().addVector(0.0D, 0.05D, 0.0D) : foot;
             KuvaFxGeometry.ring(f).normal(KuvaFxGeometry.Normal.UP).radius(0.3F, 1.8F, FxCurve.OUT_QUART)
                     .thick(0.1F, 0.02F).color(FxPalette.ACCENT).alpha(0.9F, FxCurve.FADE_SQ).life(500).add();
             for (int i = 0; i < 6; i++) {
@@ -185,7 +185,7 @@ public final class WarframeFx {
         KuvaSoundPlayer.play(KuvaSoundPlayer.ui(KuvaLichSounds.WARFRAME_SHIELD_BREAK.get(), 0.9F,
                 KuvaSoundPlayer.jitter(1.0F, 0.03F)));
         KuvaScreenFx.edgeBrackets(FxPalette.TECH, 300, FxTier.A);
-        Vec3d c = player.position().add(0.0D, player.height * 0.55D, 0.0D);
+        Vec3d c = player.getPositionVector().addVector(0.0D, player.height * 0.55D, 0.0D);
         // 碎片只有第三人称看得到（第一人称时在相机里面）
         for (int i = 0; i < 8; i++) {
             double a = Math.PI * 2.0D * i / 8.0D + rnd(0.2D);
@@ -205,16 +205,16 @@ public final class WarframeFx {
         if (mc.world == null) {
             return;
         }
-        Entity victim = p.entityId() >= 0 ? mc.world.getEntity(p.entityId()) : null;
-        Vec3d c = victim != null ? victim.position().add(0.0D, victim.height * 0.5D, 0.0D) : p.pos();
+        Entity victim = p.entityId() >= 0 ? mc.world.getEntityByID(p.entityId()) : null;
+        Vec3d c = victim != null ? victim.getPositionVector().addVector(0.0D, victim.height * 0.5D, 0.0D) : p.pos();
         FxTimeline tl = KuvaFxDirector.start("V25 execute", c, FxTier.B);
         tl.sound(0, KuvaLichSounds.COMBAT_EXECUTE.get(), SoundCategory.PLAYERS, 1.0F, KuvaSoundPlayer.jitter(1.0F, 0.03F));
         if (KuvaFxDirector.camDist(c) > KuvaFxDirector.LOD_CULL_DIST) {
             return;
         }
         tl.at(30, () -> {
-            Vec3d top = c.add(0.0D, 1.25D, 0.0D);
-            Vec3d bottom = c.add(0.0D, -1.25D, 0.0D);
+            Vec3d top = c.addVector(0.0D, 1.25D, 0.0D);
+            Vec3d bottom = c.addVector(0.0D, -1.25D, 0.0D);
             // 连线从 B 端往 A 端描：B 在上，就是自上而下
             KuvaFxGeometry.tether(bottom, top).draw(0, 0, 60).width(0.05F).color(FxPalette.WHITE)
                     .color2(FxPalette.KUVA).alpha(1.0F, FxCurve.FADE_SQ).life(360).add();
@@ -236,9 +236,9 @@ public final class WarframeFx {
         if (mc.world == null) {
             return;
         }
-        Entity victim = p.entityId() >= 0 ? mc.world.getEntity(p.entityId()) : null;
-        Entity attacker = p.b > 0 ? mc.world.getEntity(p.b - 1) : null;
-        Vec3d foot = victim != null ? victim.position().add(0.0D, 0.05D, 0.0D) : p.pos();
+        Entity victim = p.entityId() >= 0 ? mc.world.getEntityByID(p.entityId()) : null;
+        Entity attacker = p.b > 0 ? mc.world.getEntityByID(p.b - 1) : null;
+        Vec3d foot = victim != null ? victim.getPositionVector().addVector(0.0D, 0.05D, 0.0D) : p.pos();
         float r = Math.max(0.5F, Math.min(16.0F, p.a / 10.0F));
         int color = weaponColor(attacker);
         if (KuvaFxDirector.camDist(foot) > KuvaFxDirector.LOD_CULL_DIST) {
@@ -257,8 +257,8 @@ public final class WarframeFx {
         if (mc.world == null) {
             return;
         }
-        Entity victim = p.entityId() >= 0 ? mc.world.getEntity(p.entityId()) : null;
-        Vec3d c = victim != null ? victim.position().add(0.0D, victim.height * 0.6D, 0.0D) : p.pos();
+        Entity victim = p.entityId() >= 0 ? mc.world.getEntityByID(p.entityId()) : null;
+        Vec3d c = victim != null ? victim.getPositionVector().addVector(0.0D, victim.height * 0.6D, 0.0D) : p.pos();
         if (KuvaFxDirector.camDist(c) > KuvaFxDirector.LOD_CULL_DIST) {
             return;
         }
@@ -284,8 +284,8 @@ public final class WarframeFx {
         if (mc.world == null) {
             return;
         }
-        Entity who = p.entityId() >= 0 ? mc.world.getEntity(p.entityId()) : null;
-        Vec3d start = who != null ? who.position() : p.pos().subtract(0.0D, 0.9D, 0.0D);
+        Entity who = p.entityId() >= 0 ? mc.world.getEntityByID(p.entityId()) : null;
+        Vec3d start = who != null ? who.getPositionVector() : p.pos().subtract(0.0D, 0.9D, 0.0D);
         int color = weaponColor(who);
         boolean local = who != null && mc.player == who;
         double d = KuvaFxDirector.camDist(start);
@@ -293,7 +293,7 @@ public final class WarframeFx {
         float pitch = p.a == 1 ? 0.94F : 1.0F;
         tl.sound(0, KuvaLichSounds.WEAPON_DASH.get(), SoundCategory.PLAYERS, 1.0F, pitch);
         if (p.b > 0) {
-            Vec3d c = start.add(0.0D, 0.9D, 0.0D);
+            Vec3d c = start.addVector(0.0D, 0.9D, 0.0D);
             float hitPitch = KuvaSoundPlayer.jitter(1.0F, 0.03F);
             if (local) {
                 // 自己的冲刺命中：定位但不随距离衰减
@@ -307,7 +307,7 @@ public final class WarframeFx {
             return;
         }
         tl.at(0, () -> {
-            Vec3d f = start.add(0.0D, 0.05D, 0.0D);
+            Vec3d f = start.addVector(0.0D, 0.05D, 0.0D);
             KuvaFxGeometry.ring(f).normal(KuvaFxGeometry.Normal.UP).radius(0.3F, 1.2F, FxCurve.OUT_QUART)
                     .thick(0.07F, 0.02F).color(color).alpha(0.85F, FxCurve.FADE_SQ).life(300).add();
             if (p.b > 0) {
@@ -323,12 +323,12 @@ public final class WarframeFx {
         });
         // 冲出去的 300 ms 里在身后留 6 个拖尾火花
         tl.every(40, 290, 50, ms -> {
-            if (who == null || who.isRemoved()) {
+            if (who == null || isRemoved(who)) {
                 return;
             }
-            Vec3d v = who.getDeltaMovement();
+            Vec3d v = new Vec3d(who.motionX, who.motionY, who.motionZ);
             Vec3d back = v.lengthSquared() > 1.0E-4D ? v.normalize().scale(-0.5D) : who.getLookVec().scale(-0.5D);
-            Vec3d at = who.position().add(back.x, 0.7D + rnd(0.3D), back.z);
+            Vec3d at = who.getPositionVector().addVector(back.x, 0.7D + rnd(0.3D), back.z);
             KuvaParticles.spark(at.x, at.y, at.z).vel(back.x * 0.3D, 0.0D, back.z * 0.3D).drag(0.7F)
                     .color(FxPalette.WHITE).color2(color).size(0.45F, 0.12F).orient(KuvaParticles.Orient.VELOCITY)
                     .life(6).spawn();
@@ -365,5 +365,10 @@ public final class WarframeFx {
 
     private static double rnd(double half) {
         return (RANDOM.nextDouble() * 2.0D - 1.0D) * half;
+    }
+
+    // 1.12.2 没有 isRemoved：只看 isDead 时区块卸载走的实体不算移除
+    private static boolean isRemoved(Entity e) {
+        return e.isDead || !e.isAddedToWorld();
     }
 }

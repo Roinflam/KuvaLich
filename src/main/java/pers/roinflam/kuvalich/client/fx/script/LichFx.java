@@ -42,7 +42,7 @@ import com.github.bsideup.jabel.Desugar;
  */
 public final class LichFx {
 
-    private static final Random RANDOM = Random.create();
+    private static final Random RANDOM = new Random();
 
     /** 奴仆被盯上的刺音：120 s 只放一次，玄骸刚警示过的 10 s 内也不放（刷奴仆时不能一直响） */
     private static final int THRALL_SOUND_GATE_MS = 120_000;
@@ -69,11 +69,11 @@ public final class LichFx {
     // ==================== 坐标 ====================
 
     static Vec3d chest(Entity e) {
-        return e.position().add(0.0D, e.height * 0.62D, 0.0D);
+        return e.getPositionVector().addVector(0.0D, e.height * 0.62D, 0.0D);
     }
 
     static Vec3d head(Entity e) {
-        return e.position().add(0.0D, e.height * 0.9D, 0.0D);
+        return e.getPositionVector().addVector(0.0D, e.height * 0.9D, 0.0D);
     }
 
     static double rand(double lo, double hi) {
@@ -87,7 +87,7 @@ public final class LichFx {
 
     static Entity entityOf(KuvaFxPacket p) {
         Minecraft mc = Minecraft.getMinecraft();
-        return mc.world != null && p.entityId() >= 0 ? mc.world.getEntity(p.entityId()) : null;
+        return mc.world != null && p.entityId() >= 0 ? mc.world.getEntityByID(p.entityId()) : null;
     }
 
     // ==================== V03 召唤：雾中现身 ====================
@@ -102,7 +102,7 @@ public final class LichFx {
     public static void summon(KuvaFxPacket p) {
         Entity e = entityOf(p);
         int id = p.entityId();
-        Vec3d feet = e != null ? e.position() : p.pos();
+        Vec3d feet = e != null ? e.getPositionVector() : p.pos();
         if (KuvaFxDirector.camDist(feet) > 64.0D) {
             return;
         }
@@ -110,7 +110,7 @@ public final class LichFx {
             LichRenderState.hide(id);
             LichRenderState.fadeIn(id, 600);
         }
-        FxTimeline tl = KuvaFxDirector.start("V03 lich summon", feet.add(0.0D, 1.2D, 0.0D), FxTier.S).until(1800);
+        FxTimeline tl = KuvaFxDirector.start("V03 lich summon", feet.addVector(0.0D, 1.2D, 0.0D), FxTier.S).until(1800);
         if (e != null) {
             tl.follow(e);
         }
@@ -137,14 +137,14 @@ public final class LichFx {
         });
 
         tl.at(450, () -> {
-            Vec3d c = e != null ? chest(e) : feet.add(0.0D, 1.3D, 0.0D);
+            Vec3d c = e != null ? chest(e) : feet.addVector(0.0D, 1.3D, 0.0D);
             KuvaSoundPlayer.play(KuvaSoundPlayer.at(KuvaLichSounds.ENTITY_LICH_SUMMON.get(), SoundCategory.HOSTILE, c, 1.0F, 1.0F)
                     .tier(FxTier.S));
         });
 
         // 显形之后：剩下的雾从脚下往外慢慢散开
         tl.at(600, () -> {
-            Vec3d f = e != null ? e.position() : feet;
+            Vec3d f = e != null ? e.getPositionVector() : feet;
             for (int i = 0; i < 8; i++) {
                 double a = Math.PI * 2.0D * i / 8.0D + rand(-0.3D, 0.3D);
                 KuvaParticles.mist(f.x + Math.cos(a) * 0.4D, f.y + rand(0.1D, 1.6D), f.z + Math.sin(a) * 0.4D)
@@ -160,7 +160,7 @@ public final class LichFx {
                 if (id >= 0) {
                     KuvaGlow.boost(id, 1.5F, 200);
                 }
-                Vec3d c = e != null ? chest(e) : feet.add(0.0D, 1.3D, 0.0D);
+                Vec3d c = e != null ? chest(e) : feet.addVector(0.0D, 1.3D, 0.0D);
                 KuvaFxGeometry.Glow g = KuvaFxGeometry.glow(c).color(FxPalette.KUVA)
                         .sizeFn(ms -> 0.4F + 0.15F * FxCurve.easeOutCubic(FxCurve.clamp01(ms / 80.0F)))
                         .alphaFn(ms -> ms < 60.0F ? 0.35F * ms / 60.0F : 0.35F * FxCurve.fadeOut((ms - 60.0F) / 160.0F))
@@ -182,7 +182,7 @@ public final class LichFx {
     public static void arrive(KuvaFxPacket p) {
         Entity e = entityOf(p);
         int id = p.entityId();
-        Vec3d feet = e != null ? e.position() : p.pos();
+        Vec3d feet = e != null ? e.getPositionVector() : p.pos();
         if (KuvaFxDirector.camDist(feet) > 64.0D) {
             return;
         }
@@ -195,7 +195,7 @@ public final class LichFx {
             LichRenderState.fadeIn(id, 400);
         }
         boolean fresh = p.a == 0;
-        FxTimeline tl = KuvaFxDirector.start("lich arrive", feet.add(0.0D, 1.2D, 0.0D), FxTier.A).until(400);
+        FxTimeline tl = KuvaFxDirector.start("lich arrive", feet.addVector(0.0D, 1.2D, 0.0D), FxTier.A).until(400);
         if (e != null) {
             tl.follow(e);
         }
@@ -212,7 +212,7 @@ public final class LichFx {
                 if (id >= 0) {
                     KuvaGlow.boost(id, 1.75F, 400);
                 }
-                chestGlow(e, e != null ? chest(e) : feet.add(0.0D, 1.3D, 0.0D));
+                chestGlow(e, e != null ? chest(e) : feet.addVector(0.0D, 1.3D, 0.0D));
             }
         });
     }
@@ -328,8 +328,8 @@ public final class LichFx {
      */
     private static void murmurStream(Vec3d c, int killerId) {
         Minecraft mc = Minecraft.getMinecraft();
-        Entity killer = mc.world != null && killerId >= 0 ? mc.world.getEntity(killerId) : null;
-        if (killer == null || killer.position().distanceToSqr(c) > 32.0D * 32.0D) {
+        Entity killer = mc.world != null && killerId >= 0 ? mc.world.getEntityByID(killerId) : null;
+        if (killer == null || killer.getPositionVector().squareDistanceTo(c) > 32.0D * 32.0D) {
             return;
         }
         long now = KuvaFxDirector.clockMs();
@@ -362,7 +362,7 @@ public final class LichFx {
             }
         });
         tl.at(950, () -> {
-            if (killer.isRemoved()) {
+            if (isRemoved(killer)) {
                 return;
             }
             Vec3d kc = chest(killer);
@@ -516,7 +516,7 @@ public final class LichFx {
      * 按给定参数演一段消散；这只实体正在演就忽略并返回 false。安魂判定（{@link RequiemFx}）用它把收尾消散接在自己的爆发上
      */
     static boolean play(Entity e, Spec s) {
-        int id = e.getId();
+        int id = e.getEntityId();
         long now = KuvaFxDirector.clockMs();
         Dissolving prev = DISSOLVING.get(id);
         if (prev != null && now < prev.startMs() + prev.endMs()) {
@@ -619,7 +619,7 @@ public final class LichFx {
         KuvaFxGeometry.flash(c).follow(e, 0.62F).radius(r, 60).core(FxPalette.KUVA_HOT).color(FxPalette.KUVA)
                 .alpha(0.9F, FxCurve.FADE_SQ).life(220).core().add();
         for (int i = 0; i < scaled(10, k); i++) {
-            Vec3d v = randomDir(0.3D).scale(rand(0.08D, 0.22D)).add(0.0D, 0.05D, 0.0D);
+            Vec3d v = randomDir(0.3D).scale(rand(0.08D, 0.22D)).addVector(0.0D, 0.05D, 0.0D);
             float sz = (float) rand(0.18D, 0.34D);
             KuvaParticles.shard(c.x, c.y, c.z).vel(v.x, v.y, v.z).gravity(0.05F).drag(0.95F)
                     .spin((float) rand(-0.3D, 0.3D)).color(FxPalette.KUVA_DEEP).color2(FxPalette.KUVA)
@@ -635,7 +635,7 @@ public final class LichFx {
 
     /** 雾散的雾：从身体里往上扩散；{@code out} 时往四周推开 */
     private static void fogMist(Entity e, int n, boolean out) {
-        Vec3d feet = e.position();
+        Vec3d feet = e.getPositionVector();
         double w = e.width * 0.5D, h = e.height;
         for (int i = 0; i < n; i++) {
             double a = RANDOM.nextDouble() * Math.PI * 2.0D;
@@ -659,7 +659,7 @@ public final class LichFx {
 
     /** 雾散段升起的光点 */
     private static void fogMotes(Entity e, int n) {
-        Vec3d feet = e.position();
+        Vec3d feet = e.getPositionVector();
         double w = e.width * 0.6D, h = e.height;
         for (int i = 0; i < n; i++) {
             KuvaParticles.mote(feet.x + rand(-w, w), feet.y + rand(0.2D, 0.95D) * h, feet.z + rand(-w, w))
@@ -676,7 +676,7 @@ public final class LichFx {
         Vec3d c = chest(e);
         KuvaFxGeometry.glow(c).color(FxPalette.KUVA).size(0.9F, 0.3F, FxCurve.IN_CUBIC)
                 .alpha(0.7F, FxCurve.FADE_SQ).life(350).add();
-        Vec3d feet = e.position();
+        Vec3d feet = e.getPositionVector();
         double w = e.width * 0.5D, h = e.height;
         for (int i = 0; i < n; i++) {
             double a = RANDOM.nextDouble() * Math.PI * 2.0D;
@@ -699,7 +699,7 @@ public final class LichFx {
      * 没在消散、或这种消散没有晶化段（逃走、离场）时为 0
      */
     public static float crystallize(Entity entity, float partialTick) {
-        Dissolving d = DISSOLVING.get(entity.getId());
+        Dissolving d = DISSOLVING.get(entity.getEntityId());
         if (d == null || d.crystalMs() <= 0) {
             return 0.0F;
         }
@@ -728,7 +728,7 @@ public final class LichFx {
      * 踉跄的幅度（格）：在踉跄期间是 0.02，渲染器每帧在水平方向随机抖这么多；不在踉跄时为 0
      */
     public static float staggerAmplitude(Entity entity) {
-        long until = STAGGER_UNTIL.get(entity.getId());
+        long until = STAGGER_UNTIL.get(entity.getEntityId());
         return KuvaFxDirector.clockMs() < until ? 0.02F : 0.0F;
     }
 
@@ -781,7 +781,7 @@ public final class LichFx {
         }
         lastLichAlert = KuvaFxDirector.clockMs();
         KuvaFxDirector.start("V01 lich alert", chest, FxTier.A).follow(e).at(0, () -> {
-            KuvaGlow.boost(e.getId(), 1.75F, 400);
+            KuvaGlow.boost(e.getEntityId(), 1.75F, 400);
             chestGlow(e, chest(e));
         });
     }
@@ -827,7 +827,7 @@ public final class LichFx {
 
     /** 只在这只实体没收到任何离场包、没演过消散时兜底 */
     private static void deathPoof(AbstractKuva e) {
-        if (isDissolving(e.getId())) {
+        if (isDissolving(e.getEntityId())) {
             return;
         }
         Vec3d c = chest(e);
@@ -859,5 +859,10 @@ public final class LichFx {
         float yaw = e instanceof EntityLivingBase le ? le.renderYawOffset : e.rotationYaw;
         double r = Math.toRadians(yaw);
         return new Vec3d(-Mth.sin((float) r), 0.0D, Mth.cos((float) r));
+    }
+
+    // 1.12.2 没有 isRemoved：只看 isDead 时区块卸载走的实体不算移除
+    private static boolean isRemoved(Entity e) {
+        return e.isDead || !e.isAddedToWorld();
     }
 }

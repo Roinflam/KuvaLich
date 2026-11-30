@@ -1,19 +1,18 @@
 package pers.roinflam.kuvalich.client.mercy;
 
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.render.VertexConsumer;
-import net.minecraft.client.renderer.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import net.minecraft.client.Camera;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
 import net.minecraft.util.SoundCategory;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import java.util.Random;
@@ -21,13 +20,17 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
+import pers.roinflam.kuvalich.mc112.math.Vector3f;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.EventStage;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.bus.event.AttackEntityEvent;
 import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
@@ -38,7 +41,6 @@ import pers.roinflam.kuvalich.client.fx.FxTier;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.fx.KuvaFxGeometry;
 import pers.roinflam.kuvalich.client.fx.KuvaGlow;
-import pers.roinflam.kuvalich.client.fx.KuvaParticleShaders;
 import pers.roinflam.kuvalich.client.fx.KuvaParticles;
 import pers.roinflam.kuvalich.client.fx.KuvaThrallRim;
 import pers.roinflam.kuvalich.client.renderer.AbstractKuvaRenderer;
@@ -204,13 +206,15 @@ public final class KuvaStateFx {
     private static final Int2LongOpenHashMap LAST_STRIKE = new Int2LongOpenHashMap();
     private static final Int2LongOpenHashMap LAST_FULL_SOUND = new Int2LongOpenHashMap();
     private static final Int2LongOpenHashMap LAST_GUARD_SOUND = new Int2LongOpenHashMap();
+    /** 1.12.2：本机玩家近战点到奴仆的时刻（实体 id → 毫秒），受伤事件里认「是不是我打的」 */
+    private static final Int2LongOpenHashMap MY_SWINGS = new Int2LongOpenHashMap();
+    /** 点到之后多久内收到的那一次受伤算我打的：留够一个来回的网络延迟 */
+    private static final long MY_SWING_WINDOW_MS = 1000L;
     /** 晚一点才做的事（吸血雾到了那一刻提亮、击退的第二圈环），到点后在客户端 tick 里做 */
     private static final List<Later> LATER = new ArrayList<>();
     private static final int LATER_CAP = 32;
-    private static final Random RANDOM = Random.create();
+    private static final Random RANDOM = new Random();
 
-    private static RenderType typeAdd;
-    private static RenderType typeTranslucent;
     /** 调试用：护壁、偏转闪、裂纹的时间放慢几倍（截图看清楚这些不到 0.1 s 的东西），正常是 1 */
     private static float slow = 1.0F;
 
@@ -247,15 +251,15 @@ public final class KuvaStateFx {
         }
         int kind = KuvaStateKind.kind(p.a);
         int param = KuvaStateKind.param(p.a);
-        AbstractKuva target = level.getEntity(p.entityId()) instanceof AbstractKuva k ? k : null;
+        AbstractKuva target = level.getEntityByID(p.entityId()) instanceof AbstractKuva k ? k : null;
         if (target != null && quiet(target)) {
             return;
         }
         Vec3d at = p.pos();
         switch (kind) {
-            case KuvaStateKind.ADAPT -> adapt(target, at, param, p.b > 0 ? level.getEntity(p.b - 1) : null);
-            case KuvaStateKind.GUARD -> guard(target, at, param, p.b > 0 ? level.getEntity(p.b - 1) : null);
-            case KuvaStateKind.STRIKE -> strike(target, at, param, p.b > 0 ? level.getEntity(p.b - 1) : null);
+            case KuvaStateKind.ADAPT -> adapt(target, at, param, p.b > 0 ? level.getEntityByID(p.b - 1) : null);
+            case KuvaStateKind.GUARD -> guard(target, at, param, p.b > 0 ? level.getEntityByID(p.b - 1) : null);
+            case KuvaStateKind.STRIKE -> strike(target, at, param, p.b > 0 ? level.getEntityByID(p.b - 1) : null);
             case KuvaStateKind.WEAK -> {
                 if (target != null) {
                     weakPoint(target, at);
@@ -280,14 +284,15 @@ public final class KuvaStateFx {
         if (!EffectsDisplayConfig.kuvaStateFx() || mc.player == null || quiet(entity)) {
             return;
         }
-        Entity direct = source.getImmediateSource();
-        Entity owner = source.getTrueSource();
-        boolean mine = owner == mc.player || (owner == null && direct == mc.player);
-        if (mine && entity instanceof KuvaSlaveEntity && near(entity.position(), CLOSE)) {
+        // 1.12.2：客户端的受伤事件只有事件号，伤害来源里没有攻击者。改认「刚才本机玩家近战点到了它」，
+        // 一次点击只认一次受伤；弓箭这类远程打的认不出来
+        long swing = MY_SWINGS.remove(entity.getEntityId());
+        boolean mine = swing != 0L && Minecraft.getSystemTime() - swing <= MY_SWING_WINDOW_MS;
+        if (mine && entity instanceof KuvaSlaveEntity && near(entity.getPositionVector(), CLOSE)) {
             long now = KuvaFxDirector.clockMs();
-            if (now - LAST_RIM.get(entity.getId()) >= RIM_GAP_MS) {
-                LAST_RIM.put(entity.getId(), now);
-                KuvaThrallRim.flash(entity.getId(), 120);
+            if (now - LAST_RIM.get(entity.getEntityId()) >= RIM_GAP_MS) {
+                LAST_RIM.put(entity.getEntityId(), now);
+                KuvaThrallRim.flash(entity.getEntityId(), 120);
             }
         }
     }
@@ -298,7 +303,7 @@ public final class KuvaStateFx {
             return;
         }
         long now = KuvaFxDirector.clockMs();
-        if (now - LAST_STRIKE.get(entity.getId()) < REGEN_AFTER_STRIKE_MS) {
+        if (now - LAST_STRIKE.get(entity.getEntityId()) < REGEN_AFTER_STRIKE_MS) {
             return;
         }
         Vec3d c = chest(entity);
@@ -331,7 +336,7 @@ public final class KuvaStateFx {
             return;
         }
         if (full) {
-            int key = target != null ? target.getId() : Integer.MIN_VALUE;
+            int key = target != null ? target.getEntityId() : Integer.MIN_VALUE;
             long now = KuvaFxDirector.clockMs();
             if (now - LAST_FULL_SOUND.get(key) >= FULL_SOUND_GAP_MS) {
                 LAST_FULL_SOUND.put(key, now);
@@ -386,7 +391,7 @@ public final class KuvaStateFx {
                     .color(FxPalette.KUVA_PALE).alpha(0.5F, FxCurve.FADE_SQ).life(250).tier(FxTier.B).core().add();
             // 「最少」档护壁和光环照画，发光不提亮
             if (target != null && intensity != EffectsDisplayConfig.Intensity.MINIMAL) {
-                KuvaGlow.boost(target.getId(), 1.3F, 300);
+                KuvaGlow.boost(target.getEntityId(), 1.3F, 300);
             }
         }
     }
@@ -423,7 +428,7 @@ public final class KuvaStateFx {
         }
         boolean heavy = KuvaStateKind.guardPercent(param) >= 50;
         // 声音只看开关、不看强度（同护壁）；借叠层那一声往低压：叠层是越叠越高的「叮」，挡住是一声沉的「当」
-        int key = target != null ? target.getId() : Integer.MIN_VALUE;
+        int key = target != null ? target.getEntityId() : Integer.MIN_VALUE;
         long now = KuvaFxDirector.clockMs();
         if (now - LAST_GUARD_SOUND.get(key) >= GUARD_SOUND_GAP_MS) {
             LAST_GUARD_SOUND.put(key, now);
@@ -478,14 +483,14 @@ public final class KuvaStateFx {
             return;
         }
         long now = KuvaFxDirector.clockMs();
-        if (now - LAST_RESIST.get(entity.getId()) < RESIST_GAP_MS) {
+        if (now - LAST_RESIST.get(entity.getEntityId()) < RESIST_GAP_MS) {
             return;
         }
         Vec3d at = directPos != null ? clampToBox(entity.getEntityBoundingBox(), directPos, chest(entity)) : chest(entity);
         if (!near(at, NEAR)) {
             return;
         }
-        LAST_RESIST.put(entity.getId(), now);
+        LAST_RESIST.put(entity.getEntityId(), now);
         Vec3d n = facing(entity, at, viewer);
         Mark m = Mark.flare(n, 0.4F, 0.06F, false, FxPalette.ASH, 0.35F, 70);
         m.attach(entity, at.add(n.scale(0.04D)));
@@ -501,7 +506,7 @@ public final class KuvaStateFx {
             return;
         }
         long now = KuvaFxDirector.clockMs();
-        if (now - LAST_WEAK.get(entity.getId()) < WEAK_GAP_MS) {
+        if (now - LAST_WEAK.get(entity.getEntityId()) < WEAK_GAP_MS) {
             return;
         }
         Vec3d c = chest(entity);
@@ -509,10 +514,10 @@ public final class KuvaStateFx {
         if (!near(at, CLOSE)) {
             return;
         }
-        LAST_WEAK.put(entity.getId(), now);
+        LAST_WEAK.put(entity.getEntityId(), now);
         Camera cam = KuvaFxDirector.camera();
         Vec3d toCam = cam != null ? cam.getPosition().subtract(at) : at.subtract(c);
-        double tl = toCam.length();
+        double tl = toCam.lengthVector();
         // 往相机那边抬一点：裂纹是平的，贴着包围盒画会有一半埋进模型里
         Vec3d p = tl < 1.0E-4D ? at : at.add(toCam.scale(0.05D / tl));
         Mark m = Mark.crack(toCam, count(5), 0.42F, 0.035F, FxPalette.ACCENT, 1.0F, 520);
@@ -523,7 +528,7 @@ public final class KuvaStateFx {
                 .alpha(0.85F, FxCurve.FADE_SQ).life(200).tier(FxTier.B).add();
 
         Vec3d out = at.subtract(c);
-        double ol = out.length();
+        double ol = out.lengthVector();
         out = ol < 1.0E-4D ? new Vec3d(0.0D, 1.0D, 0.0D) : out.scale(1.0D / ol);
         int shards = count(6);
         for (int i = 0; i < shards; i++) {
@@ -546,17 +551,18 @@ public final class KuvaStateFx {
      */
     public static void strike(@Nullable AbstractKuva attacker, Vec3d at, int param, @Nullable Entity victim) {
         if (attacker != null) {
-            LAST_STRIKE.put(attacker.getId(), KuvaFxDirector.clockMs());
+            LAST_STRIKE.put(attacker.getEntityId(), KuvaFxDirector.clockMs());
         }
         if (!EffectsDisplayConfig.kuvaStateFx() || minimal() || !near(at, NEAR)) {
             return;
         }
         int drain = KuvaStateKind.strikeDrainTenths(param);
         if (drain >= 5 && attacker != null) {
-            Vec3d from = victim != null ? chest(victim) : at.add(0.0D, 1.0D, 0.0D);
+            Vec3d from = victim != null ? chest(victim) : at.addVector(0.0D, 1.0D, 0.0D);
             // 落点取它包围盒朝受击者那一面（胸口正中在模型里面，雾飞进去、亮光画在里面都会被身体挡住）
             Vec3d chest = chest(attacker);
-            Vec3d to = attacker.getEntityBoundingBox().clip(from, chest).orElse(chest);
+            RayTraceResult hit = attacker.getEntityBoundingBox().calculateIntercept(from, chest);
+            Vec3d to = hit != null ? hit.hitVec : chest;
             Vec3d path = to.subtract(from);
             // 受击者胸口先喷出一小团
             int puffs = count(3);
@@ -596,11 +602,11 @@ public final class KuvaStateFx {
                     .alphaFn(age -> age < DRAIN_ARRIVE_MS ? 0.0F
                             : 0.85F * FxCurve.fadeOut((age - DRAIN_ARRIVE_MS) / 240.0F))
                     .life(DRAIN_ARRIVE_MS + 240).tier(FxTier.B).add();
-            int id = attacker.getId();
+            int id = attacker.getEntityId();
             later(DRAIN_ARRIVE_MS, () -> KuvaGlow.boost(id, 1.6F, 380));
         }
         if (KuvaStateKind.strikeHeavyKnockback(param)) {
-            Vec3d feet = (victim != null ? victim.position() : at).add(0.0D, 0.05D, 0.0D);
+            Vec3d feet = (victim != null ? victim.getPositionVector() : at).addVector(0.0D, 0.05D, 0.0D);
             KuvaFxGeometry.ring(feet).normal(KuvaFxGeometry.Normal.UP)
                     .radius(0.4F, 1.6F, FxCurve.OUT_CUBIC).thick(0.14F, 0.05F)
                     .color(FxPalette.KUVA_HOT).color2(FxPalette.KUVA).alpha(0.6F, FxCurve.FADE_SQ).life(280)
@@ -638,7 +644,7 @@ public final class KuvaStateFx {
 
     /** 这只此刻显示的怒意档位（调试命令设过的优先） */
     public static int furyTier(AbstractKuva e) {
-        int o = FURY_OVERRIDE.get(e.getId());
+        int o = FURY_OVERRIDE.get(e.getEntityId());
         return o >= 0 ? o : furyTierOf(e.getFuryPermille());
     }
 
@@ -653,7 +659,7 @@ public final class KuvaStateFx {
 
     /** 纹路层此刻的亮度（已含档位过渡和 3 档起的呼吸，可能略超过 1，画的时候封顶）；没有怒意或不该画时为 0 */
     public static float furyLayerLevel(AbstractKuva e) {
-        Fury f = FURY.get(e.getId());
+        Fury f = FURY.get(e.getEntityId());
         if (f == null) {
             return 0.0F;
         }
@@ -684,11 +690,11 @@ public final class KuvaStateFx {
         Camera cam = KuvaFxDirector.camera();
         Vec3d cp = cam != null ? cam.getPosition() : null;
         long now = KuvaFxDirector.clockMs();
-        for (Entity ent : level.entitiesForRendering()) {
-            if (!(ent instanceof AbstractKuva k) || k.getId() < 0) {
+        for (Entity ent : level.loadedEntityList) {
+            if (!(ent instanceof AbstractKuva k) || k.getEntityId() < 0) {
                 continue;
             }
-            int id = k.getId();
+            int id = k.getEntityId();
             int tier = furyTier(k);
             Fury f = FURY.get(id);
             if (f == null) {
@@ -696,8 +702,8 @@ public final class KuvaStateFx {
                 FURY.put(id, f);
             }
             boolean master = k instanceof KuvaMasterEntity;
-            boolean eligible = enabled && k.isEntityAlive() && !k.isRemoved() && k.getMercyState() == MercyState.NONE;
-            double d2 = cp == null ? 0.0D : cp.distanceToSqr(k.getX(), k.getY(), k.getZ());
+            boolean eligible = enabled && k.isEntityAlive() && !isRemoved(k) && k.getMercyState() == MercyState.NONE;
+            double d2 = cp == null ? 0.0D : cp.squareDistanceTo(k.posX, k.posY, k.posZ);
 
             if (f.synced >= 0 && tier > f.synced && tier >= 2 && eligible && master && particles && d2 <= NEAR * NEAR) {
                 furyRise(k, tier);
@@ -719,7 +725,7 @@ public final class KuvaStateFx {
             }
             if (k instanceof KuvaSlaveEntity slave && eligible && particles && tier >= 2 && d2 <= CLOSE * CLOSE) {
                 int period = tier >= 4 ? 2 : tier == 3 ? 4 : 6;
-                if ((k.tickCount + id) % period == 0) {
+                if ((k.ticksExisted + id) % period == 0) {
                     slaveMote(slave, tier);
                 }
             }
@@ -728,7 +734,7 @@ public final class KuvaStateFx {
 
     /** 升到 2 档以上那一下：脚下一圈环（4 档再套一圈）、胸口一圈火星炸开、发光层冲一下 */
     private static void furyRise(AbstractKuva k, int tier) {
-        Vec3d feet = k.position().add(0.0D, 0.05D, 0.0D);
+        Vec3d feet = k.getPositionVector().addVector(0.0D, 0.05D, 0.0D);
         KuvaFxGeometry.ring(feet).normal(KuvaFxGeometry.Normal.UP)
                 .radius(0.6F, tier >= 4 ? 2.6F : 2.0F, FxCurve.OUT_CUBIC).thick(0.16F, 0.05F)
                 .color(FxPalette.KUVA_HOT).color2(FxPalette.KUVA).alpha(0.65F, FxCurve.FADE_SQ).life(360)
@@ -738,7 +744,7 @@ public final class KuvaStateFx {
                     .radius(0.4F, 1.6F, FxCurve.OUT_CUBIC).thick(0.1F, 0.03F)
                     .color(FxPalette.KUVA).alpha(0.5F, FxCurve.FADE_SQ).life(300).tier(FxTier.B).add());
         }
-        KuvaGlow.boost(k.getId(), 1.9F, 400);
+        KuvaGlow.boost(k.getEntityId(), 1.9F, 400);
         Vec3d c = chest(k);
         int n = count(12);
         double phase = RANDOM.nextDouble() * Math.PI * 2.0D;
@@ -761,15 +767,15 @@ public final class KuvaStateFx {
         if (EffectsDisplayConfig.intensity() == EffectsDisplayConfig.Intensity.REDUCED) {
             every *= 2;
         }
-        int phase = e.tickCount + e.getId();
+        int phase = e.ticksExisted + e.getEntityId();
         if (phase % every == 0) {
             int per = tier >= 4 ? 2 : 1;
             double r = e.width * 0.5D;
             for (int i = 0; i < per; i++) {
                 double ang = RANDOM.nextDouble() * Math.PI * 2.0D;
                 double ox = Math.cos(ang), oz = Math.sin(ang);
-                double y = e.getY() + e.height * (0.2D + RANDOM.nextDouble() * 0.55D);
-                KuvaParticles.mote(e.getX() + ox * r, y, e.getZ() + oz * r)
+                double y = e.posY + e.height * (0.2D + RANDOM.nextDouble() * 0.55D);
+                KuvaParticles.mote(e.posX + ox * r, y, e.posZ + oz * r)
                         .vel(ox * 0.015D, 0.035D + RANDOM.nextDouble() * 0.025D, oz * 0.015D).drag(0.96F)
                         .color(tier >= 4 ? FxPalette.EMBER : FxPalette.KUVA_HOT).color2(FxPalette.KUVA)
                         .size(0.26F, 0.06F).life(14 + RANDOM.nextInt(9)).alphaCurve(FxCurve.HOLD_THEN_FADE)
@@ -780,7 +786,7 @@ public final class KuvaStateFx {
             double ang = RANDOM.nextDouble() * Math.PI * 2.0D;
             double ox = Math.cos(ang), oz = Math.sin(ang);
             double r = e.width * 0.4D;
-            KuvaParticles.mist(e.getX() + ox * r, e.getY() + 0.1D, e.getZ() + oz * r)
+            KuvaParticles.mist(e.posX + ox * r, e.posY + 0.1D, e.posZ + oz * r)
                     .vel(ox * 0.03D, 0.0D, oz * 0.03D).drag(0.94F)
                     .color(FxPalette.KUVA_DEEP).alpha(0.4F).size(0.5F, 1.0F).life(20).tier(FxTier.C).spawn();
         }
@@ -795,7 +801,7 @@ public final class KuvaStateFx {
     private static void slaveMote(KuvaSlaveEntity e, int tier) {
         float yaw = e.renderYawOffset * Mth.DEG_TO_RAD;
         double bx = Mth.sin(yaw) * 0.3D, bz = -Mth.cos(yaw) * 0.3D;
-        double x = e.getX() + bx, y = e.getY() + e.height * 0.5D + 0.15D, z = e.getZ() + bz;
+        double x = e.posX + bx, y = e.posY + e.height * 0.5D + 0.15D, z = e.posZ + bz;
         double drift = tier >= 3 ? 0.04D : 0.0D;
         KuvaParticles.mote(x + spread(0.05D), y, z + spread(0.05D))
                 .vel(bx / 0.3D * drift + spread(drift * 0.5D), 0.04D, bz / 0.3D * drift + spread(drift * 0.5D))
@@ -832,10 +838,10 @@ public final class KuvaStateFx {
 
     @SubscribeEvent(order = 6)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
-        if (!event.getLevel().isClientSide()) {
+        if (!event.getLevel().isRemote) {
             return;
         }
-        int id = event.getEntity().getId();
+        int id = event.getEntity().getEntityId();
         FURY.remove(id);
         FURY_OVERRIDE.remove(id);
         LAST_WEAK.remove(id);
@@ -844,6 +850,19 @@ public final class KuvaStateFx {
         LAST_STRIKE.remove(id);
         LAST_FULL_SOUND.remove(id);
         LAST_GUARD_SOUND.remove(id);
+        MY_SWINGS.remove(id);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onAttackEntity(AttackEntityEvent event) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (event.getEntity() != mc.player || !(event.getTarget() instanceof KuvaSlaveEntity)) {
+            return;
+        }
+        if (MY_SWINGS.size() > 64) {
+            MY_SWINGS.clear();
+        }
+        MY_SWINGS.put(event.getTarget().getEntityId(), Minecraft.getSystemTime());
     }
 
     @SubscribeEvent(order = 5)
@@ -862,6 +881,7 @@ public final class KuvaStateFx {
         LAST_STRIKE.clear();
         LAST_FULL_SOUND.clear();
         LAST_GUARD_SOUND.clear();
+        MY_SWINGS.clear();
         LATER.clear();
     }
 
@@ -881,9 +901,9 @@ public final class KuvaStateFx {
             return;
         }
         long now = KuvaFxDirector.clockMs();
-        boolean additive = EffectsDisplayConfig.additiveGlow() && KuvaParticleShaders.geometry() != null;
-        RenderType type = additive ? typeAdd() : typeTranslucent();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        boolean additive = EffectsDisplayConfig.additiveGlow();
+        RenderType type = additive ? GlPresets.STATE_ADD : GlPresets.STATE_TRANSLUCENT;
+        MultiBufferSource.BufferSource buffers = MultiBufferSource.shared();
         Draw d = DRAW;
         d.vc = buffers.getBuffer(type);
         d.m = event.getPoseStack().last().pose();
@@ -941,23 +961,23 @@ public final class KuvaStateFx {
      * 每帧按插值位置画（跟着它走、不拖尾），亮度跟纹路层同一个呼吸，档位变了 1 s 内淡进淡出
      */
     private static void drawFuryAuras(Draw d, Minecraft mc, Camera cam, float pt, long now, boolean additive) {
-        Vec3d left = new Vec3d(cam.getLeftVector());
-        Vec3d up = new Vec3d(cam.getUpVector());
+        Vec3d left = vec(cam.getLeftVector());
+        Vec3d up = vec(cam.getUpVector());
         for (Int2ObjectMap.Entry<Fury> en : FURY.int2ObjectEntrySet()) {
             Fury f = en.getValue();
             if (f.shown < 3) {
                 continue;
             }
-            if (!(mc.world.getEntity(en.getIntKey()) instanceof KuvaMasterEntity k) || quiet(k)
-                    || mc.player != null && k.isInvisibleTo(mc.player)) {
+            if (!(mc.world.getEntityByID(en.getIntKey()) instanceof KuvaMasterEntity k) || quiet(k)
+                    || mc.player != null && k.isInvisibleToPlayer(mc.player)) {
                 continue;
             }
             int t = Math.min(f.shown, 4);
             float ramp = FxCurve.clamp01((now - f.layerStart) / FURY_RAMP_MS);
             float breath = 0.875F + 0.125F * Mth.sin(now / 1000.0F * FURY_BREATH_HZ[t] * Mth.TWO_PI);
-            double x = Mth.lerp(pt, k.lastTickPosX, k.getX());
-            double y = Mth.lerp(pt, k.lastTickPosY, k.getY()) + k.height * 0.5D;
-            double z = Mth.lerp(pt, k.lastTickPosZ, k.getZ());
+            double x = Mth.lerp(pt, k.lastTickPosX, k.posX);
+            double y = Mth.lerp(pt, k.lastTickPosY, k.posY) + k.height * 0.5D;
+            double z = Mth.lerp(pt, k.lastTickPosZ, k.posZ);
             float a = FURY_AURA_ALPHA[t] * ramp * breath * AbstractKuvaRenderer.bodyAlpha(k, pt)
                     * (additive ? KuvaFxDirector.additiveScale(x, y, z) : 0.6F);
             if (a <= 0.003F) {
@@ -1055,19 +1075,19 @@ public final class KuvaStateFx {
             this.py = at.y;
             this.pz = at.z;
             if (e != null) {
-                this.ox = at.x - e.getX();
-                this.oy = at.y - e.getY();
-                this.oz = at.z - e.getZ();
+                this.ox = at.x - e.posX;
+                this.oy = at.y - e.posY;
+                this.oz = at.z - e.posZ;
             }
         }
 
         /** 把此刻的位置写进 px / py / pz */
         void follow(float pt) {
             Entity e = this.entity;
-            if (e != null && !e.isRemoved()) {
-                px = Mth.lerp(pt, e.lastTickPosX, e.getX()) + ox;
-                py = Mth.lerp(pt, e.lastTickPosY, e.getY()) + oy;
-                pz = Mth.lerp(pt, e.lastTickPosZ, e.getZ()) + oz;
+            if (e != null && !isRemoved(e)) {
+                px = Mth.lerp(pt, e.lastTickPosX, e.posX) + ox;
+                py = Mth.lerp(pt, e.lastTickPosY, e.posY) + oy;
+                pz = Mth.lerp(pt, e.lastTickPosZ, e.posZ) + oz;
             }
         }
 
@@ -1203,7 +1223,7 @@ public final class KuvaStateFx {
             m.alpha = alpha;
             m.life = lifeMs;
             m.start = KuvaFxDirector.clockMs();
-            double l = toCam.length();
+            double l = toCam.lengthVector();
             m.setFrame(l < 1.0E-4D ? new Vec3d(0.0D, 0.0D, 1.0D) : toCam.scale(1.0D / l));
             m.branches = Mth.clamp(branches, 1, MAX_BRANCHES);
             double base = RANDOM.nextDouble() * Math.PI * 2.0D;
@@ -1336,55 +1356,11 @@ public final class KuvaStateFx {
         MARKS.add(m);
     }
 
-    private static RenderType typeAdd() {
-        if (typeAdd == null) {
-            typeAdd = Types.createAdditive();
-        }
-        return typeAdd;
-    }
-
-    private static RenderType typeTranslucent() {
-        if (typeTranslucent == null) {
-            typeTranslucent = Types.createTranslucent();
-        }
-        return typeTranslucent;
-    }
-
-    /** 借 RenderType 的子类拿到受保护的渲染状态 */
-    private static final class Types extends RenderType {
-        private Types(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
-                      boolean affectsCrumbling, boolean sortOnUpload, Runnable setup, Runnable clear) {
-            super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setup, clear);
-        }
-
-        static RenderType createAdditive() {
-            return RenderType.create("kuvalich_state_add", DefaultVertexFormats.POSITION_COLOR, VertexFormat.Mode.QUADS,
-                    4096, false, false,
-                    CompositeState.builder()
-                            .setShaderState(new ShaderStateShard(KuvaParticleShaders::geometry))
-                            .setTransparencyState(LIGHTNING_TRANSPARENCY)
-                            .setWriteMaskState(COLOR_WRITE)
-                            .setCullState(NO_CULL)
-                            .createCompositeState(false));
-        }
-
-        static RenderType createTranslucent() {
-            return RenderType.create("kuvalich_state_translucent", DefaultVertexFormats.POSITION_COLOR,
-                    VertexFormat.Mode.QUADS, 4096, false, false,
-                    CompositeState.builder()
-                            .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
-                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                            .setWriteMaskState(COLOR_WRITE)
-                            .setCullState(NO_CULL)
-                            .createCompositeState(false));
-        }
-    }
-
     // ==================== 小工具 ====================
 
     /** 倒地、处决中、离场、死了：这些时候什么都不画 */
     private static boolean quiet(AbstractKuva e) {
-        return e.getMercyState() != MercyState.NONE || e.isDeadOrDying() || e.isRemoved();
+        return e.getMercyState() != MercyState.NONE || e.getHealth() <= 0.0F || isRemoved(e);
     }
 
     private static boolean minimal() {
@@ -1401,7 +1377,7 @@ public final class KuvaStateFx {
 
     private static boolean near(Vec3d p, double r) {
         Camera cam = KuvaFxDirector.camera();
-        return cam == null || cam.getPosition().distanceToSqr(p) <= r * r;
+        return cam == null || cam.getPosition().squareDistanceTo(p) <= r * r;
     }
 
     private static double spread(double r) {
@@ -1410,7 +1386,7 @@ public final class KuvaStateFx {
 
     /** 胸口：脚底 + 身高 × 0.62 */
     private static Vec3d chest(Entity e) {
-        return new Vec3d(e.getX(), e.getY() + e.height * 0.62D, e.getZ());
+        return new Vec3d(e.posX, e.posY + e.height * 0.62D, e.posZ);
     }
 
     /**
@@ -1421,7 +1397,7 @@ public final class KuvaStateFx {
         Vec3d n = null;
         if (attacker != null) {
             n = attacker.getPositionEyes(1.0F).subtract(c);
-        } else if (target != null && at.distanceToSqr(c) > 0.01D) {
+        } else if (target != null && at.squareDistanceTo(c) > 0.01D) {
             n = at.subtract(c);
         } else {
             Camera cam = KuvaFxDirector.camera();
@@ -1462,5 +1438,14 @@ public final class KuvaStateFx {
             return (lo - o) / d;
         }
         return Double.MAX_VALUE;
+    }
+
+    // 1.12.2 没有 isRemoved：只看 isDead 时区块卸载走的实体不算移除
+    private static boolean isRemoved(Entity e) {
+        return e.isDead || !e.isAddedToWorld();
+    }
+
+    private static Vec3d vec(Vector3f v) {
+        return new Vec3d(v.x(), v.y(), v.z());
     }
 }

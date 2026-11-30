@@ -5,7 +5,7 @@ import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.ints.IntIterator;
-import net.minecraft.client.Camera;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.util.SoundCategory;
@@ -66,7 +66,7 @@ public final class ElementStatusFx {
     private static final int VIRUS_RIM_MS = 120;
     private static final int LOOP_COUNT = 2;
 
-    private static final Random RANDOM = Random.create();
+    private static final Random RANDOM = new Random();
 
     /** 实体 id → 麻痹到哪个 gameTime */
     private static final Int2LongOpenHashMap SHOCK_UNTIL = new Int2LongOpenHashMap();
@@ -124,12 +124,12 @@ public final class ElementStatusFx {
 
     /** 这只实体此刻在不在麻痹中（客户端倒计时） */
     public static boolean isShocked(EntityLivingBase e) {
-        return SHOCK_UNTIL.get(e.getId()) > e.level().getTotalWorldTime();
+        return SHOCK_UNTIL.get(e.getEntityId()) > e.world.getTotalWorldTime();
     }
 
     /** 这只实体此刻在不在流血（客户端倒计时） */
     public static boolean isBleeding(EntityLivingBase e) {
-        return BLEED_UNTIL.get(e.getId()) > e.level().getTotalWorldTime();
+        return BLEED_UNTIL.get(e.getEntityId()) > e.world.getTotalWorldTime();
     }
 
     /** 病毒触发后描边闪的透明度（0 = 不画），按演出钟走 */
@@ -148,13 +148,13 @@ public final class ElementStatusFx {
 
     /** 调试命令用：直接给一只实体挂上电击 / 流血的倒计时 */
     public static void devApply(EntityLivingBase e, int idx, int ticks) {
-        long now = e.level().getTotalWorldTime();
+        long now = e.world.getTotalWorldTime();
         if (idx == ElementFx.ELECTRICITY) {
-            SHOCK_UNTIL.put(e.getId(), now + ticks);
+            SHOCK_UNTIL.put(e.getEntityId(), now + ticks);
         } else if (idx == ElementFx.SLASH) {
-            BLEED_UNTIL.put(e.getId(), now + ticks);
+            BLEED_UNTIL.put(e.getEntityId(), now + ticks);
         } else if (idx == ElementFx.VIRUS) {
-            VIRUS_RIM_UNTIL.put(e.getId(), KuvaFxDirector.clockMs() + VIRUS_RIM_MS);
+            VIRUS_RIM_UNTIL.put(e.getEntityId(), KuvaFxDirector.clockMs() + VIRUS_RIM_MS);
         }
     }
 
@@ -197,7 +197,7 @@ public final class ElementStatusFx {
         while (it.hasNext()) {
             int id = it.nextInt();
             if (!frozenNow.contains(id)) {
-                Entity e = level.getEntity(id);
+                Entity e = level.getEntityByID(id);
                 if (e instanceof EntityLivingBase le && le.isEntityAlive()) {
                     thawShatter(le);
                 }
@@ -236,15 +236,15 @@ public final class ElementStatusFx {
         nearCount = 0;
         double r2 = RANGE * RANGE;
         Minecraft mc = Minecraft.getMinecraft();
-        boolean firstPerson = mc.gameSettings.getCameraType().isFirstPerson();
-        for (Entity entity : level.entitiesForRendering()) {
+        boolean firstPerson = mc.gameSettings.thirdPersonView == 0;
+        for (Entity entity : level.loadedEntityList) {
             if (!(entity instanceof EntityLivingBase e) || !e.isEntityAlive()) {
                 continue;
             }
             if (firstPerson && e == mc.getRenderViewEntity()) {
                 continue;
             }
-            double d2 = e.distanceToSqr(cam);
+            double d2 = e.getDistanceSq(cam.x, cam.y, cam.z);
             if (d2 > r2) {
                 continue;
             }
@@ -276,7 +276,7 @@ public final class ElementStatusFx {
     }
 
     private static void drawStatus(EntityLivingBase e, long now) {
-        int id = e.getId();
+        int id = e.getEntityId();
         long phase = tick + id;
         if (ElementDebuffTracker.has(e, "ice")) {
             frozenNow.add(id);
@@ -310,8 +310,8 @@ public final class ElementStatusFx {
     private static Vec3d surface(EntityLivingBase e, double yLo, double yHi, double radiusScale) {
         double a = RANDOM.nextDouble() * Math.PI * 2.0D;
         double r = e.width * 0.5D * radiusScale;
-        double y = e.getY() + e.height * (yLo + RANDOM.nextDouble() * (yHi - yLo));
-        return new Vec3d(e.getX() + Math.cos(a) * r, y, e.getZ() + Math.sin(a) * r);
+        double y = e.posY + e.height * (yLo + RANDOM.nextDouble() * (yHi - yLo));
+        return new Vec3d(e.posX + Math.cos(a) * r, y, e.posZ + Math.sin(a) * r);
     }
 
     private static void fire(EntityLivingBase e) {
@@ -335,7 +335,7 @@ public final class ElementStatusFx {
         for (int i = 0; i < 6; i++) {
             Vec3d p = surface(e, 0.2D, 0.9D, 1.0D);
             float s = 0.09F + RANDOM.nextFloat() * 0.06F;
-            KuvaParticles.shard(p.x, p.y, p.z).vel((p.x - e.getX()) * 0.15D, 0.03D, (p.z - e.getZ()) * 0.15D)
+            KuvaParticles.shard(p.x, p.y, p.z).vel((p.x - e.posX) * 0.15D, 0.03D, (p.z - e.posZ) * 0.15D)
                     .gravity(0.06F).drag(0.95F).spin((RANDOM.nextBoolean() ? 1 : -1) * 0.3F)
                     .color(ElementFx.CORE[ElementFx.ICE]).color2(ElementFx.MAIN[ElementFx.ICE]).alpha(0.95F)
                     .size(s, s * 0.8F).variant(RANDOM.nextInt(2)).life(16 + RANDOM.nextInt(6)).tier(FxTier.C).spawn();
@@ -343,12 +343,12 @@ public final class ElementStatusFx {
     }
 
     private static void radiation(EntityLivingBase e) {
-        double cy = e.getY() + e.height * 0.5D;
+        double cy = e.posY + e.height * 0.5D;
         for (int i = 0; i < 2; i++) {
             double a = RANDOM.nextDouble() * Math.PI * 2.0D;
             double r = RANDOM.nextDouble() * 1.5D;
-            KuvaParticles.mist(e.getX() + Math.cos(a) * r, cy + (RANDOM.nextDouble() - 0.5D) * e.height * 0.8D,
-                            e.getZ() + Math.sin(a) * r).vel(0.0D, 0.004D, 0.0D)
+            KuvaParticles.mist(e.posX + Math.cos(a) * r, cy + (RANDOM.nextDouble() - 0.5D) * e.height * 0.8D,
+                            e.posZ + Math.sin(a) * r).vel(0.0D, 0.004D, 0.0D)
                     .color(ElementFx.MAIN[ElementFx.RADIATION]).alpha(0.2F).size(0.8F, 1.3F).life(24)
                     .tier(FxTier.C).spawn();
         }
@@ -379,7 +379,7 @@ public final class ElementStatusFx {
 
     /** 麻痹：每 6~10 tick 一道身上的电弧；每 3 道里 1 道跳到 4 格内另一只被麻痹的实体身上 */
     private static void shock(EntityLivingBase e, long now) {
-        int id = e.getId();
+        int id = e.getEntityId();
         long next = NEXT_ARC.get(id);
         if (now < next) {
             return;
@@ -396,7 +396,7 @@ public final class ElementStatusFx {
         if (count % 3 == 0) {
             EntityLivingBase other = nearestShocked(e, now);
             if (other != null) {
-                b = other.position().add(0.0D, other.height * 0.5D, 0.0D);
+                b = other.getPositionVector().addVector(0.0D, other.height * 0.5D, 0.0D);
             }
         }
         if (b == null) {
@@ -431,10 +431,10 @@ public final class ElementStatusFx {
         double bestD = CHAIN_RANGE * CHAIN_RANGE;
         for (int i = 0; i < nearCount; i++) {
             EntityLivingBase o = NEAR[i];
-            if (o == self || SHOCK_UNTIL.get(o.getId()) <= now) {
+            if (o == self || SHOCK_UNTIL.get(o.getEntityId()) <= now) {
                 continue;
             }
-            double d = o.distanceToSqr(self);
+            double d = o.getDistanceSq(self);
             if (d <= bestD) {
                 bestD = d;
                 best = o;
@@ -453,11 +453,11 @@ public final class ElementStatusFx {
         if (on) {
             long now = Minecraft.getMinecraft().world.getTotalWorldTime();
             for (int i = 0; i < nearCount && found < LOOP_COUNT; i++) {
-                if (SHOCK_UNTIL.get(NEAR[i].getId()) > now) {
+                if (SHOCK_UNTIL.get(NEAR[i].getEntityId()) > now) {
                     if (found == 0) {
-                        t0 = NEAR[i].getId();
+                        t0 = NEAR[i].getEntityId();
                     } else {
-                        t1 = NEAR[i].getId();
+                        t1 = NEAR[i].getEntityId();
                     }
                     found++;
                 }
@@ -483,12 +483,12 @@ public final class ElementStatusFx {
         }
         int s = LOOP_TARGET[0] < 0 ? 0 : LOOP_TARGET[1] < 0 ? 1 : -1;
         Minecraft mc = Minecraft.getMinecraft();
-        Entity e = mc.world == null ? null : mc.world.getEntity(target);
+        Entity e = mc.world == null ? null : mc.world.getEntityByID(target);
         if (s < 0 || e == null) {
             return;
         }
         KuvaSoundInstance snd = KuvaSoundPlayer.at(KuvaLichSounds.ELEMENT_ELECTRICITY_LOOP.get(), SoundCategory.HOSTILE,
-                e.position(), 0.5F, 1.0F).follow(e).loop(true).fadeIn(150).tier(FxTier.C);
+                e.getPositionVector(), 0.5F, 1.0F).follow(e).loop(true).fadeIn(150).tier(FxTier.C);
         KuvaSoundPlayer.play(snd);
         LOOPS[s] = snd;
         LOOP_TARGET[s] = target;

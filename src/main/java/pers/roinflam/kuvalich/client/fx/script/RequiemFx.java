@@ -1,6 +1,7 @@
 package pers.roinflam.kuvalich.client.fx.script;
 
-import net.minecraft.client.Camera;
+import pers.roinflam.kuvalich.mc112.math.Vector3f;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.SoundCategory;
 import java.util.Random;
@@ -29,7 +30,7 @@ import com.github.bsideup.jabel.Desugar;
  */
 public final class RequiemFx {
 
-    private static final Random RANDOM = Random.create();
+    private static final Random RANDOM = new Random();
 
     /** 三枚印记离晶核的距离 */
     private static final double GLYPH_RADIUS = 1.4D;
@@ -72,17 +73,17 @@ public final class RequiemFx {
             return null;
         }
         float width = lich != null ? lich.width : 1.0F;
-        Vec3d feet = lich != null ? lich.position() : chest.subtract(0.0D, 1.3D, 0.0D);
+        Vec3d feet = lich != null ? lich.getPositionVector() : chest.subtract(0.0D, 1.3D, 0.0D);
 
         Camera cam = KuvaFxDirector.camera();
-        Vec3d camPos = cam != null ? cam.getPosition() : chest.add(0.0D, 0.0D, 5.0D);
+        Vec3d camPos = cam != null ? cam.getPosition() : chest.addVector(0.0D, 0.0D, 5.0D);
         Vec3d toCam = new Vec3d(camPos.x - chest.x, 0.0D, camPos.z - chest.z);
         toCam = toCam.lengthSquared() < 1.0E-4D ? Vec3d.ZERO : toCam.normalize();
         Vec3d core = chest.add(toCam.scale(width * 0.5D));
 
         // 90°、210°、330°：I 顶、II 左下、III 右下
-        Vec3d right = cam != null ? new Vec3d(cam.getLeftVector()).scale(-1.0D) : new Vec3d(1.0D, 0.0D, 0.0D);
-        Vec3d up = cam != null ? new Vec3d(cam.getUpVector()) : new Vec3d(0.0D, 1.0D, 0.0D);
+        Vec3d right = cam != null ? vec(cam.getLeftVector()).scale(-1.0D) : new Vec3d(1.0D, 0.0D, 0.0D);
+        Vec3d up = cam != null ? vec(cam.getUpVector()) : new Vec3d(0.0D, 1.0D, 0.0D);
         Vec3d[] glyph = new Vec3d[3];
         for (int i = 0; i < 3; i++) {
             double a = Math.toRadians(90.0D + 120.0D * i);
@@ -190,7 +191,7 @@ public final class RequiemFx {
             KuvaFxGeometry.ring(core).normal(KuvaFxGeometry.Normal.CAMERA).radius(0.3F, 2.4F, FxCurve.OUT_QUART)
                     .thick(0.12F, 0.02F).color(FxPalette.KUVA_PALE).color2(FxPalette.KUVA).alpha(0.7F, FxCurve.FADE_SQ)
                     .life(260).core().add();
-            KuvaFxGeometry.ring(feet.add(0.0D, 0.05D, 0.0D)).normal(KuvaFxGeometry.Normal.UP)
+            KuvaFxGeometry.ring(feet.addVector(0.0D, 0.05D, 0.0D)).normal(KuvaFxGeometry.Normal.UP)
                     .radius(0.5F, 3.5F, FxCurve.OUT_QUART).thick(0.15F, 0.02F)
                     .color(FxPalette.KUVA).alpha(0.5F, FxCurve.FADE_SQ).life(400).add();
             KuvaParticles.flare(core.x, core.y, core.z).size(2.5F, 1.7F).sizeCurve(FxCurve.OUT_CUBIC)
@@ -198,7 +199,7 @@ public final class RequiemFx {
 
             // 碎晶：带重力和自旋，往四周、略向上崩
             for (int i = 0; i < 9; i++) {
-                Vec3d v = LichFx.randomDir(0.35D).scale(rand(0.12D, 0.3D)).add(0.0D, 0.08D, 0.0D);
+                Vec3d v = LichFx.randomDir(0.35D).scale(rand(0.12D, 0.3D)).addVector(0.0D, 0.08D, 0.0D);
                 float s = (float) rand(0.25D, 0.45D);
                 KuvaParticles.shard(core.x, core.y, core.z).vel(v.x, v.y, v.z).gravity(0.05F).drag(0.96F)
                         .spin((float) rand(-0.3D, 0.3D)).color(FxPalette.KUVA).color2(FxPalette.KUVA_DEEP)
@@ -214,7 +215,7 @@ public final class RequiemFx {
             }
             // 赤毒液滴
             for (int i = 0; i < 8; i++) {
-                Vec3d v = LichFx.randomDir(0.5D).scale(rand(0.08D, 0.2D)).add(0.0D, 0.1D, 0.0D);
+                Vec3d v = LichFx.randomDir(0.5D).scale(rand(0.08D, 0.2D)).addVector(0.0D, 0.1D, 0.0D);
                 KuvaParticles.drop(core.x, core.y, core.z).vel(v.x, v.y, v.z).gravity(0.06F).drag(0.98F)
                         .color(FxPalette.KUVA_DEEP).alpha(0.95F).size(0.12F, 0.12F)
                         .orient(KuvaParticles.Orient.VELOCITY).alphaCurve(FxCurve.HOLD_THEN_FADE)
@@ -346,7 +347,7 @@ public final class RequiemFx {
             KuvaSoundPlayer.play(KuvaSoundPlayer.at(KuvaLichSounds.REQUIEM_TAUNT.get(), SoundCategory.HOSTILE, c0, 1.0F,
                     KuvaSoundPlayer.jitter(1.0F, 0.02F)).tier(FxTier.S));
             if (f.lich() != null) {
-                LichFx.stagger(f.lich().getId(), 600);
+                LichFx.stagger(f.lich().getEntityId(), 600);
             }
         });
         tl.at(impact, () -> {
@@ -370,7 +371,7 @@ public final class RequiemFx {
         if (entity == null) {
             return;
         }
-        impactAt(LichFx.chest(entity), entity.position(), rgb);
+        impactAt(LichFx.chest(entity), entity.getPositionVector(), rgb);
     }
 
     private static void impactAt(Vec3d c, Vec3d feet, int rgb) {
@@ -383,7 +384,7 @@ public final class RequiemFx {
             KuvaSoundPlayer.play(KuvaSoundPlayer.at(KuvaLichSounds.MERCY_ESCAPE.get(), SoundCategory.HOSTILE, c, 1.0F, 1.0F)
                     .tier(FxTier.S));
             KuvaFxGeometry.flash(c).radius(1.4F, 50).core(rgb).color(edge).alpha(0.8F, FxCurve.FADE_SQ).life(160).core().add();
-            KuvaFxGeometry.ring(feet.add(0.0D, 0.05D, 0.0D)).normal(KuvaFxGeometry.Normal.UP)
+            KuvaFxGeometry.ring(feet.addVector(0.0D, 0.05D, 0.0D)).normal(KuvaFxGeometry.Normal.UP)
                     .radius(0.5F, 3.0F, FxCurve.OUT_QUART).thick(0.14F, 0.02F)
                     .color(FxPalette.KUVA_HOT).alpha(0.6F, FxCurve.FADE_SQ).life(380).add();
             for (int i = 0; i < 24; i++) {
@@ -489,5 +490,9 @@ public final class RequiemFx {
 
     /** 谜语解全：演出全在解密 HUD 里（滑入、三格一起揭示），世界里不加东西 */
     public static void riddleSolved(KuvaFxPacket p) {
+    }
+
+    private static Vec3d vec(Vector3f v) {
+        return new Vec3d(v.x(), v.y(), v.z());
     }
 }

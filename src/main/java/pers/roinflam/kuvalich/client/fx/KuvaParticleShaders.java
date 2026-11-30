@@ -1,14 +1,7 @@
 package pers.roinflam.kuvalich.client.fx;
 
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.vertex.VertexFormat;
-import net.minecraft.client.renderer.ShaderInstance;
-import pers.roinflam.kuvalich.client.KuvaClient;
-import pers.roinflam.kuvalich.utils.KuvaIds;
-import pers.roinflam.kuvalich.utils.LogUtil;
-import pers.roinflam.kuvalich.utils.Reference;
-
-import java.util.function.Consumer;
+import pers.roinflam.kuvalich.mc112.render.GlPreset;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
 
 /**
  * 特效用的三个自制着色器
@@ -20,50 +13,26 @@ import java.util.function.Consumer;
  *   <li>{@code kl_fx_add}：几何图元（位置 + 颜色）的加法着色器，写法同原版闪电。</li>
  * </ul>
  *
- * <p>混合方式写在各自的 json 里：着色器每次应用都会套一遍 json 里的混合方式（和上一次不同时），
- * 所以只靠渲染状态设 {@code blendFunc} 不可靠，混合必须和着色器一致。</p>
- *
- * <p>建失败（资源出错、光影包接管）时对应的值保持 null，粒子和几何退回原版着色器的透明混合，日志记一次。</p>
+ * <p>1.12.2：三个都不写着色器，固定管线关掉 alpha 测试、雾色换黑就是同样的效果，所以总能画、从不为 null。
+ * 返回的是顶替它的绘制状态，调用方原来判 {@code != null} 的地方照旧成立。</p>
  */
 public final class KuvaParticleShaders {
-
-    private static ShaderInstance particleAdd;
-    private static ShaderInstance particleSoft;
-    private static ShaderInstance fxAdd;
 
     private KuvaParticleShaders() {
     }
 
-    /** 加法粒子着色器；没建成时为 null */
-    public static ShaderInstance additive() {
-        return particleAdd;
+    /** 加法粒子 */
+    public static GlPreset additive() {
+        return KuvaParticleRenderTypes.ADDITIVE.state();
     }
 
-    /** 柔和透明粒子着色器；没建成时为 null */
-    public static ShaderInstance soft() {
-        return particleSoft;
+    /** 柔和透明粒子 */
+    public static GlPreset soft() {
+        return KuvaParticleRenderTypes.SOFT.state();
     }
 
-    /** 几何图元的加法着色器；没建成时为 null */
-    public static ShaderInstance geometry() {
-        return fxAdd;
-    }
-
-    public static void registerShaders(KuvaClient.ShaderSink sink) {
-        particleAdd = null;
-        particleSoft = null;
-        fxAdd = null;
-        register(sink, "kl_particle_add", DefaultVertexFormats.PARTICLE, s -> particleAdd = s);
-        register(sink, "kl_particle_soft", DefaultVertexFormats.PARTICLE, s -> particleSoft = s);
-        register(sink, "kl_fx_add", DefaultVertexFormats.POSITION_COLOR, s -> fxAdd = s);
-    }
-
-    private static void register(KuvaClient.ShaderSink sink, String name, VertexFormat format,
-                                 Consumer<ShaderInstance> onLoaded) {
-        try {
-            sink.register(KuvaIds.of(Reference.MOD_ID, name), format, onLoaded);
-        } catch (Exception e) {
-            LogUtil.error("特效着色器 " + name + " 没建成，退回原版透明混合", e);
-        }
+    /** 几何图元的加法 */
+    public static GlPreset geometry() {
+        return GlPresets.FX_ADD.state();
     }
 }

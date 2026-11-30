@@ -1,8 +1,6 @@
 package pers.roinflam.kuvalich.client.fx;
 
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.client.gui.requiem.RequiemSigils;
@@ -115,8 +113,12 @@ public final class KuvaParticles {
     public static Builder glyph(int cardId, GlyphKind kind, double x, double y, double z) {
         Builder b = new Builder(Kind.GLYPH, x, y, z);
         b.glyphKind = kind;
-        b.glyphCard = cardId == RequiemSigils.OULL_ID ? (int) ((Util.getMillis() / 500L) % GLYPH_CARDS) : cardId;
+        b.glyphCard = cardId == RequiemSigils.OULL_ID ? (int) ((millis() / 500L) % GLYPH_CARDS) : cardId;
         return b;
+    }
+
+    private static long millis() {
+        return Minecraft.getSystemTime();
     }
 
     /** 符号粒子在 {@code kl_glyph} 贴图表里的下标：0~7 卡、8 占位，判错的再加 9 */
@@ -321,7 +323,7 @@ public final class KuvaParticles {
                         .radius(size0 * 0.39F, size1 * 0.39F, sizeCurve).thick(sMax * 0.14F, sMax * 0.04F)
                         .color(color).color2(color2).alpha(alpha, alphaCurve).life(life * 50).tier(t).coreIf(core).rawAdditive(rawAdditive).add();
             }
-            SpriteSet sprites = KuvaSprites.of(kind);
+            KuvaSprites.SpriteSet sprites = KuvaSprites.of(kind);
             if (sprites == null) {
                 return false;
             }
@@ -329,8 +331,9 @@ public final class KuvaParticles {
                 return false;
             }
             KuvaParticle p = new KuvaParticle(mc.world, this, sprites);
-            mc.effectRenderer.add(p);
+            mc.effectRenderer.addEffect(p);
             FxBudget.track(p);
+            KuvaParticleRenderTypes.track(p);
             if (tl != null) {
                 tl.particleCount++;
             }

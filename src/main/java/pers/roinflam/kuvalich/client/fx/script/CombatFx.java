@@ -1,6 +1,7 @@
 package pers.roinflam.kuvalich.client.fx.script;
 
-import net.minecraft.client.Camera;
+import pers.roinflam.kuvalich.mc112.math.Vector3f;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.SoundCategory;
@@ -34,7 +35,7 @@ public final class CombatFx {
     /** 原来三档轻量版的编号；轻量版已经删掉，演示命令还会投这个编号，命中总线按三档处理 */
     public static final int LITE = 4;
 
-    private static final Random RANDOM = Random.create();
+    private static final Random RANDOM = new Random();
     /** 本地玩家打出的命中声：表值 × 0.63（−4 dB）× 距离插值；别人的 × 0.4（−8 dB） */
     static final float LOCAL_GAIN = 0.63F;
     static final float OTHER_GAIN = 0.4F;
@@ -53,7 +54,7 @@ public final class CombatFx {
     /** 自己打出的命中（本地玩家是攻击者） */
     static boolean isLocal(int attackerId) {
         Minecraft mc = Minecraft.getMinecraft();
-        return mc.player != null && mc.player.getId() == attackerId;
+        return mc.player != null && mc.player.getEntityId() == attackerId;
     }
 
     /** 这一档此刻能不能出声：三档总能，一档、二档要开「战斗声增强」 */
@@ -74,8 +75,8 @@ public final class CombatFx {
         if (!wantsSound && !wantsVisual) {
             return;
         }
-        Entity victim = h.victimId >= 0 ? mc.world.getEntity(h.victimId) : null;
-        Entity attacker = h.attackerId >= 0 ? mc.world.getEntity(h.attackerId) : null;
+        Entity victim = h.victimId >= 0 ? mc.world.getEntityByID(h.victimId) : null;
+        Entity attacker = h.attackerId >= 0 ? mc.world.getEntityByID(h.attackerId) : null;
         Vec3d hit = hitPoint(victim, attacker, h.packet.pos());
         double d = KuvaFxDirector.camDist(hit);
 
@@ -99,14 +100,14 @@ public final class CombatFx {
         if (victim == null) {
             return fallback;
         }
-        Vec3d c = victim.position().add(0.0D, victim.height * 0.6D, 0.0D);
+        Vec3d c = victim.getPositionVector().addVector(0.0D, victim.height * 0.6D, 0.0D);
         Vec3d toward = null;
         if (attacker != null && attacker != victim) {
-            toward = new Vec3d(attacker.getX() - victim.getX(), 0.0D, attacker.getZ() - victim.getZ());
+            toward = new Vec3d(attacker.posX - victim.posX, 0.0D, attacker.posZ - victim.posZ);
         } else {
             Camera cam = KuvaFxDirector.camera();
             if (cam != null) {
-                toward = new Vec3d(cam.getPosition().x - victim.getX(), 0.0D, cam.getPosition().z - victim.getZ());
+                toward = new Vec3d(cam.getPosition().x - victim.posX, 0.0D, cam.getPosition().z - victim.posZ);
             }
         }
         if (toward == null || toward.lengthSquared() < 1.0E-4D) {
@@ -157,8 +158,8 @@ public final class CombatFx {
     /** 三档的小闪：白芯 0.2 格、2 tick，加相机平面里四道短星芒（白热 → 暴击红，长 0.25，3 tick）；5 个粒子，无几何 */
     private static void redFlash(Vec3d hit) {
         Camera cam = KuvaFxDirector.camera();
-        Vec3d left = cam != null ? new Vec3d(cam.getLeftVector()) : new Vec3d(1.0D, 0.0D, 0.0D);
-        Vec3d up = cam != null ? new Vec3d(cam.getUpVector()) : new Vec3d(0.0D, 1.0D, 0.0D);
+        Vec3d left = cam != null ? vec(cam.getLeftVector()) : new Vec3d(1.0D, 0.0D, 0.0D);
+        Vec3d up = cam != null ? vec(cam.getUpVector()) : new Vec3d(0.0D, 1.0D, 0.0D);
         KuvaParticles.glow(hit.x, hit.y, hit.z).color(FxPalette.CRIT_3_CORE).alpha(1.0F).size(0.2F, 0.14F)
                 .sizeCurve(FxCurve.OUT_CUBIC).life(2).spawn();
         double off = RANDOM.nextDouble() * Math.PI * 0.5D;
@@ -197,5 +198,9 @@ public final class CombatFx {
     /** 冲刺武器 */
     public static void dash(KuvaFxPacket p) {
         WarframeFx.dash(p);
+    }
+
+    private static Vec3d vec(Vector3f v) {
+        return new Vec3d(v.x(), v.y(), v.z());
     }
 }

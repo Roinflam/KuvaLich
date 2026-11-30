@@ -45,7 +45,7 @@ public final class KuvaAnimFx {
     /** 奴仆的扫击弧颜色：比赤毒猩红暗一档，和玄骸分开 */
     private static final int THRALL_RED = 0xC8364A;
 
-    private static final Random RANDOM = Random.create();
+    private static final Random RANDOM = new Random();
     /** 每只实体最近一次挥臂的起点（导演钟） */
     private static final Int2LongOpenHashMap SWING_T0 = new Int2LongOpenHashMap();
 
@@ -66,7 +66,7 @@ public final class KuvaAnimFx {
         if (SWING_T0.size() > 128) {
             SWING_T0.values().removeIf(t -> now - t > 5_000L);
         }
-        SWING_T0.put(e.getId(), now);
+        SWING_T0.put(e.getEntityId(), now);
 
         Vec3d c = LichFx.chest(e);
         double d = KuvaFxDirector.camDist(c);
@@ -90,7 +90,7 @@ public final class KuvaAnimFx {
 
     /** 出手那一刻的地面扫击弧 */
     private static void sweepArc(AbstractKuva e, boolean lich) {
-        Vec3d feet = e.position().add(0.0D, 0.06D, 0.0D);
+        Vec3d feet = e.getPositionVector().addVector(0.0D, 0.06D, 0.0D);
         Vec3d f = LichFx.facing(e);
         // 水平弧的 0° 是 +X、往 +Z 增大；朝向角 = atan2(z, x)，从左 90° 起扫 180°
         float facingDeg = (float) Math.toDegrees(Math.atan2(f.z, f.x));
@@ -119,8 +119,8 @@ public final class KuvaAnimFx {
      */
     public static void onHit(AbstractKuva e) {
         long now = KuvaFxDirector.clockMs();
-        long t0 = SWING_T0.get(e.getId());
-        if (e.swinging && e.swingTime < 0) {
+        long t0 = SWING_T0.get(e.getEntityId());
+        if (e.isSwingInProgress && e.swingProgressInt < 0) {
             // 服务端出手时挥臂包和命中事件是同一 tick 先后到的：命中先处理，客户端 tick 里的挥臂检测还没轮到
             // （swingTime 还是 −1），这一刀的起点就是现在
             t0 = now;

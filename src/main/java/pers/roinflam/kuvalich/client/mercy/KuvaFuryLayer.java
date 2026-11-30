@@ -3,10 +3,10 @@ package pers.roinflam.kuvalich.client.mercy;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.render.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import pers.roinflam.kuvalich.mc112.render.LightTexture;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
+import pers.roinflam.kuvalich.mc112.render.OverlayTexture;
 import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
@@ -15,9 +15,9 @@ import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
-import software.bernie.geckolib3.geo.render.built.GeoModel;
-import software.bernie.geckolib3.renderers.geo.IGeoRenderer;
-import software.bernie.geckolib3.renderers.geo.GeoLayerRenderer;
+import pers.roinflam.kuvalich.mc112.geo.client.BakedGeoModel;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoRenderer;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoRenderLayer;
 
 /**
  * 战斗增幅的渲染层：交战越久，玄骸身上原本那几道赤毒红纹路越亮
@@ -30,7 +30,7 @@ import software.bernie.geckolib3.renderers.geo.GeoLayerRenderer;
  * <p>开着「加法发光」时用 {@code eyes}（加法，不吃光照），白天露天乘 {@link KuvaFxDirector#additiveScale}；
  * 关掉时改半透明自发光，α 再乘 0.6。跟着本体透明度一起淡。奴仆的渲染器也挂着这一层，但奴仆的怒意只看背囊的光点，这里不画。</p>
  */
-public class KuvaFuryLayer<T extends AbstractKuva> extends GeoLayerRenderer<T> {
+public class KuvaFuryLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
 
     /** 怒意纹路遮罩，和玄骸本体贴图同尺寸 */
     public static final ResourceLocation FURY_MASK = KuvaIds.of(Reference.MOD_ID,
@@ -39,16 +39,16 @@ public class KuvaFuryLayer<T extends AbstractKuva> extends GeoLayerRenderer<T> {
     private final RenderType additive = RenderType.eyes(FURY_MASK);
     private final RenderType translucent = RenderType.entityTranslucentEmissive(FURY_MASK);
 
-    public KuvaFuryLayer(IGeoRenderer<T> renderer) {
+    public KuvaFuryLayer(GeoRenderer<T> renderer) {
         super(renderer);
     }
 
     @Override
-    public void render(PoseStack poseStack, T animatable, GeoModel bakedModel, RenderType renderType,
+    public void render(PoseStack poseStack, T animatable, BakedGeoModel bakedModel, RenderType renderType,
                        MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight,
                        int packedOverlay) {
         // 强度「最少」不画纹路层；这里直接拦，切到最少档当帧就没有，不等 1 s 的过渡
-        if (!(animatable instanceof KuvaMasterEntity) || animatable.getId() < 0 || !EffectsDisplayConfig.kuvaStateFx()
+        if (!(animatable instanceof KuvaMasterEntity) || animatable.getEntityId() < 0 || !EffectsDisplayConfig.kuvaStateFx()
                 || EffectsDisplayConfig.intensity() == EffectsDisplayConfig.Intensity.MINIMAL) {
             return;
         }
@@ -57,7 +57,7 @@ public class KuvaFuryLayer<T extends AbstractKuva> extends GeoLayerRenderer<T> {
             return;
         }
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.player != null && animatable.isInvisibleTo(mc.player)) {
+        if (mc.player != null && animatable.isInvisibleToPlayer(mc.player)) {
             return;
         }
         float body = getRenderer() instanceof AbstractKuvaRenderer<?> r ? r.frameAlpha()
@@ -67,7 +67,7 @@ public class KuvaFuryLayer<T extends AbstractKuva> extends GeoLayerRenderer<T> {
         }
         if (EffectsDisplayConfig.additiveGlow()) {
             float k = Math.min(1.0F, level) * Math.min(1.0F, body)
-                    * KuvaFxDirector.additiveScale(animatable.getX(), animatable.getY(0.6D), animatable.getZ());
+                    * KuvaFxDirector.additiveScale(animatable.posX, animatable.posY + animatable.height * 0.6D, animatable.posZ);
             if (k <= 0.004F) {
                 return;
             }

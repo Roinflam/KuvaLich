@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.client.fx.script;
 
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
-import net.minecraft.client.Camera;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.SoundEvent;
 import pers.roinflam.kuvalich.mc112.math.Mth;
@@ -83,7 +83,7 @@ public final class ElementFx {
     private static final int EXPLOSION_SMOKE_LIT = 0xC07A4A;
     private static final int EXPLOSION_SMOKE = 0x7A6E68;
 
-    private static final Random RANDOM = Random.create();
+    private static final Random RANDOM = new Random();
     private static final Long2LongOpenHashMap LAST_EXPLOSION = new Long2LongOpenHashMap();
     private static long explosionTick = Long.MIN_VALUE;
     private static int explosionsThisTick;
@@ -229,9 +229,9 @@ public final class ElementFx {
             return;
         }
         int idx = Mth.clamp(h.variant, 0, MAIN.length - 1);
-        Entity victim = h.victimId >= 0 ? mc.world.getEntity(h.victimId) : null;
-        Entity attacker = h.attackerId >= 0 ? mc.world.getEntity(h.attackerId) : null;
-        Vec3d center = victim != null ? victim.position().add(0.0D, victim.height * 0.5D, 0.0D) : h.packet.pos();
+        Entity victim = h.victimId >= 0 ? mc.world.getEntityByID(h.victimId) : null;
+        Entity attacker = h.attackerId >= 0 ? mc.world.getEntityByID(h.attackerId) : null;
+        Vec3d center = victim != null ? victim.getPositionVector().addVector(0.0D, victim.height * 0.5D, 0.0D) : h.packet.pos();
         double d = KuvaFxDirector.camDist(center);
         boolean local = CombatFx.isLocal(h.attackerId);
 
@@ -303,7 +303,7 @@ public final class ElementFx {
         if (victim != null) {
             Vec3d from = null;
             if (attacker != null && attacker != victim) {
-                from = attacker.position();
+                from = attacker.getPositionVector();
             } else {
                 Camera cam = KuvaFxDirector.camera();
                 if (cam != null) {
@@ -311,7 +311,7 @@ public final class ElementFx {
                 }
             }
             if (from != null) {
-                Vec3d v = new Vec3d(victim.getX() - from.x, 0.0D, victim.getZ() - from.z);
+                Vec3d v = new Vec3d(victim.posX - from.x, 0.0D, victim.posZ - from.z);
                 if (v.lengthSquared() > 1.0E-4D) {
                     return v.normalize();
                 }
@@ -385,7 +385,7 @@ public final class ElementFx {
         if (geo) {
             double a = RANDOM.nextDouble() * Math.PI * 2.0D;
             double r = 1.0D + RANDOM.nextDouble() * 0.5D;
-            Vec3d end = c.add(Math.cos(a) * r, rnd(0.6D), Math.sin(a) * r);
+            Vec3d end = c.addVector(Math.cos(a) * r, rnd(0.6D), Math.sin(a) * r);
             KuvaFxGeometry.bolt(c, end).segments(7).jitter(0.22F).width(0.05F).forks(2).rejitter(60)
                     .color(FxPalette.ELEC).core(FxPalette.ELEC_CORE).alpha(1.0F, FxCurve.FADE_SQ).life(200).add();
         }
@@ -436,7 +436,7 @@ public final class ElementFx {
 
     /** 冲击：地面冲击环 + 一个白色小环 + 4 团低矮尘雾（5 / 1） */
     private static void impact(Entity victim, Vec3d c, boolean geo) {
-        Vec3d foot = victim != null ? victim.position().add(0.0D, 0.05D, 0.0D) : c;
+        Vec3d foot = victim != null ? victim.getPositionVector().addVector(0.0D, 0.05D, 0.0D) : c;
         if (geo) {
             KuvaFxGeometry.ring(foot).normal(KuvaFxGeometry.Normal.UP).radius(0.3F, 1.6F, FxCurve.OUT_QUART)
                     .thick(0.08F, 0.02F).color(MAIN[IMPACT]).alpha(0.9F, FxCurve.FADE_SQ).life(260).add();
@@ -519,7 +519,7 @@ public final class ElementFx {
      */
     private static void explosion(Entity victim, Vec3d c, boolean geo, boolean chained) {
         if (!chained) {
-            Vec3d foot = victim != null ? victim.position().add(0.0D, 0.05D, 0.0D) : c;
+            Vec3d foot = victim != null ? victim.getPositionVector().addVector(0.0D, 0.05D, 0.0D) : c;
             boolean big = false;
             if (geo) {
                 big = KuvaFxGeometry.flash(c).radius(1.35F, 70).core(CORE[EXPLOSION]).color(MAIN[EXPLOSION])
@@ -583,7 +583,7 @@ public final class ElementFx {
     /** 病毒的双螺旋：两股各 4 个光点在 400 ms 里绕着受击者转一圈上升（合计 14 / 0） */
     private static void virusHelix(Entity victim, Vec3d c, FxTimeline tl) {
         float bh = victim != null ? victim.height : 1.8F;
-        double base = victim != null ? victim.getY() + bh * 0.15D : c.y - 0.5D;
+        double base = victim != null ? victim.posY + bh * 0.15D : c.y - 0.5D;
         double h = Math.max(0.8D, bh * 0.7D);
         double off = RANDOM.nextDouble() * Math.PI * 2.0D;
         int per = n(4);
@@ -593,8 +593,8 @@ public final class ElementFx {
                 return;
             }
             double t = (double) i / Math.max(1, per - 1);
-            double cx = victim != null ? victim.getX() : c.x;
-            double cz = victim != null ? victim.getZ() : c.z;
+            double cx = victim != null ? victim.posX : c.x;
+            double cz = victim != null ? victim.posZ : c.z;
             for (int s = 0; s < 2; s++) {
                 double a = off + s * Math.PI + t * Math.PI * 2.0D;
                 KuvaParticles.mote(cx + Math.cos(a) * 0.4D, base + t * h, cz + Math.sin(a) * 0.4D)
