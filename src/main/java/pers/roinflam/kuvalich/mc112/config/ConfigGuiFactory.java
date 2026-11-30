@@ -85,10 +85,24 @@ public class ConfigGuiFactory implements IModGuiFactory {
     private static void label(Configuration cfg, ConfigCategory category) {
         category.setLanguageKey(LANG_PREFIX + "category." + category.getName());
         for (Property p : category.getOrderedValues()) {
-            p.setLanguageKey(LANG_PREFIX + p.getName());
+            p.setLanguageKey(propertyKey(category.getQualifiedName(), p.getName()));
         }
         for (ConfigCategory child : category.getChildren()) {
             label(cfg, child);
         }
+    }
+
+    // 1.20.1 有的项带小节前缀（config.kuvalich.panel.showStacks），有的不带；从最长的路径往短里找
+    private static String propertyKey(String categoryPath, String name) {
+        String path = categoryPath;
+        while (!path.isEmpty()) {
+            String key = LANG_PREFIX + path + "." + name;
+            if (I18n.hasKey(key)) {
+                return key;
+            }
+            int dot = path.indexOf(Configuration.CATEGORY_SPLITTER);
+            path = dot < 0 ? "" : path.substring(dot + 1);
+        }
+        return LANG_PREFIX + name;
     }
 }

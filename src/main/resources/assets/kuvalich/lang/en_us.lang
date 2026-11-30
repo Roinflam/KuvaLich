@@ -180,12 +180,15 @@ config.kuvalich.allyDamageScale=Ally Damage Multiplier
 config.kuvalich.allyDamageScale.tooltip=Multiplier on an ally's attack damage\n§7Default: 1.0
 config.kuvalich.category.moduleLevel=Module Level
 config.kuvalich.category.guidebook=Field Guide
+config.kuvalich.category.guide=Field Guide
 config.kuvalich.enableGuidebook=Give Field Guide
 config.kuvalich.enableGuidebook.tooltip=Give a Field Guide on first join (existing players get one once after this update; if the inventory is full, it waits until there is room)\n§7true§r = Give (default)\n§7false§r = Do not give
 config.kuvalich.category.module=Module Management
+config.kuvalich.category.modules=Module Management
 config.kuvalich.category.spawn=Entity Spawning
 config.kuvalich.category.warframeStack=Warframe Kill Stacks
 config.kuvalich.category.weaponAttribute=Kuva Weapon Attributes
+config.kuvalich.category.kuva_weapon=Kuva Weapon Attributes
 config.kuvalich.category.weaponLevel=Weapon Level System
 config.kuvalich.category.weaponStack=Weapon Kill Stacks
 config.kuvalich.confiscationChance=Item Confiscation Chance (%%)
@@ -350,6 +353,7 @@ config.kuvalich.thirdStage=Third Stage Decryption Points
 config.kuvalich.thirdStage.tooltip=Total points required for third stage decryption\n§7120§r = Requires 120 points (default)\nUnlocks the third Requiem card answer when reached
 config.kuvalich.title=Kuva Lich Configuration
 config.kuvalich.title.tooltip=Kuva Lich System Configuration
+config.kuvalich.category.kuva_lich=Kuva Lich System Configuration
 config.kuvalich.upgradeLimit=Weapon Upgrade Count Limit
 config.kuvalich.upgradeLimit.tooltip=Maximum number of times a weapon can be upgraded in Requiem Forge\n§7999§r = Maximum 999 times (default)\nEach upgrade increases attributes by upgradeMultiplier
 config.kuvalich.upgradeMultiplier=Weapon Upgrade Multiplier
@@ -924,6 +928,7 @@ effect.kuvalich.negative_movement_speed=Slowness
 effect.kuvalich.negative_reach_distance=Reduced Reach
 effect.kuvalich.negative_knockback_resistance=Unstable
 config.kuvalich.category.oreGen=Ore Generation
+config.kuvalich.category.ore_gen=Ore Generation
 config.kuvalich.requiemOreVeinCount=Requiem Ore - Veins Per Chunk
 config.kuvalich.requiemOreVeinCount.tooltip=Number of Requiem Ore vein attempts per chunk\n§78§r = 8 veins (default)\n§70§r = Disable ore generation\n⚠ Requires restart, affects new chunks only
 config.kuvalich.requiemOreVeinSize=Requiem Ore - Max Vein Size
@@ -2353,3 +2358,7 @@ kuvaweapon.warframe_module.kovas_elegance=§6Kuva's Elegance
 kuvaweapon.warframe_module.parasitic_armor=§9Parasitic Armor
 config.kuvalich.panel.placeholderRows=Placeholder rows for the panel
 config.kuvalich.panel.placeholderRows.tooltip=Turn this on if another mod that takes over tooltips keeps the weapon panel from showing. The panel may leave a little blank space below it, and colored tooltip text falls back to the 16 standard colors
+config.kuvalich.category.effects=Effects and Sounds
+config.kuvalich.category.hover_card=Module Card Hover View
+config.kuvalich.inboxLoginDelayTicks=Inbox Delivery Delay After Login
+config.kuvalich.inboxLoginDelayTicks.tooltip=Ticks after login before pending items (finale rewards, returned confiscations) are first placed into the inventory (20 ticks = 1 second). Raise this if the server runs a plugin that restores player inventories some time after login, so delivered items are not overwritten

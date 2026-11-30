@@ -199,6 +199,31 @@
       "zh_cn": "与其他接管提示框的模组冲突、武器面板不显示时开启。开启后面板下方可能多出少量空白，提示框中的彩色文字按 16 色显示",
       "zh_tw": "與其他接管提示框的模組衝突、武器面板不顯示時開啟。開啟後面板下方可能多出少量空白，提示框中的彩色文字按 16 色顯示",
       "zh_hk": "與其他接管提示框的模組衝突、武器面板不顯示時啓用。啓用後面板下方可能多出少量空白，提示框中的彩色文字按 16 色顯示"
+    },
+    "_comment_config_sections": "1.12.2 的配置界面按配置文件的小节分组，1.20.1 的配置界面不按小节分、也不列这一项；能找到同义原文的小节在 alias 里",
+    "config.kuvalich.category.effects": {
+      "en_us": "Effects and Sounds",
+      "zh_cn": "特效与音效",
+      "zh_tw": "特效與音效",
+      "zh_hk": "特效與音效"
+    },
+    "config.kuvalich.category.hover_card": {
+      "en_us": "Module Card Hover View",
+      "zh_cn": "模组卡悬停展开卡",
+      "zh_tw": "模組卡懸停展開卡",
+      "zh_hk": "模組卡懸停展開卡"
+    },
+    "config.kuvalich.inboxLoginDelayTicks": {
+      "en_us": "Inbox Delivery Delay After Login",
+      "zh_cn": "登录后发放待领取物品的等待时间",
+      "zh_tw": "登入後發放待領取物品的等待時間",
+      "zh_hk": "登入後發放待領取物品的等待時間"
+    },
+    "config.kuvalich.inboxLoginDelayTicks.tooltip": {
+      "en_us": "Ticks after login before pending items (finale rewards, returned confiscations) are first placed into the inventory (20 ticks = 1 second). Raise this if the server runs a plugin that restores player inventories some time after login, so delivered items are not overwritten",
+      "zh_cn": "玩家登录后，待领取物品（终结奖励、归还的没收物品）首次放入背包前的等待时间（tick，20 tick 为 1 秒）。服务器装有在登录后一段时间才恢复玩家背包的插件时，可调大此值，避免放入的物品被恢复的背包覆盖",
+      "zh_tw": "玩家登入後，待領取物品（終結獎勵、歸還的沒收物品）首次放入背包前的等待時間（tick，20 tick 為 1 秒）。伺服器裝有在登入後一段時間才恢復玩家背包的插件時，可調大此值，避免放入的物品被恢復的背包覆蓋",
+      "zh_hk": "玩家登入後，待領取物品（終結獎勵、歸還的沒收物品）首次放入背包前的等待時間（tick，20 tick 為 1 秒）。伺服器裝有在登入後一段時間才恢復玩家背包的插件時，可調大此值，避免放入的物品被恢復的背包覆蓋"
     }
   },
   "alias": [
@@ -274,6 +299,41 @@
       "from": "enchantment.kuvalich.first_strike.desc",
       "as": [
         "enchantment.kuvalich.firststrike.desc"
+      ]
+    },
+    {
+      "why": "1.12.2 的配置界面按配置文件的小节分组，小节名取 1.20.1 同义的那条",
+      "from": "config.kuvalich.title.tooltip",
+      "as": [
+        "config.kuvalich.category.kuva_lich"
+      ]
+    },
+    {
+      "why": "1.12.2 的配置界面按配置文件的小节分组，小节名取 1.20.1 同义的那条",
+      "from": "config.kuvalich.category.weaponAttribute",
+      "as": [
+        "config.kuvalich.category.kuva_weapon"
+      ]
+    },
+    {
+      "why": "1.12.2 的配置界面按配置文件的小节分组，小节名取 1.20.1 同义的那条",
+      "from": "config.kuvalich.category.module",
+      "as": [
+        "config.kuvalich.category.modules"
+      ]
+    },
+    {
+      "why": "1.12.2 的配置界面按配置文件的小节分组，小节名取 1.20.1 同义的那条",
+      "from": "config.kuvalich.category.oreGen",
+      "as": [
+        "config.kuvalich.category.ore_gen"
+      ]
+    },
+    {
+      "why": "1.12.2 的配置界面按配置文件的小节分组，小节名取 1.20.1 同义的那条",
+      "from": "config.kuvalich.category.guidebook",
+      "as": [
+        "config.kuvalich.category.guide"
       ]
     }
   ]
