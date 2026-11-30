@@ -345,6 +345,11 @@ public final class MenuLiveTests {
                 return p.inventory.getStackInSlot(i);
             }
         }
+        for (ItemStack s : PlayerLedger.getInbox(p)) {
+            if (s.getItem() == Items.IRON_SWORD) {
+                return s;
+            }
+        }
         for (EntityItem e : w.getEntitiesWithinAABB(EntityItem.class, box(at))) {
             if (!e.isDead && e.getItem().getItem() == Items.IRON_SWORD) {
                 return e.getItem();
