@@ -48,8 +48,8 @@ public class RivenCyclePacket {
         if (player == null || !player.isEntityAlive() || player.isSpectator() || msg.action < ROLL || msg.action > SWAP) {
             return;
         }
-        if (player.openContainer instanceof RequiemEvolveMenu menu && menu.containerId == msg.containerId
-                && menu.stillValid(player)) {
+        if (player.openContainer instanceof RequiemEvolveMenu menu && menu.windowId == msg.containerId
+                && menu.canInteractWith(player)) {
             menu.handleRivenRequest(player, msg.action, msg.serial, msg.arg);
         }
     }

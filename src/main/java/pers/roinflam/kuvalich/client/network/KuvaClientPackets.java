@@ -10,7 +10,6 @@ import pers.roinflam.kuvalich.client.RivenCycleClient;
 import pers.roinflam.kuvalich.client.fx.KuvaFxClient;
 import pers.roinflam.kuvalich.client.fx.script.ItemFx;
 import pers.roinflam.kuvalich.client.gui.codex.CodexFeedback;
-import pers.roinflam.kuvalich.client.gui.guide.GuideClientConfig;
 import pers.roinflam.kuvalich.client.renderer.ElementDebuffTracker;
 import pers.roinflam.kuvalich.client.renderer.damage.DamageRenderer;
 import pers.roinflam.kuvalich.module.KillStackManager;
@@ -50,7 +49,7 @@ public final class KuvaClientPackets {
         ClientPacketRoutes.register(WarframeModuleSyncPacket.class, KuvaClientPackets::onWarframeModuleSync);
         ClientPacketRoutes.register(DecryptionHudPacket.class, ClientPacketHandlers::onDecryptionHud);
         ClientPacketRoutes.register(CodexActionResultPacket.class, KuvaClientPackets::onCodexActionResult);
-        ClientPacketRoutes.register(GuideConfigSyncPacket.class, msg -> GuideClientConfig.accept(msg.values()));
+        ClientPacketRoutes.register(GuideConfigSyncPacket.class, ClientPacketHandlers::onGuideConfigSync);
         ClientPacketRoutes.register(KuvaFxPacket.class, KuvaFxClient::handle);
         ClientPacketRoutes.register(LichStatePacket.class, ClientPacketHandlers::onLichState);
         ClientPacketRoutes.register(LichArchivePacket.class, ClientPacketHandlers::onArchive);

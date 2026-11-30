@@ -3,7 +3,7 @@ package pers.roinflam.kuvalich.network.packet;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.MutableComponent;
 import pers.roinflam.kuvalich.mc112.text.Style;
-import pers.roinflam.kuvalich.mc112.gui.FormattedCharSequence;
+import pers.roinflam.kuvalich.mc112.text.FormattedCharSequence;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.module.weapon.DamageDisplayTracker;
 

@@ -2,7 +2,7 @@ package pers.roinflam.kuvalich.network.packet;
 
 import pers.roinflam.kuvalich.mc112.net.FriendlyByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.creativetab.CreativeTabs;
+import pers.roinflam.kuvalich.mc112.registry.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.item.module.weapon.*;
@@ -60,7 +60,7 @@ public class CodexGiveItemPacket {
 
         // 安全校验：必须是创造模式
         if (!player.isCreative()) {
-            LogUtil.warn("非创造模式玩家 " + player.getName().getString()
+            LogUtil.warn("非创造模式玩家 " + player.getName()
                     + " 尝试通过图鉴获取物品，已拒绝");
             return;
         }
@@ -94,7 +94,7 @@ public class CodexGiveItemPacket {
                             CodexActionResultPacket.REJECTED));
             return;
         }
-        player.getInventory().add(give);
+        InventoryUtil.giveOrDrop(player, give);
 
         // 走到这里说明卡确实进背包了，记一次发现。
         //
@@ -109,9 +109,9 @@ public class CodexGiveItemPacket {
                 CodexActionResultPacket.of(msg.moduleType, msg.rarityOrder,
                         CodexActionResultPacket.TAKEN));
 
-        LogUtil.debugEvent("图鉴创造给予", player.getName().getString(),
+        LogUtil.debugEvent("图鉴创造给予", player.getName(),
                 "type=" + msg.moduleType + " rarity=" + msg.rarityOrder
-                        + " item=" + found.getDisplayName().getString());
+                        + " item=" + found.getDisplayName());
     }
 
     // ==================== 模组查找 / Module Lookup ====================
@@ -267,7 +267,7 @@ public class CodexGiveItemPacket {
      * 确保模组静态列表已初始化（服务端可能未触发创造标签构建）
      */
     static void ensureListsInitialized(boolean isWeapon) {
-        CreativeTabs.Output noOp = (stack, v) -> {};
+        CreativeModeTab.Output noOp = (stack, v) -> {};
         if (isWeapon) {
             if (WeaponCommonModule.itemStackList.isEmpty()) WeaponCommonModule.registerCreativeTabItems(noOp);
             if (WeaponUncommonModule.itemStackList.isEmpty()) WeaponUncommonModule.registerCreativeTabItems(noOp);

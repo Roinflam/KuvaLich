@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.network.packet;
 
-import net.minecraft.Util;
 import pers.roinflam.kuvalich.mc112.net.FriendlyByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
@@ -93,7 +92,7 @@ public class EphemeraTunePacket {
 
     public static void handle(EphemeraTunePacket msg, EntityPlayerMP sender) {
         if (sender != null) {
-            receive(sender, msg, Util.getMillis());
+            receive(sender, msg, System.nanoTime() / 1_000_000L);
         }
     }
 
@@ -108,7 +107,7 @@ public class EphemeraTunePacket {
         if (msg.action != SET && msg.action != RESET) {
             return Result.BAD_ACTION;
         }
-        if (!(player.openContainer instanceof RequiemWarframeTableMenu menu) || menu.containerId != msg.containerId) {
+        if (!(player.openContainer instanceof RequiemWarframeTableMenu menu) || menu.windowId != msg.containerId) {
             return Result.NO_MENU;
         }
         ItemStack cur = menu.ephemeraHandler.getStackInSlot(0);
@@ -122,7 +121,7 @@ public class EphemeraTunePacket {
         } else {
             EphemeraItem.applyLook(next, msg.color1, msg.color2, msg.gradient, msg.scale, msg.yOffset);
         }
-        if (ItemStack.matches(cur, next)) {
+        if (ItemStack.areItemStacksEqual(cur, next)) {
             return Result.UNCHANGED;
         }
         menu.replaceEphemera(next);

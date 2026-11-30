@@ -85,7 +85,7 @@ public class CodexInstallModulePacket {
         if (player == null) return;
 
         if (!player.isCreative()) {
-            LogUtil.debug("非创造模式玩家 " + player.getName().getString() + " 请求一键装配，已拒绝");
+            LogUtil.debug("非创造模式玩家 " + player.getName() + " 请求一键装配，已拒绝");
             return;
         }
         if (msg.rarityOrder < 0 || msg.rarityOrder > 3) {
@@ -133,7 +133,7 @@ public class CodexInstallModulePacket {
             // 一键装配直接进槽位、不经过背包，不会触发原有的「拾取时发现」路径，
             // 漏了的话图鉴会少标一个「已发现」
             ModuleDiscoveryHandler.tryDiscoverSingle(player, module);
-            LogUtil.debugEvent("图鉴一键装配", player.getName().getString(),
+            LogUtil.debugEvent("图鉴一键装配", player.getName(),
                     (msg.isWeapon ? "武器" : "战甲") + "模组 " + msg.moduleType);
         }
         // 成败都要回：改造前失败是完全静默的，玩家只会觉得「点了没反应」

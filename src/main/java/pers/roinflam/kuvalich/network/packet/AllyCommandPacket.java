@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.network.packet;
 
-import net.minecraft.Util;
 import net.minecraft.nbt.NBTTagCompound;
 import pers.roinflam.kuvalich.mc112.net.FriendlyByteBuf;
 import pers.roinflam.kuvalich.mc112.text.Component;
@@ -61,7 +60,7 @@ public class AllyCommandPacket {
 
     public static void handle(AllyCommandPacket msg, EntityPlayerMP sender) {
         if (sender != null) {
-            receive(sender, msg.action, msg.generation, Util.getMillis());
+            receive(sender, msg.action, msg.generation, System.nanoTime() / 1_000_000L);
         }
     }
 
@@ -92,14 +91,14 @@ public class AllyCommandPacket {
             if (!AllyRoster.release(player, generation)) {
                 return Result.NOT_IN_ROSTER;
             }
-            player.sendStatusMessage(Component.translatable("message.kuvalich.ally.released", PlayerFeedback.allyName(name)), true);
+            player.sendStatusMessage(Component.translatable("message.kuvalich.ally.released", PlayerFeedback.allyName(name)).toVanilla(), true);
             return Result.OK;
         }
         if (PlayerLedger.getActiveAlly(player) == generation) {
             return Result.UNCHANGED;
         }
         PlayerLedger.setActiveAlly(player, generation);
-        player.sendStatusMessage(Component.translatable("message.kuvalich.ally.active", PlayerFeedback.allyName(name)), true);
+        player.sendStatusMessage(Component.translatable("message.kuvalich.ally.active", PlayerFeedback.allyName(name)).toVanilla(), true);
         return Result.OK;
     }
 
@@ -108,7 +107,7 @@ public class AllyCommandPacket {
             return null;
         }
         for (NBTTagCompound a : PlayerLedger.getAllies(player)) {
-            if (a.getInt(AllyRoster.GENERATION) == generation) {
+            if (a.getInteger(AllyRoster.GENERATION) == generation) {
                 return a;
             }
         }

@@ -5,6 +5,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.guide.GuideConfigSnapshot;
+import pers.roinflam.kuvalich.mc112.migration.LegacyWorld;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import java.util.LinkedHashMap;
@@ -35,13 +36,24 @@ public class GuideConfigSyncPacket {
     private static final int MAX_ENTRIES = 4096;
 
     private final Map<String, String> values;
+    // 1.12.2：末尾多一个字节，带服务端的旧档世界标记（客户端连专用服时没有世界数据，老模组卡的等级靠它判）
+    private final boolean legacyWorld;
 
     public GuideConfigSyncPacket(Map<String, String> values) {
+        this(values, false);
+    }
+
+    public GuideConfigSyncPacket(Map<String, String> values, boolean legacyWorld) {
         this.values = values;
+        this.legacyWorld = legacyWorld;
     }
 
     public Map<String, String> values() {
         return values;
+    }
+
+    public boolean legacyWorld() {
+        return legacyWorld;
     }
 
     public static void encode(GuideConfigSyncPacket msg, FriendlyByteBuf buf) {
@@ -50,6 +62,7 @@ public class GuideConfigSyncPacket {
             buf.writeUtf(e.getKey(), MAX_KEY_LEN);
             buf.writeUtf(e.getValue(), MAX_VALUE_LEN);
         }
+        buf.writeBoolean(msg.legacyWorld);
     }
 
     public static GuideConfigSyncPacket decode(FriendlyByteBuf buf) {
@@ -62,7 +75,7 @@ public class GuideConfigSyncPacket {
             String key = buf.readUtf(MAX_KEY_LEN);
             values.put(key, buf.readUtf(MAX_VALUE_LEN));
         }
-        return new GuideConfigSyncPacket(values);
+        return new GuideConfigSyncPacket(values, buf.readBoolean());
     }
 
     // ==================== 服务端发送接口 ====================
@@ -77,7 +90,7 @@ public class GuideConfigSyncPacket {
             return;
         }
         try {
-            KuvaNet.toPlayer(player, new GuideConfigSyncPacket(GuideConfigSnapshot.capture()));
+            KuvaNet.toPlayer(player, new GuideConfigSyncPacket(GuideConfigSnapshot.capture(), LegacyWorld.isLegacyWorld()));
         } catch (RuntimeException e) {
             // 在登录事件里抛出去会把玩家踢下线，见类注释
             LogUtil.error("冒险指南配置快照发送失败，指南将显示默认值", e);
@@ -90,11 +103,11 @@ public class GuideConfigSyncPacket {
      * @param server 服务器
      */
     public static void broadcast(MinecraftServer server) {
-        if (!KuvaNet.ready() || server.getPlayerList().getPlayerCount() == 0) {
+        if (!KuvaNet.ready() || server.getPlayerList().getCurrentPlayerCount() == 0) {
             return;
         }
         try {
-            KuvaNet.toAll(server, new GuideConfigSyncPacket(GuideConfigSnapshot.capture()));
+            KuvaNet.toAll(server, new GuideConfigSyncPacket(GuideConfigSnapshot.capture(), LegacyWorld.isLegacyWorld()));
         } catch (RuntimeException e) {
             LogUtil.error("冒险指南配置快照广播失败，指南将保留上一次的数值", e);
         }

@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.network.packet;
 
-import net.minecraft.Util;
 import pers.roinflam.kuvalich.mc112.net.FriendlyByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
 import pers.roinflam.kuvalich.nemesis.LichArchiveService;
@@ -39,7 +38,7 @@ public class LichArchiveRequestPacket {
     }
 
     private static boolean allow(UUID id) {
-        long now = Util.getMillis();
+        long now = System.nanoTime() / 1_000_000L; // 1.12.2 没有 Util.getMillis，同它一样取单调时钟
         if (LAST_SERVED.size() > PRUNE_SIZE) {
             LAST_SERVED.values().removeIf(t -> now - t > MIN_INTERVAL_MS);
         }

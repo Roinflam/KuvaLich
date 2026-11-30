@@ -63,7 +63,7 @@ public class RequiemGateFillPacket {
 
         // 安全校验：必须创造模式
         if (!player.isCreative()) {
-            LogUtil.warn("非创造模式玩家 " + player.getName().getString()
+            LogUtil.warn("非创造模式玩家 " + player.getName()
                     + " 尝试一键补全灭骸之扉答案，已拒绝");
             return;
         }
