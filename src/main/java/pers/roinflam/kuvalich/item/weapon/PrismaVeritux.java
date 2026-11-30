@@ -1,48 +1,43 @@
 package pers.roinflam.kuvalich.item.weapon;
 
 import com.google.common.collect.Multimap;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.attributes.AttributeModifier;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.ai.attributes.IAttribute;
+import net.minecraft.entity.ai.attributes.AttributeModifier;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-
-import pers.roinflam.kuvalich.base.item.KuvaWeaponBase;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import javax.annotation.Nonnull;
+import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
-import pers.roinflam.kuvalich.itemstack.KuvaWeapon;
+import pers.roinflam.kuvalich.platform.Services;
+import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.Reference;
-import pers.roinflam.kuvalich.utils.java.random.RandomUtil;
-import pers.roinflam.kuvalich.utils.util.AttributesUtil;
-import pers.roinflam.kuvalich.utils.util.WeaponEventUtil;
+import pers.roinflam.kuvalich.utils.RandomUtil;
+import pers.roinflam.kuvalich.utils.AttributesUtil;
+import pers.roinflam.kuvalich.utils.WeaponEventUtil;
+
+import java.util.UUID;
+import pers.roinflam.kuvalich.mc112.attr.Operation;
 
 /**
- * 棱晶维利图（Prisma Veritux）- 长矛
- *
- * 武器特性：
- * 1. 目标有护甲：无视护甲
- * 2. 目标无护甲：伤害x1.25
- * 3. 攻击距离+1格（长矛优势）
- * 4. 可以破盾
- *
- * 战术思路：
- * - 类似KuvaShildeg但攻击距离更远
- * - 适合保持距离作战
- * - 全局收益武器
- *
- * 基础属性：
- * - 伤害倍率：80%-120%（95%概率为100%）
- * - 暴击率：30%
- * - 暴击倍率：2.0x
- * - 触发几率：20%
+ * 棱晶维利图（1.20.1版本，修复攻击距离问题）
+ * Prisma Veritux (1.20.1 version, fixed reach distance issue)
  */
-@Mod.EventBusSubscriber
-public class PrismaVeritux extends KuvaWeaponBase {
+@EventBusSubscriber
+public class PrismaVeritux extends AbstractKuvaWeapon {
 
-    public PrismaVeritux(String name) {
-        super(name);
+    /**
+     * 实体交互距离UUID（用于攻击距离）
+     * Entity reach UUID (for attack range)
+     */
+    private static final UUID ENTITY_REACH_UUID = UUID.fromString("e4e74f53-41a0-f8ae-41e8-8de5cfd7f2ee");
+
+    public PrismaVeritux(@Nonnull Item.Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -51,73 +46,104 @@ public class PrismaVeritux extends KuvaWeaponBase {
         return setBaseWeaponAttribute(itemStack, damage, 0.30, 2.0, 0.20);
     }
 
-    /**
-     * 护甲检测与伤害调整
-     */
-    @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent evt) {
-        if (evt.getEntity().world.isRemote) return;
-        if (!(evt.getSource().getImmediateSource() instanceof EntityLivingBase)) return;
+    @SubscribeEvent(order = 2)
+    public static void onLivingHurt(LivingHurtEvent event) {
+        if (event.getEntity().level().isRemote) return;
+        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
 
-        EntityLivingBase hurter = evt.getEntityLiving();
-        EntityLivingBase attacker = (EntityLivingBase) evt.getSource().getImmediateSource();
+        EntityLivingBase hurter = event.getEntity();
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
 
         ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, PrismaVeritux.class);
 
         if (weapon != null) {
             if (hurter.getTotalArmorValue() > 0) {
-                // 有护甲：无视护甲
-                evt.getSource().setDamageBypassesArmor();
+                // 目标有护甲时不额外增伤
+                // No extra damage when target has armor
             } else {
-                // 无护甲：伤害提升25%
-                evt.setAmount(evt.getAmount() * KuvaWeapon.getMagnification(weapon, 1.25f));
+                // 目标无护甲时增加25%伤害
+                // +25% damage when target has no armor
+                event.setAmount(event.getAmount() * KuvaWeaponUtil.getMagnification(weapon, 1.25f));
             }
         }
     }
 
     /**
-     * 增加攻击距离
+     * 重写属性修饰符以添加交互距离
+     * Override attribute modifiers to add reach distance
      */
     @Override
-    public Multimap<String, AttributeModifier> getAttributeModifiers(EntityEquipmentSlot slot, ItemStack stack) {
-        Multimap<String, AttributeModifier> multimap = super.getAttributeModifiers(slot, stack);
+    public @Nonnull Multimap<IAttribute, AttributeModifier> getAttributeModifiers(
+            @Nonnull EntityEquipmentSlot slot,
+            @Nonnull ItemStack stack) {
+
+        // 先获取基础属性（攻击力、攻速等）
+        // First get base attributes (attack damage, speed, etc.)
+        Multimap<IAttribute, AttributeModifier> multimap = super.getAttributeModifiers(slot, stack);
+
         if (slot == EntityEquipmentSlot.MAINHAND) {
-            // 攻击距离+1格
-            multimap.put(
-                    EntityPlayer.REACH_DISTANCE.getName(),
-                    new AttributeModifier(
-                            KuvaWeaponBase.REACH_DISTANCE,
-                            Reference.MOD_ID + ":" + EntityPlayer.REACH_DISTANCE.getName(),
-                            KuvaWeapon.getMagnification(stack, 1, 2),  // +1格
-                            2  // 操作符2：加法
-                    )
-            );
+            double reachBonus = KuvaWeaponUtil.getMagnification(stack, 1, 2);
+
+            // 添加方块交互距离（挖掘、放置方块）
+            // Add block reach (mining, placing blocks)
+            // 平台没有交互距离属性时取到 null，这一条就不加
+            IAttribute blockReach = Services.attributes().blockReach();
+            if (blockReach != null) {
+                multimap.put(
+                        blockReach,
+                        new AttributeModifier(
+                                REACH_DISTANCE,  // 使用基类定义的UUID
+                                Reference.MOD_ID + ":block_reach",
+                                reachBonus,
+                                Operation.ADDITION
+                        )
+                );
+            }
+
+            // 关键修复：添加实体交互距离（攻击、交互实体）
+            // Critical fix: Add entity reach (attacking, interacting with entities)
+            IAttribute entityReach = Services.attributes().entityReach();
+            if (entityReach != null) {
+                multimap.put(
+                        entityReach,
+                        new AttributeModifier(
+                                ENTITY_REACH_UUID,  // 使用独立的UUID避免冲突
+                                Reference.MOD_ID + ":entity_reach",
+                                reachBonus,
+                                Operation.ADDITION
+                        )
+                );
+            }
         }
+
         return multimap;
+    }
+
+    // Forge 加在 Item 上的方法，故意不写 @Override：Forge 上照样是覆写，别的加载器上由平台那边转调
+    public boolean canDisableShield(ItemStack stack, ItemStack shield, EntityLivingBase entity, EntityLivingBase attacker) {
+        return true;
     }
 
     @Override
     public double getAttackDamageAmount(ItemStack itemStack) {
-        return AttributesUtil.getDamage(KuvaWeapon.getMagnification(itemStack, ModConfig.KUVA_WEAPON.attackDamagePrismaVeritux));
+        return AttributesUtil.getDamage(KuvaWeaponUtil.getMagnification(itemStack,
+                ModConfig.KUVA_WEAPON.attackDamagePrismaVeritux.get()));
     }
 
     @Override
     public double getAttackSpeedAmount(ItemStack itemStack) {
-        return AttributesUtil.getDamageSpeed(KuvaWeapon.getMagnification(itemStack, ModConfig.KUVA_WEAPON.attackSpeedPrismaVeritux));
+        return AttributesUtil.getDamageSpeed(KuvaWeaponUtil.getMagnification(itemStack,
+                ModConfig.KUVA_WEAPON.attackSpeedPrismaVeritux.get()));
     }
 
     @Override
     public double getMovementSpeedAmount(ItemStack itemStack) {
-        return Math.min(0, -1 + KuvaWeapon.getMagnification(itemStack, 1 + ModConfig.KUVA_WEAPON.movementSpeedPrismaVeritux));
+        return Math.min(0, -1 + KuvaWeaponUtil.getMagnification(itemStack,
+                1 + ModConfig.KUVA_WEAPON.movementSpeedPrismaVeritux.get()));
     }
 
     @Override
-    public int getMovementSpeedOperation() {
-        return 2;
-    }
-
-    @Override
-    public boolean canDisableShield(ItemStack stack, ItemStack shield, EntityLivingBase entity, EntityLivingBase attacker) {
-        return true;
+    public Operation getMovementSpeedOperation() {
+        return Operation.MULTIPLY_BASE;
     }
 }

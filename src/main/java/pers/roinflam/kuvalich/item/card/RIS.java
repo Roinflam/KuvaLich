@@ -1,18 +1,17 @@
 package pers.roinflam.kuvalich.item.card;
 
-import pers.roinflam.kuvalich.base.item.RequiemCardBase;
-
+import net.minecraft.item.Item;
+import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import javax.annotation.Nonnull;
 
-public class RIS extends RequiemCardBase {
+public class RIS extends AbstractRequiemCard {
 
-    public RIS(@Nonnull String name) {
-        super(name);
+    public RIS(@Nonnull Item.Properties properties) {
+        super(properties);
     }
 
     @Override
     public int getID() {
         return 7;
     }
-
 }

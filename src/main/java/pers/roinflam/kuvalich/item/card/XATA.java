@@ -1,18 +1,17 @@
 package pers.roinflam.kuvalich.item.card;
 
-import pers.roinflam.kuvalich.base.item.RequiemCardBase;
-
+import net.minecraft.item.Item;
+import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import javax.annotation.Nonnull;
 
-public class XATA extends RequiemCardBase {
+public class XATA extends AbstractRequiemCard {
 
-    public XATA(@Nonnull String name) {
-        super(name);
+    public XATA(@Nonnull Item.Properties properties) {
+        super(properties);
     }
 
     @Override
     public int getID() {
         return 6;
     }
-
 }

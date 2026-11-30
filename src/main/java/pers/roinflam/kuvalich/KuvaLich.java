@@ -1,33 +1,33 @@
-// 文件名：KuvaLich.java
-// 路径：src/main/java/pers/roinflam/kuvalich/KuvaLich.java
 package pers.roinflam.kuvalich;
 
-import net.minecraft.world.DimensionType;
+import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraftforge.fml.common.eventhandler.EventBus;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.SidedProxy;
-import net.minecraftforge.fml.common.event.FMLInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
-import net.minecraftforge.fml.common.network.NetworkRegistry;
-import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
-import net.minecraftforge.fml.common.registry.GameRegistry;
-import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
-import pers.roinflam.kuvalich.base.item.ModuleBase;
+import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
-import pers.roinflam.kuvalich.config.custom.CustomModuleManager;
-import pers.roinflam.kuvalich.init.KuvaLichBlocks;
-import pers.roinflam.kuvalich.network.NetworkRegistryHandler;
-import pers.roinflam.kuvalich.network.message.DamagePacket;
-import pers.roinflam.kuvalich.network.message.DiggingSpeedPacket;
-import pers.roinflam.kuvalich.proxy.CommonProxy;
+import pers.roinflam.kuvalich.config.ClothConfigScreen;
+import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.config.ModuleConfig;
+import pers.roinflam.kuvalich.forge.ForgeConfigEvents;
+import pers.roinflam.kuvalich.forge.platform.ForgePlatformRegistry;
+import pers.roinflam.kuvalich.forge.platform.ForgeSpawnRules;
+import pers.roinflam.kuvalich.init.KuvaAttributes;
+import pers.roinflam.kuvalich.init.KuvaLichBiomeModifierSerializers;
+import pers.roinflam.kuvalich.init.KuvaLichLootModifiers;
+import pers.roinflam.kuvalich.init.KuvaSpawnRules;
+import pers.roinflam.kuvalich.scan.KuvaSubscribers;
+import pers.roinflam.kuvalich.scan.SubscriberSide;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
-import pers.roinflam.kuvalich.utils.helper.world.WorldGenBase;
-import software.bernie.geckolib3.GeckoLib;
-
-import java.util.Timer;
-import java.util.TimerTask;
 
 /**
  * 赤毒玄骸模组主类
@@ -35,99 +35,132 @@ import java.util.TimerTask;
  *
  * @author RoinFlam
  */
-@Mod(modid = Reference.MOD_ID, useMetadata = true)
+@Mod(Reference.MOD_ID)
 public class KuvaLich {
 
-    @Mod.Instance
+    /** 模组实例 / Mod instance */
     public static KuvaLich instance;
 
-    @SidedProxy(clientSide = Reference.CLIENT_PROXY_CLASS, serverSide = Reference.COMMON_PROXY_CLASS)
-    public static CommonProxy proxy;
+    public KuvaLich() {
+        instance = this;
 
-    public static SimpleNetworkWrapper network;
+        // 获取模组事件总线
+        // Get mod event bus
+        EventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
-    /**
-     * 预初始化阶段
-     * Pre-initialization phase
-     */
-    @Mod.EventHandler
-    public static void preInit(FMLPreInitializationEvent evt) {
-        LogUtil.info("赤毒玄骸模组开始预初始化...");
-
-        try {
-            // 初始化GeckoLib动画库
-            GeckoLib.initialize();
-            LogUtil.debug("GeckoLib动画库初始化成功");
-
-            // 注册网络处理器
-            NetworkRegistryHandler.register();
-            LogUtil.debug("网络处理器注册成功");
-
-            // 注册Capability系统
-            CapabilityRegistryHandler.register();
-            LogUtil.debug("Capability系统注册成功");
-
-            // 注册网络消息包（服务端->客户端）
-            network = NetworkRegistry.INSTANCE.newSimpleChannel(Reference.MOD_ID);
-            network.registerMessage(DamagePacket.Handler.class, DamagePacket.class, 0, Side.CLIENT);
-            network.registerMessage(DiggingSpeedPacket.Handler.class, DiggingSpeedPacket.class, 1, Side.CLIENT);
-            LogUtil.debug("网络消息包注册成功");
-
-            // 注册世界生成器 - 安魂矿石
-            GameRegistry.registerWorldGenerator(
-                    new WorldGenBase(DimensionType.OVERWORLD, KuvaLichBlocks.REQUIEM_ORE.getDefaultState(), 1, 28, 2, 4, 1, 4),
-                    3
-            );
-            LogUtil.debug("安魂矿石世界生成器注册成功");
-
-            // 注册世界生成器 - 经验矿石
-            GameRegistry.registerWorldGenerator(
-                    new WorldGenBase(DimensionType.OVERWORLD, KuvaLichBlocks.EXPERIENCE_ORE.getDefaultState(), 1, 128, 2, 4, 2, 8),
-                    3
-            );
-            LogUtil.debug("经验矿石世界生成器注册成功");
-
-            // ========== 初始化自定义模组系统 / Initialize Custom Module System ==========
-            CustomModuleManager.getInstance().initialize();
-
-            LogUtil.info("赤毒玄骸模组预初始化完成");
-        } catch (Exception e) {
-            LogUtil.error("赤毒玄骸模组预初始化失败", e);
-            throw e;
+        // 转发必须在构造期登记：注解订阅类在构造返回后才由 FML 登记，挪到 setup 会排到别的模组后面
+        pers.roinflam.kuvalich.forge.forward.Forwarders.register(modEventBus);
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            pers.roinflam.kuvalich.forge.forward.client.ClientForwarders.register();
+            pers.roinflam.kuvalich.forge.ForgeClientEntry.register(modEventBus);
         }
+
+        // 叠堆判定要在菜单类型声明之前注入
+        pers.roinflam.kuvalich.inventory.KuvaItemHandler.setCapsCompatibility((a, b) -> a.areCapsCompatible(b));
+        // 引用 TACZ / Curios 类型的类留在这边，没装对应模组时不注入，那几个类连加载都不会发生
+        if (ModList.get().isLoaded("tacz")) {
+            pers.roinflam.kuvalich.compat.tacz.TaczGunEnhanceUtil.setGunProbe(
+                    pers.roinflam.kuvalich.compat.tacz.TaczTypeProbe::isGun);
+        }
+        if (ModList.get().isLoaded("curios")) {
+            pers.roinflam.kuvalich.compat.curios.CuriosCompat.setAccessor(
+                    pers.roinflam.kuvalich.compat.curios.CuriosAccessor::getEquippedCurios);
+        }
+        KuvaLichCommon.init();
+        ForgePlatformRegistry.attach(modEventBus);
+        KuvaLichLootModifiers.LOOT_MODIFIERS.register(modEventBus);
+        KuvaLichBiomeModifierSerializers.register(modEventBus);
+
+        modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(KuvaLich::onEntityAttributeCreation);
+        modEventBus.addListener(KuvaLich::onSpawnPlacementRegister);
+        modEventBus.register(ForgeConfigEvents.class);
+
+        // 注册配置文件
+        // Register config files
+        ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON,
+                ModConfig.COMMON_CONFIG, "kuvalich-common.toml");
+        ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON,
+                ModuleConfig.MODULE_CONFIG, "kuvalich-modules.toml");
+
+        // 面板显示配置：注册为 CLIENT 而不是 COMMON。
+        //    这些全是观感项，不该被服务端的 toml 左右，也不该出现在服务端的配置目录里。
+        ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
+                pers.roinflam.kuvalich.config.TooltipConfig.CLIENT_CONFIG, "kuvalich-tooltip.toml");
+
+        // 注册配置屏幕
+        // Register config screen
+        // Cloth Config 是可选依赖：没装时不注册，否则玩家在模组列表点"配置"会直接 NoClassDefFoundError 崩溃
+        if (ModList.get().isLoaded("cloth_config")) {
+            ModLoadingContext.get().registerExtensionPoint(
+                    ConfigScreenHandler.ConfigScreenFactory.class,
+                    () -> new ConfigScreenHandler.ConfigScreenFactory(
+                            (minecraft, screen) -> ClothConfigScreen.createConfigScreen(screen)
+                    )
+            );
+        } else {
+            LogUtil.info("未检测到 Cloth Config，跳过配置界面注册（可直接编辑 config/kuvalich-*.toml）");
+        }
+
+        modEventBus.addListener(CapabilityRegistryHandler::registerCapabilities);
+
+        // 照构建时生成的订阅清单把订阅类登记到本模组总线：先两端的，客户端再登记仅客户端的。
+        // 放在构造函数最后，和 FML 按注解登记订阅类的时机一样（模组实例建好之后）
+        int subscribers = KuvaSubscribers.register(SubscriberSide.BOTH, KuvaBus::register).size();
+        if (FMLEnvironment.dist.isClient()) {
+            subscribers += KuvaSubscribers.register(SubscriberSide.CLIENT, KuvaBus::register).size();
+        }
+        // 留在这边的订阅类不在 common 的清单里，自己登记；同一档里的先后看 order，不看登记先后
+        KuvaBus.register(CapabilityRegistryHandler.class);
+        subscribers++;
+        LogUtil.debug("事件订阅类登记完成，共 " + subscribers + " 个");
+
+        LogUtil.info("赤毒玄骸模组构造函数执行完成");
     }
 
     /**
-     * 初始化阶段
-     * Initialization phase
+     * 通用设置阶段（客户端和服务端均执行）
+     * Common setup phase (executed on both sides)
      */
-    @Mod.EventHandler
-    public static void init(FMLInitializationEvent evt) {
-        LogUtil.debug("赤毒玄骸模组初始化阶段");
-    }
+    private void commonSetup(final FMLCommonSetupEvent event) {
+        LogUtil.info("赤毒玄骸模组开始通用设置...");
 
-    /**
-     * 后初始化阶段
-     * Post-initialization phase
-     */
-    @Mod.EventHandler
-    public static void postInit(FMLPostInitializationEvent evt) {
-        LogUtil.debug("赤毒玄骸模组后初始化阶段");
+        event.enqueueWork(() -> {
+            try {
+                KuvaLichCommon.setup();
 
-        // 启动缓存清理定时器（服务端和客户端都需要）
-        Timer cacheCleanerTimer = new Timer("KuvaLich-Cache-Cleaner", true);
-        cacheCleanerTimer.scheduleAtFixedRate(new TimerTask() {
-            @Override
-            public void run() {
-                try {
-                    ModuleBase.cleanExpiredCache();
-                    LogUtil.debug("缓存清理完成");
-                } catch (Exception e) {
-                    LogUtil.error("缓存清理失败", e);
+                // TACZ 不在时不碰兼容处理器的类，免得类加载失败；mixin 那边的配置 defaultRequire=0，缺了静默跳过
+                if (ModList.get().isLoaded("tacz")) {
+                    MinecraftForge.EVENT_BUS.register(
+                            new pers.roinflam.kuvalich.compat.tacz.TaczCompatEventHandler()
+                    );
+                    LogUtil.info("检测到 TACZ，Warframe 模组兼容层已启用");
+                    LogUtil.info("  - 射速修正：MixinGunShootInterval（Mixin 注入）");
+                    LogUtil.info("  - 正值多重射击：GunCachePropertyEvent（bullet_amount）");
+                    LogUtil.info("  - 负值多重射击：GunFireEvent（概率取消）");
+                } else {
+                    LogUtil.debug("未检测到 TACZ，跳过兼容层注册");
                 }
-            }
-        }, 300000, 300000); // 5分钟清理一次
 
-        LogUtil.info("赤毒玄骸模组完全加载完成");
+                // 首次进服发指南。这个监听一直是这时才挂上 Forge 总线的，不进本模组总线
+                MinecraftForge.EVENT_BUS.register(
+                        new pers.roinflam.kuvalich.event.BookGiveHandler()
+                );
+
+                LogUtil.info("赤毒玄骸模组通用设置完成");
+
+            } catch (Exception e) {
+                LogUtil.error("赤毒玄骸模组通用设置失败", e);
+                throw e;
+            }
+        });
+    }
+
+    private static void onEntityAttributeCreation(EntityAttributeCreationEvent event) {
+        KuvaAttributes.forEach(event::put);
+    }
+
+    private static void onSpawnPlacementRegister(SpawnPlacementRegisterEvent event) {
+        KuvaSpawnRules.register(ForgeSpawnRules.sink(event));
     }
 }

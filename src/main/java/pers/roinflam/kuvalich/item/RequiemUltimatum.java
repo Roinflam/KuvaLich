@@ -1,103 +1,127 @@
 package pers.roinflam.kuvalich.item;
 
-import net.minecraft.client.resources.I18n;
-import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.world.EnumDifficulty;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.EnumActionResult;
+import net.minecraft.util.ActionResult;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.EnumRarity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextFormatting;
+import net.minecraft.item.EnumRarity;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.World;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-
-import pers.roinflam.kuvalich.entity.EntityKuvaMaster;
-import pers.roinflam.kuvalich.init.KuvaLichItems;
-import pers.roinflam.kuvalich.utils.IHasModel;
-import pers.roinflam.kuvalich.utils.util.ItemUtil;
-
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import pers.roinflam.kuvalich.capability.RequiemCard;
+import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.mercy.MercyServer;
+import pers.roinflam.kuvalich.nemesis.LichDirector;
+import pers.roinflam.kuvalich.nemesis.LichState;
+import pers.roinflam.kuvalich.nemesis.SummonMode;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.utils.KuvaPalette;
+import pers.roinflam.kuvalich.utils.PlayerFeedback;
+
 
 /**
- * 安魂通牒
+ * 安魂通牒：召来自己的玄骸，不必等它攒满怒气
  *
- * 使用后可召唤赤毒玄骸
- * 成功破解赤毒玄骸后有概率获得
+ * <p>只对用的人自己那只有效：还没有玄骸、它已经在来的路上或就在附近、或者它到不了这里（这个维度它不来、
+ * 和平难度、正在处决）时都不会用掉，动作栏说明原因。召的过程交给玄骸导演：先发一句通讯，
+ * 过一小会儿在面前现身（对着方块用时优先落在点击面外侧那一格），带召唤的演出、显形期间不出手也不挨打。
+ * 用了以后怒气直接填满、无视冷却。创造模式也能用（狩猎平时不找创造模式的玩家，通牒例外），不消耗。
+ * 用完 2 秒冷却，防连点。</p>
  */
-@Mod.EventBusSubscriber
-public class RequiemUltimatum extends Item implements IHasModel {
+public class RequiemUltimatum extends Item {
 
-    public RequiemUltimatum(@Nonnull String name, @Nonnull CreativeTabs creativeTabs) {
-        ItemUtil.registerItem(this, name, creativeTabs);
-        setMaxStackSize(1);
-        KuvaLichItems.ITEMS.add(this);
+    public RequiemUltimatum(@Nonnull Item.Properties properties) {
+        super(properties.stacksTo(16));
     }
 
-    @SideOnly(Side.CLIENT)
-    @SubscribeEvent
-    public static void onItemTooltip(ItemTooltipEvent evt) {
-        ItemStack itemStack = evt.getItemStack();
-        Item item = itemStack.getItem();
-        if (item instanceof RequiemUltimatum) {
-            evt.getToolTip().add(1, TextFormatting.DARK_GRAY + "" + TextFormatting.ITALIC +
-                    I18n.format(item.getUnlocalizedName() + ".tooltip"));
-        }
-    }
+    /** 用完以后的冷却（tick），防连点 */
+    private static final int USE_COOLDOWN = 40;
 
-    @Nonnull
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer playerIn, @Nonnull EnumHand handIn) {
-        ItemStack itemstack = playerIn.getHeldItem(handIn);
-
-        if (!worldIn.isRemote) {
-            // 在玩家面前生成赤毒玄骸
-            BlockPos spawnPos = playerIn.getPosition().offset(playerIn.getHorizontalFacing(), 3);
-            EntityKuvaMaster kuvaMaster = new EntityKuvaMaster(worldIn);
-            kuvaMaster.setPosition(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
-            worldIn.spawnEntity(kuvaMaster);
-
-            if (!playerIn.capabilities.isCreativeMode) {
-                itemstack.shrink(1);
-            }
+    public @Nonnull ActionResult<ItemStack> use(@Nonnull World level, @Nonnull EntityPlayer player, @Nonnull EnumHand hand) {
+        ItemStack itemstack = player.getHeldItem(hand);
+        if (level.isRemote) {
+            return ActionResult.newResult(EnumActionResult.SUCCESS, itemstack);
         }
-
-        return new ActionResult<>(EnumActionResult.SUCCESS, itemstack);
+        if (player instanceof EntityPlayerMP serverPlayer && tryCall(serverPlayer, itemstack, null)) {
+            return ActionResult.consume(itemstack);
+        }
+        return ActionResult.newResult(EnumActionResult.FAIL, itemstack);
     }
 
-    @Nonnull
+    /** 对着方块用：现身时优先落在点击面外侧那一格 */
     @Override
-    public EnumActionResult onItemUse(EntityPlayer player, World worldIn, BlockPos pos, EnumHand hand,
-                                      EnumFacing facing, float hitX, float hitY, float hitZ) {
-        if (worldIn.isRemote) {
+    public @Nonnull EnumActionResult useOn(@Nonnull UseOnContext context) {
+        World level = context.getLevel();
+        if (level.isRemote) {
             return EnumActionResult.SUCCESS;
         }
-
-        ItemStack itemstack = player.getHeldItem(hand);
-
-        // 在点击的方块上方生成赤毒玄骸
-        BlockPos spawnPos = pos.offset(facing);
-        EntityKuvaMaster kuvaMaster = new EntityKuvaMaster(worldIn);
-        kuvaMaster.setPosition(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
-        worldIn.spawnEntity(kuvaMaster);
-
-        if (!player.capabilities.isCreativeMode) {
-            itemstack.shrink(1);
+        if (!(context.getPlayer() instanceof EntityPlayerMP player)) {
+            return EnumActionResult.FAIL;
         }
-
-        return EnumActionResult.SUCCESS;
+        BlockPos feet = context.getClickedPos().offset(context.getClickedFace());
+        return tryCall(player, context.getHeldItem(), feet) ? EnumActionResult.CONSUME : EnumActionResult.FAIL;
     }
 
-    @Nonnull
+    /**
+     * 召一次：条件不满足时动作栏说明原因、不消耗，返回 false
+     *
+     * @param preferredFeet 面前落点优先试的那一格，可以为空
+     */
+    public static boolean tryCall(EntityPlayerMP player, ItemStack stack, @Nullable BlockPos preferredFeet) {
+        RequiemCard card = KuvaPlayerData.get().card(player);
+        if (card == null || !card.hasLich()) {
+            PlayerFeedback.actionBar(player, KuvaPalette.MUTED, "message.kuvalich.ultimatum.no_lich");
+            return false;
+        }
+        LichState state = LichDirector.stateOf(player);
+        if (state == LichState.ARRIVING || state == LichState.PRESENT || state == LichState.DOWNED
+                || state == LichState.DEPARTING) {
+            PlayerFeedback.actionBar(player, KuvaPalette.LICH, "message.kuvalich.ultimatum.already", card.getLichName());
+            return false;
+        }
+        if (!canReach(player)) {
+            PlayerFeedback.actionBar(player, KuvaPalette.DANGER, "message.kuvalich.ultimatum.blocked");
+            return false;
+        }
+
+        float rageBefore = card.getLichRage();
+        card.setLichRage(1.0F);
+        if (!LichDirector.summonNow(player, SummonMode.ULTIMATUM, preferredFeet)) {
+            card.setLichRage(rageBefore);
+            PlayerFeedback.actionBar(player, KuvaPalette.LICH, "message.kuvalich.ultimatum.already", card.getLichName());
+            return false;
+        }
+        // 先记下物品：最后一张用掉后 stack 变空，getItem() 就成了空气
+        Item item = stack.getItem();
+        if (!player.capabilities.instabuild) {
+            stack.shrink(1);
+        }
+        player.getCooldownTracker().addCooldown(item, USE_COOLDOWN);
+        PlayerFeedback.actionBar(player, KuvaPalette.LICH, "message.kuvalich.ultimatum.called", card.getLichName());
+        return true;
+    }
+
+    /** 它能不能来：这个维度它来、不是和平难度、玩家没在处决。创造模式照样能召 */
+    private static boolean canReach(EntityPlayerMP player) {
+        String dim = player.level().dimension().location().toString();
+        if (!ModConfig.KUVA_LICH.lichHuntDimensions.get().contains(dim)) {
+            return false;
+        }
+        if (player.level().getDifficulty() == EnumDifficulty.PEACEFUL) {
+            return false;
+        }
+        return !MercyServer.isBusy(player);
+    }
+
     @Override
-    public EnumRarity getRarity(ItemStack stack) {
+    public @Nonnull EnumRarity getRarity(@Nonnull ItemStack stack) {
         return EnumRarity.EPIC;
     }
 }

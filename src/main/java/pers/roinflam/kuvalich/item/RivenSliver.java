@@ -1,44 +1,62 @@
 package pers.roinflam.kuvalich.item;
 
-import net.minecraft.client.resources.I18n;
-import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.item.EnumRarity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.text.TextFormatting;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-
-import pers.roinflam.kuvalich.init.KuvaLichItems;
-import pers.roinflam.kuvalich.utils.IHasModel;
-import pers.roinflam.kuvalich.utils.util.ItemUtil;
-
+import net.minecraft.item.EnumRarity;
 import javax.annotation.Nonnull;
+import software.bernie.geckolib3.core.IAnimatable;
+import software.bernie.geckolib3.core.manager.AnimationFactory;
+import software.bernie.geckolib3.core.manager.AnimationData;
+import software.bernie.geckolib3.core.controller.AnimationController;
+import pers.roinflam.kuvalich.mc112.geo.RawAnimation;
+import software.bernie.geckolib3.core.PlayState;
+import software.bernie.geckolib3.util.GeckoLibUtil;
 
-@Mod.EventBusSubscriber
-public class RivenSliver extends Item implements IHasModel {
 
-    public RivenSliver(@Nonnull String name, @Nonnull CreativeTabs creativeTabs) {
-        ItemUtil.registerItem(this, name, creativeTabs);
+/**
+ * 裂罅碎块（1.20.1版本，GeckoLib 3D物品渲染 + idle动画）
+ * Riven Sliver (1.20.1 version, GeckoLib 3D item rendering + idle animation)
+ *
+ * <p>GeckoLib 物品渲染器在两个加载器上接法不同，由各平台的子类接上；注册时经平台造实例。</p>
+ */
+public abstract class RivenSliver extends Item implements IAnimatable {
 
-        KuvaLichItems.ITEMS.add(this);
+    /** idle浮动动画（循环播放） */
+    private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
+
+    /** GeckoLib动画缓存 */
+    private final AnimationFactory cache = GeckoLibUtil.createInstanceCache(this);
+
+    protected RivenSliver(@Nonnull Item.Properties properties) {
+        super(properties);
     }
 
-    @SideOnly(Side.CLIENT)
-    @SubscribeEvent
-    public static void onItemTooltip(ItemTooltipEvent evt) {
-        ItemStack itemStack = evt.getItemStack();
-        Item item = itemStack.getItem();
-        if (item instanceof RivenSliver) {
-            evt.getToolTip().add(1, TextFormatting.DARK_GRAY + "" + TextFormatting.ITALIC + I18n.format(item.getUnlocalizedName() + ".tooltip"));
-        }
+    // ==================== GeckoLib 接口实现 ====================
+
+    /**
+     * 注册动画控制器
+     * 裂罅碎块有idle浮动动画
+     */
+    @Override
+    public void registerControllers(AnimationData.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "idle_controller", 0, state -> {
+            state.getController().setAnimation(IDLE_ANIM);
+            return PlayState.CONTINUE;
+        }));
     }
+
+    /**
+     * 获取动画实例缓存
+     */
+    @Override
+    public AnimationFactory getAnimatableInstanceCache() {
+        return this.cache;
+    }
+
+    // ==================== 原有逻辑（不变）====================
 
     @Override
-    public EnumRarity getRarity(ItemStack stack) {
+    public @Nonnull EnumRarity getRarity(@Nonnull ItemStack stack) {
         return EnumRarity.EPIC;
     }
 }

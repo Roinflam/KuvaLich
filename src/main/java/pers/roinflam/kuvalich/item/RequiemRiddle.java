@@ -1,83 +1,91 @@
 package pers.roinflam.kuvalich.item;
 
-import net.minecraft.client.resources.I18n;
-import net.minecraft.creativetab.CreativeTabs;
+import pers.roinflam.kuvalich.mc112.text.Component;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.ActionResult;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.EnumRarity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.text.TextComponentTranslation;
-import net.minecraft.util.text.TextFormatting;
+import net.minecraft.item.EnumRarity;
 import net.minecraft.world.World;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-
-import pers.roinflam.kuvalich.base.item.RequiemCardBase;
-import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
-import pers.roinflam.kuvalich.capability.RequiemCard;
-import pers.roinflam.kuvalich.init.KuvaLichItems;
-import pers.roinflam.kuvalich.utils.IHasModel;
-import pers.roinflam.kuvalich.utils.util.ItemUtil;
-
 import javax.annotation.Nonnull;
+import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
+import pers.roinflam.kuvalich.capability.RequiemCard;
+import pers.roinflam.kuvalich.fx.FxId;
+import pers.roinflam.kuvalich.fx.KuvaFx;
+import pers.roinflam.kuvalich.platform.KuvaPlayerData;
+import pers.roinflam.kuvalich.utils.KuvaPalette;
+import pers.roinflam.kuvalich.utils.PlayerFeedback;
 
-@Mod.EventBusSubscriber
-public class RequiemRiddle extends Item implements IHasModel {
+import net.minecraft.util.EnumActionResult;
 
-    public RequiemRiddle(@Nonnull String name, @Nonnull CreativeTabs creativeTabs) {
-        ItemUtil.registerItem(this, name, creativeTabs);
+/**
+ * 安魂谜语
+ * Requiem Riddle
+ *
+ * 使用后可直接查看谜语答案
+ * Use to directly view riddle answers
+ */
+public class RequiemRiddle extends Item {
 
-        setMaxStackSize(1);
-
-        KuvaLichItems.ITEMS.add(this);
+    public RequiemRiddle(@Nonnull Item.Properties properties) {
+        super(properties.stacksTo(16));
     }
 
-    @SideOnly(Side.CLIENT)
-    @SubscribeEvent
-    public static void onItemTooltip(ItemTooltipEvent evt) {
-        ItemStack itemStack = evt.getItemStack();
-        Item item = itemStack.getItem();
-        if (item instanceof RequiemRiddle) {
-            evt.getToolTip().add(1, TextFormatting.DARK_GRAY + "" + TextFormatting.ITALIC + I18n.format(item.getUnlocalizedName() + ".tooltip"));
-        }
+    /**
+     * 获取卡片名称组件
+     * Get card name component
+     */
+    private Component getCardName(int id) {
+        return Component.translatable(AbstractRequiemCard.getCard(id).getDescriptionId());
     }
 
-    private TextComponentTranslation getCardName(int id) {
-        return new TextComponentTranslation(RequiemCardBase.getCard(id).getUnlocalizedName() + ".name");
-    }
-
+    /**
+     * 右键使用物品（1.20.1新API）
+     * Use item on right click (1.20.1 new API)
+     */
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer playerIn, EnumHand handIn) {
-        ItemStack itemstack = playerIn.getHeldItem(handIn);
-        if (!worldIn.isRemote) {
-           RequiemCard requiemCard = playerIn.getCapability(CapabilityRegistryHandler.REQUIEM_CARD, null);
+    public @Nonnull ActionResult<ItemStack> use(@Nonnull World level, @Nonnull EntityPlayer player, @Nonnull EnumHand hand) {
+        ItemStack itemstack = player.getHeldItem(hand);
 
-            if (requiemCard.getOneAnswer() == -1 || requiemCard.getTwoAnswer() == -1 || requiemCard.getThreeAnswer() == -1) {
-                TextComponentTranslation textComponentString = new TextComponentTranslation("message.kuvalich.requiemRiddleNotAnswer", requiemCard.getKuvaLevel());
-                textComponentString.getStyle().setColor(TextFormatting.RED);
-                playerIn.sendMessage(textComponentString);
+        if (!level.isRemote) {
+            RequiemCard requiemCard = KuvaPlayerData.get().card(player);
+            if (requiemCard != null) {
+                if (requiemCard.getOneAnswer() == -1 ||
+                        requiemCard.getTwoAnswer() == -1 ||
+                        requiemCard.getThreeAnswer() == -1) {
 
-                playerIn.resetCooldown();
-                playerIn.getCooldownTracker().setCooldown(itemstack.getItem(), 200);
-            } else {
-                TextComponentTranslation textComponentString = new TextComponentTranslation("message.kuvalich.requiemRiddleAnswer", getCardName(requiemCard.getOneAnswer()), getCardName(requiemCard.getTwoAnswer()), getCardName(requiemCard.getThreeAnswer()));
-                textComponentString.getStyle().setColor(TextFormatting.GOLD);
-                playerIn.sendMessage(textComponentString);
+                    // 尚未解密完成 / Not yet fully decrypted
+                    // 这里原先多传了一个 getKuvaLevel()，但译文里没有任何占位符，
+                    //    Component.translatable 会把多余参数静默丢弃 —— 删掉以免误导
+                    PlayerFeedback.chat(player, KuvaPalette.DANGER,
+                            "message.kuvalich.requiemRiddleNotAnswer");
 
-                itemstack.shrink(1);
+                    player.getCooldownTracker().addCooldown(itemstack.getItem(), 200);
+                } else {
+                    // 显示答案 / Show answers
+                    PlayerFeedback.chat(player, KuvaPalette.ACCENT,
+                            "message.kuvalich.requiemRiddleAnswer",
+                            getCardName(requiemCard.getOneAnswer()),
+                            getCardName(requiemCard.getTwoAnswer()),
+                            getCardName(requiemCard.getThreeAnswer()));
+
+                    // 三条答案一起亮出来：解密 HUD 滑入，三格同时走一遍揭示（只给本人）
+                    if (player instanceof EntityPlayerMP serverPlayer) {
+                        KuvaFx.player(serverPlayer, FxId.RIDDLE_SOLVED, serverPlayer.position(), -1, 0, 0);
+                    }
+
+                    itemstack.shrink(1);
+                }
             }
         }
-        return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, itemstack);
+
+        return ActionResult.newResult(EnumActionResult.SUCCESS, itemstack);
     }
 
     @Override
-    public EnumRarity getRarity(ItemStack stack) {
+    public @Nonnull EnumRarity getRarity(@Nonnull ItemStack stack) {
         return EnumRarity.EPIC;
     }
 }

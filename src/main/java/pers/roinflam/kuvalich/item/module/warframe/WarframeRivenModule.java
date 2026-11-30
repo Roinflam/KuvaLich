@@ -1,34 +1,46 @@
 package pers.roinflam.kuvalich.item.module.warframe;
 
-import net.minecraft.creativetab.CreativeTabs;
+import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.EnumRarity;
+import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.EnumActionResult;
+import net.minecraft.item.EnumRarity;
 import net.minecraft.util.EnumHand;
-import net.minecraft.util.NonNullList;
-import net.minecraft.util.text.TextFormatting;
-import net.minecraft.util.text.translation.I18n;
+import net.minecraft.util.ActionResult;
 import net.minecraft.world.World;
 
-import pers.roinflam.kuvalich.base.item.ItemModuleBase;
-import pers.roinflam.kuvalich.base.item.ModuleBase;
-import pers.roinflam.kuvalich.base.item.WarframeModuleBase;
+import pers.roinflam.kuvalich.utils.KuvaPalette;
+import pers.roinflam.kuvalich.base.item.AbstractWeaponModule;
+import pers.roinflam.kuvalich.base.item.AbstractModule;
+import pers.roinflam.kuvalich.base.item.AbstractWarframeModule;
+import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.config.ModuleConfig;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
+import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
-import pers.roinflam.kuvalich.utils.java.random.RandomUtil;
+import pers.roinflam.kuvalich.utils.RandomUtil;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
+import net.minecraft.util.EnumActionResult;
 
-public class WarframeRivenModule extends WarframeModuleBase {
+/**
+ * 裂罅战甲模组（1.20.1版本）
+ * <p>
+ * 负面词条排除规则（本次新增）：
+ *    所有击杀叠层词条（killStack* 前缀）不再作为负面词条洗出。
+ *    原因：战甲叠层累加以 containsKey 判定（WarframeModuleHandler.addWarframeKillStacks），
+ *    负值词条会导致玩家"越杀越弱"的毒词条效果，与无伤负设计意图相悖。
+ *    正面词条池不受影响，击杀叠层词条仍可正常作为正面词条洗出。
+ */
+public class WarframeRivenModule extends AbstractWarframeModule {
+    private static final String MODULE_TAG = Reference.MOD_ID + "_modules";
+
     private static final String[] PREFIXES = {"Croni", "Sati", "Vexi", "Locti", "Magna", "Crita", "Geli", "Rupti", "Arma", "Venxi", "Furi", "Praesi", "Nexi", "Draco", "Spira", "Phasa", "Lunari", "Solara", "Terron", "Aquix", "Ventra", "Ignis", "Frosti", "Voltic", "Plasma", "Ethera", "Radi", "Mortal", "Divin", "Spectra", "Celest", "Infern", "Obliv", "Eclip", "Cosmi", "Stella", "Astron", "Nebula", "Galax", "Orbit", "Nova", "Lunar", "Solar", "Comet", "Astro", "Stellar", "Void", "Quantum", "Gluon", "Gravi", "Photon", "Pulsar", "Quark", "Radian", "Sigma", "Tau", "Upsilon", "Vecti", "Warp", "Xenon", "Yotta", "Zetta", "Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota", "Kappa", "Lambda", "Mu", "Nu", "Xi", "Omicron", "Pi", "Rho", "Sigma", "Tau", "Upsilon", "Phi", "Chi", "Psi", "Omega", "Axion", "Baryon", "Charm", "Dynami", "Electro", "Fluxi", "Gyro", "Halo", "Ioni", "Joule", "Kineti", "Lepto", "Mytho", "Neuro", "Omni", "Penta", "Quanta", "Retro", "Syntho", "Tri", "Umbra", "Vecta", "Wyrm", "Xero", "Yield", "Zephyr"};
 
     private static final String[] SUFFIXES = {"cron", "ata", "icor", "tis", "tron", "cak", "nus", "vex", "mira", "ton", "sera", "phix", "gara", "luxe", "moto", "zora", "fyre", "glacia", "volt", "terra", "aqua", "nebula", "stellar", "cosmo", "sol", "lunar", "astral", "void", "nether", "ether", "flux", "halo", "vortex", "quantum", "sigma", "omega", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa", "lambda", "mu", "nu", "xi", "omicron", "pi", "rho", "sigma", "tau", "upsilon", "phi", "chi", "psi", "omega", "alpha", "beta", "axion", "baryon", "charm", "dynami", "electro", "fluxi", "gyro", "halo", "ioni", "joule", "kineti", "lepto", "mytho", "neuro", "omni", "penta", "quanta", "retro", "syntho", "tri", "umbra", "vecta", "wyrm", "xero", "yield", "zephyr", "ara", "bolo", "ceta", "dome", "ergo", "foti", "glow", "hype", "ille", "juno", "kilo", "lima", "mote", "nano", "oxi", "pico", "quark", "rune", "solo", "tome", "uni", "volo", "watt", "xene", "yotta", "zetta"};
@@ -39,8 +51,8 @@ public class WarframeRivenModule extends WarframeModuleBase {
      */
     public static final String RIVEN_TYPE = "riven_warframe_module";
 
-    public WarframeRivenModule(String name) {
-        super(name);
+    public WarframeRivenModule(Properties properties) {
+        super(properties);
     }
 
     public static String generateRivenName() {
@@ -50,9 +62,20 @@ public class WarframeRivenModule extends WarframeModuleBase {
     }
 
     public static ItemStack getRandomModule() {
-        ItemStack itemStack = new ItemStack(KuvaLichItems.WARFRAME_RIVEN_MODULE);
-        itemStack.setStackDisplayName(TextFormatting.DARK_PURPLE + I18n.translateToLocal("kuvaweapon.warframe_type_riven_random.name"));
-        ModuleBase.setRandom(itemStack, true);
+        ItemStack itemStack = new ItemStack(KuvaLichItems.WARFRAME_RIVEN_MODULE.get());
+        // 改造前是把 §5 这个传统颜色码直接拼进字符串：
+        //    Component.literal(ChatFormatting.DARK_PURPLE + name)。
+        //    § 码是内嵌在文本里的，Style 里并没有颜色，所以
+        //    WeaponPanelComposer.moduleNames() 里那句
+        //    「if (name.getStyle().getColor() == null) 补一个默认灰」永远判定为无色而去补灰，
+        //    只是渲染时字符串里的 §5 又把灰覆盖回紫色 —— 误判但结果凑巧对。
+        //    改成组件级样式后这条判断终于能正确识别「卡名自带品质色」。
+        //    注意：已经存在于玩家背包里的老卡，NBT 里仍是 §5 的旧格式，
+        //    setHoverName 是生成瞬间烘焙进 display.Name 的快照，无法也不应回溯改写；
+        //    两种格式都能正常显示颜色，全树也没有任何地方拿这个名字做格式匹配（已核实）。
+        KuvaItemData.setName(itemStack, Component.literal(Component.translatable("kuvaweapon.warframe_type_riven_random.name").getString())
+                .withStyle(KuvaPalette.style(KuvaPalette.rarity(4))));
+        AbstractModule.setRandom(itemStack, true);
         return itemStack;
     }
 
@@ -71,8 +94,8 @@ public class WarframeRivenModule extends WarframeModuleBase {
             return ItemStack.EMPTY;
         }
 
-        ItemStack itemStack = new ItemStack(KuvaLichItems.WARFRAME_RIVEN_MODULE);
-        itemStack.setStackDisplayName(TextFormatting.DARK_PURPLE + I18n.translateToLocal("item.warframe_type_riven_random.name") + " " + generateRivenName());
+        ItemStack itemStack = new ItemStack(KuvaLichItems.WARFRAME_RIVEN_MODULE.get());
+        // 名称由 cycleModule 生成的新物品决定，这里的临时物品只用来暂存 trend / cycle
         if (RandomUtil.percentageChance(2.5)) {
             setTrend(itemStack, 5);
         } else if (RandomUtil.percentageChance(5)) {
@@ -90,10 +113,15 @@ public class WarframeRivenModule extends WarframeModuleBase {
             return ItemStack.EMPTY;
         }
 
-        ItemStack itemStack = new ItemStack(KuvaLichItems.WARFRAME_RIVEN_MODULE);
-        itemStack.setStackDisplayName(TextFormatting.DARK_PURPLE + "Warframe " + generateRivenName());
+        ItemStack itemStack = new ItemStack(KuvaLichItems.WARFRAME_RIVEN_MODULE.get());
+        KuvaItemData.setName(itemStack, Component.literal("Warframe " + generateRivenName())
+                .withStyle(KuvaPalette.style(KuvaPalette.rarity(4))));
         setTrend(itemStack, trend);
         setCycle(itemStack, cycleNumber + 1);
+
+        // 获取全局模组属性倍率
+        // Get global module attribute multiplier
+        double globalMultiplier = ModConfig.KUVA_LICH.moduleAttributeMultiplier.get();
 
         boolean more = false;
         boolean negative = false;
@@ -130,7 +158,7 @@ public class WarframeRivenModule extends WarframeModuleBase {
             negativeTrendMagnification *= 1.5;
         }
 
-        List<String> warframeAttributeType = new ArrayList<>(WarframeModuleBase.WARFRAME_ATTRIBUTE_TYPES);
+        List<String> warframeAttributeType = new ArrayList<>(AbstractWarframeModule.WARFRAME_ATTRIBUTE_TYPES);
 
         // 紫卡不能刷出固定属性
         warframeAttributeType.remove("fixedHealth");
@@ -150,7 +178,10 @@ public class WarframeRivenModule extends WarframeModuleBase {
             randomDouble = new BigDecimal(Double.toString(randomDouble)).setScale(2, RoundingMode.HALF_UP).doubleValue();
 
             hasAttributeType.add(attributeType);
-            ModuleBase.addAttributes(itemStack, attributeType, getBaseAttributeValue(attributeType) * trendMagnification * randomDouble);
+            // 应用全局属性倍率（正面属性）
+            // Apply global attribute multiplier (positive attributes)
+            AbstractModule.addAttributes(itemStack, attributeType,
+                    getBaseAttributeValue(attributeType) * trendMagnification * randomDouble * globalMultiplier);
             add++;
         }
 
@@ -159,23 +190,34 @@ public class WarframeRivenModule extends WarframeModuleBase {
                 if (hasAttributeType.contains(attributeType)) {
                     continue;
                 }
+
+                // 击杀叠层词条不出负面：
+                //    战甲叠层累加以 containsKey 判定（addWarframeKillStacks），
+                //    负值词条会让玩家"越杀越弱"，属于惩罚击杀行为的毒词条，故排除。
+                if (attributeType.startsWith("killStack")) {
+                    continue;
+                }
+
                 double randomDouble = 0.8 + (Math.random() * (1.2 - 0.8));
                 randomDouble = new BigDecimal(Double.toString(randomDouble)).setScale(2, RoundingMode.HALF_UP).doubleValue();
 
-                ModuleBase.addAttributes(itemStack, attributeType, -(getBaseAttributeValue(attributeType) * negativeTrendMagnification * randomDouble));
+                // 应用全局属性倍率（负面属性）
+                // Apply global attribute multiplier (negative attributes)
+                AbstractModule.addAttributes(itemStack, attributeType,
+                        -(getBaseAttributeValue(attributeType) * negativeTrendMagnification * randomDouble * globalMultiplier));
                 break;
             }
         }
 
         // 设置战甲Riven专用type
-        ModuleBase.setType(itemStack, RIVEN_TYPE);
+        AbstractModule.setType(itemStack, RIVEN_TYPE);
 
         return itemStack;
     }
 
     /**
      * 获取战甲属性的基础数值
-     * 固定属性返回0（紫卡不能刷出）
+     * 固定属性返回0(紫卡不能刷出)
      */
     public static double getBaseAttributeValue(String attributeType) {
         // ========== 基础属性 ==========
@@ -209,6 +251,11 @@ public class WarframeRivenModule extends WarframeModuleBase {
         if (attributeType.equals("itemDropMultiplier")) {
             return 0.9;
         }
+        // 挖矿倍率基准 0.3：与金卡单词条同值。
+        //    注意它低于战利品倍率的 0.9 —— 不是笔误，是刻意压低。
+        if (attributeType.equals("oreDropMultiplier")) {
+            return 0.3;
+        }
         if (attributeType.equals("jumpBoost")) {
             return 2.0;
         }
@@ -216,14 +263,14 @@ public class WarframeRivenModule extends WarframeModuleBase {
             return 0.4;
         }
 
-        // 固定属性返回0（紫卡不能刷出）
+        // 固定属性返回0(紫卡不能刷出)
         if (attributeType.equals("fixedHealth") ||
                 attributeType.equals("fixedShield") ||
                 attributeType.equals("fixedArmor")) {
             return 0;
         }
 
-        // ========== 击杀叠层属性（执刑官系列单层加成值）==========
+        // ========== 击杀叠层属性(执刑官系列单层加成值)==========
         if (attributeType.equals("killStackHealth")) {
             return 0.08;
         }
@@ -265,82 +312,65 @@ public class WarframeRivenModule extends WarframeModuleBase {
     }
 
     public static void setCycle(ItemStack itemStack, int cycleNumber) {
-        NBTTagCompound nbtTagCompound = itemStack.serializeNBT();
-        NBTTagCompound tag = nbtTagCompound.getCompoundTag("tag");
-        NBTTagCompound kuvalichModule = tag.getCompoundTag(Reference.MOD_ID + "_modules");
-
-        kuvalichModule.setInteger("Cycle", cycleNumber);
-        tag.setTag(Reference.MOD_ID + "_modules", kuvalichModule);
-        nbtTagCompound.setTag("tag", tag);
-        itemStack.setTagCompound(tag);
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.putInt("Cycle", cycleNumber));
     }
 
     public static int getCycle(ItemStack itemStack) {
-        NBTTagCompound nbtTagCompound = itemStack.serializeNBT();
-        NBTTagCompound tag = nbtTagCompound.getCompoundTag("tag");
-        NBTTagCompound kuvalichModule = tag.getCompoundTag(Reference.MOD_ID + "_modules");
-
-        return kuvalichModule.getInteger("Cycle");
+        return KuvaItemData.getInt(itemStack, MODULE_TAG, "Cycle", 0);
     }
 
     private static void setTrend(ItemStack itemStack, int trend) {
-        NBTTagCompound nbtTagCompound = itemStack.serializeNBT();
-        NBTTagCompound tag = nbtTagCompound.getCompoundTag("tag");
-        NBTTagCompound kuvalichModule = tag.getCompoundTag(Reference.MOD_ID + "_modules");
-
-        kuvalichModule.setInteger("Trend", trend);
-        tag.setTag(Reference.MOD_ID + "_modules", kuvalichModule);
-        nbtTagCompound.setTag("tag", tag);
-        itemStack.setTagCompound(tag);
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.putInt("Trend", trend));
     }
 
     public static int getTrend(ItemStack itemStack) {
-        NBTTagCompound nbtTagCompound = itemStack.serializeNBT();
-        NBTTagCompound tag = nbtTagCompound.getCompoundTag("tag");
-        NBTTagCompound kuvalichModule = tag.getCompoundTag(Reference.MOD_ID + "_modules");
+        return KuvaItemData.getInt(itemStack, MODULE_TAG, "Trend", 0);
+    }
 
-        return kuvalichModule.getInteger("Trend");
+    /**
+     * 注册所有模组到创造标签页
+     * Register all modules to creative tab
+     *
+     * @param output 创造标签页输出 / creative tab output
+     */
+    public static void registerCreativeTabItems(CreativeTabs.Output output) {
+        // 只有未被禁用时才显示随机Riven
+        if (!isRivenDisabled()) {
+            output.accept(getRandomModule());
+        }
     }
 
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer playerIn, EnumHand handIn) {
-        ItemStack itemstack = playerIn.getHeldItem(handIn);
-        if (!worldIn.isRemote && ItemModuleBase.isRandom(itemstack) && handIn.equals(EnumHand.MAIN_HAND)) {
+    public ActionResult<ItemStack> use(World level, EntityPlayer player, EnumHand hand) {
+        ItemStack itemstack = player.getHeldItem(hand);
+        if (!level.isClientSide() && AbstractWeaponModule.isRandom(itemstack) && hand.equals(EnumHand.MAIN_HAND)) {
             // 检查Riven是否被禁用
             if (isRivenDisabled()) {
-                return new ActionResult<ItemStack>(EnumActionResult.FAIL, itemstack);
+                return ActionResult.newResult(EnumActionResult.FAIL, itemstack);
             }
 
             ItemStack module = initModule();
 
-            // 如果返回空物品，说明被禁用了
+            // 如果返回空物品,说明被禁用了
             if (module.isEmpty()) {
-                return new ActionResult<ItemStack>(EnumActionResult.FAIL, itemstack);
+                return ActionResult.newResult(EnumActionResult.FAIL, itemstack);
             }
 
-            EntityItem entityItem = new EntityItem(worldIn, playerIn.posX, playerIn.posY, playerIn.posZ, module);
-            worldIn.spawnEntity(entityItem);
 
-            playerIn.setHeldItem(handIn, ItemStack.EMPTY);
-            return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, itemstack);
+// 模组等级系统：赋予揭示等级
+            ModuleLevelHelper.applyRevealLevel(module, player);
+            EntityItem entityItem = new EntityItem(level, player.getX(), player.getY(), player.getZ(), module);
+            level.spawnEntity(entityItem);
+
+            player.setHeldItem(hand, ItemStack.EMPTY);
+            return ActionResult.newResult(EnumActionResult.SUCCESS, itemstack);
         }
-        return super.onItemRightClick(worldIn, playerIn, handIn);
+        return super.use(level, player, hand);
     }
 
     @Override
     public EnumRarity getRarity(ItemStack stack) {
         return EnumRarity.EPIC;
-    }
-
-    @Override
-    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> items) {
-        if (this.isInCreativeTab(tab)) {
-            // 只有未被禁用时才显示随机Riven
-            if (!isRivenDisabled()) {
-                ItemStack itemStack = getRandomModule();
-                items.add(itemStack);
-            }
-        }
     }
 
     @Override

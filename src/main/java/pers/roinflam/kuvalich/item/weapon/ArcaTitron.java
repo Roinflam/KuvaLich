@@ -1,53 +1,41 @@
 package pers.roinflam.kuvalich.item.weapon;
 
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.potion.PotionEffect;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.CriticalHitEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.EventPriority;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-
-import pers.roinflam.kuvalich.base.item.KuvaWeaponBase;
+import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
+import pers.roinflam.kuvalich.bus.event.CriticalHitEvent;
+import pers.roinflam.kuvalich.bus.EventPriority;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
-import pers.roinflam.kuvalich.init.KuvaLichPotion;
-import pers.roinflam.kuvalich.itemstack.KuvaWeapon;
-import pers.roinflam.kuvalich.utils.java.random.RandomUtil;
-import pers.roinflam.kuvalich.utils.util.AttributesUtil;
-import pers.roinflam.kuvalich.utils.util.WeaponEventUtil;
+import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributeManager;
+import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributes;
+import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
+import pers.roinflam.kuvalich.utils.RandomUtil;
+import pers.roinflam.kuvalich.utils.AttributesUtil;
+import pers.roinflam.kuvalich.utils.WeaponEventUtil;
 
 import javax.annotation.Nonnull;
+import pers.roinflam.kuvalich.mc112.attr.Operation;
 
 /**
- * 阿卡提龙（Arca Titron）- 战锤
- *
- * 武器特性：
- * 1. 击杀敌人获得攻速Buff（持续20秒）
- *    - 初始叠加6层，每次击杀+1层
- *    - 最高10层
- * 2. 每层Buff增加5%暴击伤害
- *    - 6层时：+30%暴击伤害
- *    - 10层时：+50%暴击伤害
- * 3. 可以破盾
- *
- * 战术思路：
- * - 适合持续战斗，越打越强
- * - 击杀小怪叠层，然后打Boss
- * - Buff持续20秒，需要持续击杀维持层数
- *
- * 基础属性：
- * - 伤害倍率：80%-120%（95%概率为100%）
- * - 暴击率：24%
- * - 暴击倍率：2.0x
- * - 触发几率：38%
+ * 阿卡提龙（1.20.1版本，使用动态属性系统）
+ * Arca Titron (1.20.1 version, using dynamic attribute system)
  */
-@Mod.EventBusSubscriber
-public class ArcaTitron extends KuvaWeaponBase {
+@EventBusSubscriber
+public class ArcaTitron extends AbstractKuvaWeapon {
 
-    public ArcaTitron(String name) {
-        super(name);
+    /** 击杀叠层上限（amplifier 从 0 起算，9 即第 10 层） */
+    private static final int MAX_AMPLIFIER = 9;
+    /** 每层给暴击伤害倍率的加成 */
+    private static final float CRIT_BONUS_PER_STACK = 0.05f;
+
+    public ArcaTitron(@Nonnull Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -56,94 +44,76 @@ public class ArcaTitron extends KuvaWeaponBase {
         return setBaseWeaponAttribute(itemStack, damage, 0.24, 2.0, 0.38);
     }
 
-    /**
-     * 击杀敌人叠加攻速Buff
-     * LOWEST优先级：确保在其他死亡事件之后处理
-     */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onLivingDeath(LivingDeathEvent evt) {
-        if (evt.getEntity().world.isRemote) return;
-        if (!(evt.getSource().getImmediateSource() instanceof EntityLivingBase)) return;
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 6)
+    public static void onLivingDeath(LivingDeathEvent event) {
+        if (event.getEntity().level().isRemote) return;
+        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
 
-        EntityLivingBase attacker = (EntityLivingBase) evt.getSource().getImmediateSource();
-
-        // ✅ 使用工具类获取武器（不需要检查攻击冷却，因为是击杀事件）
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
         ItemStack weapon = WeaponEventUtil.getActiveWeapon(attacker);
 
         if (weapon != null && weapon.getItem() instanceof ArcaTitron) {
-            // ✅ 修复：安全获取现有Buff
-            PotionEffect existingEffect = attacker.getActivePotionEffect(KuvaLichPotion.ARCA_TITRON);
-            int newAmplifier;
+            // 修复叠层：原来首杀直接 5 层、之后永远 6 层。现在每次击杀 +1 层，最高 9（共 10 层）；
+            //    到顶后只刷新持续时间
+            int current = DynamicAttributeManager.getAmplifier(attacker, DynamicAttributes.ARCA_TITRON);
+            int newAmplifier = current < 0 ? 0 : Math.min(MAX_AMPLIFIER, current + 1);
 
-            if (existingEffect != null) {
-                // 已有Buff，+1层（最高10层，索引9）
-                newAmplifier = Math.min(9, existingEffect.getAmplifier() + 1);
-            } else {
-                // 新Buff，从6层开始（索引5）
-                newAmplifier = 5;
+            DynamicAttributeManager.apply(
+                    attacker,
+                    DynamicAttributes.ARCA_TITRON.createInstance(
+                            (int) KuvaWeaponUtil.getMagnification(weapon, 400),
+                            newAmplifier
+                    )
+            );
+        }
+    }
+
+    @SubscribeEvent(order = 1)
+    public static void onCriticalHit(@Nonnull CriticalHitEvent event) {
+        if (event.getEntity().level().isRemote) return;
+        if (!(event.getTarget() instanceof EntityLivingBase)) return;
+
+        EntityPlayer attacker = event.getEntity();
+        ItemStack weapon = WeaponEventUtil.getActiveWeapon(attacker);
+
+        if (weapon != null && weapon.getItem() instanceof ArcaTitron) {
+            // 修复叠层：暴击加成按实际层数算（原来写死 6 层）。每层 +5%，10 层 +50%
+            int amplifier = DynamicAttributeManager.getAmplifier(attacker, DynamicAttributes.ARCA_TITRON);
+            if (amplifier >= 0) {
+                int level = amplifier + 1;
+                float bonusDamage = KuvaWeaponUtil.getMagnification(weapon,
+                        event.getDamageModifier() * level * CRIT_BONUS_PER_STACK);
+
+                event.setDamageModifier(event.getDamageModifier() + bonusDamage);
             }
-
-            // 刷新Buff持续时间并增加层数
-            attacker.addPotionEffect(new PotionEffect(
-                    KuvaLichPotion.ARCA_TITRON,
-                    (int) KuvaWeapon.getMagnification(weapon, 400),  // 持续20秒
-                    newAmplifier
-            ));
         }
     }
 
-    /**
-     * 暴击伤害加成
-     * 每层Buff增加5%暴击伤害
-     */
-    @SubscribeEvent
-    public static void onCriticalHit(@Nonnull CriticalHitEvent evt) {
-        if (evt.getEntity().world.isRemote) return;
-        if (!(evt.getTarget() instanceof EntityLivingBase)) return;
-
-        EntityPlayer attacker = evt.getEntityPlayer();
-
-        // 检查是否有Buff
-        PotionEffect buffEffect = attacker.getActivePotionEffect(KuvaLichPotion.ARCA_TITRON);
-        if (buffEffect == null) return;
-
-        ItemStack weapon = WeaponEventUtil.getActiveWeapon(attacker);
-
-        if (weapon != null && weapon.getItem() instanceof ArcaTitron) {
-            // 每层+5%暴击伤害
-            int level = buffEffect.getAmplifier() + 1;  // 层数 = 索引+1
-            float bonusDamage = KuvaWeapon.getMagnification(weapon,
-                    evt.getDamageModifier() * level * 0.05f);
-
-            evt.setDamageModifier(evt.getDamageModifier() + bonusDamage);
-        }
-    }
-
-    /**
-     * 可以破盾
-     */
-    @Override
+    // Forge 加在 Item 上的方法，故意不写 @Override：Forge 上照样是覆写，别的加载器上由平台那边转调
     public boolean canDisableShield(ItemStack stack, ItemStack shield, EntityLivingBase entity, EntityLivingBase attacker) {
         return true;
     }
 
     @Override
     public double getAttackDamageAmount(ItemStack itemStack) {
-        return AttributesUtil.getDamage(KuvaWeapon.getMagnification(itemStack, ModConfig.KUVA_WEAPON.attackDamageArcaTitron));
+        return AttributesUtil.getDamage(KuvaWeaponUtil.getMagnification(itemStack,
+                ModConfig.KUVA_WEAPON.attackDamageArcaTitron.get()));
     }
 
     @Override
     public double getAttackSpeedAmount(ItemStack itemStack) {
-        return AttributesUtil.getDamageSpeed(KuvaWeapon.getMagnification(itemStack, ModConfig.KUVA_WEAPON.attackSpeedArcaTitron, 2));
+        return AttributesUtil.getDamageSpeed(KuvaWeaponUtil.getMagnification(itemStack,
+                ModConfig.KUVA_WEAPON.attackSpeedArcaTitron.get(), 2));
     }
 
     @Override
     public double getMovementSpeedAmount(ItemStack itemStack) {
-        return Math.min(0, -1 + KuvaWeapon.getMagnification(itemStack, 1 + ModConfig.KUVA_WEAPON.movementSpeedArcaTitron, 2));
+        return Math.min(0, -1 + KuvaWeaponUtil.getMagnification(itemStack,
+                1 + ModConfig.KUVA_WEAPON.movementSpeedArcaTitron.get(), 2));
     }
 
     @Override
-    public int getMovementSpeedOperation() {
-        return 2;
+    public Operation getMovementSpeedOperation() {
+        return Operation.MULTIPLY_BASE;
     }
 }

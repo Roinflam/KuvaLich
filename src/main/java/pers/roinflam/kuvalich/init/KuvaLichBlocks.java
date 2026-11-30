@@ -1,23 +1,181 @@
 package pers.roinflam.kuvalich.init;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.item.ItemBlock;
+import net.minecraft.item.Item;
 import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
-import pers.roinflam.kuvalich.blocks.ore.ExperienceOre;
-import pers.roinflam.kuvalich.blocks.ore.RequiemOre;
-import pers.roinflam.kuvalich.blocks.table.*;
-import pers.roinflam.kuvalich.tabs.KuvaLichTab;
+import net.minecraft.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.block.material.MapColor;
+import pers.roinflam.kuvalich.block.ExperienceOreBlock;
+import pers.roinflam.kuvalich.block.RequiemOreBlock;
+import pers.roinflam.kuvalich.block.*;
+import pers.roinflam.kuvalich.platform.Services;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.function.Supplier;
 
+/**
+ * 方块注册类（硬度、抗性与 1.12.2 版一致）
+ * Block registration class (hardness/resistance same as the 1.12.2 version)
+ */
 public class KuvaLichBlocks {
-    public static final List<Block> BLOCKS = new ArrayList<Block>();
 
-    public static final RequiemOre REQUIEM_ORE = new RequiemOre("requiem_ore", Material.ROCK, KuvaLichTab.getTab());
-    public static final ExperienceOre EXPERIENCE_ORE = new ExperienceOre("experience_ore", Material.ROCK, KuvaLichTab.getTab());
-    public static final RequiemGate REQUIEM_GATE = new RequiemGate("requiem_gate", Material.ROCK, KuvaLichTab.getTab());
-    public static final RequiemRecast REQUIEM_RECAST = new RequiemRecast("requiem_recast", Material.ROCK, KuvaLichTab.getTab());
-    public static final RequiemEvolve REQUIEM_EVOLVE = new RequiemEvolve("requiem_evolve", Material.ROCK, KuvaLichTab.getTab());
-    public static final RequiemWeaponTable REQUIEM_WEAPON_TABLE = new RequiemWeaponTable("requiem_weapon_table", Material.ROCK, KuvaLichTab.getTab());
-    public static final RequiemWarframeTable REQUIEM_WARFRAME_TABLE = new RequiemWarframeTable("requiem_warframe_table", Material.ROCK, KuvaLichTab.getTab());
+    private static <T extends Block> Supplier<T> register(String name, Supplier<T> factory) {
+        return Services.registry().register(Registries.BLOCK, name, factory);
+    }
+
+    public static void init() {
+    }
+
+    // ========== 矿石 / Ores ==========
+
+    /**
+     * 安魂矿石
+     * Requiem Ore
+     *
+     * 1.12.2 版属性：
+     * Properties (same as the 1.12.2 version):
+     * - 硬度 / Hardness: 100.0F
+     * - 抗性 / Resistance: 2000.0F
+     * - 需要工具 / Required tool: 钻石镐 / Diamond Pickaxe (level 3)
+     * - 经验 / Experience: 50-100
+     */
+    public static final Supplier<Block> REQUIEM_ORE = register("requiem_ore",
+            () -> new RequiemOreBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(100.0F, 2000.0F)  // 硬度100, 抗性2000
+                    .sound(SoundType.STONE)));
+
+    /**
+     * 经验矿石
+     * Experience Ore
+     *
+     * 1.12.2 版属性：
+     * Properties (same as the 1.12.2 version):
+     * - 硬度 / Hardness: 3.0F
+     * - 抗性 / Resistance: 3.0F
+     * - 需要工具 / Required tool: 石镐 / Stone Pickaxe (level 1)
+     * - 经验 / Experience: 5-20 + 时运等级 / + fortune level
+     */
+    public static final Supplier<Block> EXPERIENCE_ORE = register("experience_ore",
+            () -> new ExperienceOreBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(3.0F, 3.0F)  // 硬度3, 抗性3
+                    .sound(SoundType.STONE).sound(KuvaLichSounds.MACHINE)));
+
+    // ========== 功能方块 / Functional Blocks ==========
+
+    /**
+     * 灭骸之扉
+     * Requiem Gate
+     *
+     * 1.12.2 版属性：
+     * Properties (same as the 1.12.2 version):
+     * - 硬度 / Hardness: 100.0F
+     * - 抗性 / Resistance: 2000.0F
+     * - 需要工具 / Required tool: 钻石镐 / Diamond Pickaxe (level 3)
+     * - 碰撞箱 / Collision: (0, 0, 0) -> (1, 1.15, 1)
+     */
+    public static final Supplier<Block> REQUIEM_GATE = register("requiem_gate",
+            () -> new RequiemGateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(100.0F, 2000.0F)  // 硬度100, 抗性2000
+                    .sound(KuvaLichSounds.MACHINE)
+                    .noOcclusion()));  // 非完整方块
+
+    /**
+     * 安魂之铸
+     * Requiem Recast
+     *
+     * 1.12.2 版属性：
+     * Properties (same as the 1.12.2 version):
+     * - 硬度 / Hardness: 100.0F
+     * - 抗性 / Resistance: 2000.0F
+     * - 需要工具 / Required tool: 钻石镐 / Diamond Pickaxe (level 3)
+     */
+    public static final Supplier<Block> REQUIEM_RECAST = register("requiem_recast",
+            () -> new RequiemRecastBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(100.0F, 2000.0F)  // 硬度100, 抗性2000
+                    .sound(KuvaLichSounds.MACHINE)
+                    .noOcclusion()));
+
+    /**
+     * 安魂之融
+     * Requiem Evolve
+     *
+     * 1.12.2 版属性：
+     * Properties (same as the 1.12.2 version):
+     * - 硬度 / Hardness: 100.0F
+     * - 抗性 / Resistance: 2000.0F
+     * - 需要工具 / Required tool: 钻石镐 / Diamond Pickaxe (level 3)
+     */
+    public static final Supplier<Block> REQUIEM_EVOLVE = register("requiem_evolve",
+            () -> new RequiemEvolveBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(100.0F, 2000.0F)  // 硬度100, 抗性2000
+                    .sound(KuvaLichSounds.MACHINE)
+                    .noOcclusion()));
+
+    /**
+     * 武器军械库
+     * Requiem Weapon Table
+     *
+     * 1.12.2 版属性：
+     * Properties (same as the 1.12.2 version):
+     * - 硬度 / Hardness: 100.0F
+     * - 抗性 / Resistance: 2000.0F
+     * - 需要工具 / Required tool: 钻石镐 / Diamond Pickaxe (level 3)
+     */
+    public static final Supplier<Block> REQUIEM_WEAPON_TABLE = register("requiem_weapon_table",
+            () -> new RequiemWeaponTableBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(100.0F, 2000.0F)  // 硬度100, 抗性2000
+                    .sound(KuvaLichSounds.MACHINE)
+                    .noOcclusion()));
+
+    /**
+     * 战甲军械库
+     * Requiem Warframe Table
+     *
+     * 1.12.2 版属性：
+     * Properties (same as the 1.12.2 version):
+     * - 硬度 / Hardness: 100.0F
+     * - 抗性 / Resistance: 2000.0F
+     * - 需要工具 / Required tool: 钻石镐 / Diamond Pickaxe (level 3)
+     */
+    public static final Supplier<Block> REQUIEM_WARFRAME_TABLE = register("requiem_warframe_table",
+            () -> new RequiemWarframeTableBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .requiresCorrectToolForDrops()
+                    .strength(100.0F, 2000.0F)  // 硬度100, 抗性2000
+                    .sound(KuvaLichSounds.MACHINE)
+                    .noOcclusion()));
+
+    // ========== 方块物品注册 / Block Items Registration ==========
+
+    /**
+     * 注册方块物品的辅助方法
+     * Helper method to register block items
+     */
+    // 经物品类登记：先触发它的类初始化，物品表里照旧是物品类的 46 个在前、方块物品在后
+    public static <T extends Block> Supplier<Item> registerBlockItem(String name, Supplier<T> block) {
+        return KuvaLichItems.register(name, () -> new ItemBlock(block.get(), new Item.Properties()));
+    }
+
+    // 在KuvaLichItems中注册所有方块物品
+    // Register all block items in KuvaLichItems
+    public static final Supplier<Item> REQUIEM_ORE_ITEM = registerBlockItem("requiem_ore", REQUIEM_ORE);
+    public static final Supplier<Item> EXPERIENCE_ORE_ITEM = registerBlockItem("experience_ore", EXPERIENCE_ORE);
+    public static final Supplier<Item> REQUIEM_GATE_ITEM = registerBlockItem("requiem_gate", REQUIEM_GATE);
+    public static final Supplier<Item> REQUIEM_RECAST_ITEM = registerBlockItem("requiem_recast", REQUIEM_RECAST);
+    public static final Supplier<Item> REQUIEM_EVOLVE_ITEM = registerBlockItem("requiem_evolve", REQUIEM_EVOLVE);
+    public static final Supplier<Item> REQUIEM_WEAPON_TABLE_ITEM = registerBlockItem("requiem_weapon_table", REQUIEM_WEAPON_TABLE);
+    public static final Supplier<Item> REQUIEM_WARFRAME_TABLE_ITEM = registerBlockItem("requiem_warframe_table", REQUIEM_WARFRAME_TABLE);
 }

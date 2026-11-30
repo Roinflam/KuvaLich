@@ -1,60 +1,46 @@
 package pers.roinflam.kuvalich.item.weapon;
 
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.stats.StatList;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.ActionResult;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.item.EnumAction;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.stats.StatList;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.item.EnumAction;
 import net.minecraft.world.World;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-
-import pers.roinflam.kuvalich.KuvaLich;
-import pers.roinflam.kuvalich.base.item.KuvaWeaponBase;
-import pers.roinflam.kuvalich.config.ModConfig;
-import pers.roinflam.kuvalich.itemstack.KuvaWeapon;
-import pers.roinflam.kuvalich.network.message.DamagePacket;
-import pers.roinflam.kuvalich.render.damagedisplay.DamageInfo;
-import pers.roinflam.kuvalich.utils.helper.task.SynchronizationTask;
-import pers.roinflam.kuvalich.utils.java.random.RandomUtil;
-import pers.roinflam.kuvalich.utils.util.AttributesUtil;
-import pers.roinflam.kuvalich.utils.util.EntityLivingUtil;
-import pers.roinflam.kuvalich.utils.util.EntityUtil;
-import pers.roinflam.kuvalich.utils.util.WeaponEventUtil;
-
+import net.minecraft.util.math.Vec3d;
+import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import javax.annotation.Nonnull;
+import pers.roinflam.kuvalich.fx.FxId;
+import pers.roinflam.kuvalich.fx.KuvaFx;
+import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
+import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.module.weapon.DamageDisplayTracker;
+import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
+import pers.roinflam.kuvalich.network.packet.DamagePacket;
+import pers.roinflam.kuvalich.network.packet.DamageInfo;
+import pers.roinflam.kuvalich.utils.SynchronizationTask;
+import pers.roinflam.kuvalich.utils.RandomUtil;
+import pers.roinflam.kuvalich.utils.AttributesUtil;
+import pers.roinflam.kuvalich.utils.LivingEntityUtil;
+import pers.roinflam.kuvalich.utils.EntityUtil;
+import pers.roinflam.kuvalich.utils.WeaponEventUtil;
+
 import java.util.List;
+import net.minecraft.util.EnumActionResult;
+import pers.roinflam.kuvalich.mc112.attr.Operation;
 
-/**
- * 战旗（Pennant）
- *
- * 武器特性：
- * 1. 被动：32%概率造成2.4倍暴击伤害
- * 2. 主动（右键蓄力2秒+）：
- *    - 向前高速冲锋
- *    - 对12格范围内敌人造成20%当前生命值伤害
- *    - 附加持续4秒流血效果（总伤害=损失生命的25%）
- *    - 冷却时间：10秒
- *
- * 基础属性：
- * - 伤害倍率：80%-120%（95%概率为100%）
- * - 暴击率：32%
- * - 暴击倍率：2.4x
- * - 触发几率：10%
- */
-@Mod.EventBusSubscriber
-public class Pennant extends KuvaWeaponBase {
+@EventBusSubscriber
+public class Pennant extends AbstractKuvaWeapon {
 
-    public Pennant(String name) {
-        super(name);
+    public Pennant(@Nonnull Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -63,141 +49,146 @@ public class Pennant extends KuvaWeaponBase {
         return setBaseWeaponAttribute(itemStack, damage, 0.32, 2.4, 0.10);
     }
 
-    /**
-     * 被动效果：32%概率2.4倍暴击
-     */
-    @SubscribeEvent
-    public static void onLivingHurt(LivingHurtEvent evt) {
-        if (evt.getEntity().world.isRemote) return;
-        if (!(evt.getSource().getImmediateSource() instanceof EntityLivingBase)) return;
+    @SubscribeEvent(order = 3)
+    public static void onLivingHurt(LivingHurtEvent event) {
+        if (event.getEntity().level().isRemote) return;
+        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
 
-        EntityLivingBase attacker = (EntityLivingBase) evt.getSource().getImmediateSource();
-
-        // ✅ 使用工具类检查武器和攻击时机
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
         ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, Pennant.class);
 
         if (weapon != null && RandomUtil.percentageChance(32)) {
-            // 触发额外暴击
-            evt.setAmount(evt.getAmount() * 2.4f);
+            event.setAmount(event.getAmount() * 2.4f);
         }
     }
 
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer playerIn, EnumHand handIn) {
-        ItemStack itemstack = playerIn.getHeldItem(handIn);
-        playerIn.setActiveHand(handIn);
-        return new ActionResult<>(EnumActionResult.SUCCESS, itemstack);
+    public @Nonnull ActionResult<ItemStack> use(@Nonnull World level, @Nonnull EntityPlayer player, @Nonnull EnumHand hand) {
+        ItemStack itemstack = player.getHeldItem(hand);
+        player.startUsingItem(hand);
+        return ActionResult.newResult(EnumActionResult.SUCCESS, itemstack);
     }
 
     @Override
-    public EnumAction getItemUseAction(ItemStack stack) {
+    public @Nonnull EnumAction getUseAnimation(@Nonnull ItemStack stack) {
         return EnumAction.BOW;
     }
 
     @Override
-    public int getMaxItemUseDuration(ItemStack stack) {
+    public int getUseDuration(@Nonnull ItemStack stack) {
         return 72000;
     }
 
-    /**
-     * 主动技能：冲锋突刺
-     * 蓄力2秒后松开，向前冲刺并对范围敌人造成流血
-     */
     @Override
-    public void onPlayerStoppedUsing(ItemStack stack, World worldIn, EntityLivingBase entityLiving, int timeLeft) {
-        if (!(entityLiving instanceof EntityPlayer)) return;
+    public void releaseUsing(@Nonnull ItemStack stack, @Nonnull World level, @Nonnull EntityLivingBase entity, int timeLeft) {
+        if (!(entity instanceof EntityPlayer)) return;
 
-        EntityPlayer player = (EntityPlayer) entityLiving;
-        int chargeTime = (getMaxItemUseDuration(stack) - timeLeft) * 2;
+        EntityPlayer player = (EntityPlayer) entity;
+        int chargeTime = (getUseDuration(stack) - timeLeft) * 2;
 
-        // 至少蓄力2秒（40 ticks）
         if (chargeTime >= 40) {
-            // 向前冲刺
-            double speed = player.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue();
-            player.addVelocity(
-                    player.getLookVec().x * speed * 4.25 * 10,
+            double speed = player.getAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getValue();
+            Vec3d lookVec = player.getLookVec();
+            player.push(
+                    lookVec.x * speed * 4.25 * 10,
                     0,
-                    player.getLookVec().z * speed * 4.25 * 10
+                    lookVec.z * speed * 4.25 * 10
             );
 
-            // 获取范围内敌人
             @Nonnull List<EntityLivingBase> entities = EntityUtil.getNearbyEntities(
                     EntityLivingBase.class, player,
-                    KuvaWeapon.getMagnification(stack, 12, 4),
+                    KuvaWeaponUtil.getMagnification(stack, 12, 4),
                     e -> !e.equals(player)
             );
 
+            int hits = 0;
             for (@Nonnull EntityLivingBase hurter : entities) {
-                // 造成20%当前生命值伤害
-                if (hurter.attackEntityFrom(
-                        DamageSource.causePlayerDamage(player).setDamageBypassesArmor(),
+                // 使用indirectMagic（原版自带无视护甲效果）
+                if (hurter.hurt(
+                        level.damageSources().indirectMagic(player, player),
                         hurter.getHealth() * 0.2f)) {
+                    hits++;
 
-                    // 附加持续流血效果（4秒，每0.25秒触发）
                     new SynchronizationTask(5, 5) {
                         private int tick = 0;
 
                         @Override
                         public void run() {
-                            // 持续4秒（20 ticks）或目标死亡
-                            if (++tick > 20 || hurter.isDead) {
+                            // 修复 3：实体被移除（卸载 / 消失 / 传送走）时也停止，不再对脱离世界的实体扣血
+                            if (++tick > 20 || hurter.isDeadOrDying() || hurter.isRemoved()) {
                                 this.cancel();
                                 return;
                             }
 
-                            // 伤害 = (最大生命-当前生命) * 0.25 / 20
-                            // 前期低，越到后期越高（随损失生命递增）
-                            float damage = KuvaWeapon.getMagnification(stack,
+                            float damage = KuvaWeaponUtil.getMagnification(stack,
                                     (hurter.getMaxHealth() - hurter.getHealth()) * 0.25f / 20);
-                            damage = damage * 0.3f + damage * tick / 10 * 0.7f; // 伤害递增
+                            damage = damage * 0.3f + damage * tick / 10 * 0.7f;
 
-                            // 显示伤害数字（客户端）
-                            double offsetX = (Math.random() - 0.5) * hurter.width;
-                            double offsetY = hurter.height * 0.25 + (Math.random() * hurter.height * 0.75);
-                            double offsetZ = (Math.random() - 0.5) * hurter.width;
-                            Vec3d position = new Vec3d(hurter.posX + offsetX, hurter.posY + offsetY, hurter.posZ + offsetZ);
-
-                            KuvaLich.network.sendTo(
-                                    new DamagePacket(damage, position, DamageInfo.DamageColor.WHITE.getColor()),
-                                    (EntityPlayerMP) player
-                            );
-
-                            // 造成真实伤害
-                            if (hurter.getHealth() - damage * 2 > 0) {
-                                hurter.setHealth(hurter.getHealth() - damage);
+                            // 先扣血、再显示「扣之前 − 扣之后」的实际掉血：
+                            //    Boss 锁血、伤害上限等拦截直接扣血时，数字如实变小或不显示
+                            float healthBefore = hurter.getHealth();
+                            if (healthBefore - damage > 0.01f) {
+                                LivingEntityUtil.damageHealthDirectly(hurter, damage);
                             } else {
-                                EntityLivingUtil.kill(hurter, DamageSource.causePlayerDamage(player).setDamageBypassesArmor());
+                                // 使用indirectMagic
+                                LivingEntityUtil.kill(hurter, level.damageSources().indirectMagic(player, player));
                                 this.cancel();
+                            }
+
+                            // 持续伤害走附加通道限流；直接改血量不经过护盾，因此不带护盾图标
+                            if (player instanceof EntityPlayerMP serverPlayer) {
+                                DamageDisplayTracker.sendDirect(serverPlayer, hurter,
+                                        DamageDisplayTracker.resolveDirectLoss(hurter, healthBefore, damage),
+                                        "§f", "", "", false, DamagePacket.Channel.SECONDARY);
                             }
                         }
                     }.start();
                 }
             }
 
-            // 重置攻击冷却并设置技能CD（10秒）
+            // 冲刺的拖尾、起点地面环，打中了再加冲击环（a = 0 旗帜，b = 打中的个数）
+            KuvaFx.tracking(player, FxId.WEAPON_DASH, 0, hits);
+
             player.resetCooldown();
-            player.getCooldownTracker().setCooldown(stack.getItem(), 200);
-            player.addStat(StatList.DAMAGE_DEALT);
+            player.getCooldownTracker().addCooldown(stack.getItem(), 200);
+            player.awardStat(StatList.ITEM_USED.get(stack.getItem()));
+        }
+    }
+
+    /** 用满这么多 tick 时蓄力正好满（放开时 {@code (用时) * 2 >= 40}） */
+    private static final int CHARGE_FULL_TICKS = 20;
+
+    /**
+     * 蓄满提示：客户端在数到满蓄力的那一 tick 给持有者本人一个小光环和提示音。
+     * 这一 tick 的剩余时长要减一以后才算进放开时的用时，所以看的是第 19 个 tick
+     */
+    @Override
+    public void onUseTick(@Nonnull World level, @Nonnull EntityLivingBase entity, @Nonnull ItemStack stack, int remaining) {
+        if (level.isRemote && getUseDuration(stack) - remaining == CHARGE_FULL_TICKS - 1) {
+            CHARGE_READY_FX.accept(entity);
         }
     }
 
     @Override
     public double getAttackDamageAmount(ItemStack itemStack) {
-        return AttributesUtil.getDamage(KuvaWeapon.getMagnification(itemStack, ModConfig.KUVA_WEAPON.attackDamagePennant));
+        return AttributesUtil.getDamage(KuvaWeaponUtil.getMagnification(itemStack,
+                ModConfig.KUVA_WEAPON.attackDamagePennant.get()));
     }
 
     @Override
     public double getAttackSpeedAmount(ItemStack itemStack) {
-        return AttributesUtil.getDamageSpeed(KuvaWeapon.getMagnification(itemStack, ModConfig.KUVA_WEAPON.attackSpeedPennant, 2));
+        return AttributesUtil.getDamageSpeed(KuvaWeaponUtil.getMagnification(itemStack,
+                ModConfig.KUVA_WEAPON.attackSpeedPennant.get(), 2));
     }
 
     @Override
     public double getMovementSpeedAmount(ItemStack itemStack) {
-        return Math.max(0, KuvaWeapon.getMagnification(itemStack, ModConfig.KUVA_WEAPON.movementSpeedPennant, 2));
+        return Math.max(0, KuvaWeaponUtil.getMagnification(itemStack,
+                ModConfig.KUVA_WEAPON.movementSpeedPennant.get(), 2));
     }
 
     @Override
-    public int getMovementSpeedOperation() {
-        return 2;
+    public Operation getMovementSpeedOperation() {
+        return Operation.MULTIPLY_BASE;
     }
 }

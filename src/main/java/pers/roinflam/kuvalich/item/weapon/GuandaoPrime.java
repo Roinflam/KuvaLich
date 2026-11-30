@@ -1,55 +1,38 @@
 package pers.roinflam.kuvalich.item.weapon;
 
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.ai.attributes.AttributeModifier;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.math.Vec3d;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-
-import pers.roinflam.kuvalich.KuvaLich;
-import pers.roinflam.kuvalich.base.item.KuvaWeaponBase;
+import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
+import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
-import pers.roinflam.kuvalich.init.KuvaLichPotion;
-import pers.roinflam.kuvalich.itemstack.KuvaWeapon;
-import pers.roinflam.kuvalich.network.message.DamagePacket;
-import pers.roinflam.kuvalich.render.damagedisplay.DamageInfo;
-import pers.roinflam.kuvalich.utils.helper.task.SynchronizationTask;
-import pers.roinflam.kuvalich.utils.java.random.RandomUtil;
-import pers.roinflam.kuvalich.utils.util.AttributesUtil;
-import pers.roinflam.kuvalich.utils.util.EntityLivingUtil;
-import pers.roinflam.kuvalich.utils.util.WeaponEventUtil;
+import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributeManager;
+import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributes;
+import pers.roinflam.kuvalich.module.weapon.DamageDisplayTracker;
+import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
+import pers.roinflam.kuvalich.network.packet.DamagePacket;
+import pers.roinflam.kuvalich.utils.SynchronizationTask;
+import pers.roinflam.kuvalich.utils.RandomUtil;
+import pers.roinflam.kuvalich.utils.AttributesUtil;
+import pers.roinflam.kuvalich.utils.LivingEntityUtil;
+import pers.roinflam.kuvalich.utils.WeaponEventUtil;
+
+import javax.annotation.Nonnull;
+import pers.roinflam.kuvalich.mc112.attr.Operation;
 
 /**
- * 关刀Prime（Guandao Prime）
- *
- * 武器特性：
- * 1. 每次攻击获得攻速Buff（持续5秒）
- *    - 每次+5层（从6层开始叠加）
- * 2. 附加持续流血4秒
- *    - 伤害 = (造成伤害 + 目标最大生命2.5%) / 20
- *    - 每0.25秒触发一次
- *
- * 战术思路：
- * - 持续战斗越来越快
- * - 流血伤害对高血量目标有效
- * - 需要持续攻击维持Buff
- *
- * 基础属性：
- * - 伤害倍率：80%-120%（95%概率为100%）
- * - 暴击率：32%
- * - 暴击倍率：2.4x
- * - 触发几率：20%
+ * 关刀Prime（1.20.1版本，使用动态属性系统）
+ * Guandao Prime (1.20.1 version, using dynamic attribute system)
  */
-@Mod.EventBusSubscriber
-public class GuandaoPrime extends KuvaWeaponBase {
+@EventBusSubscriber
+public class GuandaoPrime extends AbstractKuvaWeapon {
 
-    public GuandaoPrime(String name) {
-        super(name);
+    public GuandaoPrime(@Nonnull Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -58,65 +41,60 @@ public class GuandaoPrime extends KuvaWeaponBase {
         return setBaseWeaponAttribute(itemStack, damage, 0.32, 2.4, 0.20);
     }
 
-    /**
-     * 叠加攻速Buff + 流血效果
-     */
-    @SubscribeEvent
-    public static void onLivingDamage(LivingDamageEvent evt) {
-        if (evt.getEntity().world.isRemote) return;
-        if (!(evt.getSource().getImmediateSource() instanceof EntityLivingBase)) return;
+    @SubscribeEvent(order = 4)
+    public static void onLivingDamage(LivingDamageEvent.Pre event) {
+        if (event.getEntity().level().isRemote) return;
+        if (!(event.getSource().getEntity() instanceof EntityLivingBase)) return;
 
-        EntityLivingBase hurter = evt.getEntityLiving();
-        EntityLivingBase attacker = (EntityLivingBase) evt.getSource().getImmediateSource();
+        EntityLivingBase hurter = event.getEntity();
+        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getEntity();
 
         ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, GuandaoPrime.class);
 
         if (weapon != null) {
-            // 叠加攻速Buff（+5层）
-            PotionEffect existingEffect = attacker.getActivePotionEffect(KuvaLichPotion.GUANDAO_PRIME);
-            int currentLevel = existingEffect != null ? existingEffect.getAmplifier() : 5;  // 默认6层（索引5）
+            // 替换为动态属性系统（简化处理）
+            int currentLevel = DynamicAttributeManager.has(attacker, DynamicAttributes.GUANDAO_PRIME)
+                    ? 10
+                    : 5;
 
-            attacker.addPotionEffect(new PotionEffect(
-                    KuvaLichPotion.GUANDAO_PRIME,
-                    (int) KuvaWeapon.getMagnification(weapon, 100),  // 持续5秒
-                    currentLevel + 5  // +5层
-            ));
+            DynamicAttributeManager.apply(
+                    attacker,
+                    DynamicAttributes.GUANDAO_PRIME.createInstance(
+                            (int) KuvaWeaponUtil.getMagnification(weapon, 100),
+                            currentLevel + 5
+                    )
+            );
 
-            // 持续流血效果
-            float baseDamage = evt.getAmount();
+            float baseDamage = event.getAmount();
             float maxHealthDamage = hurter.getMaxHealth() * 0.025f;
-            float dotDamage = KuvaWeapon.getMagnification(weapon, (baseDamage + maxHealthDamage) / 20);
+            float dotDamage = KuvaWeaponUtil.getMagnification(weapon, (baseDamage + maxHealthDamage) / 20);
 
             new SynchronizationTask(5, 5) {
                 private int tick = 0;
 
                 @Override
                 public void run() {
-                    // 持续4秒（20次）或目标死亡
-                    if (++tick > 20 || hurter.isDead) {
+                    // 修复 3：实体被移除（卸载 / 消失 / 传送走）时也停止，不再对脱离世界的实体扣血
+                    if (++tick > 20 || hurter.isDeadOrDying() || hurter.isRemoved()) {
                         this.cancel();
                         return;
                     }
 
-                    // 显示伤害数字（仅客户端）
-                    if (attacker instanceof EntityPlayer) {
-                        double offsetX = (Math.random() - 0.5) * hurter.width;
-                        double offsetY = hurter.height * 0.25 + (Math.random() * hurter.height * 0.75);
-                        double offsetZ = (Math.random() - 0.5) * hurter.width;
-                        Vec3d position = new Vec3d(hurter.posX + offsetX, hurter.posY + offsetY, hurter.posZ + offsetZ);
-
-                        KuvaLich.network.sendTo(
-                                new DamagePacket(dotDamage, position, DamageInfo.DamageColor.WHITE.getColor()),
-                                (EntityPlayerMP) attacker
-                        );
+                    // 先扣血、再显示「扣之前 − 扣之后」的实际掉血：
+                    //    Boss 锁血、伤害上限等拦截直接扣血时，数字如实变小或不显示
+                    float healthBefore = hurter.getHealth();
+                    if (healthBefore - dotDamage > 0.01f) {
+                        LivingEntityUtil.damageHealthDirectly(hurter, dotDamage);
+                    } else {
+                        LivingEntityUtil.kill(hurter, attacker.level().damageSources().indirectMagic(attacker, attacker));
+                        this.cancel();
                     }
 
-                    // 造成持续伤害
-                    if (hurter.getHealth() - dotDamage * 2 > 0) {
-                        hurter.setHealth(hurter.getHealth() - dotDamage);
-                    } else {
-                        EntityLivingUtil.kill(hurter, DamageSource.causeMobDamage(attacker).setDamageBypassesArmor());
-                        this.cancel();
+                    // 持续伤害走附加通道限流；直接改血量不经过护盾，因此不带护盾图标
+                    if (attacker instanceof EntityPlayerMP serverPlayer) {
+                        DamageDisplayTracker.sendDirect(serverPlayer, hurter,
+                                DamageDisplayTracker.resolveDirectLoss(hurter, healthBefore, dotDamage),
+                                "§f", "", "", false, DamagePacket.Channel.SECONDARY);
                     }
                 }
             }.start();
@@ -125,21 +103,24 @@ public class GuandaoPrime extends KuvaWeaponBase {
 
     @Override
     public double getAttackDamageAmount(ItemStack itemStack) {
-        return AttributesUtil.getDamage(KuvaWeapon.getMagnification(itemStack, ModConfig.KUVA_WEAPON.attackDamageGuandaoPrime, 2));
+        return AttributesUtil.getDamage(KuvaWeaponUtil.getMagnification(itemStack,
+                ModConfig.KUVA_WEAPON.attackDamageGuandaoPrime.get(), 2));
     }
 
     @Override
     public double getAttackSpeedAmount(ItemStack itemStack) {
-        return AttributesUtil.getDamageSpeed(KuvaWeapon.getMagnification(itemStack, ModConfig.KUVA_WEAPON.attackSpeedGuandaoPrime));
+        return AttributesUtil.getDamageSpeed(KuvaWeaponUtil.getMagnification(itemStack,
+                ModConfig.KUVA_WEAPON.attackSpeedGuandaoPrime.get()));
     }
 
     @Override
     public double getMovementSpeedAmount(ItemStack itemStack) {
-        return Math.max(0, KuvaWeapon.getMagnification(itemStack, ModConfig.KUVA_WEAPON.movementSpeedGuandaoPrime));
+        return Math.max(0, KuvaWeaponUtil.getMagnification(itemStack,
+                ModConfig.KUVA_WEAPON.movementSpeedGuandaoPrime.get()));
     }
 
     @Override
-    public int getMovementSpeedOperation() {
-        return 2;
+    public Operation getMovementSpeedOperation() {
+        return Operation.MULTIPLY_BASE;
     }
 }
