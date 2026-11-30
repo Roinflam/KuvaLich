@@ -5,6 +5,7 @@ import net.minecraft.nbt.NBTBase;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.MutableComponent;
 import pers.roinflam.kuvalich.mc112.text.TextColor;
+import pers.roinflam.kuvalich.mc112.text.TextLanguage;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.EnumRarity;
@@ -262,5 +263,10 @@ public class EphemeraItem extends Item {
     @Override
     public @Nonnull EnumRarity getRarity(@Nonnull ItemStack stack) {
         return EnumRarity.EPIC;
+    }
+
+    @Override
+    public @Nonnull String getItemStackDisplayName(@Nonnull ItemStack stack) {
+        return TextLanguage.getOrDefault(getUnlocalizedName(stack)).trim();
     }
 }
