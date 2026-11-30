@@ -7,7 +7,8 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.client.renderer.RenderType;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
@@ -105,15 +106,15 @@ public final class LichEdgePulse {
 
     private static void scanWild(Minecraft mc, EntityPlayerSP player, long now) {
         double best = -1.0D;
-        for (Entity e : mc.world.entitiesForRendering()) {
+        for (Entity e : mc.world.loadedEntityList) {
             if (!(e instanceof KuvaMasterEntity lich) || !lich.isWild() || !lich.isEntityAlive()) {
                 continue;
             }
-            int id = lich.getId();
+            int id = lich.getEntityId();
             if (NOTICED.contains(id)) {
                 continue;
             }
-            double d = lich.distanceTo(player);
+            double d = lich.getDistance(player);
             if (d > WILD_RANGE) {
                 continue;
             }
@@ -140,24 +141,24 @@ public final class LichEdgePulse {
     /** 在不在画面里、有没有被方块挡住 */
     private static boolean inView(Minecraft mc, EntityPlayerSP player, Entity e) {
         Vec3d eye = player.getPositionEyes(1.0F);
-        Vec3d to = e.position().add(0.0D, e.height * 0.6D, 0.0D).subtract(eye);
-        double len = to.length();
+        Vec3d to = e.getPositionVector().addVector(0.0D, e.height * 0.6D, 0.0D).subtract(eye);
+        double len = to.lengthVector();
         if (len < 1.0E-3D) {
             return true;
         }
-        Vec3d fwd = player.getViewVector(1.0F);
+        Vec3d fwd = player.getLook(1.0F);
         double z = to.dotProduct(fwd);
         if (z <= 0.0D) {
             return false;
         }
-        Vec3d right = fwd.cross(new Vec3d(0.0D, 1.0D, 0.0D));
+        Vec3d right = fwd.crossProduct(new Vec3d(0.0D, 1.0D, 0.0D));
         if (right.lengthSquared() < 1.0E-6D) {
             right = new Vec3d(1.0D, 0.0D, 0.0D);
         }
         right = right.normalize();
-        Vec3d up = right.cross(fwd).normalize();
-        double vHalf = Math.toRadians(mc.gameSettings.fov().get() * 0.5D);
-        double aspect = mc.getWindow().getWidth() / (double) Math.max(1, mc.getWindow().getHeight());
+        Vec3d up = right.crossProduct(fwd).normalize();
+        double vHalf = Math.toRadians(mc.gameSettings.fovSetting * 0.5D);
+        double aspect = Window.get().getWidth() / (double) Math.max(1, Window.get().getHeight());
         double hHalf = Math.atan(Math.tan(vHalf) * aspect);
         // 包围盒有宽度，视角边缘放宽一点
         double margin = Math.atan2(e.width, len);
@@ -242,8 +243,8 @@ public final class LichEdgePulse {
 
     @SubscribeEvent(order = 8)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
-        if (event.getLevel().isClientSide()) {
-            int id = event.getEntity().getId();
+        if (event.getLevel().isRemote) {
+            int id = event.getEntity().getEntityId();
             FIRST_SEEN_NEAR.remove(id);
             NOTICED.remove(id);
         }

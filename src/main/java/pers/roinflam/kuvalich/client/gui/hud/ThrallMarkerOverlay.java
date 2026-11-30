@@ -98,11 +98,11 @@ public final class ThrallMarkerOverlay {
         }
         // 按距离插入排序，只留最近的 12 只
         int n = 0;
-        for (Entity e : mc.world.entitiesForRendering()) {
+        for (Entity e : mc.world.loadedEntityList) {
             if (!(e instanceof KuvaSlaveEntity) || !e.isEntityAlive()) {
                 continue;
             }
-            double d = e.distanceTo(player);
+            double d = e.getDistance(player);
             if (d > RANGE) {
                 continue;
             }
@@ -118,14 +118,14 @@ public final class ThrallMarkerOverlay {
                 IDS[i] = IDS[i - 1];
                 DIST[i] = DIST[i - 1];
             }
-            IDS[at] = e.getId();
+            IDS[at] = e.getEntityId();
             DIST[at] = d;
             if (n < MAX_MARKERS) {
                 n++;
             }
         }
         for (int i = 0; i < n; i++) {
-            Entity e = mc.world.getEntity(IDS[i]);
+            Entity e = mc.world.getEntityByID(IDS[i]);
             VISIBLE[i] = e != null && player.canEntityBeSeen(e);
         }
         count = n;
@@ -145,8 +145,8 @@ public final class ThrallMarkerOverlay {
         if (mc.world == null || mc.player == null) {
             return;
         }
-        Font font = mc.font;
-        String lang = mc.getLanguageManager().getSelected();
+        Font font = Font.get();
+        String lang = mc.getLanguageManager().getCurrentLanguage().getLanguageCode();
         if (!lang.equals(textLang)) {
             textLang = lang;
             Arrays.fill(DIST_TEXT, null);
@@ -160,7 +160,7 @@ public final class ThrallMarkerOverlay {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         for (int i = 0; i < count; i++) {
-            Entity e = mc.world.getEntity(IDS[i]);
+            Entity e = mc.world.getEntityByID(IDS[i]);
             if (e == null || !e.isEntityAlive()) {
                 continue;
             }
@@ -168,9 +168,9 @@ public final class ThrallMarkerOverlay {
             if (fade <= 0.02F) {
                 continue;
             }
-            double x = Mth.lerp(partialTick, e.prevPosX, e.getX());
-            double y = Mth.lerp(partialTick, e.prevPosY, e.getY()) + e.height + HEAD_GAP;
-            double z = Mth.lerp(partialTick, e.prevPosZ, e.getZ());
+            double x = Mth.lerp(partialTick, e.prevPosX, e.posX);
+            double y = Mth.lerp(partialTick, e.prevPosY, e.posY) + e.height + HEAD_GAP;
+            double z = Mth.lerp(partialTick, e.prevPosZ, e.posZ);
             SCRATCH.set((float) (x - camX), (float) (y - camY), (float) (z - camZ), 1.0F);
             VIEW.transform(SCRATCH);
             PROJ.transform(SCRATCH);
@@ -192,10 +192,10 @@ public final class ThrallMarkerOverlay {
             g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
             g.pose().popPose();
 
-            int meters = (int) Math.min(DIST_TEXT.length - 1, Math.round(e.distanceTo(mc.player)));
+            int meters = (int) Math.min(DIST_TEXT.length - 1, Math.round(e.getDistance(mc.player)));
             String text = DIST_TEXT[meters];
             if (text == null) {
-                text = I18n.get("kuvalich.marker.distance", meters);
+                text = I18n.format("kuvalich.marker.distance", meters);
                 DIST_TEXT[meters] = text;
             }
             int alphaByte = Math.max(4, Math.round(a * 255.0F));

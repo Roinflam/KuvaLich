@@ -2,16 +2,15 @@ package pers.roinflam.kuvalich.client.gui.hud;
 
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
+import pers.roinflam.kuvalich.mc112.render.BufferUploader;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.VertexFormat;
+import pers.roinflam.kuvalich.mc112.render.Tesselator;
+import pers.roinflam.kuvalich.mc112.render.Mode;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import pers.roinflam.kuvalich.mc112.gui.Screen;
-import net.minecraft.client.renderer.EntityRenderer;
-import net.minecraft.locale.Language;
+import net.minecraft.client.gui.GuiScreen;
+import pers.roinflam.kuvalich.mc112.text.TextLanguage;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import pers.roinflam.kuvalich.mc112.math.Mth;
@@ -491,7 +490,7 @@ public final class DecryptionHudOverlay {
         if (!CUR.live && !OLD.live) {
             return;
         }
-        if (mc.gameSettings.hideGui || MercyClient.hidesHud() || archiveOpen(mc.screen)) {
+        if (mc.gameSettings.hideGUI || MercyClient.hidesHud() || archiveOpen(mc.currentScreen)) {
             return;
         }
         if (debugHold && CUR.live) {
@@ -506,10 +505,10 @@ public final class DecryptionHudOverlay {
         float lw = GuiShapes.pixels(g, GuiShapes.lineWidthPx());
 
         if (OLD.live) {
-            drawPanel(g, mc.font, OLD, now, cx, cy, a, width, height, lw);
+            drawPanel(g, Font.get(), OLD, now, cx, cy, a, width, height, lw);
         }
         if (CUR.live) {
-            drawPanel(g, mc.font, CUR, now, cx, cy, a, width, height, lw);
+            drawPanel(g, Font.get(), CUR, now, cx, cy, a, width, height, lw);
         }
         g.flush();
         RenderSystem.disableBlend();
@@ -800,7 +799,7 @@ public final class DecryptionHudOverlay {
     // ==================== 文字 ====================
 
     private static String label(String key) {
-        return Language.getInstance().getOrDefault(key);
+        return TextLanguage.getOrDefault(key);
     }
 
     /**
@@ -897,10 +896,9 @@ public final class DecryptionHudOverlay {
         int r = (rgb >> 16) & 255, gr = (rgb >> 8) & 255, b = rgb & 255;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(EntityRenderer::getPositionColorTexShader);
         RenderSystem.setShaderTexture(0, tex);
-        BufferBuilder buf = Tessellator.getInstance().getBuilder();
-        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_COLOR_TEX);
+        BufferBuilder buf = Tesselator.getInstance().getBuilder();
+        buf.begin(Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
         buf.vertex(m, x0, y0, 0.0F).color(r, gr, b, a).uv(0.0F, 0.0F).endVertex();
         buf.vertex(m, x0, y1, 0.0F).color(r, gr, b, a).uv(0.0F, 1.0F).endVertex();
         buf.vertex(m, x1, y1, 0.0F).color(r, gr, b, a).uv(1.0F, 1.0F).endVertex();
@@ -912,7 +910,7 @@ public final class DecryptionHudOverlay {
     // ==================== 其他 ====================
 
     /** 档案开着时 HUD 不画（档案自己会显示三枚密语） */
-    private static boolean archiveOpen(Screen screen) {
+    private static boolean archiveOpen(GuiScreen screen) {
         return screen instanceof LichArchiveScreen;
     }
 

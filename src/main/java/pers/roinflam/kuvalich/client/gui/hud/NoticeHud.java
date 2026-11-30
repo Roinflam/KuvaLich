@@ -2,15 +2,17 @@ package pers.roinflam.kuvalich.client.gui.hud;
 
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
-import net.minecraft.client.Camera;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
+import pers.roinflam.kuvalich.mc112.gui.Window;
+import net.minecraft.util.text.ChatType;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.Style;
 import pers.roinflam.kuvalich.mc112.text.TextColor;
 import net.minecraft.util.ResourceLocation;
-import pers.roinflam.kuvalich.mc112.gui.FormattedCharSequence;
+import pers.roinflam.kuvalich.mc112.text.FormattedCharSequence;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.world.World;
 import net.minecraft.util.math.Vec3d;
@@ -235,7 +237,7 @@ public final class NoticeHud {
         Minecraft mc = Minecraft.getMinecraft();
         if (!EffectsDisplayConfig.hudNotices()) {
             Component line = PlayerFeedback.translate(p.rgb, p.key, (Object[]) p.args);
-            mc.getChatListener().handleSystemMessage(line, !p.isChat());
+            mc.ingameGUI.addChatMessage(p.isChat() ? ChatType.SYSTEM : ChatType.GAME_INFO, line.toVanilla());
             return;
         }
         push(p.rgb, p.isChat(), p.key, p.args);
@@ -255,7 +257,7 @@ public final class NoticeHud {
             colored[i] = PlayerFeedback.value(args[i], valueRgb);
         }
         Component line = Component.translatable(key, colored);
-        Entry e = build(mc.font, line, type, milestone);
+        Entry e = build(Font.get(), line, type, milestone);
         if (e == null) {
             return;
         }
@@ -502,7 +504,7 @@ public final class NoticeHud {
             clear();
             return;
         }
-        if (level == null || mc.player == null || mc.gameSettings.hideGui || mc.screen != null || MercyClient.isActive()) {
+        if (level == null || mc.player == null || mc.gameSettings.hideGUI || mc.currentScreen != null || MercyClient.isActive()) {
             // 盖着、藏着、处决中：不画，时间也停住
             hidden = true;
             return;
@@ -566,7 +568,7 @@ public final class NoticeHud {
         g.pose().translate(0.0F, 0.0F, ABOVE_CHAT_Z);
         for (Entry e : SHOWN) {
             int x0 = NoticeLayout.boxLeft(width, e.boxW) + Math.round(shift);
-            drawEntry(g, mc.font, e, x0, Math.round(e.y), global, lwPx);
+            drawEntry(g, Font.get(), e, x0, Math.round(e.y), global, lwPx);
         }
         g.pose().popPose();
         g.flush();
@@ -699,7 +701,7 @@ public final class NoticeHud {
         }
 
         // ---- 框线 ----
-        float g1 = (float) Minecraft.getMinecraft().getWindow().getGuiScale();
+        float g1 = (float) Window.get().getGuiScale();
         float off = (lwPx & 1) == 1 ? 0.5F / g1 : 0.0F;
         float lw = GuiShapes.pixels(g, lwPx);
         int dim = GuiShapes.argb(e.line, (e.milestone ? DIM_A_MILESTONE : DIM_A) * plateK);
