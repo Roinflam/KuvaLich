@@ -97,7 +97,7 @@ public final class RequiemMenuLogoutGuard {
             }
             try {
                 returnCarriedAndClose(player);
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | LinkageError e) {
                 LogUtil.error("关服前关闭 " + player.getGameProfile().getName() + " 的安魂界面出错", e);
             }
         }
