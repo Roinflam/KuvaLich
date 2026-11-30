@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.mercy;
 
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.text.TextFormatting;
 import pers.roinflam.kuvalich.mc112.gui.Window;
@@ -262,7 +263,7 @@ public final class MercyPrompt {
                 while (k.isPressed()) {
                     // 这一下是处决，不给同键的别的按键
                 }
-                MercyClient.unpress(k);
+                Keys.unpress(k);
             }
         }
     }
@@ -443,7 +444,7 @@ public final class MercyPrompt {
             return;
         }
         for (int i = 0; i < presses; i++) {
-            long now = millis();
+            long now = Ui.millis();
             if (now - SENT[sentIdx] < 1000L) {
                 break;
             }
@@ -964,9 +965,5 @@ public final class MercyPrompt {
 
     static boolean selectedOwn() {
         return selectedOwn;
-    }
-
-    private static long millis() {
-        return Minecraft.getSystemTime();
     }
 }

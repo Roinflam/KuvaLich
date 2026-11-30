@@ -1,5 +1,7 @@
 package pers.roinflam.kuvalich.client.lich;
 
+import pers.roinflam.kuvalich.mc112.util.ResourceLocations;
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import net.minecraft.util.text.TextFormatting;
@@ -233,7 +235,7 @@ public class LichArchiveScreen extends Screen {
         }
         started = true;
         openClock = KuvaFxDirector.clockMs();
-        long real = millis();
+        long real = Ui.millis();
         boolean reopen = real - lastCloseMs < QUICK_REOPEN_MS;
         quick = !EffectsDisplayConfig.archiveIntro() || reopen;
         if (demo == null) {
@@ -250,7 +252,7 @@ public class LichArchiveScreen extends Screen {
             onClose();
             return;
         }
-        long real = millis();
+        long real = Ui.millis();
         if (demo == null && real >= nextRefreshMs) {
             nextRefreshMs = real + REFRESH_MS;
             ClientLichArchive.request();
@@ -259,7 +261,7 @@ public class LichArchiveScreen extends Screen {
 
     @Override
     public void removed() {
-        lastCloseMs = millis();
+        lastCloseMs = Ui.millis();
         if (ambience != null) {
             ambience.fadeOut(300);
             ambience = null;
@@ -270,29 +272,20 @@ public class LichArchiveScreen extends Screen {
         }
     }
 
-    /** 1.20.1 {@code KeyMapping.matches}：只比键，不看冲突环境和修饰键；1.12.2 按键绑的是 LWJGL 键码 */
-    private static boolean archiveKey(int scanCode) {
-        return scanCode != 0 && KuvaKeyMappings.ARCHIVE.getKeyCode() == scanCode;
-    }
-
-    private static long millis() {
-        return Minecraft.getSystemTime();
-    }
-
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         // 「查看全部」开着时 Esc、档案键都只关它，档案留着
-        if (dossier.takenOpen && (keyCode == Keys.KEY_ESCAPE || archiveKey(scanCode))) {
+        if (dossier.takenOpen && (keyCode == Keys.KEY_ESCAPE || Keys.matches(KuvaKeyMappings.ARCHIVE, keyCode, scanCode))) {
             dossier.closeTaken();
             click();
             return true;
         }
-        if (dossier.rosterOpen && (keyCode == Keys.KEY_ESCAPE || archiveKey(scanCode))) {
+        if (dossier.rosterOpen && (keyCode == Keys.KEY_ESCAPE || Keys.matches(KuvaKeyMappings.ARCHIVE, keyCode, scanCode))) {
             dossier.closeRoster();
             click();
             return true;
         }
-        if (archiveKey(scanCode)) {
+        if (Keys.matches(KuvaKeyMappings.ARCHIVE, keyCode, scanCode)) {
             onClose();
             return true;
         }
@@ -767,17 +760,9 @@ public class LichArchiveScreen extends Screen {
     }
 
     /** 1.20.1 {@code ResourceLocation.tryParse}；1.12.2 的构造不校验字符，不会失败 */
-    @Nullable
-    private static ResourceLocation tryParse(String id) {
-        try {
-            return new ResourceLocation(id);
-        } catch (RuntimeException e) {
-            return null;
-        }
-    }
 
     static String biomeName(String id) {
-        ResourceLocation rl = tryParse(id);
+        ResourceLocation rl = ResourceLocations.tryParse(id);
         if (rl == null) {
             return id;
         }
@@ -786,7 +771,7 @@ public class LichArchiveScreen extends Screen {
     }
 
     static String dimName(String id) {
-        ResourceLocation rl = tryParse(id);
+        ResourceLocation rl = ResourceLocations.tryParse(id);
         if (rl == null) {
             return id;
         }

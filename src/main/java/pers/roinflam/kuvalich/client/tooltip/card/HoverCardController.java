@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.tooltip.card;
 
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiContainer;
@@ -157,7 +158,7 @@ public final class HoverCardController {
             closing.clear();
             return;
         }
-        long now = millis();
+        long now = Ui.millis();
         double mx = mouseGuiX(mc), my = mouseGuiY(mc);
 
         // 格子里的东西变了（被拿走、换了一张）就直接撤掉，不演收起
@@ -242,10 +243,6 @@ public final class HoverCardController {
         return (w.getScreenHeight() - 1 - Mouse.getY()) * (double) w.getGuiScaledHeight() / w.getScreenHeight();
     }
 
-    // 1.12.2 没有 Util.getMillis
-    private static long millis() {
-        return Minecraft.getSystemTime();
-    }
 
     // ---------------------------------------------------------------- 位置与判定范围（界面像素）
 
@@ -255,7 +252,7 @@ public final class HoverCardController {
         int base = Window.get().calculateScale(0, mc.gameSettings.forceUnicodeFont);
         int size = HoverCardConfig.sizePercent();
         // 资源重载途中量到的可能还是旧字体，没加载上的过一会儿再量一次
-        long now = millis();
+        long now = Ui.millis();
         if (fontsOk == null || (!fontsOk && now - fontsCheckedAt > 2000)) {
             fontsOk = CardFonts.available();
             fontsCheckedAt = now;
@@ -328,7 +325,7 @@ public final class HoverCardController {
         if (screen == null || event.getScreen() != screen || (cur == null && closing.isEmpty())) {
             return;
         }
-        long now = millis();
+        long now = Ui.millis();
         float dt = lastFrame == 0 ? 16 : Math.min(100, now - lastFrame);
         lastFrame = now;
         Minecraft mc = Minecraft.getMinecraft();

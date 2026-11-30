@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.gui.screens.inventory;
 
+import pers.roinflam.kuvalich.mc112.text.ItemNames;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
@@ -1608,8 +1609,7 @@ public abstract class ArmoryPageScreen<M extends Container> extends ArchivePageS
 
     /** 物品名去掉颜色代码（未揭示模组的名字里带着 §d 这类） */
     protected static String plainName(ItemStack st) {
-        String s = TextFormatting.getTextWithoutFormattingCodes(st.getDisplayName());
-        return s == null ? "" : s;
+        return ItemNames.plainName(st);
     }
 
     protected static int rarityColor(ItemStack st) {

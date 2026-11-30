@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.gui.screens.inventory;
 
+import pers.roinflam.kuvalich.mc112.text.ItemNames;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.MutableComponent;
@@ -558,7 +559,7 @@ public class RequiemEvolveScreen extends ForgePageScreen<RequiemEvolveMenu> {
             head += " · " + tr("kuvalich.evolve.preview");
         }
         out.add(new Line(head, resultRgb, 1.0F, 2));
-        out.add(new Line(typed(RivenCompare.plainName(res), resultAge()), FxPalette.BONE, 1.0F, 4));
+        out.add(new Line(typed(ItemNames.plainName(res), resultAge()), FxPalette.BONE, 1.0F, 4));
         switch (op) {
             case FUSION -> {
                 if (!in.isEmpty()) {

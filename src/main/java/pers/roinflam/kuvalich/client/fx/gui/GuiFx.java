@@ -1,8 +1,8 @@
 package pers.roinflam.kuvalich.client.fx.gui;
 
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.render.VertexConsumer;
-import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import pers.roinflam.kuvalich.mc112.render.RenderType;
@@ -151,7 +151,7 @@ public final class GuiFx {
         if (count == 0) {
             return;
         }
-        long now = millis();
+        long now = Ui.millis();
         compact(now);
         if (count == 0) {
             return;
@@ -658,7 +658,7 @@ public final class GuiFx {
         }
         int i = count++;
         kind[i] = k;
-        start[i] = millis() + Math.max(0, delayMs);
+        start[i] = Ui.millis() + Math.max(0, delayMs);
         dur[i] = Math.max(1, durMs);
         ax[i] = 0.0F;
         ay[i] = 0.0F;
@@ -1142,8 +1142,4 @@ public final class GuiFx {
         KuvaSoundPlayer.play(KuvaSoundPlayer.ui(ev, vol, pitch), Math.round(delayMs / 50.0F));
     }
 
-    // 1.12.2 没有 Util.getMillis，用同样单调的系统毫秒钟
-    private static long millis() {
-        return Minecraft.getSystemTime();
-    }
 }

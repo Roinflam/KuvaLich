@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.fx.script;
 
+import pers.roinflam.kuvalich.mc112.math.Vec3s;
 import pers.roinflam.kuvalich.mc112.math.Vector3f;
 import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.Minecraft;
@@ -158,8 +159,8 @@ public final class CombatFx {
     /** 三档的小闪：白芯 0.2 格、2 tick，加相机平面里四道短星芒（白热 → 暴击红，长 0.25，3 tick）；5 个粒子，无几何 */
     private static void redFlash(Vec3d hit) {
         Camera cam = KuvaFxDirector.camera();
-        Vec3d left = cam != null ? vec(cam.getLeftVector()) : new Vec3d(1.0D, 0.0D, 0.0D);
-        Vec3d up = cam != null ? vec(cam.getUpVector()) : new Vec3d(0.0D, 1.0D, 0.0D);
+        Vec3d left = cam != null ? Vec3s.of(cam.getLeftVector()) : new Vec3d(1.0D, 0.0D, 0.0D);
+        Vec3d up = cam != null ? Vec3s.of(cam.getUpVector()) : new Vec3d(0.0D, 1.0D, 0.0D);
         KuvaParticles.glow(hit.x, hit.y, hit.z).color(FxPalette.CRIT_3_CORE).alpha(1.0F).size(0.2F, 0.14F)
                 .sizeCurve(FxCurve.OUT_CUBIC).life(2).spawn();
         double off = RANDOM.nextDouble() * Math.PI * 0.5D;
@@ -198,9 +199,5 @@ public final class CombatFx {
     /** 冲刺武器 */
     public static void dash(KuvaFxPacket p) {
         WarframeFx.dash(p);
-    }
-
-    private static Vec3d vec(Vector3f v) {
-        return new Vec3d(v.x(), v.y(), v.z());
     }
 }

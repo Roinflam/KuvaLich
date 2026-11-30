@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.gui.requiem;
 
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import net.minecraft.client.renderer.GlStateManager;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
@@ -210,7 +211,7 @@ public final class RequiemSigils {
     public static void drawLayers(GuiGraphics g, int cardId, float cx, float cy, float size,
                                   int fillArgb, int haloArgb, int glowArgb, int lineArgb) {
         if (cardId == OULL_ID) {
-            long t = millis() % ((long) OULL_PERIOD_MS * CARD_COUNT);
+            long t = Ui.millis() % ((long) OULL_PERIOD_MS * CARD_COUNT);
             int frame = (int) (t / OULL_PERIOD_MS);
             int next = (frame + 1) % CARD_COUNT;
             int into = (int) (t % OULL_PERIOD_MS) - OULL_HOLD_MS;
@@ -275,10 +276,6 @@ public final class RequiemSigils {
         RenderSystem.enableCull();
     }
 
-    // 1.12.2 没有 Util.getMillis
-    private static long millis() {
-        return Minecraft.getSystemTime();
-    }
 
     private static void glowBlend(boolean additive) {
         if (additive) {

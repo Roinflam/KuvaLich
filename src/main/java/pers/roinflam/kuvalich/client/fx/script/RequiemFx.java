@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.fx.script;
 
+import pers.roinflam.kuvalich.mc112.math.Vec3s;
 import pers.roinflam.kuvalich.mc112.math.Vector3f;
 import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.Minecraft;
@@ -82,8 +83,8 @@ public final class RequiemFx {
         Vec3d core = chest.add(toCam.scale(width * 0.5D));
 
         // 90°、210°、330°：I 顶、II 左下、III 右下
-        Vec3d right = cam != null ? vec(cam.getLeftVector()).scale(-1.0D) : new Vec3d(1.0D, 0.0D, 0.0D);
-        Vec3d up = cam != null ? vec(cam.getUpVector()) : new Vec3d(0.0D, 1.0D, 0.0D);
+        Vec3d right = cam != null ? Vec3s.of(cam.getLeftVector()).scale(-1.0D) : new Vec3d(1.0D, 0.0D, 0.0D);
+        Vec3d up = cam != null ? Vec3s.of(cam.getUpVector()) : new Vec3d(0.0D, 1.0D, 0.0D);
         Vec3d[] glyph = new Vec3d[3];
         for (int i = 0; i < 3; i++) {
             double a = Math.toRadians(90.0D + 120.0D * i);
@@ -490,9 +491,5 @@ public final class RequiemFx {
 
     /** 谜语解全：演出全在解密 HUD 里（滑入、三格一起揭示），世界里不加东西 */
     public static void riddleSolved(KuvaFxPacket p) {
-    }
-
-    private static Vec3d vec(Vector3f v) {
-        return new Vec3d(v.x(), v.y(), v.z());
     }
 }

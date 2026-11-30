@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.gui.screens.inventory;
 
+import pers.roinflam.kuvalich.mc112.text.ItemNames;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.MutableComponent;
@@ -347,16 +348,16 @@ public class RequiemRecastScreen extends ForgePageScreen<RequiemRecastMenu> {
             if (decompose) {
                 int src = ForgeOpClassifier.singleModuleInput(menu);
                 out.add(new Line(tr("kuvalich.recast.decompose"), FxPalette.TEXT_MID, 1.0F, 2));
-                out.add(new Line(typed(RivenCompare.plainName(res) + " ×" + res.getCount(), r), ENDO, 1.0F, 4));
+                out.add(new Line(typed(ItemNames.plainName(res) + " ×" + res.getCount(), r), ENDO, 1.0F, 4));
                 if (src >= 0) {
-                    out.add(new Line(tr("kuvalich.recast.decompose.from", RivenCompare.plainName(menu.getSlot(src).getStack())),
+                    out.add(new Line(tr("kuvalich.recast.decompose.from", ItemNames.plainName(menu.getSlot(src).getStack())),
                             KuvaPalette.MUTED, 0.85F, 4));
                 }
                 out.add(new Line(tr("kuvalich.recast.decompose.warn"), FxPalette.KUVA, 0.9F, 3));
                 out.add(new Line(tr("kuvalich.recast.decompose.cancel"), FxPalette.ASH, 0.6F, 0));
             } else {
                 out.add(new Line(tr("kuvalich.recast.done"), FxPalette.TEXT_MID, 1.0F, 2));
-                out.add(new Line(typed(RivenCompare.plainName(res), r), resultRgb, 1.0F, 4));
+                out.add(new Line(typed(ItemNames.plainName(res), r), resultRgb, 1.0F, 4));
                 if (res.getItem() instanceof AbstractRequiemCard) {
                     out.add(new Line(tr("kuvalich.recast.done.card"), KuvaPalette.MUTED, 0.85F, 3));
                 } else {

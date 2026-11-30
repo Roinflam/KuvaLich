@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.fx;
 
+import pers.roinflam.kuvalich.mc112.math.Vec3s;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.render.VertexConsumer;
@@ -155,9 +156,9 @@ public final class KuvaFxGeometry {
         ctx.cx = cp.x;
         ctx.cy = cp.y;
         ctx.cz = cp.z;
-        ctx.left = vec(cam.getLeftVector());
-        ctx.up = vec(cam.getUpVector());
-        ctx.look = vec(cam.getLookVector());
+        ctx.left = Vec3s.of(cam.getLeftVector());
+        ctx.up = Vec3s.of(cam.getUpVector());
+        ctx.look = Vec3s.of(cam.getLookVector());
         ctx.pt = event.getPartialTick();
         ctx.alphaMul = additive ? 1.0F : 1.3F;
         ctx.now = now;
@@ -193,10 +194,6 @@ public final class KuvaFxGeometry {
     }
 
     // ==================== 小工具 ====================
-
-    private static Vec3d vec(Vector3f v) {
-        return new Vec3d(v.x(), v.y(), v.z());
-    }
 
     private static Vec3d lerpPos(Entity e, float pt, float yFrac) {
         double x = Mth.lerp(pt, e.lastTickPosX, e.posX);

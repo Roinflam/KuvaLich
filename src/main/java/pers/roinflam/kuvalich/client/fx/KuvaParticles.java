@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.fx;
 
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
@@ -113,13 +114,10 @@ public final class KuvaParticles {
     public static Builder glyph(int cardId, GlyphKind kind, double x, double y, double z) {
         Builder b = new Builder(Kind.GLYPH, x, y, z);
         b.glyphKind = kind;
-        b.glyphCard = cardId == RequiemSigils.OULL_ID ? (int) ((millis() / 500L) % GLYPH_CARDS) : cardId;
+        b.glyphCard = cardId == RequiemSigils.OULL_ID ? (int) ((Ui.millis() / 500L) % GLYPH_CARDS) : cardId;
         return b;
     }
 
-    private static long millis() {
-        return Minecraft.getSystemTime();
-    }
 
     /** 符号粒子在 {@code kl_glyph} 贴图表里的下标：0~7 卡、8 占位，判错的再加 9 */
     static int glyphSprite(GlyphKind kind, int cardId) {

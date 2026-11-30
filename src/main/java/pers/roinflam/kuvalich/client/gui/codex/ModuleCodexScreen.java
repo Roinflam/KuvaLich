@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.gui.codex;
 
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
@@ -147,7 +148,7 @@ public class ModuleCodexScreen extends Screen {
     protected void init() {
         super.init();
         if (openedAt == 0L) {
-            openedAt = getMillis();
+            openedAt = Ui.millis();
         }
 
         // 布局顺序是「先按屏幕算能排几列 → 再把面板收到这几列真正需要的宽度」，
@@ -403,7 +404,7 @@ public class ModuleCodexScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         float progress = openProgress();
-        frameMillis = getMillis();
+        frameMillis = Ui.millis();
         Minecraft mc0 = Minecraft.getMinecraft();
         creativeMode = mc0.player != null && mc0.player.isCreative();
 
@@ -474,7 +475,7 @@ public class ModuleCodexScreen extends Screen {
      */
     private float openProgress() {
         if (openedAt == 0L) return 1f;
-        long dt = getMillis() - openedAt;
+        long dt = Ui.millis() - openedAt;
         if (dt >= OPEN_MS) return 1f;
         return CodexTheme.easeOutCubic((float) dt / OPEN_MS);
     }
@@ -868,7 +869,5 @@ public class ModuleCodexScreen extends Screen {
 
     private boolean inView(int y, int h) { return y + h > contentY - 10 && y < contentY + visibleH + 10; }
 
-    // 1.12.2 没有 Util.getMillis；和 CodexFeedback 取的是同一个钟，反馈动画的进度靠它对上
-    private static long getMillis() { return Minecraft.getSystemTime(); }
 
 }

@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.mercy;
 
+import pers.roinflam.kuvalich.mc112.math.Vec3s;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.render.VertexConsumer;
@@ -962,8 +963,8 @@ public final class KuvaStateFx {
      * 每帧按插值位置画（跟着它走、不拖尾），亮度跟纹路层同一个呼吸，档位变了 1 s 内淡进淡出
      */
     private static void drawFuryAuras(Draw d, Minecraft mc, Camera cam, float pt, long now, boolean additive) {
-        Vec3d left = vec(cam.getLeftVector());
-        Vec3d up = vec(cam.getUpVector());
+        Vec3d left = Vec3s.of(cam.getLeftVector());
+        Vec3d up = Vec3s.of(cam.getUpVector());
         for (Int2ObjectMap.Entry<Fury> en : FURY.int2ObjectEntrySet()) {
             Fury f = en.getValue();
             if (f.shown < 3) {
@@ -1439,9 +1440,5 @@ public final class KuvaStateFx {
             return (lo - o) / d;
         }
         return Double.MAX_VALUE;
-    }
-
-    private static Vec3d vec(Vector3f v) {
-        return new Vec3d(v.x(), v.y(), v.z());
     }
 }

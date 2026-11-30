@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.mercy;
 
+import pers.roinflam.kuvalich.mc112.gui.Keys;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.client.Minecraft;
@@ -46,12 +47,9 @@ import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
-import java.lang.reflect.Field;
 import java.util.Set;
 import com.github.bsideup.jabel.Desugar;
-import pers.roinflam.kuvalich.mc112.jdk.Compat;
-import pers.roinflam.kuvalich.mc112.util.Reflect;
-import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
+import pers.roinflam.kuvalich.mc112.jdk.Compat;import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
 
 /**
  * 怜悯之击的客户端状态：本地玩家是不是处决者、有没有在运镜、各个目标正在演到哪里
@@ -881,21 +879,12 @@ public final class MercyClient {
         swallow(KuvaKeyMappings.MERCY);
     }
 
-    private static Field keyPressed;
 
     private static void swallow(KeyBinding k) {
         while (k.isPressed()) {
             // 吃空这一 tick 攒下的按键
         }
-        unpress(k);
-    }
-
-    // 1.12.2：KeyBinding 没有只松开一个绑定的公开方法，setKeyBindState 会把同键的全松开
-    static void unpress(KeyBinding k) {
-        if (keyPressed == null) {
-            keyPressed = Reflect.field(KeyBinding.class, "pressed", "field_74513_e");
-        }
-        Reflect.set(keyPressed, k, false);
+        Keys.unpress(k);
     }
 
     // 1.12.2：这一 tick 的键盘、鼠标事件在 tick 开头之后才读进按键，紧接着就处理按键，

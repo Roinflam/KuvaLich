@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.module.weapon;
 
+import pers.roinflam.kuvalich.mc112.util.ResourceLocations;
 import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.mc112.damage.DamageTags;
 import net.minecraft.util.DamageSource;
@@ -183,34 +184,7 @@ public final class MagicDamageClassifier {
     @Nullable
     private static ResourceLocation getDamageTypeId(DamageSource source) {
         String type = source.getDamageType();
-        return type == null ? null : tryParse(type.toLowerCase(Locale.ROOT));
-    }
-
-    // 照 1.20.1 ResourceLocation.tryParse 的字符规则：不合法返回 null，不抛异常
-    @Nullable
-    private static ResourceLocation tryParse(String id) {
-        int colon = id.indexOf(':');
-        String namespace = colon >= 0 ? id.substring(0, colon) : "minecraft";
-        String path = colon >= 0 ? id.substring(colon + 1) : id;
-        if (namespace.isEmpty()) {
-            namespace = "minecraft";
-        }
-        if (!validChars(namespace, false) || !validChars(path, true)) {
-            return null;
-        }
-        return new ResourceLocation(namespace, path);
-    }
-
-    private static boolean validChars(String s, boolean allowSlash) {
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            boolean ok = c == '_' || c == '-' || c == '.' || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
-                    || (allowSlash && c == '/');
-            if (!ok) {
-                return false;
-            }
-        }
-        return true;
+        return type == null ? null : ResourceLocations.tryParse(type.toLowerCase(Locale.ROOT));
     }
 
     // ========== 配置缓存 / Config Cache ==========
@@ -309,7 +283,7 @@ public final class MagicDamageClassifier {
             if (trimmed.isEmpty()) {
                 continue;
             }
-            ResourceLocation id = tryParse(trimmed);
+            ResourceLocation id = ResourceLocations.tryParse(trimmed);
             if (id == null) {
                 LogUtil.warn("[MagicDamageClassifier] 配置 " + keyName + " 里有非法的伤害类型 id，已跳过: \"" + entry + "\"");
                 continue;

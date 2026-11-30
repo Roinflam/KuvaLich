@@ -1,8 +1,11 @@
 package pers.roinflam.kuvalich.mc112.gui;
 
+import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
+import pers.roinflam.kuvalich.mc112.util.Reflect;
 
+import java.lang.reflect.Field;
 import java.util.Arrays;
 
 /**
@@ -338,5 +341,28 @@ public final class Keys {
             mods |= MOD_SUPER;
         }
         return mods;
+    }
+
+    private static Field keyPressed;
+
+    /** 1.20.1 {@code KeyMapping.isUnbound()} */
+    public static boolean isUnbound(KeyBinding key) {
+        return key.getKeyCode() == Keyboard.KEY_NONE;
+    }
+
+    /**
+     * 1.20.1 {@code KeyMapping.matches(keyCode, scanCode)}：界面按键事件里 {@code scanCode} 是 LWJGL 键码，
+     * 同 1.20.1 不看修饰键和冲突上下文。
+     */
+    public static boolean matches(KeyBinding key, int keyCode, int scanCode) {
+        return scanCode != Keyboard.KEY_NONE && key.getKeyCode() == scanCode;
+    }
+
+    /** 只松开这一个绑定（1.20.1 {@code setDown(false)}）；1.12.2 的 setKeyBindState 会把同一个键上的全松开 */
+    public static void unpress(KeyBinding key) {
+        if (keyPressed == null) {
+            keyPressed = Reflect.field(KeyBinding.class, "pressed", "field_74513_e");
+        }
+        Reflect.set(keyPressed, key, false);
     }
 }

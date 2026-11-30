@@ -130,6 +130,20 @@ public class Quaternionf {
         return set(0, 0, sin, cos);
     }
 
+    public Quaternionf rotationZYX(float angleZ, float angleY, float angleX) {
+        float sx = JomlMath.sin(angleX * 0.5f);
+        float cx = JomlMath.cosFromSin(sx, angleX * 0.5f);
+        float sy = JomlMath.sin(angleY * 0.5f);
+        float cy = JomlMath.cosFromSin(sy, angleY * 0.5f);
+        float sz = JomlMath.sin(angleZ * 0.5f);
+        float cz = JomlMath.cosFromSin(sz, angleZ * 0.5f);
+        float cycz = cy * cz;
+        float sysz = sy * sz;
+        float sycz = sy * cz;
+        float cysz = cy * sz;
+        return set(sx * cycz - cx * sysz, cx * sycz + sx * cysz, cx * cysz - sx * sycz, cx * cycz + sx * sysz);
+    }
+
     public Quaternionf rotationAxis(float angle, float axisX, float axisY, float axisZ) {
         float hangle = angle / 2.0f;
         float sinAngle = JomlMath.sin(hangle);

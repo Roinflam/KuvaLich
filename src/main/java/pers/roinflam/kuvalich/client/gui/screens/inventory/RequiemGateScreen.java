@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.gui.screens.inventory;
 
+import pers.roinflam.kuvalich.mc112.text.ItemNames;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import pers.roinflam.kuvalich.mc112.text.Component;
@@ -112,7 +113,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
                     AMBIENCE_VOLUME, AMBIENCE_FADE_IN_MS));
         }
         // 档案只能从这里进，档案键解绑了也照样显示入口，只是不带按键
-        linkText = KuvaKeyMappings.ARCHIVE.getKeyCode() == 0 ? Component.translatable(KuvaKeyMappings.ARCHIVE.getKeyDescription())
+        linkText = Keys.isUnbound(KuvaKeyMappings.ARCHIVE) ? Component.translatable(KuvaKeyMappings.ARCHIVE.getKeyDescription())
                 : Component.translatable("kuvalich.archive.open_hint", KuvaKeyMappings.ARCHIVE.getDisplayName());
     }
 
@@ -463,7 +464,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
 
         // 卡名：放进去时逐字打出
         if (has) {
-            String name = RivenCompare.plainName(st);
+            String name = ItemNames.plainName(st);
             float fullW = textW(name, 1.0F);
             int n = ins < 400 ? (int) Math.min(name.length(), ins / 40) : name.length();
             text(g, name.substring(0, n), Math.round(sx - fullW * 0.5F), sockIY + 26, FxPalette.BONE, 0.85F * eS, 1.0F);
@@ -558,7 +559,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
         int id = cardId(focus);
         int left = usesLeft(focus);
         drawCardSigil(g, id, x0 + 12, y + 13, DETAIL_SIGIL, a, 1.0F);
-        text(g, RivenCompare.plainName(focus), x0 + 28, y + 3, FxPalette.BONE, a, 1.0F);
+        text(g, ItemNames.plainName(focus), x0 + 28, y + 3, FxPalette.BONE, a, 1.0F);
         GuiShapes.begin(g);
         // 次数点的亮芯和卡名的第一笔对齐（以前在卡名右边 2 格）
         for (int k = 0; k < DOT_COUNT; k++) {
@@ -625,7 +626,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
         List<Component> out = new ArrayList<>();
         if (riddleBuffer[k] >= 0 && !riddleCards[k].isEmpty()) {
             ItemStack card = riddleCards[k];
-            out.add(Component.literal(RivenCompare.plainName(card)).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(FxPalette.BONE))));
+            out.add(Component.literal(ItemNames.plainName(card)).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(FxPalette.BONE))));
             out.add(tip(card.getItem().getUnlocalizedName() + ".first_tooltip", KuvaPalette.MUTED));
             out.add(tip("kuvalich.gate.where.murmur", FxPalette.ASH));
             return out;
@@ -765,7 +766,7 @@ public class RequiemGateScreen extends ArchivePageScreen<RequiemGateMenu> {
                 return true;
             }
         }
-        if (scanCode != 0 && KuvaKeyMappings.ARCHIVE.getKeyCode() == scanCode) {
+        if (Keys.matches(KuvaKeyMappings.ARCHIVE, keyCode, scanCode)) {
             openArchive();
             return true;
         }

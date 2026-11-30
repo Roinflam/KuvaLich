@@ -108,6 +108,20 @@ public class Matrix3f {
         return this;
     }
 
+    /** 按列设（JOML 列存） */
+    public Matrix3f set(Vector3f col0, Vector3f col1, Vector3f col2) {
+        m00 = col0.x;
+        m01 = col0.y;
+        m02 = col0.z;
+        m10 = col1.x;
+        m11 = col1.y;
+        m12 = col1.z;
+        m20 = col2.x;
+        m21 = col2.y;
+        m22 = col2.z;
+        return this;
+    }
+
     public Matrix3f set(Matrix4f m) {
         m00 = m.m00();
         m01 = m.m01();

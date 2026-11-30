@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.mercy;
 
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.Minecraft;
@@ -299,7 +300,7 @@ public final class RankUpBanner {
 
     /** 菱框上顶点往目标位置（物理像素）滑过去；第一帧直接到位 */
     private static void follow(float target) {
-        long now = millis();
+        long now = Ui.millis();
         if (Float.isNaN(topPx)) {
             topPx = target;
         } else {
@@ -722,7 +723,4 @@ public final class RankUpBanner {
         return active ? "rank " + rank + (fromMercy ? " mercy k=" + wrongStab : " direct") + " t=" + nowMs() : null;
     }
 
-    private static long millis() {
-        return Minecraft.getSystemTime();
-    }
 }

@@ -188,25 +188,8 @@ public class ParazonLayer implements LayerRenderer<AbstractClientPlayer> {
         ps.translate(part.offsetX, part.offsetY, part.offsetZ);
         ps.translate(part.rotationPointX / 16.0F, part.rotationPointY / 16.0F, part.rotationPointZ / 16.0F);
         if (part.rotateAngleX != 0.0F || part.rotateAngleY != 0.0F || part.rotateAngleZ != 0.0F) {
-            ps.mulPose(rotationZYX(new Quaternionf(), part.rotateAngleZ, part.rotateAngleY, part.rotateAngleX));
+            ps.mulPose(new Quaternionf().rotationZYX(part.rotateAngleZ, part.rotateAngleY, part.rotateAngleX));
         }
-    }
-
-    // 1.12.2 的 Quaternionf 没有 rotationZYX，照 JOML 的定义拼
-    private static Quaternionf rotationZYX(Quaternionf q, float z, float y, float x) {
-        return q.rotationZ(z).rotateY(y).rotateX(x);
-    }
-
-    private static void setColumns(Matrix3f m, Vector3f c0, Vector3f c1, Vector3f c2) {
-        m.m00 = c0.x;
-        m.m01 = c0.y;
-        m.m02 = c0.z;
-        m.m10 = c1.x;
-        m.m11 = c1.y;
-        m.m12 = c1.z;
-        m.m20 = c2.x;
-        m.m21 = c2.y;
-        m.m22 = c2.z;
     }
 
     /** 手臂方块在部件里的横向中心（像素） */
@@ -318,7 +301,7 @@ public class ParazonLayer implements LayerRenderer<AbstractClientPlayer> {
         ModelRenderer arm = right ? model.bipedRightArm : model.bipedLeftArm;
         arm.rotateAngleX = 0.0F;
 
-        rotationZYX(PART, arm.rotateAngleZ, arm.rotateAngleY, arm.rotateAngleX);
+        PART.rotationZYX(arm.rotateAngleZ, arm.rotateAngleY, arm.rotateAngleX);
         AXIS.set(0.0F, 1.0F, 0.0F).rotate(PART);
         TOP.set(0.0F, 0.0F, -1.0F).rotate(PART);
         FIST.set(armCenterX(right, slim) / 16.0F, FIST_Y / 16.0F, 0.0F).rotate(PART)
@@ -343,9 +326,9 @@ public class ParazonLayer implements LayerRenderer<AbstractClientPlayer> {
 
         // 旋转：把（前臂轴、背面、两者叉乘）这组正交基转到（朝向、上方、两者叉乘）
         SIDE.set(AXIS).cross(TOP);
-        setColumns(FROM, AXIS, TOP, SIDE);
+        FROM.set(AXIS, TOP, SIDE);
         CROSS.set(DIR).cross(UP);
-        setColumns(TO, DIR, UP, CROSS);
+        TO.set(DIR, UP, CROSS);
         FROM.transpose();
         TO.mul(FROM);
         ALIGN.setFromNormalized(TO);

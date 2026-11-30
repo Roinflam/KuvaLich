@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.loot;
 
+import pers.roinflam.kuvalich.mc112.util.ResourceLocations;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -302,32 +303,11 @@ public final class OreDropRules {
             if (s == null || Compat.isBlank(s)) {
                 continue;
             }
-            ResourceLocation id = tryParse(s.trim());
+            ResourceLocation id = ResourceLocations.tryParse(s.trim());
             if (id != null) {
                 out.add(id);
             }
         }
         return out;
-    }
-
-    // 1.12.2 的 ResourceLocation 不校验字符，照 1.20.1 tryParse 的规则把不合法的丢掉
-    @Nullable
-    private static ResourceLocation tryParse(String s) {
-        int colon = s.indexOf(':');
-        String ns = colon >= 1 ? s.substring(0, colon) : "minecraft";
-        String path = colon >= 0 ? s.substring(colon + 1) : s;
-        for (int i = 0; i < ns.length(); i++) {
-            char c = ns.charAt(i);
-            if (!(c == '_' || c == '-' || c == '.' || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))) {
-                return null;
-            }
-        }
-        for (int i = 0; i < path.length(); i++) {
-            char c = path.charAt(i);
-            if (!(c == '_' || c == '-' || c == '.' || c == '/' || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))) {
-                return null;
-            }
-        }
-        return new ResourceLocation(ns, path);
     }
 }

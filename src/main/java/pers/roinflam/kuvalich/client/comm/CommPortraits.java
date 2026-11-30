@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.comm;
 
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
@@ -230,7 +231,7 @@ public final class CommPortraits {
         int seed = look != null ? look.seed() : 0;
         int weapon = look != null ? look.weapon() : -1;
         int facing = lich ? Integer.signum(frame.facing) : 0;
-        long now = millis();
+        long now = Ui.millis();
 
         Slot slot = acquire(who, seed, weapon, w, h, frame.still, facing);
         if (slot == null) {
@@ -301,7 +302,7 @@ public final class CommPortraits {
         frameNo++;
         Minecraft mc = Minecraft.getMinecraft();
         Window win = Window.get();
-        long now = millis();
+        long now = Ui.millis();
         if (win.getWidth() != lastWinW || win.getHeight() != lastWinH) {
             lastWinW = win.getWidth();
             lastWinH = win.getHeight();
@@ -775,10 +776,6 @@ public final class CommPortraits {
 
     // ==================== 小工具 ====================
 
-    // 1.12.2 没有 Util.getMillis
-    private static long millis() {
-        return Minecraft.getSystemTime();
-    }
 
     private static float lerp(float a, float b, float t) {
         return a + (b - a) * t;

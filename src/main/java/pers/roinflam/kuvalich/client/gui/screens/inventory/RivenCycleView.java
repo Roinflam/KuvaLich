@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.gui.screens.inventory;
 
+import pers.roinflam.kuvalich.mc112.text.ItemNames;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.Style;
@@ -883,7 +884,7 @@ final class RivenCycleView {
             }
             s.text(g, tr("kuvalich.evolve.op.riven"), x, y, RIVEN, eF);
             y += 12;
-            s.text(g, s.fit(RivenCompare.plainName(orig), w), x, y, FxPalette.BONE, eF);
+            s.text(g, s.fit(ItemNames.plainName(orig), w), x, y, FxPalette.BONE, eF);
             y += 12;
             y = attrList(g, origAttrs(orig), x, y, w, eF, maxY) + 3;
             List<ForgePageScreen.Line> lines = new ArrayList<>(2);
@@ -896,7 +897,7 @@ final class RivenCycleView {
         }
         s.text(g, s.fit(label, w), x, y, RIVEN, eF);
         y += 12;
-        s.text(g, s.fit(ForgePageScreen.typed(RivenCompare.plainName(shown), age), w), x, y, FxPalette.BONE, eF);
+        s.text(g, s.fit(ForgePageScreen.typed(ItemNames.plainName(shown), age), w), x, y, FxPalette.BONE, eF);
         y += 13;
         // 宽屏下对照行不拉满整栏（涨跌离词条名太远就对不上了），最宽 150
         int cw = Math.min(w, 150);

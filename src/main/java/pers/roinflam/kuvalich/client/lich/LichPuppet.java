@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.lich;
 
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import net.minecraft.client.renderer.GLAllocation;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
@@ -315,7 +316,7 @@ public final class LichPuppet {
                 return null;
             }
         }
-        long now = millis();
+        long now = Ui.millis();
         int free = -1;
         int oldest = 0;
         for (int i = 0; i < MAX_PUPPETS; i++) {
@@ -365,9 +366,6 @@ public final class LichPuppet {
         return (System.nanoTime() - EPOCH_NANOS) / 50_000_000.0D;
     }
 
-    private static long millis() {
-        return Minecraft.getSystemTime();
-    }
 
     /** 只在内存里的玄骸：外观由肖像给，不进世界、不 tick */
     private static final class Puppet extends KuvaMasterEntity {

@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.lich;
 
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import net.minecraft.util.text.TextFormatting;
@@ -319,7 +320,7 @@ final class ArchiveDossier {
             if (rosterInline) {
                 rosterOpen = false;
             }
-            if (millis() > confirmUntil) {
+            if (Ui.millis() > confirmUntil) {
                 confirmGen = -1;
             }
             if (aFrame > 0.01F) {
@@ -1006,7 +1007,7 @@ final class ArchiveDossier {
         int py = phys(my);
         if (entryW > 0 && inRect(px, py, entryX, entryY, entryW, entryH)) {
             rosterOpen = true;
-            rosterOpenMs = millis();
+            rosterOpenMs = Ui.millis();
             confirmGen = -1;
             rpW = 0;
             return true;
@@ -1016,7 +1017,7 @@ final class ArchiveDossier {
 
     /** 点行设为出战（已经是出战的不发）；点遣散键先进确认，确认期内再点一次才遣散；点别处取消确认 */
     private boolean rowClick(int px, int py) {
-        long now = millis();
+        long now = Ui.millis();
         for (int i = 0; i < rowCount; i++) {
             if (inRect(px, py, relX[i], relY[i], hitS, hitS)) {
                 if (confirmGen == rowGen[i] && now <= confirmUntil) {
@@ -1080,10 +1081,10 @@ final class ArchiveDossier {
         }
         begin(graphics, f, mx, my, data);
         try {
-            if (millis() > confirmUntil) {
+            if (Ui.millis() > confirmUntil) {
                 confirmGen = -1;
             }
-            float a = Mth.clamp((millis() - rosterOpenMs) / (float) PANEL_FADE_MS, 0.0F, 1.0F);
+            float a = Mth.clamp((Ui.millis() - rosterOpenMs) / (float) PANEL_FADE_MS, 0.0F, 1.0F);
             List<LichArchivePacket.Ally> roster = data.roster();
             int n = Math.min(LichArchivePacket.MAX_ALLIES, roster.size());
             int margin = 16 * u;
@@ -1312,7 +1313,7 @@ final class ArchiveDossier {
             return false;
         }
         takenOpen = true;
-        takenOpenMs = millis();
+        takenOpenMs = Ui.millis();
         takenScroll = 0;
         takenFirst = 0;
         scrollAcc = 0.0D;
@@ -1403,7 +1404,7 @@ final class ArchiveDossier {
         }
         begin(graphics, f, mx, my, data);
         try {
-            float a = Mth.clamp((millis() - takenOpenMs) / (float) PANEL_FADE_MS, 0.0F, 1.0F);
+            float a = Mth.clamp((Ui.millis() - takenOpenMs) / (float) PANEL_FADE_MS, 0.0F, 1.0F);
             List<ItemStack> items = data.confiscated();
             int n = items.size();
             int total = data.confiscatedCount();
@@ -1853,10 +1854,6 @@ final class ArchiveDossier {
     }
 
     /** 水平居中：容器左 {@code l}、宽 {@code cw}，内容宽 {@code w} → 内容左（余下的奇数像素放在右边） */
-    // 1.12.2 没有 Util.getMillis
-    private static long millis() {
-        return Minecraft.getSystemTime();
-    }
 
     private static int hmid(int l, int cw, int w) {
         return l + Math.floorDiv(cw - w, 2);

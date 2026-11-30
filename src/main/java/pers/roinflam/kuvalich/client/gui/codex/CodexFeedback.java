@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.client.gui.codex;
 
-import net.minecraft.client.Minecraft;
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -135,7 +135,7 @@ public final class CodexFeedback {
         if (ACTIVE.size() >= MAX_ENTRIES) {
             ACTIVE.clear();
         }
-        long now = getMillis();
+        long now = Ui.millis();
 
         // 解锁优先：第一次拿到某个模组时，「拿到了」和「解锁了」会几乎同时到达
         //    （服务端先给物品再记发现，两个包紧挨着发）。两者都往同一个 key 上写，
@@ -193,8 +193,4 @@ public final class CodexFeedback {
         ACTIVE.clear();
     }
 
-    // 1.12.2 没有 Util.getMillis；图鉴界面那边取帧时间用的是同一个钟
-    private static long getMillis() {
-        return Minecraft.getSystemTime();
-    }
 }
