@@ -12,6 +12,10 @@
     "MixinPlayerListRemove",
     "MixinServerEntityReach"
   ],
-  "client": [],
+  "client": [
+    "client.MixinCameraMercy",
+    "client.MixinEntityRendererReach",
+    "client.MixinHumanoidModelMercy"
+  ],
   "server": []
 }

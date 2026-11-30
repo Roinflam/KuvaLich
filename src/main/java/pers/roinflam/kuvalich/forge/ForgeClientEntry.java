@@ -8,6 +8,7 @@ import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.item.Item;
 import net.minecraftforge.client.event.ColorHandlerEvent;
+import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -87,5 +88,10 @@ public final class ForgeClientEntry {
                 colors.registerItemColorHandler((stack, tintIndex) -> egg.getColor(tintIndex), egg);
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onModelRegistry(ModelRegistryEvent event) {
+        KuvaClient.itemModels();
     }
 }

@@ -11,6 +11,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import pers.roinflam.kuvalich.client.comm.CommShaders;
+import pers.roinflam.kuvalich.client.fx.KuvaParticleProviders;
 import pers.roinflam.kuvalich.client.gui.guide.GuideLookup;
 import pers.roinflam.kuvalich.client.gui.guide.GuideReloadListener;
 import pers.roinflam.kuvalich.client.mercy.MercyClient;
@@ -58,6 +59,8 @@ public final class KuvaClient {
     }
 
     public static void reloadListeners(BiConsumer<ResourceLocation, IResourceManagerReloadListener> sink) {
+        // 1.20.1 粒子贴图由粒子引擎自己的重载监听拼，比模组登记的都早
+        sink.accept(id("particle_sprites"), KuvaParticleProviders.reloadListener());
         sink.accept(id("hover_card"), HoverCardController.reloadListener());
         sink.accept(id("parazon"), ParazonLayer.reloadListener());
         sink.accept(id("guide"), new GuideReloadListener());

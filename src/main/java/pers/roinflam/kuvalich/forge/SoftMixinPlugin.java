@@ -30,6 +30,9 @@ public final class SoftMixinPlugin implements IMixinConfigPlugin {
     static {
         FALLBACKS.put("MixinServerEntityReach", "服务端按原版距离判定打 / 点实体，实体攻击距离属性不生效");
         FALLBACKS.put("MixinPlayerListRemove", "下线时安魂界面改由下线事件处理");
+        FALLBACKS.put("MixinEntityRendererReach", "客户端按原版 3 格选中实体，实体攻击距离属性不生效");
+        FALLBACKS.put("MixinHumanoidModelMercy", "处决时玩家不摆处决姿势");
+        FALLBACKS.put("MixinCameraMercy", "处决镜头只转角度、不移机位");
     }
 
     @Override
