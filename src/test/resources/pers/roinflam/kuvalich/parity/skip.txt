@@ -1,0 +1,2 @@
+#类全名	方法名或签名（空表示整个类）	原因
+pers.roinflam.kuvalich.utils.RandomUtil		结果随机
