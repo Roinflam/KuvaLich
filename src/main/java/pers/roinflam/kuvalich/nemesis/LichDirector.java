@@ -729,7 +729,7 @@ public final class LichDirector {
             weaponType = LichProfile.weaponElement(seed);
         }
         WorldServer level = player.getServerWorld();
-        net.minecraft.util.ResourceLocation biomeId = level.getBiome(player.getPosition()).getRegistryName();
+        net.minecraft.util.ResourceLocation biomeId = level.getBiome(new BlockPos(player)).getRegistryName();
         String biome = biomeId == null ? "" : biomeId.toString();
         String dim = dimId(level);
         card.beginLich(name, seed, weapon, weaponLevel, weaponType, biome, dim);

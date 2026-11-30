@@ -1,6 +1,7 @@
 package pers.roinflam.kuvalich.nemesis;
 
 import pers.roinflam.kuvalich.mc112.entity.MobSpawnType;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -87,7 +88,7 @@ public final class NemesisSpawnRules {
             }
             if (ModConfig.KUVA_LICH.lichPurgeLegacy.get()) {
                 event.setCanceled(true);
-                PURGED.merge(new ChunkPos(lich.getPosition()), 1, Integer::sum);
+                PURGED.merge(new ChunkPos(new BlockPos(lich)), 1, Integer::sum);
             } else {
                 lich.markWild();
             }
@@ -96,7 +97,7 @@ public final class NemesisSpawnRules {
         if (isBlockedSource(lich.getFreshSpawnType())) {
             event.setCanceled(true);
             if (LogUtil.isDebugEnabled()) {
-                LogUtil.debug("拦下一只来源为 " + lich.getFreshSpawnType() + " 的赤毒玄骸 @ " + lich.getPosition());
+                LogUtil.debug("拦下一只来源为 " + lich.getFreshSpawnType() + " 的赤毒玄骸 @ " + new BlockPos(lich));
             }
             return;
         }

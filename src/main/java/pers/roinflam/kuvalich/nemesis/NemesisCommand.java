@@ -559,7 +559,7 @@ public final class NemesisCommand {
         RequiemCard card = card(p);
         String warn = card != null && card.hasLich() ? " (warning: " + p.getGameProfile().getName()
                 + " already has a lich and cannot execute it)" : "";
-        return ok(ctx, "larvling #" + larvling.getEntityId() + " at " + shortString(larvling.getPosition())
+        return ok(ctx, "larvling #" + larvling.getEntityId() + " at " + shortString(new BlockPos(larvling))
                 + ", seed=" + Long.toHexString(larvling.getLichSeed()) + ", weapon=" + larvling.getWeaponIndex()
                 // 1.20.1 的 ItemStack.getDisplayName 自带方括号，1.12.2 只有名字
                 + (weapon == null ? "" : " [" + new ItemStack(weapon).getDisplayName() + "]") + warn);
@@ -624,7 +624,7 @@ public final class NemesisCommand {
             sb.append("disabled");
         } else if (lv.larvling() != null) {
             KuvaLarvlingEntity l = lv.larvling();
-            sb.append("out #").append(l.getEntityId()).append(" at ").append(shortString(l.getPosition()))
+            sb.append("out #").append(l.getEntityId()).append(" at ").append(shortString(new BlockPos(l)))
                     .append(", ").append(Math.round(Math.sqrt(l.getDistanceSq(p)))).append(" blocks away, mercy=")
                     .append(l.getMercyState()).append(", weapon=").append(l.getWeaponIndex());
         } else if (card.hasLich()) {

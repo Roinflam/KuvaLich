@@ -58,7 +58,7 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
         private final Entity target;
 
         public EntityInteractSpecific(EntityPlayer player, EnumHand hand, Entity target, Vec3d localPos) {
-            super(player, hand, target.getPosition(), null);
+            super(player, hand, new BlockPos(target), null);
             this.localPos = localPos;
             this.target = target;
         }
@@ -78,7 +78,7 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
         private final Entity target;
 
         public EntityInteract(EntityPlayer player, EnumHand hand, Entity target) {
-            super(player, hand, target.getPosition(), null);
+            super(player, hand, new BlockPos(target), null);
             this.target = target;
         }
 
@@ -110,7 +110,7 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
     public static class RightClickItem extends PlayerInteractEvent implements ICancellableEvent {
 
         public RightClickItem(EntityPlayer player, EnumHand hand) {
-            super(player, hand, player.getPosition(), null);
+            super(player, hand, new BlockPos(player), null);
         }
     }
 

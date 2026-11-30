@@ -14,6 +14,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
@@ -999,7 +1000,7 @@ public final class MercyServer {
         }
         LichDirector.onMercyResult(owner, lich, RequiemCard.packAttempt(e.plan.cardIds(),
                 new byte[]{RequiemCard.ATTEMPT_RIGHT, RequiemCard.ATTEMPT_RIGHT, RequiemCard.ATTEMPT_RIGHT}, true), true);
-        e.success = lich.computeAndApplySuccess(owner, card, lich.getPosition());
+        e.success = lich.computeAndApplySuccess(owner, card, new BlockPos(lich));
         e.settled = true;
     }
 
