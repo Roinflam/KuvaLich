@@ -17,7 +17,6 @@ import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
-import pers.roinflam.kuvalich.bus.EventStage;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
@@ -25,7 +24,6 @@ import pers.roinflam.kuvalich.bus.event.client.InputEvent;
 import pers.roinflam.kuvalich.bus.event.client.MovementInputUpdateEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderGuiLayerEvent;
-import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.bus.event.client.ScreenEvent;
 import pers.roinflam.kuvalich.client.KuvaKeyMappings;
 import pers.roinflam.kuvalich.client.comm.CommHud;
@@ -574,10 +572,13 @@ public final class MercyClient {
 
     // ==================== 每帧 / 每 tick ====================
 
-    /** 到点的演出阶段在世界渲染一开始就执行，几何当帧就画得出来 */
-    @SubscribeEvent(order = 3, stage = EventStage.AFTER_SKY)
-    public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || BY_TARGET.isEmpty()) {
+    /**
+     * 到点的演出阶段在世界渲染之前执行，几何当帧就画得出来。
+     * 1.12.2 没有天空之后那个阶段，挪到每帧开头，排在其他每帧开头的监听之后。
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 3)
+    public static void onFrameAdvance(RenderFrameEvent.Pre event) {
+        if (BY_TARGET.isEmpty()) {
             return;
         }
         for (Exec e : BY_TARGET.values().toArray(new Exec[0])) {
@@ -920,14 +921,6 @@ public final class MercyClient {
     @SubscribeEvent(order = 1)
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
         if (isActive()) {
-            event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent(order = 1)
-    public static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
-        if (isActive()) {
-            event.setSwingHand(false);
             event.setCanceled(true);
         }
     }
