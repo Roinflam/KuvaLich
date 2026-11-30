@@ -13,11 +13,13 @@ import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.EntityTravelToDimensionEvent;
 import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.ServerStoppingEvent;
 import pers.roinflam.kuvalich.nemesis.FinaleSettlement;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.utils.InventoryUtil;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 import pers.roinflam.kuvalich.mc112.jdk.Compat;
 
@@ -82,6 +84,22 @@ public final class RequiemMenuLogoutGuard {
                 InventoryUtil.giveOrDrop(player, carried);
             }
             player.closeScreen();
+        }
+    }
+
+    // 关服时原版先存全部玩家、再逐个断线，断线要等下一次网络 tick 才处理，可关服时已经没有下一次了：
+    // 下线事件不发，开着的界面里和光标上的东西都不在存档里。趁玩家还在，照下线那样先收好
+    @SubscribeEvent(order = 4)
+    public static void closeRequiemMenusOnStop(ServerStoppingEvent event) {
+        for (EntityPlayerMP player : new ArrayList<>(event.getServer().getPlayerList().getPlayers())) {
+            if (!isRequiemMenu(player.openContainer)) {
+                continue;
+            }
+            try {
+                returnCarriedAndClose(player);
+            } catch (RuntimeException e) {
+                LogUtil.error("关服前关闭 " + player.getGameProfile().getName() + " 的安魂界面出错", e);
+            }
         }
     }
 
