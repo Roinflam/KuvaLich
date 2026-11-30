@@ -3,6 +3,7 @@ package pers.roinflam.kuvalich.nemesis;
 import pers.roinflam.kuvalich.mc112.entity.MobSpawnType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.chunk.Chunk;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
@@ -88,6 +89,11 @@ public final class NemesisSpawnRules {
             }
             if (ModConfig.KUVA_LICH.lichPurgeLegacy.get()) {
                 event.setCanceled(true);
+                // 1.12.2：读区块时取消加入只是不进世界，实体还挂在区块上，会跟着区块存回去、也能被范围查找摸到
+                Chunk chunk = lich.world.getChunkProvider().getLoadedChunk(lich.chunkCoordX, lich.chunkCoordZ);
+                if (chunk != null) {
+                    chunk.removeEntity(lich);
+                }
                 PURGED.merge(new ChunkPos(new BlockPos(lich)), 1, Integer::sum);
             } else {
                 lich.markWild();
