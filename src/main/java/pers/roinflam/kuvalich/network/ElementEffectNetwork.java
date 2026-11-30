@@ -6,7 +6,7 @@ import pers.roinflam.kuvalich.platform.KuvaNet;
 import pers.roinflam.kuvalich.platform.Services;
 
 /**
- * 元素特效专用网络通道 {@code kuvalich:element_effect}，把元素 debuff 的视觉标记推给追踪该实体的客户端。
+ * 元素特效专用网络通道 {@code kuvalich:element}（1.20.1 叫 {@code kuvalich:element_effect}），把元素 debuff 的视觉标记推给追踪该实体的客户端。
  * 和主通道分开是历史原因，通道名和协议号线上在用，不能并进主通道。包表在 {@link KuvaPackets#ELEMENT}。
  *
  * @author RoinFlam

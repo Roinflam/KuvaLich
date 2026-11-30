@@ -87,11 +87,11 @@ public final class ElementSyncGuard {
      * @return true 表示本次实际发送了包，false 表示被节流
      */
     public static boolean trySend(EntityLivingBase target, String element, int durationTicks, int amplifier) {
-        if (target == null || target.level().isClientSide()) {
+        if (target == null || target.world.isRemote) {
             return false;
         }
 
-        int entityId = target.getId();
+        int entityId = target.getEntityId();
         long nowMs = System.currentTimeMillis();
 
         // 第 1 道：同 tick 同 (target, element) 去重
@@ -172,8 +172,8 @@ public final class ElementSyncGuard {
      */
     @SubscribeEvent(order = 1)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
-        if (event.getLevel().isClientSide()) return;
-        LAST_SENT_MS.remove(event.getEntity().getId());
+        if (event.getLevel().isRemote) return;
+        LAST_SENT_MS.remove(event.getEntity().getEntityId());
     }
 
     /**
@@ -183,7 +183,7 @@ public final class ElementSyncGuard {
      */
     @SubscribeEvent(order = 1)
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        LAST_SENT_MS.remove(event.getEntity().getId());
+        LAST_SENT_MS.remove(event.getEntity().getEntityId());
     }
 
     /** 工具类禁止实例化 */

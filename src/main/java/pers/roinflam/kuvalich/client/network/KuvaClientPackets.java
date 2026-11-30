@@ -121,7 +121,7 @@ public final class KuvaClientPackets {
         if (mc.world == null) {
             return;
         }
-        Entity entity = mc.world.getEntity(msg.entityId());
+        Entity entity = mc.world.getEntityByID(msg.entityId());
         if (!(entity instanceof EntityLivingBase)) {
             return;
         }

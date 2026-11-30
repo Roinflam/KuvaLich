@@ -15,6 +15,8 @@ import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
 import net.minecraftforge.fml.common.event.FMLServerStoppingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.network.NetworkCheckHandler;
+import net.minecraftforge.fml.relauncher.Side;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.bus.event.RegisterCommandsEvent;
 import pers.roinflam.kuvalich.capability.CapabilityRegistryHandler;
@@ -30,6 +32,8 @@ import pers.roinflam.kuvalich.scan.SubscriberSide;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 import software.bernie.geckolib3.GeckoLib;
+
+import java.util.Map;
 
 /**
  * 赤毒玄骸模组主类
@@ -69,6 +73,7 @@ public class KuvaLich {
         }
 
         CapabilityRegistryHandler.registerCapabilities();
+        pers.roinflam.kuvalich.mc112.menu.KuvaGuiHandler.register(this);
         KuvaLichCommon.init();
         ForgePlatformRegistry.attach(MinecraftForge.EVENT_BUS);
 
@@ -140,6 +145,12 @@ public class KuvaLich {
     @Mod.EventHandler
     public void serverStopped(FMLServerStoppedEvent event) {
         ServerLifecycle.post(event);
+    }
+
+    // 握手时比对方的版本，规则在 ForgePlatformNetwork.acceptsRemote
+    @NetworkCheckHandler
+    public boolean checkRemote(Map<String, String> mods, Side remoteSide) {
+        return pers.roinflam.kuvalich.forge.platform.ForgePlatformNetwork.acceptsRemote(mods, remoteSide);
     }
 
     // 本模组的注册名一个都没删过；万一缺了只记日志，不让专用服停在控制台等确认

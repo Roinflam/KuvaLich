@@ -38,6 +38,8 @@ public final class KuvaPackets {
 
     /**
      * 主通道协议号，两端不同就在握手时拒绝。
+     * <p>1.12.2 独立编号，从 1 起。握手只交换模组版本，协议号本身传不过去，改协议号时把 {@link #PROTOCOL_SINCE}
+     * 改成这次发布的版本号，两端按它拒绝旧版。下面是 1.20.1 那边的历次改动，那边提一次这边跟着提一次。</p>
      * <ul>
      * <li>"6"：DamagePacket 改为传拆开的字段（伤害数字合并），字节流格式变更</li>
      * <li>"7"：WarframeModuleSyncPacket 追加武器类击杀叠层数组，字节流格式变更</li>
@@ -75,7 +77,10 @@ public final class KuvaPackets {
      *     封包字节格式和实体同步数据都没改，握手管不到这两处，所以提版本</li>
      * </ul>
      */
-    public static final String PROTOCOL_VERSION = "18";
+    public static final String PROTOCOL_VERSION = "1";
+
+    /** 当前协议从哪个模组版本起用；对方的模组版本低于它就拒绝连接。两条通道共用。 */
+    public static final String PROTOCOL_SINCE = "2.9.0";
 
     public static final PacketTable MAIN = PacketTable.builder("main", PROTOCOL_VERSION, "m")
             .toClient(DamagePacket.class, DamagePacket::encode, DamagePacket::decode)
@@ -114,7 +119,8 @@ public final class KuvaPackets {
 
     public static final String ELEMENT_PROTOCOL_VERSION = "1";
 
-    public static final PacketTable ELEMENT = PacketTable.builder("element_effect", ELEMENT_PROTOCOL_VERSION, "e")
+    // 1.12.2 通道名最长 20 个字符，kuvalich:element_effect 超了，改叫 kuvalich:element
+    public static final PacketTable ELEMENT = PacketTable.builder("element", ELEMENT_PROTOCOL_VERSION, "e")
             .toClient(ElementDebuffPacket.class, ElementDebuffPacket::encode, ElementDebuffPacket::decode)
             .build();
 
