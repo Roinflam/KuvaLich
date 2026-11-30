@@ -157,8 +157,20 @@ task generateScanIndex(type: JavaExec) {
     }
 }
 
+// @Mod 里没写 version 时 FML 找 jar 根下的 version.properties，找不到每次启动报一条警告（版本照样从 mcmod.info 取）
+def versionPropsDir = file("$buildDir/generated/versionprops")
+task versionProperties {
+    inputs.property 'version', project.version
+    outputs.dir versionPropsDir
+    doLast {
+        versionPropsDir.mkdirs()
+        new File(versionPropsDir, 'version.properties').setText("kuvalich.version=${project.version}\n", 'UTF-8')
+    }
+}
+
 processResources {
     from(generateScanIndex)
+    from(versionProperties)
 }
 
 // 源码规则（写在 tools/check/check_source_rules.py 开头）编译前查，不过就停
