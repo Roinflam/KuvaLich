@@ -53,6 +53,8 @@ public final class EphemeraTuneTests {
         wm(p).setEphemera(eph.copy());
         RequiemWarframeTableMenu menu = new RequiemWarframeTableMenu(containerId, p.inventory, p.world,
                 p.getPosition());
+        // 1.12.2：界面号由 FML 开界面时填，构造里不记；这里直接建的要自己填
+        menu.windowId = containerId;
         p.openContainer = menu;
         return menu;
     }

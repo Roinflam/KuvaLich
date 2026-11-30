@@ -1268,7 +1268,13 @@ public final class MercyTests {
             h.assertTrue(run(p, "kuvalich mercy down") == 0, "已经倒地的再 down 应当失败");
             h.assertTrue(run(p, "kuvalich mercy reset") == 1, "再 reset");
             KuvaSlaveEntity plain = spawnThrall(h, p.getPositionVector().addVector(-2.0D, 0.0D, 0.0D));
-            h.assertTrue(run(p, "kuvalich mercy down @e[type=kuvalich:kuva_slave,r=6]") == 1, "down 选择器");
+            // 1.12.2：原版选择器按发令者本人的管理员身份放行（canUseCommand(1, "@")），不看指令源上给的权限，这一句临时给管理员
+            p.mcServer.getPlayerList().addOp(p.getGameProfile());
+            try {
+                h.assertTrue(run(p, "kuvalich mercy down @e[type=kuvalich:kuva_slave,r=6]") == 1, "down 选择器");
+            } finally {
+                p.mcServer.getPlayerList().removeOp(p.getGameProfile());
+            }
             h.assertTrue(plain.getMercyState() == MercyState.DOWNED && p.getUniqueID().equals(plain.getMercyQualified()),
                     "选择器打倒的奴仆：资格人是下命令的人");
             h.assertTrue(run(p, "kuvalich mercy spawn lich lich_b Vor Kalla") == 1, "spawn lich lich_b 带名字");
