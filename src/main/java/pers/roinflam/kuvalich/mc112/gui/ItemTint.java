@@ -9,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
+import pers.roinflam.kuvalich.mc112.render.TexEnv;
 
 import java.nio.FloatBuffer;
 
@@ -23,7 +24,7 @@ final class ItemTint {
 
     private static boolean wasEnabled;
     private static int prevTexture;
-    private static int prevMode;
+    private static TexEnv prevEnv;
 
     private ItemTint() {
     }
@@ -43,7 +44,7 @@ final class ItemTint {
         GlStateManager.setActiveTexture(OpenGlHelper.lightmapTexUnit);
         wasEnabled = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
         prevTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
-        prevMode = GL11.glGetTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE);
+        prevEnv = TexEnv.capture();
         GlStateManager.enableTexture2D();
         // 缓存和实际对不上时 GlStateManager 会跳过，直接再设一次
         GL11.glEnable(GL11.GL_TEXTURE_2D);
@@ -69,7 +70,7 @@ final class ItemTint {
 
     static void end() {
         GlStateManager.setActiveTexture(OpenGlHelper.lightmapTexUnit);
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, prevMode);
+        prevEnv.restore();
         GlStateManager.bindTexture(prevTexture);
         if (!wasEnabled) {
             GlStateManager.disableTexture2D();

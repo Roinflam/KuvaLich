@@ -15,6 +15,7 @@ import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.render.GlPreset;
 import pers.roinflam.kuvalich.mc112.render.GlPresets;
 import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
+import pers.roinflam.kuvalich.mc112.render.TexEnv;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -265,7 +266,8 @@ final class CardFonts {
         CardDraw.texture(t.tex, false);
         RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
         RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
-        // 纹理合成 GlPresets 里没有：rgb = 贴图 alpha × 顶点色，alpha = 贴图 alpha × 顶点 alpha；画完切回原版默认的 MODULATE
+        // 纹理合成 GlPresets 里没有：rgb = 贴图 alpha × 顶点色，alpha = 贴图 alpha × 顶点 alpha；画完整套还原
+        TexEnv env = TexEnv.capture();
         GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL13.GL_COMBINE);
         GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_COMBINE_RGB, GL11.GL_MODULATE);
         GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE0_RGB, GL11.GL_TEXTURE);
@@ -301,7 +303,7 @@ final class CardFonts {
             CardDraw.flush();
         } finally {
             cut.restore();
-            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE);
+            env.restore();
         }
     }
 
