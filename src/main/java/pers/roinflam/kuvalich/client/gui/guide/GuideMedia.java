@@ -2,24 +2,22 @@ package pers.roinflam.kuvalich.client.gui.guide;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.NonNullList;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.item.crafting.CraftingManager;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.World;
-import net.minecraft.core.registries.BuiltInRegistries;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import pers.roinflam.kuvalich.platform.Platform;
 import pers.roinflam.kuvalich.platform.Services;
 
@@ -79,30 +77,25 @@ final class GuideMedia {
         if (level == null) {
             return null;
         }
-        CraftingManager manager = level.getRecipeManager();
-        RegistryAccess access = level.registryAccess();
         IRecipe found = null;
         try {
             if (recipeId != null) {
-                ResourceLocation rl = ResourceLocation.tryParse(recipeId);
-                Optional<? extends IRecipe<?>> r = rl == null ? Optional.empty() : manager.byKey(rl);
-                if (r.isPresent() && r.get() instanceof IRecipe cr) {
-                    found = cr;
-                }
+                // 1.12.2：配方表两端共用，只有工作台配方
+                found = CraftingManager.getRecipe(KuvaIds.parse(recipeId));
             } else if (itemId != null) {
                 ItemStack target = GuideView.stack(itemId);
                 if (!target.isEmpty()) {
-                    for (IRecipe cr : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
+                    for (IRecipe cr : CraftingManager.REGISTRY) {
                         ItemStack out;
                         try {
-                            if (cr.isSpecial()) {
+                            if (cr.isDynamic()) {
                                 continue;
                             }
-                            out = cr.getResultItem(access);
+                            out = cr.getRecipeOutput();
                         } catch (RuntimeException e) {
                             // 整合包里别的模组的配方实现千奇百怪：一张取产物就抛的配方只跳过它自己，
                             // 不能让它把整次查找搅黄（否则排在它后面的本模组配方也画不出来）
-                            GuideLog.warnOnce("recipeitem:" + cr.getId(), "查配方时跳过一张出错的配方 " + cr.getId() + ": " + e);
+                            GuideLog.warnOnce("recipeitem:" + cr.getRegistryName(), "查配方时跳过一张出错的配方 " + cr.getRegistryName() + ": " + e);
                             continue;
                         }
                         if (out.getItem() != target.getItem()) {
@@ -110,7 +103,7 @@ final class GuideMedia {
                         }
                         found = cr;
                         // 同一产物有多个配方时优先本模组自己的（别的模组 / 数据包可能加了兼容配方）
-                        if (Reference.MOD_ID.equals(cr.getId().getResourceDomain())) {
+                        if (cr.getRegistryName() != null && Reference.MOD_ID.equals(cr.getRegistryName().getResourceDomain())) {
                             break;
                         }
                     }
@@ -128,7 +121,7 @@ final class GuideMedia {
             return null;
         }
         RecipeData data = new RecipeData();
-        data.result = found.getResultItem(access).copy();
+        data.result = found.getRecipeOutput().copy();
         int width = 3;
         int height = 3;
         Platform.RecipeGrid grid = Services.platform().shapedGrid(found);
@@ -142,7 +135,7 @@ final class GuideMedia {
             if (row >= height) {
                 break;
             }
-            ItemStack[] items = ingredients.get(i).getItems();
+            ItemStack[] items = ingredients.get(i).getMatchingStacks();
             data.slots[row * 3 + col] = items.length == 0 ? null : items;
         }
         return data.result.isEmpty() ? null : data;
@@ -168,13 +161,14 @@ final class GuideMedia {
             return null;
         }
         try {
-            Optional<EntityType<?>> type = EntityType.byString(id);
-            Entity e = type.isPresent() ? type.get().create(level) : null;
+            ResourceLocation rl = KuvaIds.parse(id);
+            boolean present = EntityList.isRegistered(rl);
+            Entity e = present ? EntityList.createEntityByIDFromName(rl, level) : null;
             if (e instanceof EntityLivingBase living) {
                 entities.put(id, living);
                 return living;
             }
-            GuideLog.warnOnce("entity:" + id, "实体预览：" + id + (type.isPresent() ? " 不是活体" : " 不存在") + "，只显示名字");
+            GuideLog.warnOnce("entity:" + id, "实体预览：" + id + (present ? " 不是活体" : " 不存在") + "，只显示名字");
         } catch (Throwable t) {
             GuideLog.warnOnce("entity:" + id, "实体预览：创建 " + id + " 失败，只显示名字 —— " + t);
         }
@@ -195,12 +189,9 @@ final class GuideMedia {
     static String entityName(String id) {
         // 内容里的 id 是人写的：格式不对、实体不存在都只退回原文，不能让排版抛出去
         try {
-            ResourceLocation rl = ResourceLocation.tryParse(id);
-            if (rl == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(rl)) {
-                return id;
-            }
-            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(rl);
-            return type == null ? id : type.getDescription().getString();
+            ResourceLocation rl = KuvaIds.parse(id);
+            String name = EntityList.isRegistered(rl) ? EntityList.getTranslationName(rl) : null;
+            return name == null ? id : I18n.format("entity." + name + ".name");
         } catch (RuntimeException e) {
             return id;
         }

@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.client.gui.guide;
 
-import net.minecraft.Util;
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import net.minecraft.util.SoundEvent;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.CommWho;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundInstance;
@@ -184,7 +184,7 @@ final class GuideSfx {
 
     /** 物品提示上按住 Ctrl 查阅，触发打开的那一刻 */
     static void lookup() {
-        lastLookupAt = Util.getMillis();
+        lastLookupAt = Ui.millis();
         play(KuvaLichSounds.UI_GUIDE_LOOKUP.get(), 1f);
     }
 

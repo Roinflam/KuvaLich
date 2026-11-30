@@ -6,7 +6,6 @@ import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.core.registries.BuiltInRegistries;
 import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.IdentityHashMap;
@@ -54,7 +53,7 @@ final class GuideItemIcon {
     }
 
     private static boolean needsPlaceholder(Minecraft mc, ItemStack stack) {
-        IBakedModel missing = mc.getModelManager().getMissingModel();
+        IBakedModel missing = mc.getRenderItem().getItemModelMesher().getModelManager().getMissingModel();
         if (missing != modelsKey) {
             modelsKey = missing;
             PLACEHOLDER.clear();
@@ -62,9 +61,9 @@ final class GuideItemIcon {
         Item item = stack.getItem();
         Boolean hit = PLACEHOLDER.get(item);
         if (hit == null) {
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            ResourceLocation id = item.getRegistryName();
             boolean ours = id != null && Reference.MOD_ID.equals(id.getResourceDomain());
-            hit = !ours && mc.getRenderItem().getModel(stack, null, null, 0).isCustomRenderer();
+            hit = !ours && mc.getRenderItem().getItemModelWithOverrides(stack, null, null).isBuiltInRenderer();
             PLACEHOLDER.put(item, hit);
         }
         return hit;

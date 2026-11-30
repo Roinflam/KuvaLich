@@ -1,25 +1,22 @@
 package pers.roinflam.kuvalich.client.gui.guide;
 
-import com.mojang.datafixers.util.Either;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import pers.roinflam.kuvalich.mc112.gui.Font;
-import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiScreen;
 import pers.roinflam.kuvalich.mc112.gui.Screen;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.client.renderer.MultiBufferSource;
 import pers.roinflam.kuvalich.mc112.text.Component;
-import pers.roinflam.kuvalich.mc112.gui.FormattedCharSequence;
-import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import pers.roinflam.kuvalich.mc112.text.MutableComponent;
+import pers.roinflam.kuvalich.mc112.text.Style;
+import pers.roinflam.kuvalich.mc112.text.TextColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import pers.roinflam.kuvalich.mc112.math.Matrix4f;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
-import pers.roinflam.kuvalich.bus.event.client.RenderTooltipEvent;
+import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
 import pers.roinflam.kuvalich.client.KuvaClient;
 import pers.roinflam.kuvalich.config.TooltipConfig;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
@@ -28,7 +25,6 @@ import pers.roinflam.kuvalich.utils.KuvaItemData;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import com.github.bsideup.jabel.Desugar;
 
 /**
  * 物品提示上按住 Ctrl 查阅：任何界面里物品提示框出来时（物品栏、箱子、创造模式物品栏、JEI 之类），指着的物品在指南里出现过、
@@ -37,14 +33,14 @@ import com.github.bsideup.jabel.Desugar;
  * 装了模组卡的武器要按 Ctrl + Shift（见下），那一行照实写。
  *
  * <ul>
- *   <li>挂在 Forge 的 {@link RenderTooltipEvent.GatherComponents} 上：只有真正画出来的提示框才触发（每帧一次），
+ *   <li>挂在 Forge 的 {@code RenderTooltipEvent.GatherComponents} 上：只有真正画出来的提示框才触发（每帧一次），
  *       不会像 ItemTooltipEvent 那样混进 JEI 搜索索引、创造模式搜索之类的离屏提示里。最低优先级：排在本模组的武器面板和别的模组加的行后面，落在最末尾。</li>
- *   <li>进度圈做成提示框里的一行（{@link Hint}），位置、换行、遮挡都交给原版提示框排版，不在提示框旁边另画东西。</li>
+ *   <li>进度圈做成提示框里的一行（{@link #hintLine}），位置、换行、遮挡都交给原版提示框排版，不在提示框旁边另画东西。</li>
  *   <li>计时按墙钟：连续按住、指着同一种物品才累计，中间有一帧没画这个提示（鼠标移开）或松开 Ctrl（要 Ctrl + Shift 的松开任一个）就从头来。</li>
  *   <li>打开一次后要先松开 Ctrl 才能再触发：关掉指南回到物品栏时手往往还按着 Ctrl，不能一回来又被打开。
  *       「松开了」每个客户端 tick 查一次（{@link #onGuideLookupClientTick}），不靠提示框：在指南里、在空白处松开的也算，
  *       不然下一次查阅要按两次。</li>
- *   <li>不在绘制途中换界面：到点后用 {@link Minecraft#tell} 排到下一帧开头再打开，届时界面已经换了就作罢。</li>
+ *   <li>不在绘制途中换界面：到点后用 {@code Minecraft.tell} 排到下一帧开头再打开，届时界面已经换了就作罢。</li>
  * </ul>
  *
  * <p>「这个物品在哪一篇」查的是全局共用的 {@link GuideView#current()}（指南关着也能查）：条目手标的专篇优先，没标的按规则猜，
@@ -70,6 +66,9 @@ public final class GuideLookup {
     private static long holdStart;
     private static long lastSeen;
     private static boolean armed = true;
+    /** 到点后要打开的那一下，留到下一帧开头做 */
+    @Nullable
+    private static Runnable pending;
 
     /** 「Ctrl 是不是被武器面板占着」的单条缓存：提示框每帧重建，同一个物品只算一次（要反序列化模组卡） */
     @Nullable
@@ -82,20 +81,16 @@ public final class GuideLookup {
     }
 
     /**
-     * 提示框里的那一行：行首一个进度圈，后面是说明
-     *
-     * @param progress  0~1，按住的进度
-     * @param withShift 要按 Ctrl + Shift（装了模组卡的武器），否则只按 Ctrl
+     * 1.12.2：没有提示框组件，这一行是文字行，挂在 {@link ItemTooltipEvent} 上（原版提示框每帧画之前都会重建一次行）。
+     * 行首的进度圈换成五档的圆形字符，颜色在别的模组的提示框里按 16 色就近取。
      */
-    public @Desugar record Hint(float progress, boolean withShift) implements TooltipComponent {
-    }
-
     @SubscribeEvent(priority = EventPriority.LOWEST, order = 1)
-    public static void onGuideLookupGatherTooltip(RenderTooltipEvent.GatherComponents event) {
+    public static void onGuideLookupGatherTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         Minecraft minecraft = Minecraft.getMinecraft();
-        Screen screen = minecraft.screen;
-        if (stack.isEmpty() || minecraft.player == null || screen == null || screen instanceof GuideScreen) {
+        GuiScreen screen = minecraft.currentScreen;
+        if (stack.isEmpty() || minecraft.player == null || event.getEntity() == null || screen == null
+                || screen instanceof GuideScreen) {
             return;
         }
         if (!hasBook(minecraft.player)) {
@@ -107,15 +102,25 @@ public final class GuideLookup {
         }
         boolean withShift = ctrlTakenByPanel(stack);
         try {
-            event.getTooltipElements().add(Either.right(new Hint(progress(minecraft, screen, stack, target, withShift), withShift)));
+            event.getToolTip().add(hintLine(progress(minecraft, screen, stack, target, withShift), withShift));
         } catch (UnsupportedOperationException e) {
-            // 别的模组用 renderComponentTooltipFromElements 传了个不可变列表进来：这个提示框就不加这一行
+            // 别的模组传了个不可变列表进来：这个提示框就不加这一行
+        }
+    }
+
+    /** 1.12.2：在主线程上 addScheduledTask 会当场执行，排到下一帧开头自己做 */
+    @SubscribeEvent
+    public static void onGuideLookupFrameStart(RenderFrameEvent.Pre event) {
+        Runnable r = pending;
+        if (r != null) {
+            pending = null;
+            r.run();
         }
     }
 
     /** 更新按住的计时，到点就排一次打开；返回当前进度 */
-    private static float progress(Minecraft minecraft, Screen screen, ItemStack stack, GuideView.Target target, boolean withShift) {
-        long now = Util.getMillis();
+    private static float progress(Minecraft minecraft, GuiScreen screen, ItemStack stack, GuideView.Target target, boolean withShift) {
+        long now = Ui.millis();
         if (!Screen.hasControlDown()) {
             armed = true;
             holdStart = 0L;
@@ -139,12 +144,12 @@ public final class GuideLookup {
         holdStart = 0L;
         String key = target.entryKey();
         int block = skipComm(key, target.block());
-        minecraft.tell(() -> {
-            if (minecraft.screen == screen) {
+        pending = () -> {
+            if (minecraft.currentScreen == screen) {
                 GuideSfx.lookup();
                 GuideScreenOpener.openAt(screen, key, block);
             }
-        });
+        };
         return 1F;
     }
 
@@ -186,13 +191,13 @@ public final class GuideLookup {
     /** 身上（背包、快捷栏、副手）有没有冒险指南 */
     private static boolean hasBook(EntityPlayerSP player) {
         Item book = KuvaLichItems.KUVALICH_GUIDE.get();
-        for (ItemStack s : player.getInventory().items) {
-            if (s.is(book)) {
+        for (ItemStack s : player.inventory.mainInventory) {
+            if (s.getItem() == book) {
                 return true;
             }
         }
-        for (ItemStack s : player.getInventory().offhand) {
-            if (s.is(book)) {
+        for (ItemStack s : player.inventory.offHandInventory) {
+            if (s.getItem() == book) {
                 return true;
             }
         }
@@ -214,68 +219,39 @@ public final class GuideLookup {
         return panelTaken;
     }
 
+    // 1.12.2：没有提示框组件工厂，查阅提示是文字行
     public static void registerTooltipFactories(KuvaClient.TooltipSink sink) {
-        sink.register(Hint.class, HintRenderer::new);
     }
 
+    /** 进度圈：16 格点亮几格，折成五档字符（空、四分之一、半、四分之三、满） */
+    private static final int RING_STEPS = 16;
+    private static final String[] RING_GLYPHS = {"\u25CB", "\u25D4", "\u25D1", "\u25D5", "\u25CF"};
+    /** 没按住时的字色：次要字；按住时转科技青 */
+    private static final int IDLE_TEXT = GuideTheme.ASH;
+    private static final int ACTIVE_TEXT = GuideTheme.TECH;
+    private static final int TRACK = GuideTheme.ASH;
+
     /**
-     * 提示框里的那一行：行首一个 7×7 的像素小圆圈（16 格，从正上方顺时针按进度点亮猩红），后面是说明文字
+     * 提示框里的那一行：行首一个进度圈，后面是说明
+     *
+     * @param progress  0~1，按住的进度
+     * @param withShift 要按 Ctrl + Shift（装了模组卡的武器），否则只按 Ctrl
      */
-    public static final class HintRenderer implements ClientTooltipComponent {
+    static Component hintLine(float progress, boolean withShift) {
+        int lit = Math.round(RING_STEPS * Math.min(1F, progress));
+        int step = lit >= RING_STEPS ? 4 : Math.min(3, (lit + 3) / 4);
+        String ctrl = Minecraft.IS_RUNNING_ON_MAC ? "Cmd" : "Ctrl";
+        Component keys = withShift
+                ? Component.translatable("kuvalich.guide.lookup.chord", ctrl, "Shift")
+                : Component.literal(ctrl);
+        MutableComponent line = Component.literal("");
+        line.append(Component.literal(RING_GLYPHS[step] + " ").setStyle(color(lit > 0 ? GuideTheme.KUVA : TRACK)));
+        line.append(Component.translatable("kuvalich.guide.lookup.hold", keys)
+                .setStyle(color(progress > 0F ? ACTIVE_TEXT : IDLE_TEXT)));
+        return line;
+    }
 
-        /** 进度圈占的宽度（含右边空隙） */
-        private static final int RING_W = 11;
-        /** 圆圈上的 16 个像素，从正上方起顺时针（7×7 格子里的坐标） */
-        private static final int[][] RING = {
-                {3, 0}, {4, 0}, {5, 1}, {6, 2}, {6, 3}, {6, 4}, {5, 5}, {4, 6},
-                {3, 6}, {2, 6}, {1, 5}, {0, 4}, {0, 3}, {0, 2}, {1, 1}, {2, 0}
-        };
-        /** 没按住时的字色：次要字（原版提示框的深紫底上 6.7:1）；按住时转科技青 */
-        private static final int IDLE_TEXT = GuideTheme.ASH;
-        private static final int ACTIVE_TEXT = GuideTheme.TECH;
-        private static final int TRACK = GuideTheme.withAlpha(GuideTheme.ASH, 0x70);
-
-        private final float progress;
-        private final FormattedCharSequence text;
-
-        public HintRenderer(Hint hint) {
-            this.progress = hint.progress();
-            String ctrl = Minecraft.ON_OSX ? "Cmd" : "Ctrl";
-            Component keys = hint.withShift()
-                    ? Component.translatable("kuvalich.guide.lookup.chord", ctrl, "Shift")
-                    : Component.literal(ctrl);
-            this.text = Component.translatable("kuvalich.guide.lookup.hold", keys).getVisualOrderText();
-        }
-
-        @Override
-        public int getHeight() {
-            return 10;
-        }
-
-        @Override
-        public int getWidth(Font font) {
-            return RING_W + font.width(text);
-        }
-
-        @Override
-        public void renderText(Font font, int x, int y, Matrix4f matrix, MultiBufferSource.BufferSource buffer) {
-            int color = progress > 0F ? ACTIVE_TEXT : IDLE_TEXT;
-            font.drawInBatch(text, x + RING_W, y, color, true, matrix, buffer, Font.DisplayMode.NORMAL, 0, 0xF000F0);
-        }
-
-        @Override
-        public void renderImage(Font font, int x, int y, GuiGraphics graphics) {
-            int lit = Math.round(RING.length * Math.min(1F, progress));
-            int ox = x + 1;
-            int oy = y;
-            for (int i = 0; i < RING.length; i++) {
-                int px = ox + RING[i][0];
-                int py = oy + RING[i][1];
-                graphics.fill(px, py, px + 1, py + 1, i < lit ? GuideTheme.KUVA : TRACK);
-            }
-            if (lit >= RING.length) {
-                graphics.fill(ox + 2, oy + 2, ox + 5, oy + 5, GuideTheme.KUVA);
-            }
-        }
+    private static Style color(int argb) {
+        return Style.EMPTY.withColor(TextColor.fromRgb(argb & 0xFFFFFF));
     }
 }

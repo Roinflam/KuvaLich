@@ -9,6 +9,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.Language;
+import net.minecraft.client.resources.ResourcePackRepository;
+import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.ModContainer;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.Block;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.BlockType;
 import pers.roinflam.kuvalich.client.gui.guide.GuideContent.Book;
@@ -20,18 +25,24 @@ import pers.roinflam.kuvalich.utils.Reference;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import pers.roinflam.kuvalich.mc112.jdk.Compat;
 
 /**
@@ -121,7 +132,8 @@ public final class GuideContentLoader {
      */
     @Nonnull
     public static String currentLanguage() {
-        String selected = Minecraft.getMinecraft().getLanguageManager().getSelected();
+        Language current = Minecraft.getMinecraft().getLanguageManager().getCurrentLanguage();
+        String selected = current == null ? null : current.getLanguageCode();
         return selected == null ? "en_us" : selected.toLowerCase(Locale.ROOT);
     }
 
@@ -150,18 +162,16 @@ public final class GuideContentLoader {
         // 分类 id → (语言, 资源)。按回退顺序 putIfAbsent，靠前的语言优先
         Map<String, ResourceLocation> chosen = new LinkedHashMap<>();
         Map<String, String> chosenLang = new LinkedHashMap<>();
-        Map<ResourceLocation, IResource> resources = new LinkedHashMap<>();
         for (String lang : fallbackChain(language)) {
             String dir = ROOT + "/" + lang;
-            Map<ResourceLocation, IResource> found;
+            Set<ResourceLocation> found;
             try {
-                found = manager.listResources(dir, rl -> rl.getResourcePath().endsWith(".json"));
+                found = listResources(manager, dir);
             } catch (RuntimeException e) {
                 GuideLog.warnOnce("list:" + dir, "列出 " + dir + " 失败: " + e);
                 continue;
             }
-            for (Map.Entry<ResourceLocation, IResource> e : found.entrySet()) {
-                ResourceLocation rl = e.getKey();
+            for (ResourceLocation rl : found) {
                 if (!Reference.MOD_ID.equals(rl.getResourceDomain())) {
                     continue;
                 }
@@ -183,7 +193,6 @@ public final class GuideContentLoader {
                 if (!chosen.containsKey(id)) {
                     chosen.put(id, rl);
                     chosenLang.put(id, lang);
-                    resources.put(rl, e.getValue());
                 }
             }
         }
@@ -193,7 +202,7 @@ public final class GuideContentLoader {
             String id = e.getKey();
             String where = chosenLang.get(id) + "/" + id + ".json";
             try {
-                JsonElement root = readJson(resources.get(e.getValue()));
+                JsonElement root = readJson(manager, e.getValue());
                 if (!root.isJsonObject()) {
                     GuideLog.warnOnce("root:" + where, where + "：根节点必须是对象，整个分类跳过");
                     continue;
@@ -211,9 +220,9 @@ public final class GuideContentLoader {
         return new Book(categories, language);
     }
 
-    private static JsonElement readJson(IResource resource) throws Exception {
+    private static JsonElement readJson(IResourceManager manager, ResourceLocation rl) throws Exception {
         String text;
-        try (InputStream in = resource.open()) {
+        try (IResource resource = manager.getResource(rl); InputStream in = resource.getInputStream()) {
             text = new String(Compat.readAllBytes(in), StandardCharsets.UTF_8);
         }
         // 记事本另存的 UTF-8 带 BOM，Gson 会把它当成非法字符
@@ -223,6 +232,71 @@ public final class GuideContentLoader {
         JsonReader reader = new JsonReader(new StringReader(text));
         reader.setLenient(true);
         return new JsonParser().parse(reader);
+    }
+
+    /** 本模组自带的分类；列不出资源包内容时（开发环境的目录结构等）至少这几个照常读 */
+    private static final String[] BUILTIN = {
+            "start", "combat", "enemies", "modules", "weapons", "warframe", "requiem", "world", "reference", "tacz"
+    };
+
+    /**
+     * 1.12.2 的资源管理器不能列目录：候选文件名从自带分类、本模组的 jar（或目录）、启用的资源包里收，
+     * 再逐个经资源管理器确认存在（取到的是最上层那份，和 1.20.1 的 listResources 一样）。
+     */
+    private static Set<ResourceLocation> listResources(IResourceManager manager, String dir) {
+        Set<String> names = new LinkedHashSet<>();
+        for (String id : BUILTIN) {
+            names.add(id + ".json");
+        }
+        String prefix = "assets/" + Reference.MOD_ID + "/" + dir + "/";
+        ModContainer mod = Loader.instance().getIndexedModList().get(Reference.MOD_ID);
+        if (mod != null) {
+            scanPack(mod.getSource(), prefix, names);
+        }
+        ResourcePackRepository repo = Minecraft.getMinecraft().getResourcePackRepository();
+        for (ResourcePackRepository.Entry entry : repo.getRepositoryEntries()) {
+            scanPack(new File(repo.getDirResourcepacks(), entry.getResourcePackName()), prefix, names);
+        }
+        Set<ResourceLocation> out = new LinkedHashSet<>();
+        for (String name : names) {
+            ResourceLocation rl = KuvaIds.of(Reference.MOD_ID, dir + "/" + name);
+            try (IResource ignored = manager.getResource(rl)) {
+                out.add(rl);
+            } catch (IOException ignored) {
+                // 这一种语言没有这个分类
+            }
+        }
+        return out;
+    }
+
+    private static void scanPack(@Nullable File pack, String prefix, Set<String> names) {
+        if (pack == null || !pack.exists()) {
+            return;
+        }
+        try {
+            if (pack.isDirectory()) {
+                File[] files = new File(pack, prefix).listFiles();
+                if (files != null) {
+                    for (File f : files) {
+                        if (f.isFile() && f.getName().endsWith(".json")) {
+                            names.add(f.getName());
+                        }
+                    }
+                }
+                return;
+            }
+            try (ZipFile zip = new ZipFile(pack)) {
+                Enumeration<? extends ZipEntry> it = zip.entries();
+                while (it.hasMoreElements()) {
+                    String path = it.nextElement().getName();
+                    if (path.startsWith(prefix) && path.endsWith(".json") && path.indexOf('/', prefix.length()) < 0) {
+                        names.add(path.substring(prefix.length()));
+                    }
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            GuideLog.warnOnce("list:" + pack, "列出 " + pack + " 失败: " + e);
+        }
     }
 
     @Nullable

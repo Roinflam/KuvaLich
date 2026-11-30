@@ -1,15 +1,17 @@
 package pers.roinflam.kuvalich.client.gui.guide;
 
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
+import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.StringSplitter;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import net.minecraft.client.gui.inventory.GuiInventory;
-import net.minecraft.client.resources.I18n;
+import pers.roinflam.kuvalich.mc112.gui.Ui;
 import pers.roinflam.kuvalich.mc112.text.Style;
-import pers.roinflam.kuvalich.mc112.gui.FormattedCharSequence;
+import pers.roinflam.kuvalich.mc112.text.FormattedCharSequence;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
 import pers.roinflam.kuvalich.client.comm.CommPortraits;
@@ -668,7 +670,7 @@ final class GuideBlocks {
             String t = b.title;
             if ((t == null || t.isEmpty()) && b.style == GuideContent.TipStyle.WF) {
                 // 小知识框不写标题时给一个固定标题，玩家一眼就知道这段是原作背景、可以跳过
-                t = net.minecraft.client.resources.I18n.get("kuvalich.guide.tip_wf");
+                t = Ui.translate("kuvalich.guide.tip_wf");
             }
             Line[] title = t == null || t.isEmpty() ? new Line[0] : c.wrap(t, color, false, w);
             return new TipLaid(color, title, c.wrap(b.text, GuideTheme.BODY, false, w));
@@ -841,10 +843,10 @@ final class GuideBlocks {
             this.height = Math.max(MIN_H, TEXT_Y + Math.max(1, text.length) * LH - TAIL + PAD_Y);
 
             Font font = c.text.font();
-            StringSplitter splitter = font.getSplitter();
+            Font.StringSplitter splitter = font.getSplitter();
 
             // 名牌：粗体、拉丁字母转大写、字距 1；放不下先去字距，再整体缩小（最小 0.6 倍）
-            String name = I18n.get(switch (who) {
+            String name = Ui.translate(switch (who) {
                 case LOTUS -> "kuvalich.guide.comm.lotus";
                 case ORDIS -> "kuvalich.guide.comm.ordis";
                 case LICH -> "entity.kuvalich.kuva_master";
@@ -1276,9 +1278,9 @@ final class GuideBlocks {
         private static Card card(GuideView.EntryView target, GuideView.EntryView here, boolean forward, int textW, Ctx c) {
             String label;
             if (target.cat != here.cat) {
-                label = net.minecraft.client.resources.I18n.get(forward ? "kuvalich.guide.pager.next_chapter" : "kuvalich.guide.pager.prev_chapter", target.cat.title());
+                label = Ui.translate(forward ? "kuvalich.guide.pager.next_chapter" : "kuvalich.guide.pager.prev_chapter", target.cat.title());
             } else {
-                label = net.minecraft.client.resources.I18n.get(forward ? "kuvalich.guide.pager.next" : "kuvalich.guide.pager.prev");
+                label = Ui.translate(forward ? "kuvalich.guide.pager.next" : "kuvalich.guide.pager.prev");
             }
             label = GuideTheme.ellipsize(c.text.font(), label, textW);
             String title = GuideTheme.ellipsize(c.text.font(), target.title(), textW);
@@ -1411,7 +1413,7 @@ final class GuideBlocks {
             int x = 0;
             int y = 0;
             for (int i = 0; i < n; i++) {
-                String name = GuideTheme.ellipsize(c.text.font(), stacks[i].getDisplayName().getString(), c.width - SLOT - 6);
+                String name = GuideTheme.ellipsize(c.text.font(), stacks[i].getDisplayName(), c.width - SLOT - 6);
                 int w = SLOT + 5 + c.text.font().width(name) + 10;
                 if (x > 0 && x + w > c.width) {
                     x = 0;
@@ -1471,7 +1473,7 @@ final class GuideBlocks {
 
         RecipeLaid(GuideMedia.RecipeData data, Ctx c) {
             this.data = data;
-            this.resultName = GuideTheme.ellipsize(c.text.font(), data.result.getDisplayName().getString(), c.width);
+            this.resultName = GuideTheme.ellipsize(c.text.font(), data.result.getDisplayName(), c.width);
             this.resultNameW = c.text.font().width(resultName);
             this.height = FRAME_H + 13;
         }
@@ -1604,26 +1606,43 @@ final class GuideBlocks {
                 }
                 // 预览实体不在世界里、不走 tick，GeckoLib 按 tickCount 算动画时间：一直是 0 就永远卡在「淡进待机」的头几帧，
                 // 摆出来的是别处同模型实体留在骨骼上的姿势（头歪着）。头几帧每帧推一 tick，让待机走完淡入再停住（读的地方不放常驻动画）
-                if (entity.tickCount < SETTLE_TICKS) {
-                    entity.tickCount++;
+                if (entity.ticksExisted < SETTLE_TICKS) {
+                    entity.ticksExisted++;
                 }
                 PoseStack.Pose top = g.pose().last();
+                // 1.12.2：drawEntityOnScreen 只认 GL 矩阵，先把当前姿态推上去；抛出时按进来前的栈深弹回去
+                GuiGraphics.flushPending();
+                int glDepth = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH);
+                PoseStack.glPush(top.pose());
                 try {
-                    GuiInventory.renderEntityInInventoryFollowsMouse(g, cx, bottom, scale, lookX, lookY, entity);
+                    GuiInventory.drawEntityOnScreen(cx, bottom, scale, lookX, lookY, entity);
+                    PoseStack.glPop();
                 } catch (Throwable t) {
                     // 渲染半途抛出会留下没弹掉的矩阵，帧末 PoseStack 自检会直接崩游戏 —— 先把栈恢复。
                     // clear() 为真表示只剩根矩阵：万一栈已经被多弹过、找不回 top，也不能弹空（弹空会再抛一次）
                     while (!g.pose().clear() && g.pose().last() != top) {
                         g.pose().popPose();
                     }
+                    while (GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH) > glDepth) {
+                        PoseStack.glPop();
+                    }
                     // 原版这个方法中途会关掉实体阴影、换成实体光照，正常走完才会还原；半途抛出时自己还原，
                     // 否则之后世界里的实体都没有影子、界面物品的光照也不对
                     Minecraft.getMinecraft().getRenderManager().setRenderShadow(true);
-                    RenderHelper.setupFor3DItems();
+                    restoreAfterEntity();
                     r.media.markEntityFailed(id, t);
                 }
             }
             g.drawString(r.font, name, x + (w - nameW) / 2, y + boxH + 3, r.text(GuideTheme.ASH), false);
+        }
+
+        // 1.12.2：drawEntityOnScreen 正常走完时收尾做的那几步（关物品光照、法线缩放、光照贴图那一路的贴图）
+        private static void restoreAfterEntity() {
+            RenderHelper.disableStandardItemLighting();
+            GlStateManager.disableRescaleNormal();
+            GlStateManager.setActiveTexture(OpenGlHelper.lightmapTexUnit);
+            GlStateManager.disableTexture2D();
+            GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
         }
     }
 

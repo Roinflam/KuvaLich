@@ -1,11 +1,10 @@
 package pers.roinflam.kuvalich.client.gui.guide;
 
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
-import net.minecraft.client.StringSplitter;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.text.Style;
 import pers.roinflam.kuvalich.mc112.text.TextColor;
-import pers.roinflam.kuvalich.mc112.gui.FormattedCharSequence;
+import pers.roinflam.kuvalich.mc112.text.FormattedCharSequence;
 import pers.roinflam.kuvalich.client.comm.CommText;
 import pers.roinflam.kuvalich.client.gui.guide.GuideMarkup.Link;
 import pers.roinflam.kuvalich.client.gui.guide.GuideMarkup.Rich;
@@ -138,7 +137,7 @@ final class GuideTextLayout {
         this.measure = measure;
     }
 
-    private static Measure splitterMeasure(StringSplitter splitter) {
+    private static Measure splitterMeasure(Font.StringSplitter splitter) {
         return (cp, style) -> splitter.stringWidth(FormattedCharSequence.codepoint(cp, style));
     }
 

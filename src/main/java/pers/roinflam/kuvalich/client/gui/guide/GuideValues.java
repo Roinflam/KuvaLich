@@ -4,12 +4,13 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import net.minecraft.util.text.TextFormatting;
-import net.minecraft.client.resources.I18n;
-import net.minecraft.locale.Language;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import pers.roinflam.kuvalich.mc112.gui.Ui;
+import pers.roinflam.kuvalich.mc112.text.TextLanguage;
+import pers.roinflam.kuvalich.utils.KuvaIds;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -94,12 +95,12 @@ public final class GuideValues {
     public GuideValues(@Nonnull Map<String, String> snapshot, boolean synced) {
         this.snapshot = snapshot;
         this.synced = synced;
-        this.wordOn = I18n.get("kuvalich.guide.fmt.on");
-        this.wordOff = I18n.get("kuvalich.guide.fmt.off");
-        this.wordYes = I18n.get("kuvalich.guide.fmt.yes");
-        this.wordNo = I18n.get("kuvalich.guide.fmt.no");
-        this.wordNone = I18n.get("kuvalich.guide.fmt.none");
-        this.listSeparator = I18n.get("kuvalich.guide.fmt.list_sep");
+        this.wordOn = Ui.translate("kuvalich.guide.fmt.on");
+        this.wordOff = Ui.translate("kuvalich.guide.fmt.off");
+        this.wordYes = Ui.translate("kuvalich.guide.fmt.yes");
+        this.wordNo = Ui.translate("kuvalich.guide.fmt.no");
+        this.wordNone = Ui.translate("kuvalich.guide.fmt.none");
+        this.listSeparator = Ui.translate("kuvalich.guide.fmt.list_sep");
         Set<String> disabled = new HashSet<>();
         Object list = value(DISABLED_TYPES_KEY);
         if (list instanceof List<?> l) {
@@ -135,13 +136,12 @@ public final class GuideValues {
         }
         if (token.startsWith("lang:")) {
             String key = token.substring(5).trim();
-            Language language = Language.getInstance();
-            if (!language.has(key)) {
+            if (!TextLanguage.has(key)) {
                 GuideLog.warnOnce("lang:" + key, "语言文件里没有键 " + key);
                 return MISSING;
             }
             // 取原文不走 I18n.get：带 %s 的翻译在无参数格式化时会变成「Format error」
-            String text = TextFormatting.stripFormatting(language.getOrDefault(key));
+            String text = TextFormatting.getTextWithoutFormattingCodes(TextLanguage.getOrDefault(key));
             return new Resolved(text == null ? "" : text, false);
         }
         GuideLog.warnOnce("ph:" + token, "未知占位符 {" + token + "}");
@@ -244,7 +244,7 @@ public final class GuideValues {
             }
             case "sec" -> {
                 if (v instanceof Double d) {
-                    return I18n.get("kuvalich.guide.fmt.sec", formatNumber(d / 20.0, decimals));
+                    return Ui.translate("kuvalich.guide.fmt.sec", formatNumber(d / 20.0, decimals));
                 }
             }
             case "bool" -> {
@@ -295,15 +295,15 @@ public final class GuideValues {
 
     private Resolved itemName(String id) {
         return itemNames.computeIfAbsent(id, key -> {
-            ResourceLocation rl = ResourceLocation.tryParse(key);
-            if (rl == null || !BuiltInRegistries.ITEM.containsKey(rl)) {
+            ResourceLocation rl = KuvaIds.parse(key);
+            if (!ForgeRegistries.ITEMS.containsKey(rl)) {
                 GuideLog.warnOnce("item:" + key, "{item:" + key + "}：物品不存在");
                 return MISSING;
             }
-            Item item = BuiltInRegistries.ITEM.get(rl);
+            Item item = ForgeRegistries.ITEMS.getValue(rl);
             try {
                 ItemStack stack = new ItemStack(item);
-                return new Resolved(stack.getDisplayName().getString(), false, stack);
+                return new Resolved(stack.getDisplayName(), false, stack);
             } catch (RuntimeException e) {
                 // 别的模组的物品取名字可能依赖世界 / NBT，抛出来会让整篇排版失败：只把这一处换成「?」
                 GuideLog.warnOnce("itemname:" + key, "{item:" + key + "}：取物品名失败 —— " + e);
