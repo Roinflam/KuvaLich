@@ -49,9 +49,9 @@ public final class ExtraSlotTooltipHelper {
         }
 
         // 内容比较：匹配主手内容
-        if (ItemStack.matches(weaponStack, mainHand)) {
+        if (ItemStack.areItemStacksEqual(weaponStack, mainHand)) {
             // 如果副手也匹配（主副手内容相同），无法区分 → 不显示
-            return !ItemStack.matches(weaponStack, offHand);
+            return !ItemStack.areItemStacksEqual(weaponStack, offHand);
         }
 
         return false;

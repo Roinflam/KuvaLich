@@ -103,11 +103,11 @@ public class WeaponModuleHandler {
      * @return 属性表副本（调用方可自由修改，不影响缓存）
      */
     static HashMap<String, Double> getCachedWeaponAttributes(EntityLivingBase entity, ItemStack weapon) {
-        boolean clientSide = entity.level().isClientSide();
+        boolean clientSide = entity.world.isRemote;
         Map<UUID, CachedWeaponAttributes> cache =
                 clientSide ? WEAPON_ATTRIBUTE_CACHE_CLIENT : WEAPON_ATTRIBUTE_CACHE_SERVER;
 
-        long currentTick = entity.level().getTotalWorldTime();
+        long currentTick = entity.world.getTotalWorldTime();
         long lastTick = clientSide ? weaponCacheTickClient : weaponCacheTickServer;
         if (currentTick != lastTick) {
             cache.clear();
@@ -188,7 +188,7 @@ public class WeaponModuleHandler {
             var weaponModule = nbt.getCompoundTag(WEAPON_MODULES_KEY);
             var itemList = weaponModule.getTagList("modules", 10);
             for (int i = 0; i < 8; i++) {
-                var itemTag = itemList.getCompoundTag(i);
+                var itemTag = itemList.getCompoundTagAt(i);
                 ItemStack stack = new ItemStack(itemTag);
                 if (!stack.isEmpty()) { itemStacks.add(stack); }
             }
@@ -254,10 +254,10 @@ public class WeaponModuleHandler {
         if (isFormaLocked(itemStack)) { return false; }
         if (!KuvaItemData.has(itemStack, WEAPON_MODULES_KEY)) { return false; }
         KuvaItemData.updateSub(itemStack, WEAPON_MODULES_KEY, weaponModule -> {
-            weaponModule.remove("damage");
-            weaponModule.remove("criticalStrikeProbability");
-            weaponModule.remove("criticalStrikeMultiplier");
-            weaponModule.remove("triggerChance");
+            weaponModule.removeTag("damage");
+            weaponModule.removeTag("criticalStrikeProbability");
+            weaponModule.removeTag("criticalStrikeMultiplier");
+            weaponModule.removeTag("triggerChance");
         });
         KuvaItemData.reattach(itemStack);
         return true;

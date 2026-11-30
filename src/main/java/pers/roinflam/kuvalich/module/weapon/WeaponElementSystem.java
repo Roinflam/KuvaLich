@@ -5,7 +5,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.DamageSource;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.world.entity.MobType;
+import pers.roinflam.kuvalich.mc112.damage.MobType;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.Explosion;
@@ -305,11 +305,11 @@ public class WeaponElementSystem {
      */
     private static DamageSource getAttackDamageSource(EntityLivingBase attacker) {
         if (attacker instanceof EntityPlayer player) {
-            return player.damageSources().playerAttack(player);
+            return DamageSource.causePlayerDamage(player);
         } else if (attacker instanceof EntityLiving mob) {
-            return mob.damageSources().mobAttack(mob);
+            return DamageSource.causeMobDamage(mob);
         } else {
-            return attacker.damageSources().generic();
+            return DamageSource.GENERIC;
         }
     }
 
@@ -381,10 +381,10 @@ public class WeaponElementSystem {
             return null;
         }
         double reach = ELEMENT_EXPLOSION_RADIUS * 2.0 + 1.0;
-        AxisAlignedBB box = new AxisAlignedBB(center.getX() - reach, center.getY() - reach, center.getZ() - reach,
-                center.getX() + reach, center.getY() + reach, center.getZ() + reach);
+        AxisAlignedBB box = new AxisAlignedBB(center.posX - reach, center.posY - reach, center.posZ - reach,
+                center.posX + reach, center.posY + reach, center.posZ + reach);
         List<EntityLivingBase> targets = level.getEntitiesWithinAABB(EntityLivingBase.class, box,
-                e -> e != attacker && e.isEntityAlive() && !e.isDeadOrDying());
+                e -> e != attacker && e.isEntityAlive() && !(e.getHealth() <= 0.0F));
         return targets.isEmpty() ? null : DamageDisplayTracker.HealthSnapshot.capture(targets);
     }
 
@@ -551,14 +551,14 @@ public class WeaponElementSystem {
         String type = elementPool.pick();
         if (type == null) return null;
 
-        World level = hurter.level();
+        World level = hurter.world;
         double elementValue = getElementDamageValue(type, attributes, itemStack);
 
         switch (type) {
             case "fire": {
                 double typeDamageMultiplier = 1.0;
-                if (hurter.getMobType().equals(MobType.ARTHROPOD)) typeDamageMultiplier = 1.5;
-                else if (hurter.getMobType().equals(MobType.UNDEAD)) typeDamageMultiplier = 0.5;
+                if (MobType.of(hurter).equals(MobType.ARTHROPOD)) typeDamageMultiplier = 1.5;
+                else if (MobType.of(hurter).equals(MobType.UNDEAD)) typeDamageMultiplier = 0.5;
 
                 int duration = (int) (120 * triggerTime);
                 int fireLevel;
@@ -583,7 +583,7 @@ public class WeaponElementSystem {
                             (int) Math.ceil(6 * triggerTime), (t, d) -> {
                                 t.setFire(6);
                                 // 按实际扣除量显示：免疫火焰、受击无敌、其他模组减伤都会如实体现
-                                hurtWithElementDisplay(t, t.damageSources().inFire(), d, dotAttacker, "fire");
+                                hurtWithElementDisplay(t, DamageSource.IN_FIRE, d, dotAttacker, "fire");
                                 return true;
                             });
                 }
@@ -596,8 +596,8 @@ public class WeaponElementSystem {
                 ElementParticleEffects.proc(hurter, attacker, ElementParticleEffects.POISON, 0, 0);
 
                 double typeDamageMultiplier = 1.0;
-                if (hurter.getMobType().equals(MobType.ILLAGER)) typeDamageMultiplier = 1.5;
-                else if (hurter.getMobType().equals(MobType.ARTHROPOD)) typeDamageMultiplier = 0.5;
+                if (MobType.of(hurter).equals(MobType.ILLAGER)) typeDamageMultiplier = 1.5;
+                else if (MobType.of(hurter).equals(MobType.ARTHROPOD)) typeDamageMultiplier = 0.5;
                 final float dotDamage = (float) (0.5 * coreDamage * elementValue * baneMultiplier * typeDamageMultiplier
                         * ModConfig.KUVA_LICH.elementPoisonDamageMultiplier.get());
                 if (dotDamage > 0) {
@@ -618,7 +618,7 @@ public class WeaponElementSystem {
                                     return !lethal;
                                 }
                                 // 无护盾：走魔法伤害，按实际扣除量显示（女巫等魔法抗性会如实体现）
-                                hurtWithElementDisplay(t, dotAttacker.damageSources().magic(), d, dotAttacker, "poison");
+                                hurtWithElementDisplay(t, DamageSource.MAGIC, d, dotAttacker, "poison");
                                 return true;
                             });
                 }
@@ -640,7 +640,7 @@ public class WeaponElementSystem {
             }
             case "electricity": {
                 double typeDamageMultiplier = 1.0;
-                if (hurter.getMobType().equals(MobType.UNDEAD)) typeDamageMultiplier = 1.5;
+                if (MobType.of(hurter).equals(MobType.UNDEAD)) typeDamageMultiplier = 1.5;
                 if (hurter.getAbsorptionAmount() > 0) typeDamageMultiplier *= 0.5;
                 float lightningDamage = (float) (0.5 * coreDamage * elementValue * baneMultiplier * typeDamageMultiplier
                         * ModConfig.KUVA_LICH.elementElectricityDamageMultiplier.get());
@@ -650,7 +650,7 @@ public class WeaponElementSystem {
                     ElementParticleEffects.proc(hurter, attacker, ElementParticleEffects.ELECTRICITY, 0, paralysisTicks);
                     // 按实际扣除量显示。注意这一下嵌套在主目标自己的受击事件里，
                     //    原版此时已给主目标上了受击无敌，电击伤害常被部分或全部吃掉，数字会如实变小或不显示
-                    hurtWithElementDisplay(hurter, level.damageSources().lightningBolt(), lightningDamage, attacker, "electricity");
+                    hurtWithElementDisplay(hurter, DamageSource.LIGHTNING_BOLT, lightningDamage, attacker, "electricity");
                     DynamicAttributeManager.apply(hurter, DynamicAttributes.ELECTRICITY_PARALYSIS.createInstance(paralysisTicks, 0));
                 }
                 return type;
@@ -705,13 +705,14 @@ public class WeaponElementSystem {
                 if (KuvaWeaponUtil.hasType(itemStack) && KuvaWeaponUtil.getType(itemStack).equals("impact")) { impactValue += getKuvaWeaponElementDamage(itemStack); }
                 float knockbackStrength = (float) (impactValue * 3.0);
                 if (knockbackStrength > 0) {
-                    double dx = hurter.getX() - attacker.getX();
-                    double dz = hurter.getZ() - attacker.getZ();
+                    double dx = hurter.posX - attacker.posX;
+                    double dz = hurter.posZ - attacker.posZ;
                     double distance = Math.sqrt(dx * dx + dz * dz);
                     if (distance > 0) {
                         dx = dx / distance; dz = dz / distance;
-                        hurter.knockBack(knockbackStrength, -dx, -dz);
-                        hurter.setDeltaMovement(hurter.getDeltaMovement().add(0, 0.2 * knockbackStrength, 0));
+                        // 1.12.2：击退抗性是按概率整次免掉，1.20.1 是按比例削弱
+                        hurter.knockBack(attacker, knockbackStrength, -dx, -dz);
+                        hurter.motionY += 0.2 * knockbackStrength;
                     }
                 }
                 ElementParticleEffects.proc(hurter, attacker, ElementParticleEffects.IMPACT, 0, 0);
@@ -789,10 +790,10 @@ public class WeaponElementSystem {
                     //    后来只剩原版的爆炸粒子和爆炸声；现在连这两样也换成效果包，画面和声音由客户端放，
                     //    伤害全部走下面排除了攻击者的自定义计算。
                     ElementParticleEffects.proc(hurter, attacker, ElementParticleEffects.EXPLOSION, 0, 0);
-                    hurter.hurt(level.damageSources().explosion((Explosion) null), explosionDamage);
+                    hurter.attackEntityFrom(DamageSource.causeExplosionDamage((Explosion) null), explosionDamage);
                     List<EntityLivingBase> entities = EntityUtil.getNearbyEntities(EntityLivingBase.class, hurter, 3, e -> !e.equals(hurter) && !e.equals(attacker));
                     for (EntityLivingBase entity : entities) {
-                        entity.hurt(level.damageSources().explosion((Explosion) null), explosionDamage);
+                        entity.attackEntityFrom(DamageSource.causeExplosionDamage((Explosion) null), explosionDamage);
                     }
 
                     if (blastSnapshot != null) {
@@ -805,11 +806,11 @@ public class WeaponElementSystem {
             }
             case "gas": {
                 double typeDamageMultiplier = 1.0;
-                if (hurter.getMobType().equals(MobType.ARTHROPOD)) typeDamageMultiplier = 1.5;
+                if (MobType.of(hurter).equals(MobType.ARTHROPOD)) typeDamageMultiplier = 1.5;
                 if (hurter.getAbsorptionAmount() > 0) typeDamageMultiplier *= 0.5;
                 final float dotDamage = (float) (0.5 * coreDamage * elementValue * baneMultiplier * typeDamageMultiplier
                         * ModConfig.KUVA_LICH.elementGasDamageMultiplier.get());
-                final Vec3d gasCenter = new Vec3d(hurter.getX(), hurter.getY(), hurter.getZ());
+                final Vec3d gasCenter = new Vec3d(hurter.posX, hurter.posY, hurter.posZ);
                 final double gasRadius = 3.0;
 
                 ElementParticleEffects.proc(hurter, attacker, ElementParticleEffects.GAS, 0, 0);
@@ -830,11 +831,11 @@ public class WeaponElementSystem {
                                 List<EntityLivingBase> entities = level.getEntitiesWithinAABB(EntityLivingBase.class,
                                         new AxisAlignedBB(gasCenter.x - gasRadius, gasCenter.y - gasRadius, gasCenter.z - gasRadius,
                                                 gasCenter.x + gasRadius, gasCenter.y + gasRadius, gasCenter.z + gasRadius),
-                                        e -> !e.equals(dotAttacker) && e.distanceToSqr(gasCenter) <= gasRadius * gasRadius);
+                                        e -> !e.equals(dotAttacker) && e.getDistanceSq(gasCenter.x, gasCenter.y, gasCenter.z) <= gasRadius * gasRadius);
                                 for (EntityLivingBase entity : entities) {
-                                    if (entity.isDeadOrDying()) continue;
+                                    if (entity.getHealth() <= 0.0F) continue;
                                     // 按实际扣除量显示：处于受击无敌、免疫魔法的目标不再凭空跳字
-                                    hurtWithElementDisplay(entity, dotAttacker.damageSources().magic(), d, dotAttacker, "gas");
+                                    hurtWithElementDisplay(entity, DamageSource.MAGIC, d, dotAttacker, "gas");
                                 }
                                 return true;
                             }, false);

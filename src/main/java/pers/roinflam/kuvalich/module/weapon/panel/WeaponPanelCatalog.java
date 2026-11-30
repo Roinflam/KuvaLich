@@ -1,7 +1,6 @@
 package pers.roinflam.kuvalich.module.weapon.panel;
 
 import net.minecraft.item.ItemBow;
-import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
 import pers.roinflam.kuvalich.module.KillStackManager.StackType;
 
@@ -222,7 +221,7 @@ public final class WeaponPanelCatalog {
      * 既然现在这里是唯一真相来源，就不要把这个口径差异一起封装进来。</p>
      */
     private static double chargeFactor(ItemStack stack) {
-        return (stack.getItem() instanceof ItemBow || stack.getItem() instanceof CrossbowItem) ? 2.0 : 1.0;
+        return stack.getItem() instanceof ItemBow ? 2.0 : 1.0;
     }
 
     private WeaponPanelCatalog() {

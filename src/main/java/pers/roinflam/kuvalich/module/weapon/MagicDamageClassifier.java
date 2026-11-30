@@ -1,16 +1,11 @@
 package pers.roinflam.kuvalich.module.weapon;
 
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.mc112.damage.DamageTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.DamageSource;
-import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import pers.roinflam.kuvalich.config.ModConfig;
-import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import javax.annotation.Nullable;
@@ -18,7 +13,6 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.Set;
 import com.github.bsideup.jabel.Desugar;
 
@@ -58,17 +52,12 @@ import com.github.bsideup.jabel.Desugar;
  *
  * <p><b>性能</b>：配置里的列表会被解析成 {@link Set} 缓存在 {@link Snapshot} 里，
  * 每次伤害事件只做几次 HashSet 查询；配置重载或配置界面保存时调用 {@link #invalidateCache()} 重建。</p>
+ *
+ * <p>1.12.2：伤害没有注册 id 和标签，只有 {@code getDamageType()} 这个名字。伤害类型 id 按这个名字解析
+ * （不带冒号的落到 minecraft 命名空间），白名单、黑名单、命名空间都拿它比；{@code forge:is_magic} 标签
+ * 换成原版的魔法标记 {@code isMagicDamage()}。</p>
  */
 public final class MagicDamageClassifier {
-
-    /**
-     * 社区约定的"魔法伤害"tag：{@code forge:is_magic}
-     *
-     * <p>Forge 47 本身没有这个常量，Ars Nouveau 和 Goety 都是自己 {@code TagKey.create} 出来的，
-     * 这里照样建一个即可。tag 在数据包里不存在时 {@link DamageSource#is(TagKey)} 只会返回 false，不会报错。</p>
-     */
-    public static final TagKey<DamageType> FORGE_IS_MAGIC =
-            TagKey.create(Registries.DAMAGE_TYPE, KuvaIds.of("forge", "is_magic"));
 
     /**
      * 配置解析后的只读快照
@@ -145,7 +134,7 @@ public final class MagicDamageClassifier {
      */
     public static boolean isVanillaMagic(DamageSource source) {
         return source.getDamageType().toLowerCase(Locale.ROOT).contains("magic")
-                || source.is(DamageTags.WITCH_RESISTANT_TO);
+                || DamageTags.is(source, DamageTags.WITCH_RESISTANT_TO);
     }
 
     /**
@@ -163,7 +152,8 @@ public final class MagicDamageClassifier {
         if (typeId != null && current.whitelist().contains(typeId)) {
             return true;
         }
-        if (source.is(FORGE_IS_MAGIC)) {
+        // 1.12.2 没有 forge:is_magic 标签，模组自己的魔法伤害只会打原版的魔法标记
+        if (source.isMagicDamage()) {
             return true;
         }
         return typeId != null && current.namespaces().contains(typeId.getResourceDomain());
@@ -188,12 +178,39 @@ public final class MagicDamageClassifier {
      * 取伤害类型的注册 id（如 {@code irons_spellbooks:fire_magic}）
      *
      * @param source 伤害源
-     * @return 注册 id；伤害类型是未注册的直接 Holder 时返回 null
+     * @return 注册 id；伤害类型名为空或不是合法 id 时返回 null
      */
     @Nullable
     private static ResourceLocation getDamageTypeId(DamageSource source) {
-        Optional<ResourceKey<DamageType>> key = source.typeHolder().unwrapKey();
-        return key.map(ResourceKey::location).orElse(null);
+        String type = source.getDamageType();
+        return type == null ? null : tryParse(type.toLowerCase(Locale.ROOT));
+    }
+
+    // 照 1.20.1 ResourceLocation.tryParse 的字符规则：不合法返回 null，不抛异常
+    @Nullable
+    private static ResourceLocation tryParse(String id) {
+        int colon = id.indexOf(':');
+        String namespace = colon >= 0 ? id.substring(0, colon) : "minecraft";
+        String path = colon >= 0 ? id.substring(colon + 1) : id;
+        if (namespace.isEmpty()) {
+            namespace = "minecraft";
+        }
+        if (!validChars(namespace, false) || !validChars(path, true)) {
+            return null;
+        }
+        return new ResourceLocation(namespace, path);
+    }
+
+    private static boolean validChars(String s, boolean allowSlash) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            boolean ok = c == '_' || c == '-' || c == '.' || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+                    || (allowSlash && c == '/');
+            if (!ok) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // ========== 配置缓存 / Config Cache ==========
@@ -292,7 +309,7 @@ public final class MagicDamageClassifier {
             if (trimmed.isEmpty()) {
                 continue;
             }
-            ResourceLocation id = ResourceLocation.tryParse(trimmed);
+            ResourceLocation id = tryParse(trimmed);
             if (id == null) {
                 LogUtil.warn("[MagicDamageClassifier] 配置 " + keyName + " 里有非法的伤害类型 id，已跳过: \"" + entry + "\"");
                 continue;

@@ -2,20 +2,24 @@ package pers.roinflam.kuvalich.module.weapon;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import pers.roinflam.kuvalich.mc112.damage.DamageTags;
+import pers.roinflam.kuvalich.mc112.damage.DamageTypes;
+import pers.roinflam.kuvalich.mc112.damage.MobType;
 import net.minecraft.util.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.potion.Potion;
-import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.world.entity.MobType;
+import net.minecraft.entity.item.EntityFireworkRocket;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.projectile.EntityFireball;
+import net.minecraft.entity.projectile.EntityFishHook;
+import net.minecraft.entity.projectile.EntityLlamaSpit;
+import net.minecraft.entity.projectile.EntityShulkerBullet;
 import net.minecraft.entity.projectile.EntityTippedArrow;
 import net.minecraft.entity.IProjectile;
-import net.minecraft.world.item.*;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.init.Enchantments;
 import net.minecraft.world.World;
@@ -33,7 +37,6 @@ import pers.roinflam.kuvalich.bus.event.LivingEntityUseItemEvent;
 import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
 import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.compat.curios.CuriosCompat;
-import pers.roinflam.kuvalich.compat.tacz.WarframeTaczBridge;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributeManager;
 import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributes;
@@ -54,21 +57,10 @@ import javax.annotation.Nullable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import com.github.bsideup.jabel.Desugar;
-import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Items;
-import net.minecraft.item.EnumAction;
-import net.minecraft.item.EnumRarity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemArmor;
-import net.minecraft.item.ItemBlock;
+import net.minecraft.item.ItemArrow;
 import net.minecraft.item.ItemBow;
-import net.minecraft.item.ItemElytra;
-import net.minecraft.item.ItemFishingRod;
-import net.minecraft.item.ItemShears;
-import net.minecraft.item.ItemShield;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemSword;
 
 /**
  * 武器战斗事件处理器
@@ -368,8 +360,8 @@ public class WeaponCombatHandler {
      * @return 额外槽位属性表（只读使用，不要修改）
      */
     static HashMap<String, Double> getCachedExtraSlotAttributes(EntityLivingBase entity) {
-        boolean clientSide = entity.level().isClientSide();
-        long currentTick = entity.level().getTotalWorldTime();
+        boolean clientSide = entity.world.isRemote;
+        long currentTick = entity.world.getTotalWorldTime();
 
         // 两侧各用一张表、各记一个 tick：单人游戏里两边 UUID 相同但数据源不同
         Map<UUID, HashMap<String, Double>> cache = clientSide ? EXTRA_SLOT_CACHE_CLIENT : EXTRA_SLOT_CACHE_SERVER;
@@ -501,11 +493,11 @@ public class WeaponCombatHandler {
      */
     private static DamageSource getAttackDamageSource(EntityLivingBase attacker) {
         if (attacker instanceof EntityPlayer player) {
-            return player.damageSources().playerAttack(player);
+            return DamageSource.causePlayerDamage(player);
         } else if (attacker instanceof EntityLiving mob) {
-            return mob.damageSources().mobAttack(mob);
+            return DamageSource.causeMobDamage(mob);
         } else {
-            return attacker.damageSources().generic();
+            return DamageSource.GENERIC;
         }
     }
 
@@ -522,7 +514,7 @@ public class WeaponCombatHandler {
         }
         if (attacker instanceof EntityTameable tamable) {
             EntityLivingBase owner = tamable.getOwner();
-            if (owner instanceof EntityPlayerMP player && attacker.level() == player.level()) {
+            if (owner instanceof EntityPlayerMP player && attacker.world == player.world) {
                 return player;
             }
         }
@@ -574,7 +566,7 @@ public class WeaponCombatHandler {
     @SubscribeEvent(priority = EventPriority.HIGHEST, order = 1)
     public static void onAttackEntity(AttackEntityEvent evt) {
         EntityPlayer player = evt.getEntity();
-        if (player.level().isClientSide()) {
+        if (player.world.isRemote) {
             return;
         }
         // 只记原版挥击。拔刀剑等自带连段的武器也发这个事件，但不走 Player.attack、不受原版冷却约束，
@@ -674,12 +666,12 @@ public class WeaponCombatHandler {
 
         DamageSource damageSource = evt.getSource();
 
-        if (!evt.getEntity().level().isClientSide()) {
+        if (!evt.getEntity().world.isRemote) {
             // 荆棘反伤按原版结算：它的直接实体和归属都是穿甲的玩家，下面的判据会把它当成「近战」，
             //    只要主手拿着开光武器，1~4 点荆棘就会吃满近战面板、近战暴击、魔法伤害（荆棘在
             //    witch_resistant_to 里），还会掷元素、秒杀、加击杀叠层 —— 和手里的武器毫无关系。
             //    又因为不经过 Player.attack，蓄力按满 1.0 算。只登记普通白字。
-            if (damageSource.is(DamageTypes.THORNS)) {
+            if (DamageTags.isType(damageSource, DamageTypes.THORNS)) {
                 DamageDisplayTracker.registerPlain(evt.getEntity(), damageSource, evt.getAmount());
                 return;
             }
@@ -782,7 +774,7 @@ public class WeaponCombatHandler {
 
             if (damageSource.getImmediateSource() instanceof EntityTippedArrow) {
                 baseDamage += attributes.getOrDefault("arrowDamage", 0.0);
-            } else if (damageSource.getImmediateSource() instanceof IProjectile) {
+            } else if (isProjectileEntity(damageSource.getImmediateSource())) {
                 baseDamage += attributes.getOrDefault("projectileDamage", 0.0);
             }
 
@@ -794,12 +786,9 @@ public class WeaponCombatHandler {
                 range += stackValue * stacks * 2;
             }
 
-            if (WarframeTaczBridge.isBurstRadiusSuppressed()) {
-                range = 1;
-                WarframeTaczBridge.clearBurstRadiusSuppressed();
-            }
+            // 1.12.2：没有 TACZ，霰弹压溅射半径（WarframeTaczBridge）那一段去掉，等同 1.20.1 没装 TACZ
 
-            if (!damageSource.is(DamageTags.IS_EXPLOSION)) {
+            if (!DamageTags.is(damageSource, DamageTags.IS_EXPLOSION)) {
                 if (range > 1) {
                     // 此处只登记半径：evt.getAmount() 此刻仍是未经模组加成的原始伤害，
                     //    直接结算会得到远低于主目标的溅射值，必须等最终伤害算完再执行
@@ -902,11 +891,11 @@ public class WeaponCombatHandler {
 
         // ========== 克制倍率 ==========
         double baneMultiplier = 1.0;
-        if (hurter.getMobType().equals(MobType.UNDEFINED)) {
+        if (MobType.of(hurter).equals(MobType.UNDEFINED)) {
             baneMultiplier += attributes.getOrDefault("bane_of_undefined", 0.0);
-        } else if (hurter.getMobType().equals(MobType.UNDEAD)) {
+        } else if (MobType.of(hurter).equals(MobType.UNDEAD)) {
             baneMultiplier += attributes.getOrDefault("bane_of_undead", 0.0);
-        } else if (hurter.getMobType().equals(MobType.ARTHROPOD)) {
+        } else if (MobType.of(hurter).equals(MobType.ARTHROPOD)) {
             baneMultiplier += attributes.getOrDefault("bane_of_arthropod", 0.0);
         } else {
             baneMultiplier += attributes.getOrDefault("bane_of_illager", 0.0);
@@ -956,7 +945,7 @@ public class WeaponCombatHandler {
                     rolls = RandomUtil.percentageChance(triggerChance) ? 1 : 0;
                 }
 
-                rolls = acquireElementTriggerBudget(hurter.level(), rolls);
+                rolls = acquireElementTriggerBudget(hurter.world, rolls);
 
                 for (int i = 0; i < rolls; i++) {
                     String element = WeaponElementSystem.triggerElementEffect(damageSource, hurter, attacker, weapon,
@@ -1041,7 +1030,7 @@ public class WeaponCombatHandler {
         }
 
         // 溅射范围的地面细环：半径跟着溅射半径走，旁边没有别的怪也画，玩家能看出溅射有多大
-        KuvaFx.tracking(hurter, FxId.SPLASH, (int) Math.round(Math.min(range, 300.0) * 10.0), attacker.getId() + 1);
+        KuvaFx.tracking(hurter, FxId.SPLASH, (int) Math.round(Math.min(range, 300.0) * 10.0), attacker.getEntityId() + 1);
 
         List<EntityLivingBase> entities = EntityUtil.getNearbyEntities(EntityLivingBase.class, hurter, range,
                 e -> !e.equals(hurter) && !e.equals(attacker));
@@ -1084,7 +1073,7 @@ public class WeaponCombatHandler {
                 double stackValue = attributes.get("killStackBaseDamage");
                 int debuffCount = 0;
                 for (PotionEffect effect : target.getActivePotionEffects()) {
-                    if (effect.getActivePotionEffect().getCategory().equals(MobEffectCategory.HARMFUL)) {
+                    if (effect.getPotion().isBadEffect()) {
                         debuffCount++;
                     }
                 }
@@ -1204,7 +1193,7 @@ public class WeaponCombatHandler {
             @Override
             public void run() {
                 this.cancel();
-                if (hurter.isDeadOrDying()) { return; }
+                if (hurter.getHealth() <= 0.0F) { return; }
 
                 // 先记下扣血前的血量，扣完再测实际掉了多少
                 float healthBefore = hurter.getHealth();
@@ -1231,6 +1220,14 @@ public class WeaponCombatHandler {
     private static boolean isTaczBullet(DamageSource source) {
         if (source == null || source.getImmediateSource() == null) { return false; }
         return "com.tacz.guns.entity.EntityKineticBullet".equals(source.getImmediateSource().getClass().getName());
+    }
+
+    // 1.20.1 的 Projectile 是所有弹射物的基类；1.12.2 的 IProjectile 只有箭和投掷物实现，火球、羊驼唾沫、
+    // 潜影贝导弹、鱼钩、烟花得逐个补上
+    private static boolean isProjectileEntity(@Nullable Entity entity) {
+        return entity instanceof IProjectile || entity instanceof EntityFireball
+                || entity instanceof EntityLlamaSpit || entity instanceof EntityShulkerBullet
+                || entity instanceof EntityFishHook || entity instanceof EntityFireworkRocket;
     }
 
     /**
@@ -1261,8 +1258,9 @@ public class WeaponCombatHandler {
 
         List<Potion> beneficial = new ArrayList<>();
         for (PotionEffect instance : hurter.getActivePotionEffects()) {
-            if (instance.getActivePotionEffect().getCategory() == MobEffectCategory.BENEFICIAL) {
-                beneficial.add(instance.getActivePotionEffect());
+            // 1.12.2 的药水没有 MobEffectCategory：有益看 isBeneficial，中性的两样都不是
+            if (instance.getPotion().isBeneficial()) {
+                beneficial.add(instance.getPotion());
             }
         }
         if (beneficial.isEmpty()) { return; }
@@ -1273,7 +1271,7 @@ public class WeaponCombatHandler {
             hurter.removePotionEffect(beneficial.get(i));
         }
         // 真驱散掉了东西才给画面：几个白色光点从身上散开
-        KuvaFx.tracking(hurter, FxId.PURGE, 0, attacker == null ? 0 : attacker.getId() + 1);
+        KuvaFx.tracking(hurter, FxId.PURGE, 0, attacker == null ? 0 : attacker.getEntityId() + 1);
     }
 
     /**
@@ -1317,7 +1315,7 @@ public class WeaponCombatHandler {
         final EntityPlayer stackOwner = !killedByNormalHit && isPlayer && attacker instanceof EntityPlayer player ? player : null;
 
         // 竖直一刀的画面和处决声由客户端放（a：0 收割 / 1 斩杀）
-        KuvaFx.tracking(hurter, FxId.EXECUTE, byChance ? 1 : 0, attacker.getId() + 1);
+        KuvaFx.tracking(hurter, FxId.EXECUTE, byChance ? 1 : 0, attacker.getEntityId() + 1);
 
         final DamageSource exSource = getAttackDamageSource(attacker);
 
@@ -1325,10 +1323,10 @@ public class WeaponCombatHandler {
             @Override
             public void run() {
                 this.cancel();
-                if (hurter.isDeadOrDying()) { return; }
+                if (hurter.getHealth() <= 0.0F) { return; }
                 LivingEntityUtil.kill(hurter, exSource);
                 // 真死了才算一次击杀：倒地的玄骸 / 奴仆、锁血的 Boss、死亡被别的模组取消的，都不加叠层
-                if (stackOwner != null && hurter.isDeadOrDying() && !stackOwner.isRemoved()) {
+                if (stackOwner != null && (hurter.getHealth() <= 0.0F) && !stackOwner.isDead) {
                     addWeaponKillStacks(stackOwner, attributes);
                 }
             }
@@ -1458,7 +1456,7 @@ public class WeaponCombatHandler {
                     || Float.isNaN(damage) || Float.isInfinite(damage)) {
                 return;
             }
-            if (target.level().isClientSide()) {
+            if (target.world.isRemote) {
                 return;
             }
 
@@ -1489,8 +1487,8 @@ public class WeaponCombatHandler {
             SynchronizationTask task = new SynchronizationTask(DOT_ROUND_INTERVAL, DOT_ROUND_INTERVAL) {
                 @Override
                 public void run() {
-                    if (state.remainingRounds <= 0 || target.isRemoved()
-                            || (state.stopOnDeath && target.isDeadOrDying())) {
+                    if (state.remainingRounds <= 0 || target.isDead
+                            || (state.stopOnDeath && (target.getHealth() <= 0.0F))) {
                         finish();
                         return;
                     }
@@ -1604,7 +1602,7 @@ public class WeaponCombatHandler {
     @SubscribeEvent(priority = EventPriority.LOWEST, order = 3)
     public static void onLivingDeathClearDot(LivingDeathEvent evt) {
         EntityLivingBase entity = evt.getEntity();
-        if (entity == null || entity.level().isClientSide()) {
+        if (entity == null || entity.world.isRemote) {
             return;
         }
         // 只清「死亡即终止」的条目：毒气云要在锚点死后继续伤害圈内其它实体
@@ -1618,7 +1616,7 @@ public class WeaponCombatHandler {
      */
     @SubscribeEvent(order = 2)
     public static void onEntityLeaveLevelClearDot(EntityLeaveLevelEvent evt) {
-        if (evt.getLevel().isClientSide()) {
+        if (evt.getLevel().isRemote) {
             return;
         }
         if (evt.getEntity() instanceof EntityLivingBase living) {
@@ -1634,10 +1632,10 @@ public class WeaponCombatHandler {
     @SubscribeEvent(order = 1)
     public static void onLivingTick(@Nonnull EntityTickEvent.Pre evt) {
         EntityLivingBase entity = evt.getEntity();
-        if (entity.level().isClientSide()) return;
+        if (entity.world.isRemote) return;
         if (!entity.isEntityAlive()) return;
         // 修复 4：用「游戏时间 + 实体 ID」错开，避免所有持开光武器的实体挤在同一个 tick 里算属性
-        if (Math.floorMod(entity.level().getTotalWorldTime() + entity.getId(), 20L) != 0) return;
+        if (Math.floorMod(entity.world.getTotalWorldTime() + entity.getEntityId(), 20L) != 0) return;
 
         ItemStack weapon = entity.getHeldItemMainhand();
         if (weapon.isEmpty() || !WeaponModuleHandler.hasBase(weapon)) return;
@@ -1708,7 +1706,7 @@ public class WeaponCombatHandler {
             double stackValue = attributes.get("killStackFiringRate");
             firingRate += stackValue * stacks;
         }
-        if (usingItem.getItem() instanceof ItemBow || usingItem.getItem() instanceof CrossbowItem) { firingRate *= 2.0; }
+        if (usingItem.getItem() instanceof ItemBow) { firingRate *= 2.0; }
         if (Math.abs(firingRate) < 0.001) return;
         // 总射速为负是「这把武器被废掉」的设计，弓弩也一样：-100% 直接放下手，
         // 中间值按概率让这一 tick 的蓄力 / 使用凭空消失。掷骰用确定性的那套，
@@ -1741,7 +1739,7 @@ public class WeaponCombatHandler {
             double stackValue = attributes.get("killStackFiringRate");
             firingRate += stackValue * stacks;
         }
-        if (usingItem.getItem() instanceof ItemBow || usingItem.getItem() instanceof CrossbowItem) { firingRate *= 2.0; }
+        if (usingItem.getItem() instanceof ItemBow) { firingRate *= 2.0; }
         if (firingRate <= 0) return;
         int extraUpdates = (int) firingRate;
         for (int i = 0; i < extraUpdates; i++) { LivingEntityUtil.updateHeld(entity); }
@@ -1782,7 +1780,7 @@ public class WeaponCombatHandler {
      * @return 命中返回 true
      */
     private static boolean deterministicChance(EntityLivingBase entity, double chance) {
-        long seed = entity.level().getTotalWorldTime() * 0x9E3779B97F4A7C15L + entity.getId();
+        long seed = entity.world.getTotalWorldTime() * 0x9E3779B97F4A7C15L + entity.getEntityId();
         seed ^= (seed >>> 29);
         seed *= 0xBF58476D1CE4E5B9L;
         seed ^= (seed >>> 32);
@@ -1796,7 +1794,7 @@ public class WeaponCombatHandler {
     @SubscribeEvent(order = 1)
     public static void onArrowLoose(ArrowLooseEvent evt) {
         EntityPlayer player = evt.getEntity();
-        if (!evt.getEntity().level().isClientSide()) {
+        if (!evt.getEntity().world.isRemote) {
             ItemStack bow = evt.getBow();
             if (!bow.isEmpty() && WeaponModuleHandler.hasBase(bow)) {
                 HashMap<String, Double> attributes = WeaponModuleHandler.getCachedWeaponAttributes(player, bow);
@@ -1814,10 +1812,10 @@ public class WeaponCombatHandler {
                     if (velocity < 0.1f) return;
                     if (multishot > 1) {
                         int number = (int) multishot;
-                        for (int i = 0; i < number; i++) { fireArrow(player, player.level(), velocity, bow, true); }
-                        if (RandomUtil.percentageChance((multishot - number) * 100)) { fireArrow(player, player.level(), velocity, bow, true); }
+                        for (int i = 0; i < number; i++) { fireArrow(player, player.world, velocity, bow, true); }
+                        if (RandomUtil.percentageChance((multishot - number) * 100)) { fireArrow(player, player.world, velocity, bow, true); }
                     } else {
-                        if (RandomUtil.percentageChance(multishot * 100)) { fireArrow(player, player.level(), velocity, bow, true); }
+                        if (RandomUtil.percentageChance(multishot * 100)) { fireArrow(player, player.world, velocity, bow, true); }
                     }
                 } else if (multishot < 0 && multishot > -1) {
                     if (RandomUtil.percentageChance(Math.abs(multishot) * 100)) { evt.setCanceled(true); }
@@ -1841,13 +1839,13 @@ public class WeaponCombatHandler {
      */
     private static void fireArrow(EntityPlayer player, World level, float velocity, ItemStack bow, boolean infiniteArrows) {
         ItemStack arrowStack = new ItemStack(Items.ARROW);
-        ArrowItem arrowItem = (arrowStack.getItem() instanceof ArrowItem) ? (ArrowItem) arrowStack.getItem() : (ArrowItem) Items.ARROW;
+        ItemArrow arrowItem = (arrowStack.getItem() instanceof ItemArrow) ? (ItemArrow) arrowStack.getItem() : (ItemArrow) Items.ARROW;
         EntityArrow arrow = arrowItem.createArrow(level, arrowStack, player);
-        arrow.shootFromRotation(player, player.rotationPitch, player.rotationYaw, 0.0F, velocity * 3.0F, 5.0F);
+        arrow.shoot(player, player.rotationPitch, player.rotationYaw, 0.0F, velocity * 3.0F, 5.0F);
         arrow.addTag("multishot");
-        if (velocity == 1.0F) arrow.setCritArrow(true);
+        if (velocity == 1.0F) arrow.setIsCritical(true);
         applyBowEnchantments(arrow, bow);
-        if (infiniteArrows) arrow.pickup = EntityArrow.Pickup.CREATIVE_ONLY;
+        if (infiniteArrows) arrow.pickupStatus = EntityArrow.PickupStatus.CREATIVE_ONLY;
         level.spawnEntity(arrow);
     }
 
@@ -1855,10 +1853,10 @@ public class WeaponCombatHandler {
      * 将弓的附魔效果应用到额外箭矢上
      */
     private static void applyBowEnchantments(EntityArrow arrow, ItemStack bow) {
-        int power = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.POWER_ARROWS, bow);
-        if (power > 0) arrow.setBaseDamage(arrow.getBaseDamage() + (double) power * 0.5D + 0.5D);
-        int knockback = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PUNCH_ARROWS, bow);
-        if (knockback > 0) arrow.setKnockback(knockback);
-        if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FLAMING_ARROWS, bow) > 0) { arrow.setFire(100); }
+        int power = EnchantmentHelper.getEnchantmentLevel(Enchantments.POWER, bow);
+        if (power > 0) arrow.setDamage(arrow.getDamage() + (double) power * 0.5D + 0.5D);
+        int knockback = EnchantmentHelper.getEnchantmentLevel(Enchantments.PUNCH, bow);
+        if (knockback > 0) arrow.setKnockbackStrength(knockback);
+        if (EnchantmentHelper.getEnchantmentLevel(Enchantments.FLAME, bow) > 0) { arrow.setFire(100); }
     }
 }

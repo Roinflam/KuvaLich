@@ -81,7 +81,7 @@ public final class ParticleEmissionGuard {
         }
 
         // 实体级别检查
-        int entityId = entity.getId();
+        int entityId = entity.getEntityId();
         int entityCount = ENTITY_EMISSION_COUNT.getOrDefault(entityId, 0);
         if (entityCount >= PER_ENTITY_PER_TICK) {
             return false;
@@ -129,7 +129,7 @@ public final class ParticleEmissionGuard {
         if (heavyEmissionCount >= HEAVY_PER_TICK_BUDGET) {
             return false;
         }
-        int entityId = entity.getId();
+        int entityId = entity.getEntityId();
         int entityCount = HEAVY_ENTITY_COUNT.getOrDefault(entityId, 0);
         if (entityCount >= PER_ENTITY_PER_TICK) {
             return false;

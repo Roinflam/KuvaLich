@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.module.weapon.panel;
 
 import net.minecraft.item.ItemBow;
 import net.minecraft.item.ItemStack;
-import net.minecraft.world.item.ProjectileWeaponItem;
-import pers.roinflam.kuvalich.compat.tacz.TaczGunEnhanceUtil;
 
 /**
  * 一条面板属性是否该为这件武器生成
@@ -30,9 +28,7 @@ public enum PanelRowGate {
 
     /**
      * 仅远程武器：TACZ 枪械、弓、弩。
-     * <p>{@link TaczGunEnhanceUtil#isTaczGun} 可以无条件调用：TACZ 在 mods.toml 里是
-     * {@code mandatory=true} 的硬依赖，缺它时本模组根本不会加载；
-     * 项目里 {@code RequiemEvolveMenu} 也是这么直接调的。</p>
+     * <p>1.12.2：没有 TACZ，也没有弩和 ProjectileWeaponItem，远程武器只认弓（模组弓多数继承 ItemBow）。</p>
      */
     RANGED {
         @Override
@@ -43,8 +39,7 @@ public enum PanelRowGate {
             //    整合包里不继承 BowItem 但发射原版 Arrow 的自定义弓并不罕见，
             //    按具体类判会把它们的 arrowDamage 误隐藏。
             //    原版 BowItem / CrossbowItem 都是 ProjectileWeaponItem 的子类，多数模组弓也是。
-            return stack.getItem() instanceof ProjectileWeaponItem
-                    || TaczGunEnhanceUtil.isTaczGun(stack);
+            return stack.getItem() instanceof ItemBow;
         }
     },
 
@@ -52,7 +47,7 @@ public enum PanelRowGate {
     GUN_ONLY {
         @Override
         public boolean accepts(ItemStack stack) {
-            return TaczGunEnhanceUtil.isTaczGun(stack);
+            return false;
         }
     },
 

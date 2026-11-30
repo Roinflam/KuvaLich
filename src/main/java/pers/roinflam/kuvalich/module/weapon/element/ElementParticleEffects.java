@@ -48,7 +48,7 @@ public final class ElementParticleEffects {
      */
     public static void proc(EntityLivingBase hurter, @Nullable EntityLivingBase attacker, int element, int amplifier,
                             int extra) {
-        if (hurter == null || !(hurter.level() instanceof WorldServer sl)) {
+        if (hurter == null || !(hurter.world instanceof WorldServer sl)) {
             return;
         }
         boolean heavy = element == ELECTRICITY || element == EXPLOSION;
@@ -58,7 +58,7 @@ public final class ElementParticleEffects {
         }
         int a = (element & 0xFF) | (Math.max(0, Math.min(255, amplifier)) << 8)
                 | (Math.max(0, Math.min(EXTRA_MAX, extra)) << 16);
-        KuvaFx.tracking(hurter, FxId.ELEMENT_PROC, a, attacker == null ? 0 : attacker.getId() + 1);
+        KuvaFx.tracking(hurter, FxId.ELEMENT_PROC, a, attacker == null ? 0 : attacker.getEntityId() + 1);
     }
 
     /**
@@ -72,6 +72,6 @@ public final class ElementParticleEffects {
             return;
         }
         KuvaFx.near(level, center, GAS_CLOUD_RANGE, FxId.GAS_CLOUD, -1, durationTicks,
-                attacker == null ? 0 : attacker.getId() + 1);
+                attacker == null ? 0 : attacker.getEntityId() + 1);
     }
 }

@@ -202,7 +202,7 @@ public final class DamageDisplayTracker {
                                           @Nullable EntityPlayerMP viewer, @Nonnull String colorCode,
                                           @Nonnull String prefix, @Nonnull String suffix,
                                           @Nonnull DamagePacket.Channel channel, @Nonnull String mergeGroup) {
-        if (viewer == null || victim.level().isClientSide()) {
+        if (viewer == null || victim.world.isRemote) {
             return null;
         }
         if (!ModConfig.KUVA_LICH.enableDamageNumbers.get()) {
@@ -212,7 +212,7 @@ public final class DamageDisplayTracker {
         PendingDisplay entry = new PendingDisplay(source, viewer.getUniqueID(), colorCode, prefix, suffix,
                 victim.getAbsorptionAmount(), channel, mergeGroup);
         // 同一实体同一 tick 内通常只有 1~2 条，初始容量给小一点
-        PENDING.computeIfAbsent(victim.getId(), k -> new ArrayDeque<>(2)).addLast(entry);
+        PENDING.computeIfAbsent(victim.getEntityId(), k -> new ArrayDeque<>(2)).addLast(entry);
         return entry;
     }
 
@@ -226,7 +226,7 @@ public final class DamageDisplayTracker {
         if (entry == null) {
             return;
         }
-        int entityId = victim.getId();
+        int entityId = victim.getEntityId();
         ArrayDeque<PendingDisplay> queue = PENDING.get(entityId);
         if (queue == null) {
             return;
@@ -282,7 +282,7 @@ public final class DamageDisplayTracker {
                                           @Nonnull DamagePacket.Channel channel, @Nonnull String mergeGroup) {
         PendingDisplay entry = register(victim, source, viewer, colorCode, prefix, suffix, channel, mergeGroup);
         try {
-            return victim.hurt(source, amount);
+            return victim.attackEntityFrom(source, amount);
         } finally {
             // hurt 是同步执行的：走到这里时，如果这一下真的扣到了，条目已在回调里被消费；
             // 还在就说明被挡掉了，必须撤回，否则会被同一 tick 内的其他伤害误用
@@ -333,7 +333,7 @@ public final class DamageDisplayTracker {
             LogUtil.info("[伤害显示] 最终伤害 Mixin 回调已生效，伤害数字将显示实际扣除量");
         }
 
-        PendingDisplay entry = takeMatching(victim.getId(), source);
+        PendingDisplay entry = takeMatching(victim.getEntityId(), source);
         if (entry != null) {
             // 护盾吃掉的部分：登记时的吸收量 − 当前吸收量（原版在调用 onLivingDamage 之前就已扣掉护盾）
             float absorbed = entry.absorptionBefore - victim.getAbsorptionAmount();
@@ -423,7 +423,7 @@ public final class DamageDisplayTracker {
      * @return 等价返回 true
      */
     private static boolean isEquivalentSource(@Nonnull DamageSource a, @Nonnull DamageSource b) {
-        return a.getEntity() == b.getEntity()
+        return a.getTrueSource() == b.getTrueSource()
                 && a.getImmediateSource() == b.getImmediateSource()
                 && a.getDamageType().equals(b.getDamageType());
     }
@@ -450,7 +450,7 @@ public final class DamageDisplayTracker {
         if (!(lost > 0F) || !Float.isFinite(lost)) {
             lost = 0F;
         }
-        if (victim.isDeadOrDying() && Float.isFinite(budget) && budget > lost) {
+        if ((victim.getHealth() <= 0.0F) && Float.isFinite(budget) && budget > lost) {
             return budget;
         }
         return lost;
@@ -587,7 +587,7 @@ public final class DamageDisplayTracker {
                 }
 
                 float shown = healthLost + absorbed;
-                if (entity.isDeadOrDying() && Float.isFinite(budgetIfKilled) && budgetIfKilled > shown) {
+                if ((entity.getHealth() <= 0.0F) && Float.isFinite(budgetIfKilled) && budgetIfKilled > shown) {
                     shown = budgetIfKilled;
                 }
                 send(viewerId, entity, shown, colorCode, prefix, suffix, absorbed > 0F, channel, mergeGroup);
@@ -624,7 +624,7 @@ public final class DamageDisplayTracker {
             return;
         }
 
-        DamagePacket packet = new DamagePacket(victim.getId(), amount, colorCode, prefix, suffix, hitShield,
+        DamagePacket packet = new DamagePacket(victim.getEntityId(), amount, colorCode, prefix, suffix, hitShield,
                 mergeGroup, randomDisplayPosition(victim));
         DamagePacket.sendToPlayer(viewer, packet, channel);
     }
@@ -643,14 +643,14 @@ public final class DamageDisplayTracker {
         if (uuid == null) {
             return null;
         }
-        if (!(reference.level() instanceof WorldServer serverLevel)) {
+        if (!(reference.world instanceof WorldServer serverLevel)) {
             return null;
         }
-        MinecraftServer server = serverLevel.getServer();
+        MinecraftServer server = serverLevel.getMinecraftServer();
         if (server == null) {
             return null;
         }
-        return server.getPlayerList().getPlayer(uuid);
+        return server.getPlayerList().getPlayerByUUID(uuid);
     }
 
     /**
@@ -687,7 +687,7 @@ public final class DamageDisplayTracker {
         double offsetX = (random.nextDouble() - 0.5) * width * 1.2;
         double offsetZ = (random.nextDouble() - 0.5) * width * 1.2;
         double offsetY = height * (0.6 + random.nextDouble() * 0.4);
-        return new Vec3d(entity.getX() + offsetX, entity.getY() + offsetY, entity.getZ() + offsetZ);
+        return new Vec3d(entity.posX + offsetX, entity.posY + offsetY, entity.posZ + offsetZ);
     }
 
     // ========== 生命周期 / Lifecycle ==========
