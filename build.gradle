@@ -142,6 +142,25 @@ tasks.withType(JavaCompile) { t ->
     }
 }
 
+// 订阅类清单：扫编译输出写成 META-INF/kuvalich/subscribers.idx 打进 jar，运行期只读这份（格式见 scan/ScanIndex）
+def scanIndexDir = file("$buildDir/generated/scanindex")
+task generateScanIndex(type: JavaExec) {
+    dependsOn compileJava
+    inputs.files(compileJava.destinationDir)
+    outputs.dir scanIndexDir
+    classpath = files(compileJava.destinationDir) + sourceSets.main.compileClasspath
+    main = 'pers.roinflam.kuvalich.scan.ScanIndexScanner'
+    doFirst {
+        // 删掉的类不能因为旧文件留着而残留
+        project.delete(scanIndexDir)
+        args = [scanIndexDir.absolutePath, compileJava.destinationDir.absolutePath]
+    }
+}
+
+processResources {
+    from(generateScanIndex)
+}
+
 // 源码规则（写在 tools/check/check_source_rules.py 开头）编译前查，不过就停
 task checkSourceRules(type: Exec) {
     def stamp = file("$buildDir/checkSourceRules.ok")
