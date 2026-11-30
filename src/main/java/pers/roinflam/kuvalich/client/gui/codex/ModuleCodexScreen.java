@@ -2,11 +2,13 @@ package pers.roinflam.kuvalich.client.gui.codex;
 
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiScreen;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import pers.roinflam.kuvalich.mc112.gui.EditBox;
 import pers.roinflam.kuvalich.mc112.gui.Screen;
 import pers.roinflam.kuvalich.mc112.text.Component;
-import org.lwjgl.glfw.GLFW;
+import pers.roinflam.kuvalich.mc112.gui.Keys;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.network.packet.CodexGiveItemPacket;
 import pers.roinflam.kuvalich.network.packet.CodexInstallModulePacket;
 import pers.roinflam.kuvalich.network.packet.ModuleDiscoveryPacket;
@@ -70,7 +72,7 @@ public class ModuleCodexScreen extends Screen {
 
     // ==================== 状态 ====================
 
-    private final Screen parentScreen;
+    private final GuiScreen parentScreen;
     private final boolean showWeapon;
 
     private EditBox searchBox;
@@ -132,7 +134,7 @@ public class ModuleCodexScreen extends Screen {
     private boolean dragging = false;
     private double dragStartY, dragStartScroll;
 
-    public ModuleCodexScreen(Screen parent, boolean showWeapon) {
+    public ModuleCodexScreen(GuiScreen parent, boolean showWeapon) {
         super(Component.translatable(
                 showWeapon ? "kuvalich.codex.title.weapon" : "kuvalich.codex.title.warframe"));
         this.parentScreen = parent;
@@ -145,7 +147,7 @@ public class ModuleCodexScreen extends Screen {
     protected void init() {
         super.init();
         if (openedAt == 0L) {
-            openedAt = net.minecraft.Util.getMillis();
+            openedAt = getMillis();
         }
 
         // 布局顺序是「先按屏幕算能排几列 → 再把面板收到这几列真正需要的宽度」，
@@ -287,8 +289,8 @@ public class ModuleCodexScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mod) {
-        if (key == GLFW.GLFW_KEY_TAB) { onClose(); return true; }
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+        if (key == Keys.KEY_TAB) { onClose(); return true; }
+        if (key == Keys.KEY_ESCAPE) {
             if (!searchBox.getValue().isEmpty()) { searchBox.setValue(""); return true; }
             onClose(); return true;
         }
@@ -401,7 +403,7 @@ public class ModuleCodexScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         float progress = openProgress();
-        frameMillis = net.minecraft.Util.getMillis();
+        frameMillis = getMillis();
         Minecraft mc0 = Minecraft.getMinecraft();
         creativeMode = mc0.player != null && mc0.player.isCreative();
 
@@ -472,7 +474,7 @@ public class ModuleCodexScreen extends Screen {
      */
     private float openProgress() {
         if (openedAt == 0L) return 1f;
-        long dt = net.minecraft.Util.getMillis() - openedAt;
+        long dt = getMillis() - openedAt;
         if (dt >= OPEN_MS) return 1f;
         return CodexTheme.easeOutCubic((float) dt / OPEN_MS);
     }
@@ -583,8 +585,7 @@ public class ModuleCodexScreen extends Screen {
             return;
         }
 
-        Minecraft mc = Minecraft.getMinecraft();
-        double s = mc.getWindow().getGuiScale();
+        double s = Window.get().getGuiScale();
         // 裁剪收到面板内容区：越界的格子不该画到顶栏/底栏上
         RenderSystem.enableScissor(
                 (int) (panelX * s), (int) ((this.height - contentY - visibleH) * s),
@@ -866,5 +867,8 @@ public class ModuleCodexScreen extends Screen {
     // ==================== 工具 ====================
 
     private boolean inView(int y, int h) { return y + h > contentY - 10 && y < contentY + visibleH + 10; }
+
+    // 1.12.2 没有 Util.getMillis；和 CodexFeedback 取的是同一个钟，反馈动画的进度靠它对上
+    private static long getMillis() { return Minecraft.getSystemTime(); }
 
 }

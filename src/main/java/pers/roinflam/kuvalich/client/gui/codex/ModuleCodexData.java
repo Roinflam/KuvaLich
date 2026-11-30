@@ -1,8 +1,8 @@
 package pers.roinflam.kuvalich.client.gui.codex;
 
 import net.minecraft.client.Minecraft;
-import pers.roinflam.kuvalich.mc112.text.Component;
-import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.util.text.TextFormatting;
+import pers.roinflam.kuvalich.mc112.registry.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.client.util.ITooltipFlag;
@@ -121,21 +121,27 @@ public class ModuleCodexData {
         private static String buildSearchText(ItemStack stack) {
             StringBuilder sb = new StringBuilder();
             // 物品显示名称 / Item display name
-            sb.append(stack.getDisplayName().getString().toLowerCase());
+            sb.append(plain(stack.getDisplayName()).toLowerCase());
             try {
                 Minecraft mc = Minecraft.getMinecraft();
                 if (mc != null && mc.player != null) {
                     // 获取完整Tooltip（与游戏内一致，其他模组的修改也会包含）
-                    List<Component> lines = stack.getTooltipLines(
-                            mc.player, ITooltipFlag.Default.NORMAL);
-                    for (Component line : lines) {
-                        sb.append(' ').append(line.getString().toLowerCase());
+                    List<String> lines = stack.getTooltip(
+                            mc.player, ITooltipFlag.TooltipFlags.NORMAL);
+                    for (String line : lines) {
+                        sb.append(' ').append(plain(line).toLowerCase());
                     }
                 }
             } catch (Exception ignored) {
                 // 获取Tooltip失败时仅用名称搜索
             }
             return sb.toString();
+        }
+
+        // 1.12.2 的名字和提示行是带 § 码的字符串，去掉才和 1.20.1 的 getString() 一样只剩字
+        private static String plain(String s) {
+            String stripped = TextFormatting.getTextWithoutFormattingCodes(s);
+            return stripped == null ? "" : stripped;
         }
     }
 
@@ -212,7 +218,7 @@ public class ModuleCodexData {
      * 远程客户端可能尚未触发创造标签构建，列表为空
      */
     private static void forceInitModuleLists() {
-        CreativeTabs.Output noOp = (stack, visibility) -> {};
+        CreativeModeTab.Output noOp = (stack, visibility) -> {};
         if (WeaponCommonModule.itemStackList.isEmpty()) WeaponCommonModule.registerCreativeTabItems(noOp);
         if (WeaponUncommonModule.itemStackList.isEmpty()) WeaponUncommonModule.registerCreativeTabItems(noOp);
         if (WeaponRareModule.itemStackList.isEmpty()) WeaponRareModule.registerCreativeTabItems(noOp);

@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.gui;
 
+import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import pers.roinflam.kuvalich.mc112.gui.Screen;
 import net.minecraft.client.gui.inventory.GuiContainer;
@@ -21,7 +22,6 @@ import pers.roinflam.kuvalich.world.inventory.RequiemWeaponTableMenu;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import pers.roinflam.kuvalich.mixin.client.ContainerScreenAccessor;
 
 /**
  * 模组冲突高亮渲染器（客户端专用）
@@ -99,8 +99,8 @@ public class ModuleConflictHighlighter {
      */
     @SubscribeEvent(order = 1)
     public static void onRenderForeground(ContainerScreenEvent.Render.Foreground event) {
-        GuiContainer<?> screen = event.getContainerScreen();
-        Container menu = screen.getMenu();
+        GuiContainer screen = event.getContainerScreen();
+        Container menu = screen.inventorySlots;
         GuiGraphics guiGraphics = event.getGuiGraphics();
 
         // 非军械库界面直接跳过
@@ -115,7 +115,8 @@ public class ModuleConflictHighlighter {
         }
 
         // ─── 模式1：鼠标持有模组时的连续脉冲 ───
-        ItemStack carried = menu.getCarried();
+        // 1.12.2：鼠标上拿着的物品记在玩家物品栏上，不在菜单里
+        ItemStack carried = Minecraft.getMinecraft().player.inventory.getItemStack();
         if (!carried.isEmpty()) {
             if (isWeaponTable) {
                 renderWeaponConflictPulse(guiGraphics, (RequiemWeaponTableMenu) menu, carried);
@@ -146,16 +147,16 @@ public class ModuleConflictHighlighter {
     public static void onMouseButtonPressed(ScreenEvent.MouseButtonPressed.Pre event) {
         // 仅处理 Shift + 左键
         if (event.getButton() != 0 || !Screen.hasShiftDown()) { return; }
-        if (!(event.getScreen() instanceof GuiContainer<?> screen)) { return; }
+        if (!(event.getScreen() instanceof GuiContainer screen)) { return; }
 
-        Container menu = screen.getMenu();
-        Slot hoveredSlot = ((ContainerScreenAccessor) screen).kuvalich$hoveredSlot();
+        Container menu = screen.inventorySlots;
+        Slot hoveredSlot = screen.getSlotUnderMouse();
         if (hoveredSlot == null || !hoveredSlot.getHasStack()) { return; }
 
-        ItemStack clickedItem = hoveredSlot.getItem();
+        ItemStack clickedItem = hoveredSlot.getStack();
 
         // 计算槽位在菜单中的索引，判断是否来自玩家背包
-        int menuIndex = menu.slots.indexOf(hoveredSlot);
+        int menuIndex = menu.inventorySlots.indexOf(hoveredSlot);
 
         if (menu instanceof RequiemWeaponTableMenu weaponMenu) {
             // 武器军械库：模组槽0~7，武器槽8，玩家背包从索引9开始
@@ -188,7 +189,7 @@ public class ModuleConflictHighlighter {
             if (existing.isEmpty()) { continue; }
             if (isWeaponModuleConflict(existing, carried)) {
                 Slot slot = menu.getSlot(i);
-                drawContinuousPulse(guiGraphics, slot.x, slot.y);
+                drawContinuousPulse(guiGraphics, slot.xPos, slot.yPos);
             }
         }
     }
@@ -257,7 +258,7 @@ public class ModuleConflictHighlighter {
             if (existing.isEmpty()) { continue; }
             if (isWarframeModuleConflict(existing, carried)) {
                 Slot slot = menu.getSlot(i);
-                drawContinuousPulse(guiGraphics, slot.x, slot.y);
+                drawContinuousPulse(guiGraphics, slot.xPos, slot.yPos);
             }
         }
     }
@@ -329,7 +330,7 @@ public class ModuleConflictHighlighter {
             }
 
             Slot slot = menu.getSlot(entry.getKey());
-            drawDecayFlash(guiGraphics, slot.x, slot.y, elapsed);
+            drawDecayFlash(guiGraphics, slot.xPos, slot.yPos, elapsed);
         }
 
         // 全部过期后清理菜单引用
