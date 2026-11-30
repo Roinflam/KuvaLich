@@ -8,6 +8,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.mc112.config.ConfigTestSupport;
 import pers.roinflam.kuvalich.mc112.migration.LegacyWorld;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
 
@@ -27,8 +28,9 @@ class LegacyModuleLevelTest {
     };
 
     @BeforeAll
-    static void boot() {
+    static void boot() throws Exception {
         Bootstrap.register();
+        ConfigTestSupport.loadDefaults();
     }
 
     @AfterEach

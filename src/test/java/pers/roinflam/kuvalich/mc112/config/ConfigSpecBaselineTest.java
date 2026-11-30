@@ -35,6 +35,9 @@ class ConfigSpecBaselineTest {
 
     private static final String[] SPECS = {"common", "modules", "tooltip"};
 
+    // 1.12.2 独有的键，和 1.20.1 比之前拿掉；只许放有意加的，每加一个要在预期差异表里登记来由
+    private static final List<String> ONLY_112 = Arrays.asList("panel.placeholderRows");
+
     private static ForgeConfigSpec spec(String name) {
         switch (name) {
             case "common":
@@ -50,7 +53,7 @@ class ConfigSpecBaselineTest {
     void keyCounts() {
         assertEquals(248, spec("common").allValues().size());
         assertEquals(3, spec("modules").allValues().size());
-        assertEquals(62, spec("tooltip").allValues().size());
+        assertEquals(62, export(spec("tooltip")).size());
     }
 
     @Test
@@ -218,6 +221,9 @@ class ConfigSpecBaselineTest {
     private static Map<String, String[]> export(ForgeConfigSpec spec) {
         Map<String, String[]> out = new LinkedHashMap<>();
         for (ConfigValue<?> v : spec.allValues()) {
+            if (ONLY_112.contains(String.join(".", v.getPath()))) {
+                continue;
+            }
             ValueSpec vs = v.getSpec();
             String def = vs.getKind() == Kind.LIST
                     ? "[" + String.join(", ", ModConfig.toArray(vs.getDefault())) + "]"

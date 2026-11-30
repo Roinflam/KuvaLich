@@ -16,7 +16,7 @@ import java.nio.file.StandardCopyOption;
 /**
  * 三份真配置各登记一次（一份 spec 只能有一个 ModConfig），各条用例拿不同的临时目录调 load。
  */
-final class ConfigTestSupport {
+public final class ConfigTestSupport {
 
     static final ModConfig COMMON;
     static final ModConfig MODULES;
@@ -48,6 +48,11 @@ final class ConfigTestSupport {
         COMMON.load(dir);
         MODULES.load(dir);
         TOOLTIP.load(dir);
+    }
+
+    /** 别的包的测试要改配置值（ConfigValue.set 要求已经绑上文件）时，用默认值载一份临时的 */
+    public static void loadDefaults() throws IOException {
+        loadAll(newDir());
     }
 
     /** 测试资源 legacy/&lt;样本&gt;/ 下的 kuvalich.cfg 和 kuvalich/modules.cfg 拷进配置目录 */
