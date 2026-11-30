@@ -1,1 +1,1 @@
-{"providers": [{"type": "ttf", "file": "kuvalich:hover_card/sans.ttf", "size": 53.576, "oversample": 1.0, "shift": [0.0, 0.0], "skip": ""}, {"type": "reference", "id": "minecraft:default"}]}
+{"providers": [{"type": "ttf", "file": "kuvalich:hover_card/sans.ttf", "size": 37.0, "oversample": 1.0, "shift": [0.0, 0.0], "skip": ""}, {"type": "reference", "id": "minecraft:default"}]}

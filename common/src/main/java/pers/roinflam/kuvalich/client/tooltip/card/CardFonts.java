@@ -77,7 +77,8 @@ final class CardFonts {
 
         /**
          * 画在字盒顶 {@code boxTop}（物理像素），字盒高 f，汉字墨迹在盒内上下居中。
-         * MC 的 ttf 字形墨迹中线在绘制 y 下 0.73 × 字形字号 − 3，这 3 像素不随字号变，缩放着画时要跟着乘。
+         * 1.21.1 的 ttf 走 FreeType：字号就是 em，基线固定在绘制 y 下 7 像素（缩放着画时 7 跟着乘），
+         * 这套 Noto Sans SC 的汉字墨迹中线在基线上约 0.38 em；再下移 1 像素是对着 1.20.1 的截图量的，12、16 号都差这 1 像素。
          */
         void draw(GuiGraphics g, int x, int boxTop, int rgb, float alpha) {
             if (alpha < 0.02F) {
@@ -92,7 +93,7 @@ final class CardFonts {
                 y = boxTop + Math.round((f - 7 * scale) / 2.0F);
             } else {
                 // 差半像素时往上偏
-                y = Math.round(boxTop + (f - 1) / 2.0F - 0.73F * f + 3 * (hi ? 0.5F : scale) - 0.01F);
+                y = Math.round(boxTop + (f - 1) / 2.0F + 0.38F * f + 1 - 7 * (hi ? 0.5F : scale) - 0.01F);
             }
             if (hi) {
                 g.pose().pushPose();
