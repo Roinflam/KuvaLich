@@ -1,0 +1,2328 @@
+{
+  "id": "enemies",
+  "order": 30,
+  "title": "敌人",
+  "subtitle": "幼体、奴仆与玄骸：生成、掉落与打法",
+  "icon": "kuvalich:kuva_master_spawn_egg",
+  "entries": [
+    {
+      "id": "kuva_larvling",
+      "title": "赤毒幼体",
+      "icon": "kuvalich:kuva_larvling_spawn_egg",
+      "summary": "了结它，你的玄骸就诞生了",
+      "items": [
+        "kuvalich:kuva_larvling_spawn_egg"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Tenno，打倒它，它就会亮出你未来宿敌的武器。了结它，它就会醒来。"
+        },
+        {
+          "type": "p",
+          "text": "<hl>{lang:entity.kuvalich.kuva_larvling}</hl>是还没长成的玄骸。你还没有玄骸时，它会隔一阵出现在你附近。将来那只玄骸的武器在它出现时就定好了：哪一把、多少级、什么元素，把它打倒就会亮出来。了结它，属于你的{lang:entity.kuvalich.kuva_master}就此诞生，此后它只冲你一个人来。"
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_larvling",
+          "height": 88
+        },
+        {
+          "type": "h",
+          "text": "它什么时候来"
+        },
+        {
+          "type": "list",
+          "items": [
+            "只找<em>还没有玄骸</em>的人，有了玄骸就不会再有幼体来找你",
+            "你在线时每 <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}~{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> 分钟来一只，下线时计时停住，上线接着数；同一时间最多一只",
+            "一般落在你 <t>16~28</t> 格外、你看不见的地方，一出现就冲你来，屏幕上会提示「{lang:message.kuvalich.larvling.appeared}」",
+            "你在它不去的维度、和平难度、创造或旁观模式下时不来，刚进游戏的 <t>30</t> 秒内也不来",
+            "还没被打倒时，你离它超过 <t>96</t> 格、换了维度、下线或者死了，它就地消散，<t>2</t> 分钟后再来一只"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "怎么让玄骸诞生"
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "把它打倒：它只有 <t>70</t> 点生命，比奴仆好对付；受到致命一击时不死，而是<w>倒地</w> <t>{cfg:kuva_lich.larvlingDownedSeconds}</t> 秒",
+            "看它亮出的武器：倒地后，它会亮出将来那只玄骸的武器、等级和元素。你的玄骸拿的就是这一把，终结玄骸时你拿到的也是这一把，等级、元素都不变；看不上就放过它，等下一只",
+            "走到 <t>{cfg:kuva_lich.mercyReach}</t> 格内看着它，出现「{lang:kuvalich.mercy.prompt.larvling}」时按<t>{lang:key.kuvalich.mercy}</t>键（默认 <t>X</t>）",
+            "处决完成，它化作赤毒消散，你的{lang:entity.kuvalich.kuva_master}随之诞生，第一次开口和你打招呼"
+          ]
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "亲手打死它，你的{lang:entity.kuvalich.kuva_master}就诞生了，拿的就是它出现时就定好的那把武器，等级、元素也一样。最后一击必须是还没有玄骸的玩家打出的，被宠物、别的怪或岩浆收掉的什么都不给。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "title": "抓紧处决",
+          "text": "幼体倒地以后<b>谁也伤不到它</b>，接着开枪、补刀都没用，只能走近处决；<t>{cfg:kuva_lich.larvlingDownedSeconds}</t> 秒内没人处决，它就当场消散。消散的幼体什么都不给，下一只要再等 <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}~{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> 分钟。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "谁能处决"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "<b>已经有玄骸的人处决不了幼体</b>，帮别人打倒它也不会抢走资格",
+            "倒地那一刻定下处决的人：打倒它的玩家（宠物打倒的算主人）还没有玄骸，就归他",
+            "不然就归它来找的那个人，前提是他在线、在同一个世界、也还没有玄骸；都不满足就谁也处决不了，等倒地时间到了消散",
+            "所以还没有玄骸的朋友打倒了你的幼体，玄骸就诞生在他那边；有玄骸的朋友帮你打倒，资格还是你的"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "在始源星系，赤毒幼体会在任务里突然现身，倒地后亮出将来那只玄骸的武器、元素加成和幻纹。指挥官可以处决它，让它成为自己的宿敌，也可以放着不管。"
+        },
+        {
+          "type": "h",
+          "text": "深层情报"
+        },
+        {
+          "type": "list",
+          "items": [
+            "生命 <t>70</t>、攻击力 <t>5</t>、护甲 <t>2</t>、移速 <t>0.33</t>；伤害公式和奴仆一样（攻击力 × 难度系数 × 0.85），同样固定 <t>×0.75</t> 减伤、属于亡灵",
+            "它不掉任何东西，也不给解密进度",
+            "它不进存档：退出存档、区块卸载时还没倒地的幼体直接离开，<t>2</t> 分钟后再来一只",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "倒地过的幼体不管结局如何（诞生了玄骸、超时消散），下一只都要重新等一整轮"
+            },
+            "刷怪蛋放出来的幼体同样有效，还没有玄骸的人了结它，一样得到玄骸"
+          ]
+        }
+      ],
+      "_src": [
+        "entity/KuvaLarvlingEntity.java:78 createAttributes — 生命 70 / 攻击 5 / 击退抗性 0.3 / 移速 0.33 / 追踪 32 / 护甲 2；继承 KuvaSlaveEntity：doHurtTarget 伤害 = 攻击力 × 难度 id(1/2/3) × 0.85，applyAdvancedResistance 固定 ×0.75，生物类型 UNDEAD；init/KuvaLichEntities.java 尺寸 1.5 × 2.9",
+        "nemesis/LarvlingDirector.java:135 tick — 只给没有玄骸的人计时（larvlingEnabled），在线才走，剩余存 RequiemCard.larvlingWait，下线不丢；:279 rollWait 掷 larvlingIntervalMin~MaxMinutes；:187 blocker — 不在 larvlingDimensions、和平、创造 / 旁观、死了、睡觉、骑乘、处决中都不放，登录后 30 秒内不放（LOGIN_GRACE_TICKS）",
+        "nemesis/LarvlingDirector.java:211 spawn — 先找 16~28 格外看不见的落点（LichSpawner.findHidden），找不到放宽到 10 格、不要求看不见；setTarget(主人)；动作栏 message.kuvalich.larvling.appeared；同一个人同时只有一只",
+        "nemesis/LarvlingDirector.java:179 shouldDismiss — 主人下线、死亡、换世界、离它超过 LEASH 96 格、已有玄骸时，没倒地的就地消散；没倒地就没了的 RETRY_AFTER_LOST 2 分钟后补，倒地过的重新掷完整间隔；刷出时计时先记成 2 分钟（关服丢了也是 2 分钟后补）",
+        "mercy/MercyRules.java:32 enabledFor / :46 canDown — 幼体只看 mercyEnabled，不看 mercyThralls；entity/KuvaLarvlingEntity.java downedSeconds = larvlingDownedSeconds；mercy/MercyRules.java reach = mercyReach",
+        "entity/KuvaLarvlingEntity.java:164 pickClaimant — 倒地那一刻定资格人：打倒它的人（MercyServer.qualifiedFor 的规矩，含宠物、延后伤害）还没有玄骸 → 他；否则主人（在线、同一个世界、没有玄骸）；都不行 → 没人能处决；:151 canReceiveLich；mercy/MercyServer.java:398 倒地后又有了玄骸的处决请求被拒（has_lich）",
+        "entity/KuvaLarvlingEntity.java 不覆写 hurt — 倒地期间照 base/entity/AbstractKuva.java hurt 全挡（只放行 isHardDeath：/kill 命令、真掉出世界；别的模组借绕过无敌的真伤也挡），setHealth 压不到倒地血量以下，挨打不消散；mercy/MercyServer.java:532 onDownedTimeout 超时 → beginExpire 就地消散，不给东西",
+        "entity/KuvaLarvlingEntity.java:220 onKilled — 处决走完（怜悯之击关着时是被 Player 打死，宠物、环境不算）→ LichDirector.birthFromLarvling(击杀者, 种子, 武器)，击杀者已有玄骸时什么都不给；不掉落、不给解密进度；shouldBeSaved / removeWhenFarAway 均为 false",
+        "nemesis/LichDirector.java:224 birthFromLarvling — 种子、武器都用幼体刷出时掷好的；名字重名时换名字不换武器；诞生通讯照旧",
+        "client/larvling/LarvlingTag.java — 倒地时屏幕上的引线标注：武器、等级、元素、倒计时，处决提示并在里面（DATA_WEAPON / DATA_WEAPON_LEVEL / DATA_WEAPON_TYPE 同步）；幼体手上不拿武器，KuvaLarvlingRenderer 不挂武器层；平时头顶只有一行「赤毒幼体」、没有血条，字底离头顶 0.1 格，倒地时名牌收起（LichNameplates THRALL_ABOVE_HEAD）",
+        "entity/KuvaLarvlingEntity.java onAddedToWorld → ensureSeeded — 刷怪蛋、命令造的进世界时自己掷种子，同样能诞生玄骸（没有主人，资格人只能是打倒它的人）",
+        "星际战甲小知识：原作 Kuva Larvling 出现在任务中，倒地后显示将来玄骸的武器、元素加成和幻纹，可以处决（Mercy）让它成为宿敌，也可以放着不管"
+      ]
+    },
+    {
+      "id": "kuva_slave",
+      "title": "赤毒奴仆",
+      "icon": "kuvalich:kuva_slave_spawn_egg",
+      "summary": "最常打的小兵，攒解密进度、掉材料和模组",
+      "items": [
+        "kuvalich:kuva_slave_spawn_egg"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "奴仆而已。替我去死，是它们唯一的用处。"
+        },
+        {
+          "type": "p",
+          "text": "终结玄骸的答案，要从它的奴仆身上一只一只挖出来，Tenno。<hl>{lang:entity.kuvalich.kuva_slave}</hl>是赤毒敌人里的小兵，也是最常碰面的一种，每收拾掉一只，就离讨伐你的{lang:entity.kuvalich.kuva_master}更近一步，它还可能留下材料和模组。"
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_slave",
+          "height": 88
+        },
+        {
+          "type": "p",
+          "text": "<dim>赤毒、玄骸、模组这些叫法都来自《星际战甲》，不熟悉就翻一翻[[start/glossary|名词速查]]。</dim>"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.thrallSquadEnabled",
+          "text": "它们什么时候来"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.thrallSquadEnabled",
+          "rows": [
+            [
+              "找谁",
+              "只找<em>已经有玄骸</em>的人，还没有的先去了结一只[[enemies/kuva_larvling|赤毒幼体]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.thrallSquadResumeDelaySeconds!=0",
+              "cells": [
+                "多久一队",
+                "每 <t>{cfg:kuva_lich.thrallSquadIntervalMinSeconds}~{cfg:kuva_lich.thrallSquadIntervalMaxSeconds}</t> 秒一队，一队 <t>{cfg:kuva_lich.thrallSquadSizeMin}~{cfg:kuva_lich.thrallSquadSizeMax}</t> 只；玄骸刚诞生、你刚上线时从头计时；在它们不来的地方计时停着，回来后至少再等 <t>{cfg:kuva_lich.thrallSquadResumeDelaySeconds}</t> 秒"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadResumeDelaySeconds==0",
+              "cells": [
+                "多久一队",
+                "每 <t>{cfg:kuva_lich.thrallSquadIntervalMinSeconds}~{cfg:kuva_lich.thrallSquadIntervalMaxSeconds}</t> 秒一队，一队 <t>{cfg:kuva_lich.thrallSquadSizeMin}~{cfg:kuva_lich.thrallSquadSizeMax}</t> 只；玄骸刚诞生、你刚上线时从头计时；在它们不来的地方计时停着，回来后接着往下数"
+              ]
+            },
+            [
+              "落点",
+              "你身边 <t>16~28</t> 格外、你看不见的地方，几只挨在一起，一落地就冲你来"
+            ],
+            [
+              "上限",
+              "你身边 <t>{cfg:kuva_lich.thrallSquadRadius}</t> 格内已经有 <t>{cfg:kuva_lich.thrallSquadMaxNearby}</t> 只奴仆时这一队不来，快够数时少来几只"
+            ],
+            {
+              "if": "cfg:kuva_lich.thrallSquadMaxPerHour!=0",
+              "cells": [
+                "每小时",
+                "一小时内最多来 <t>{cfg:kuva_lich.thrallSquadMaxPerHour}</t> 只，满了要等最早那一队过去一小时；几个人站在一起只按一个节奏来，这一队每个人都算上"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadSpawnSafeRadius!=0",
+              "cells": [
+                "出生点附近",
+                "离世界出生点 <t>{cfg:kuva_lich.thrallSquadSpawnSafeRadius}</t> 格以内不来，也不会落在这个范围里"
+              ]
+            },
+            [
+              "不来的时候",
+              "你在它们不去的维度、和平难度、创造或旁观模式下，或者正在处决"
+            ],
+            [
+              "离开",
+              "不常驻，你走远了它们会像普通怪物一样自然消失"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "它怎么打你"
+        },
+        {
+          "type": "list",
+          "items": [
+            "下手很重，每一下在简单难度是 <t>6.8</t>，普通 <t>13.6</t>，困难 <t>20.4</t>",
+            "命中后把你<w>大幅击飞</w>，自己顺势扑上来，同时回复 <t>0.8</t> 点生命",
+            "跑得比僵尸快一半，<t>32</t> 格内看见你就会追过来",
+            "会慢慢回血，每秒 <t>1</t> 点，没有攻击目标时每秒 <t>0.5</t> 点",
+            "见怪就打，附近的其他怪物都会挨它的打，末影人这类中立怪也不例外，只放过苦力怕和赤毒敌人",
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "战斗拖得越久，它打得越痛，见[[enemies/battle_boost]]"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "基础属性"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "生命",
+              "<t>100</t>"
+            ],
+            [
+              "护甲",
+              "<t>4</t>"
+            ],
+            [
+              "击退抗性",
+              "<t>40%</t>"
+            ],
+            [
+              "移动速度",
+              "<t>0.35</t> <dim>（僵尸 0.23）</dim>"
+            ],
+            [
+              "索敌范围",
+              "<t>32</t> 格"
+            ],
+            [
+              "体型",
+              "宽 <t>1.5</t> × 高 <t>2.9</t> 格"
+            ],
+            [
+              "生物类型",
+              "<t>亡灵</t>，但不会像僵尸那样在阳光下燃烧"
+            ],
+            [
+              "免疫",
+              "摔落伤害"
+            ],
+            [
+              "自带减伤",
+              "受到的伤害一律 <b>×0.75</b>，见[[enemies/lich_resistance]]"
+            ],
+            [
+              "头顶名牌",
+              "<t>16</t> 格内显示：你有玄骸时写你那只玄骸的名字，后面跟着「奴仆」，还没有就写「{lang:entity.kuvalich.kuva_slave}」；只有名字，不挂血条"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "它属于亡灵，亡灵杀手附魔和模组上的「{lang:item.module.bane_of_undead}」词条对它有效，治疗药水和伤害药水的效果也反过来。"
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "text": "倒地与处决"
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "items": [
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "受到致命伤时它不会死，而是<w>倒地</w>：不动、不打人、不回血，战斗增幅也停住"
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "text": "受到致命伤时它不会死，而是<w>倒地</w>：不动、不打人、不回血"
+            },
+            "只有打倒它的人能处决它：你自己打倒的归你，宠物或召唤物打倒的归它们的主人，被你点着、推进岩浆这类延后伤害收掉的也归你",
+            "走到它 <t>{cfg:kuva_lich.mercyReach}</t> 格内、看着它，出现「{lang:kuvalich.mercy.prompt.thrall}」时按{lang:key.kuvalich.mercy}键（默认 <t>X</t>；这时按 X 只算处决，不会同时触发同键的别的按键），一次处决约 <t>2.2</t> 秒",
+            "处决时你不会受伤，也不能做别的事，处决完可以接着处决下一只",
+            "别人打倒的奴仆你处决不了，走近只会看到「某某的猎物」",
+            "<t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒内没人处决，它就消散，什么也不留；被别的怪打倒、没人有资格处决的也是这样",
+            "<em>只有被处决的奴仆才给解密进度和掉落</em>"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "掉落"
+        },
+        {
+          "type": "table",
+          "header": [
+            "内容",
+            "概率",
+            "数量"
+          ],
+          "widths": [
+            3,
+            4,
+            2
+          ],
+          "rows": [
+            [
+              "解密进度",
+              "必得",
+              "<t>{cfg:kuva_lich.minDecryptionProgress}~{cfg:kuva_lich.maxDecryptionProgress}</t> 点"
+            ],
+            {
+              "if": "cfg:kuva_lich.slaveKuvaDropChance>0",
+              "cells": [
+                "{item:kuvalich:kuva}",
+                "<t>{cfg:kuva_lich.slaveKuvaDropChance|pctv}</t>",
+                "<t>{cfg:kuva_lich.slaveKuvaMinAmount}~{cfg:kuva_lich.slaveKuvaMaxAmount}</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.slaveRivenSliverDropChance>0",
+              "cells": [
+                "{item:kuvalich:riven_sliver}",
+                "<t>{cfg:kuva_lich.slaveRivenSliverDropChance|pctv}</t>",
+                "1"
+              ]
+            },
+            [
+              "{item:kuvalich:requiem_gem}",
+              "<t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t> + 每级抢夺 <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t>",
+              "1"
+            ],
+            {
+              "if": "cfg:kuva_lich.commonModuleDropChance>0",
+              "cells": [
+                "<c:CD7F32>青铜</c>模组",
+                "<t>{cfg:kuva_lich.commonModuleDropChance|pctv}</t>",
+                "1"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.uncommonModuleDropChance>0",
+              "cells": [
+                "<c:C0C0C0>白银</c>模组",
+                "<t>{cfg:kuva_lich.uncommonModuleDropChance|pctv}</t>",
+                "1"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.rareModuleDropChance>0",
+              "cells": [
+                "<c:FFD700>黄金</c>模组",
+                "<t>{cfg:kuva_lich.rareModuleDropChance|pctv}</t>",
+                "1"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "<t>解密进度</t>攒够了，会一条条揭示打败玄骸要用的安魂卡，见[[requiem/decryption]]，三条线索都揭示后，再杀就不再增加",
+            {
+              "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+              "text": "<t>解密进度</t>不只给收尾的人：它倒下那一刻，<t>{cfg:kuva_lich.thrallProgressShareRange}</t> 格内每个有玄骸的玩家都拿到同样多；掉落和玄骸的怒气只归收尾的那个人"
+            },
+            "还没有玄骸的人拿不到解密进度",
+            "<t>模组</t>是装在武器或你自己身上的强化卡，见[[modules/module_overview]]，掉出的模组有 <t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> 是武器模组，其余是装在你身上的战甲模组",
+            "三种品质的模组共用一次抽取，一只最多掉一张，品质见[[modules/module_rarity]]",
+            "赤毒、裂罅碎块、安魂宝石各自独立判定，用途见[[start/materials]]"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "title": "最后一击必须是你",
+          "text": "用武器、弓箭、投掷物打死的都算在你名下。被宠物、别的怪或岩浆收掉的不算，被火烧死的也不算，哪怕火是你用火焰附加或火矢点的，这些情况<b>没有进度，也不掉东西</b>。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "奴仆原名 Thrall，是玄骸麾下的士兵，出没在它的地盘上。处决它们，打败玄骸要用的安魂 MOD 便会一点点显露，到了这里，这个过程就成了「解密进度」。"
+        },
+        {
+          "type": "h",
+          "text": "深层情报"
+        },
+        {
+          "type": "list",
+          "items": [
+            "伤害公式是 8 × 难度系数 × 0.85，难度系数简单为 1、普通为 2、困难为 3，打在你身上时，原版还会按难度再调一次，然后才算护甲",
+            "击飞力度为你的水平速度 ×3、垂直速度 ×2",
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "被元素伤害收尾的也不算你的，{lang:kuvaweapon.type.fire}灼烧，以及{lang:kuvaweapon.type.poison}、{lang:kuvaweapon.type.gas}、{lang:kuvaweapon.type.electricity}、{lang:kuvaweapon.type.explosion}元素打出的最后一击都不结算，元素见[[combat/elements]]"
+            },
+            "安魂宝石只看<em>结算那一刻主手物品</em>上的<t>抢夺</t>附魔，时运没用，主手拿着弓时抢夺按 0 级算",
+            "这些掉落直接生成在它倒下的位置，战甲模组上的「{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}」词条对它们无效"
+          ]
+        }
+      ],
+      "_src": [
+        "entity/KuvaSlaveEntity.java — 继承 AbstractKuva；AbstractKuva 生物类型 UNDEAD",
+        "nemesis/ThrallDirector.java:109 tick — 奴仆不再自然生成（worldgen/KuvaLichBiomeModifier.java 不再加刷怪），只给有玄骸的人按 thrallSquadIntervalMin~MaxSeconds 放一队 thrallSquadSizeMin~Max 只；:144 blocker — 不在 thrallSquadDimensions、和平、创造 / 旁观、死了、处决中不放；:162 nearby — thrallSquadRadius 内已有 thrallSquadMaxNearby 只跳过、快够数少放；:171 spawnSquad — 16~28 格外看不见的落点（找不到放宽到 12 格），其余挨着放，setTarget(玩家)；倒数只在能放时走（blocker 不为空时停，回到能放至少补到 thrallSquadResumeDelaySeconds 秒，0 = 不补），只在内存，下线删掉、上线和刚诞生玄骸时从头计一整个间隔；blocker 还有 paused（玄骸暂停）和 spawn（离 getSharedSpawnPos 水平距离小于 thrallSquadSpawnSafeRadius），spawnSquad 的落点也避开这个半径；quotaLeft — thrallSquadMaxPerHour 按每人滚动 60 分钟窗口数只数（下线不删、关服清），满了等最早那批滑出窗口，一队会超就少放；shareWithNeighbours — 放出一队时 thrallSquadRadius 内其他有玄骸的人倒数至少重置成一整个间隔、也记进他们的额度；找不到落点隔 thrallSquadRetrySeconds 秒再试；不 setPersistenceRequired，走远照原版消失",
+        "init/KuvaLichEntities.java + 原版 NaturalSpawner noCollision(getAABB) — 宽 1.5 的碰撞箱占 3×3 格，高 2.9 占 3 格",
+        "entity/KuvaSlaveEntity.java:98 createAttributes — 生命 100 / 攻击 8 / 击退抗性 0.4 / 移速 0.35 / 追踪 32 / 护甲 4；原版 Zombie 移速 0.23；尺寸 1.5 × 2.9",
+        "原版 DamageEnchantment（亡灵杀手）、LivingEntity.isInvertedHealAndHarm；module/weapon/WeaponCombatHandler.java bane_of_undead 对 UNDEAD 生效",
+        "entity/KuvaSlaveEntity.java applyAdvancedResistance — 固定 ×0.75；base/entity/AbstractKuva.java 直接继承 Monster，aiStep 没有晒太阳着火",
+        "entity/KuvaSlaveEntity.java doHurtTarget — 伤害 = 攻击力 × 难度 id(1/2/3) × 0.85；目标速度 ×3 / ×2，自身速度 = 目标速度 ×1.15；命中回血 攻击力 × 0.1 = 0.8；回血每 20 tick：有目标 max(1, 缺失×1%)，无目标 max(0.5, 缺失×0.5%)",
+        "base/entity/AbstractKuva.java registerGoals — 反击 + 索敌玩家（mustSee，半径 = FOLLOW_RANGE 32）+ 索敌其他 Monster（排除 Creeper 与 AbstractKuva）；免疫 IS_FALL",
+        "client/lich/LichNameplates.java:20-35 — 奴仆名牌 16 格内满显示、16 → 20 格淡出；看的人有玄骸写「名字 奴仆」（lang kuvalich.nameplate.thrall），没有写「赤毒奴仆」；只有这一行名字，字底离头顶 0.1 格（THRALL_ABOVE_HEAD），不挂血条和元素状态",
+        "base/entity/AbstractKuva.java:1109 updateBattleTick — battleBoost 为 0 时没有战斗增幅，倒地项里「增幅停住」那半句分开写",
+        "mercy/MercyRules.java:42 canDown — mercyEnabled 且 mercyThralls 时奴仆受致命伤（除 base/entity/AbstractKuva.java isHardDeath 认的 /kill 命令、真掉出世界）先倒地；base/entity/AbstractKuva.java:889 interceptLethal（:901 actuallyHurt / :913 die / :942 tickDeath 三处拦截）；倒地时 isImmobile，:1101 handleHealing / :1109 updateBattleTick 不走",
+        "mercy/MercyServer.java:427 qualifiedFor — 资格人顺序：伤害来源是玩家 → 他；宠物 / 召唤物 → 主人；目标的 lastHurtByPlayer（燃烧、岩浆这类延后伤害）；都没有 → 没人能处决；:333 handleRequest 校验资格人、mercyReach、视线；:1070 onLivingAttack 处决者无敌；:470 onDownedTimeout 倒地 mercyDownedSeconds 后消散不给东西；奴仆处决时间轴约 2.2 秒",
+        "client/KuvaKeyMappings.java:39-40 — 处决键 key.kuvalich.mercy 默认 X；client/mercy/MercyKeyContext.java — 只在小牌亮着或处决中激活，这一下不给同键的别的按键；lang kuvalich.mercy.prompt.thrall / kuvalich.mercy.prompt.other — 提示牌文字",
+        "entity/KuvaSlaveEntity.java:194 onKilled — mercyEnabled 且 mercyThralls 时只有处决完成那次死亡才结算进度与掉落；关掉时只在 damageSource.getEntity() 是 Player 时结算（宠物、环境、无归属伤害源都不算）",
+        "module/weapon/WeaponElementSystem.java — 火焰元素 setSecondsOnFire + inFire；毒素 magic() / 电击 lightningBolt() / 爆炸 explosion(null) / 毒气 magic()，均无归属实体，怜悯之击关掉时收尾不结算",
+        "entity/KuvaSlaveEntity.java:243 giveDecryptionProgress — 进度 = random(minDecryptionProgress, maxDecryptionProgress)；capability/RequiemCard.java:307 addPotion 三阶段满后返回 false",
+        "entity/KuvaSlaveEntity.java:277 dropLoot — 掉落用 addFreshEntity 直接生成在倒下的位置，在 LivingDropsEvent 之后，所以 itemDropMultiplier 不作用；赤毒 slaveKuvaDropChance% × slaveKuvaMin~MaxAmount；裂罅碎块 slaveRivenSliverDropChance% × 1；:297 宝石 = slaveRequiemGemBaseChance + slaveRequiemGemLootingBonus × 结算那一刻主手 MOB_LOOTING 等级（怜悯之击开着时是处决者的主手）；模组单次掷骰：铜 / 银 / 金三档共用一次；武器 / 战甲按 moduleWeaponRatio%",
+        "utils/RandomUtil.java — percentageChance 参数是 0~100 百分数（所以用 pctv）；utils/KuvaPalette.java — 品质色 青铜 CD7F32 / 白银 C0C0C0 / 黄金 FFD700",
+        "星际战甲小知识：原作 Kuva Thrall 出现在玄骸影响的节点，处决（Mercy）后积累 Murmur 进度揭示 Requiem 模组",
+        "entity/KuvaSlaveEntity.java:201 onKilled + :223 progressRecipients + :268 shareProgress — 进度给击杀者（有玄骸时）和 thrallProgressShareRange 格内（同一个世界、活着、不是旁观）所有有玄骸的人，同样多；0 时只看击杀者；没有玄骸的人拿不到；怒气（LichDirector.onThrallExecuted）和掉落只归击杀者"
+      ]
+    },
+    {
+      "id": "kuva_master",
+      "title": "赤毒玄骸",
+      "icon": "kuvalich:kuva_master_spawn_egg",
+      "summary": "Boss：怎么遇到、打赢后得到什么",
+      "items": [
+        "kuvalich:kuva_master_spawn_egg"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<hl>{lang:entity.kuvalich.kuva_master}</hl>是 Boss，安魂解密这条路走到头，等着你的就是它。每人只有一只，你了结一只[[enemies/kuva_larvling|赤毒幼体]]时它诞生，此后它只冲你一个人来。你攒下的进度和推敲出的卡序，最后都要在这只女皇的爪牙身上见分晓，Tenno，别在这一步失手。猜对了，它手里那把赤毒武器就归你。"
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_master",
+          "height": 96
+        },
+        {
+          "type": "h",
+          "text": "讨伐流程"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "打倒一只[[enemies/kuva_larvling|赤毒幼体]]并处决它，你的玄骸就此诞生，拿的就是幼体倒地时亮出的那把武器，等级、元素也一样"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "亲手打死一只[[enemies/kuva_larvling|赤毒幼体]]，你的玄骸就此诞生，拿的就是幼体出现时就定好的那把武器"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "处决奴仆积攒[[requiem/decryption|解密进度]]，一条条揭示答案，每条<t>线索</t>对应答案里的一张<t>安魂卡</t>，三张卡按正确顺序排好，就是打败它的密码"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "击杀奴仆积攒[[requiem/decryption|解密进度]]，一条条揭示答案，每条<t>线索</t>对应答案里的一张<t>安魂卡</t>，三张卡按正确顺序排好，就是打败它的密码"
+            },
+            "按你猜的顺序，把三张卡放进专门摆卡的方块[[requiem/requiem_gate|灭骸之扉]]",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "等它怒气攒满找上门，或者用{item:kuvalich:requiem_ultimatum}把它叫来"
+            },
+            {
+              "if": "!cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "等它怒气攒满找上门"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "它的血分三段，每打空一段倒地一次，用{lang:key.kuvalich.mercy}处决：第 1 次捅 1 刀、核对第 1 张卡，第 2 次捅 2 刀、核对前 2 张，第 3 次三刀全对才终结它；哪一刀错了，它就挣脱逃走，[[enemies/kuva_escalation|玄骸等级]] +1"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "击杀它，倒下那一刻自动核对：猜对拿奖励，猜错它逃走，[[enemies/kuva_escalation|玄骸等级]] +1"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "眼前这东西，在档案里叫 Kuva Lich，是每一位 Tenno 各自的宿敌。只有把三个安魂 MOD 装上灭骸之刃（Parazon），按正确的顺序处决它，才能将它彻底了结，拿走它的赤毒武器。"
+        },
+        {
+          "type": "h",
+          "text": "它怎么找上门"
+        },
+        {
+          "type": "p",
+          "text": "你不用去找它，Tenno，它会来找你。它的怒气攒满后，过 <t>{cfg:kuva_lich.lichArrivalDelayMinSeconds}~{cfg:kuva_lich.lichArrivalDelayMaxSeconds}</t> 秒它就动身，怒气怎么涨见[[requiem/lich_archive]]。"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.lichCommLeadTicks>0",
+              "text": "它先在通讯里开口，约 <t>{cfg:kuva_lich.lichCommLeadTicks|sec}</t>后才现身"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichCommLeadTicks>0",
+              "text": "它先在通讯里开口，紧接着现身"
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "现身在离你 <t>{cfg:kuva_lich.lichSpawnMinDistance}~{cfg:kuva_lich.lichSpawnMaxDistance}</t> 格、你看不见的地方，屏幕上方同时出现它的 Boss 条：名字、等级徽章、血条，三段细条按你揭示的线索数亮起，下面一排标出它的适应层数和[[enemies/battle_boost|战斗增幅]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "text": "现身在离你 <t>{cfg:kuva_lich.lichSpawnMinDistance}~{cfg:kuva_lich.lichSpawnMaxDistance}</t> 格、你看不见的地方，屏幕上方同时出现它的 Boss 条：名字、等级徽章、血条，三段细条按你揭示的线索数亮起，下面一排标出它的适应层数"
+            },
+            "它只盯着你，<t>96</t> 格内都追得到；别人打它，它会回头还手，过一阵还是转回来找你",
+            "同一时间只有一只来找你，它不走传送门，也不会像普通怪物那样被刷掉",
+            "头顶名牌 <t>32</t> 格内可见，别人看到的还会写明它是谁的玄骸",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "用{item:kuvalich:requiem_ultimatum}可以把它直接叫到面前，见[[requiem/requiem_items]]"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichVariedTraits",
+          "text": "它在通讯里怎么说话、打起来什么路数，都看它生来的<t>性格</t>：活泼的爱说爱笑，管你叫「朋友」，打起来攻击高、血薄、越打越凶；理性的冷静寡言，管你叫「对手」，血厚甲硬、适应得快。性格从它诞生那一刻就定了，每只的弱点、抗性和各项能力的强弱也各不相同，见[[enemies/lich_traits]]。"
+        },
+        {
+          "type": "p",
+          "text": "它在通讯里怎么说话，看它生来的<t>性格</t>：有的爱说爱笑，管你叫「朋友」，输了也不肯住嘴；有的冷静寡言，管你叫「对手」，开口像在下判决。性格从它诞生那一刻就定了，只影响它说什么，不影响强度。",
+          "if": "!cfg:kuva_lich.lichVariedTraits"
+        },
+        {
+          "type": "h",
+          "text": "它不来的时候"
+        },
+        {
+          "type": "p",
+          "text": "怒气满了它也未必马上到。下面这些情况它会等，条件一满足就动身，[[requiem/lich_archive]]的状态行会写明它在等什么。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "你所在的维度不在它的狩猎范围（<t>{cfg:kuva_lich.lichHuntDimensions|list}</t>）",
+            "和平难度",
+            {
+              "if": "!cfg:kuva_lich.lichHuntCreative",
+              "text": "你在创造或旁观模式"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "你在睡觉、骑乘、处决，或者已经死了"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "你在睡觉、骑乘，或者已经死了"
+            },
+            {
+              "if": "cfg:kuva_lich.lichLoginGraceSeconds>0",
+              "text": "你登录还不到 <t>{cfg:kuva_lich.lichLoginGraceSeconds}</t> 秒"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "它什么时候走"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichCooldownMinutes>0",
+          "text": "每次遭遇结束，它的怒气清零，至少过 <t>{cfg:kuva_lich.lichCooldownMinutes}</t> 分钟才会再来。下面这些情况都会让它离开："
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.lichCooldownMinutes>0",
+          "text": "每次遭遇结束，它的怒气清零。下面这些情况都会让它离开："
+        },
+        {
+          "type": "list",
+          "items": [
+            "你跑到离它 <t>{cfg:kuva_lich.lichLeashDistance}</t> 格以外，或者换了维度、下线",
+            "你死了",
+            {
+              "if": "cfg:kuva_lich.lichIdleDepartSeconds>0",
+              "text": "<t>{cfg:kuva_lich.lichIdleDepartSeconds}</t> 秒里你们没有任何交手，也没人打它"
+            },
+            "难度切到和平",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "处决刺错，它挣脱逃走"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "击杀时卡序不对，它挣脱逃走"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "它倒地后 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒你没处决，它会把这一段血回满、站起来接着打；<b>连着 3 次</b>倒地都没处决，它才化作赤毒雾逃走，什么都不给"
+            },
+            "走了的还是同一只，过些时候还会再来；只有终结它，这一轮才算结束"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "基础属性"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "生命",
+                "2 级时活泼的约 <t>170</t>、理性的约 <t>240</t>，每只还会上下浮动，见[[enemies/lich_traits]]"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "生命",
+                "<t>200</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "护甲",
+                "2 级时活泼的 <t>6</t>、理性的 <t>11</t>"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "护甲",
+                "<t>8</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichShieldRatio>0",
+              "cells": [
+                "护盾",
+                "最大生命 × <t>{cfg:kuva_lich.lichShieldRatio}</t>，挨打先扣护盾再扣血；<t>{cfg:kuva_lich.lichShieldDelaySeconds}</t> 秒没挨打开始恢复，每秒回上限的 <t>{cfg:kuva_lich.lichShieldRegenPercent|pctv}</t>，这一下把护盾打空的话要多等，等待 × <t>{cfg:kuva_lich.lichShieldBrokenDelayMultiplier}</t>；每次处决后挣开站起来时回满。带着护盾时，{lang:kuvaweapon.type.magnetic}状态让它受到的伤害大幅提高，见[[combat/element_status]]"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "击退抗性",
+                "活泼的 <t>50%</t>、理性的 <t>80%</t>"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "击退抗性",
+                "<t>65%</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "移动速度",
+                "<t>0.35</t>，活泼的快 <t>8%</t>、理性的慢 <t>5%</t>"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "移动速度",
+                "<t>0.35</t>"
+              ]
+            },
+            [
+              "索敌范围",
+              "<t>64</t> 格，冲你来时 <t>96</t> 格"
+            ],
+            [
+              "体型",
+              "宽 <t>1.75</t> × 高 <t>3.4</t> 格"
+            ],
+            [
+              "生物类型",
+              "<t>亡灵</t>，同奴仆"
+            ],
+            [
+              "免疫",
+              "<b>火焰</b>和摔落，燃烧、岩浆和{lang:kuvaweapon.type.fire}元素的灼烧都伤不到它"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "它怎么打你"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "下手更重：一下 = 攻击力 × 难度系数 × 0.85，攻击力活泼的约 <t>15.6</t>、理性的约 <t>11</t>，普通难度一下约 <t>26.5</t> / <t>18.8</t>；[[requiem/lich_archive]]里的「一刀」写着你那只砍你一下有多疼"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "下手更重，每一下在简单难度是 <t>11.05</t>，普通 <t>22.1</t>，困难 <t>33.15</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "命中后把你<w>远远击飞</w>，并回一口血：中档回攻击力的 <t>20%</t>，弱档 <t>10%</t>，强档 <t>30%</t>，专长 <t>45%</t>"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "命中后把你<w>远远击飞</w>，并回复 <t>2.6</t> 点生命"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "每秒回血，有目标时回 <t>2</t> 点或已损失生命的 <t>2%</t>，取较大者，没有目标时则是 <t>1</t> 点或 <t>1%</t>；自愈档位再把它乘上 <t>0.5~2.2</t>"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "每秒回血，有目标时回 <t>2</t> 点或已损失生命的 <t>2%</t>，取较大者，没有目标时则是 <t>1</t> 点或 <t>1%</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "战斗拖得越久，它打得越痛，见[[enemies/battle_boost]]"
+            },
+            "你打它的伤害要先过好几道减伤，见[[enemies/lich_resistance]]"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "它不认敌友",
+          "text": "它打的是<w>范围攻击</w>，每次出手，身体周围 <t>2.5~4.5</t> 格内（看它的震荡档位，档案里写着）的其他生物都挨一份同样的伤害，只有赤毒敌人不受影响。它出手不认敌友，你带来的每一条命都在它够得着的地方。",
+          "if": "cfg:kuva_lich.lichVariedTraits"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "它不认敌友",
+          "text": "它打的是<w>范围攻击</w>，每次出手，身体周围 <t>3</t> 格内的其他生物都挨一份同样的伤害，只有赤毒敌人不受影响。它出手不认敌友，你带来的每一条命都在它够得着的地方。",
+          "if": "!cfg:kuva_lich.lichVariedTraits"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "倒地与处决"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "它的血条分<t>三段</t>，每打空一段就<w>倒地</w>一次：不动、不打人，也不再受伤，Boss 条变灰，这一段血随着倒地计时慢慢涨回来",
+            "谁打出这一击都一样，帮你打的人也能把它打倒，但<em>只有你能处决它</em>，别人走近只会看到「某某的猎物」",
+            "走到它 <t>{cfg:kuva_lich.mercyReach}</t> 格内、看着它，出现「{lang:kuvalich.mercy.prompt.lich}」时按{lang:key.kuvalich.mercy}键（默认 <t>X</t>；这时按 X 只算处决，不会同时触发同键的别的按键）",
+            "处决时你不会受伤，也不能做别的事。第 1 次倒地捅 <t>1</t> 刀、只核对第 1 张卡，第 2 次捅 <t>2</t> 刀、核对前 2 张，第 3 次捅 <t>3</t> 刀；都从第 1 位起逐张核对，刺错一张就停",
+            "前 1 次或前 2 次处决刀刀都对时，它挣开你站起来，下一段血回满，接着打；第 3 次三刀全对才终结它",
+            {
+              "if": "cfg:kuva_lich.convertEnabled",
+              "text": "第 3 次三刀全对时，处决停在最后一刻，由你决定<hl>感化</hl>还是<hl>消灭</hl>，见[[enemies/lich_convert]]"
+            },
+            "倒地 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒内你没动手，这一段血回满，它站起来接着打；连着 <t>3</t> 次没处决，它就逃走，什么都不给",
+            "被 <t>/kill</t> 或掉进虚空这类伤害直接打死时不倒地，这次遭遇作废，什么都不给"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyResumeFloorSeconds>0"
+          ],
+          "title": "第一刀之前",
+          "text": "处决在第一刀落下之前被打断，这次处决作废，它照旧倒在原地，倒地时间至少还剩 <t>{cfg:kuva_lich.mercyResumeFloorSeconds}</t> 秒；第一刀落下之后再被打断，结果当场就算。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "!cfg:kuva_lich.mercyResumeFloorSeconds>0"
+          ],
+          "title": "第一刀之前",
+          "text": "处决在第一刀落下之前被打断，这次处决作废，它照旧倒在原地，倒地计时接着走；第一刀落下之后再被打断，结果当场就算。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "title": "镜头与震动",
+          "text": "处决玄骸时，每一刀刺入都有短暂的顿帧和镜头震动，镜头还会推拉、环绕。在你自己的客户端设置里，可以关闭顿帧，减弱或关闭震动，并把镜头运动改为减弱或固定机位，只影响你自己。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "处决的套路"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "每次处决玄骸，从下面八套动作中随机抽取一套，同一名玩家不会连续两次抽到同一套。第 1、2 次处决只演到对应的刀数，随后它挣开站起。某一刀刺错时，它在刺错的那一刀之后挣脱，把处决者甩开。"
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "header": [
+            "套路",
+            "动作"
+          ],
+          "widths": [
+            2,
+            7
+          ],
+          "rows": [
+            [
+              "正面直刺",
+              "正对它站定，三刀都刺入胸口。第三刀先举过头顶蓄力，再向下扎入。"
+            ],
+            [
+              "背后锁颈",
+              "它背对处决者。第一刀刺入后腰，随后勒住它的脖子刺第二刀，原地转身一圈后按住它的肩刺第三刀。"
+            ],
+            [
+              "贴身上挑",
+              "贴进它怀里，三刀都由下往上挑入，节奏最快。第三刀之后蹬开它后空翻。"
+            ],
+            [
+              "翻滚绕背",
+              "前两刀在正面。第二刀拔出后贴着它翻滚半圈到身后，按住它的肩刺第三刀。"
+            ],
+            [
+              "踏背下刺",
+              "它背对处决者。第一刀刺入后腰，随后前空翻落到它弯下的后背上，向下刺入后颈。第三刀之前，处决者化作一道红光闪到它正面，刺入胸口后蹬开它后空翻。"
+            ],
+            [
+              "折翼",
+              "开场站在它右前方。攥住它挥来的右手腕，借它的手臂荡到它右后方，从右肋后侧刺入第一刀。随后拧着手臂把它压到脸贴地面，向下刺入后腰。最后踩着后腰跃起，落到它右手边，从腋下向上刺入第三刀。"
+            ],
+            [
+              "断膝三方",
+              "它扑起挥爪砸下，处决者滑铲擦过它右侧，在右后方刺入膝窝。随后按住它的后腰从背上侧翻到左后方，平刺后心。最后前滚从它臂下钻到右前方，持刀的手被它攥住，压下它的爪子后把第三刀送进胸口。"
+            ],
+            [
+              "三掠",
+              "开场站在它左前方。贴地平飞从它左爪下掠过，刺入左肋。随后扑上后背、蹬开后空翻，落在它背后向下刺入后背。最后腾空旋身越过它的头顶，落到右前方刺入心口。"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "下面几套需要周围留有足够的空间，地形不满足时，本次处决不参与抽取。正面直刺、背后锁颈、贴身上挑在任何地方都能抽到。"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "rows": [
+            [
+              "翻滚绕背",
+              "它左右两侧至少有一侧空着，能绕到它身后"
+            ],
+            [
+              "踏背下刺",
+              "它头顶有 <t>4</t> 格高的空间，正面约 <t>3</t> 格内有落脚处"
+            ],
+            [
+              "折翼",
+              "它右手边约 <t>3</t> 格内空着，头顶有 <t>4</t> 格高的空间"
+            ],
+            [
+              "断膝三方",
+              "它右手边和身后约 <t>2</t> 格内空着，头顶有 <t>4</t> 格高的空间"
+            ],
+            [
+              "三掠",
+              "它左手边、身后和右前方约 <t>2</t> 格内空着，头顶有 <t>4</t> 格高的空间"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "title": "改玩家模型的模组",
+          "text": "装有 Yes Steve Model 等替换玩家模型的模组时，处决期间处决者改用原版玩家模型显示，处决动作、灭骸之刃和位移才能正常呈现。交还操作后恢复原有模型。自己和其他玩家的处决都这样显示。客户端设置文件 [effects] 一节中的 <t>mercy_vanilla_model</t> 控制是否换用原版模型，默认开启。关闭后处决者保持原有模型，处决动作不会在该模型上呈现。该设置只影响本机的显示。"
+        },
+        {
+          "type": "h",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "击杀时判定"
+        },
+        {
+          "type": "list",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "它倒下时按<em>你的</em>卡判定，谁打出最后一击都一样，帮你打的人不会替你用掉三张卡",
+            "判定时你要在线、和它在同一个世界、离它 <t>64</t> 格以内，否则这次不判定，你什么也拿不到，它过些时候再来"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "结算"
+        },
+        {
+          "type": "table",
+          "header": [
+            "你的状态",
+            "结果"
+          ],
+          "widths": [
+            2,
+            4
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "灭骸之扉里没放满 3 张卡",
+                "照样逐刀判，这次要核对的格子空着就算错：<b>解密失败</b>，同下面「有错」"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "灭骸之扉里没放满 3 张卡",
+                "不判定，它消散离开，你拿到解密进度，数量是奴仆的 <t>{cfg:kuva_lich.masterPotionMultiplier|x}</t>"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "放满 3 张，<g>顺序全对</g>",
+                "<g>解密成功</g>，开始新一轮。你决定[[enemies/lich_convert|感化还是消灭]]它：消灭拿到下面的奖励，感化则收为盟友"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.convertEnabled",
+              "cells": [
+                "放满 3 张，<g>顺序全对</g>",
+                "<g>解密成功</g>，它被终结，你拿到下面的奖励并开始新一轮"
+              ]
+            },
+            [
+              "放满 3 张，<b>有错</b>",
+              "<b>解密失败</b>，它挣脱逃走，[[enemies/kuva_escalation|玄骸等级]] +1，照常拿到进度"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "成功后，解密进度和线索全部清空，下一轮的答案重新随机；下一只玄骸要你再了结一只[[enemies/kuva_larvling|赤毒幼体]]才诞生，玄骸等级从 1 级重新算",
+            "失败时聊天栏会告诉你从哪一位开始错，试顺序的方法见[[requiem/decrypt_failure]]"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "解密成功的奖励"
+        },
+        {
+          "type": "table",
+          "header": [
+            "奖励",
+            "数量 / 说明"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "[[weapons/kuva_weapons|赤毒武器]]",
+              "1 把，就是它手里那一把，等级和元素就是幼体倒地时亮出的那些"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1 个，三种工作台都要用它合成，见[[requiem/requiem_items]]"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "<t>{cfg:kuva_lich.masterKuvaMinAmount}~{cfg:kuva_lich.masterKuvaMaxAmount}</t>"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>{cfg:kuva_lich.masterRivenSliverMinAmount}~{cfg:kuva_lich.masterRivenSliverMaxAmount}</t>"
+            ],
+            [
+              "高级模组",
+              "必出 1 张，<t>{cfg:kuva_lich.masterPrimeModuleChance|pctv}</t> 是 <c:55FFFF>Prime</c>，其余是 <c:FF55FF>裂罅</c>，其中 <t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> 是武器模组"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> 概率掉 1 个"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "{item:kuvalich:ephemera}",
+                "这只玄骸带着幻纹时得到 1 件，见[[warframe/ephemera]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "cells": [
+                "被没收的物品",
+                "全部归还，见[[requiem/confiscation]]"
+              ]
+            },
+            [
+              "放进去的三张卡",
+              "各扣 1 点耐久，留在灭骸之扉上接着用，用完的消失，见[[requiem/requiem_cards]]"
+            ],
+            [
+              "武器等级范围",
+              "上限和下限一起提高，见下"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "<c:55FFFF>Prime</c> 和 <c:FF55FF>裂罅</c>是模组的两档高级品质，区别见[[modules/module_rarity]]",
+            "武器等级范围的下限和上限各提高同一个随机值 <t>{cfg:kuva_lich.minimumLevelCapIncrease}~{cfg:kuva_lich.maximumLevelCapIncrease}</t>，下限最多提到 <t>{cfg:kuva_lich.minimumLevel}</t>，上限最多提到 <t>{cfg:kuva_lich.maximumLevel}</t>，见[[weapons/weapon_level]]",
+            "这次掉的赤毒武器是幼体出现时按<em>提升前</em>的范围定下的，新范围从下一只幼体起才生效"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "奖励不掉在地上",
+          "text": "终结后的奖励先记入[[requiem/pending_items|待领取]]，再自动放进你的背包。背包放不下的部分，腾出空位后自动补上。"
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": [
+            "cfg:kuva_lich.lichWildAllowed",
+            "cfg:kuva_lich.mercyEnabled"
+          ],
+          "title": "无主的玄骸什么都不给",
+          "text": "用刷怪蛋或指令放出来的玄骸没有主人：没有名牌和 Boss 条，不会倒地，打死了不判定、不给进度，也不掉任何东西。"
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": [
+            "cfg:kuva_lich.lichWildAllowed",
+            "!cfg:kuva_lich.mercyEnabled"
+          ],
+          "title": "无主的玄骸什么都不给",
+          "text": "用刷怪蛋或指令放出来的玄骸没有主人：没有名牌和 Boss 条，打死了不判定、不给进度，也不掉任何东西。"
+        },
+        {
+          "type": "h",
+          "text": "深层情报"
+        },
+        {
+          "type": "list",
+          "items": [
+            "伤害公式是攻击力 × 难度系数 × 0.85，和奴仆同一套算法",
+            "击飞力度为水平 ×3.15、垂直 ×2.15",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "「{lang:item.module.execute_threshold}」「{lang:item.module.execute_chance}」词条触发时也只是把它打倒，终结还得靠你处决"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.lichRepositionSeconds>0",
+                "cfg:kuva_lich.lichRepositionMax>0"
+              ],
+              "text": "它追不到你超过 <t>{cfg:kuva_lich.lichRepositionSeconds}</t> 秒，会借赤毒雾挪到你附近看不见的地方，每次遭遇最多 <t>{cfg:kuva_lich.lichRepositionMax}</t> 次"
+            },
+            "它不进存档：区块卸载或关服时它直接离开，这次遭遇照常结束",
+            "玄骸不会自然生成，刷怪笼也刷不出来",
+            "奖励直接记入待领取、不经过掉落，战甲模组上的「{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}」词条对它们无效"
+          ]
+        }
+      ],
+      "_src": [
+        "entity/KuvaMasterEntity.java — 继承 AbstractKuva（UNDEAD、免摔落、战斗增幅、类型修正同奴仆）",
+        "nemesis/LichDirector.java:224 birthFromLarvling — 每人一只，处决赤毒幼体时诞生（进度不再触发诞生，onDecryptionProgress 没有玄骸时直接返回）；:242 同一时间只有一只（liveLich）",
+        "item/RequiemUltimatum.java — 通牒唯一产出是解密成功时按 requiemUltimatumDropChance 掉落，所以教玩家用通牒召唤的句子都带 requiemUltimatumDropChance>0",
+        "nemesis/LichDirector.java:474-475 — 怒气满且冷却已过后 lichArrivalDelayMin~MaxSeconds 秒到场；:694-711 startArrival 先发通讯、lichCommLeadTicks 后现身（0 时同一刻定下现身，所以分 >0 / 0 两种写法）；nemesis/LichSpawner.java — 看不见的落点 lichSpawnMin~MaxDistance 格",
+        "client/lich/LichBossBar.java — 名字、等级徽章、血条、三段副条（主人看按已揭示条数亮）、:166 状态行（适应层数图标、:234 交战增幅小牌，增幅 ≥ 5% 才画，battleBoost 为 0 时永远没有，所以那一项分开写）；倒地时改灰",
+        "entity/KuvaMasterEntity.java:423-424 — 有主玄骸只留 HurtByTargetGoal + OwnerHuntGoal；:176 OWNER_HUNT_RANGE 96、:426-428 追踪距离 +32；:174 RETARGET_OWNER_AFTER 200 tick 后转回主人；:1417 shouldBeSaved 有主不存盘；:1423 canChangeDimensions 有主不走传送门；不自然消失",
+        "client/lich/LichNameplates.java:20-35 — 有主玄骸名牌 32 格内、看得见才显示，不是主人在看时第二行写「某某的玄骸」；无主玄骸不显示",
+        "nemesis/LichDirector.java:818-835 — 等待原因：维度不在 lichHuntDimensions、和平、创造 / 旁观（lichHuntCreative 为 false 时）、睡觉 / 骑乘 / 死亡 / 处决中、登录未满 lichLoginGraceSeconds",
+        "nemesis/LichDirector.java:858-895 checkDeparture — 跑出 lichLeashDistance、和平、lichIdleDepartSeconds 内没交手（0 = 不会）、卡住 lichRepositionSeconds 后重定位（每次遭遇至多 lichRepositionMax 次）；下线 / 换维度 / 死亡走事件；:1169 冷却 lichCooldownMinutes（0 = 没有冷却，那一句分两种写法）；endEncounter 怒气清零",
+        "entity/KuvaMasterEntity.java createAttributes — 基础 生命 200 / 攻击 13 / 击退抗性 0.65 / 移速 0.35 / 追踪 64 / 护甲 8；bindOwner → applyTraits 按 nemesis/LichTraits 用临时修饰符改成这只的面板（活泼 生命 ×0.85、攻击 ×1.2、护甲 6、击退 0.5、移速 +8%；理性 生命 ×1.2、攻击 ×0.85、护甲 11、击退 0.8、移速 −5%；生命、攻击再各 ±8%；生命、护甲 × rankScale）；lichVariedTraits 关着时是 uniform：基础值 × rankScale；init/KuvaLichEntities.java 尺寸 1.75 × 3.4，fireImmune()",
+        "entity/KuvaMasterEntity.java doHurtTarget — 伤害 = hitDamage(攻击力, 难度) = 攻击力 × 难度 id × 0.85；attackNearbyEntities 半径 LichTraits.QUAKE_RADIUS（2.5 / 3 / 3.5 / 4.5），排除 AbstractKuva 与主目标，同额伤害并击退；击退 ×3.15/×2.15 再 × QUAKE_KNOCK（0.8 / 1 / 1.2 / 1.5）；命中回血 = 攻击力 × LIFESTEAL_RATIO（0.1 / 0.2 / 0.3 / 0.45），吸血专长时 × (1 + 扫到的数量)；回血：有目标 max(2, 缺失×2%)，无目标 max(1, 缺失×1%)，再 × REGEN_SCALE（0.5 / 1 / 1.5 / 2.2）；没有面板的（无主、演示）照中档",
+        "mercy/MercyRules.java:31 enabledFor / :42 canDown — mercyEnabled 时有主玄骸受致命伤先倒地；无主玄骸不倒地；只有 base/entity/AbstractKuva.java isHardDeath 认的 /kill 命令（kill() 查调用栈里有 KillCommand）、真掉出世界（脚底低于世界底 64 格的 fell_out_of_world）照常真死，别的模组借 generic_kill / fell_out_of_world / 绕过无敌标签的真伤、斩杀照样先倒地、倒地期间打不动 → entity/KuvaMasterEntity.java:772 onKilled 按 KILLED_OTHER 结束、不判定",
+        "mercy/MercyServer.java:333 handleRequest — 只有主人能处决（canBeExecutedBy）、mercyReach 内、视线；别人看到 kuvalich.mercy.prompt.other；:1070 onLivingAttack 处决者无敌；:532 onDownedTimeout 倒地 mercyDownedSeconds 到点：分段的回满这一段起身（refillSegment + beginRise RISE_TICKS），连着 UNCLAIMED_LIMIT=3 次没人处决才 UNCLAIMED 逃走，什么都不给；:995 定案前中断则作废、回到倒地，剩余不足 mercyResumeFloorSeconds 的补到这个数（max(剩余, 下限)，0 时不补、计时接着走）；定案后中断当场结算",
+        "client/KuvaKeyMappings.java:39-40 — 处决键默认 X；client/mercy/MercyKeyContext.java — 只在小牌亮着或处决中激活",
+        "entity/KuvaMasterEntity.java:816 resolveForOwner — 关掉怜悯之击时按主人的卡判定，谁打出最后一击不重要；主人不在线、不在同一世界或离它超过 64 格（:178 RESOLVE_RANGE）→ KILLED_OTHER，不判定、不给进度",
+        "capability/RequiemCard.java:259 isReadyCard / :416 correctPrefixLength — 三格全满才判定，前缀判定；卡没放满只给进度（:1170 giveDecryptionProgress，min/max × masterPotionMultiplier），按 KILLED_OTHER 结束遭遇（之后照常再来）",
+        "entity/KuvaMasterEntity.java:921 directFailure / mercy/MercyServer.java:763 settleFailure — 判错 kuvaLevel + 1、给进度、按 MERCY_FAILED 离场（同一只，冷却后再来）",
+        "entity/KuvaMasterEntity.java:979 computeAndApplySuccess — 成功：遗言、归还没收、消耗卡、武器 = KUVA_WEAPONS.get(card.getLichWeapon())（它诞生时定下的那把），等级、元素用卡上 getLichWeaponLevel / getLichWeaponType（幼体出现时定的；老存档没定过才按当前范围随机）；玄骸之遗、裂罅碎块、赤毒、高级模组（:1119）、通牒概率、:1139 提升等级范围（在生成武器之后）；全部生成在它倒下的位置，不吃 itemDropMultiplier",
+        "capability/RequiemCard.java:345 consumeCardsAndGetSurvivors — 卡耐久 +1，未坏的返还；:379 reset() 清空卡、线索、答案、进度、kuvaLevel 和玄骸（不清武器等级范围和没收列表）；下一只要再处决一只赤毒幼体才诞生",
+        "奖励表「被没收的物品」行的条件与 requiem/confiscation 一致：confiscationChance 与 maxConfiscatedItems 都非 0 才有没收",
+        "utils/KuvaPalette.java — Prime 55FFFF / 裂罅 FF55FF",
+        "nemesis/NemesisSpawnRules.java:105 — 刷怪蛋 / 发射器 / 命令生成的是无主玄骸（lichWildAllowed 为 false 时拒绝加入世界）；自然生成、刷怪笼一律拦下；entity/KuvaMasterEntity.java:772 onKilled 无主直接 return、:797 shouldDropLoot 只有有主的掉东西；名牌、Boss 条只给有主的",
+        "module/weapon/WeaponCombatHandler.java — execute_threshold / execute_chance 触发后 LivingEntityUtil.kill 先改血量再调 die，被 AbstractKuva.java:913 die 拦成倒地",
+        "星际战甲小知识：原作 Kuva Lich 是玩家自己产生的宿敌；Requiem 模组装在 Parazon 上，按正确顺序 Mercy 才能 Vanquish，并获得其 Kuva 武器",
+        "nemesis/LichPersona.java — 性格由玄骸种子的低 32 位算出，活泼 / 理性两种，各有一整套台词；LichComms.send、LichArchiveScreen.planTalk 按它取键；lichVariedTraits 开着时 nemesis/LichTraits 按性格定面板偏向，关着时只管台词",
+        "entity/KuvaMasterEntity.java:465 isSegmented — 有主、非演示、开着怜悯之击时血条分 SEGMENTS=3 段；segmentFloor / segmentCeil；base/entity/AbstractKuva.java reachedSegmentFloor 打到这一段的底就倒地，tickDowned 倒地时这一段血随计时回到顶；:480 mercyStabs = 打空的段数 + 1",
+        "mercy/MercyServer.java:711 buildPlan — 第 k 次处决捅 k 刀、只验前 k 张，空格算错；:926 settleAdvance 验的几刀全对且不到第三刀：清零没人处决的次数、记一行尝试，不扣卡不给进度；:941 rise → KuvaMasterEntity.java:501 advanceSegment 进下一段、血到下一段顶、护盾回满",
+        "entity/KuvaMasterEntity.java:529 shieldCap = 最大生命 × lichShieldRatio（无主 / 演示为 0），护盾就是吸收值；:570 actuallyHurt 挨打后等 lichShieldDelaySeconds 秒，这一下后护盾为 0 时 × lichShieldBrokenDelayMultiplier；:583 tickShield 能打时每秒回上限的 lichShieldRegenPercent%；module/weapon/WeaponCombatHandler.java:871 磁力：目标有吸收值时伤害提高",
+        "mercy/MercyServer.java:596 — convertEnabled 开着时第 3 次处决三刀全对开选择窗口（详见 enemies/lich_convert）",
+        "client/mercy/MercyClient.java:185、client/mercy/MercyCamera.java:751,980、mercy/MercyCameraPath.java:18,52 — 客户端 [effects] mercy_hitstop（只对玄骸）、mercy_shake（0~2，0 = 关）、mercy_camera_motion（FULL / REDUCED / STATIC）；config/EffectsDisplayConfig.java，客户端 toml",
+        "mercy/MercyServer.java:632 pickVariant — 同类（玄骸 / 奴仆）里排除这名玩家上一次的套路、fits() 通过的均匀随机；mercy/MercyVariant.java:16-30 玄骸八套 LICH_A～LICH_H；mercy/MercyServer.java:711 buildPlan 第 k 次处决捅 k 刀，挣开 / 判错都由 client/mercy/MercyPose.java thrown() 甩开",
+        "client/mercy/MercyPose.java:413（正面直刺）、472（背后锁颈）、534（贴身上挑）、593（翻滚绕背）、656（踏背下刺）、721（折翼）、795（断膝三方）、885（三掠）各套 Track 注释；刀口 :380-400 ANCHOR_F1～H3；mercy/MercyVariant.java:26,30 折翼 faceTurn -28（处决者在它右前方）、三掠 +30（左前方）",
+        "mercy/MercyServer.java:653 fits — 翻滚绕背 orbits()：:719 orbitSide 左右各查一条半圈（半径 standDist + ORBIT_MARGIN_LICH 0.8 = 2.05，45°～180° 蹲姿），两边都挡不选；踏背下刺 vaultsOver()：:708 vaultClear 背上 VAULT_BACK_UP 1.75 处蹲姿（顶到 3.25）、正面 1.45 / 2.95 格能站；A / B / C 不查，总有得选",
+        "mercy/MercyServer.java:670-688 ROOM（角度从站位往 Y×F 即它左手边为正）— 折翼五处全在右手边（最远 2.6 格，-123° 0.35 格离地 1.4 站姿，顶到 3.2）；断膝三方九处右手边 + 身后（最远 1.56，-180° 离地 1.67 蹲姿，顶到 3.17）；三掠十一处左手边、身后、头顶、右前方（254° 离地 2.44 蹲姿，顶到 3.94）；离地的点连头顶一起查，三格净高时三套都不选",
+        "client/mercy/MercyBodyRender.java:48-61 onRenderPreFirst — mercy_vanilla_model 开着、MercyClient.byExecutor 有这一场（本人和旁观者都算，奴仆处决也算）且 elapsed < handbackMs 时最先一层取消 Pre，:64 LOW 撤销取消让原版渲染器照画；交还后回原模型；config/EffectsDisplayConfig.java:233 [effects] mercy_vanilla_model 默认 true，只在客户端 toml",
+        "nemesis/FinaleSettlement.java resolve — 11-15 起终结奖励（含没收归还、幻纹）一律记入收件箱再由 nemesis/Inbox 放进背包，不再生成在它倒下的位置；所以奖励不经过 LivingDrops，itemDropMultiplier 照旧不影响",
+        "nemesis/FinaleSettlement.java:104-122 — 带幻纹的玄骸终结时造出幻纹物品"
+      ]
+    },
+    {
+      "id": "lich_convert",
+      "title": "感化与消灭",
+      "icon": "minecraft:totem_of_undying",
+      "summary": "终结玄骸时的选择，以及各自的得失",
+      "if": [
+        "cfg:kuva_lich.mercyEnabled",
+        "cfg:kuva_lich.convertEnabled"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "饶它一命还是将它消灭，由你决定，Tenno。第 3 次处决的三刀全部刺对之后，处决停在最后一刻，屏幕中央亮出两块牌：左边是「{lang:gui.kuvalich.mercy_choice.convert}」，右边是「{lang:gui.kuvalich.mercy_choice.vanquish}」。"
+        },
+        {
+          "type": "h",
+          "text": "怎么选"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "第 3 次处决的三刀全部刺对，处决停住，两块牌出现，牌上方的细线显示剩余时间。",
+            "按住左移键（默认 <t>A</t>）或鼠标左键，选择「{lang:gui.kuvalich.mercy_choice.convert}」。按住右移键（默认 <t>D</t>）或鼠标右键，选择「{lang:gui.kuvalich.mercy_choice.vanquish}」。牌上写明当前绑定的按键。",
+            "按住约 <t>0.6</t> 秒后选择生效。两边同时按住不算选择。",
+            "<t>{cfg:kuva_lich.convertChoiceSeconds}</t> 秒内没有作出选择，按「{lang:gui.kuvalich.mercy_choice.vanquish}」处理。时间走完后，牌上显示「{lang:gui.kuvalich.mercy_choice.judging}」。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "两种选择各得到什么"
+        },
+        {
+          "type": "table",
+          "header": [
+            "项目",
+            "{lang:gui.kuvalich.mercy_choice.convert}",
+            "{lang:gui.kuvalich.mercy_choice.vanquish}"
+          ],
+          "widths": [
+            3,
+            4,
+            4
+          ],
+          "rows": [
+            [
+              "赤毒武器与奖励",
+              "<b>不取</b>",
+              "<g>全部取得</g>，见[[enemies/kuva_master]]"
+            ],
+            [
+              "武器等级范围",
+              "不提高",
+              "上下限照常提高"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "幻纹",
+                "取得",
+                "取得"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "cells": [
+                "被没收的物品",
+                "全部归还",
+                "全部归还"
+              ]
+            },
+            [
+              "安魂卡",
+              "各扣 1 点耐久",
+              "各扣 1 点耐久"
+            ],
+            [
+              "这一轮",
+              "线索与进度清空，玄骸等级回到 1 级，开始新一轮",
+              "线索与进度清空，玄骸等级回到 1 级，开始新一轮"
+            ],
+            {
+              "if": "cfg:kuva_lich.allyEnabled",
+              "cells": [
+                "这只玄骸",
+                "加入<hl>盟友名册</hl>，日后前来助战",
+                "彻底消散"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.allyEnabled",
+              "cells": [
+                "这只玄骸",
+                "加入<hl>盟友名册</hl>",
+                "彻底消散"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "选择只决定奖励的去留",
+          "text": "两块牌出现时，这一轮已经结算完毕，卡的耐久已经扣除。选择期间下线、死亡或离开所在世界，一律按「{lang:gui.kuvalich.mercy_choice.vanquish}」处理，奖励照常记入[[requiem/pending_items|待领取]]。"
+        },
+        {
+          "type": "h",
+          "text": "感化的收尾"
+        },
+        {
+          "type": "list",
+          "items": [
+            "选定感化后，处决者把刀从它胸口拔出，向后跃开，落地后收回灭骸之刃。",
+            "随后处决者转身背对它走开，停步后回头看它。",
+            "它在处决者落地后垂下头，右拳按在胸口，随后化作赤毒雾散去。",
+            "从选定到交还操作约 <t>5.1</t> 秒。交还时处决者留在走到的位置，不回到处决时的站位。",
+            "后跃和走开的路线避开方块和悬空处，终点离处决时的站位不超过 <t>3.6</t> 格。空间不够时改走别的方向或少走几步，实在放不下就原地收刀转身。",
+            "镜头在后跃时切到两人侧面，处决者走开时绕到它身后，回头时停在侧后方。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "感化之后"
+        },
+        {
+          "type": "list",
+          "items": [
+            "它说出感化时的台词，取代遗言，屏幕上提示它已被感化、加入盟友名册。",
+            "[[requiem/lich_archive]]里，上一只的记录写作「上一只：名字 · 已感化」。",
+            "名册最多容纳 <t>{cfg:kuva_lich.allyRosterSize}</t> 只。名册已满时，「{lang:gui.kuvalich.mercy_choice.convert}」牌下多出一行，写明哪一只将让出位置。",
+            "让出位置的是最早感化的那只。设为出战的那只排在最后，名册里只剩它时才轮到它。",
+            "下一只玄骸照常要再了结一只[[enemies/kuva_larvling|赤毒幼体]]才会诞生。",
+            "盟友怎么助战、怎么管理，见[[enemies/lich_allies]]。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "选定后不能更改",
+          "text": "选择生效后无法反悔。从名册遣散的盟友也无法恢复。"
+        }
+      ],
+      "_src": [
+        "mercy/MercyServer.java:596 — 只有有主玄骸、plan.success()（mercy/MercyPlan.java:67：stabs≥3 且前缀全对，分段玄骸 stabs = lichPhase+1，即第 3 次处决三刀全对）才开选择窗口；奴仆、幼体没有",
+        "mercy/MercyServer.java:596,1059-1075 — convertEnabled 在处决开始时为假则不开窗、直接按消灭（整个条目挂 convertEnabled）；mercyEnabled 关时 entity/KuvaMasterEntity.java:1240-1265 directSuccess 固定 Choice.VANQUISH，没有选择（整个条目挂 mercyEnabled）",
+        "client/mercy/MercyChoiceHud.java:45 HOLD_MS=600；:131-170 keyLeft / 鼠标左键 = 感化，keyRight / 鼠标右键 = 消灭，两边同时按等于没按；牌上「按住 %s」读玩家自己的绑定（gui.kuvalich.mercy_choice.hold）",
+        "mercy/MercyServer.java:143,1159-1180 — 时限 convertChoiceSeconds，过时再给 CHOICE_GRACE_TICKS=10 宽限后按消灭；client/mercy/MercyChoiceHud.java:300 倒计时走完显示 gui.kuvalich.mercy_choice.judging",
+        "nemesis/FinaleSettlement.java:125-180 — 感化不发 f.drops()（赤毒武器、玄骸之遗、裂罅碎块、赤毒、高级模组、通牒），等级范围不提高（newMin/newMax=-1）；没收归还与幻纹两边都发；entity/KuvaMasterEntity.java:1345-1424 computeAndApplySuccess 在开窗前就扣卡耐久（wearPlacedCards）、清空线索与进度、kuvaLevel 清零、开始新一轮",
+        "mercy/MercyServer.java:1416-1480,1523-1580 — 已定案后下线、死亡、换维度、传送、旁观、目标消失一律快进，窗口按消灭落定",
+        "lang message.kuvalich.convert.done「%s 已被感化，加入盟友名册」（PlayerFeedback.chat，默认显示为提示条）；感化台词 kuvalich.comm.lich.<性格>.converted.1~5 取代遗言；kuvalich.archive.history.converted「上一只：%s · 已感化」",
+        "nemesis/AllyRoster.java:62-120 — 超过 allyRosterSize 时挤掉最早感化且非出战的一只，出战的最后才挤；client/mercy/MercyChoiceHud.java:287 + gui.kuvalich.mercy_choice.release 牌下多一行",
+        "nemesis/AllyRoster.release — 遣散后条目删除，无法恢复（kuvalich.archive.roster.release.hint）",
+        "mercy/MercyBeats.java:55-61 — 感化后段相对跪地特写（选择窗口在这一刻开，挂起不计）：拔刀 120、蹬地后跃 200、切双人侧面 330、落地 470、刀弹回 620、转身 920、拳按胸 2360、回头 2800、垂首 3100、化雾 3500（演 CONVERT_MIST_MS 1150）、离场 4250、交还 CONVERT_END 5100；client/mercy/MercyTimeline.java:188 handbackMs 感化取 convertEnd，不受 mercy_short_outro 影响",
+        "client/mercy/MercyClient.java:655-682 pickConvertRoom — 依次试绕它转 0 / ±35 / ±70 / ±110 度、后跃和走开各跃满或收一半，路线不碰方块、脚下有地、离站位不超过 CONVERT_REACH 3.6 格；都不行 ConvertRoom(0,0,0) 原地收刀转身；mercy/MercyServer.java:1153 感化分支 roaming = true，服务端不再按站位拉人，交还时人在走到的地方",
+        "client/mercy/MercyConvertCam.java:13-20 — 双人侧面机位：后跃半空切入，开头在两人侧面，走开时绕到它身后，回头时停在侧后方；减弱档只推拉、静态档固定机位，遮挡时镜像或退回跪地特写"
+      ]
+    },
+    {
+      "id": "lich_allies",
+      "title": "盟友",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "感化的玄骸何时前来助战、名册怎么管理",
+      "if": [
+        "cfg:kuva_lich.mercyEnabled",
+        "cfg:kuva_lich.convertEnabled"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "被你感化的玄骸记在<hl>盟友名册</hl>上，Tenno。昔日的宿敌如今听你调遣，它的能力与被感化时相同。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "什么时候前来助战"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "你被玩家以外的生物击中后，生命低于上限的 <t>{cfg:kuva_lich.allyTriggerHealthRatio|pct}</t> 时，按 <t>{cfg:kuva_lich.allyAssistChance|pct}</t> 的概率判定一次。",
+            "每跌破一次只判定一次。生命回到该比例以上，或过了 <t>30</t> 秒，才会再次判定。",
+            "判定没有成功时，至少再等 <t>{cfg:kuva_lich.allyRetrySeconds}</t> 秒，并且要再次被击中，才会重新判定。",
+            {
+              "if": "cfg:kuva_lich.allyCooldownMinutes>0",
+              "text": "盟友来过一次之后，<t>{cfg:kuva_lich.allyCooldownMinutes}</t> 分钟内不会再来。下线不会重置这段时间。"
+            },
+            "前来的是名册里设为出战的那只。没有设过时，前来的是最近感化的那只。"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "不会前来的情况"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "名册是空的",
+            "和平难度，或处于创造、旁观模式",
+            "正在处决",
+            {
+              "if": "cfg:kuva_lich.allyCooldownMinutes>0",
+              "text": "上一次助战后的冷却还没有结束"
+            },
+            "你所在的维度不在玄骸的狩猎范围内",
+            "你身边已经有一只盟友",
+            "附近 <t>48</t> 格内已有 <t>2</t> 只盟友，所有玩家的盟友都计算在内",
+            {
+              "if": "cfg:kuva_lich.allyMaxActive>0",
+              "text": "同时在场的盟友已达 <t>{cfg:kuva_lich.allyMaxActive}</t> 只，所有玩家合计"
+            },
+            "进入游戏还不满 <t>60</t> 秒"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "在场时做什么"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "优先攻击刚刚打过你的敌人，其次是你正在攻击的目标，再次是身边 <t>16</t> 格内看得见的敌对生物。离你超过 <t>24</t> 格的目标不追。",
+            "只打敌对生物，不主动攻击苦力怕，也不攻击玩家、宠物和别人的盟友。",
+            "你自己的玄骸和无主的玄骸也在它的攻击范围内，别人的玄骸它不会去碰。",
+            "它打倒的赤毒幼体和赤毒奴仆，按你亲手打倒计算，处决资格归你，与宠物打倒的规则相同。",
+            "你处决期间，它在原地待命。",
+            "敌对生物照常会攻击它。你和其他玩家的攻击、宠物的攻击都伤不到它。",
+            "头顶名牌标明它是盟友，其他玩家还能看到它属于谁。",
+            "到场、击败敌人、被击倒和退去时，它会在通讯窗里说话。前来助战、退去和被击倒时，屏幕上还会各有一行提示。"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "什么时候退去"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "在场满 <t>{cfg:kuva_lich.allyMaxStaySeconds}</t> 秒",
+            "你 <t>15</t> 秒没有交战，并且它也没有目标",
+            "被敌人击倒。被击倒只是退去，它仍留在名册上",
+            "你下线、死亡、换维度，或离它超过 <t>48</t> 格",
+            "它被遣散或离开名册"
+          ]
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "rows": [
+            [
+              "生命",
+              "按它被感化时的面板计算，再乘 <t>{cfg:kuva_lich.allyHealthScale|x}</t>"
+            ],
+            [
+              "伤害",
+              "按它被感化时的面板计算，再乘 <t>{cfg:kuva_lich.allyDamageScale|x}</t>"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "盟友名册"
+        },
+        {
+          "type": "p",
+          "text": "名册在[[requiem/lich_archive]]里，最多容纳 <t>{cfg:kuva_lich.allyRosterSize}</t> 只。档案左列放得下时，名册以卷宗卡的形式列在左列。放不下时，标题行右端显示「盟友名册 n/上限」，单击打开名册面板。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "每一行",
+              "名字、「第 N 只 · 等级 M」、武器与元素"
+            ],
+            [
+              "设为出战",
+              "单击一行，它标为「{lang:kuvalich.archive.roster.active}」"
+            ],
+            {
+              "if": "cfg:kuva_lich.allyEnabled",
+              "cells": [
+                "正在助战",
+                "在场的那只标有「{lang:kuvalich.archive.roster.present}」"
+              ]
+            },
+            [
+              "遣散",
+              "单击行尾的遣散键，<t>3</t> 秒内再单击一次确认。遣散后它离开名册，<b>无法恢复</b>"
+            ],
+            [
+              "名册已满",
+              "再感化一只时，最早感化的那只离开名册，设为出战的那只最后才让出"
+            ],
+            [
+              "尚无盟友",
+              "名册显示「{lang:kuvalich.archive.roster.none}」"
+            ]
+          ]
+        }
+      ],
+      "_src": [
+        "整个条目挂 mercyEnabled + convertEnabled：盟友只能由感化得来（entity/KuvaMasterEntity.java computeAndApplySuccess + nemesis/FinaleSettlement.java 感化分支 → AllyRoster 追加）；助战各块再挂 allyEnabled（nemesis/AllyDirector.java:169 blocker 第一项 disabled）",
+        "nemesis/AllyDirector.java:264-285 — LivingDamageEvent 只记一笔：攻击者是 LivingEntity、不是玩家、不是盟友；:330-350 tick 末尾判：血量 < 上限 × allyTriggerHealthRatio，按 allyAssistChance 掷",
+        "nemesis/AllyDirector.java:360-370,416-430 — 判过即关上膛，REARM_TICKS=600（30 秒）后或血量回到阈值以上（每秒巡检）重新上膛；没成功 retryUntil = now + allyRetrySeconds×20，下次要已上膛且过了 retryUntil，还要再被打一下",
+        "nemesis/AllyDirector.java:243-246 — 现身成功写冷却 now + allyCooldownMinutes×1200，存 PlayerLedger.allyCooldownUntil，下线不清",
+        "nemesis/AllyDirector.java:169-225 blocker — disabled、roster（空）、peaceful、creative（创造 / 旁观）、busy（死亡或 MercyServer.isBusy 处决中）、cooldown、dimension（lichHuntDimensions）、present（自己已有一只）、server_cap（allyMaxActive，0 不限）、crowded（同世界 48 格内 ≥2 只，计所有人的）、login（登录 60 秒内）",
+        "nemesis/AllyDirector.java:108-122 entryToSummon — 设为出战且仍在名册就用它，否则取名册最后一条（最近感化的）",
+        "entity/AllyGoals.java:39-130 — isFoe 要求 Enemy，排除玩家、苦力怕、有主宠物、任何盟友、演示目标、处决状态非 NONE 的；别人的专属玄骸不碰，无主玄骸和主人自己的玄骸照打；目标顺序：5 秒内打主人的（ENGAGE_MEMORY=100）→ 主人最近打的 → 自己的 lastHurtByMob → SEEK_RANGE=16（竖直 ±6）内有视线的最近一只；目标须在主人 24 格内（LEASH）",
+        "nemesis/AllyDirector.java:456-465 onChangeTarget — 非 Enemy、有主宠物、别的盟友选盟友为目标时取消；entity/KuvaMasterEntity.java hurt — 挡掉玩家一侧（玩家及其投射物、有主宠物、盟友）的伤害",
+        "mercy/MercyServer.java:493-510 hitterOf — 盟友（同宠物经 OwnableEntity）造成的倒地算主人，处决资格归主人",
+        "nemesis/AllyDirector.java:360-410,436-470 — 停留 allyMaxStaySeconds 到时退去；IDLE_LEAVE_TICKS=300：主人 15 秒没交手且盟友没目标；被击倒 onAllyKnockedOut 退去（ALLY_DOWNED），血量留 1、不死、不离开名册；主人下线 / 换维度 / 死亡 / 离开 RANGE=48 格 / 已不在名册时静默退去；主人处决时待命",
+        "entity/KuvaMasterEntity.java:530-560 setupAlly — applyTraits(LichTraits.current(seed, rank))（名册条目存的种子与感化时的等级）后 MAX_HEALTH × allyHealthScale、ATTACK_DAMAGE × allyDamageScale（MULTIPLY_TOTAL）",
+        "client/lich/LichNameplates.java:247 — kuvalich.nameplate.ally「%s · 盟友」，别人看第二行 kuvalich.nameplate.ally.other「%s 的盟友」",
+        "nemesis/LichLine.java:47-55 — ALLY_ARRIVE / ALLY_KILL（击杀后概率 0.3）/ ALLY_DOWNED / ALLY_LEAVE 走通讯窗，默认不回显到聊天栏",
+        "client/lich/ArchiveDossier.java:321,340-372 — rosterFitsLeft：放得下画卷宗卡 kuvalich.archive.roster，放不下标题行右端 kuvalich.archive.roster.entry「盟友名册 %s/%s」；:886-900,955-1050 每行名字、kuvalich.archive.roster.meta、武器与元素；单击行设为出战（.roster.active / .roster.present）；遣散小键 CONFIRM_MS=3000 内再点一次；空名册 .roster.none",
+        "network/packet/AllyCommandPacket.java:62-100 — 设为出战 / 遣散只认发送者自己名册；遣散后在场的立即退去"
+      ]
+    },
+    {
+      "id": "kuva_escalation",
+      "title": "玄骸等级",
+      "icon": "kuvalich:requiem_gate",
+      "summary": "猜错一次升一级，只有解密成功才重置",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "猜错的每一次，都记在你身上，直到你猜对为止。<hl>玄骸等级</hl>记的就是这个：你的玄骸诞生时是 1 级，每判错一次就 +1，聊天栏报出新等级，[[requiem/lich_archive]]和 Boss 条上的等级徽章也跟着变。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "等级记在<em>你自己</em>身上，算的是这一轮你那只玄骸",
+            "<b>死亡不会重置</b>，只有解密成功才清掉，下一只从 1 级重新算",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "处决时空着的格子也算猜错，卡没放满照样升级"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "卡没放满就对它下手不算猜错，只拿解密进度"
+            }
+          ]
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "刀落偏了，Tenno，那我就失陪了。呵，你的刀，比你的脑子快。",
+          "if": "cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "真是有意思的一手，朋友。",
+          "if": "!cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "h",
+          "text": "对你的影响"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.increaseDamage>0",
+          "text": "从 2 级起，每升一级，奴仆和玄骸这些赤毒敌人打你的伤害 +<t>{cfg:kuva_lich.increaseDamage|pct}</t>，别的怪物、摔落和岩浆的伤害都不受影响。"
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.increaseDamage>0",
+          "header": [
+            "玄骸等级",
+            "赤毒敌人打你的伤害"
+          ],
+          "rows": [
+            [
+              "2",
+              "<t>{cfg:kuva_lich.increaseDamage|add:1|round:2|x}</t>"
+            ],
+            [
+              "3",
+              "<t>{cfg:kuva_lich.increaseDamage|mul:2|add:1|round:2|x}</t>"
+            ],
+            [
+              "4",
+              "<w>{cfg:kuva_lich.increaseDamage|mul:3|add:1|round:2|x}</w>"
+            ],
+            [
+              "6",
+              "<b>{cfg:kuva_lich.increaseDamage|mul:5|add:1|round:2|x}</b>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.reducedDamage>0",
+          "text": "从 2 级起，每升一级，你打赤毒敌人的伤害还会 -<t>{cfg:kuva_lich.reducedDamage|pct}</t>，最多削减 99.9%，打别的目标不受影响。"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.increaseDamage>0",
+            "!cfg:kuva_lich.reducedDamage>0"
+          ],
+          "style": "good",
+          "text": "玄骸等级只记着你猜错的次数，不会削弱你，猜错只是少了一次成功。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.lichRankHealthStep>0",
+          "text": "对它的影响"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichRankHealthStep>0",
+          "text": "它自己也跟着等级变：生命和护甲以 2 级为准，每升一级 +<t>{cfg:kuva_lich.lichRankHealthStep|pct}</t>，到 <t>6</t> 级封顶；刚诞生的 1 级要少这么多。攻击力不跟等级涨。"
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.lichRankHealthStep>0",
+          "header": [
+            "玄骸等级",
+            "生命、护甲"
+          ],
+          "rows": [
+            [
+              "1",
+              "<t>{cfg:kuva_lich.lichRankHealthStep|mul:-1|add:1|round:2|x}</t>"
+            ],
+            [
+              "2",
+              "<t>1×</t>"
+            ],
+            [
+              "3",
+              "<t>{cfg:kuva_lich.lichRankHealthStep|add:1|round:2|x}</t>"
+            ],
+            [
+              "4",
+              "<w>{cfg:kuva_lich.lichRankHealthStep|mul:2|add:1|round:2|x}</w>"
+            ],
+            [
+              "6 级起",
+              "<b>{cfg:kuva_lich.lichRankHealthStep|mul:4|add:1|round:2|x}</b>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "猜错了先换卡",
+          "text": "猜错后三张卡<em>不会被收走</em>，还放在摆卡的[[requiem/requiem_gate|灭骸之扉]]里，原样不动的话，同样的错误组合会让你再失败一次，等级再 +1。它下次上门之前把卡换好，别让同一个错多算你一级。"
+        },
+        {
+          "type": "p",
+          "text": "怎样用最少的次数试出正确顺序，见[[requiem/decrypt_failure]]；最近几次哪一位对、哪一位错，[[requiem/lich_archive]]的处决记录里都留着。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "指挥官，档案里写着，按错误的顺序用安魂 MOD 处决玄骸只会落空，它会从刀下活过来，升一级，变得更强。到了这里，这个等级改记在您自己身上。刀下溜走还长一级的东西，Ordis 真想把它<x>塞进引擎--慢慢碾--碾成灰--</x>失礼，这半句不必归档。"
+        }
+      ],
+      "_src": [
+        "capability/RequiemCard.java:467 getLichRank = kuvaLevel + 1：玄骸诞生时 1 级，档案、Boss 条、聊天栏（failedToDecrypt / mercy.failed.k 的等级参数）都显示这个数",
+        "entity/KuvaMasterEntity.java:921 directFailure / mercy/MercyServer.java:763 settleFailure — 判错 kuvaLevel + 1；怜悯之击开着时空格算判错，同样 +1；关着时卡没放满只给进度，不加等级",
+        "capability/RequiemCard.java — kuvaLevel 是玩家 capability 上的字段（记在玩家身上，对应这一轮的玄骸）；:379 reset()（仅成功终结时调用）归零；CapabilityRegistryHandler 死亡 / 换维度克隆全部数据",
+        "base/entity/AbstractKuva.java:311 applyPlayerDefense — 伤害归属者是赤毒实体且目标是玩家时 × (1 + kuvaLevel × increaseDamage)；kuvaLevel = 显示等级 − 1，所以 2 级起才有加成，表里 2 / 3 / 4 / 6 级对应 kuvaLevel 1 / 2 / 3 / 5",
+        "base/entity/AbstractKuva.java:296 applyPlayerDamageModifier — 归属者是玩家且目标是赤毒实体时 × (1 − min(0.999, kuvaLevel × reducedDamage))，默认 reducedDamage = 0；奴仆、玄骸都继承 AbstractKuva",
+        "increaseDamage 与 reducedDamage 都为 0 时，等级照常 +1 并显示，但不影响任何伤害（good tip 描述的就是这种实际行为）",
+        "失败分支不动卡；RequiemCard 只有 consumeCardsAndGetSurvivors（成功时）清卡",
+        "capability/RequiemCard.java:91 MAX_ATTEMPTS = 5 — 档案的处决记录留最近 5 行",
+        "星际战甲小知识：原作用错误 Requiem 顺序 Mercy 玄骸会失败，玄骸 Rank 提升；末句「本模组里记在你身上」对应上面 kuvaLevel 在玩家 capability 上（不写「代价」，因为 increaseDamage / reducedDamage 都为 0 时没有惩罚）",
+        "nemesis/LichTraits.java rankScale — 生命、护甲 × (1 + lichRankHealthStep × (min(等级, 6) − 2))，最低 0.1；entity/KuvaMasterEntity.java refreshRank（applyFailure 里调）按新等级重套面板，血量按比例；攻击不乘"
+      ]
+    },
+    {
+      "id": "lich_traits",
+      "title": "玄骸的性格与面板",
+      "icon": "kuvalich:kuva_master_spawn_egg",
+      "summary": "活泼还是理性，弱点、抗性、各项能力强弱每只都不同",
+      "if": "cfg:kuva_lich.lichVariedTraits",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "每只玄骸诞生时就定下了<hl>性格</hl>，性格不光决定它在通讯里怎么说话，也决定它怎么打。具体的数都在[[requiem/lich_archive]]里：名字下面写着性格，属性栏有生命、护甲、砍你一刀多疼、弱点和抗性，能力图标下面的小点是档位。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "",
+            "活泼",
+            "理性"
+          ],
+          "widths": [
+            2,
+            4,
+            4
+          ],
+          "rows": [
+            [
+              "生命（2 级）",
+              "约 <t>170</t>，每只 ±8%",
+              "约 <t>240</t>，每只 ±8%"
+            ],
+            [
+              "攻击力",
+              "约 <t>15.6</t>，每只 ±8%",
+              "约 <t>11</t>，每只 ±8%"
+            ],
+            [
+              "护甲（2 级）",
+              "<t>6</t>",
+              "<t>11</t>"
+            ],
+            [
+              "击退抗性",
+              "<t>50%</t>",
+              "<t>80%</t>"
+            ],
+            [
+              "移动速度",
+              "快 <t>8%</t>",
+              "慢 <t>5%</t>"
+            ],
+            [
+              "弱点",
+              "两类，<g>×1.25~1.40</g>",
+              "一类，<g>×1.25~1.40</g>"
+            ],
+            [
+              "抗性",
+              "一类，<b>×0.75~0.85</b>",
+              "两类，<b>×0.60~0.75</b>"
+            ],
+            [
+              "偏强的能力",
+              "交战增幅、震荡、吸血",
+              "适应、自愈"
+            ],
+            [
+              "专长从这里抽",
+              "震荡、吸血、交战增幅",
+              "适应、自愈、震荡"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "弱点和抗性在近战、箭矢、其他弹射物、魔法四类里抽，剩下的类别不变；近战的抗性最多到 <b>×0.85</b>，只带刀也打得动",
+            "攻击力不跟等级涨，生命和护甲跟着[[enemies/kuva_escalation|玄骸等级]]变，上表是 2 级的数"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "能力的档位"
+        },
+        {
+          "type": "p",
+          "text": "五项能力各有弱、中、强三档：性格偏强的那几项一半是强档，偏弱的那几项一半是弱档。另外每只有一项<hl>专长</hl>，比强档还强一截，档案里那枚图标描着红边。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "能力",
+            "弱",
+            "中",
+            "强",
+            "专长"
+          ],
+          "widths": [
+            2,
+            3,
+            3,
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "适应",
+              "每层 3%，最多 4 层，3 秒掉层",
+              "每层 5%，6 层，4 秒",
+              "每层 6%，6 层，5 秒",
+              "每层 7%，6 层，6 秒"
+            ],
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "交战增幅",
+                "每秒 +{cfg:kuva_lich.battleBoost|mul:0.6|pct}",
+                "每秒 +{cfg:kuva_lich.battleBoost|pct}",
+                "每秒 +{cfg:kuva_lich.battleBoost|mul:1.35|pct}",
+                "每秒 +{cfg:kuva_lich.battleBoost|mul:1.6|pct}，丢了目标后退得慢一半"
+              ]
+            },
+            [
+              "自愈",
+              "回血 ×0.5",
+              "×1",
+              "×1.5",
+              "×2.2"
+            ],
+            [
+              "震荡",
+              "范围 2.5 格，击退 ×0.8",
+              "3 格，×1",
+              "3.5 格，×1.2",
+              "4.5 格，×1.5"
+            ],
+            [
+              "吸血",
+              "每刀回攻击力的 10%",
+              "20%",
+              "30%",
+              "45%，重击扫到的每个人也各回一份"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "怎么对付",
+          "text": "活泼的血薄、越打越凶：备好它的弱点，趁增幅还没涨起来<g>速战速决</g>。理性的血厚、适应快：<g>多带几种伤害轮着打</g>，别一招用到底。打法细节见[[enemies/lich_tactics]]。"
+        }
+      ],
+      "_src": [
+        "nemesis/LichTraits.java — seeded(seed, rank, step)：性格 LichPersona.of((int) seed)；Leaning JOVIAL 生命 0.85 / 攻击 1.2 / 护甲 6 / 击退 0.5 / 移速 1.08 / 2 弱 1 抗（0.75~0.85），LOGICAL 1.2 / 0.85 / 11 / 0.8 / 0.95 / 1 弱 2 抗（0.60~0.75）；弱点 1.25 + 0.05 × [0,3]；生命、攻击各 ±8%（spread）；近战抗性不低于 0.85",
+        "nemesis/LichTraits.java — 档位概率 FAVORED 10/40/50、EVEN 30/40/30、DISFAVORED 50/40/10；活泼 增幅 / 震荡 / 吸血偏强、适应 / 自愈偏弱，专长池 震荡 40 / 吸血 30 / 增幅 30；理性 适应 / 自愈偏强、增幅 / 吸血偏弱、震荡居中，专长池 适应 40 / 自愈 35 / 震荡 25",
+        "nemesis/LichTraits.java — ADAPT_PCT 3/5/6/7、ADAPT_STACKS 4/6/6/6、ADAPT_DECAY_TICKS 60/80/100/120、FURY_SCALE 0.6/1/1.35/1.6、REGEN_SCALE 0.5/1/1.5/2.2、QUAKE_RADIUS 2.5/3/3.5/4.5、QUAKE_KNOCK 0.8/1/1.2/1.5、LIFESTEAL_RATIO 0.1/0.2/0.3/0.45",
+        "entity/KuvaMasterEntity.java applyTraits / doHurtTarget / tickResistance、base/entity/AbstractKuva.java furyPerSecond / furyLingers — 各档位实际生效处；吸血专长按扫到的数量多回，增幅专长无目标时退得慢一半",
+        "client/lich/LichArchiveScreen.java drawAbilities — 图标下 1~3 个小点（弱 1、中 2、强和专长 3），专长描 KUVA 红边；悬停写档位和具体数；名字下一行「第 N 只 · 性格」，悬停讲性格打法（只在 lichVariedTraits 开着时）",
+        "整篇只在 lichVariedTraits 开着时显示；关着时所有专属玄骸是固定面板（基础值 × 等级倍率）"
+      ]
+    },
+    {
+      "id": "battle_boost",
+      "title": "战斗增幅",
+      "icon": "minecraft:clock",
+      "summary": "赤毒敌人打得越久，下手越重",
+      "if": "cfg:kuva_lich.battleBoost>0",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "别急着动手，我的小对手。在我的星区，我等得起……你未必。"
+        },
+        {
+          "type": "p",
+          "text": "赤毒敌人越打越凶，<hl>战斗拖得越久，它们的伤害越高</hl>，而且没有上限，对付它们要速战速决。"
+        },
+        {
+          "type": "formula",
+          "text": "赤毒敌人造成的伤害 × (1 + 战斗秒数 × {cfg:kuva_lich.battleBoost|pct})"
+        },
+        {
+          "type": "table",
+          "header": [
+            "战斗时长",
+            "伤害倍率"
+          ],
+          "rows": [
+            [
+              "10 秒",
+              "<t>{cfg:kuva_lich.battleBoost|mul:10|add:1|round:2|x}</t>"
+            ],
+            [
+              "30 秒",
+              "<t>{cfg:kuva_lich.battleBoost|mul:30|add:1|round:2|x}</t>"
+            ],
+            [
+              "60 秒",
+              "<w>{cfg:kuva_lich.battleBoost|mul:60|add:1|round:2|x}</w>"
+            ],
+            [
+              "120 秒",
+              "<b>{cfg:kuva_lich.battleBoost|mul:120|add:1|round:2|x}</b>"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "怎么计时"
+        },
+        {
+          "type": "list",
+          "items": [
+            "奴仆和玄骸<em>各自</em>计时",
+            "计时从它<w>锁定目标那一刻</w>就开始，不等到交手：奴仆在 <t>32</t> 格内看见你就会锁定，你的玄骸一现身就盯上你，无主的玄骸在 <t>64</t> 格内看见你才锁定",
+            "只要它有攻击目标，倍率就一直上涨，目标可以是你、你的宠物，或它正在打的其他怪",
+            "失去目标后按同样的速度往回退，打了 60 秒就要脱战 60 秒才能完全归零",
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "你的玄骸涨得多快看它的增幅档位：每秒 +<t>{cfg:kuva_lich.battleBoost|mul:0.6|pct}</t>~<t>{cfg:kuva_lich.battleBoost|mul:1.6|pct}</t>，[[requiem/lich_archive]]里写着；增幅是专长的那只，失去目标后退得慢一半"
+            },
+            "奴仆的计时跟着实体一起存盘，区块卸载再加载不会清零",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "倒地期间计时停住，不涨也不退"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "看得见的增幅",
+          "text": "交战越久，玄骸身上的赤毒纹路越亮，再拖下去身上会不停飘起赤红火星、脚下渗出暗红的雾；你的玄骸的 Boss 条下面还会标出当前的增幅。奴仆打久了，背上的囊会冒出红色光点。纹路越亮、火星越密，它下手越重。"
+        }
+      ],
+      "_src": [
+        "base/entity/AbstractKuva.java:284 — 攻击方是 AbstractKuva：伤害 × (1 + battleTick/20 × battleBoost)，无上限；battleBoost = 0 时倍率恒为 1，所以整篇用 battleBoost>0 控制",
+        "base/entity/AbstractKuva.java:1146 updateBattleTick — 有目标每 tick +1，无目标每 tick −1（至 0）；只看 target 非空且存活，不看是否已交手；倒地时 :1109 前就返回，计数冻结",
+        "base/entity/AbstractKuva.java registerGoals — NearestAttackableTargetGoal<Player>(mustSee=true)，搜索半径 = FOLLOW_RANGE：奴仆 32、无主玄骸 64；entity/KuvaMasterEntity.java:423-424 有主玄骸 OwnerHuntGoal，现身后直接锁定主人",
+        "base/entity/AbstractKuva.java:1198 — BattleTick 写入 NBT；entity/KuvaMasterEntity.java:1417 有主玄骸不存盘，所以存盘那一条只写奴仆",
+        "client/mercy/KuvaStateFx.java:149 FURY_FLOOR {0, 250, 750, 1500, 3000}（千分比）— 玄骸发光层逐档加亮，client/mercy/KuvaFuryLayer.java 赤毒纹路层 2 档起显出；奴仆 2 档起背囊冒光点；client/lich/LichBossBar.java:64 / :234 增幅 ≥ 5% 时 Boss 条状态行出「+N%」小牌",
+        "base/entity/AbstractKuva.java furyPerSecond — battleBoost × LichTraits.FURY_SCALE（0.6 / 1 / 1.35 / 1.6，没有面板的按 1）；updateBattleTick 增幅专长（furyLingers）无目标时隔一 tick 才退一次"
+      ]
+    },
+    {
+      "id": "lich_resistance",
+      "title": "玄骸的抗性机制",
+      "icon": "minecraft:shield",
+      "summary": "伤害为什么越打越低，四道减伤逐一拆解",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "打玄骸时伤害越打越低，不是错觉，Tenno，它的防御是一道一道设好的。你打在赤毒敌人身上的每一下都要先过几道减伤关卡，奴仆只有前两道，玄骸四道都有。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "关卡",
+            "效果",
+            "谁有"
+          ],
+          "widths": [
+            3,
+            6,
+            2
+          ],
+          "rows": [
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "① 伤害类型修正",
+                "箭矢 <g>×1.25</g>，其他弹射物和魔法 <b>×0.75</b>",
+                "都有"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "① 伤害类型修正",
+                "奴仆和无主玄骸：箭矢 <g>×1.25</g>，其他弹射物和魔法 <b>×0.75</b>；你的玄骸：活泼的两类弱点一类抗性，理性的一类弱点两类抗性，倍率每只不同",
+                "都有"
+              ]
+            },
+            [
+              "② 固定减伤",
+              "一律 <b>×0.75</b>",
+              "奴仆"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "② 适应性抗性",
+                "同一类伤害连续打，每层 <b>-3%~-7%</b>，最多 <t>4~6</t> 层，看它的适应档位",
+                "玄骸"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "② 适应性抗性",
+                "同一类伤害连续打，每层 <b>-5%</b>，最多 <b>-30%</b>",
+                "玄骸"
+              ]
+            },
+            [
+              "③ 连击递减",
+              "2 秒内挨打越多越低，最低 <b>40%</b>",
+              "玄骸"
+            ],
+            [
+              "④ 单次伤害软上限",
+              "超过最大生命 <t>15%</t> 的部分被大幅压缩",
+              "玄骸"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "只打折原始伤害",
+          "text": "这几关打折的只是武器攻击力、附魔、跳劈暴击构成的<t>原始伤害</t>，模组词条、模组暴击、元素伤害的倍率在过关<em>之后</em>才乘，<g>软上限压不到它们</g>，见[[combat/damage]]。"
+        },
+        {
+          "type": "h",
+          "text": "① 伤害类型修正"
+        },
+        {
+          "type": "table",
+          "header": [
+            "类别",
+            "包括",
+            "修正"
+          ],
+          "widths": [
+            2,
+            6,
+            2
+          ],
+          "rows": [
+            [
+              "箭矢",
+              "直接打中它的是箭，包括弓箭、弩箭和投掷的三叉戟",
+              "<g>×1.25</g>"
+            ],
+            [
+              "弹射物",
+              "其余算作弹射物的伤害，比如雪球、其他模组的飞行物等",
+              "<b>×0.75</b>"
+            ],
+            [
+              "魔法",
+              "药水、荆棘等魔法伤害，以及被认作魔法的其它模组法术",
+              "<b>×0.75</b>"
+            ],
+            [
+              "近战",
+              "直接打到它的是生物，包括你自己挥砍以及宠物和召唤物的攻击",
+              "×1"
+            ],
+            [
+              "其他",
+              "以上都不是的伤害，比如爆炸、闪电、燃烧等",
+              "×1"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "判定时从上往下逐行对照，先符合哪一类就算哪一类，第②关也按这 5 类分开记层。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.lichVariedTraits",
+          "title": "每只玄骸不一样",
+          "text": "你的玄骸诞生时，会从近战、箭矢、其他弹射物、魔法四类里抽弱点和抗性：活泼的两类弱点（<g>×1.25~1.40</g>）、一类抗性（<b>×0.75~0.85</b>），理性的一类弱点（<g>×1.25~1.40</g>）、两类抗性（<b>×0.60~0.75</b>），剩下的不变；近战的抗性最多到 <b>×0.85</b>。[[requiem/lich_archive]]里写着它的弱点和抗性。奴仆和无主的玄骸照上表。"
+        },
+        {
+          "type": "h",
+          "text": "② 适应性抗性（玄骸）"
+        },
+        {
+          "type": "p",
+          "text": "玄骸会适应你的打法，同一类伤害用得越多，这一类就被削得越狠。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "5 类伤害<em>各自</em>记层",
+            "每挨一下，先按这一类现有的层数减伤，每层 <t>5%</t>，再给这一类 +1 层，所以第一下不减伤",
+            "最多叠 <t>6</t> 层，叠满时这一类伤害 <b>-30%</b>",
+            "某一类 <t>4~5</t> 秒没再打中，就掉 1 层，之后每 <t>5</t> 秒再掉 1 层",
+            "它超过 <t>10</t> 秒没受任何伤害，所有类别一起清零",
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "上面是中档的数。你的玄骸看适应档位：弱档每层 <t>3%</t>、最多 <t>4</t> 层、<t>3</t> 秒就掉层，强档每层 <t>6%</t>，专长每层 <t>7%</t>、<t>6</t> 秒才掉一层，见[[enemies/lich_traits]]"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "别让它摸清你的路数。<g>轮换伤害类型</g>，近战打一阵就换弓，再换法术，让歇下来的那几类慢慢掉层。<w>换武器不等于换类别</w>，两把剑都算近战，共用一个计数。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Ordis 的档案里有一张战甲 MOD，名叫 Adaptation，意思是适应，受到哪种伤害，就对哪种伤害叠起抗性。玄骸的适应性抗性出自同一个思路，只是这一回，长进的是敌人。"
+        },
+        {
+          "type": "h",
+          "text": "③ 连击递减（玄骸）"
+        },
+        {
+          "type": "p",
+          "text": "短时间内挨打越多，每一下越不疼。"
+        },
+        {
+          "type": "formula",
+          "text": "本次伤害倍率 = max(40%, 1 − 过去 2 秒内已被打中的次数 × 5%)"
+        },
+        {
+          "type": "table",
+          "header": [
+            "2 秒内的第几下",
+            "倍率"
+          ],
+          "rows": [
+            [
+              "第 1 下",
+              "100%"
+            ],
+            [
+              "第 3 下",
+              "90%"
+            ],
+            [
+              "第 5 下",
+              "80%"
+            ],
+            [
+              "第 9 下",
+              "60%"
+            ],
+            [
+              "第 13 下起",
+              "<b>40%</b>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "哪些算一次「被打中」",
+          "text": "<w>每一下真正结算的伤害都算</w>，也都会叠层，{lang:kuvaweapon.type.poison}和{lang:kuvaweapon.type.gas}持续伤害的每一跳、{lang:kuvaweapon.type.electricity}和{lang:kuvaweapon.type.explosion}的附加伤害、荆棘、宠物的攻击都在内，没蓄满力的挥砍也算。持续伤害挂得越多，你的主力输出被压得越低。"
+        },
+        {
+          "type": "h",
+          "text": "④ 单次伤害软上限（玄骸）"
+        },
+        {
+          "type": "p",
+          "text": "一下打得太狠，超出的部分会被大幅压缩，武器本身攻击力越高，被压得越狠。"
+        },
+        {
+          "type": "formula",
+          "text": "阈值 = 最大生命 × 15%（默认 200 × 15% = 30）；超出时：实际伤害 = 阈值 + ln(1 + 超出部分 × 0.5) ÷ 0.5"
+        },
+        {
+          "type": "table",
+          "header": [
+            "经过前三关后的这一下",
+            "实际生效（默认 200 生命）"
+          ],
+          "rows": [
+            [
+              "30 以内",
+              "原样"
+            ],
+            [
+              "40",
+              "≈ 33.6"
+            ],
+            [
+              "60",
+              "≈ 35.5"
+            ],
+            [
+              "100",
+              "≈ 37.2"
+            ],
+            [
+              "200",
+              "≈ 38.9"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "!cfg:kuva_lich.lichVariedTraits",
+          "title": "它的防御看得见",
+          "text": "这几道关卡都会显形：箭矢射中时它身上会炸开一圈金色裂纹，适应性抗性在挨打的那一面浮起一片六边形护壁，层数越多越实；连击递减和软上限削掉一大截时，命中处迸出一道十字白光和一串火星，伴着一声闷响。哪一类伤害叠了几层，看你的玄骸 Boss 条下面那排小图标。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.lichVariedTraits",
+          "title": "它的防御看得见",
+          "text": "这几道关卡都会显形：打中它的弱点时，它身上会炸开一圈金色裂纹（奴仆和无主的玄骸，弱点就是箭矢），适应性抗性在挨打的那一面浮起一片六边形护壁，层数越多越实；连击递减和软上限削掉一大截时，命中处迸出一道十字白光和一串火星，伴着一声闷响。哪一类伤害叠了几层，看你的玄骸 Boss 条下面那排小图标。"
+        },
+        {
+          "type": "h",
+          "text": "深层情报"
+        },
+        {
+          "type": "list",
+          "items": [
+            "被受击无敌时间整个挡掉的攻击，不算一次被打中",
+            "{lang:kuvaweapon.type.slash}元素的持续伤害直接扣血，不过任何一关，也不叠层、不占连击计数",
+            {
+              "if": [
+                "cfg:kuva_lich.enableThirdPartyMagicRecognition",
+                "cfg:kuva_lich.magicDamageNamespaces"
+              ],
+              "text": "这些模组造成的伤害一律算作魔法：<t>{cfg:kuva_lich.magicDamageNamespaces|list}</t>"
+            },
+            "能完全绕过这几关的手段见[[enemies/lich_tactics]]"
+          ]
+        }
+      ],
+      "_src": [
+        "base/entity/AbstractKuva.java:106-135 — LivingHurtEvent（默认 NORMAL 优先级）里对 AbstractKuva 目标调用 applyResistance",
+        "module/weapon/WeaponCombatHandler.java:543-590 — 武器模组结算在 LivingHurtEvent LOWEST，读取的 evt.getAmount() 已被赤毒抗性改过，所以抗性作用在模组倍率之前",
+        "base/entity/AbstractKuva.java:214-220 — 先 applyBaseDamageTypeModifier 再 applyAdvancedResistance",
+        "base/entity/AbstractKuva.java damageTypeMultiplier — 有主玄骸在 lichVariedTraits 开着时按 combatTraits()（nemesis/LichTraits.seeded）那四类的倍率：活泼 2 弱（1.25~1.40，步长 0.05）1 抗（0.75~0.85），理性 1 弱 2 抗（0.60~0.75），近战抗性不低于 MELEE_RESIST_FLOOR 0.85；奴仆和无主玄骸照固定值；档案的弱点 / 抗性行读同一个结果（LichArchiveService.stats）",
+        "base/entity/AbstractKuva.java:51-55,233-246 — 直接实体 AbstractArrow ×1.25；否则 IS_PROJECTILE ×0.75；魔法且非 IS_PROJECTILE ×0.75（原版 ThrownTrident 继承 AbstractArrow）",
+        "entity/KuvaSlaveEntity.java:67,99-101 — 奴仆固定 ×0.75",
+        "entity/KuvaMasterEntity.java:181-198 — 玄骸：适应性 → 连击递减 → 软上限",
+        "base/entity/AbstractKuva.java:190-204 — 分类优先级 ARROW > PROJECTILE > MAGIC > MELEE（直接实体是 LivingEntity）> OTHER",
+        "module/weapon/MagicDamageClassifier.java:107-132,144-147,179-183 — 魔法 = 原版（msgId 含 magic 或 witch_resistant_to：magic / indirect_magic / sonic_boom / thorns，许多模组法术 msgId 带 magic 也命中这条）或第三方（开关 enableThirdPartyMagicRecognition：白名单、forge:is_magic、命名空间）；召唤物挥砍按近战。所以「被认作魔法的模组法术」一句不随开关隐藏",
+        "config/ModConfig.java:243-244 — 默认命名空间 irons_spellbooks / gtbcs_geomancy_plus / goety / ars_nouveau / sweetmagic；命名空间那一项加了「开关开启 + 列表非空」的行级条件",
+        "entity/KuvaMasterEntity.java applyAdaptiveResistance — 每层 LichTraits.ADAPT_PCT（3 / 5 / 6 / 7%），最多 ADAPT_STACKS（4 / 6 / 6 / 6）层；先按当前层减伤再 +1；没有面板的照中档 5% × 6",
+        "entity/KuvaMasterEntity.java tickResistance + AbstractKuva.java — 每 20 tick 检查：距上次任意受击 >200 tick 全清；某类超过 ADAPT_DECAY_TICKS（60 / 80 / 100 / 120）未命中则 -1 层并把该类计时设为当前 tick（检查粒度 20 tick，中档首次 81~100 tick、之后每 100 tick 掉一层）",
+        "entity/KuvaMasterEntity.java:92-98,238-263 — 统计 40 tick 内已有命中数（不含本次），倍率 max(0.4, 1 − hits×0.05)",
+        "base/entity/AbstractKuva.java:132-133 — 每次 LivingHurtEvent 都走抗性（不看伤害是否为 0），即每跳 DoT / 荆棘 / 宠物攻击都记层记次；原版 LivingEntity.hurt 在受击无敌 >10 且 amount ≤ lastHurt 时直接 return false，不进 actuallyHurt，也就没有 LivingHurtEvent",
+        "module/weapon/WeaponElementSystem.java:626,659,817,863 — 毒素/毒气用 magic()、电击 lightningBolt()、爆炸 explosion(null)，都经 hurt() 触发 LivingHurtEvent；679-692 切割走 damageHealthDirectly，不触发",
+        "原版 DamageTypeTags.IS_FIRE 含 fireball / unattributed_fireball，玄骸 fireImmune（init/KuvaLichEntities.java:47）→ 火球对玄骸无效，所以弹射物举例里不写火球",
+        "entity/KuvaMasterEntity.java:103-105,274-283 — 阈值 = 最大生命 × 0.15；超出按 ln(1 + excess×0.5)/0.5 压缩；200→约 38.9 与源码注释一致",
+        "星际战甲小知识：原作 Adaptation 战甲模组——受伤时对该伤害类型叠加伤害抗性",
+        "client/mercy/KuvaStateFx.java weakPoint — 裂纹画在弱点命中处：lichVariedTraits 开时跟着这只玄骸实际的弱点走（服务端判定后下发 WEAK 标记），关着时、以及奴仆和无主玄骸，弱点就是箭矢；适应性抗性 ADAPT 在命中面画六边形护壁，层数越多越亮；GUARD（连击递减 + 软上限合起来削掉 ≥ 10%）画横向偏转闪；client/lich/LichBossBar.java:166 Boss 条状态行画各类适应层数图标"
+      ]
+    },
+    {
+      "id": "lich_tactics",
+      "title": "讨伐玄骸的打法",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "把机制串起来：准备、输出、收尾",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "它跪下，不等于认输，Tenno。别让它等太久。",
+          "if": "cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "它彻底倒下之前，别把视线移开，Tenno。",
+          "if": "!cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "p",
+          "text": "减伤和增幅，讨伐时会同时压在你身上。我要的是一场干净的终结：备齐手段再开打，输出时绕开它的减伤，最后稳稳收尾。"
+        },
+        {
+          "type": "h",
+          "text": "开打前"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "检查[[requiem/requiem_gate|灭骸之扉]]里的三张卡是不是这次想试的顺序，空着的格子算错"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "检查[[requiem/requiem_gate|灭骸之扉]]里的三张卡是不是这次想试的顺序，没放满只是刷进度"
+            },
+            "至少带上两三种伤害类型，比如近战武器、弓或弩，再加上法术，最好再有一把模组倍率高的[[weapons/kuva_weapons|赤毒武器]]",
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "先在[[requiem/lich_archive]]里看清它的性格、弱点和抗性，照着挑武器"
+            },
+            "怒气快满时，待在开阔平坦、远离宠物和村民的地方，它的范围攻击会波及周围好几格（档案里震荡图标写着多远），击飞还可能把你甩下悬崖",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "想挑场地，就在准备好的地方用{item:kuvalich:requiem_ultimatum}把它叫来"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "输出"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "<g>优先用弓弩</g>，箭矢是唯一吃 ×1.25 的类别，而且和近战分开记层"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "<g>优先用它的弱点</g>，那一类吃 ×1.25~1.40，而且各类分开记层"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "看它的性格出手：活泼的血薄、越打越凶，趁增幅还没涨起来速战速决；理性的血厚、适应快，多带几种伤害轮着打"
+            },
+            "按类别轮换，每类打几下就换，别让哪一类叠满",
+            "节奏比手速要紧，2 秒内从第 13 下起只剩 40%，一记蓄满力的攻击比两下半蓄力更划算",
+            "单下原始伤害控制在它最大生命的 <t>15%</t> 左右就够（200 生命时是 30），超出的部分几乎全被软上限吃掉，资源花在模组倍率上",
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "<w>速战速决</w>，它的伤害按战斗秒数一路上涨，每秒 +<t>{cfg:kuva_lich.battleBoost|pct}</t>，见[[enemies/battle_boost]]"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "绕过抗性的手段"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "「{lang:item.module.execute_threshold}」「{lang:item.module.execute_chance}」词条触发时会直接把它打倒，见[[reference/weapon_attr_special]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "「{lang:item.module.execute_threshold}」「{lang:item.module.execute_chance}」词条触发时直接击杀，对玄骸同样有效，见[[reference/weapon_attr_special]]"
+            },
+            "{lang:kuvaweapon.type.slash}元素的持续伤害和部分[[weapons/weapon_list|赤毒武器]]特效的持续伤害会直接扣血，不过任何一关，也不叠层、不占连击计数"
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "mod:tacz",
+          "style": "info",
+          "title": "用枪打",
+          "text": "TACZ 的子弹按「其他」类结算，修正 ×1。每发子弹都算两次被打中，哪怕其中一段是 0 伤害，所以连击递减和适应性抗性涨得快一倍。「{lang:item.module.true_bullet}」词条附加的伤害则直接扣血，绕过抗性。"
+        },
+        {
+          "type": "h",
+          "text": "收尾"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "它一倒地就过去，<t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒内用{lang:key.kuvalich.mercy}处决，处决时你不会受伤",
+            "谁把它打倒都一样，队友、宠物、元素的持续伤害都行，但只有你能处决",
+            "它倒地时你也别跑远，离它 <t>{cfg:kuva_lich.lichLeashDistance}</t> 格以外、换维度或下线，它照样离开"
+          ]
+        },
+        {
+          "type": "list",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "收尾时待在它 <t>64</t> 格以内，按你的卡判定，谁打出最后一击都一样，元素持续伤害磨死的也算",
+            "离得太远或下线时它倒下，这次不判定、什么都不给"
+          ]
+        }
+      ],
+      "_src": [
+        "item/RequiemUltimatum.java — 通牒唯一产出是解密成功时按 requiemUltimatumDropChance 掉落，所以教玩家用通牒召唤的句子都带 requiemUltimatumDropChance>0",
+        "capability/RequiemCard.java:259 isReadyCard — 三槽全满才判定解密，否则只给进度",
+        "nemesis/LichTraits.java — lichVariedTraits 开着时有主玄骸按性格抽弱点抗性（活泼 2 弱 1 抗、理性 1 弱 2 抗，弱点 ×1.25~1.40），档案里显示；关着时箭矢 ×1.25 是唯一的加成类别；性格偏向：活泼 生命 ×0.85、增幅 / 震荡 / 吸血偏强，理性 生命 ×1.2、适应 / 自愈偏强",
+        "entity/KuvaMasterEntity.java attackNearbyEntities — 范围半径按震荡档位 2.5~4.5（档案能力图标的悬停写着）；击退 ×3.15/×2.15 × 档位；nemesis/LichDirector.java — 怒气满后它来找你，所以场地要在怒气快满时挑",
+        "entity/KuvaMasterEntity.java — 连击递减 max(0.4, 1 − hits×0.05)；原版 Player.attack 伤害 × (0.2 + 蓄力²×0.8)；软上限阈值 = 最大生命 15%（200 → 30）；module/weapon/WeaponCombatHandler.java 模组在 LOWEST 之后乘",
+        "base/entity/AbstractKuva.java:284 — battleBoost 每秒增幅",
+        "module/weapon/WeaponCombatHandler.java — execute_threshold / execute_chance 触发后下一 tick LivingEntityUtil.kill；怜悯之击开着时被 base/entity/AbstractKuva.java:913 die 拦成倒地，关着时直接死",
+        "utils/LivingEntityUtil.java kill / damageHealthDirectly — 直接改血量，不触发 LivingHurtEvent；module/weapon/WeaponElementSystem.java 切割 DoT 走 damageHealthDirectly；GuandaoPrime / Paracesis / Pennant 特效 DoT 同样直接扣血",
+        "module/weapon/WeaponCombatHandler.java — true_bullet 仅 TACZ 子弹，下一 tick damageHealthDirectly；tacz-1.20.1-1.1.7-hotfix.jar：tacz:bullet 不在 is_projectile，子弹实体不是 AbstractArrow → OTHER；每发子弹拆两次 hurt()、中间清无敌帧，0 伤害段也触发 LivingHurtEvent",
+        "mercy/MercyRules.java:42 canDown — 任何不带 BYPASSES_INVULNERABILITY 的致命伤都让它倒地，谁打的都行；mercy/MercyServer.java:333 只有主人能处决；:1070 处决者无敌；nemesis/LichDirector.java:865 跑出 lichLeashDistance 照样离场（倒地时也查）",
+        "entity/KuvaMasterEntity.java:816 resolveForOwner — 关掉怜悯之击时按主人的卡判定，谁打出最后一击不重要；主人不在线、不在同一世界或离它超过 64 格 → 不判定、不给进度"
+      ]
+    }
+  ]
+}

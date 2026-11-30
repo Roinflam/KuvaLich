@@ -1,7 +1,7 @@
 {
   "parent": "item/handheld",
   "textures": {
-    "layer0": "kuvalich:items/prisma_veritux"
+    "layer0": "kuvalich:item/prisma_veritux"
   },
   "display": {
     "ground": {

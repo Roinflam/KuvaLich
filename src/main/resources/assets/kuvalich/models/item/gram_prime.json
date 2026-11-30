@@ -1,7 +1,7 @@
 {
   "parent": "item/handheld",
   "textures": {
-    "layer0": "kuvalich:items/gram_prime"
+    "layer0": "kuvalich:item/gram_prime"
   },
   "display": {
     "ground": {

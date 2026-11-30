@@ -1,7 +1,19 @@
 {
   "variants": {
-    "normal": {
+    "facing=north": {
       "model": "kuvalich:requiem_evolve"
+    },
+    "facing=south": {
+      "model": "kuvalich:requiem_evolve",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "kuvalich:requiem_evolve",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "kuvalich:requiem_evolve",
+      "y": 90
     }
   }
 }

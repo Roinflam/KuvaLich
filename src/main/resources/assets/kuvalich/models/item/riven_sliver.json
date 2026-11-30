@@ -1,6 +1,158 @@
 {
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "kuvalich:items/riven_sliver"
+  "credit": "Made with Blockbench",
+  "parent": "builtin/entity",
+  "texture_size": [
+    128,
+    128
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -17.320000000000164,
+        55.59999999999991,
+        78.53999999999996
+      ],
+      "translation": [
+        0,
+        1.25,
+        1
+      ],
+      "scale": [
+        0.08,
+        0.077578125,
+        0.08
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -17.320000000000164,
+        55.59999999999991,
+        78.53999999999996
+      ],
+      "translation": [
+        0,
+        1.25,
+        1
+      ],
+      "scale": [
+        0.08,
+        0.077578125,
+        0.08
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        175.89,
+        56.48,
+        167.6
+      ],
+      "translation": [
+        0.25,
+        2.25,
+        1
+      ],
+      "scale": [
+        0.18,
+        0.24,
+        0.18
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        175.88999999999987,
+        56.48000000000002,
+        167.5999999999999
+      ],
+      "translation": [
+        0.25,
+        2.25,
+        1
+      ],
+      "scale": [
+        0.18,
+        0.24,
+        0.18
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        -0.25,
+        1
+      ],
+      "scale": [
+        0.18,
+        0.18,
+        0.18
+      ]
+    },
+    "gui": {
+      "rotation": [
+        -148.01,
+        2.99,
+        149.39
+      ],
+      "translation": [
+        1.25,
+        -2.25,
+        1
+      ],
+      "scale": [
+        0.381171875,
+        0.381171875,
+        0.38
+      ]
+    },
+    "head": {
+      "rotation": [
+        -50.25,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        5,
+        -5.25
+      ],
+      "scale": [
+        0.18,
+        0.18,
+        0.18
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -15.27,
+        -3.85,
+        -41.82
+      ],
+      "translation": [
+        -2.75,
+        -2.5,
+        1
+      ],
+      "scale": [
+        0.381171875,
+        0.381171875,
+        0.38
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        -15.269999999999982,
+        -3.849999999999909,
+        -41.820000000000164
+      ],
+      "translation": [
+        -2.75,
+        -2.5,
+        1
+      ],
+      "scale": [
+        0.381171875,
+        0.381171875,
+        0.38
+      ]
+    }
   }
 }

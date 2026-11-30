@@ -1,7 +1,7 @@
 {
   "parent": "item/handheld",
   "textures": {
-    "layer0": "kuvalich:items/machete"
+    "layer0": "kuvalich:item/machete"
   },
   "display": {
     "ground": {

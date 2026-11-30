@@ -1,7 +1,7 @@
 {
   "parent": "item/handheld",
   "textures": {
-    "layer0": "kuvalich:items/kuva_shildeg"
+    "layer0": "kuvalich:item/kuva_shildeg"
   },
   "display": {
     "ground": {

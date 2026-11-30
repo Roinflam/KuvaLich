@@ -1,0 +1,249 @@
+{
+  "_comment": "1.12.2 和 1.20.1 不一样的文字。值按原文写（单个 % 也照写），由 json2lang.py 统一转义。replace 每条必须命中；add 的键在 1.20.1 里不能存在；alias 的值和源键相同。改完重新跑 python tools/lang/json2lang.py。",
+  "replace": [
+    {
+      "why": "1.12.2 没有负的高度，两种矿石都从 Y=5 起生成（安魂矿石 5～28、经验矿石 5～128），默认值那一行改说明",
+      "keys": [
+        "config.kuvalich.requiemOreMinHeight.tooltip",
+        "config.kuvalich.experienceOreMinHeight.tooltip"
+      ],
+      "zh_cn": [
+        [
+          "§7-64§r = 基岩层(默认)",
+          "§7-64§r = 最低可用层(默认，此版本实际从 Y=5 起)"
+        ]
+      ],
+      "zh_tw": [
+        [
+          "§7-64§r = 基岩層(預設)",
+          "§7-64§r = 最低可用層(預設，此版本實際從 Y=5 起)"
+        ]
+      ],
+      "zh_hk": [
+        [
+          "§7-64§r = 基巖層(預設)",
+          "§7-64§r = 最低可用層(預設，此版本實際從 Y=5 起)"
+        ]
+      ],
+      "en_us": [
+        [
+          "§7-64§r = Bedrock level (default)",
+          "§7-64§r = Lowest available level (default; Y=5 in this version)"
+        ]
+      ]
+    },
+    {
+      "why": "1.12.2 的饰品位联动换成 Baubles（可选，只认玩家）",
+      "keys": [
+        "config.kuvalich.enableCuriosModule",
+        "config.kuvalich.enableCuriosModule.tooltip",
+        "config.kuvalich.curiosModuleMaxSlots",
+        "config.kuvalich.curiosModuleMaxSlots.tooltip",
+        "config.kuvalich.curiosEffectMultiplier",
+        "config.kuvalich.curiosEffectMultiplier.tooltip",
+        "config.kuvalich.panel.showExtraSlots.tooltip"
+      ],
+      "lenient": true,
+      "en_us": [
+        [
+          "Curios",
+          "Baubles"
+        ]
+      ],
+      "zh_cn": [
+        [
+          "Curios",
+          "Baubles"
+        ]
+      ],
+      "zh_tw": [
+        [
+          "Curios",
+          "Baubles"
+        ]
+      ],
+      "zh_hk": [
+        [
+          "Curios",
+          "Baubles"
+        ]
+      ]
+    },
+    {
+      "why": "1.12.2 没有数据包，改成「别的模组」",
+      "keys": [
+        "config.kuvalich.kuvaSlaveMaxNearby.tooltip",
+        "config.kuvalich.kuvaSlaveMinSpacing.tooltip"
+      ],
+      "en_us": [
+        [
+          "another datapack",
+          "another mod"
+        ]
+      ],
+      "zh_cn": [
+        [
+          "别的数据包",
+          "别的模组"
+        ]
+      ],
+      "zh_tw": [
+        [
+          "別的資料包",
+          "別的模組"
+        ]
+      ],
+      "zh_hk": [
+        [
+          "別的數據包",
+          "別的模組"
+        ]
+      ]
+    }
+  ],
+  "add": {
+    "_comment": "1.20.1 没有、老存档的卡上还存着翻译键的 11 条（2.0.0 独有的卡），值取自 2.0.0 的语言文件",
+    "kuvaweapon.item_module.chaotic_hindrance": {
+      "en_us": "§6Chaotic Hindrance",
+      "zh_cn": "§6混乱妨害",
+      "zh_tw": "§6混亂妨害",
+      "zh_hk": "§6混亂妨害"
+    },
+    "kuvaweapon.item_module.destruction_attrition": {
+      "en_us": "§6Destruction Attrition",
+      "zh_cn": "§6毁灭损耗",
+      "zh_tw": "§6毀滅損耗",
+      "zh_hk": "§6毀滅損耗"
+    },
+    "kuvaweapon.item_module.heart_burn": {
+      "en_us": "§6Heart Burn",
+      "zh_cn": "§6急火攻心",
+      "zh_tw": "§6急火攻心",
+      "zh_hk": "§6急火攻心"
+    },
+    "kuvaweapon.item_module.physical_triad": {
+      "en_us": "§ePhysical Triad",
+      "zh_cn": "§6虐杀原形",
+      "zh_tw": "§6虐殺原形",
+      "zh_hk": "§6虐殺原形"
+    },
+    "kuvaweapon.item_module.pioneer": {
+      "en_us": "§6Pioneer",
+      "zh_cn": "§6先锋",
+      "zh_tw": "§6先鋒",
+      "zh_hk": "§6先鋒"
+    },
+    "kuvaweapon.item_module.sniper_correction": {
+      "en_us": "§6Sniper Correction",
+      "zh_cn": "§6狙击修正",
+      "zh_tw": "§6狙擊修正",
+      "zh_hk": "§6狙擊修正"
+    },
+    "kuvaweapon.item_module.yoke_reinforcement": {
+      "en_us": "§6Yoke Reinforcement",
+      "zh_cn": "§6负轭增援",
+      "zh_tw": "§6負軛增援",
+      "zh_hk": "§6負軛增援"
+    },
+    "kuvaweapon.warframe_module.concerto": {
+      "en_us": "§6Concerto",
+      "zh_cn": "§6协奏",
+      "zh_tw": "§6協奏",
+      "zh_hk": "§6協奏"
+    },
+    "kuvaweapon.warframe_module.force_field_shield": {
+      "en_us": "§6Force Field Shield",
+      "zh_cn": "§6力场护盾",
+      "zh_tw": "§6力場護盾",
+      "zh_hk": "§6力場護盾"
+    },
+    "kuvaweapon.warframe_module.kovas_elegance": {
+      "en_us": "§6Kuva's Elegance",
+      "zh_cn": "§6库娃的优雅",
+      "zh_tw": "§6庫娃的優雅",
+      "zh_hk": "§6庫娃的優雅"
+    },
+    "kuvaweapon.warframe_module.parasitic_armor": {
+      "en_us": "§9Parasitic Armor",
+      "zh_cn": "§9寄生护甲",
+      "zh_tw": "§9寄生護甲",
+      "zh_hk": "§9寄生護甲"
+    }
+  },
+  "alias": [
+    {
+      "why": "1.12.2 的实体显示名由原版拼成 entity.<注册名>.name，两种常见的注册名写法都留一行",
+      "from": "entity.kuvalich.kuva_master",
+      "as": [
+        "entity.kuvalich.kuva_master.name",
+        "entity.kuva_master.name"
+      ]
+    },
+    {
+      "why": "1.12.2 的实体显示名由原版拼成 entity.<注册名>.name，两种常见的注册名写法都留一行",
+      "from": "entity.kuvalich.kuva_slave",
+      "as": [
+        "entity.kuvalich.kuva_slave.name",
+        "entity.kuva_slave.name"
+      ]
+    },
+    {
+      "why": "1.12.2 的实体显示名由原版拼成 entity.<注册名>.name，两种常见的注册名写法都留一行",
+      "from": "entity.kuvalich.kuva_larvling",
+      "as": [
+        "entity.kuvalich.kuva_larvling.name",
+        "entity.kuva_larvling.name"
+      ]
+    },
+    {
+      "why": "1.12.2 的附魔显示名由原版拼成 enchantment.<名>，沿用 2.0.0 的无命名空间写法留一行",
+      "from": "enchantment.kuvalich.death_resistance",
+      "as": [
+        "enchantment.death_resistance"
+      ]
+    },
+    {
+      "why": "1.12.2 的附魔显示名由原版拼成 enchantment.<名>，沿用 2.0.0 的无命名空间写法留一行",
+      "from": "enchantment.kuvalich.escort",
+      "as": [
+        "enchantment.escort"
+      ]
+    },
+    {
+      "why": "1.12.2 的附魔显示名由原版拼成 enchantment.<名>，沿用 2.0.0 的无命名空间写法留一行",
+      "from": "enchantment.kuvalich.experience_collector",
+      "as": [
+        "enchantment.experience_collector"
+      ]
+    },
+    {
+      "why": "1.12.2 的附魔显示名由原版拼成 enchantment.<名>，沿用 2.0.0 的无命名空间写法留一行；先手沿用旧注册名 firststrike，带命名空间的写法也留一行",
+      "from": "enchantment.kuvalich.first_strike",
+      "as": [
+        "enchantment.firststrike",
+        "enchantment.kuvalich.firststrike"
+      ]
+    },
+    {
+      "why": "1.12.2 的附魔显示名由原版拼成 enchantment.<名>，沿用 2.0.0 的无命名空间写法留一行",
+      "from": "enchantment.kuvalich.lethal",
+      "as": [
+        "enchantment.lethal"
+      ]
+    },
+    {
+      "why": "1.12.2 的附魔显示名由原版拼成 enchantment.<名>，沿用 2.0.0 的无命名空间写法留一行",
+      "from": "enchantment.kuvalich.requiem_destroyed",
+      "as": [
+        "enchantment.requiem_destroyed"
+      ]
+    },
+    {
+      "why": "先手沿用旧注册名 firststrike，说明文字的键跟着旧名",
+      "from": "enchantment.kuvalich.first_strike.desc",
+      "as": [
+        "enchantment.kuvalich.firststrike.desc"
+      ]
+    }
+  ]
+}

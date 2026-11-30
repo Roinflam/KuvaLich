@@ -1,7 +1,7 @@
 {
   "parent": "item/handheld",
   "textures": {
-    "layer0": "kuvalich:items/destreza_prime"
+    "layer0": "kuvalich:item/destreza_prime"
   },
   "display": {
     "ground": {

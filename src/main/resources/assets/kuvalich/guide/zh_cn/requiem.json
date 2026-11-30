@@ -1,0 +1,1450 @@
+{
+  "id": "requiem",
+  "order": 20,
+  "title": "安魂与解密",
+  "subtitle": "积攒线索、排定卡序、讨伐玄骸",
+  "icon": "kuvalich:requiem_gate",
+  "entries": [
+    {
+      "id": "hunt_overview",
+      "title": "一轮讨伐怎么走",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "从积攒线索到领取奖励，一轮讨伐的全过程",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "安魂卡怎么排，是你的事，我的小对手。排错的代价，也是。"
+        },
+        {
+          "type": "p",
+          "text": "这一章的目标是 Boss {lang:entity.kuvalich.kuva_master}。光把它打倒不够，Tenno，你要先猜出一道只属于你的<hl>答案</hl>，带着这道答案终结它，讨伐才算成功。"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>唤醒宿敌</em>：还没有玄骸时，每隔一阵会有一只{lang:entity.kuvalich.kuva_larvling}出现在你附近。把它打倒、用{lang:key.kuvalich.mercy}处决，你的{lang:entity.kuvalich.kuva_master}就诞生了，拿的就是幼体倒地时亮出的那把武器，等级、元素也一样，见[[enemies/kuva_larvling]]。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>唤醒宿敌</em>：还没有玄骸时，每隔一阵会有一只{lang:entity.kuvalich.kuva_larvling}出现在你附近。亲手打死它，你的{lang:entity.kuvalich.kuva_master}就诞生了，拿的就是幼体出现时就定好的那把武器，见[[enemies/kuva_larvling]]。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<em>积攒线索</em>：玄骸诞生后，打倒找上门的{lang:entity.kuvalich.kuva_slave}，再用{lang:key.kuvalich.mercy}处决它，积攒<t>解密进度</t>，每积满一段，答案就揭示出一张卡，见[[requiem/decryption]]。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<em>积攒线索</em>：玄骸诞生后，亲手击杀找上门的{lang:entity.kuvalich.kuva_slave}，积攒<t>解密进度</t>，每积满一段，答案就揭示出一张卡，见[[requiem/decryption]]。"
+            },
+            "<em>备卡</em>：<t>安魂卡</t>是 8 种卡片道具，答案是其中 3 张，这三张要真正拿到手。挖{item:kuvalich:requiem_ore}会掉安魂卡，用不上的卡可以 3 张换 1 张随机新卡，见[[requiem/requiem_cards]]。",
+            "<em>摆卡</em>：在{item:kuvalich:requiem_gate}里按你猜的顺序放好三张卡，见[[requiem/requiem_gate]]。",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>讨伐</em>：你的{lang:entity.kuvalich.kuva_master}怒气攒满会自己找上门。它的血分三段，每打空一段倒地一次，用{lang:key.kuvalich.mercy}处决：第 1 次核对第 1 张卡，第 2 次核对前 2 张，第 3 次三张全对才终结它，见[[enemies/kuva_master]]。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>讨伐</em>：你的{lang:entity.kuvalich.kuva_master}怒气攒满会自己找上门。击杀它时你要在附近，它倒下的那一刻，答案自动核对，见[[enemies/kuva_master]]。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>结算</em>：全对就是<g>解密成功</g>，它被彻底终结，领完奖励进入新的一轮；刺错一张，它挣脱逃走，<b>玄骸等级 +1</b>，过些时候还会再来，调整卡片再试，见[[requiem/decrypt_failure]]。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>结算</em>：猜对就是<g>解密成功</g>，领完奖励进入新的一轮；猜错它逃走，<b>玄骸等级 +1</b>，过些时候还会再来，调整卡片再试，见[[requiem/decrypt_failure]]。"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "不认识的名词，去[[start/glossary]]查。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "在始源星系，玄骸会占下星图上的星球，您在它的地盘上出任务，收获总要被它抽走一份，档案里把这叫作「征税」，直到把它讨伐，这些东西才物归原主。向指挥官征税？Ordis 真想把它的<x>赤--赤毒一滴一滴地拧--拧出来--</x>咳。线路杂音，请忽略。"
+        }
+      ],
+      "_src": [
+        "本篇是本分类后面各篇的提要，每条事实的出处见对应条目：",
+        "mercy/MercyRules.java:31 enabledFor / :42 canDown — 怜悯之击开着时，玄骸（mercyEnabled）和奴仆（再加 mercyThralls）受致命伤先倒地，处决完才结算；所以第 1、4、5 步按这两项分两种写法",
+        "entity/KuvaSlaveEntity.java:194 onKilled — 奴仆倒地时只有处决完成那次死亡才给进度；关掉时照旧要玩家亲手击杀",
+        "capability/RequiemCard.java:320 processStage / :333 generateAnswers — 满一段揭示一张答案卡；答案 = 8 种卡里三个互不相同的 id（带顺序）",
+        "nemesis/LichDirector.java:224 birthFromLarvling — 处决赤毒幼体时诞生专属玄骸；:474 怒气满后定到场时间",
+        "mercy/MercyServer.java:747 settleSuccess / :763 settleFailure — 三刀全对终结，刺错 kuvaLevel+1 并逃走（EncounterEnd.MERCY_FAILED，之后照常再来）；entity/KuvaMasterEntity.java:816 resolveForOwner — 关掉怜悯之击时击杀即按主人的卡判定，主人要在 64 格内",
+        "init/KuvaLichItems.java:39 — 8 张安魂卡；enchantment/RequiemDestroyedEnchantment.java:175 — 挖安魂矿石掉随机安魂卡；world/inventory/RequiemRecastMenu.java:208/:227 — 安魂之铸 3 张卡换 1 张随机新卡",
+        "capability/RequiemCard.java:379 reset() — 成功终结时清零并重新开始（下一轮答案重新随机）",
+        "wf 小知识：原作《星际战甲》事实，不是本模组机制",
+        "nemesis/LarvlingDirector.java + entity/KuvaLarvlingEntity.java:220 onKilled — 没有玄骸时幼体隔 larvlingIntervalMin~MaxMinutes 分钟出现，处决（怜悯之击关着时亲手打死）它诞生玄骸；nemesis/ThrallDirector.java — 奴仆只成队找有玄骸的人",
+        "entity/KuvaMasterEntity.java:465 isSegmented / mercy/MercyServer.java:711 buildPlan — 血分三段，第 k 次处决验前 k 张，第三次全对才成功"
+      ]
+    },
+    {
+      "id": "decryption",
+      "title": "解密进度",
+      "icon": "kuvalich:requiem_riddle",
+      "summary": "消灭赤毒敌人积攒进度，三段各揭示一条线索",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "你的<hl>答案</hl>只属于你自己，Tenno，谁也替你猜不了。它由 3 张[[requiem/requiem_cards|安魂卡]]按固定顺序排成，起初藏着，你的玄骸诞生以后，要靠消灭赤毒敌人积攒<t>解密进度</t>，一张一张揭开。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "来源",
+            "每次增加的进度"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "处决{lang:entity.kuvalich.kuva_slave}",
+                "<t>{cfg:kuva_lich.minDecryptionProgress}~{cfg:kuva_lich.maxDecryptionProgress}</t> 点之间随机"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "cells": [
+                "亲手击杀{lang:entity.kuvalich.kuva_slave}",
+                "<t>{cfg:kuva_lich.minDecryptionProgress}~{cfg:kuva_lich.maxDecryptionProgress}</t> 点之间随机"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "你自己的{lang:entity.kuvalich.kuva_master}，解密失败时（卡没放满也算）",
+                "奴仆的点数范围 × <t>{cfg:kuva_lich.masterPotionMultiplier}</t>"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "你自己的{lang:entity.kuvalich.kuva_master}，卡没放满或猜错时",
+                "奴仆的点数范围 × <t>{cfg:kuva_lich.masterPotionMultiplier}</t>"
+              ]
+            },
+            [
+              "别人的玄骸、无主的玄骸、其它生物",
+              "<dim>不增加</dim>"
+            ],
+            [
+              "还没有玄骸时，什么来源都算",
+              "<dim>不增加</dim>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "!cfg:kuva_lich.thrallSquadEnabled",
+          "text": "{lang:entity.kuvalich.kuva_slave}不会找上门来，解密进度只能从你的玄骸身上拿，见[[enemies/kuva_master]]。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "title": "只有处决才算",
+          "text": "奴仆倒地后，只有被你用{lang:key.kuvalich.mercy}处决的那一只才给解密进度，放着不管，它过一会儿就消散，什么也不留。你亲手打倒的、宠物替你打倒的、被你点着或推进岩浆收掉的，都归你处决。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "title": "最后一击自己打",
+          "text": "奴仆要由<em>玩家亲手打出最后一击</em>才给解密进度，被宠物、岩浆，或燃烧、电击等元素额外伤害收掉的都不算。收尾时自己动手，近战和弓箭都行。"
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+          "title": "一起刷",
+          "text": "奴仆倒下时，它 <t>{cfg:kuva_lich.thrallProgressShareRange}</t> 格内每个有玄骸的玩家都拿到同样多的解密进度，不用抢最后一下；掉落和玄骸的怒气只归收尾的那个人。还没有玄骸的人拿不到进度。"
+        },
+        {
+          "type": "h",
+          "text": "三段进度"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "第 1 条线索",
+              "积满 <t>{cfg:kuva_lich.firstStage}</t> 点"
+            ],
+            [
+              "第 2 条线索",
+              "再积攒 <t>{cfg:kuva_lich.secondStage}</t> 点"
+            ],
+            [
+              "第 3 条线索",
+              "再积攒 <t>{cfg:kuva_lich.thirdStage}</t> 点"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "每积满一段揭示一张答案卡，进度从头算起，<g>多出来的点数带进下一段</g>。",
+            "<hl>第 1 条线索出现时，整道答案就定下了</hl>，用哪 3 张卡、按什么顺序，之后都不再变。",
+            "揭示出的卡显示在[[requiem/requiem_gate]]和[[requiem/lich_archive]]里，<w>排列是随机的，不代表答案顺序</w>。",
+            "三条线索都揭示后，再消灭敌人不加进度，动作栏会提醒你去摆卡。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "档案里，这份揭示线索的进度叫作「密语」（Murmur），名字起得倒颇雅致。每积满一段，就揭示出一个安魂 MOD，三段都满了，整道答案也就摆在眼前。"
+        },
+        {
+          "type": "p",
+          "text": "每次进度增加，屏幕上方正中会浮现一枚赤毒菱晶：外圈顺时针点亮、里面的液面升高，都表示这一段的进度，下面写着「{lang:kuvalich.hud.murmur.label}」，旁边三颗小菱表示已揭示几条，你有玄骸时最下面还有它的名字。约 <t>4</t> 秒后淡出，动作栏会报出这次加了多少点。"
+        },
+        {
+          "type": "p",
+          "text": "揭示一条线索时，菱晶会换成这张卡自己的符号，下面写出卡名；三条都揭示后，三枚符号并排出现。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "进度跟着你走",
+          "text": "进度、线索和答案都记在你自己身上，死亡、下线、切换维度都不会丢，每个人各算各的，你的玄骸也只认你的这一份。它们只在<g>解密成功</g>时清零，下一轮的答案重新随机。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.confiscationChance",
+            "cfg:kuva_lich.maxConfiscatedItems"
+          ],
+          "text": "从你的玄骸诞生起，你捡起的东西有一定概率被它没收，见[[requiem/confiscation]]。"
+        },
+        {
+          "type": "h",
+          "text": "深层情报"
+        },
+        {
+          "type": "list",
+          "items": [
+            "玄骸给的进度，是把奴仆的上下限各乘以倍率后向下取整，再在这个范围里随机。",
+            "解密成功的那一次不加进度，这一轮的进度直接清零。",
+            "一次最多揭示一张卡，点数够跨过两段也一样。",
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "奴仆倒地 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒内没人处决就消散，不给进度也不掉东西；没人有资格处决的奴仆（比如被别的怪打倒的）也是这样。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "奴仆被燃烧、毒气的持续伤害，或电击、爆炸的追加伤害这类[[combat/elements|元素]]额外伤害收掉时<b>完全不结算</b>，不给进度，该掉的东西也不掉，被宠物、岩浆收掉的也是这样。"
+            }
+          ]
+        }
+      ],
+      "_src": [
+        "entity/KuvaSlaveEntity.java:243 giveDecryptionProgress — 奴仆每只进度 = RandomUtil.getInt(minDecryptionProgress, maxDecryptionProgress)（两端都含）",
+        "entity/KuvaSlaveEntity.java:194 onKilled — mercyEnabled 且 mercyThralls 时只有处决完成那次死亡才给进度和掉落；关掉时照旧只看 damageSource.getEntity() 是不是玩家",
+        "mercy/MercyServer.java:427 qualifiedFor — 奴仆的资格人：伤害来源是玩家 → 他；宠物 / 召唤物 → 主人；燃烧、岩浆这类延后伤害 → 最近打过它的玩家；都不是 → 没人能处决",
+        "mercy/MercyServer.java:470 onDownedTimeout — 倒地 mercyDownedSeconds 没人处决：奴仆原地消散，什么都不给",
+        "entity/KuvaMasterEntity.java:1170 giveDecryptionProgress — 玄骸进度 = getInt((int)(min × masterPotionMultiplier), (int)(max × masterPotionMultiplier))，只给主人；:816 resolveForOwner 卡没放满或判错时给，成功时不给",
+        "entity/KuvaMasterEntity.java:772 onKilled — 无主玄骸直接 return，什么都不给；有主玄骸只按它主人的卡结算",
+        "module/weapon/WeaponElementSystem.java — 燃烧 inFire()、毒气 magic()、电击 lightningBolt()、爆炸 explosion(null) 都没有攻击者实体，怜悯之击关掉时用它们补刀奴仆不算玩家击杀",
+        "capability/RequiemCard.java:320 processStage — 满阈值则阶段 +1、进度减去阈值（溢出保留），一次调用只跨一个阶段；:333 generateAnswers 第一阶段满时一次性生成三个互不相同的答案（0~7），之后不再变",
+        "nemesis/LichDirector.java:224 birthFromLarvling — 处决赤毒幼体时诞生专属玄骸（怒气从 lichBirthRage 起）；:197 onDecryptionProgress 不再触发诞生",
+        "client/gui/requiem/MurmurTriangle.java:11-19 — 灭骸之扉和玄骸档案共用的三枚密语符号，每 3 秒随机两枚换位，排列不代表顺序",
+        "capability/RequiemCard.java:307 addPotion — 三阶段满后返回 false，动作栏发 message.kuvalich.maxLevel（entity/KuvaSlaveEntity.java:268）",
+        "client/gui/hud/DecryptionHudOverlay.java:44-55 — 屏幕上方正中的赤毒菱晶：外圈从上顶点顺时针点亮、液面升高；下面「安魂密语」（lang kuvalich.hud.murmur.label）、右边三颗小菱、有玄骸时一行名字；淡入 500 ms、停 3.15 s、淡出 350 ms；揭示时换成这张卡的符号和卡名，第三条揭示时三枚并排",
+        "entity/KuvaSlaveEntity.java:256-263 — 动作栏 message.kuvalich.getPoints 报本次加点与当前进度",
+        "capability/CapabilityRegistryHandler.java — PlayerEvent.Clone（死亡 / 换维度）整份复制 RequiemCard",
+        "capability/RequiemCard.java:379 reset() — 只在成功终结时调用，清空阶段、进度、答案、玄骸等级",
+        "event/ConfiscationHandler.java:53 — 没收要求 hasLich()，即从玄骸诞生起",
+        "nemesis/ThrallDirector.java — thrallSquadEnabled 关掉时奴仆不来，进度只能从玄骸身上拿（解密失败给 masterPotionMultiplier 倍）",
+        "wf 小知识：原作《星际战甲》事实，不是本模组机制",
+        "entity/KuvaSlaveEntity.java:223 progressRecipients — 解密进度给击杀者（有玄骸时）和 thrallProgressShareRange 格内所有有玄骸的人，同样多；没有玄骸的拿不到；怒气、掉落只归击杀者"
+      ]
+    },
+    {
+      "id": "lich_archive",
+      "title": "玄骸档案",
+      "icon": "kuvalich:kuva",
+      "summary": "你的玄骸是谁、怒气多少、试过哪些卡",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "你的玄骸是女皇的爪牙，不配让你敬畏。可它是谁、在做什么、离上门还有多久，你都得清楚，这些全记在这份档案里，Tenno。档案只能从{item:kuvalich:requiem_gate}里打开：点它右下角那行「{lang:key.kuvalich.lich_archive}」，或者在扉里按 <t>K</t>。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<t>K</t> 是默认键，可以在控制设置里改；再按一次或按 Esc 关上。",
+            "开着档案时游戏照常进行，不会暂停。",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "处决进行中打不开。"
+            },
+            "在[[requiem/requiem_gate]]的界面里，点右下角的小字也能打开。",
+            "还没有玄骸时，中间只有一个暗色的剪影，状态行写着「{lang:kuvalich.archive.status.unborn}」和「{lang:kuvalich.archive.status.unborn.hint}」；右栏照常显示当前安魂卡和第一段的解密进度。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "它是谁"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "等级徽章",
+              "左上角的菱形徽章写着它现在的<t>玄骸等级</t>，鼠标移上去能看到下一级它会变成什么样，见[[enemies/kuva_escalation]]"
+            ],
+            [
+              "名字",
+              "它诞生时就有的名字，下面一行写着它是你的第几只玄骸、什么性格"
+            ],
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "能力",
+                "一排小图标：适应、交战增幅（也就是[[enemies/battle_boost|战斗增幅]]）、自愈、震荡、吸血，鼠标移上去看说明和具体数值"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "能力",
+                "一排小图标：适应、自愈、震荡、吸血，鼠标移上去看说明和具体数值"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "档位",
+                "能力图标下面的小点是这只的档位：一点弱、两点中、三点强，描红边的那一枚是它的专长，见[[enemies/lich_traits]]"
+              ]
+            },
+            [
+              "怒气",
+              "怒气条和当前档位，从低到高依次是{lang:kuvalich.lich.rage.0}、{lang:kuvalich.lich.rage.1}、{lang:kuvalich.lich.rage.2}、{lang:kuvalich.lich.rage.3}、{lang:kuvalich.lich.rage.4}；鼠标移上去能看到哪些事在让它更怒"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "幻纹",
+                "这只玄骸带着幻纹时写明「幻纹：款式名」，终结它时会得到这件幻纹，见[[warframe/ephemera]]"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "属性",
+                "生命和护甲、它砍你一刀大约多疼（按当前难度，算上玄骸等级让你多受的伤害，不算交战增幅）、弱点、抗性、适应、它手里的武器和这把的等级、元素、出生地、交战增幅、你对它和它对你的伤害倍率、交手次数，只列它身上有的那几行"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "属性",
+                "生命和护甲、它砍你一刀大约多疼（按当前难度，算上玄骸等级让你多受的伤害）、弱点、抗性、适应、它手里的武器和这把的等级、元素、出生地、你对它和它对你的伤害倍率、交手次数，只列它身上有的那几行"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "cells": [
+                "被它拿走的东西",
+                "没收的物品一件件列在这里，放不下时单击最后一格查看全部，见[[requiem/confiscation]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "它在做什么"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "中间的模型",
+              "它本人，按住拖动能转着看，它偶尔会开口说话"
+            ],
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "状态行",
+                "模型下面一行：狩猎中、暂时退去、正在来找你、就在附近、倒地；怒气满了却来不了时，也会写明它在等什么"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "状态行",
+                "模型下面一行：狩猎中、暂时退去、正在来找你、就在附近；怒气满了却来不了时，也会写明它在等什么"
+              ]
+            },
+            [
+              "当前安魂卡",
+              "你在灭骸之扉里放的三张卡和各自还能用几次"
+            ],
+            [
+              "处决记录",
+              "最近 <t>5</t> 次判定，每一位对了亮起，错了画一道红线，没判到的压暗"
+            ],
+            [
+              "已揭示的密语",
+              "和灭骸之扉里同样的三枚符号，<w>排列不代表正确顺序</w>"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "盟友名册",
+                "感化过的玄骸都在这里，可以设为出战或遣散，见[[enemies/lich_allies]]"
+              ]
+            },
+            [
+              "待领取",
+              "右下角的「待领取 N 件」表示还没有放进背包的物品，见[[requiem/pending_items]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "怒气"
+        },
+        {
+          "type": "p",
+          "text": "盯住怒气条。它一满，你的玄骸就会动身来找你，它怎么找上门见[[enemies/kuva_master]]。"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": [
+                "cfg:kuva_lich.lichRagePerThrallExecution>0",
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "处决一只奴仆：+<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.lichRagePerThrallExecution>0",
+                "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "亲手击杀一只奴仆：+<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerProgressPoint>0",
+              "text": "每 1 点解密进度：+<t>{cfg:kuva_lich.lichRagePerProgressPoint|pct}</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerClueRevealed>0",
+              "text": "每揭示一条线索：+<t>{cfg:kuva_lich.lichRagePerClueRevealed|pct}</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichRageOnlineMinutes>0",
+              "text": "时间：只靠在线，<t>{cfg:kuva_lich.lichRageOnlineMinutes}</t> 分钟从空涨到满"
+            },
+            "它在路上、在场时怒气不涨；每次遭遇结束都清零，从头再攒",
+            "怒气档位只表示它有多急，不改变它的强弱"
+          ]
+        }
+      ],
+      "_src": [
+        "client/KuvaKeyMappings.java:35 — 档案键 key.kuvalich.lich_archive，默认 K，可在控制设置里改；冲突范围 GUI，只在灭骸之扉 / 档案界面里认，游戏中按 K 不开档案；client/lich/LichArchiveKeys.open 是唯一入口，只有 RequiemGateScreen#openArchive 调",
+        "client/lich/LichArchiveKeys.java:39 — 处决进行中不打开档案",
+        "client/lich/LichArchiveScreen.java:191 isPauseScreen 返回 false（不暂停）；左栏等级徽章（悬停 rankTooltip：下一级生命 a → b、它对你的伤害 +x% → +y%，6 级起写封顶）、名字、「赤毒玄骸 · 第 N 只 · 性格」（lichVariedTraits 开着时悬停讲性格打法）、能力图标（五枚：适应、增幅、自愈、震荡、吸血；悬停看说明和档位数值；drawAbilities 交战增幅为 0 时不画那一枚；lichVariedTraits 开着时图标下 1~3 个小点、专长描红边）、怒气条与档位（悬停列出让它更怒的来源）、属性栏（buildRows 只列它有的行：生命 · 护甲、一刀（LichArchiveService.stats：hitDamage × (1 + kuvaLevel × increaseDamage)，和平难度为 0 不列）、弱点 / 抗性逐类带倍率、适应、武器与等级范围、出生地、交战增幅 > 0、两种伤害倍率 > 0、交手次数）、被没收的物品；中间模型可拖动旋转、偶尔说话、下面状态行；右栏当前安魂卡与剩余次数、处决记录、已揭示的密语",
+        "client/lich/LichArchiveScreen.java:1100 — 没有玄骸时模型一直是暗剪影，状态行写 kuvalich.archive.status.unborn + kuvalich.archive.status.unborn.hint；右栏照画，三角里第一枚菱晶带第一段的进度",
+        "nemesis/LichArchiveService.java stats — 档案里的交战增幅 = battleBoost × FURY_SCALE（档位）× 1000（千分比），为 0 时能力图标和属性行都不出现；面板按 LichTraits.current(种子, 等级) 现算，和实体同一个函数",
+        "capability/RequiemCard.java:91 MAX_ATTEMPTS = 5 — 处决记录最多留 5 行，每位记对 / 错 / 没判到",
+        "client/gui/screens/inventory/RequiemGateScreen.java:111 — 灭骸之扉右下角的档案入口（kuvalich.archive.open_hint）",
+        "nemesis/RageTier.java — 怒气五档：冷漠 0 / 恼怒 0.12 / 气得冒烟 0.5 / 狂怒 0.8 / 暴怒 0.96，只影响显示和嘲讽，不影响强度",
+        "nemesis/LichDirector.java:203-205 — 每点进度 lichRagePerProgressPoint；揭示新线索 lichRagePerClueRevealed（三条都算）；:213-221 onThrallExecuted 处决奴仆 lichRagePerThrallExecution（怜悯之击关掉时由奴仆被玩家杀死触发）；:458-465 在线时间按 lichRageOnlineMinutes 分钟涨满；:1201 rageCanRise — 只在狩猎中 / 冷却中涨，在场、正在来时不涨",
+        "nemesis/LichDirector.java endEncounter — 每次遭遇结束怒气清零、进冷却",
+        "lang kuvalich.archive.* / kuvalich.lich.rage.* — 档案各栏的叫法",
+        "client/lich/LichArchiveScreen.java — kuvalich.archive.ephemera「幻纹：%s」（玄骸带幻纹时）；client/lich/ArchiveDossier.java 盟友名册（kuvalich.archive.roster / .roster.entry）；:1013-1025 右下 kuvalich.archive.inbox「待领取 %s 件」"
+      ]
+    },
+    {
+      "id": "requiem_cards",
+      "title": "安魂卡",
+      "icon": "kuvalich:khra",
+      "summary": "8 种卡各有 3 次耐久，只在解密成功时消耗",
+      "items": [
+        "kuvalich:khra",
+        "kuvalich:jahu",
+        "kuvalich:fass",
+        "kuvalich:lohk",
+        "kuvalich:netra",
+        "kuvalich:vome",
+        "kuvalich:xata",
+        "kuvalich:ris",
+        "kuvalich:oull"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "安魂卡是放进[[requiem/requiem_gate]]的钥匙，共 8 种，你的答案就是其中 <t>3 张不同的卡</t>按固定顺序排成的一串。另有一张万能的 Oull，见本篇最后。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:khra",
+            "kuvalich:jahu",
+            "kuvalich:fass",
+            "kuvalich:lohk",
+            "kuvalich:netra",
+            "kuvalich:vome",
+            "kuvalich:xata",
+            "kuvalich:ris"
+          ],
+          "caption": "全部 8 种安魂卡"
+        },
+        {
+          "type": "p",
+          "text": "答案里的 3 张卡互不相同，排法共 8 × 7 × 6 = <t>336</t> 种，灭骸之扉里也不让同一种卡放两张。"
+        },
+        {
+          "type": "h",
+          "text": "耐久只在成功时扣除"
+        },
+        {
+          "type": "table",
+          "header": [
+            "卡名颜色",
+            "还能用几次"
+          ],
+          "rows": [
+            [
+              "<c:FF55FF>紫色</c>",
+              "新卡，可用 3 次"
+            ],
+            [
+              "<c:55FFFF>浅蓝色</c>",
+              "2 次"
+            ],
+            [
+              "<c:FFFF55>黄色</c>",
+              "1 次，再成功一次后消失"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "每次<g>解密成功</g>，门里的三张卡各扣 1 次耐久，一套卡最多撑 <t>3</t> 次成功。",
+            "<g>解密失败不扣耐久</g>，放进、取出、调换位置也不扣，试顺序不耗卡。",
+            "成功后还有剩余次数的卡<g>留在灭骸之扉原来那一格</g>，下一只[[enemies/kuva_master|玄骸]]接着用，不用重新摆；用完的那张直接消失。新一轮的答案会重新随机，摆着的卡不一定还对，照新线索调换就行。",
+            "安魂卡不能堆叠，每格只放 1 张。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "卡上这 8 个名字，都取自始源星系的<em>安魂 MOD</em>（Requiem MOD）。在那边，它们同样有使用次数，次数一用完，MOD 也就没了。"
+        },
+        {
+          "type": "h",
+          "text": "怎么获得"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "挖{item:kuvalich:requiem_ore}",
+              "每块有一定概率掉 1 张随机卡，概率见下表，细节见[[world/requiem_ore]]"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "任意 3 张卡换 1 张随机<g>新卡</g>，见[[weapons/requiem_recast]]"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "挖矿工具",
+            "每块掉卡概率"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            [
+              "带{lang:enchantment.kuvalich.requiem_destroyed}附魔",
+              "<t>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</t>"
+            ],
+            [
+              "不带这个附魔",
+              "<t>{cfg:kuva_lich.baseCardDropChance|pctv}</t>，每级时运<w>反而 −{cfg:kuva_lich.fortuneReductionPerLevel|pctv}</w>，最低 <t>{cfg:kuva_lich.minCardDropChance|pctv}</t>"
+            ],
+            [
+              "精准采集或空手",
+              "<b>不掉卡</b>，有没有附魔都一样"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "旧卡回收",
+          "text": "用旧的卡别扔。把三张只剩 1 次的黄卡放进{item:kuvalich:requiem_recast}，换回 1 张有 3 次耐久的新卡，新卡从 8 种里等概率随机，可能和放进去的卡重复。"
+        },
+        {
+          "type": "h",
+          "text": "万能卡 Oull"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:oull"
+          ],
+          "caption": "万能安魂卡"
+        },
+        {
+          "type": "p",
+          "text": "{item:kuvalich:oull}是第 9 种安魂卡，卡面在八个符号之间轮流变换。它<g>放在哪一格都算这一格猜对</g>，能顶替答案里的任何一张。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>同时只能装一张</b>：和别的卡一样，同一种卡在灭骸之扉里只能放一张，已经有一张 Oull 时，第二张放不进去。",
+            "和别的卡一样有 <t>3</t> 次耐久，只在解密成功时扣。",
+            "挖矿挖不到，也不能放进{item:kuvalich:requiem_recast}，三合一不会出它。"
+          ]
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.oullDropChance>0"
+          ],
+          "style": "good",
+          "title": "怎么得到",
+          "text": "处决你的玄骸<b>失败</b>、但这次第一刀猜对了时，有 <t>{cfg:kuva_lich.oullDropChance|pctv}</t> 的概率得到一张 Oull，背包满了就掉在脚下。第一刀就错的失败不给。"
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.oullDropChance>0",
+          "style": "info",
+          "title": "怎么得到",
+          "text": "眼下没有得到 Oull 的途径。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "在始源星系，Oull 同样是一张能顶替任何安魂 MOD 的万能 MOD。"
+        }
+      ],
+      "_src": [
+        "init/KuvaLichItems.java:39 — 注册 8 张卡 khra/jahu/fass/lohk/netra/vome/xata/ris",
+        "base/item/AbstractRequiemCard.java:27 — stacksTo(1)、durability(3)",
+        "base/item/AbstractRequiemCard.java:67 — 稀有度随损耗：0=EPIC(淡紫 FF55FF)、1=RARE(青 55FFFF)、2=UNCOMMON(黄 FFFF55)",
+        "capability/RequiemCard.java:271 — 答案 = 0~7 中三个互不相同的 id，8×7×6=336 种",
+        "capability/RequiemCard.java:283 — 成功时每张卡损耗+1，损耗 < 3 的作为幸存卡返回，否则销毁",
+        "entity/KuvaMasterEntity.java computeAndApplySuccess + capability/RequiemCard.java wearPlacedCards — 卡原地扣 1 次、留在扉上原来那一格，用完的那格清空；resetKeepingCards 开新一轮不动卡",
+        "entity/KuvaMasterEntity.java:588 — 失败分支不动卡片",
+        "world/inventory/RequiemGateMenu.java:194 — 放入/取出只是存进玩家能力，不改耐久",
+        "enchantment/RequiemDestroyedEnchantment.java:148 — 空手 return；:152 精准采集 return（都在掷概率之前，与是否带灭骸无关）",
+        "enchantment/RequiemDestroyedEnchantment.java:175 — 有灭骸：cardDropChanceWithEnchant；无：max(minCardDropChance, baseCardDropChance − fortuneReductionPerLevel × 时运等级)，均为 0~100 百分数（RandomUtil.percentageChance）",
+        "enchantment/RequiemDestroyedEnchantment.java:186 — 掉落的卡在 8 种中均匀随机",
+        "world/inventory/RequiemRecastMenu.java:208 — 三格都是安魂卡即走卡片合成（不看耐久）",
+        "world/inventory/RequiemRecastMenu.java:227 — 产出 new ItemStack(getCard(random.nextInt(8)))，即满耐久随机卡",
+        "wf 小知识：原作《星际战甲》事实，不是本模组机制",
+        "item/card/OULL.java — id 8；init/KuvaLichItems.java getRequiemCard(8)；capability/RequiemCard.java fits — Oull 在任何一格都算对",
+        "world/inventory/RequiemGateMenu.java CardSlot.mayPlace — 别的格子已有 Oull 时不收（拖放、Shift、数字键都走 mayPlace）",
+        "world/inventory/RequiemRecastMenu.java InputSlot.mayPlace — 不收 Oull；processRequiemCardCrafting 只抽 0~7；enchantment/RequiemDestroyedEnchantment.java getRequiemCards — 池里只有 8 张普通卡",
+        "mercy/MercyServer.java settleFailure / rollOull / giveOull — 玄骸处决失败、前缀 ≥ 1（第一刀对）时按 oullDropChance% 给处决者一张，演示目标不给，InventoryUtil.giveOrDrop 背包满掉脚下；怜悯之击关着时没有掉落途径",
+        "client/gui/requiem/RequiemSigils.java — id 8 每 500 ms 换一张符号；textures/item/oull.png 八帧动画，每帧 10 tick"
+      ]
+    },
+    {
+      "id": "requiem_gate",
+      "title": "灭骸之扉",
+      "icon": "kuvalich:requiem_gate",
+      "summary": "放卡、挑战流程与成功奖励",
+      "items": [
+        "kuvalich:requiem_gate"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "把你的判断交给这扇门，Tenno，然后去证明它。"
+        },
+        {
+          "type": "p",
+          "text": "{item:kuvalich:requiem_gate}是安放答案的方块。把三张[[requiem/requiem_cards|安魂卡]]按你猜的顺序放进去，到了对你的[[enemies/kuva_master|玄骸]]下手的那一刻，就看这三张卡。动手前，把卡序再核对一遍。"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_gate"
+        },
+        {
+          "type": "h",
+          "text": "界面"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "上排三格",
+              "放你的答案，从左到右依次是第 1、2、3 位；每格下面三颗小红点是这张卡还能用几次"
+            ],
+            [
+              "中间三枚符号",
+              "已揭示的线索画成那张卡的符号，没揭示的画成赤毒菱晶，正在解的那一枚，外圈和液面就是这一段的解密进度；<w>三枚每隔几秒随机换位，排列和答案顺序无关</w>"
+            ],
+            [
+              "右下角小字（或按 <t>K</t>）",
+              "打开[[requiem/lich_archive]]"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "卡片存在你身上",
+          "text": "关上界面时，卡片存进你自己的数据里，所以打开哪一座灭骸之扉，看到的都是你自己的卡，别人打开看到的是他们自己的，拆掉方块也不会掉卡。"
+        },
+        {
+          "type": "h",
+          "text": "讨伐流程"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "先了结一只[[enemies/kuva_larvling|赤毒幼体]]，让你的玄骸诞生，再积攒进度揭示线索，见[[requiem/decryption]]。",
+            "右键打开灭骸之扉，在三格里放满安魂卡，关上界面就保存好了。",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "等它怒气攒满自己找上门，或者用{item:kuvalich:requiem_ultimatum}直接把它叫来，见[[enemies/kuva_master]]。"
+            },
+            {
+              "if": "!cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "等它怒气攒满自己找上门，见[[enemies/kuva_master]]。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "每打空它一段血，它就倒地一次，在 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒内走到它身边，用{lang:key.kuvalich.mercy}处决：第 1 次核对第 1 张卡，第 2 次核对前 2 张，第 3 次三张全对才算成功。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "击杀它，击杀时你要在它 <t>64</t> 格以内，它倒下的那一刻自动核对。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "看结果，全对就掉奖励，刺错时聊天栏会告诉你第几刀判错，见[[requiem/decrypt_failure]]。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "看结果，成功会掉奖励，失败时聊天栏会提示你从第 1 位起连续猜对了几位，见[[requiem/decrypt_failure]]。"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "门里的卡",
+            "结果"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "没放满 3 张",
+                "照样逐刀判，空着的格子算错：判到第一个空格就是<b>解密失败</b>，结果同「放满但不对」"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "没放满 3 张",
+                "不算一次判定：它消散离开，你只拿到解密进度，过些时候它还会再来"
+              ]
+            },
+            [
+              "放满，顺序全对",
+              "<g>解密成功</g>，它被彻底终结，领下面的奖励，这一轮随之清零"
+            ],
+            [
+              "放满但不对",
+              "<b>解密失败</b>，它挣脱逃走，[[requiem/decrypt_failure|玄骸等级]] +1，卡不扣耐久，照样拿进度"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "成功奖励"
+        },
+        {
+          "type": "table",
+          "header": [
+            "奖励",
+            "数量"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "赤毒武器",
+              "1 把，就是它手里那一把，等级和元素在幼体出现时就定了"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1 个，必定掉落"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "<t>{cfg:kuva_lich.masterKuvaMinAmount}~{cfg:kuva_lich.masterKuvaMaxAmount}</t> 个"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>{cfg:kuva_lich.masterRivenSliverMinAmount}~{cfg:kuva_lich.masterRivenSliverMaxAmount}</t> 个"
+            ],
+            [
+              "高级模组",
+              "1 个，Prime 或裂罅"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "有 <t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> 概率掉落 1 个"
+              ]
+            },
+            [
+              "没用完的安魂卡",
+              "留在灭骸之扉上，下一只接着用"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>赤毒武器</em>只有讨伐玄骸成功才拿得到，种类就是它诞生时拿的那一把，[[requiem/lich_archive]]里能提前看到；等级在你的<t>武器等级范围</t>内随机，见[[weapons/kuva_weapons]]。",
+            "新角色的武器等级范围是 <t>{cfg:kuva_lich.baseMinimumLevel}~{cfg:kuva_lich.baseMaximumLevel}</t>，第一只幼体亮出的武器等级就在这个范围里取，之后每成功一次，范围上调一次，直到封顶，见[[weapons/weapon_level]]。",
+            "模组是装在武器或你身上的强化卡，这里掉的<em>高级模组</em>属于最高的两档品质，有 <t>{cfg:kuva_lich.masterPrimeModuleChance|pctv}</t> 是 Prime，其余是裂罅，见[[modules/module_rarity]]。",
+            "其中 <t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> 是武器模组，其余是战甲模组，这里的「战甲」就是你本人，战甲模组装在你身上。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "奖励直接放进背包",
+          "text": "终结后的奖励先记入[[requiem/pending_items|待领取]]，再自动放进背包，不会掉在地上。"
+        },
+        {
+          "type": "h",
+          "text": "深层情报"
+        },
+        {
+          "type": "list",
+          "items": [
+            "界面开着时，你要待在方块 <t>8</t> 格以内。",
+            "<b>同一种卡只能放一张</b>，Oull 也一样；以前放进去的重复卡，打开灭骸之扉时会退回你的背包，背包满了掉在脚下。",
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "只想靠它积攒进度、不想冒失败的风险时，先从门里取出一张卡。"
+            },
+            "解密成功后，没用完的卡留在门里，不占背包。",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "处决按开始那一刻门里的卡判，中途换卡、补卡都不算；空着的格子算错。"
+            },
+            "每次成功后，武器等级范围的上下限各提高<em>同一个</em>随机数 <t>{cfg:kuva_lich.minimumLevelCapIncrease}~{cfg:kuva_lich.maximumLevelCapIncrease}</t>，分别以 <t>{cfg:kuva_lich.minimumLevel}</t> 和 <t>{cfg:kuva_lich.maximumLevel}</t> 封顶。",
+            "上下限提高的幅度相同，所以两头都没到顶时，范围的宽度不变，这次掉的武器是按提升前的范围定下的。",
+            "创造模式下，至少揭示 1 条线索后，在灭骸之扉的界面里按 <t>TAB</t>，正确答案会一次填好，原来的卡退回背包。"
+          ]
+        }
+      ],
+      "_src": [
+        "item/RequiemUltimatum.java — 通牒唯一产出是解密成功时按 requiemUltimatumDropChance 掉落（RandomUtil.percentageChance ≤0 恒 false，data 里无配方 / 战利品表），所以教玩家用通牒召唤的句子都带 requiemUltimatumDropChance>0",
+        "block/RequiemGateBlock.java — 右键打开 RequiemGateMenu；拆除掉落自身",
+        "resources data/kuvalich/recipes/requiem_gate.json — 5 安魂宝石 + 4 黑曜石",
+        "world/inventory/RequiemGateMenu.java — 三个卡槽对应第 1/2/3 位；打开时从玩家能力载入卡片，关闭时写回玩家能力（方块本身不存卡）；stillValid distSqr ≤ 64（8 格）；卡槽只收 AbstractRequiemCard",
+        "client/gui/screens/inventory/RequiemGateScreen.java:32-44 — 上排卡槽下三颗红点是剩余次数（:225 drawUseDots）；中间三枚密语符号（MurmurTriangle）兼作这一阶段的进度、每 3 秒随机两枚换位；右下角档案入口；创造模式 TAB 补全",
+        "nemesis/LichDirector.java:224 birthFromLarvling — 处决赤毒幼体时诞生玄骸；:474 怒气满后定到场时间；item/RequiemUltimatum.java:98 tryCall 召来自己的玄骸",
+        "mercy/MercyRules.java:31 — mercyEnabled 时有主玄骸受致命伤先倒地；mercy/MercyServer.java:333 handleRequest 只有主人能处决、要在 mercyReach 内；:470 倒地 mercyDownedSeconds 到点它起身逃走",
+        "capability/RequiemCard.java correctPrefixLength — 从第 1 位起逐位比、遇错即停（空格算错、Oull 算对，见 fits），决定第几刀判错；isReadyCard 三格都非空",
+        "entity/KuvaMasterEntity.java:816 resolveForOwner — 关掉怜悯之击时按主人的卡判定，主人要在线、同一世界、64 格内（:178 RESOLVE_RANGE），否则不判定、不给进度；卡没放满只给进度并按 KILLED_OTHER 结束遭遇（之后照常再来）；mercy/MercyServer.java buildPlan — 怜悯之击开着时按开始那一刻的卡定下整场结果，第 k 次处决捅 k 刀、验前 k 张，空格算判错",
+        "entity/KuvaMasterEntity.java:921 directFailure / mercy/MercyServer.java:763 settleFailure — 判错 kuvaLevel+1、给进度、按 MERCY_FAILED 离场；聊天：直接判定发 firstCorrect / secondCorrect + failedToDecrypt，怜悯之击发 message.kuvalich.mercy.failed.1~3（第几刀判错）",
+        "entity/KuvaMasterEntity.java:979 computeAndApplySuccess — 武器 = KUVA_WEAPONS.get(card.getLichWeapon())（诞生时定下的那把），等级、元素用卡上 getLichWeaponLevel / getLichWeaponType（幼体出现时定的；老存档没定过才按当前范围随机）；玄骸之遗 ×1；裂罅碎块、赤毒、高级模组（:1119 rollAdvancedModule：masterPrimeModuleChance% Prime 否则裂罅，moduleWeaponRatio% 武器模组）；requiemUltimatumDropChance 通牒；奖励生成在它倒下的位置；卡由 RequiemCard.wearPlacedCards 原地扣 1 次留在扉上",
+        "entity/KuvaMasterEntity.java:1139 upgradeWeaponLevelCap — 上下限各加同一个 getInt(minimumLevelCapIncrease, maximumLevelCapIncrease)，分别封顶 minimumLevel / maximumLevel；在生成武器之后调用",
+        "capability/RequiemCard.java 构造函数 — 新角色武器等级范围 baseMinimumLevel~baseMaximumLevel；旧存档补上基础值，只升不降；utils/RandomUtil.java min>=max 时返回 min，所以两头都没封顶时宽度不变",
+        "modules 分类 module_rarity — Prime 与裂罅是最高两档；warframe 分类 warframe_table — 「战甲」指玩家本人",
+        "network/packet/RequiemGateFillPacket.java — 校验创造模式 + 当前菜单为灭骸之扉；答案未生成则忽略，旧卡退回背包",
+        "world/inventory/RequiemGateMenu.java:445 CardSlot.mayPlace — 同一种卡（Oull 也一样）同时只能装一张；:473 returnDuplicateCards 打开时把存档里重复的退还，背包满了掉在脚下",
+        "mercy/MercyServer.java:711 buildPlan — 第 k 次处决只验前 k 张，第三次全对才成功",
+        "nemesis/FinaleSettlement.java resolve + nemesis/Inbox — 终结奖励记入收件箱再放进背包，不掉地上"
+      ]
+    },
+    {
+      "id": "decrypt_failure",
+      "title": "失败与试顺序",
+      "icon": "kuvalich:jahu",
+      "summary": "猜错的代价，以及最多要试几次",
+      "blocks": [
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "试顺序要有章法，猜错的代价会一直记在你身上，到解密成功才清掉。处决[[enemies/kuva_master|玄骸]]时卡序不对，或者有格子空着，就是一次<b>解密失败</b>：它会挣脱逃走，留给你一条缩小范围的提示，代价是<hl>玄骸等级</hl> +1。"
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "试顺序要有章法，猜错的代价会一直记在你身上，到解密成功才清掉。带着放满却不对的三张卡对[[enemies/kuva_master|玄骸]]下手，就是一次<b>解密失败</b>：它会挣脱逃走，留给你一条缩小范围的提示，代价是<hl>玄骸等级</hl> +1。"
+        },
+        {
+          "type": "h",
+          "text": "失败时的提示"
+        },
+        {
+          "type": "table",
+          "header": [
+            "聊天栏提示",
+            "说明"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>第一刀就判错</w>",
+                "<b>第 1 位不对</b>，后两位不告诉你"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>第一刀对了，第二刀判错</w>",
+                "第 1 位对，第 2 位错，第 3 位不告诉你"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>前两刀都对了，第三刀判错</w>",
+                "第 1、2 位都对，只有第 3 位错"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>{lang:message.kuvalich.firstCorrect}</w>",
+                "第 1 位对了"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "再多一条 <w>{lang:message.kuvalich.secondCorrect}</w>",
+                "第 1、2 位都对，只有第 3 位错"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "两条都没有",
+                "<b>第 1 位不对</b>，后两位不告诉你"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "判定只从左往右查，第 1 位对了才接着查第 2 位，遇到错的就停。"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "处决时屏幕下方有三个格子，每刀对了亮起一格，判错的那一格亮成红色并划上一道，后面的格子不再亮。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "前两位对时",
+          "text": "你放的三张卡互不相同、提示前两位都对时，第 3 张根本不在答案里，换一张别的卡。"
+        },
+        {
+          "type": "h",
+          "text": "三张都知道时怎么试"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "三张卡随便排一个顺序，找它试第一次。",
+            "第 1 位对了，就把后两张对调，下次必中。",
+            "第 1 位不对，就把第 1 位换成另外两张中的一张，再试一次。",
+            "还是第 1 位不对，第 1 位就是剩下的那张，换上后最多再错 1 次，错了就把后两张对调。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "照这个办法最多失败 3 次，<em>第 4 次必中</em>，手里有{item:kuvalich:requiem_riddle}就直接用，一次都不会错。最近 <t>5</t> 次的对错，[[requiem/lich_archive]]的处决记录里都留着。"
+        },
+        {
+          "type": "h",
+          "text": "失败的代价：玄骸等级"
+        },
+        {
+          "type": "p",
+          "text": "每失败一次，<hl>玄骸等级</hl> +1，屏幕上会亮出「{lang:kuvalich.mercy.banner.rank_up}」，聊天栏报出新等级，Boss 条和[[requiem/lich_archive]]里的等级徽章也跟着变。玄骸诞生时是 1 级，这个等级记在<em>你自己</em>身上，死亡和下线都清不掉，<g>只有解密成功才清掉</g>，下一只从 1 级重新算。"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.increaseDamage",
+          "text": "赤毒敌人打你的伤害 × (1 + (玄骸等级 − 1) × {cfg:kuva_lich.increaseDamage})"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.reducedDamage",
+          "text": "你打赤毒敌人的伤害 × (1 − (玄骸等级 − 1) × {cfg:kuva_lich.reducedDamage})，最多削减 99.9%"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.increaseDamage||cfg:kuva_lich.reducedDamage",
+          "title": "只针对赤毒敌人",
+          "text": "玄骸等级只影响你和奴仆、玄骸这两种赤毒敌人之间的伤害，和摔落、其它怪物、其他人相关的伤害都不受影响，平时探索一切照常。"
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": [
+            "!cfg:kuva_lich.increaseDamage",
+            "!cfg:kuva_lich.reducedDamage"
+          ],
+          "text": "玄骸等级不会改变你打出或受到的伤害，猜错只会让这个数字 +1。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "始源星系的玄骸，若是被装错了安魂 MOD 的灭骸之刃（Parazon）刺中，非但不会倒下，反而会升级，比先前更强。这种东西，Ordis 归档时都嫌晦气。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "cfg:kuva_lich.battleBoost",
+          "title": "别和它耗",
+          "text": "赤毒敌人锁定目标后，伤害每过 1 秒就多出基础值的 <t>{cfg:kuva_lich.battleBoost|pct}</t>，见[[enemies/battle_boost]]。讨伐时打不过就先拉开距离，它一旦失去目标，增幅会按同样的速度退回去。我宁可你晚一点赢，也不要你倒在这里。"
+        }
+      ],
+      "_src": [
+        "mercy/MercyServer.java:763 settleFailure — 怜悯之击逐刀判，第 k 刀判错：记一行处决记录、kuvaLevel+1、发 RANK_UP（「升级」横幅）；:820 failureChat 发 message.kuvalich.mercy.failed.k（第几刀判错，带名字和新等级）；处决 HUD 底部三格：对的亮、错的红色加斜线、后面的不亮",
+        "entity/KuvaMasterEntity.java:921 directFailure — 关掉怜悯之击时：第 1 位对发 firstCorrect，第 1 位对且第 2 位对再发 secondCorrect，再发 failedToDecrypt（等级参数 = getLichRank）；同样发 RANK_UP",
+        "capability/RequiemCard.java:416 correctPrefixLength — 前缀判定，遇错即停；:273 / :281 isFirstCorrectAnswer / isTwoCorrectAnswer 只比对单个位置",
+        "world/inventory/RequiemGateMenu.java — 卡槽只校验是不是安魂卡，允许放两张同种卡；所以「前两位对」只能推出第 3 位错，第 3 张可能是重复放的答案卡，正文加了「三张互不相同」的前提",
+        "术语：kuvaLevel 在聊天栏、档案、Boss 条和 enemies / start 分类里都叫「玄骸等级」，本分类统一用这个叫法",
+        "推导：提示是前缀式的，已知三张卡时按「第 1 位轮换 → 对调后两位」最坏 4 次（3 败）必中",
+        "capability/RequiemCard.java:91 MAX_ATTEMPTS = 5 — 档案的处决记录留最近 5 行",
+        "mercy/MercyServer.java failureProgress / entity/KuvaMasterEntity.java:921 — 失败后照样给解密进度；卡片不处理",
+        "capability/RequiemCard.java:467 getLichRank = kuvaLevel + 1（诞生时 1 级）；:379 reset() 成功时把 kuvaLevel 归零；CapabilityRegistryHandler 死亡时整份复制",
+        "base/entity/AbstractKuva.java:255-267 onLivingHurt — 伤害归属者是赤毒实体且目标是玩家 → applyPlayerDefense；归属者是玩家且目标是赤毒实体 → applyPlayerDamageModifier；其它组合（摔落、别的怪、玩家互殴）都不调用；奴仆 / 玄骸都继承 AbstractKuva",
+        "base/entity/AbstractKuva.java:311 applyPlayerDefense — 受伤倍率 1 + kuvaLevel × increaseDamage；:296 applyPlayerDamageModifier — 输出削减 min(0.999, kuvaLevel × reducedDamage)；kuvaLevel = 显示的玄骸等级 − 1，所以公式写成 (玄骸等级 − 1)",
+        "grep getKuvaLevel — 战斗里只有 AbstractKuva.java:296 / :311 两处读它，所以两项倍率都为 0 时玄骸等级不影响任何战斗数值；说明 tip 条件是两项任一不为 0",
+        "base/entity/AbstractKuva.java:284 — 赤毒实体伤害 × (1 + battleTick/20 × battleBoost)，对所有 AbstractKuva 生效；:1146 updateBattleTick 有目标每 tick +1，否则每 tick −1；链接指向 enemies/battle_boost（条目条件 battleBoost>0，与本 tip 的条件等价）",
+        "item/RequiemRiddle.java — 谜语直接给出三个答案（带顺序）",
+        "wf 小知识：原作《星际战甲》事实，不是本模组机制"
+      ]
+    },
+    {
+      "id": "confiscation",
+      "title": "物品没收与归还",
+      "icon": "minecraft:chest",
+      "summary": "解密期间捡东西可能被玄骸拿走，成功后归还",
+      "if": [
+        "cfg:kuva_lich.confiscationChance",
+        "cfg:kuva_lich.maxConfiscatedItems"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "被玄骸收走的东西，要等解密成功才会全部还回来，Tenno。从你的玄骸诞生起，到这一轮解密成功为止，你捡起的东西都可能被[[enemies/kuva_master|它]]整组没收。"
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "这不叫抢，朋友，这叫税。你迟早会习惯的。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "什么时候判定",
+              "碰到地上的掉落物、正要捡起时"
+            ],
+            [
+              "概率",
+              "每次 <t>{cfg:kuva_lich.confiscationChance|pctv}</t>"
+            ],
+            [
+              "每轮上限",
+              "<t>{cfg:kuva_lich.maxConfiscatedItems}</t> 次，到上限后不再没收"
+            ],
+            [
+              "生效期间",
+              "从你的玄骸诞生（了结赤毒幼体）到解密成功"
+            ],
+            [
+              "归还",
+              "终结它时一次全部还回"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "一次拿走一整组",
+          "text": "没收的是你正要捡起的<w>一整组</w>物品，地上是一组 64 个钻石，64 个就全被拿走。上限按次数算，每没收一次记 1 次，和物品个数无关。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "背包里已有的东西不会被没收。",
+            "被没收时，动作栏会写明谁拿走了什么，它偶尔还会在通讯里冷言冷语。",
+            "没收的东西记在你身上，死亡、下线、切换维度都不会丢，[[requiem/lich_archive]]里能看到清单。",
+            "解密失败不归还，上限计数也不清空，只有解密成功才算数。",
+            "死后跑回去捡自己掉的东西，每一组也照样判定。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "背包满了就离开掉落物",
+          "text": "正常捡起只判定一次，背包满了捡不起来时却每秒判定 20 次，站得越久，越容易被没收。解密成功之前，背包里常留几格空位。"
+        },
+        {
+          "type": "h",
+          "text": "怎么拿回来"
+        },
+        {
+          "type": "p",
+          "text": "解密成功、终结它的时候，没收的东西会<g>一件不少</g>地归还，屏幕上提示「被没收的 N 件物品已归还」。这时本轮已经结束，拿回来的东西不会再被没收。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "归还的物品先记入[[requiem/pending_items|待领取]]，再自动放进背包，不会掉在地上。背包放不下的部分，腾出空位后自动补上。"
+        }
+      ],
+      "_src": [
+        "整个条目加 if：event/ConfiscationHandler.java — confiscationChance ≤ 0 直接 return；capability/RequiemCard.java:665 canConfiscateMore — maxConfiscatedItems ≤ 0 时永不没收。两项配置下限都是 0，所以用「≠0」判断即可",
+        "event/ConfiscationHandler.java — 监听 EntityItemPickupEvent（捡起地上掉落物）；背包里的物品不经过这个事件",
+        "Forge 1.20.1 ItemEntity.playerTouch — pickupDelay 为 0 时先发 EntityItemPickupEvent，之后才检查背包放不放得下；Player.aiStep 每 tick 对碰到的掉落物调用一次，所以背包满时站在掉落物上每 tick（每秒 20 次）都判定一次",
+        "capability/RequiemCard.java:653 addConfiscatedItem / :665 canConfiscateMore — 上限比较的是列表条目数（每次一条）",
+        "event/ConfiscationHandler.java:53 — 要求 card.hasLich()：处决赤毒幼体、玄骸诞生起，到成功终结 reset 为止",
+        "event/ConfiscationHandler.java — RandomUtil.percentageChance(confiscationChance)，参数是 0~100 百分数",
+        "event/ConfiscationHandler.java:76 — 复制整个 ItemEntity 的物品堆，取消拾取并 discard；动作栏 message.kuvalich.confiscation.stolen（谁拿走了什么）；玄骸的嘲讽通讯限流，没收类 30 秒一句（:31）",
+        "capability/RequiemCard.java:379 reset() 不清没收列表；失败分支不碰列表；CapabilityRegistryHandler 死亡 / 换维度深拷贝",
+        "client/lich/LichArchiveScreen.java:824-831 — 档案左栏列出被没收的物品",
+        "entity/KuvaMasterEntity.java computeAndApplySuccess + nemesis/FinaleSettlement.java:76 — 成功时 clearAndGetConfiscatedItems 并入终结结算，记入收件箱后由 nemesis/Inbox 放进背包（不掉地上）；提示 message.kuvalich.confiscation.return「被没收的 %s 件物品已归还」（%s 是堆数）；之后 reset()，不再没收"
+      ]
+    },
+    {
+      "id": "pending_items",
+      "title": "待领取",
+      "icon": "minecraft:barrel",
+      "summary": "终结所得的物品怎样放进背包",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "终结玄骸所得的物品不会掉在地上，Tenno。它们先记入<hl>待领取</hl>，再自动放进你的背包。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "赤毒武器与解密成功的各项奖励",
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "text": "玄骸带着的幻纹"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "text": "解密成功时归还的没收物品"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "此外，开着灭骸之扉、安魂之铸、安魂之融或两座军械库的界面下线时，手上拿着的物品和界面要退回背包的物品，背包放不下的部分同样记入待领取，下次进入游戏后放入背包。"
+        },
+        {
+          "type": "h",
+          "text": "什么时候放进背包"
+        },
+        {
+          "type": "list",
+          "items": [
+            "背包有空位时，每秒自动放入一次。",
+            "放不下的部分留在待领取里，腾出空位后自动补上，不会掉在地上。",
+            "背包已满时，屏幕上提示「背包已满，其余 N 件物品待领取，腾出空位后自动放入」，同一提示每 <t>60</t> 秒最多出现一次。",
+            "进入游戏后约 <t>10</t> 秒内不放入。到时如果因为开着界面或处于死亡状态而放不进去，屏幕上提示「有 N 件物品待领取，稍后放入背包」。",
+            "打开箱子、工作台这类容器界面时暂不放入，关闭后继续。自己的背包界面不受影响。",
+            "死亡状态和旁观模式下暂不放入。",
+            "待领取的物品记在你身上，死亡、下线、切换维度都不会丢失，也没有数量上限。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "查看与立即领取"
+        },
+        {
+          "type": "list",
+          "items": [
+            "[[requiem/lich_archive]]右下角的「待领取 N 件」显示还有多少件没有放进背包。",
+            "输入 <t>/kuvalich inbox</t> 立即领取一次，会报告放入了多少件、还剩多少件待领取。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.oullDropChance>0"
+          ],
+          "title": "Oull 不经过待领取",
+          "text": "处决失败时可能得到的 Oull 直接放进背包，背包已满时掉在脚下。"
+        }
+      ],
+      "_src": [
+        "nemesis/FinaleSettlement.java resolve → PlayerLedger.settleFinale — 终结奖励（消灭时掉落 + 没收归还 + 幻纹，感化时只有后两样）记入收件箱，再由 nemesis/Inbox 放进背包，放不下的留着，不掉地上",
+        "nemesis/Inbox.java:70-132 — patrol 每 20 tick 一次，落定、重生时各一次，命令时一次；放不下且确实尝试过投递时发 message.kuvalich.inbox.full，FULL_NOTICE_TICKS=1200（60 秒）一次",
+        "nemesis/Inbox.java:24,53-62 — LOGIN_DELAY_TICKS=200（10 秒，从 LichDirector.onLogin 起算）；canReceive 要求 containerMenu == inventoryMenu（开着容器就等，自己背包不算）、没死、不是旁观、没断线",
+        "nemesis/PlayerLedger.java:14-17,153-176 — 存在 PlayerPersisted/kuvalich/inbox，随玩家数据存盘，死亡 / 换维度复制，没有条数上限",
+        "nemesis/NemesisCommand.java:184-222 — /kuvalich inbox 不要权限，回复 inbox.empty / waiting / loginDelay / done / full / partial",
+        "client/lich/LichArchiveScreen.java:1013-1025 — 档案右下 kuvalich.archive.inbox「待领取 %s 件」+ .tooltip",
+        "mercy/MercyServer.java:1196-1205 — 失败时的 Oull 走 InventoryUtil.giveOrDrop，背包满掉在脚下，不经过收件箱",
+        "world/inventory/RequiemMenuLogoutGuard.java returnCarriedAndClose — 五个安魂界面（isRequiemMenu）下线时光标上的东西、关界面时经 InventoryUtil.giveOrDrop 退回的槽位物品先放回背包，放不下的进收件箱并当场存盘；死亡、跨维度、平常关界面不走收件箱"
+      ]
+    },
+    {
+      "id": "requiem_items",
+      "title": "安魂相关道具",
+      "icon": "kuvalich:requiem_ultimatum",
+      "summary": "宝石、谜语、通牒与玄骸之遗",
+      "items": [
+        "kuvalich:requiem_gem",
+        "kuvalich:requiem_riddle",
+        "kuvalich:requiem_ultimatum",
+        "kuvalich:lich_reliquary"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "解密和讨伐要用到四种道具，合成方块的宝石、直接揭晓答案的谜语、把你的[[enemies/kuva_master|玄骸]]叫到面前的通牒，以及讨伐成功才拿得到的玄骸之遗。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:requiem_gem",
+            "kuvalich:requiem_riddle",
+            "kuvalich:requiem_ultimatum",
+            "kuvalich:lich_reliquary"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:requiem_gem}"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "text": "处决{lang:entity.kuvalich.kuva_slave}时掉落，基础概率 <t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t>，处决那一刻主手武器每有一级<t>抢夺</t>，再加 <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t>。"
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "text": "亲手击杀{lang:entity.kuvalich.kuva_slave}时掉落，基础概率 <t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t>，主手武器每有一级<t>抢夺</t>，再加 <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t>。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "用它合成",
+            "所需宝石",
+            "用途"
+          ],
+          "widths": [
+            3,
+            2,
+            4
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:requiem_gate}",
+              "5",
+              "摆放答案"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "5",
+              "[[weapons/requiem_recast|卡片、模组三合一]]"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "4",
+              "[[weapons/requiem_evolve|养成武器的工作台]]"
+            ],
+            [
+              "{item:kuvalich:forma}",
+              "2，产出 3 个",
+              "[[weapons/forma|重洗非赤毒武器的面板]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:requiem_riddle}"
+        },
+        {
+          "type": "p",
+          "text": "右键使用，聊天栏会直接告诉你本轮答案的<hl>三张卡和正确顺序</hl>，每次消耗 1 个。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "至少揭示 1 条线索后才能用，用早了不消耗，只提示还没有答案，并进入 <t>10</t> 秒冷却。",
+            "谜语没有配方，也不会掉落，只能在创造物品栏里找到。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:requiem_ultimatum}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichCommLeadTicks>0",
+          "text": "右键使用，叫来<em>你自己的</em>{lang:entity.kuvalich.kuva_master}，不必等它攒满怒气。用下去先听到它在通讯里开口，约 <t>{cfg:kuva_lich.lichCommLeadTicks|sec}</t>后它出现在你面前 <t>5~9</t> 格处，对着方块用时优先落在你点中的那一面外侧。每次消耗 1 个，创造模式下不消耗。"
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.lichCommLeadTicks>0",
+          "text": "右键使用，叫来<em>你自己的</em>{lang:entity.kuvalich.kuva_master}，不必等它攒满怒气。用下去先听到它在通讯里开口，紧接着它出现在你面前 <t>5~9</t> 格处，对着方块用时优先落在你点中的那一面外侧。每次消耗 1 个，创造模式下不消耗。"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "还没有玄骸、它已经在路上或就在附近、它够不着你（所在维度它不去、和平难度、你正在处决）时，通牒不会用掉，动作栏会说明原因。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "还没有玄骸、它已经在路上或就在附近、它够不着你（所在维度它不去、和平难度）时，通牒不会用掉，动作栏会说明原因。"
+            },
+            "用下去它的怒气直接灌满，不管它是不是刚走、还在冷却。",
+            "用过之后通牒有 <t>2</t> 秒冷却，防止连按。",
+            "面前找不到能站的地方时，它改从你看不见的地方现身。"
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.requiemUltimatumDropChance",
+          "text": "每次解密成功，有 <t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> 的概率掉一个。"
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.requiemUltimatumDropChance",
+          "text": "通牒没有配方，也不会掉落，只能在创造物品栏里找到。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "叫来的就是你的玄骸本身，不是演练。先摆好卡、备齐装备，再到空旷安全的地方用。"
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:lich_reliquary}"
+        },
+        {
+          "type": "p",
+          "text": "每次解密成功必掉 1 个，下面三个方块都要用它合成，所以<em>第一次讨伐成功之前，它们一个也造不出来</em>。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "养成武器的核心工作台"
+            ],
+            [
+              "{item:kuvalich:requiem_weapon_table}",
+              "给武器装模组"
+            ],
+            [
+              "{item:kuvalich:requiem_warframe_table}",
+              "给你自己装战甲模组"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": [
+            "mod:tacz",
+            "cfg:kuva_lich.taczGunEnhanceEnable"
+          ],
+          "text": "装了 TACZ 枪械模组时，它还能在{item:kuvalich:requiem_evolve}里永久强化枪械，见[[tacz/tacz_enhance]]。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "{item:kuvalich:kuva}和{item:kuvalich:riven_sliver}也是讨伐的主要产出，用途见[[start/materials]]。"
+        }
+      ],
+      "_src": [
+        "entity/KuvaSlaveEntity.java:297 — 宝石概率 = slaveRequiemGemBaseChance + slaveRequiemGemLootingBonus × 主手抢夺(MOB_LOOTING)等级，0~100 百分数（配置注释写成了时运，代码是抢夺）",
+        "entity/KuvaSlaveEntity.java:194 onKilled / :277 dropLoot — mercyEnabled 且 mercyThralls 时只在处决完成那次死亡掉宝石（处决者主手），关掉时要求击杀来源是玩家",
+        "resources data/kuvalich/recipes/requiem_gate.json / requiem_recast.json / requiem_evolve.json — 宝石 5 / 5 / 4 个；forma.json — 宝石 2 个，产出 3 个塑形块；全仓库 grep REQUIEM_GEM / requiem_gem 只有这 4 个配方和奴仆掉落",
+        "「用途」一列的说法取自 weapons 分类 requiem_recast、requiem_evolve、forma 的首段，出处见各自 _src",
+        "item/RequiemRiddle.java — 答案未生成时发 requiemRiddleNotAnswer 并冷却 200 tick，不消耗；否则按顺序发出三个答案卡名，shrink(1)；init/KuvaLichCreativeTabs.java — 谜语只出现在创造栏",
+        "item/RequiemUltimatum.java:98 tryCall — 没有玄骸（no_lich）、它已在路上 / 在场 / 倒地 / 离场中（already）、:133 canReach 不满足（维度不在 lichHuntDimensions、和平、正在处决，创造模式照样能召）时不消耗；否则怒气设成 1、无视冷却，LichDirector.summonNow(ULTIMATUM)；非创造 shrink(1)；:65 USE_COOLDOWN 40 tick",
+        "nemesis/LichDirector.java:694-711 startArrival — 通牒先发通讯，lichCommLeadTicks 后现身（0 时紧接着现身，所以那段分两种写法）；nemesis/LichSpawner.java:39-42 — 面前落点在视线 ±30°、5~9 格；useOn 时优先试点击面外侧那一格（RequiemUltimatum.java:89），找不到退回看不见的落点",
+        "entity/KuvaMasterEntity.java:979 computeAndApplySuccess — 成功时 requiemUltimatumDropChance% 掉通牒；这是通牒唯一的产出（data/ 下没有它的配方或战利品表），所以概率为 0 时只在创造栏；成功必掉玄骸之遗 ×1",
+        "resources data/kuvalich/recipes/requiem_evolve.json / requiem_weapon_table.json / requiem_warframe_table.json — 配方都含 kuvalich:lich_reliquary",
+        "world/inventory/RequiemEvolveMenu.java + compat/tacz/TaczGunEnhanceUtil.java — 玄骸之遗 + TACZ 枪械强化，受 taczGunEnhanceEnable 控制"
+      ]
+    }
+  ]
+}

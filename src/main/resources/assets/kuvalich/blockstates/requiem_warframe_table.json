@@ -1,7 +1,19 @@
 {
   "variants": {
-    "normal": {
+    "facing=north": {
       "model": "kuvalich:requiem_warframe_table"
+    },
+    "facing=south": {
+      "model": "kuvalich:requiem_warframe_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "kuvalich:requiem_warframe_table",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "kuvalich:requiem_warframe_table",
+      "y": 90
     }
   }
 }

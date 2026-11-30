@@ -1,0 +1,25 @@
+{
+  "_comment": "指南内容在 1.12.2 上要改的几处文字。scope=text 改正文，scope=if 改显示条件；每条规则在适用的每种语言里都必须命中。",
+  "rules": [
+    {
+      "why": "1.12.2 没有深板岩层，安魂矿石和经验矿石只嵌在石头里",
+      "files": ["start.json", "world.json"],
+      "scope": "text",
+      "zh_cn": [["石头和深板岩里", "石头里"]],
+      "zh_tw": [["石頭和深板岩裡", "石頭裡"]],
+      "zh_hk": [["石頭和深板巖裏", "石頭裏"]],
+      "en_us": [["sits in stone and deepslate,", "sits in stone,"], ["Inside stone and deepslate,", "Inside stone,"]]
+    },
+    {
+      "why": "饰品位联动在 1.12.2 换成 Baubles，条件里认的模组号跟着换",
+      "scope": "if",
+      "all": [["mod:curios", "mod:baubles"]]
+    },
+    {
+      "why": "饰品位联动在 1.12.2 换成 Baubles，正文里的名字跟着换",
+      "scope": "text",
+      "regex": true,
+      "all": [["(?<![A-Za-z])Curios(?![A-Za-z])", "Baubles"]]
+    }
+  ]
+}

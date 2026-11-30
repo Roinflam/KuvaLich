@@ -1,0 +1,2686 @@
+{
+  "id": "start",
+  "order": 10,
+  "title": "入門指南",
+  "subtitle": "跟着教程，從零玩到後期",
+  "icon": "kuvalich:kuvalich_guide",
+  "entries": [
+    {
+      "id": "overview",
+      "title": "模組概覽",
+      "icon": "kuvalich:kuva",
+      "summary": "一頁看懂這個模組玩什麼",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "你醒了，Tenno。赤毒已經滲進這片土地。動身之前，把這份簡報讀完。"
+        },
+        {
+          "type": "p",
+          "text": "你的獵物是 Boss {lang:entity.kuvalich.kuva_master}。它不是隨處遊蕩的野怪：每人只有一隻，有自己的名字和等級；別人能幫你打，它卻只認你的答案。光把它打倒不夠，Tenno，你得先解開一道只屬於你的謎題，討伐才算成功。<hl>赤毒玄骸</hl>這個模組仿照《星際戰甲》的戰鬥養成玩法，你在挖礦和刷怪之間一步步逼近謎底，討伐成功，強力的武器和強化卡就歸你。"
+        },
+        {
+          "type": "p",
+          "text": "這些強化卡叫<t>模組</t>，不挑武器：原版的劍和弓、其它模組的武器，<em>任何武器</em>都裝得上。"
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_master",
+          "height": 72
+        },
+        {
+          "type": "h",
+          "text": "一輪怎麼玩"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>挖礦</em>：用帶{lang:enchantment.kuvalich.requiem_destroyed}附魔的鎬子挖{item:kuvalich:requiem_ore}，積攢安魂卡和材料。",
+            "<em>宿敵</em>：還沒有玄骸時，{lang:entity.kuvalich.kuva_larvling}會隔一陣出現在你附近，了結它，你的玄骸就此誕生；它的怒氣攢滿，就會自己找上門。",
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<em>刷怪</em>：玄骸誕生後，{lang:entity.kuvalich.kuva_slave}會成隊找上門，打倒再處決它們，積攢<t>解密進度</t>，進度分三段，每積滿一段揭示一張答案卡。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<em>刷怪</em>：玄骸誕生後，{lang:entity.kuvalich.kuva_slave}會成隊找上門，擊殺它們積攢<t>解密進度</t>，進度分三段，每積滿一段揭示一張答案卡。"
+            },
+            "<em>擺卡</em>：在{item:kuvalich:requiem_gate}裏按你猜測的順序放好三張安魂卡。",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>討伐</em>：它的血分三段，每打空一段倒地一次，走近用<t>{lang:key.kuvalich.mercy}</t>處決，第 1、2、3 次分別核對前 1、2、3 張卡。三次全對就是<g>解密成功</g>；判錯它會掙脱逃走，<b>玄骸等級 +1</b>，換個順序再來。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>討伐</em>：擊殺{lang:entity.kuvalich.kuva_master}時當場核對卡序，全對就是<g>解密成功</g>，猜錯<b>玄骸等級 +1</b>，換個順序再來。"
+            },
+            "<em>強化</em>：用獎勵的赤毒武器、模組和材料，在功能方塊裏開光、裝模組、融合武器。",
+            "<em>下一輪</em>：成功後答案重新生成，下一隻玄骸要你再了結一隻赤毒幼體才誕生，之後掉落的赤毒武器等級更高。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "教程路線"
+        },
+        {
+          "type": "p",
+          "text": "別跳着讀。從下一篇起是完整的教程，在每篇末尾點「下一篇」往下讀，全部玩法會按遊戲進度依次講到。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "篇目",
+            "學什麼"
+          ],
+          "widths": [
+            4,
+            5
+          ],
+          "rows": [
+            [
+              "[[start/glossary]]",
+              "看不懂的詞先查這裏"
+            ],
+            [
+              "[[start/first_steps]]",
+              "給鎬子附魔，挖安魂礦石"
+            ],
+            [
+              "[[start/tut_2_thralls]]",
+              "刷奴僕，積攢解密進度"
+            ],
+            [
+              "[[start/tut_3_lich]]",
+              "擺好答案，討伐玄骸"
+            ],
+            [
+              "[[start/tut_4_rewards]]",
+              "領獎、認識赤毒武器、建造功能方塊"
+            ],
+            [
+              "[[start/tut_5_modules]]",
+              "裝模組、升級模組"
+            ],
+            [
+              "[[start/tut_6_consecrate]]",
+              "讓普通武器也能裝模組"
+            ],
+            [
+              "[[start/tut_7_warframe]]",
+              "給你自己裝模組"
+            ],
+            [
+              "[[start/tut_8_combat]]",
+              "暴擊、元素、疊層、剋制"
+            ],
+            {
+              "if": "mod:tacz",
+              "cells": [
+                "[[start/tut_guns]]",
+                "讓 TACZ 的槍用上模組"
+              ]
+            },
+            [
+              "[[start/tut_9_endgame]]",
+              "一輪輪變強的長線目標"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "教程之後是[[start/materials]]、[[start/faq]]和「數值速查」三篇速查，其餘分類是各個系統的完整説明，每章末尾都有連結指過去。"
+        },
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "指揮官，飛船的檔案已經逐頁歸好，連標點都對齊了。能為您效勞，Ordis 十分<x>榮--煩躁--</x>榮幸。"
+        }
+      ]
+    },
+    {
+      "id": "glossary",
+      "title": "名詞速查",
+      "icon": "minecraft:name_tag",
+      "summary": "看不懂的詞，先查這一頁",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "書裏有不少名詞來自《星際戰甲》，沒玩過也看得懂，下表用一句話説清每個詞在這裏指什麼，點「詳情」看完整説明。"
+        },
+        {
+          "type": "h",
+          "text": "敵人與解密"
+        },
+        {
+          "type": "table",
+          "header": [
+            "名詞",
+            "是什麼",
+            "詳見"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "{lang:entity.kuvalich.kuva_master}",
+              "Boss，簡稱<t>玄骸</t>，每人專屬一隻，有名字和等級；按正確的卡序終結它，能拿到豐厚的獎勵",
+              "[[enemies/kuva_master|詳情]]"
+            ],
+            [
+              "{lang:entity.kuvalich.kuva_larvling}",
+              "還沒長成的玄骸，你還沒有玄骸時會隔一陣出現，了結它，你的玄骸就誕生了",
+              "[[enemies/kuva_larvling|詳情]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:entity.kuvalich.kuva_slave}",
+                "玄骸誕生後成隊找上門的赤毒小怪，簡稱<t>奴僕</t>，打倒後處決它積攢解密進度",
+                "[[enemies/kuva_slave|詳情]]"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "cells": [
+                "{lang:entity.kuvalich.kuva_slave}",
+                "玄骸誕生後成隊找上門的赤毒小怪，簡稱<t>奴僕</t>，擊殺它積攢解密進度",
+                "[[enemies/kuva_slave|詳情]]"
+              ]
+            },
+            [
+              "赤毒敵人",
+              "幼體、奴僕和玄骸的統稱",
+              "[[enemies|詳情]]"
+            ],
+            [
+              "安魂卡",
+              "共 8 種，其中 3 種按固定順序排成一串，就是你要解開的答案",
+              "[[requiem/requiem_cards|詳情]]"
+            ],
+            [
+              "解密進度",
+              "從奴僕和你的玄骸身上積攢的點數，每積滿一段揭示一張答案卡",
+              "[[requiem/decryption|詳情]]"
+            ],
+            [
+              "{item:kuvalich:requiem_gate}",
+              "擺放三張答案卡的方塊",
+              "[[requiem/requiem_gate|詳情]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "解密成功與失敗",
+                "處決玄骸時逐刀按卡序核對，三次處決全對是成功，判錯是失敗",
+                "[[requiem/requiem_gate|詳情]]"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "解密成功與失敗",
+                "放着三張卡擊殺玄骸時核對答案，順序全對是成功，否則是失敗",
+                "[[requiem/requiem_gate|詳情]]"
+              ]
+            },
+            [
+              "玄骸等級",
+              "從 1 級起，每失敗一次升一級，解密成功後從頭算",
+              "[[enemies/kuva_escalation|詳情]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:key.kuvalich.mercy}",
+                "玄骸、奴僕和幼體被打倒時不死而是倒地，走近按鍵處決它們",
+                "[[start/tut_3_lich|詳情]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "!cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:key.kuvalich.mercy}",
+                "玄骸和幼體被打倒時不死而是倒地，走近按鍵處決它們",
+                "[[start/tut_3_lich|詳情]]"
+              ]
+            },
+            [
+              "怒氣",
+              "你那隻玄骸的怒氣，滿了它就會找上門",
+              "[[start/tut_3_lich|詳情]]"
+            ],
+            [
+              "{lang:key.kuvalich.lich_archive}",
+              "從{lang:block.kuvalich.requiem_gate}裏打開的面板，能看到你那隻玄骸的名字、等級、怒氣和最近 5 次判定的記錄",
+              "[[requiem/lich_archive|詳情]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "感化",
+                "終結玄骸時饒它一命，它不給武器與獎勵，加入你的盟友名冊",
+                "[[enemies/lich_convert|詳情]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "盟友",
+                "被感化的玄骸，你陷入苦戰時會前來助戰",
+                "[[enemies/lich_allies|詳情]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "!cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "盟友",
+                "被感化的玄骸，記在你的盟友名冊上",
+                "[[enemies/lich_allies|詳情]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "裝備與模組"
+        },
+        {
+          "type": "table",
+          "header": [
+            "名詞",
+            "是什麼",
+            "詳見"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "赤毒武器",
+              "解密成功時掉落的專屬武器，共 13 種，自帶一種元素，拿到手就能裝模組",
+              "[[weapons/kuva_weapons|詳情]]"
+            ],
+            [
+              "武器等級",
+              "赤毒武器的強度，決定攻擊、攻速和被動",
+              "[[weapons/weapon_level|詳情]]"
+            ],
+            [
+              "模組",
+              "可插拔的強化卡，每張帶幾條加成，裝上不消耗，隨時能拆下",
+              "[[modules/module_overview|詳情]]"
+            ],
+            [
+              "詞條",
+              "模組上的一條加成，例如「+120% {lang:kuvaweapon.item_attribute_type.meleeDamage}」",
+              "[[reference|詳情]]"
+            ],
+            [
+              "未揭示",
+              "剛掉出來的模組看不到詞條，拿在主手右鍵才會變成具體的卡",
+              "[[modules/module_overview|詳情]]"
+            ],
+            [
+              "品質",
+              "模組分為青銅、白銀、黃金、Prime、裂罅五檔",
+              "[[modules/module_rarity|詳情]]"
+            ],
+            [
+              "Prime",
+              "第四檔品質，相當於普通模組的加強版，只在解密成功時掉落",
+              "[[modules/module_rarity|詳情]]"
+            ],
+            [
+              "裂罅模組",
+              "第五檔品質，詞條完全隨機，可以花赤毒重洗",
+              "[[modules/riven_module|詳情]]"
+            ],
+            [
+              "開光",
+              "用{item:kuvalich:riven_sliver}給普通物品生成一套面板，之後它才能裝模組",
+              "[[weapons/requiem_evolve|詳情]]"
+            ],
+            [
+              "面板",
+              "開光物品的傷害、暴擊幾率、暴擊倍率和觸發幾率四項基礎數值",
+              "[[weapons/weapon_panel|詳情]]"
+            ],
+            [
+              "{item:kuvalich:forma}",
+              "重洗普通武器面板的道具",
+              "[[weapons/forma|詳情]]"
+            ],
+            [
+              "融合",
+              "把兩把赤毒武器合成一把，可以抬高等級、更換元素",
+              "[[weapons/requiem_evolve|詳情]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "{item:kuvalich:endo}",
+                "給模組升級的材料",
+                "[[modules/module_level|詳情]]"
+              ]
+            },
+            [
+              "軍械庫",
+              "裝模組的工作台，武器軍械庫給武器裝，戰甲軍械庫給你自己裝",
+              "[[weapons/weapon_table|詳情]]"
+            ],
+            [
+              "戰甲",
+              "就是你本人，戰甲模組裝在你身上，始終生效",
+              "[[warframe/warframe_module|詳情]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "護盾",
+                "戰甲模組給的黃心，捱打時先扣它，之後會自行回滿",
+                "[[warframe/shield|詳情]]"
+              ]
+            },
+            [
+              "幻紋",
+              "取自玄骸的外觀光效，裝進戰甲軍械庫的幻紋格後顯示，不影響屬性",
+              "[[warframe/ephemera|詳情]]"
+            ],
+            [
+              "待領取",
+              "終結所得的物品先記在這裏，再自動放進背包",
+              "[[requiem/pending_items|詳情]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "戰鬥"
+        },
+        {
+          "type": "table",
+          "header": [
+            "名詞",
+            "是什麼",
+            "詳見"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "元素",
+              "附加在攻擊上的額外傷害，如{lang:kuvaweapon.type.fire}、{lang:kuvaweapon.type.ice}",
+              "[[combat/elements|詳情]]"
+            ],
+            [
+              "觸發",
+              "攻擊時按幾率給目標掛上元素的狀態效果",
+              "[[combat/element_status|詳情]]"
+            ],
+            [
+              "暴擊",
+              "按幾率打出成倍傷害，幾率超過 100% 會升檔",
+              "[[combat/crit|詳情]]"
+            ],
+            [
+              "剋制（歧視）",
+              "對亡靈等某一類生物的額外傷害",
+              "[[combat/bane|詳情]]"
+            ],
+            [
+              "擊殺疊層",
+              "每擊殺一個生物疊一層的臨時加成",
+              "[[combat/kill_stack|詳情]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "材料與方塊"
+        },
+        {
+          "type": "table",
+          "header": [
+            "名詞",
+            "是什麼",
+            "詳見"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva}",
+              "主要用來重洗裂罅模組，也能造武器軍械庫",
+              "[[start/materials|詳情]]"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "開光用的材料，也能造戰甲軍械庫",
+              "[[start/materials|詳情]]"
+            ],
+            [
+              "{item:kuvalich:requiem_gem}",
+              "只有奴僕會掉落，是建造功能方塊的主要材料",
+              "[[requiem/requiem_items|詳情]]"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "每次解密成功掉 1 個，造高級方塊少不了它",
+              "[[requiem/requiem_items|詳情]]"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "三合一方塊，3 張卡換 1 張，3 張模組換 1 張，也能分解模組",
+              "[[weapons/requiem_recast|詳情]]"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "養成的核心方塊，開光、融合、塑形、重洗裂罅都在這裏完成",
+              "[[weapons/requiem_evolve|詳情]]"
+            ],
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.taczGunEnhanceEnable"
+              ],
+              "cells": [
+                "女皇之力",
+                "用玄骸之遺永久提高 TACZ 槍的傷害",
+                "[[tacz/tacz_enhance|詳情]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "英文 Lich 一詞的本義是「巫妖」，指死後以不死之身歸來的施法者。始源星系的玄骸同樣死而復生，指揮官處決一隻赤毒幼體（Kuva Larvling）之後，它會再度醒來，成為只屬於您的宿敵。被處決過還不肯安分的東西，Ordis 向來最不喜歡。"
+        }
+      ]
+    },
+    {
+      "id": "first_steps",
+      "title": "第 1 章 · 挖安魂礦石",
+      "icon": "kuvalich:requiem_ore",
+      "summary": "給鎬子附魔，挖到第一批安魂礦石",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "玄骸可以等。要解開你的謎題，先得有安魂卡，而安魂卡埋在地底。"
+        },
+        {
+          "type": "p",
+          "text": "<em>任務目標</em>：備好一把帶{lang:enchantment.kuvalich.requiem_destroyed}附魔的鎬子，挖出第一批{item:kuvalich:requiem_ore}。做好花時間的準備，Tenno。"
+        },
+        {
+          "type": "h",
+          "text": "行動"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>獲取附魔</em>：這一步最難。{lang:enchantment.kuvalich.requiem_destroyed}極為稀有，附魔台要接近滿級才可能附出，圖書管理員村民也可能賣這本附魔書，買到後在鐵砧上附到鎬子上。",
+            "<em>挑鎬子</em>：鑽石鎬或地獄合金鎬挖得最快，有沒有幸運都行，別帶絲綢之觸，帶着它挖<w>什麼都不會掉</w>。",
+            {
+              "if": "cfg:ore_gen.requiemOreVeinCount",
+              "text": "<em>找礦</em>：到 Y <t>{cfg:ore_gen.requiemOreMinHeight}</t> ~ <t>{cfg:ore_gen.requiemOreMaxHeight}</t> 之間找，{item:kuvalich:requiem_ore}嵌在石頭裏，越靠近這段高度的中間越多，地獄和終界沒有。"
+            },
+            "<em>開挖</em>：帶着附魔約 <t>0.5</t> 秒挖碎一塊，每塊有 <t>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</t> 的概率出貨，一旦出貨，下表的東西會一起掉出來。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "任務獎勵"
+        },
+        {
+          "type": "table",
+          "header": [
+            "每次出貨",
+            "數量",
+            "後續用途"
+          ],
+          "widths": [
+            4,
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "安魂卡",
+              "1 張，從 8 種中隨機",
+              "作為解密答案，見第 3 章"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "1 個",
+              "開光，見第 6 章"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "2~4 個",
+              "建造武器軍械庫、重洗裂罅"
+            ],
+            [
+              "模組",
+              "有概率附帶 1 張",
+              "強化裝備，見第 5 章"
+            ]
+          ]
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:khra",
+            "kuvalich:jahu",
+            "kuvalich:fass",
+            "kuvalich:lohk",
+            "kuvalich:netra",
+            "kuvalich:vome",
+            "kuvalich:xata",
+            "kuvalich:ris"
+          ],
+          "caption": "8 種安魂卡"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:ore_gen.experienceOreVeinCount",
+            "cfg:kuva_lich.enableModuleLevelSystem"
+          ],
+          "text": "別放過{item:kuvalich:experience_ore}。石鎬就挖得動，它會掉經驗，還有一半的機會掉出{item:kuvalich:endo}，第 5 章升級模組要用。"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:ore_gen.experienceOreVeinCount",
+            "!cfg:kuva_lich.enableModuleLevelSystem"
+          ],
+          "text": "別放過{item:kuvalich:experience_ore}。石鎬就挖得動，它會掉經驗。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "兩處陷阱",
+          "text": "① 不帶附魔也挖得動，只是極慢，鑽石鎬約 <t>2.5</t> 分鐘才挖碎一塊，出貨率只有 <t>{cfg:kuva_lich.baseCardDropChance|pctv}</t>，帶着幸運還會<w>更低</w>。② 安魂礦石不會掉出礦石方塊本身，卡和材料全看出貨判定。經驗另算，用鑽石鎬或更好的鎬子挖碎就掉 <t>50~100</t> 點，帶着滅骸再乘 <g>{cfg:kuva_lich.expMultiplier|x}</g>。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "延伸檔案",
+          "text": "[[world/requiem_ore]] · [[world/enchantments]] · [[world/experience_ore]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_2_thralls",
+      "title": "第 2 章 · 刷奴僕解密",
+      "icon": "kuvalich:requiem_gem",
+      "summary": "了結幼體喚醒玄骸，刷奴僕揭示答案卡",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Tenno，玄骸的奴僕，見一個，了結一個。別給它們喘息的餘地。"
+        },
+        {
+          "type": "p",
+          "text": "<em>任務目標</em>：先了結一隻{lang:entity.kuvalich.kuva_larvling}，讓你的玄骸誕生；再從找上門的{lang:entity.kuvalich.kuva_slave}身上積攢<t>解密進度</t>、揭示答案卡，順手收集{item:kuvalich:requiem_gem}，造出{item:kuvalich:requiem_gate}。"
+        },
+        {
+          "type": "p",
+          "text": "答案只屬於你，Tenno。謎題每人各有一道，謎底是 3 張安魂卡按固定順序排成的一串，解密進度攢得越多，揭開的答案卡越多。"
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_slave",
+          "height": 72
+        },
+        {
+          "type": "h",
+          "text": "行動"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>等幼體</em>：還沒有玄骸時，在線每 <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}~{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> 分鐘會有一隻{lang:entity.kuvalich.kuva_larvling}找到你，屏幕上會提示「{lang:message.kuvalich.larvling.appeared}」。把它打倒，它亮出的就是你將來那隻玄骸的武器，連等級、元素都定好了；走近按<t>{lang:key.kuvalich.mercy}</t>鍵處決，玄骸就此誕生。倒地後誰也傷不到它，<b>抓緊處決</b>，時間一過它就消散了，見[[enemies/kuva_larvling]]。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>等幼體</em>：還沒有玄骸時，在線每 <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}~{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> 分鐘會有一隻{lang:entity.kuvalich.kuva_larvling}找到你，屏幕上會提示「{lang:message.kuvalich.larvling.appeared}」。親手打死它，你的玄骸就此誕生，拿的就是它出現時就定好的那把武器，見[[enemies/kuva_larvling]]。"
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadEnabled",
+              "text": "<em>等奴僕</em>：玄骸誕生後，每 <t>{cfg:kuva_lich.thrallSquadIntervalMinSeconds}~{cfg:kuva_lich.thrallSquadIntervalMaxSeconds}</t> 秒會有一小隊{lang:entity.kuvalich.kuva_slave}從你看不見的地方衝過來，不用到處找。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<em>打倒再處決</em>：奴僕受到致命一擊會倒地，最多等 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒。走到 <t>{cfg:kuva_lich.mercyReach}</t> 格內看着它，出現「{lang:kuvalich.mercy.prompt.thrall}」時按<t>{lang:key.kuvalich.mercy}</t>鍵（預設 <t>X</t>），處決完成才給 <t>{cfg:kuva_lich.minDecryptionProgress}</t> ~ <t>{cfg:kuva_lich.maxDecryptionProgress}</t> 點解密進度和掉落。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<em>親手擊殺</em>：每隻加 <t>{cfg:kuva_lich.minDecryptionProgress}</t> ~ <t>{cfg:kuva_lich.maxDecryptionProgress}</t> 點解密進度，<w>最後一擊必須由你打出</w>，近戰、弓箭都行。"
+            },
+            "<em>看進度</em>：每次進度增加，屏幕上方會亮起一枚赤毒菱晶，外圈和裏面的液麪一起漲，表示這一段攢了多少；下面寫着「{lang:kuvalich.hud.murmur.label}」，旁邊三顆小菱是已經揭示了幾張，具體點數在快捷欄上方提示。",
+            "<em>造滅骸之扉</em>：用{item:kuvalich:requiem_gem} ×5 和黑曜石 ×4 合成，配方見下，右鍵打開它也能看進度和已揭示的卡。",
+            "<em>積滿三段</em>：依次積滿 <t>{cfg:kuva_lich.firstStage}</t>、<t>{cfg:kuva_lich.secondStage}</t>、<t>{cfg:kuva_lich.thirdStage}</t> 點，每段揭示一張答案卡。"
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_gate"
+        },
+        {
+          "type": "h",
+          "text": "任務獎勵"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>答案卡</em>：揭示出來的卡以符號的樣子出現在滅骸之扉中間的三角里，三角里的三枚會不時互換位置，<w>它們落在哪個位置和答案順序無關</w>。",
+            "<em>{item:kuvalich:requiem_gem}</em>：只有奴僕會掉，概率 <t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t>，主手武器每有一級<t>掠奪</t>再加 <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t>，後面造方塊要用很多。",
+            "<em>其它掉落</em>：有機會掉{item:kuvalich:kuva}、{item:kuvalich:riven_sliver}和模組。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "第一張卡一亮就能動手",
+          "text": "揭示第一張答案卡時，完整的答案就已經定下。從那以後，你的玄骸找上門時就能照下一章的方法去試，揭示得越多越好猜。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "玄骸檔案",
+          "text": "玄骸誕生以後，奴僕頭頂會寫着「它的名字 + 奴僕」，還沒有玄骸的人看到的仍是「{lang:entity.kuvalich.kuva_slave}」。打開{item:kuvalich:requiem_gate}，點右下角那行字或按 <t>K</t>，就能進{lang:key.kuvalich.lich_archive}，它的名字、等級、怒氣，以及它此刻在做什麼，都在裏面。"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "style": "warn",
+          "title": "兩處陷阱",
+          "text": "① 倒地的奴僕只歸打倒它的人處決：致命一擊是你或你的寵物打出的，算你的；別的玩家或他的寵物補上最後一刀，就算他的。只有致命一擊不是哪個玩家打出的（比如摔倒、被別的怪打倒），才看它倒下前 <t>5</t> 秒內最後被哪個玩家打過。這 <t>5</t> 秒裏也沒人打過它的，誰也處決不了，倒地時間一到就消散，<b>不給進度，也不掉東西</b>；掉進虛空的直接死，同樣什麼都不給。② 安魂寶石只看處決那一刻主手武器的掠奪，幸運沒用。"
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+          "title": "一起刷",
+          "text": "和朋友一起刷最划算：奴僕倒下時，它 <t>{cfg:kuva_lich.thrallProgressShareRange}</t> 格內每個有玄骸的人都拿到同樣多的解密進度，不用搶最後一下；掉落和怒氣只歸收尾的那個人。"
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "style": "warn",
+          "title": "兩處陷阱",
+          "text": "① 被寵物、巖漿、燃燒，或毒素、毒氣、電擊、爆炸等元素傷害收掉的奴僕<b>不給進度，也不掉東西</b>。② 安魂寶石只看主手武器的掠奪，幸運沒用，用弓射死奴僕時掠奪按 0 算。"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.confiscationChance>0",
+            "cfg:kuva_lich.maxConfiscatedItems>0"
+          ],
+          "style": "warn",
+          "title": "玄骸誕生後，撿東西當心",
+          "text": "從這時起，你從地上撿起的每一組物品，都有 <t>{cfg:kuva_lich.confiscationChance|pctv}</t> 的概率被它<b>整組沒收</b>，等你終結它才會還回來，見[[requiem/confiscation]]。它管這叫徵税。我管這叫偷。"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.thrallSquadEnabled",
+            "cfg:kuva_lich.mercyEnabled"
+          ],
+          "style": "info",
+          "text": "{lang:entity.kuvalich.kuva_slave}不會來找你。有了玄骸以後，解密進度只能從它身上拿：每次解密失敗（處決時卡沒放滿也算），給的進度都是奴僕的 <t>{cfg:kuva_lich.masterPotionMultiplier|x}</t>。"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.thrallSquadEnabled",
+            "!cfg:kuva_lich.mercyEnabled"
+          ],
+          "style": "info",
+          "text": "{lang:entity.kuvalich.kuva_slave}不會來找你。有了玄骸以後，解密進度只能從它身上拿：卡沒放滿時拿下它，或者解密失敗，每次給的進度都是奴僕的 <t>{cfg:kuva_lich.masterPotionMultiplier|x}</t>。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "延伸檔案",
+          "text": "[[requiem/decryption]] · [[enemies/kuva_slave]] · [[requiem/requiem_items]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_3_lich",
+      "title": "第 3 章 · 討伐玄骸",
+      "icon": "kuvalich:requiem_gate",
+      "summary": "擺好答案，終結你的玄骸",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "把我打跪下不難，朋友。讓我再也站不起來，你還不配。",
+          "if": "cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "讓我倒下不難，朋友。倒得算數，你還不配。",
+          "if": "!cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "p",
+          "text": "<em>任務目標</em>：把三張安魂卡按你猜的順序放進{item:kuvalich:requiem_gate}，等你的{lang:entity.kuvalich.kuva_master}找上門，再按卡序終結它，順序全對就是<g>解密成功</g>。這一回，是它來找你，Tenno。"
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_master",
+          "height": 80
+        },
+        {
+          "type": "h",
+          "text": "行動"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>湊齊三張卡</em>：答案裏的三種卡必須真正拿到手，挖礦會隨機掉，也可以造一台{item:kuvalich:requiem_recast}，用任意 3 張卡換 1 張隨機卡。造它會用掉一台滅骸之扉，造完再補一台。",
+            "<em>擺卡</em>：打開滅骸之扉，把卡放進上排三格，從左到右是第 1、2、3 位，關上界面自動儲存。",
+            "<em>等它上門</em>：怒氣滿了以後約 <t>{cfg:kuva_lich.lichArrivalDelayMinSeconds}</t> ~ <t>{cfg:kuva_lich.lichArrivalDelayMaxSeconds}</t> 秒，它先發來一段通訊，再在你附近看不見的地方現身，屏幕上方隨之出現它的 Boss 條。",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "<em>不想等</em>：用{item:kuvalich:requiem_ultimatum}直接召來它，不用等怒氣，也不看冷卻。還沒有玄骸、它已經在路上或就在附近，或者你在它去不了的維度、難度是和平時，通牒不會用掉。通牒只在解密成功時有 <t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> 的概率掉落。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>處決</em>：受到致命一擊時它不會死，而是倒地 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒。走到 <t>{cfg:kuva_lich.mercyReach}</t> 格內看着它，出現「{lang:kuvalich.mercy.prompt.lich}」時按<t>{lang:key.kuvalich.mercy}</t>鍵（預設 <t>X</t>）。致命一擊誰打的都行，處決只能你來。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>擊殺</em>：它倒下的那一刻按你的卡核對，最後一擊誰打的都行，但你得在它 <t>64</t> 格以內。"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "結果怎麼判"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "它的血分三段，每打空一段就倒地一次，你要處決它三次：第 1 次捅 1 刀、核第 1 位，第 2 次捅 2 刀、核前 2 位，第 3 次捅 3 刀、核完整的答案。屏幕底部的三格隨刀亮起，判錯的那一格會變紅；<b>空着的格子也算錯</b>。前兩次刀刀都對，它會掙開你、帶着下一段滿血站起來接着打。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "情況",
+            "結果"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "沒放滿 3 張",
+                "照樣逐刀判，空着的格子算錯：判到第一個空格就是<b>解密失敗</b>（一張沒裝就是第 1 次的第一刀錯），和下面「放滿但有錯」一樣"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "沒放滿 3 張",
+                "不算挑戰，只獲得解密進度；之後它照樣會再來"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "放滿，順序全對",
+                "<g>解密成功</g>，這一輪清零。你再決定[[enemies/lich_convert|感化還是消滅]]它：消滅領取下一章講的獎勵，感化則收為盟友"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.convertEnabled",
+              "cells": [
+                "放滿，順序全對",
+                "<g>解密成功</g>：它被徹底終結，領取下一章講的獎勵，這一輪清零"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "放滿但有錯",
+                "<b>解密失敗</b>：判錯的那一刀讓它掙脱逃走，玄骸等級 +1，卡不扣耐久，照樣獲得進度"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "放滿但有錯",
+                "<b>解密失敗</b>：玄骸等級 +1，卡不扣耐久，照樣獲得進度；之後它還會再來"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "倒地後沒人處決",
+                "<t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒一到，這一段血回滿、它站起來接着打；連着 <t>3</t> 次沒人處決它才逃走，什麼都不給，也不算失敗"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.increaseDamage>0",
+              "cells": [
+                "玄骸每升一級：赤毒敵人打你",
+                "<b>+{cfg:kuva_lich.increaseDamage|pct}</b>，只算奴僕和玄骸，別的傷害不受影響"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.reducedDamage>0",
+              "cells": [
+                "玄骸每升一級：你打赤毒敵人",
+                "<b>-{cfg:kuva_lich.reducedDamage|pct}</b>，最多削減 99.9%，打別的目標不受影響"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "怒氣與去留"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.lichRageOnlineMinutes>0",
+              "cells": [
+                "隨時間漲",
+                "只靠在線時間，<t>{cfg:kuva_lich.lichRageOnlineMinutes}</t> 分鐘從空漲到滿"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls",
+                "cfg:kuva_lich.lichRagePerThrallExecution>0"
+              ],
+              "cells": [
+                "每處決一隻奴僕",
+                "怒氣 +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+              ]
+            },
+            {
+              "if": [
+                "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+                "cfg:kuva_lich.lichRagePerThrallExecution>0"
+              ],
+              "cells": [
+                "每親手殺死一隻奴僕",
+                "怒氣 +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerProgressPoint>0",
+              "cells": [
+                "每 1 點解密進度",
+                "怒氣 +<t>{cfg:kuva_lich.lichRagePerProgressPoint|pct}</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerClueRevealed>0",
+              "cells": [
+                "每揭示一張新答案卡",
+                "怒氣 +<t>{cfg:kuva_lich.lichRagePerClueRevealed|pct}</t>"
+              ]
+            },
+            [
+              "它會等你的時候",
+              "怒氣滿了，但你在它去不了的維度、難度是和平，或者正在睡覺、騎乘"
+            ],
+            {
+              "if": "!cfg:kuva_lich.lichHuntCreative",
+              "cells": [
+                "創造或旁觀模式",
+                "它不會來"
+              ]
+            },
+            [
+              "它會離開的時候",
+              "你跑出 <t>{cfg:kuva_lich.lichLeashDistance}</t> 格、換了維度、下線或死亡"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichIdleDepartSeconds>0",
+              "cells": [
+                "久不交手",
+                "<t>{cfg:kuva_lich.lichIdleDepartSeconds}</t> 秒裏它沒和你交過手，也沒捱過任何人的打，它也會走"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichCooldownMinutes>0",
+              "cells": [
+                "每次遭遇結束",
+                "怒氣清零，至少 <t>{cfg:kuva_lich.lichCooldownMinutes}</t> 分鐘後才會再來"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichCooldownMinutes>0",
+              "cells": [
+                "每次遭遇結束",
+                "怒氣清零，重新攢滿就會再來"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "猜錯了怎麼試"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "失敗也是情報。判錯時聊天欄會寫明錯在第幾刀：第一刀就錯，説明第 1 位不對；第一刀對、第二刀錯，説明第 1 位對、第 2 位不對，以此類推。最近 5 次的結果都記在{lang:key.kuvalich.lich_archive}的處決記錄裏。"
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "失敗也是情報。失敗時聊天欄會提示，第 1 位對了説一句，第 1、2 位都對再多説一句，<w>沒有提示，就是第 1 位錯了</w>。最近 5 次的結果都記在{lang:key.kuvalich.lich_archive}的處決記錄裏。"
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "三張卡都揭示後，先隨便排一次，第 1 位對了就對調後兩張，第 1 位不對就換一張到第 1 位，這樣<em>最多失敗 3 次，第 4 次必中</em>。讓它笑，笑到你把答案擺對的那一刻。"
+        },
+        {
+          "type": "h",
+          "text": "交戰要點"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>帶兩三種輸出</em>：近戰、弓弩、法術輪換着用。同一類傷害連着打，它對這一類的抗性會越來越高，身上閃出的六邊形護壁越密，説明它適應得越多。",
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "<em>弓弩優先</em>：箭矢對赤毒敵人的傷害 ×1.25，射中處會炸開一圈金色裂紋；其他彈射物和法術只有 ×0.75。"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "<em>先看性格和弱點</em>：每隻玄骸誕生時就定下了性格、弱點和抗性。打開{lang:key.kuvalich.lich_archive}看名字下面的性格和「{lang:kuvalich.archive.attr.weakness}」「{lang:kuvalich.archive.attr.resistance}」幾行：活潑的血薄、越打越兇，要速戰速決；理性的血厚、適應快，要多換幾種傷害。弱點那類傷害 ×1.25~1.40，挑它怕的打。"
+            },
+            "<em>寵物留在家裏</em>：玄骸每次出手都會波及周圍好幾格內的其他生物，寵物和隊友都會捱打。",
+            "<em>選安全場地</em>：收尾時<b>遠離巖漿和虛空</b>，獎勵會掉在它倒下的地方。",
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "<em>速戰速決</em>：交戰期間它的傷害每秒 +<t>{cfg:kuva_lich.battleBoost|pct}</t>，拖得越久打得越疼，它身上的赤毒紋路也越亮。"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "style": "info",
+          "title": "處決鍵",
+          "text": "<t>{lang:key.kuvalich.mercy}</t>鍵預設是 <t>X</t>，和星際戰甲一樣。X 在原版（創造模式的「載入快捷欄」）和不少模組裏另有用處，「按鍵控制」裏會標紅，但不會打架：只有出現處決提示、或者正在處決時按 X 才算憐憫之擊，這一下不會同時觸發同鍵的別的功能；別的時候 X 照舊是原來的用途，不用改鍵。"
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "style": "warn",
+          "title": "兩處陷阱",
+          "text": "① 生成蛋或 <t>/summon</t> 召出來的玄骸不是你的：它不會倒地，打死它<b>什麼都不給</b>，不判定、不給進度。② 處決時空着的格子算錯：取出一張卡躲不過判定，沒放滿照樣是一次解密失敗。"
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "style": "warn",
+          "title": "兩處陷阱",
+          "text": "① 生成蛋或 <t>/summon</t> 召出來的玄骸不是你的：它不會倒地，打死它<b>什麼都不給</b>，不判定、不給進度。② 沒把握時，先取出一張卡，沒放滿時拿下它只加進度，不算失敗。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "延伸檔案",
+          "text": "[[requiem/requiem_gate]] · [[requiem/decrypt_failure]] · [[enemies/kuva_master]] · [[enemies/lich_tactics]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_4_rewards",
+      "title": "第 4 章 · 領獎與造方塊",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "領獎、認識赤毒武器、建造功能方塊",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "有貨入庫，指揮官！玄骸留下的每一件，Ordis 都想<x>連它本身--連它一起拆開--塞進貨艙--</x>咳，都會清點歸檔。"
+        },
+        {
+          "type": "p",
+          "text": "<em>任務目標</em>：領齊解密成功的獎勵，認識你的第一把赤毒武器，再用{item:kuvalich:lich_reliquary}造出{item:kuvalich:requiem_evolve}。玄骸之遺每輪只掉一個，Tenno，用在哪裏先想清楚。"
+        },
+        {
+          "type": "h",
+          "text": "任務獎勵"
+        },
+        {
+          "type": "table",
+          "header": [
+            "獎勵",
+            "數量"
+          ],
+          "widths": [
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "赤毒武器",
+              "1 把，就是玄骸手裏那一把（13 種之一），等級、元素在幼體倒地時就亮出來了"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1 個"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "<t>{cfg:kuva_lich.masterKuvaMinAmount}~{cfg:kuva_lich.masterKuvaMaxAmount}</t> 個"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>{cfg:kuva_lich.masterRivenSliverMinAmount}~{cfg:kuva_lich.masterRivenSliverMaxAmount}</t> 個"
+            ],
+            [
+              "高級模組",
+              "1 張，有 <t>{cfg:kuva_lich.masterPrimeModuleChance|pctv}</t> 是 Prime，其餘是裂罅"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "有 <t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> 概率掉 1 個，留着，下一隻玄骸誕生後右鍵召它來"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "{item:kuvalich:ephemera}",
+                "玄骸帶着幻紋時得到 1 件，裝進戰甲軍械庫的幻紋格顯示"
+              ]
+            },
+            [
+              "沒用壞的安魂卡",
+              "留在滅骸之扉上接着用，每張卡能撐過 3 次成功"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance>0",
+                "cfg:kuva_lich.maxConfiscatedItems>0"
+              ],
+              "cells": [
+                "被沒收的物品",
+                "一件不少地還給你"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "獎勵不會掉在地上：它們先記入<hl>待領取</hl>，再自動放進你的背包。背包滿了就先騰出空位，見[[requiem/pending_items]]。"
+        },
+        {
+          "type": "h",
+          "text": "揭示模組"
+        },
+        {
+          "type": "p",
+          "text": "掉落的模組是<t>未揭示</t>的，看不到詞條。拿在<em>主手</em>右鍵，它會變成一張具體的模組掉在你腳下，撿起來。"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.confiscationChance>0",
+            "cfg:kuva_lich.maxConfiscatedItems>0"
+          ],
+          "text": "趁這一輪剛開始，把模組揭示了。下一隻玄骸誕生以前，撿東西不會被沒收。"
+        },
+        {
+          "type": "h",
+          "text": "認識赤毒武器"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "武器等級",
+              "物品名下方那行末尾的數字，決定攻擊、攻速和被動的強弱"
+            ],
+            [
+              "自帶元素",
+              "從 7 種中隨機一種，元素傷害 = 武器等級 %"
+            ],
+            [
+              "開光",
+              "生來就開過光，能直接裝模組"
+            ],
+            [
+              "面板",
+              "滑鼠懸停查看，按住 SHIFT、CTRL、ALT 切換不同檢視"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "等級越打越高，舊武器留着",
+          "text": "新角色的武器等級範圍是 <t>{cfg:kuva_lich.baseMinimumLevel}~{cfg:kuva_lich.baseMaximumLevel}</t> 級，第一把赤毒武器就在這個範圍裏隨機，之後每成功一次，範圍上調一次，直到封頂。舊武器留着當融合材料，用法見第 9 章。"
+        },
+        {
+          "type": "h",
+          "text": "造功能方塊"
+        },
+        {
+          "type": "p",
+          "text": "五個功能方塊一環扣一環：{item:kuvalich:requiem_gate}、{item:kuvalich:requiem_recast}、{item:kuvalich:requiem_evolve}依次往下，兩個軍械庫都從安魂之融造起。除了第一個，每造一個都要<w>消耗前一個方塊</w>，後三個還要{item:kuvalich:lich_reliquary}，所以直到現在才造得出來。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "方塊",
+            "除上一級方塊外還需要",
+            "用途"
+          ],
+          "widths": [
+            4,
+            5,
+            4
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:requiem_gate}",
+              "{item:kuvalich:requiem_gem} ×5、黑曜石 ×4",
+              "擺放答案卡"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "{item:kuvalich:requiem_gem} ×5、黑曜石 ×3",
+              "三合一、分解模組"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "{item:kuvalich:requiem_gem} ×4、{item:kuvalich:lich_reliquary}、黑曜石 ×3",
+              "開光、融合、塑形、重洗裂罅"
+            ],
+            [
+              "{item:kuvalich:requiem_weapon_table}",
+              "{item:kuvalich:kuva} ×4、{item:kuvalich:lich_reliquary}、黑曜石 ×3",
+              "給武器裝模組"
+            ],
+            [
+              "{item:kuvalich:requiem_warframe_table}",
+              "{item:kuvalich:riven_sliver} ×4、{item:kuvalich:lich_reliquary}、黑曜石 ×3",
+              "給你自己裝模組"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_evolve"
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "第一個玄骸之遺，先造安魂之融",
+          "text": "全套五個方塊要 <t>5</t> 個玄骸之遺，每次成功只掉 1 個。先造安魂之融，開光和大部分強化都在它裏面做。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "兩處陷阱",
+          "text": "① 造下一級會消耗上一級，比如造軍械庫會用掉安魂之融，想兩台都留着，就再造一台安魂之融。② 拆功能方塊要用<em>鑽石鎬或更好的鎬</em>，用別的工具挖，方塊會直接消失。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "延伸檔案",
+          "text": "[[weapons/kuva_weapons]] · [[weapons/weapon_level]] · [[weapons/weapon_panel]] · [[enemies/kuva_master]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_5_modules",
+      "title": "第 5 章 · 裝模組",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "揭示、安裝、升級模組",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "沒有哪張卡能獨自扛下這場獵殺，Tenno，它們要彼此成全。"
+        },
+        {
+          "type": "p",
+          "text": "<em>任務目標</em>：把模組裝到赤毒武器上，學會升級模組、處理多餘的模組。八個模組格，裝什麼由你定。"
+        },
+        {
+          "type": "p",
+          "text": "模組是可插拔的強化卡，每張帶幾條<t>詞條</t>，比如「+120% {lang:kuvaweapon.item_attribute_type.meleeDamage}」。裝上不消耗，隨時能拆，搭配不對就換掉。"
+        },
+        {
+          "type": "h",
+          "text": "怎麼裝"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "未揭示的模組先拿在<em>主手</em>右鍵揭示。",
+            "打開{item:kuvalich:requiem_weapon_table}，把赤毒武器放進下方的武器格，上方 8 個模組格就能用了。",
+            "模組放進空格就是裝上，拿出來就是卸下，<g>不消耗任何東西</g>，在背包裏按 Shift + 左鍵，它會自動放進可用的格子。",
+            "取走武器，模組就寫在了武器上，帶到哪裏都生效。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "裝不上？"
+        },
+        {
+          "type": "list",
+          "items": [
+            "同一種模組只能裝一張，普通版和 Prime 版算同一種。",
+            "加成同一種屬性的不同模組也可能互斥，拿起模組時，衝突的格子會閃紅光。",
+            "每件裝備最多 1 張裂罅模組。",
+            "武器模組和戰甲模組裝不進對方的軍械庫。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "品質與來源"
+        },
+        {
+          "type": "table",
+          "header": [
+            "品質",
+            "從哪來"
+          ],
+          "widths": [
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "<c:CD7F32>青銅</c> / <c:C0C0C0>白銀</c> / <c:FFD700>黃金</c>",
+              "安魂礦石和赤毒奴僕隨機掉落"
+            ],
+            [
+              "<c:55FFFF>Prime</c> / <c:FF55FF>裂罅</c>",
+              "每次解密成功必定掉落 1 張"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.moduleWeaponRatio<100",
+          "text": "掉出的模組裏有 <t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> 是武器模組，其餘是第 7 章講的戰甲模組。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "升級模組"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "模組分等級，效果 = 滿級數值 × 等級 ÷ <t>{cfg:kuva_lich.moduleMaxLevel}</t>，新揭示的卡通常只有 1 級，效果是滿級的 1/{cfg:kuva_lich.moduleMaxLevel}。"
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "items": [
+            "打開{item:kuvalich:requiem_evolve}，左格放一張模組，中格放{item:kuvalich:endo}。",
+            "右格出現升了 1 級的卡，<g>取走它時才扣內融核心</g>。",
+            "一次只升 1 級，要接着升，就把新卡放回左格。"
+          ]
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.endoDropChance>0",
+              "cells": [
+                "開光武器殺怪",
+                "有 <t>{cfg:kuva_lich.endoDropChance|pctv}</t> 概率掉落 {cfg:kuva_lich.endoDropMinAmount}~{cfg:kuva_lich.endoDropMaxAmount} 個內融核心"
+              ]
+            },
+            {
+              "if": "cfg:ore_gen.experienceOreVeinCount",
+              "cells": [
+                "挖經驗礦石",
+                "有 50% 概率掉落 1~2 個"
+              ]
+            },
+            [
+              "分解模組",
+              "在{item:kuvalich:requiem_recast}裏只放一張模組"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "模組沒有等級，一拿到就是滿效果。"
+        },
+        {
+          "type": "h",
+          "text": "多餘的模組"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>三合一</em>：在{item:kuvalich:requiem_recast}裏放 3 張同品質的青銅、白銀或黃金武器模組，換 1 張同品質的未揭示模組。",
+            {
+              "if": "cfg:kuva_lich.enableWarframeModuleRecast",
+              "text": "戰甲模組也能三合一，只是不能和武器模組混放。"
+            },
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "<em>分解</em>：只放 1 張模組，換成{item:kuvalich:endo}，品質和等級越高，換得越多。"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "在兩個軍械庫裏按 <t>Tab</t> 打開模組圖鑑，能查到裂罅以外所有模組的滿級數值。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "模組只在主手拿着開過光的物品時起作用。赤毒武器天生開過光，其它武器怎麼開光，見下一章。"
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "style": "bad",
+          "title": "別塞滿 1 級卡",
+          "text": "1 級卡只有滿級效果的 1/{cfg:kuva_lich.moduleMaxLevel}。別拿一堆 1 級卡湊滿八格，先用內融核心把兩三張核心模組練高。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "延伸檔案",
+          "text": "[[modules/module_overview]] · [[modules/module_rarity]] · [[modules/module_level]] · [[weapons/requiem_recast]] · [[modules/module_codex]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_6_consecrate",
+      "title": "第 6 章 · 開光與塑形",
+      "icon": "kuvalich:forma",
+      "summary": "讓任何武器都能裝模組",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "一件兵器能走多遠，不看它出身哪裏，看誰在握着它。"
+        },
+        {
+          "type": "p",
+          "text": "<em>任務目標</em>：給原版或其它模組的武器<t>開光</t>，讓它也能裝模組，面板不滿意時再用{item:kuvalich:forma}重洗。挑定要長期用的那一把，再動手。"
+        },
+        {
+          "type": "h",
+          "text": "開光"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "打開{item:kuvalich:requiem_evolve}，左格放一件<em>單個</em>的劍、斧、弓、弩等物品，中格放{item:kuvalich:riven_sliver}。",
+            "碎塊立刻扣掉 1 個，右格出現開過光的物品，多了一套隨機的<t>面板</t>。",
+            "拿到{item:kuvalich:requiem_weapon_table}裏，像赤毒武器一樣裝模組。"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "面板有{lang:kuvalich.attr.short.damage}、{lang:kuvalich.attr.short.criticalStrikeProbability}、{lang:kuvalich.attr.short.criticalStrikeMultiplier}和{lang:kuvalich.attr.short.triggerChance}四項，{lang:kuvalich.attr.short.damage}低於 100% 時按平方算，80% 實際只有 64%。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "開光並裝模組後放在",
+            "借給主手武器的加成比例"
+          ],
+          "widths": [
+            4,
+            4
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.enableOffhandModule",
+              "cells": [
+                "副手",
+                "{cfg:kuva_lich.offhandEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableHelmetModule",
+              "cells": [
+                "頭盔",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableChestplateModule",
+              "cells": [
+                "胸甲",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableLeggingsModule",
+              "cells": [
+                "護腿",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableBootsModule",
+              "cells": [
+                "靴子",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "mod:baubles",
+                "cfg:kuva_lich.enableCuriosModule"
+              ],
+              "cells": [
+                "飾品欄",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "塑形塊：重洗面板"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "合成{item:kuvalich:forma}，一次產出 3 個，配方見下。",
+            "在安魂之融的左格放已開光的<em>非赤毒</em>武器，中格放塑形塊。",
+            "塑形塊立刻扣掉 1 個，洗好的武器出現在右格，已裝的模組原樣保留，不滿意就再洗。"
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:forma"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "style": "warn",
+          "title": "洗面板可能鎖定",
+          "text": "洗之前想好在哪一步收手。每洗一次，都有 <t>{cfg:kuva_lich.formaLockChance|pctv}</t> 的概率把這把武器<b>永久鎖定</b>，之後普通塑形塊再也洗不動它，只有創造模式物品欄裏的{item:kuvalich:shadow_forma}能解鎖。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "兩處陷阱",
+          "text": "① 赤毒武器的面板是固定的，塑形塊和裂罅碎塊對它都沒用。② 開過光的物品不能再開光，想換面板只能用塑形塊。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "指揮官，檔案裏的 Forma（福馬）能改變裝備上 MOD 槽的極性，代價是那件裝備的等級歸零，一切從頭練起。到了這裏，名字借了過來，用途換成了重洗面板。"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+            "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+          ],
+          "style": "info",
+          "title": "延伸檔案",
+          "text": "[[weapons/requiem_evolve]] · [[weapons/forma]] · [[modules/multi_slot]]"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.enableOffhandModule",
+            "!cfg:kuva_lich.enableHelmetModule",
+            "!cfg:kuva_lich.enableChestplateModule",
+            "!cfg:kuva_lich.enableLeggingsModule",
+            "!cfg:kuva_lich.enableBootsModule",
+            "!cfg:kuva_lich.enableCuriosModule||!mod:baubles"
+          ],
+          "style": "info",
+          "title": "延伸檔案",
+          "text": "[[weapons/requiem_evolve]] · [[weapons/forma]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_7_warframe",
+      "title": "第 7 章 · 戰甲模組",
+      "icon": "kuvalich:requiem_warframe_table",
+      "summary": "給你自己裝模組，始終生效",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Tenno，你的力量不聽命於旁人，它只認你。"
+        },
+        {
+          "type": "p",
+          "text": "<em>任務目標</em>：造出{item:kuvalich:requiem_warframe_table}，給<em>你自己</em>裝上戰甲模組，它們始終生效，不用手持任何東西，也不必穿盔甲。這些模組裝在你身上，死亡也帶不走。"
+        },
+        {
+          "type": "p",
+          "text": "這裏的「戰甲」就是你本人，Tenno。戰甲模組和武器模組都裝不進對方的軍械庫，放之前認清是哪一台。"
+        },
+        {
+          "type": "h",
+          "text": "行動"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "造戰甲軍械庫要{item:kuvalich:requiem_evolve}、{item:kuvalich:riven_sliver} ×4、{item:kuvalich:lich_reliquary}和黑曜石 ×3，<w>會用掉一台安魂之融</w>。",
+            "右鍵打開，上面兩排共 8 格就是你的戰甲模組槽。",
+            "模組放進去立刻生效，取出來立刻失效。"
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.moduleWeaponRatio<100",
+          "text": "戰甲模組和武器模組來源相同，礦石、奴僕和玄骸掉的模組裏有 <t>{cfg:kuva_lich.moduleWeaponRatio|mul:-1|add:100|pctv}</t> 是戰甲模組。"
+        },
+        {
+          "type": "h",
+          "text": "任務獎勵"
+        },
+        {
+          "type": "list",
+          "items": [
+            "提供生命、護甲、移速、抗性、挖掘速度等常駐加成，八張卡上的同名詞條大多直接相加。",
+            "模組記在你身上，換一台軍械庫打開，看到的還是你那一套，死亡也不會掉。",
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "<em>護盾</em>：堆{lang:kuvaweapon.warframe_attribute_type.shield}能獲得黃心，捱打時先扣黃心，受傷或打中別人後，只要護盾沒被打空，約 10 秒後開始自行恢復。"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "兩處陷阱",
+          "text": "① {lang:kuvaweapon.warframe_attribute_type.armor}放大的是你<em>已有</em>的護甲，沒穿盔甲時再高也是 0。② {lang:kuvaweapon.warframe_attribute_type.health}、{lang:kuvaweapon.warframe_attribute_type.armor}、{lang:kuvaweapon.warframe_attribute_type.sprintSpeed}等幾項按 10% 一檔向下取整，+25% 實際只有 +20%。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "在始源星系，Tenno 操控的「戰甲」是一具生物機械戰鬥裝甲。Ordis 向來頗欣賞這些裝甲的做工。戰甲和武器各有自己的 MOD 槽。到了這裏，「戰甲」換成了指揮官本人。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "延伸檔案",
+          "text": "[[warframe/warframe_table]] · [[warframe/warframe_module]] · [[warframe/shield]] · [[reference/warframe_attr_survival]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_8_combat",
+      "title": "第 8 章 · 戰鬥進階",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "暴擊、元素、疊層、剋制",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "停手的那一刻起，你攢下的就開始流失。"
+        },
+        {
+          "type": "p",
+          "text": "<em>任務目標</em>：看懂模組上最常見的暴擊、元素、擊殺疊層和剋制幾類詞條，知道該往武器上堆什麼。往上堆之前，先弄清每一類怎麼算，Tenno。"
+        },
+        {
+          "type": "p",
+          "text": "武器模組的這些效果，只在主手拿着<t>開光</t>武器時生效，沒開光的武器照原版計算。"
+        },
+        {
+          "type": "h",
+          "text": "暴擊"
+        },
+        {
+          "type": "list",
+          "items": [
+            "超過 100% 的暴擊幾率不會浪費，它讓暴擊<em>升檔</em>，依次是<c:FFFF55>黃</c> ×M、<c:FFAA00>橙</c> ×2M、<c:FF5555>紅</c> ×3M，M 是暴擊倍率。",
+            "超過 300% 之後再高也沒有額外收益。",
+            "近戰<em>蓄滿力</em>再出手，沒蓄滿時，暴擊幾率按蓄力比例打折，傷害折得更多，蓄一半力出手只剩滿蓄力的約<w>五分之一</w>。",
+            "暴擊只乘物理部分，元素傷害不吃暴擊。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "元素"
+        },
+        {
+          "type": "list",
+          "items": [
+            "元素詞條會給每一下攻擊附加元素傷害，<t>觸發</t>時還會給目標掛上對應的狀態效果。",
+            "兩種基礎元素會合成複合元素，例如{lang:kuvaweapon.type.fire} + {lang:kuvaweapon.type.poison} = {lang:kuvaweapon.type.gas}，哪兩種合成，看它們在模組槽裏的先後順序。",
+            "赤毒武器自帶一種元素，普通武器則要靠元素模組。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "擊殺疊層"
+        },
+        {
+          "type": "p",
+          "text": "名字裏帶「擊殺時獲取」的詞條，每擊殺一個生物疊 1 層，沒有新的擊殺就逐層掉落，武器每 <t>{cfg:kuva_lich.weaponStackDecayTicks|sec}</t>、戰甲每 <t>{cfg:kuva_lich.warframeStackDecayTicks|sec}</t> 掉一層。戰甲模組上的疊層不挑武器，用沒開光的武器擊殺也算。"
+        },
+        {
+          "type": "h",
+          "text": "剋制"
+        },
+        {
+          "type": "p",
+          "text": "剋制詞條讓你對某一類生物多打傷害，常被叫作「歧視」。奴僕和玄骸都屬於<t>亡靈</t>，對付它們，就堆{lang:item.module.bane_of_undead}。"
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.enableDamageNumbers",
+          "style": "info",
+          "title": "傷害數字",
+          "text": "打中時飄出的數字是目標實際掉的血，白色是沒暴擊，<c:F8FA2E>黃</c>、<c:E8833A>橙</c>、<c:E6131E>紅</c>是三檔暴擊，見[[combat/damage_numbers]]。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "兩處陷阱",
+          "text": "① 武器本身一個元素都沒有，觸發幾率再高也不會觸發。② 被元素持續傷害、電擊或爆炸補死的怪不算你的擊殺，不疊層。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "延伸檔案",
+          "text": "[[combat/damage]] · [[combat/crit]] · [[combat/elements]] · [[combat/element_status]] · [[combat/kill_stack]] · [[combat/bane]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_guns",
+      "title": "擴展章 · TACZ 槍械",
+      "icon": "kuvalich:riven_sliver",
+      "summary": "讓 TACZ 的槍用上模組",
+      "if": "mod:tacz",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "火器入艙。Ordis 已在軍械賬目上另起一欄，連擦拭油都分好了型號。"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "text": "<em>任務目標</em>：給 TACZ 的槍開光、裝上模組，手頭有多餘的{item:kuvalich:lich_reliquary}時，還能永久強化一把槍。槍的規矩和刀劍不全一樣，別照搬刀劍那一套。"
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.taczGunEnhanceEnable",
+          "text": "<em>任務目標</em>：給 TACZ 的槍開光、裝上模組。槍的規矩和刀劍不全一樣，別照搬刀劍那一套。"
+        },
+        {
+          "type": "h",
+          "text": "行動"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "在{item:kuvalich:requiem_evolve}的左格放單獨一把槍，中格放{item:kuvalich:riven_sliver}，得到開過光的槍。",
+            "把它放進{item:kuvalich:requiem_weapon_table}裝模組，最多裝 8 張。",
+            "主手拿槍開火，模組效果立刻生效。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "哪些詞條對槍有用"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<g>有用</g>：遠程傷害、遠程暴擊、元素、觸發、剋制、擊殺疊層，以及一組槍械專屬詞條。",
+            "<b>開槍無效</b>：近戰類詞條，子彈命中不算近戰。"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "text": "女皇之力：永久強化"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "items": [
+            "安魂之融左格放槍，中格放{item:kuvalich:lich_reliquary}，每消耗 1 個，這把槍的原始傷害永久 +<t>{cfg:kuva_lich.taczGunEnhancePercent|round:4|pct}</t>。",
+            "強化不用開光，任何 TACZ 槍都行，要再強化就把槍放回左格。",
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceMaxCount>0",
+              "text": "每把槍最多強化 <t>{cfg:kuva_lich.taczGunEnhanceMaxCount}</t> 次。"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "先開光，再開火。沒開過光的槍拿不到任何模組效果，副手、盔甲上的模組加成也夠不着它。"
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "style": "info",
+          "title": "延伸檔案",
+          "text": "[[tacz/tacz_overview]] · [[tacz/tacz_gun_attributes]] · [[tacz/tacz_enhance]]"
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.taczGunEnhanceEnable",
+          "style": "info",
+          "title": "延伸檔案",
+          "text": "[[tacz/tacz_overview]] · [[tacz/tacz_gun_attributes]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_9_endgame",
+      "title": "第 9 章 · 循環與後期",
+      "icon": "kuvalich:item_riven_module",
+      "summary": "一輪輪變強，等級、融合與裂罅",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "倒下一個，還有下一個，Tenno。女皇座下，從不缺我們。"
+        },
+        {
+          "type": "p",
+          "text": "<em>任務目標</em>：瞭解一輪解密之後還能追求什麼，比如更高等級的赤毒武器、武器融合，以及洗出好詞條的裂罅模組。舊武器、舊卡都別急着扔，Tenno，往後都用得上。"
+        },
+        {
+          "type": "h",
+          "text": "每一輪的變化"
+        },
+        {
+          "type": "list",
+          "items": [
+            "成功後這隻玄骸徹底消散，解密進度和答案全部清空，玄骸等級回到 1 級。下一輪的答案重新隨機，等下一隻{lang:entity.kuvalich.kuva_larvling}出現、了結它，新的玄骸隨之誕生。",
+            "你的武器等級範圍上下限各提高同一個隨機值，這個值在 <t>{cfg:kuva_lich.minimumLevelCapIncrease}</t>~<t>{cfg:kuva_lich.maximumLevelCapIncrease}</t> 級之間，之後掉落的赤毒武器更強。",
+            "範圍設有封頂，下限最高 <t>{cfg:kuva_lich.minimumLevel}</t>，上限最高 <t>{cfg:kuva_lich.maximumLevel}</t>，再往上只能靠融合。",
+            "每張安魂卡能撐過 3 次成功，舊卡放進{item:kuvalich:requiem_recast}，3 張換 1 張新卡。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "融合赤毒武器"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "在{item:kuvalich:requiem_evolve}的左格放主力武器，中格放另一把赤毒武器，兩把種類可以不同。",
+            "取走右格的結果，兩把就合成了一把。"
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "新等級 = 向下取整[ 兩把中較高的等級 × {cfg:kuva_lich.upgradeMultiplier|add:1} ]，最高 {cfg:kuva_lich.upgradeLimit}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "結果保留<em>左格</em>那把的種類、面板和模組。",
+            "<w>元素會換成中格那把的</w>，想給主力武器換元素，就把帶着目標元素的武器放進中格。",
+            "中格那把會連同身上的模組一起消失，好模組先拆下來。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "裂罅模組：重洗詞條"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "把已揭示的裂罅模組放進安魂之融的左格，中格放足量的{item:kuvalich:kuva}，卡面上寫着這次要幾個。",
+            "右格立刻出現新詞條的卡，<w>這一次的赤毒這時就已經付掉</w>。每出現一次預覽就付一次，之後再改動中格的赤毒數量，會重新預覽，再付一次。",
+            "想要新詞條就取走它，想留舊詞條就拿回原卡，付掉的赤毒不退，每洗一次都有成本。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "據飛船檔案，裂罅 MOD 的詞條完全隨機，可以花赤毒反覆「循環」重洗。一把武器的傾向性點數越多，説明它越少有人問津，裂罅數值反倒越高。"
+        },
+        {
+          "type": "h",
+          "text": "還能從哪變強"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "按第 5 章的方法把核心模組練到滿級。"
+            },
+            "附上專屬附魔，劍用{lang:enchantment.kuvalich.lethal}、{lang:enchantment.kuvalich.first_strike}，盔甲用{lang:enchantment.kuvalich.escort}、{lang:enchantment.kuvalich.death_resistance}，工具用{lang:enchantment.kuvalich.experience_collector}。",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "戰甲詞條「{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}」讓打怪多掉東西。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier>0"
+              ],
+              "text": "戰甲詞條「{lang:kuvaweapon.warframe_attribute_type.oreDropMultiplier}」讓挖礦多掉東西。"
+            },
+            "{item:kuvalich:machete}拿在主手擊殺動物或怪物，每堆掉落隨機變成 1~3 倍。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "延伸檔案",
+          "text": "[[weapons/weapon_level]] · [[weapons/requiem_evolve]] · [[modules/riven_module]] · [[world/enchantments]] · [[world/loot]] · [[reference]]"
+        },
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "凡是帶着赤毒的，終究要倒在你手裏。"
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "title": "材料速查",
+      "icon": "kuvalich:requiem_gem",
+      "summary": "每種材料從哪來、拿去幹什麼",
+      "items": [
+        "kuvalich:kuva",
+        "kuvalich:riven_sliver"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "材料不多，用途卻容易記混。表是 Ordis 按來源和用途排的，<x>赤--</x>赤毒那一行反覆核對過，請放心，指揮官。點連結看細節。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:kuva",
+            "kuvalich:riven_sliver",
+            "kuvalich:requiem_gem",
+            "kuvalich:lich_reliquary",
+            "kuvalich:forma",
+            "kuvalich:shadow_forma",
+            "kuvalich:requiem_riddle",
+            "kuvalich:requiem_ultimatum",
+            "kuvalich:khra"
+          ],
+          "caption": "懸停查看物品本身的説明"
+        },
+        {
+          "type": "table",
+          "header": [
+            "材料",
+            "從哪來",
+            "幹什麼用"
+          ],
+          "widths": [
+            3,
+            5,
+            5
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva}",
+              "安魂礦石每次出 2~4 個，奴僕和解密成功也會掉",
+              "重洗裂罅模組、造武器軍械庫，冒險指南丟了，用書 + 赤毒能再合成一本。[[modules/riven_module|詳情]]"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "安魂礦石每次出 1 個，奴僕和解密成功也會掉",
+              "開光，每次消耗 1 個，也用來造戰甲軍械庫。[[weapons/requiem_evolve|詳情]]"
+            ],
+            [
+              "{item:kuvalich:requiem_gem}",
+              "<w>只有奴僕會掉</w>，吃掠奪加成",
+              "用來造滅骸之扉、安魂之鑄、安魂之融和塑形塊"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "每次解密成功掉 1 個",
+              "造安魂之融和兩個軍械庫"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.enableModuleLevelSystem",
+                "cfg:kuva_lich.endoDropChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:endo}",
+                "經驗礦石、開光武器殺怪、分解模組",
+                "給模組升級。[[modules/module_level|詳情]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableModuleLevelSystem",
+                "!cfg:kuva_lich.endoDropChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:endo}",
+                "經驗礦石、分解模組",
+                "給模組升級。[[modules/module_level|詳情]]"
+              ]
+            },
+            [
+              "{item:kuvalich:forma}",
+              "合成獲得，一次 3 個，配方見下",
+              "重洗已開光的非赤毒武器的面板。[[weapons/forma|詳情]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.formaLockEnabled",
+                "cfg:kuva_lich.formaLockChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:shadow_forma}",
+                "沒有配方，只在創造模式物品欄裏有",
+                "無視鎖定重洗面板，並解除鎖定"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.formaLockEnabled||!cfg:kuva_lich.formaLockChance>0",
+              "cells": [
+                "{item:kuvalich:shadow_forma}",
+                "沒有配方，只在創造模式物品欄裏有",
+                "和塑形塊一樣重洗面板"
+              ]
+            },
+            [
+              "{item:kuvalich:requiem_riddle}",
+              "不會掉落，只在創造模式物品欄裏有",
+              "解開第一段後，右鍵直接告訴你三張答案卡和順序"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "解密成功時有 <t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> 概率掉落",
+                "右鍵召來你自己的玄骸，不必等它攢滿怒氣；還沒有玄骸時不會用掉"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "不會掉落，只在創造模式物品欄裏有",
+                "右鍵召來你自己的玄骸，不必等它攢滿怒氣；還沒有玄骸時不會用掉"
+              ]
+            },
+            [
+              "安魂卡，共 8 種",
+              "安魂礦石，或在安魂之鑄裏 3 張換 1 張",
+              "作為解密答案，每張能撐過 3 次成功。[[requiem/requiem_cards|詳情]]"
+            ],
+            [
+              "模組",
+              "礦石和奴僕隨機掉落，解密成功必掉 1 張",
+              "揭示後裝進軍械庫。[[modules/module_overview|詳情]]"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "style": "warn",
+          "title": "安魂寶石只能靠奴僕",
+          "text": "{item:kuvalich:requiem_gem}挖礦挖不到，只有{lang:entity.kuvalich.kuva_slave}會掉，而且要處決了才掉。恕 Ordis 多嘴，這些傢伙實在不配進檔案。功能方塊一路造下來要用掉很多寶石，奴僕處決得越多越好。掉率加成看主手武器的<em>掠奪</em>，幸運沒用。"
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "style": "warn",
+          "title": "安魂寶石只能靠奴僕",
+          "text": "{item:kuvalich:requiem_gem}挖礦挖不到，只有{lang:entity.kuvalich.kuva_slave}會掉。恕 Ordis 多嘴，這些傢伙實在不配進檔案。功能方塊一路造下來要用掉很多寶石，奴僕刷得越多越好。掉率加成看主手武器的<em>掠奪</em>，幸運沒用。"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:forma"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "mod:tacz",
+            "cfg:kuva_lich.taczGunEnhanceEnable"
+          ],
+          "style": "info",
+          "title": "玄骸之遺還能強化槍",
+          "text": "把 TACZ 槍和{item:kuvalich:lich_reliquary}一起放進安魂之融，槍的原始傷害永久 +<t>{cfg:kuva_lich.taczGunEnhancePercent|pct}</t>，見[[tacz/tacz_enhance]]。"
+        },
+        {
+          "type": "p",
+          "text": "<dim>各材料的具體掉率見這一分類的最後一篇「數值速查」。</dim>"
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "常見誤區",
+      "icon": "kuvalich:requiem_riddle",
+      "summary": "新手最容易踩的坑，一次説清",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "這些錯，用不着你親身去試，Tenno。每條先寫<b>錯誤做法</b>，再説正確的理解。"
+        },
+        {
+          "type": "h",
+          "text": "挖礦與方塊"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>× 不帶附魔硬挖安魂礦石</b>：鑽石鎬約 <t>150</t> 秒才挖碎一塊，出貨率只有 <t>{cfg:kuva_lich.baseCardDropChance|pctv}</t>，幸運還會讓它更低，帶上附魔約 0.5 秒一塊，出貨率 <t>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</t>。",
+            "<b>× 用絲綢之觸挖礦</b>：安魂礦石和經驗礦石都什麼也不掉，連方塊本身都拿不到。",
+            "<b>× 用鐵鎬拆功能方塊</b>：五個功能方塊都要鑽石鎬或更好的鎬才拿得回來，用別的工具挖會直接消失，滅骸之扉、安魂之鑄和安魂之融不帶滅骸附魔時還挖得極慢。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "解密與玄骸"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>× 以為卡放進滅骸之扉就被吃掉</b>：卡只是登記在你身上，隨時能取回，換一座滅骸之扉也一樣。每張卡共 3 點耐久，只在解密成功時扣 1 點，失敗不扣。",
+            "<b>× 以為線索格的位置就是順序</b>：揭示的答案卡隨機落位，順序要自己試，{item:kuvalich:requiem_riddle}能直接給出正確順序。",
+            "<b>× 滿世界找玄骸</b>：玄骸不會在野外刷出來。你了結一隻{lang:entity.kuvalich.kuva_larvling}時，屬於你的那一隻就誕生了，等它的怒氣攢滿，它會自己找上門。它什麼時候不來，見[[start/tut_3_lich]]。",
+            {
+              "if": "cfg:kuva_lich.lichWildAllowed",
+              "text": "<b>× 拿生成蛋或指令召出的玄骸刷進度</b>：這樣來的玄骸不屬於任何人，打死它什麼都不給，不判卡、不給進度、不掉東西。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× 以為打倒玄骸就結束了</b>：它的血分三段，每打空一段只會倒地，要你走近按憐憫之擊鍵（預設 <t>X</t>）處決，一共要處決三次。只有你能處決它，別人可以幫你把它打倒。<t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒內沒處決，它會把這一段血回滿、站起來接着打，連着 <t>3</t> 次都沒處決才逃走，什麼都不給，也不算猜錯。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× 以為玄骸要你親手打死才算</b>：不論誰打出最後一擊，都按你的卡結算，但你得和它在同一個世界、<t>64</t> 格以內，離遠了就什麼都不算。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× 以為取出一張卡就只拿進度</b>：處決會一刀一刀核對卡序，空着的格子也算錯，有一刀不對它就逃走，玄骸等級 +1。沒把握的順序就當一次試探，失敗時聊天欄會告訴你錯在第幾刀。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× 擺着沒把握的卡去殺玄骸</b>：三格放滿時，每打死它一次都結算一次，猜錯玄骸等級 +1。沒把握時先取出一張卡，這樣打死它只加進度。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<b>× 以為奴僕打倒就算數</b>：奴僕受到致命傷也會倒地，處決了才給解密進度和掉落；<t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒內沒人處決，它就原地消散，什麼都不給。你的寵物、召喚物打倒的奴僕歸你處決；被別的怪物、火或巖漿打倒，最近又沒有玩家打過它的，誰也處決不了。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<b>× 讓寵物、召喚物幫忙清奴僕</b>：奴僕的解密進度和掉落只認你親手的擊殺，你射出的箭也算。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× 打倒幼體就不管了</b>：{lang:entity.kuvalich.kuva_larvling}倒地後誰也傷不到它，只能處決；<t>{cfg:kuva_lich.larvlingDownedSeconds}</t> 秒內沒人處決，它就當場消散，什麼都不給，下一隻要再等一整輪。打倒以後就走近處決。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× 看到控制設定裏 X 鍵標紅就以為壞了</b>：憐憫之擊預設是 X，原版創造模式的「載入快捷欄」和一些模組也用 X，所以標紅。不影響使用：只有出現處決提示時按 X 才算憐憫之擊，別的時候 X 還是原來的用途。"
+            },
+            "<b>× 以為這一輪的答案下一輪還能用</b>：每次成功後進度和答案全部清空、玄骸等級回到 1 級，下一輪重新隨機，來找你的也換成一隻新的玄骸。",
+            "<b>× 對着玄骸猛打同一招</b>：同一類傷害每命中一次，它對這一類的抗性 +5%，最多 30%。2 秒內出手越密，每一下的傷害越低，最低降到四成，單下超過它最大生命 15% 的部分還會被大幅削弱，換着傷害類型打，見[[enemies/lich_resistance]]。按玄骸檔案鍵（預設 <t>K</t>）能查到它的弱點和抗性。",
+            {
+              "if": "cfg:kuva_lich.increaseDamage>0",
+              "text": "<b>× 以為玄骸等級只是個數字</b>：玄骸每升一級，奴僕和玄骸打你的傷害 +<t>{cfg:kuva_lich.increaseDamage|pct}</t>，失敗越多越難打，摔落、普通怪物等別的傷害不受影響，成功解密後回到 1 級。"
+            },
+            {
+              "if": "cfg:kuva_lich.reducedDamage>0",
+              "text": "<b>× 以為玄骸等級不影響輸出</b>：玄骸每升一級，你打奴僕和玄骸的傷害 -<t>{cfg:kuva_lich.reducedDamage|pct}</t>，最多削減 99.9%，打別的目標不受影響，成功解密後回到 1 級。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance>0",
+                "cfg:kuva_lich.maxConfiscatedItems>0"
+              ],
+              "text": "<b>× 把貴重物品丟在地上</b>：你的玄骸誕生以後，撿起的每一組都有 <t>{cfg:kuva_lich.confiscationChance|pctv}</t> 的概率被整組沒收，最多 {cfg:kuva_lich.maxConfiscatedItems} 組，終結它時才歸還。右鍵揭示的模組也是先掉在地上再撿起，同樣可能被收走。"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "裝備與模組"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>× 沒開光就想裝模組</b>：普通武器要先在{item:kuvalich:requiem_evolve}裏用{item:kuvalich:riven_sliver}開光，赤毒武器則天生開過光。",
+            "<b>× 拿塑形塊洗赤毒武器</b>：{item:kuvalich:forma}只對<em>非赤毒</em>的已開光武器有效，赤毒武器要靠融合變強。",
+            "<b>× 一件裝備塞兩張裂罅</b>：每件裝備只能裝 1 張裂罅，你的戰甲模組欄也一樣，同類型或互相衝突的模組也不能一起裝。",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "<b>× 以為副手、盔甲上的模組滿效果</b>：主手以外的位置按各自的比例生效，見[[modules/multi_slot]]。"
+            },
+            "<b>× 拿幸運鎬刷奴僕</b>：怪物掉落看主手武器的<em>掠奪</em>，而且只有{item:kuvalich:requiem_gem}吃掠奪加成。",
+            "<b>× 扔掉早期的低等級赤毒武器</b>：它們能當融合材料，只是融合後<w>元素會換成材料那把的</w>，放進中格前先看一眼它的元素。",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "<b>× 給一把武器塞滿 1 級模組</b>：1 級只有滿級效果的 1/{cfg:kuva_lich.moduleMaxLevel}，先用{item:kuvalich:endo}把兩三張核心模組練高。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "server_settings",
+      "title": "數值速查",
+      "icon": "minecraft:comparator",
+      "summary": "當前各項數值，一頁看全",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "這一頁按主題列出當前的各項數值，每一項怎麼玩，見對應的教程章節或分類。"
+        },
+        {
+          "type": "h",
+          "text": "解密與玄骸"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "每處決一隻奴僕給的解密進度",
+                "{cfg:kuva_lich.minDecryptionProgress} ~ {cfg:kuva_lich.maxDecryptionProgress} 點"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "cells": [
+                "每隻奴僕給的解密進度",
+                "{cfg:kuva_lich.minDecryptionProgress} ~ {cfg:kuva_lich.maxDecryptionProgress} 點"
+              ]
+            },
+            [
+              "玄骸給的解密進度",
+              "奴僕的 {cfg:kuva_lich.masterPotionMultiplier|x}"
+            ],
+            [
+              "三段所需進度",
+              "{cfg:kuva_lich.firstStage} / {cfg:kuva_lich.secondStage} / {cfg:kuva_lich.thirdStage} 點"
+            ],
+            [
+              "赤毒幼體多久來一隻",
+              "在線 {cfg:kuva_lich.larvlingIntervalMinMinutes} ~ {cfg:kuva_lich.larvlingIntervalMaxMinutes} 分鐘"
+            ],
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "赤毒幼體倒地後等你處決的時間",
+                "{cfg:kuva_lich.larvlingDownedSeconds} 秒"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadEnabled",
+              "cells": [
+                "奴僕多久來一隊",
+                "{cfg:kuva_lich.thrallSquadIntervalMinSeconds} ~ {cfg:kuva_lich.thrallSquadIntervalMaxSeconds} 秒，一隊 {cfg:kuva_lich.thrallSquadSizeMin} ~ {cfg:kuva_lich.thrallSquadSizeMax} 只"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadEnabled",
+              "cells": [
+                "身邊最多幾隻奴僕",
+                "{cfg:kuva_lich.thrallSquadRadius} 格內 {cfg:kuva_lich.thrallSquadMaxNearby} 只"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+              "cells": [
+                "奴僕的解密進度分給多遠內有玄骸的人",
+                "{cfg:kuva_lich.thrallProgressShareRange} 格"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichShieldRatio>0",
+              "cells": [
+                "玄骸護盾",
+                "最大生命 × {cfg:kuva_lich.lichShieldRatio}，{cfg:kuva_lich.lichShieldDelaySeconds} 秒沒捱打開始回，每秒 {cfg:kuva_lich.lichShieldRegenPercent|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "倒地後等你處決的時間",
+                "{cfg:kuva_lich.mercyDownedSeconds} 秒"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "處決要離多近",
+                "{cfg:kuva_lich.mercyReach} 格以內"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichRageOnlineMinutes>0",
+              "cells": [
+                "玄骸怒氣光靠時間攢滿",
+                "在線 {cfg:kuva_lich.lichRageOnlineMinutes} 分鐘"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichCooldownMinutes>0",
+              "cells": [
+                "每次遭遇結束後，玄骸至少隔多久再來",
+                "{cfg:kuva_lich.lichCooldownMinutes} 分鐘"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.increaseDamage>0",
+              "cells": [
+                "玄骸每升一級：赤毒敵人打你",
+                "+{cfg:kuva_lich.increaseDamage|pct}，只算奴僕和玄骸"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.reducedDamage>0",
+              "cells": [
+                "玄骸每升一級：你打赤毒敵人",
+                "-{cfg:kuva_lich.reducedDamage|pct}，最多削減 99.9%"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "赤毒敵人交戰時的傷害成長",
+                "每秒 +{cfg:kuva_lich.battleBoost|pct}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance>0",
+                "cfg:kuva_lich.maxConfiscatedItems>0"
+              ],
+              "cells": [
+                "有玄骸時撿東西被沒收的概率",
+                "{cfg:kuva_lich.confiscationChance|pctv}，每輪最多 {cfg:kuva_lich.maxConfiscatedItems} 組"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "新玄骸帶幻紋的概率",
+                "{cfg:kuva_lich.lichEphemeraChance|pct}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "感化或消滅的選擇時限",
+                "{cfg:kuva_lich.convertChoiceSeconds} 秒"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "盟友名冊上限",
+                "{cfg:kuva_lich.allyRosterSize} 只"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "盟友前來助戰",
+                "生命低於 {cfg:kuva_lich.allyTriggerHealthRatio|pct} 時，{cfg:kuva_lich.allyAssistChance|pct} 概率"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "盟友最長停留",
+                "{cfg:kuva_lich.allyMaxStaySeconds} 秒"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled",
+                "cfg:kuva_lich.allyCooldownMinutes>0"
+              ],
+              "cells": [
+                "盟友來過後的冷卻",
+                "{cfg:kuva_lich.allyCooldownMinutes} 分鐘"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "解密成功的獎勵"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{item:kuvalich:kuva}",
+              "{cfg:kuva_lich.masterKuvaMinAmount} ~ {cfg:kuva_lich.masterKuvaMaxAmount} 個"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "{cfg:kuva_lich.masterRivenSliverMinAmount} ~ {cfg:kuva_lich.masterRivenSliverMaxAmount} 個"
+            ],
+            [
+              "高級模組是 Prime 的概率",
+              "{cfg:kuva_lich.masterPrimeModuleChance|pctv}，其餘是裂罅"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "掉{item:kuvalich:requiem_ultimatum}的概率",
+                "{cfg:kuva_lich.requiemUltimatumDropChance|pctv}"
+              ]
+            },
+            [
+              "赤毒武器等級範圍",
+              "起始為 {cfg:kuva_lich.baseMinimumLevel} ~ {cfg:kuva_lich.baseMaximumLevel} 級，每次成功上下限同加 {cfg:kuva_lich.minimumLevelCapIncrease} ~ {cfg:kuva_lich.maximumLevelCapIncrease} 級，下限最高 {cfg:kuva_lich.minimumLevel}，上限最高 {cfg:kuva_lich.maximumLevel}"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "掉落"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "帶滅骸挖安魂礦石的出貨率",
+              "{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}"
+            ],
+            [
+              "不帶附魔的出貨率",
+              "{cfg:kuva_lich.baseCardDropChance|pctv}，每級幸運 -{cfg:kuva_lich.fortuneReductionPerLevel|pctv}，最低 {cfg:kuva_lich.minCardDropChance|pctv}"
+            ],
+            [
+              "礦石或奴僕掉青銅 / 白銀 / 黃金模組",
+              "{cfg:kuva_lich.commonModuleDropChance|pctv} / {cfg:kuva_lich.uncommonModuleDropChance|pctv} / {cfg:kuva_lich.rareModuleDropChance|pctv}"
+            ],
+            [
+              "掉的模組是武器模組的概率",
+              "{cfg:kuva_lich.moduleWeaponRatio|pctv}，其餘是戰甲模組"
+            ],
+            [
+              "奴僕掉{item:kuvalich:requiem_gem}",
+              "{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv} + 每級掠奪 {cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}"
+            ],
+            [
+              "奴僕掉{item:kuvalich:kuva}",
+              "{cfg:kuva_lich.slaveKuvaDropChance|pctv}，每次 {cfg:kuva_lich.slaveKuvaMinAmount} ~ {cfg:kuva_lich.slaveKuvaMaxAmount} 個"
+            ],
+            [
+              "奴僕掉{item:kuvalich:riven_sliver}",
+              "{cfg:kuva_lich.slaveRivenSliverDropChance|pctv}，每次 1 個"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.enableModuleLevelSystem",
+                "cfg:kuva_lich.endoDropChance>0"
+              ],
+              "cells": [
+                "開光武器殺怪掉{item:kuvalich:endo}",
+                "{cfg:kuva_lich.endoDropChance|pctv}，每次 {cfg:kuva_lich.endoDropMinAmount} ~ {cfg:kuva_lich.endoDropMaxAmount} 個"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "模組與裝備"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "模組詞條倍率，通用 / 關鍵",
+              "{cfg:kuva_lich.moduleAttributeMultiplier|x} / {cfg:kuva_lich.keyAttributeMultiplier|x}"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "模組滿級",
+                "{cfg:kuva_lich.moduleMaxLevel} 級"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "升最後一級所需的內融核心",
+                "{cfg:kuva_lich.endoLastLevelCost} 個，Prime 和裂罅全價，黃金、白銀、青銅依次打折"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "模組等級",
+                "無，拿到就是滿效果"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableOffhandModule",
+              "cells": [
+                "副手上的模組",
+                "按 {cfg:kuva_lich.offhandEffectMultiplier|pctv} 借給主手"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableHelmetModule",
+              "cells": [
+                "頭盔上的模組",
+                "按 {cfg:kuva_lich.armorEffectMultiplier|pctv} 借給主手"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableChestplateModule",
+              "cells": [
+                "胸甲上的模組",
+                "按 {cfg:kuva_lich.armorEffectMultiplier|pctv} 借給主手"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableLeggingsModule",
+              "cells": [
+                "護腿上的模組",
+                "按 {cfg:kuva_lich.armorEffectMultiplier|pctv} 借給主手"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableBootsModule",
+              "cells": [
+                "靴子上的模組",
+                "按 {cfg:kuva_lich.armorEffectMultiplier|pctv} 借給主手"
+              ]
+            },
+            {
+              "if": [
+                "mod:baubles",
+                "cfg:kuva_lich.enableCuriosModule"
+              ],
+              "cells": [
+                "飾品欄裏的模組",
+                "按 {cfg:kuva_lich.curiosEffectMultiplier|pctv} 借給主手"
+              ]
+            },
+            [
+              "赤毒武器融合",
+              "等級 +{cfg:kuva_lich.upgradeMultiplier|pct}，小數捨去，最高 {cfg:kuva_lich.upgradeLimit} 級"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.formaLockEnabled",
+                "cfg:kuva_lich.formaLockChance>0"
+              ],
+              "cells": [
+                "塑形塊鎖定概率",
+                "每次洗面板 {cfg:kuva_lich.formaLockChance|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:modules.disabledModuleTypes",
+              "cells": [
+                "揭示時排除的模組類型",
+                "{cfg:modules.disabledModuleTypes|count} 種，見[[modules/module_limits]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "其它"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "擊殺疊層掉一層的間隔，武器 / 戰甲",
+              "{cfg:kuva_lich.weaponStackDecayTicks|sec} / {cfg:kuva_lich.warframeStackDecayTicks|sec}"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "護盾上限倍率",
+                "{cfg:kuva_lich.shieldCapMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:ore_gen.requiemOreVeinCount",
+              "cells": [
+                "{item:kuvalich:requiem_ore}",
+                "每區塊 {cfg:ore_gen.requiemOreVeinCount} 處，每處最多 {cfg:ore_gen.requiemOreVeinSize} 塊，Y {cfg:ore_gen.requiemOreMinHeight} ~ {cfg:ore_gen.requiemOreMaxHeight}"
+              ]
+            },
+            {
+              "if": "cfg:ore_gen.experienceOreVeinCount",
+              "cells": [
+                "{item:kuvalich:experience_ore}",
+                "每區塊 {cfg:ore_gen.experienceOreVeinCount} 處，每處最多 {cfg:ore_gen.experienceOreVeinSize} 塊，Y {cfg:ore_gen.experienceOreMinHeight} ~ {cfg:ore_gen.experienceOreMaxHeight}"
+              ]
+            },
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.taczGunEnhanceEnable"
+              ],
+              "cells": [
+                "女皇之力每次強化",
+                "原始傷害 +{cfg:kuva_lich.taczGunEnhancePercent|pct}"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

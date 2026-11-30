@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "kuvalich:items/requiem_riddle"
+    "layer0": "kuvalich:item/requiem_riddle"
   }
 }

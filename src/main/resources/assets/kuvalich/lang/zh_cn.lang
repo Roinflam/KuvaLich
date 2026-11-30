@@ -1,71 +1,62 @@
-# ═══════════════════════════════════════════════════════════════
-# 赤毒玄骸模组 - 简体中文语言文件
-# Kuva Lich Mod - Simplified Chinese Language File
-# ═══════════════════════════════════════════════════════════════
-
-# ========================================
-# 附魔系统
-# ========================================
+#PARSE_ESCAPES
+enchantment.kuvalich.death_resistance=死亡抵抗
 enchantment.death_resistance=死亡抵抗
 enchantment.kuvalich.death_resistance.desc=牺牲经验值抵抗致命伤害,牺牲的数值基于附魔等级与伤害值
+enchantment.kuvalich.escort=护卫
 enchantment.escort=护卫
 enchantment.kuvalich.escort.desc=每级降低满血时受到的25%%伤害,至多75%%
+enchantment.kuvalich.experience_collector=经验之运
 enchantment.experience_collector=经验之运
 enchantment.kuvalich.experience_collector.desc=提高挖掘矿石获得的经验
+enchantment.kuvalich.first_strike=先攻
 enchantment.firststrike=先攻
+enchantment.kuvalich.firststrike=先攻
+enchantment.kuvalich.first_strike.desc=对未受伤的目标造成巨额伤害,并获得额外伤害10%%的经验
 enchantment.kuvalich.firststrike.desc=对未受伤的目标造成巨额伤害,并获得额外伤害10%%的经验
+enchantment.kuvalich.lethal=斩杀
 enchantment.lethal=斩杀
 enchantment.kuvalich.lethal.desc=基于目标已损失生命值增加伤害
+enchantment.kuvalich.requiem_destroyed=灭骸
 enchantment.requiem_destroyed=灭骸
 enchantment.kuvalich.requiem_destroyed.desc=快速挖掘安魂、玄骸类方块,并使安魂矿石能更高概率掉落安魂卡
-
-# ========================================
-# 基础物品 - 安魂卡片
-# ========================================
-item.fass.name=FASS
-item.jahu.name=JAHU
-item.khra.name=KHRA
-item.lohk.name=LOHK
-item.netra.name=NETRA
-item.ris.name=RIS
-item.vome.name=VOME
-item.xata.name=XATA
-
-# ========================================
-# 基础物品 - 材料与道具
-# ========================================
-item.kuva.name=赤毒
-item.lich_reliquary.name=玄骸之遗
-item.requiem_gem.name=安魂宝石
-item.requiem_riddle.name=安魂谜语
-item.requiem_ultimatum.name=安魂通牒
-item.riven_sliver.name=裂罅碎块
-
-# ========================================
-# 创造模式物品栏
-# ========================================
+item.kuvalich.fass=FASS
+item.kuvalich.jahu=JAHU
+item.kuvalich.khra=KHRA
+item.kuvalich.lohk=LOHK
+item.kuvalich.netra=NETRA
+item.kuvalich.ris=RIS
+item.kuvalich.vome=VOME
+item.kuvalich.xata=XATA
+item.kuvalich.oull=OULL
+item.kuvalich.kuva=赤毒
+item.kuvalich.kuva.tooltip=双子女皇所渴望的神秘红色液体
+item.kuvalich.lich_reliquary=玄骸之遗
+item.kuvalich.lich_reliquary.tooltip=抬头吧,而后悔悟吧,我们是多么渺小
+item.kuvalich.requiem_gem=安魂宝石
+item.kuvalich.requiem_gem.tooltip=人们总是不知自身为何而战
+item.kuvalich.requiem_riddle=安魂谜语
+item.kuvalich.requiem_riddle.tooltip=忘却那深渊的故乡吧(使用后可直接查看谜语答案)
+item.kuvalich.requiem_ultimatum=安魂通牒
+item.kuvalich.requiem_ultimatum.tooltip=召来你自己的玄骸，不必等它攒满怒气。还没有玄骸时不会用掉
+item.kuvalich.riven_sliver=裂罅碎块
+item.kuvalich.riven_sliver.tooltip=奇特之物
 itemGroup.kuvalich_tab=赤毒玄骸
-
-# ========================================
-# 方块系统
-# ========================================
-tile.experience_ore.name=经验矿石
-tile.requiem_evolve.name=安魂之融
-tile.requiem_gate.name=灭骸之扉
-tile.requiem_ore.name=安魂矿石
-tile.requiem_recast.name=安魂之铸
-tile.requiem_warframe_table.name=安魂之战甲军械库
-tile.requiem_weapon_table.name=安魂之武器军械库
-
-# ========================================
-# 实体系统
-# ========================================
+block.kuvalich.experience_ore=经验矿石
+block.kuvalich.requiem_evolve=安魂之融
+block.kuvalich.requiem_gate=灭骸之扉
+block.kuvalich.requiem_ore=安魂矿石
+block.kuvalich.requiem_recast=安魂之铸
+block.kuvalich.requiem_warframe_table=安魂之战甲军械库
+block.kuvalich.requiem_weapon_table=安魂之武器军械库
+entity.kuvalich.kuva_master=赤毒玄骸
+entity.kuvalich.kuva_master.name=赤毒玄骸
 entity.kuva_master.name=赤毒玄骸
+entity.kuvalich.kuva_slave=赤毒奴仆
+entity.kuvalich.kuva_slave.name=赤毒奴仆
 entity.kuva_slave.name=赤毒奴仆
-
-# ========================================
-# 武器元素伤害类型
-# ========================================
+entity.kuvalich.kuva_larvling=赤毒幼体
+entity.kuvalich.kuva_larvling.name=赤毒幼体
+entity.kuva_larvling.name=赤毒幼体
 kuvaweapon.type=元素伤害
 kuvaweapon.type.corrosion=腐蚀
 kuvaweapon.type.electricity=电击
@@ -81,30 +72,18 @@ kuvaweapon.type.radiation=辐射
 kuvaweapon.type.slash=切割
 kuvaweapon.type.unknown=未知
 kuvaweapon.type.virus=病毒
-
-# ========================================
-# 武器模组 - 通用信息
-# ========================================
 kuvaweapon.item_type.tooltip=装备此模组在物品中以获取属性加成
 kuvaweapon.item_type_random.name=§d未揭示的物品模组
 kuvaweapon.item_type_random.tooltip=+??%% ???
 kuvaweapon.item_type_riven_cycle.tooltip=裂罅循环次数
 kuvaweapon.item_type_riven_random.name=§5未揭示的裂罅模组
 kuvaweapon.item_type_riven_trend.tooltip=裂罅倾向性
-
-# ========================================
-# 战甲模组 - 通用信息
-# ========================================
 kuvaweapon.warframe_type.tooltip=装备此模组在战甲中以获取属性加成
 kuvaweapon.warframe_type_random.name=§d未揭示的战甲模组
 kuvaweapon.warframe_type_random.tooltip=+??%% ???
 kuvaweapon.warframe_type_riven_cycle.tooltip=裂罅循环次数
 kuvaweapon.warframe_type_riven_random.name=§5未揭示的裂罅模组
 kuvaweapon.warframe_type_riven_trend.tooltip=裂罅倾向性
-
-# ========================================
-# 武器属性类型 - 基础属性
-# ========================================
 kuvaweapon.item_attribute_type.arrowDamage=箭矢伤害
 kuvaweapon.item_attribute_type.attackRange=攻击范围
 kuvaweapon.item_attribute_type.attackSpeed=攻击速度
@@ -142,22 +121,18 @@ kuvaweapon.item_attribute_type.slash=切割伤害
 kuvaweapon.item_attribute_type.triggerChance=触发几率
 kuvaweapon.item_attribute_type.triggerTime=触发时间
 kuvaweapon.item_attribute_type.virus=病毒伤害
-
-# ========================================
-# 武器属性类型 - 击杀叠加词条
-# ========================================
-kuvaweapon.item_attribute_type.killStackAttackRange=攻击范围 击杀时获取,最多叠加%d次
-kuvaweapon.item_attribute_type.killStackAttackSpeed=攻击速度 击杀时获取,最多叠加%d次
-kuvaweapon.item_attribute_type.killStackBaseDamage=目标身上每一种负面效果可增加基础伤害 击杀时获取,最多叠加%d次
-kuvaweapon.item_attribute_type.killStackBurstingRadius=爆炸半径 提高远程攻击时目标对周围伤害的范围 击杀时获取,最多叠加%d次
-kuvaweapon.item_attribute_type.killStackFiringRate=射速(弓类效果加倍) 击杀时获取,最多叠加%d次
-kuvaweapon.item_attribute_type.killStackMeleeCriticalMultiplier=近战暴击伤害 击杀时获取,最多叠加%d次
-kuvaweapon.item_attribute_type.killStackMultishot=多重射击 击杀时获取,最多叠加%d次
-kuvaweapon.item_attribute_type.killStackTriggerChance=触发几率 击杀时获取,最多叠加%d次
-
-# ========================================
-# 战甲属性类型 - 基础属性
-# ========================================
+kuvaweapon.item_attribute_type.reload_speed=装填速度
+kuvaweapon.item_attribute_type.magazine_size=弹夹容量
+kuvaweapon.item_attribute_type.projectile_speed=投射物速度
+kuvaweapon.item_attribute_type.recoil_reduction=后坐力降低
+kuvaweapon.item_attribute_type.killStackAttackRange=攻击范围 击杀时获取,最多叠加%s次
+kuvaweapon.item_attribute_type.killStackAttackSpeed=攻击速度 击杀时获取,最多叠加%s次
+kuvaweapon.item_attribute_type.killStackBaseDamage=目标身上每一种负面效果可增加基础伤害 击杀时获取,最多叠加%s次
+kuvaweapon.item_attribute_type.killStackBurstingRadius=爆炸半径 提高远程攻击时目标对周围伤害的范围 击杀时获取,最多叠加%s次
+kuvaweapon.item_attribute_type.killStackFiringRate=射速 (弓类效果加倍) 击杀时获取,最多叠加%s次
+kuvaweapon.item_attribute_type.killStackMeleeCriticalMultiplier=近战暴击伤害 击杀时获取,最多叠加%s次
+kuvaweapon.item_attribute_type.killStackMultishot=多重射击 击杀时获取,最多叠加%s次
+kuvaweapon.item_attribute_type.killStackTriggerChance=触发几率 击杀时获取,最多叠加%s次
 kuvaweapon.warframe_attribute_type.armor=护甲
 kuvaweapon.warframe_attribute_type.diggingSpeed=挖掘速度
 kuvaweapon.warframe_attribute_type.electricProtection=电击抗性
@@ -177,35 +152,23 @@ kuvaweapon.warframe_attribute_type.shield=护盾容量
 kuvaweapon.warframe_attribute_type.shieldRecoveryDelay=护盾恢复延迟
 kuvaweapon.warframe_attribute_type.shieldRecoveryRate=护盾恢复
 kuvaweapon.warframe_attribute_type.sprintSpeed=冲刺速度
-
-# ========================================
-# 战甲属性类型 - 击杀叠加词条(执刑官系列)
-# ========================================
-kuvaweapon.warframe_attribute_type.killStackArmor=护甲 击杀时获取,最多叠加%d次
-kuvaweapon.warframe_attribute_type.killStackDiggingSpeed=挖掘速度 击杀时获取,最多叠加%d次
-kuvaweapon.warframe_attribute_type.killStackElectricProtection=电击抗性 击杀时获取,最多叠加%d次
-kuvaweapon.warframe_attribute_type.killStackFireProtection=火焰抗性 击杀时获取,最多叠加%d次
-kuvaweapon.warframe_attribute_type.killStackHealth=生命值 击杀时获取,最多叠加%d次
-kuvaweapon.warframe_attribute_type.killStackHomologousProtection=同源抗性 击杀时获取,最多叠加%d次
-kuvaweapon.warframe_attribute_type.killStackItemDropMultiplier=战利品掉落倍率 击杀时获取,最多叠加%d次
-kuvaweapon.warframe_attribute_type.killStackResponseRate=恢复生命值倍率 击杀时获取,最多叠加%d次
-kuvaweapon.warframe_attribute_type.killStackShield=护盾容量 击杀时获取,最多叠加%d次
-kuvaweapon.warframe_attribute_type.killStackShieldRecoveryDelay=护盾恢复延迟 击杀时获取,最多叠加%d次
-kuvaweapon.warframe_attribute_type.killStackShieldRecoveryRate=护盾恢复 击杀时获取,最多叠加%d次
-kuvaweapon.warframe_attribute_type.killStackSprintSpeed=冲刺速度 击杀时获取,最多叠加%d次
-
-# ========================================
-# 武器基础面板属性
-# ========================================
+kuvaweapon.warframe_attribute_type.killStackArmor=护甲 击杀时获取,最多叠加%s次
+kuvaweapon.warframe_attribute_type.killStackDiggingSpeed=挖掘速度 击杀时获取,最多叠加%s次
+kuvaweapon.warframe_attribute_type.killStackElectricProtection=电击抗性 击杀时获取,最多叠加%s次
+kuvaweapon.warframe_attribute_type.killStackFireProtection=火焰抗性 击杀时获取,最多叠加%s次
+kuvaweapon.warframe_attribute_type.killStackHealth=生命值 击杀时获取,最多叠加%s次
+kuvaweapon.warframe_attribute_type.killStackHomologousProtection=同源抗性 击杀时获取,最多叠加%s次
+kuvaweapon.warframe_attribute_type.killStackItemDropMultiplier=战利品掉落倍率 击杀时获取,最多叠加%s次
+kuvaweapon.warframe_attribute_type.killStackResponseRate=恢复生命值倍率 击杀时获取,最多叠加%s次
+kuvaweapon.warframe_attribute_type.killStackShield=护盾容量 击杀时获取,最多叠加%s次
+kuvaweapon.warframe_attribute_type.killStackShieldRecoveryDelay=护盾恢复延迟 击杀时获取,最多叠加%s次
+kuvaweapon.warframe_attribute_type.killStackShieldRecoveryRate=护盾恢复 击杀时获取,最多叠加%s次
+kuvaweapon.warframe_attribute_type.killStackSprintSpeed=冲刺速度 击杀时获取,最多叠加%s次
 item.base=基础面板属性
 item.base.criticalStrikeMultiplier=暴击倍率
 item.base.criticalStrikeProbability=暴击几率
 item.base.damage=基础伤害
 item.base.triggerChance=触发几率
-
-# ========================================
-# 武器最终面板属性
-# ========================================
 item.module=最终面板属性
 item.module.arrowDamage=箭矢伤害
 item.module.attackRange=攻击范围
@@ -225,58 +188,478 @@ item.module.triggerChance=触发几率
 item.module.triggerDamage=元素伤害
 item.module.triggerTime=触发时间
 item.module.triggerType=触发属性
-
-# ========================================
-# 武器模组 - 按品质分类
-# ========================================
-item.item_common_module.name=青铜模组
-item.item_prime_module.name=Prime模组
-item.item_rare_module.name=黄金模组
-item.item_riven_module.name=裂罅模组
-item.item_riven_module_cycle_melee.name=近战裂罅
-item.item_riven_module_cycle_remote.name=远程裂罅
-item.item_uncommon_module.name=白银模组
-
-# ========================================
-# 战甲模组 - 按品质分类
-# ========================================
-item.warframe_common_module.name=青铜模组
-item.warframe_prime_module.name=Prime模组
-item.warframe_rare_module.name=黄金模组
-item.warframe_riven_module.name=裂罅模组
-item.warframe_riven_module_cycle_melee.name=战甲裂罅
-item.warframe_uncommon_module.name=白银模组
-
-# ========================================
-# 武器模组 - 青铜品质(黄色)
-# ========================================
-kuvaweapon.item_module.argon_crystal_shoot=§e氩晶射击
-kuvaweapon.item_module.argon_crystal_wrath=§e氩晶之怒
-kuvaweapon.item_module.chainsaw_from_hell=§e地狱链锯
-kuvaweapon.item_module.continuous_misery=§e无尽苦难
-kuvaweapon.item_module.disaster_shoot=§e灾难射击
-kuvaweapon.item_module.elemental_argon_crystal_wrath=§e元素 压迫点
-kuvaweapon.item_module.fierce_bow=§e烈弓
-kuvaweapon.item_module.lesion_blow=§e病变打击
-kuvaweapon.item_module.magical_growth=§e魔力增生
-kuvaweapon.item_module.magic_missile=§e魔力飞弹
-kuvaweapon.item_module.malicious=§e灾厄
-kuvaweapon.item_module.organ_shatter=§e肢解
-kuvaweapon.item_module.pandora_star=§e潘多拉之星
-kuvaweapon.item_module.persuasion=§e劝善
-kuvaweapon.item_module.phantom_arrow=§e幻影箭矢
-kuvaweapon.item_module.point_strike=§e致命一击
-kuvaweapon.item_module.pressure_point=§e压迫点
-kuvaweapon.item_module.reach=§e剑风
-kuvaweapon.item_module.sawtooth_clip=§e锯齿弹链
-kuvaweapon.item_module.single_point_breakthrough=§e单点突破
-kuvaweapon.item_module.tear=§e撕裂
-kuvaweapon.item_module.touches_of_extension=§e触染延伸
-kuvaweapon.item_module.true_steel=§e斩铁
-
-# ========================================
-# 武器模组 - 白银品质(蓝色)
-# ========================================
+item.kuvalich.item_common_module=青铜模组
+item.kuvalich.item_prime_module=Prime模组
+item.kuvalich.item_rare_module=黄金模组
+item.kuvalich.item_riven_module=裂罅模组
+item.kuvalich.item_riven_module_cycle_melee=近战裂罅
+item.kuvalich.item_riven_module_cycle_remote=远程裂罅
+item.kuvalich.item_riven_module_cycle_universal=通用裂罅
+item.kuvalich.item_uncommon_module=白银模组
+item.kuvalich.warframe_common_module=青铜模组
+item.kuvalich.warframe_prime_module=Prime模组
+item.kuvalich.warframe_rare_module=黄金模组
+item.kuvalich.warframe_riven_module=裂罅模组
+item.kuvalich.warframe_riven_module_cycle_melee=战甲裂罅
+item.kuvalich.warframe_uncommon_module=白银模组
+item.kuvalich.fass.first_tooltip=挣扎吧,呻吟吧,这就是‌我们的国度
+item.kuvalich.jahu.first_tooltip=物质法则‌缺乏约束力
+item.kuvalich.khra.first_tooltip=对于从相切位面‌演化出的宇宙来说
+item.kuvalich.lohk.first_tooltip=来自沉思之渊的视线,落在了‌我们身上
+item.kuvalich.netra.first_tooltip=腐朽的大军‌以震颤之音‌散布亵渎的言语
+item.kuvalich.ris.first_tooltip=光明的太空之中,飘荡着‌焦黑的星辰
+item.kuvalich.vome.first_tooltip=面对‌疯狂的宇宙,法律‌选择了臣服
+item.kuvalich.xata.first_tooltip=它的使者‌都是‌天上掉落的星星
+item.kuvalich.oull.first_tooltip=在一切‌尚未落定之前
+item.kuvalich.fass.second_tooltip=在这乱世之中,等待失败者的‌只有死亡
+item.kuvalich.jahu.second_tooltip=因为太阳和爱‌都已退散
+item.kuvalich.khra.second_tooltip=我们是开拓者,也是终结者
+item.kuvalich.lohk.second_tooltip=其源头‌为不明之物
+item.kuvalich.netra.second_tooltip=执行‌那可怕的计划
+item.kuvalich.ris.second_tooltip=他们只会‌观察、指责、否认
+item.kuvalich.vome.second_tooltip=而那些坚定之人‌则去乞求
+item.kuvalich.xata.second_tooltip=天和地‌都在燃烧
+item.kuvalich.oull.second_tooltip=它是每一个答案,也不是‌任何一个
+item.kuvalich.arca_titron=弧电振子锤
+item.kuvalich.caustacyst=灼蚀变体镰
+item.kuvalich.destreza_prime=技巧之剑Prime
+item.kuvalich.gram_prime=格拉姆Prime
+item.kuvalich.guandao_prime=关刀Prime
+item.kuvalich.kuva_shildeg=赤毒希尔德
+item.kuvalich.machete=马谢特砍刀
+item.kuvalich.paracesis=心智之殁
+item.kuvalich.pennant=尖幡
+item.kuvalich.prisma_veritux=棱晶真理巨剑
+item.kuvalich.reaper_prime=收割者Prime
+item.kuvalich.sancti_magistar=圣洁执法者
+item.kuvalich.vitrica=金璃剑
+attribute.name.generic.reachDistance=范围扩展
+message.kuvalich.failedToDecrypt=安魂卡或顺序不对，解密失败：赤毒玄骸挣脱逃走，升到 %s 级。
+message.kuvalich.firstCorrect=解密失败，第一个答案正确！
+message.kuvalich.getPoints=解密进度 +%s，当前 %s/%s。三角里的三枚密语会互换位置，和答案顺序无关
+message.kuvalich.deathResistance=死亡抵抗生效，消耗了 %s 点经验
+message.kuvalich.maxLevel=三条密语都已揭开！在灭骸之扉按顺序放好安魂卡，再去处决赤毒玄骸
+message.kuvalich.maximumLevelWeapon=赤毒武器等级上限升到 %s 级，下次解密起生效
+message.kuvalich.minimumLevelWeapon=赤毒武器等级下限升到 %s 级，下次解密起生效
+message.kuvalich.requiemRiddleAnswer=谜语的答案依次是 %s / %s / %s
+message.kuvalich.requiemRiddleNotAnswer=谜语还没有答案：先揭示第一条安魂密语再用
+message.kuvalich.secondCorrect=解密失败，第二个答案正确！
+message.kuvalich.confiscation.stolen=%1$s 拿走了你的 %2$s，终结它就能全部拿回来
+message.kuvalich.confiscation.return=被没收的 %s 件物品已归还
+message.kuvalich.inbox.full=背包已满，其余 %s 件物品待领取，腾出空位后自动放入
+message.kuvalich.inbox.empty=没有待领取的物品
+message.kuvalich.inbox.waiting=尚有 %s 件物品待领取，关闭当前界面后自动放入背包
+message.kuvalich.inbox.loginDelay=尚有 %s 件物品待领取，进入游戏约 %s 秒后自动放入背包
+message.kuvalich.inbox.done=%s 件物品已全部放入背包
+message.kuvalich.inbox.login=有 %s 件物品待领取，稍后放入背包
+message.kuvalich.convert.done=%s 已被感化，加入盟友名册
+message.kuvalich.convert.released=盟友名册已满，%s 已离开名册
+message.kuvalich.ally.active=%s 已设为出战
+message.kuvalich.ally.released=%s 已离开名册
+message.kuvalich.ally.arrive=%s 前来助战
+message.kuvalich.ally.withdraw=%s 已退去
+message.kuvalich.ally.downed=%s 被击倒，已退去
+gui.kuvalich.mercy_choice.convert=感化
+gui.kuvalich.mercy_choice.vanquish=消灭
+gui.kuvalich.mercy_choice.convert.desc=从此为你而战\n不取武器与奖励
+gui.kuvalich.mercy_choice.vanquish.desc=赤毒归于赤毒\n取得武器与奖励
+gui.kuvalich.mercy_choice.release=名册已满，%s 将让出位置
+gui.kuvalich.mercy_choice.disabled=此次无法感化
+gui.kuvalich.mercy_choice.hold=按住 %s
+gui.kuvalich.mercy_choice.judging=等待裁决
+gui.kuvalich.mercy_choice.ephemera=两种选择均得 %s
+message.kuvalich.inbox.partial=已放入背包 %s 件，其余 %s 件待领取，腾出空位后自动放入
+config.kuvalich.title=赤毒玄骸配置
+config.kuvalich.title.tooltip=赤毒玄骸系统配置
+config.kuvalich.category.debug=调试设置
+config.kuvalich.category.confiscation=物品没收系统
+config.kuvalich.category.decryption=解密进度系统
+config.kuvalich.category.mercy=怜悯之击
+config.kuvalich.category.lich=专属玄骸
+config.kuvalich.mercyEnabled=启用怜悯之击
+config.kuvalich.mercyEnabled.tooltip=玄骸和奴仆受到致命伤时倒地，要用怜悯之击终结\n关掉后直接死亡、当场判定安魂\n§7默认开
+config.kuvalich.mercyThralls=奴仆也倒地
+config.kuvalich.mercyThralls.tooltip=奴仆也会倒地；只有被处决的奴仆才给解密进度和掉落\n§7默认开
+config.kuvalich.mercyDownedSeconds=倒地时长（秒）
+config.kuvalich.mercyDownedSeconds.tooltip=倒地后等多少秒；等的时候当前这段血慢慢回满，没人处决就站起来接着打，连着三次没人处决就逃走；奴仆超时消散，什么都不给\n§7默认 20，可填 10~600
+config.kuvalich.mercyReach=处决距离（格）
+config.kuvalich.mercyReach.tooltip=离多近才能按键处决\n§7默认 3，可填 1.5~6
+config.kuvalich.mercyResumeFloorSeconds=打断后至少再倒地（秒）
+config.kuvalich.mercyResumeFloorSeconds.tooltip=处决在第一刀落下前被打断时，目标至少还会再倒地这么多秒\n§7默认 5，可填 0~60
+config.kuvalich.oullDropChance=失败时掉 Oull 的几率（%%）
+config.kuvalich.oullDropChance.tooltip=处决玄骸失败时给处决者一张 Oull（万能安魂卡）的几率；这次至少猜对一格才掷\n§7默认 25，可填 0~100
+config.kuvalich.lichShieldRatio=玄骸护盾（× 最大生命）
+config.kuvalich.lichShieldRatio.tooltip=有主玄骸的护盾是最大生命的几倍；伤害先打护盾，生成时是满的，一段时间没挨打会自己恢复\n§7默认 1.0，可填 0~10；填 0 不给护盾
+config.kuvalich.lichShieldDelaySeconds=玄骸护盾恢复等待（秒）
+config.kuvalich.lichShieldDelaySeconds.tooltip=玄骸多少秒没挨打，护盾开始恢复\n§7默认 10，可填 0~600
+config.kuvalich.lichShieldBrokenDelayMultiplier=玄骸护盾打空后等待倍数
+config.kuvalich.lichShieldBrokenDelayMultiplier.tooltip=护盾被打空时，恢复前要等的时间乘这个倍数\n§7默认 3.0，可填 1~10
+config.kuvalich.lichShieldRegenPercent=玄骸护盾每秒恢复（%%）
+config.kuvalich.lichShieldRegenPercent.tooltip=恢复时每秒回满护盾的百分之几\n§7默认 1.0，可填 0~100
+config.kuvalich.lichRageOnlineMinutes=怒气随时间涨满（分钟）
+config.kuvalich.lichRageOnlineMinutes.tooltip=只靠在线时间，怒气从空到满要几分钟；0 = 不随时间涨\n§7默认 20，可填 0~600
+config.kuvalich.lichRagePerThrallExecution=每处决一只奴仆加的怒气
+config.kuvalich.lichRagePerThrallExecution.tooltip=每处决一只奴仆加多少怒气（满怒气 = 1）\n§7默认 0.08，可填 0~1
+config.kuvalich.lichRagePerProgressPoint=每点密语进度加的怒气
+config.kuvalich.lichRagePerProgressPoint.tooltip=每 1 点密语进度加多少怒气（满怒气 = 1）\n§7默认 0.002，可填 0~1
+config.kuvalich.lichRagePerClueRevealed=每揭示一条密语加的怒气
+config.kuvalich.lichRagePerClueRevealed.tooltip=每揭示一条新密语加多少怒气（满怒气 = 1）\n§7默认 0.25，可填 0~1
+config.kuvalich.lichBirthRage=诞生时的怒气
+config.kuvalich.lichBirthRage.tooltip=玄骸刚诞生时的怒气（满怒气 = 1）\n§7默认 0，可填 0~1
+config.kuvalich.lichMigrationRage=老存档补生时的怒气
+config.kuvalich.lichMigrationRage.tooltip=老存档里给已有进度的玩家补生玄骸时给的怒气（满怒气 = 1）\n§7默认 0.35，可填 0~1
+config.kuvalich.lichArrivalDelayMinSeconds=怒气满后最早几秒来
+config.kuvalich.lichArrivalDelayMinSeconds.tooltip=怒气满后最早几秒来找你\n§7默认 30，可填 0~3600
+config.kuvalich.lichArrivalDelayMaxSeconds=怒气满后最晚几秒来
+config.kuvalich.lichArrivalDelayMaxSeconds.tooltip=怒气满后最晚几秒来找你\n§7默认 90，可填 0~3600
+config.kuvalich.lichCooldownMinutes=两次遭遇的间隔（分钟）
+config.kuvalich.lichCooldownMinutes.tooltip=每次遭遇结束后至少隔几分钟才会再来\n§7默认 8，可填 0~600
+config.kuvalich.lichCommLeadTicks=通讯提前多久（tick）
+config.kuvalich.lichCommLeadTicks.tooltip=通讯先到，过多少 tick 再现身（20 tick = 1 秒）\n§7默认 40，可填 0~200
+config.kuvalich.lichSpawnMinDistance=现身最近距离（格）
+config.kuvalich.lichSpawnMinDistance.tooltip=现身点离你最近几格\n§7默认 24，可填 8~96
+config.kuvalich.lichSpawnMaxDistance=现身最远距离（格）
+config.kuvalich.lichSpawnMaxDistance.tooltip=现身点离你最远几格\n§7默认 40，可填 8~96
+config.kuvalich.lichLeashDistance=跑多远它就离开（格）
+config.kuvalich.lichLeashDistance.tooltip=你跑出这么远，它就离开\n§7默认 128，可填 32~512
+config.kuvalich.lichIdleDepartSeconds=多久没交手就离开（秒）
+config.kuvalich.lichIdleDepartSeconds.tooltip=这么久没和你交手，它就离开；0 = 不会\n§7默认 300，可填 0~3600
+config.kuvalich.lichRepositionSeconds=追不到多久就挪近（秒）
+config.kuvalich.lichRepositionSeconds.tooltip=追不到你这么久，就借赤毒雾挪到你附近；0 = 不挪\n§7默认 30，可填 0~600
+config.kuvalich.lichRepositionMax=每次遭遇最多挪几次
+config.kuvalich.lichRepositionMax.tooltip=每次遭遇最多借赤毒雾挪几次\n§7默认 3，可填 0~20
+config.kuvalich.lichLoginGraceSeconds=登录后的保护时间（秒）
+config.kuvalich.lichLoginGraceSeconds.tooltip=登录后这么久内不会来找你\n§7默认 60，可填 0~600
+config.kuvalich.lichHuntDimensions=会去找你的维度
+config.kuvalich.lichHuntDimensions.tooltip=它会去哪些维度找你，一行一个维度 id\n§7默认只有 minecraft:overworld
+config.kuvalich.lichHuntCreative=创造 / 旁观模式也来
+config.kuvalich.lichHuntCreative.tooltip=创造 / 旁观模式下也来找你\n§7默认关
+config.kuvalich.lichRandomTauntMinutes=随机嘲讽间隔（分钟）
+config.kuvalich.lichRandomTauntMinutes.tooltip=狩猎中随机嘲讽至少间隔几分钟；0 = 不随机嘲讽\n§7默认 8，可填 0~600
+config.kuvalich.lichRandomTauntChance=随机嘲讽概率
+config.kuvalich.lichRandomTauntChance.tooltip=随机嘲讽的基础概率（每 2 分钟掷一次，按怒气档位放大）\n§7默认 0.25，可填 0~1
+config.kuvalich.lichCommChatEcho=通讯台词进聊天栏
+config.kuvalich.lichCommChatEcho.tooltip=玄骸的通讯台词要不要同时进聊天栏\n§7默认只进重要的（诞生、判错、遗言、被它打死等）
+config.kuvalich.lichCommChatEcho.none=不进
+config.kuvalich.lichCommChatEcho.important=只进重要的
+config.kuvalich.lichCommChatEcho.all=全进
+config.kuvalich.lichVariedTraits=每只玄骸面板各不相同
+config.kuvalich.lichVariedTraits.tooltip=每只专属玄骸按种子抽自己的生命、攻击、弱点抗性和各项技能的强弱\n活泼的攻高血薄、越打越凶，理性的血厚甲硬、适应快\n关掉 = 所有专属玄骸用同一套面板（弱弓箭，抗其他弹射物和魔法）\n§7默认开
+config.kuvalich.lichRankHealthStep=玄骸生命随等级变化
+config.kuvalich.lichRankHealthStep.tooltip=专属玄骸的生命和护甲每级变化多少（2 级 = 100%%，6 级封顶）\n0 = 不随等级变\n§7默认 0.15
+config.kuvalich.lichWildAllowed=允许无主玄骸
+config.kuvalich.lichWildAllowed.tooltip=刷怪蛋、命令还能造出无主玄骸（不给任何奖励）；关掉则直接不生成\n§7默认开
+config.kuvalich.lichPurgeLegacy=清理旧存档里的玄骸
+config.kuvalich.lichPurgeLegacy.tooltip=读档时清掉以前自然生成、存在世界里的玄骸\n§7默认开
+config.kuvalich.lichEphemeraChance=幻纹出现概率
+config.kuvalich.lichEphemeraChance.tooltip=新诞生的专属玄骸携带幻纹的概率\n诞生时按种子确定，修改后不影响已有的玄骸\n§7默认 0.2
+config.kuvalich.lichEphemeraBackfill=为已有玄骸补定幻纹
+config.kuvalich.lichEphemeraBackfill.tooltip=幻纹加入之前诞生的专属玄骸，在主人登录时按种子补定一次\n关闭后这些玄骸一律不带幻纹\n§7默认开
+config.kuvalich.convertEnabled=允许感化
+config.kuvalich.convertEnabled.tooltip=用怜悯之击终结玄骸时，可在「感化」与「消灭」之间选择\n感化的玄骸加入盟友名册，不获得其武器与奖励\n关闭后一律消灭，修改不影响正在进行的选择\n§7默认开
+config.kuvalich.convertChoiceSeconds=感化选择时限（秒）
+config.kuvalich.convertChoiceSeconds.tooltip=在感化与消灭之间作出选择的时限\n时限届满仍未选择的，按消灭处理\n§7默认 10
+config.kuvalich.allyRosterSize=盟友名册容量
+config.kuvalich.allyRosterSize.tooltip=盟友名册最多容纳的感化玄骸数量\n名册已满时再次感化，最早感化的一只离开名册\n§7默认 3
+config.kuvalich.allyEnabled=盟友助战
+config.kuvalich.allyEnabled.tooltip=感化过的玄骸在主人危急时作为盟友前来助战\n§7默认开
+config.kuvalich.allyAssistChance=盟友助战概率
+config.kuvalich.allyAssistChance.tooltip=主人血量跌破触发比例时，盟友前来助战的概率\n§7默认 0.25
+config.kuvalich.allyTriggerHealthRatio=盟友触发血量比例
+config.kuvalich.allyTriggerHealthRatio.tooltip=主人被非玩家的生物攻击后血量低于此比例时，判定一次盟友助战\n每跌破一次只判定一次，血量回升到此比例以上或经过 30 秒后才再次判定\n§7默认 0.3
+config.kuvalich.allyRetrySeconds=盟友重试间隔（秒）
+config.kuvalich.allyRetrySeconds.tooltip=盟友助战判定未成功后，再次判定前的间隔秒数\n§7默认 30
+config.kuvalich.allyCooldownMinutes=盟友冷却（分钟）
+config.kuvalich.allyCooldownMinutes.tooltip=盟友前来助战后，同一名玩家在此时长内不再触发\n冷却随玩家数据保存，重新登录不会清除\n§7默认 10
+config.kuvalich.allyMaxStaySeconds=盟友停留上限（秒）
+config.kuvalich.allyMaxStaySeconds.tooltip=盟友每次助战的最长停留时间，到时退去\n§7默认 120
+config.kuvalich.allyMaxActive=全服盟友上限
+config.kuvalich.allyMaxActive.tooltip=全服同时在场的盟友数量上限\n§70§r = 不限\n§7默认 6
+config.kuvalich.allyHealthScale=盟友生命倍率
+config.kuvalich.allyHealthScale.tooltip=盟友最大生命的倍率，基础值取其被感化时的面板\n§7默认 1.0
+config.kuvalich.allyDamageScale=盟友伤害倍率
+config.kuvalich.allyDamageScale.tooltip=盟友攻击伤害的倍率\n§7默认 1.0
+config.kuvalich.category.damage=伤害系统
+config.kuvalich.category.weaponLevel=武器等级系统
+config.kuvalich.category.weaponStack=武器击杀叠层
+config.kuvalich.category.warframeStack=战甲击杀叠层
+config.kuvalich.category.spawn=实体生成
+config.kuvalich.category.weaponAttribute=赤毒武器属性
+config.kuvalich.category.moduleLevel=模组等级
+config.kuvalich.category.guidebook=冒险指南
+config.kuvalich.enableGuidebook=发放冒险指南
+config.kuvalich.enableGuidebook.tooltip=首次进服时发放一本冒险指南（版本更新后老玩家也会补发一次；背包满时等腾出空位再发）\n§7true§r = 发放(默认)\n§7false§r = 不发放
+config.kuvalich.category.module=模组管理
+config.kuvalich.enableDetailedLogging=启用详细调试日志
+config.kuvalich.enableDetailedLogging.tooltip=启用后会在日志中记录所有详细信息\n包括：伤害计算、属性值、解密进度、\n击杀叠层、物品没收等详细信息\n§c⚠ 警告：会产生大量日志输出！§r\n§c仅在调试时启用！§r
+config.kuvalich.confiscationChance=物品没收概率(%%)
+config.kuvalich.confiscationChance.tooltip=玩家解密谜语后捡起物品被没收的概率\n§71.0§r = 1%%概率(默认)\n§710.0§r = 10%%概率\n§70.0§r = 禁用没收系统\n被没收的物品会在成功击杀玄骸后掉落
+config.kuvalich.requiemUltimatumDropChance=安魂通牒掉落几率(%%)
+config.kuvalich.requiemUltimatumDropChance.tooltip=成功破解赤毒玄骸后掉落安魂通牒的几率\n§725.0§r = 25%%几率(默认)\n§7100.0§r = 必定掉落\n§70.0§r = 永不掉落
+config.kuvalich.minDecryptionProgress=最小解密进度
+config.kuvalich.minDecryptionProgress.tooltip=每处决一只赤毒奴仆获得的最小解密进度（奴仆不用处决时，就是亲手击杀一只）\n玄骸给的是奴仆的上下限各乘以「玄骸点数倍率」\n§76§r = 最少 6 点（默认）\n解密点数会在最小值和最大值之间随机\n已经生成的配置文件不会自动改成新的默认值
+config.kuvalich.maxDecryptionProgress=最大解密进度
+config.kuvalich.maxDecryptionProgress.tooltip=每处决一只赤毒奴仆获得的最大解密进度（奴仆不用处决时，就是亲手击杀一只）\n玄骸给的是奴仆的上下限各乘以「玄骸点数倍率」\n§719§r = 最多 19 点（默认）\n解密点数会在最小值和最大值之间随机\n已经生成的配置文件不会自动改成新的默认值
+config.kuvalich.firstStage=第一阶段解密点数
+config.kuvalich.firstStage.tooltip=第一阶段解密所需的总点数\n§760§r = 需要60点(默认)\n达到后可解锁第一个安魂卡答案
+config.kuvalich.secondStage=第二阶段解密点数
+config.kuvalich.secondStage.tooltip=第二阶段解密所需的总点数\n§784§r = 需要84点(默认)\n达到后可解锁第二个安魂卡答案
+config.kuvalich.thirdStage=第三阶段解密点数
+config.kuvalich.thirdStage.tooltip=第三阶段解密所需的总点数\n§7120§r = 需要120点(默认)\n达到后可解锁第三个安魂卡答案
+config.kuvalich.masterPotionMultiplier=玄骸点数倍率
+config.kuvalich.masterPotionMultiplier.tooltip=卡没放齐就处决玄骸、或者判错时，玄骸给的解密进度是奴仆的上下限各乘以这个倍率\n§73.0§r = 3 倍（默认）\n例：奴仆 6~19 点 × 3 = 18~57 点
+config.kuvalich.damageDisplay=显示伤害数字
+config.kuvalich.damageDisplay.tooltip=是否在屏幕上显示所有伤害数字\n§7true§r = 显示伤害\n§7false§r = 不显示(默认)
+config.kuvalich.battleBoost=战斗伤害提升
+config.kuvalich.battleBoost.tooltip=战斗中每秒对玄骸伤害提升的比例\n§70.075§r = 每秒+7.5%%伤害(默认)\n鼓励玩家持续战斗，越战越强
+config.kuvalich.reducedDamage=解密失败伤害削减
+config.kuvalich.reducedDamage.tooltip=每次解密失败后，你对赤毒敌人（奴仆、玄骸）造成的伤害削减\n§70§r = 不削减(默认)\n设为 0.1 时每次失败 -10%%，失败 3 次后 -30%%
+config.kuvalich.increaseDamage=解密失败敌人伤害提升
+config.kuvalich.increaseDamage.tooltip=每次解密失败后，赤毒敌人（奴仆、玄骸）对你造成的伤害提升\n§70.25§r = 每次失败+25%%伤害(默认)\n失败3次后赤毒敌人伤害提升75%%
+config.kuvalich.benchmarkLevel=武器等级基准
+config.kuvalich.benchmarkLevel.tooltip=武器等级计算的基准值\n§745§r = 基准45级(默认)\n影响武器等级的计算公式
+config.kuvalich.baseMinimumLevel=基础最低武器等级
+config.kuvalich.baseMinimumLevel.tooltip=武器可以获得的基础最低等级\n§75§r = 最低5级(默认)\n首次获得的武器等级下限
+config.kuvalich.baseMaximumLevel=基础最高武器等级
+config.kuvalich.baseMaximumLevel.tooltip=武器可以获得的基础最高等级\n§725§r = 最高25级(默认)\n首次获得的武器等级上限
+config.kuvalich.minimumLevelCapIncrease=最小等级下限提升
+config.kuvalich.minimumLevelCapIncrease.tooltip=每次成功解密后最小等级下限的提升量\n§73§r = 每次+3级(默认)\n例：5级 → 8级 → 11级
+config.kuvalich.maximumLevelCapIncrease=最大等级上限提升
+config.kuvalich.maximumLevelCapIncrease.tooltip=每次成功解密后最大等级上限的提升量\n§76§r = 每次+6级(默认)\n例：25级 → 31级 → 37级
+config.kuvalich.minimumLevel=绝对最低武器等级
+config.kuvalich.minimumLevel.tooltip=武器可以达到的绝对最低等级\n§725§r = 最低25级(默认)\n多次解密后的最小等级下限
+config.kuvalich.maximumLevel=绝对最高武器等级
+config.kuvalich.maximumLevel.tooltip=武器可以达到的绝对最高等级\n§760§r = 最高60级(默认)\n多次解密后的最大等级上限
+config.kuvalich.upgradeMultiplier=武器升级倍率
+config.kuvalich.upgradeMultiplier.tooltip=安魂之融武器升级时的属性倍率\n§70.1§r = 每次+10%%属性(默认)\n例：100伤害 → 110伤害
+config.kuvalich.upgradeLimit=武器升级次数上限
+config.kuvalich.upgradeLimit.tooltip=武器可以在安魂之融中升级的最大次数\n§7999§r = 最多999次(默认)\n每次升级提升upgradeMultiplier倍率的属性
+config.kuvalich.weaponStackDecayTicks=武器叠层持续时间
+config.kuvalich.weaponStackDecayTicks.tooltip=武器叠层效果的持续时间(ticks)\n§7200 ticks§r = 10秒(默认)\n20 ticks = 1秒
+config.kuvalich.maxStacksBaseDamage=基础伤害最大层数
+config.kuvalich.maxStacksBaseDamage.tooltip=基础伤害 × 目标身上的每种异常状态叠层的最大层数\n§720§r = 最多20层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksMultishot=多重射击最大层数
+config.kuvalich.maxStacksMultishot.tooltip=多重射击叠层的最大层数\n§75§r = 最多5层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksMeleeCritMult=近战暴击伤害最大层数
+config.kuvalich.maxStacksMeleeCritMult.tooltip=近战暴击伤害叠层的最大层数\n§74§r = 最多4层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksTriggerChance=触发几率最大层数
+config.kuvalich.maxStacksTriggerChance.tooltip=触发几率叠层的最大层数\n§74§r = 最多4层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksAttackRange=攻击范围最大层数
+config.kuvalich.maxStacksAttackRange.tooltip=攻击范围叠层的最大层数\n§75§r = 最多5层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksAttackSpeed=攻击速度最大层数
+config.kuvalich.maxStacksAttackSpeed.tooltip=攻击速度叠层的最大层数\n§75§r = 最多5层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksBurstingRadius=爆炸半径最大层数
+config.kuvalich.maxStacksBurstingRadius.tooltip=爆炸半径叠层的最大层数\n§75§r = 最多5层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksFiringRate=射速最大层数
+config.kuvalich.maxStacksFiringRate.tooltip=射速叠层的最大层数\n§710§r = 最多10层(默认)\n每层提升相应模组的属性
+config.kuvalich.warframeStackDecayTicks=战甲叠层持续时间
+config.kuvalich.warframeStackDecayTicks.tooltip=战甲叠层效果的持续时间(ticks)\n§7400 ticks§r = 20秒(默认)\n20 ticks = 1秒
+config.kuvalich.maxStacksHealth=生命值最大层数
+config.kuvalich.maxStacksHealth.tooltip=生命值叠层的最大层数\n§720§r = 最多20层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksShield=护盾容量最大层数
+config.kuvalich.maxStacksShield.tooltip=护盾容量叠层的最大层数\n§720§r = 最多20层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksArmor=护甲最大层数
+config.kuvalich.maxStacksArmor.tooltip=护甲叠层的最大层数\n§720§r = 最多20层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksSprintSpeed=冲刺速度最大层数
+config.kuvalich.maxStacksSprintSpeed.tooltip=冲刺速度叠层的最大层数\n§720§r = 最多20层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksShieldRecoveryRate=护盾恢复速率最大层数
+config.kuvalich.maxStacksShieldRecoveryRate.tooltip=护盾恢复速率叠层的最大层数\n§720§r = 最多20层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksShieldRecoveryDelay=护盾恢复延迟最大层数
+config.kuvalich.maxStacksShieldRecoveryDelay.tooltip=护盾恢复延迟叠层的最大层数\n§720§r = 最多20层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksFireProtection=火焰抗性最大层数
+config.kuvalich.maxStacksFireProtection.tooltip=火焰抗性叠层的最大层数\n§720§r = 最多20层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksElectricProtection=电击抗性最大层数
+config.kuvalich.maxStacksElectricProtection.tooltip=电击抗性叠层的最大层数\n§720§r = 最多20层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksHomologousProtection=同源抗性最大层数
+config.kuvalich.maxStacksHomologousProtection.tooltip=同源抗性叠层的最大层数\n§720§r = 最多20层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksResponseRate=生命恢复倍率最大层数
+config.kuvalich.maxStacksResponseRate.tooltip=生命恢复倍率叠层的最大层数\n§720§r = 最多20层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksItemDropMultiplier=战利品掉落最大层数
+config.kuvalich.maxStacksItemDropMultiplier.tooltip=战利品掉落倍率叠层的最大层数\n§720§r = 最多20层(默认)\n每层提升相应模组的属性
+config.kuvalich.maxStacksDiggingSpeed=挖掘速度最大层数
+config.kuvalich.maxStacksDiggingSpeed.tooltip=挖掘速度叠层的最大层数\n§720§r = 最多20层(默认)\n每层提升相应模组的属性
+config.kuvalich.kuvaLichSpawnWeight=赤毒玄骸生成权重
+config.kuvalich.kuvaLichSpawnWeight.tooltip=已停用：玄骸不再自然生成，只从赤毒幼体诞生、找上自己的主人，这一项不起作用\n§70§r = 0(默认)
+config.kuvalich.kuvaLichMinSpawnCount=赤毒玄骸最小生成数量
+config.kuvalich.kuvaLichMinSpawnCount.tooltip=已停用：玄骸不再自然生成，这一项不起作用\n赤毒玄骸的最小生成数量\n§71§r = 至少1个(默认)
+config.kuvalich.kuvaLichMaxSpawnCount=赤毒玄骸最大生成数量
+config.kuvalich.kuvaLichMaxSpawnCount.tooltip=已停用：玄骸不再自然生成，这一项不起作用\n赤毒玄骸的最大生成数量\n§71§r = 最多1个(默认)
+config.kuvalich.kuvaSlaveSpawnWeight=赤毒奴仆生成权重
+config.kuvalich.kuvaSlaveSpawnWeight.tooltip=已停用：奴仆不再在野外自然生成，改成一小队一小队地找有玄骸的玩家，这一项不起作用\n§735§r = 权重 35（默认）
+config.kuvalich.kuvaSlaveMinSpawnCount=赤毒奴仆最小生成数量
+config.kuvalich.kuvaSlaveMinSpawnCount.tooltip=已停用：奴仆不再自然生成，这一项不起作用\n§71§r = 至少1个(默认)
+config.kuvalich.kuvaSlaveMaxSpawnCount=赤毒奴仆最大生成数量
+config.kuvalich.kuvaSlaveMaxSpawnCount.tooltip=已停用：奴仆不再自然生成，这一项不起作用；小队几只见「奴仆小队最少 / 最多几只」\n§73§r = 最多3个(默认)
+config.kuvalich.kuvaLichMaxNearby=赤毒玄骸附近数量上限
+config.kuvalich.kuvaLichMaxNearby.tooltip=已停用：玄骸不再自然生成，这一项不起作用\n生成点半径内已有这么多只赤毒玄骸时，不再自然生成新的\n§71§r = 半径内最多1只(默认)\n§70§r = 不限
+config.kuvalich.kuvaLichNearbyRadius=赤毒玄骸数量统计半径
+config.kuvalich.kuvaLichNearbyRadius.tooltip=已停用：玄骸不再自然生成，这一项不起作用\n统计「附近玄骸数量」的半径(格)\n§796§r = 96格(默认)
+config.kuvalich.kuvaLichMinSpacing=赤毒玄骸最小间距
+config.kuvalich.kuvaLichMinSpacing.tooltip=已停用：玄骸不再自然生成，这一项不起作用\n新刷出的玄骸与已有玄骸至少隔多少格\n§748§r = 48格(默认)\n§70§r = 不限
+config.kuvalich.kuvaSlaveMaxNearby=赤毒奴仆附近数量上限
+config.kuvalich.kuvaSlaveMaxNearby.tooltip=本模组已经不用：奴仆不再自然生成，只有别的模组把奴仆加回刷怪表时才管用；小队的上限见「身边奴仆上限」\n§74§r = 半径内最多4只(默认)\n§70§r = 不限
+config.kuvalich.kuvaSlaveNearbyRadius=赤毒奴仆数量统计半径
+config.kuvalich.kuvaSlaveNearbyRadius.tooltip=本模组已经不用：只配合上一项\n统计「附近奴仆数量」的半径(格)\n§748§r = 48格(默认)
+config.kuvalich.kuvaSlaveMinSpacing=赤毒奴仆最小间距
+config.kuvalich.kuvaSlaveMinSpacing.tooltip=本模组已经不用：只配合别的模组加回来的自然生成\n新刷出的奴仆与已有奴仆至少隔多少格\n§712§r = 12格(默认)\n§70§r = 不限
+config.kuvalich.larvlingEnabled=出现赤毒幼体
+config.kuvalich.larvlingEnabled.tooltip=还没有玄骸的玩家附近隔一阵出现一只赤毒幼体，处决它玄骸就诞生；关掉后除了管理命令不会再有新玄骸\n§7默认开
+config.kuvalich.larvlingIntervalMinMinutes=幼体间隔下限（分钟）
+config.kuvalich.larvlingIntervalMinMinutes.tooltip=两只幼体之间至少要在线多少分钟；只在在线、还没有玄骸时计时\n§7默认 10，可填 0.5~600
+config.kuvalich.larvlingIntervalMaxMinutes=幼体间隔上限（分钟）
+config.kuvalich.larvlingIntervalMaxMinutes.tooltip=两只幼体之间最多在线多少分钟；每次在上下限之间随机\n§7默认 20，可填 0.5~600
+config.kuvalich.larvlingDownedSeconds=幼体倒地时长（秒）
+config.kuvalich.larvlingDownedSeconds.tooltip=幼体倒地后等多少秒，没人处决就死掉\n§7默认 30，可填 10~600
+config.kuvalich.larvlingDimensions=幼体出现的维度
+config.kuvalich.larvlingDimensions.tooltip=幼体在哪些维度出现\n§7默认只有主世界
+config.kuvalich.thrallSquadEnabled=奴仆小队
+config.kuvalich.thrallSquadEnabled.tooltip=隔一段时间给每个有玄骸的玩家身边放一小队奴仆（奴仆不再在野外自然生成）\n§7默认开
+config.kuvalich.thrallSquadIntervalMinSeconds=小队间隔下限（秒）
+config.kuvalich.thrallSquadIntervalMinSeconds.tooltip=同一个玩家两队之间至少隔多少秒\n§7默认 180，可填 5~3600
+config.kuvalich.thrallSquadIntervalMaxSeconds=小队间隔上限（秒）
+config.kuvalich.thrallSquadIntervalMaxSeconds.tooltip=两队之间最多隔多少秒；每次在上下限之间随机\n§7默认 300，可填 5~3600
+config.kuvalich.thrallSquadSizeMin=奴仆小队最少几只
+config.kuvalich.thrallSquadSizeMin.tooltip=一队最少几只\n§7默认 1，可填 1~8
+config.kuvalich.thrallSquadSizeMax=奴仆小队最多几只
+config.kuvalich.thrallSquadSizeMax.tooltip=一队最多几只\n§7默认 2，可填 1~8
+config.kuvalich.thrallSquadMaxNearby=身边奴仆上限
+config.kuvalich.thrallSquadMaxNearby.tooltip=身边（下一项的半径内）已经有这么多只奴仆时不再放；放一队会超的话少放几只\n§7默认 4，可填 1~32
+config.kuvalich.thrallSquadRadius=奴仆上限统计半径
+config.kuvalich.thrallSquadRadius.tooltip=上一项按多大半径数（格）\n§7默认 48，可填 16~128
+config.kuvalich.thrallSquadMaxPerHour=每小时奴仆上限
+config.kuvalich.thrallSquadMaxPerHour.tooltip=每个玩家任意 60 分钟内最多来几只奴仆；站在一起的人，每一队都算进每个人的数里。0 = 不限\n§7默认 20，可填 0~1000
+config.kuvalich.thrallSquadSpawnSafeRadius=出生点保护半径
+config.kuvalich.thrallSquadSpawnSafeRadius.tooltip=世界出生点这么多格内（水平距离）不放奴仆小队，落点也不在这个范围里。0 = 关\n§7默认 200，可填 0~100000
+config.kuvalich.thrallSquadResumeDelaySeconds=回来后至少等待（秒）
+config.kuvalich.thrallSquadResumeDelaySeconds.tooltip=从放不了的地方（维度、难度、游戏模式、出生点附近等）回到能放的地方时，剩余等待至少补到这么多秒。0 = 不补，接着剩下的数\n§7默认 30，可填 0~3600
+config.kuvalich.thrallSquadRetrySeconds=找不到落点重试间隔（秒）
+config.kuvalich.thrallSquadRetrySeconds.tooltip=找不到落点时隔多少秒再试\n§7默认 15，可填 1~600
+config.kuvalich.thrallSquadDimensions=奴仆小队的维度
+config.kuvalich.thrallSquadDimensions.tooltip=在哪些维度放奴仆小队\n§7默认只有主世界
+config.kuvalich.thrallProgressShareRange=奴仆进度共享范围（格）
+config.kuvalich.thrallProgressShareRange.tooltip=奴仆死于玩家之手时，这么多格内所有有玄骸的玩家都加同样多的解密进度；0 = 只给击杀者\n§7默认 48，可填 0~256
+config.kuvalich.attributeMultiplier=武器属性倍率
+config.kuvalich.attributeMultiplier.tooltip=所有赤毒武器的属性倍率\n§71.5§r = 1.5倍属性(默认)\n影响所有赤毒武器的基础属性
+config.kuvalich.attackDamageKuvaShildeg=赤毒希尔德 - 攻击伤害
+config.kuvalich.attackDamageKuvaShildeg.tooltip=赤毒希尔德的基础攻击伤害\n§744.0§r = 44点伤害(默认)
+config.kuvalich.attackSpeedKuvaShildeg=赤毒希尔德 - 攻击速度
+config.kuvalich.attackSpeedKuvaShildeg.tooltip=赤毒希尔德的基础攻击速度\n§70.7§r = 0.7倍速度(默认)
+config.kuvalich.movementSpeedKuvaShildeg=赤毒希尔德 - 移动速度
+config.kuvalich.movementSpeedKuvaShildeg.tooltip=赤毒希尔德的移动速度修正\n§7-0.2§r = -20%%移动速度(默认)
+config.kuvalich.attackDamagePennant=尖幡 - 攻击伤害
+config.kuvalich.attackDamagePennant.tooltip=尖幡的基础攻击伤害\n§728.0§r = 28点伤害(默认)
+config.kuvalich.attackSpeedPennant=尖幡 - 攻击速度
+config.kuvalich.attackSpeedPennant.tooltip=尖幡的基础攻击速度\n§71.1§r = 1.1倍速度(默认)
+config.kuvalich.movementSpeedPennant=尖幡 - 移动速度
+config.kuvalich.movementSpeedPennant.tooltip=尖幡的移动速度修正\n§70.025§r = +2.5%%移动速度(默认)
+config.kuvalich.attackDamageGuandaoPrime=关刀Prime - 攻击伤害
+config.kuvalich.attackDamageGuandaoPrime.tooltip=关刀Prime的基础攻击伤害\n§716.0§r = 16点伤害(默认)
+config.kuvalich.attackSpeedGuandaoPrime=关刀Prime - 攻击速度
+config.kuvalich.attackSpeedGuandaoPrime.tooltip=关刀Prime的基础攻击速度\n§72.0§r = 2.0倍速度(默认)
+config.kuvalich.movementSpeedGuandaoPrime=关刀Prime - 移动速度
+config.kuvalich.movementSpeedGuandaoPrime.tooltip=关刀Prime的移动速度修正\n§70.075§r = +7.5%%移动速度(默认)
+config.kuvalich.attackDamageParacesis=心智之殁 - 攻击伤害
+config.kuvalich.attackDamageParacesis.tooltip=心智之殁的基础攻击伤害\n§734.0§r = 34点伤害(默认)
+config.kuvalich.attackSpeedParacesis=心智之殁 - 攻击速度
+config.kuvalich.attackSpeedParacesis.tooltip=心智之殁的基础攻击速度\n§70.9§r = 0.9倍速度(默认)
+config.kuvalich.movementSpeedParacesis=心智之殁 - 移动速度
+config.kuvalich.movementSpeedParacesis.tooltip=心智之殁的移动速度修正\n§7-0.1§r = -10%%移动速度(默认)
+config.kuvalich.attackDamageArcaTitron=弧电振子锤 - 攻击伤害
+config.kuvalich.attackDamageArcaTitron.tooltip=弧电振子锤的基础攻击伤害\n§738.0§r = 38点伤害(默认)
+config.kuvalich.attackSpeedArcaTitron=弧电振子锤 - 攻击速度
+config.kuvalich.attackSpeedArcaTitron.tooltip=弧电振子锤的基础攻击速度\n§70.75§r = 0.75倍速度(默认)
+config.kuvalich.movementSpeedArcaTitron=弧电振子锤 - 移动速度
+config.kuvalich.movementSpeedArcaTitron.tooltip=弧电振子锤的移动速度修正\n§7-0.15§r = -15%%移动速度(默认)
+config.kuvalich.attackDamageReaperPrime=收割者Prime - 攻击伤害
+config.kuvalich.attackDamageReaperPrime.tooltip=收割者Prime的基础攻击伤害\n§718.0§r = 18点伤害(默认)
+config.kuvalich.attackSpeedReaperPrime=收割者Prime - 攻击速度
+config.kuvalich.attackSpeedReaperPrime.tooltip=收割者Prime的基础攻击速度\n§71.75§r = 1.75倍速度(默认)
+config.kuvalich.movementSpeedReaperPrime=收割者Prime - 移动速度
+config.kuvalich.movementSpeedReaperPrime.tooltip=收割者Prime的移动速度修正\n§70.05§r = +5%%移动速度(默认)
+config.kuvalich.attackDamageVitrica=金璃剑 - 攻击伤害
+config.kuvalich.attackDamageVitrica.tooltip=金璃剑的基础攻击伤害\n§750.0§r = 50点伤害(默认)
+config.kuvalich.attackSpeedVitrica=金璃剑 - 攻击速度
+config.kuvalich.attackSpeedVitrica.tooltip=金璃剑的基础攻击速度\n§70.65§r = 0.65倍速度(默认)
+config.kuvalich.movementSpeedVitrica=金璃剑 - 移动速度
+config.kuvalich.movementSpeedVitrica.tooltip=金璃剑的移动速度修正\n§7-0.2§r = -20%%移动速度(默认)
+config.kuvalich.attackDamageGramPrime=格拉姆Prime - 攻击伤害
+config.kuvalich.attackDamageGramPrime.tooltip=格拉姆Prime的基础攻击伤害\n§746.0§r = 46点伤害(默认)
+config.kuvalich.attackSpeedGramPrime=格拉姆Prime - 攻击速度
+config.kuvalich.attackSpeedGramPrime.tooltip=格拉姆Prime的基础攻击速度\n§70.7§r = 0.7倍速度(默认)
+config.kuvalich.movementSpeedGramPrime=格拉姆Prime - 移动速度
+config.kuvalich.movementSpeedGramPrime.tooltip=格拉姆Prime的移动速度修正\n§7-0.15§r = -15%%移动速度(默认)
+config.kuvalich.attackDamageSanctiMagistar=圣洁执法者 - 攻击伤害
+config.kuvalich.attackDamageSanctiMagistar.tooltip=圣洁执法者的基础攻击伤害\n§736.0§r = 36点伤害(默认)
+config.kuvalich.attackSpeedSanctiMagistar=圣洁执法者 - 攻击速度
+config.kuvalich.attackSpeedSanctiMagistar.tooltip=圣洁执法者的基础攻击速度\n§70.85§r = 0.85倍速度(默认)
+config.kuvalich.movementSpeedSanctiMagistar=圣洁执法者 - 移动速度
+config.kuvalich.movementSpeedSanctiMagistar.tooltip=圣洁执法者的移动速度修正\n§7-0.075§r = -7.5%%移动速度(默认)
+config.kuvalich.attackDamageDestrezaPrime=技巧之剑Prime - 攻击伤害
+config.kuvalich.attackDamageDestrezaPrime.tooltip=技巧之剑Prime的基础攻击伤害\n§724.0§r = 24点伤害(默认)
+config.kuvalich.attackSpeedDestrezaPrime=技巧之剑Prime - 攻击速度
+config.kuvalich.attackSpeedDestrezaPrime.tooltip=技巧之剑Prime的基础攻击速度\n§71.4§r = 1.4倍速度(默认)
+config.kuvalich.movementSpeedDestrezaPrime=技巧之剑Prime - 移动速度
+config.kuvalich.movementSpeedDestrezaPrime.tooltip=技巧之剑Prime的移动速度修正\n§70.125§r = +12.5%%移动速度(默认)
+config.kuvalich.attackDamagePrismaVeritux=棱晶真理巨剑 - 攻击伤害
+config.kuvalich.attackDamagePrismaVeritux.tooltip=棱晶真理巨剑的基础攻击伤害\n§7100.0§r = 100点伤害(默认)
+config.kuvalich.attackSpeedPrismaVeritux=棱晶真理巨剑 - 攻击速度
+config.kuvalich.attackSpeedPrismaVeritux.tooltip=棱晶真理巨剑的基础攻击速度\n§70.45§r = 0.45倍速度(默认)
+config.kuvalich.movementSpeedPrismaVeritux=棱晶真理巨剑 - 移动速度
+config.kuvalich.movementSpeedPrismaVeritux.tooltip=棱晶真理巨剑的移动速度修正\n§7-0.6§r = -60%%移动速度(默认)
+config.kuvalich.attackDamageMachete=马谢特砍刀 - 攻击伤害
+config.kuvalich.attackDamageMachete.tooltip=马谢特砍刀的基础攻击伤害\n§732.0§r = 32点伤害(默认)
+config.kuvalich.attackSpeedMachete=马谢特砍刀 - 攻击速度
+config.kuvalich.attackSpeedMachete.tooltip=马谢特砍刀的基础攻击速度\n§71.55§r = 1.55倍速度(默认)
+config.kuvalich.movementSpeedMachete=马谢特砍刀 - 移动速度
+config.kuvalich.movementSpeedMachete.tooltip=马谢特砍刀的移动速度修正\n§70.025§r = +2.5%%移动速度(默认)
+config.kuvalich.attackDamageCaustacyst=灼蚀变体镰 - 攻击伤害
+config.kuvalich.attackDamageCaustacyst.tooltip=灼蚀变体镰的基础攻击伤害\n§728.0§r = 28点伤害(默认)
+config.kuvalich.attackSpeedCaustacyst=灼蚀变体镰 - 攻击速度
+config.kuvalich.attackSpeedCaustacyst.tooltip=灼蚀变体镰的基础攻击速度\n§71.3§r = 1.3倍速度(默认)
+config.kuvalich.movementSpeedCaustacyst=灼蚀变体镰 - 移动速度
+config.kuvalich.movementSpeedCaustacyst.tooltip=灼蚀变体镰的移动速度修正\n§70.125§r = +12.5%%移动速度(默认)
+config.kuvalich.disabledModuleTypes=禁用的模组类型
+config.kuvalich.disabledModuleTypes.tooltip=填入模组的type值即可禁止该类型的所有模组\n被禁用的模组将：\n• 不出现在创造物品栏\n• 无法通过随机模组获取\n• 无法通过合成获取\n示例: ["vitality", "split_chamber"]
+item.custommodule.common.name=§6自定义模组
+item.custommodule.uncommon.name=§9自定义模组
+item.custommodule.rare.name=§e自定义模组
+item.custommodule.prime.name=§b自定义模组
+item.custommodule.galvanized.name=§7自定义模组
+item.custommodule.executioner.name=§c自定义模组
+container.kuvalich.requiem_gate=灭骸之扉
+container.kuvalich.requiem_recast=安魂之铸
+container.kuvalich.requiem_evolve=安魂之融
+container.kuvalich.requiem_weapon_table=安魂之武器军械库
+container.kuvalich.requiem_warframe_table=安魂之战甲军械库
+item.kuvalich.kuva_slave_spawn_egg=赤毒奴仆刷怪蛋
+item.kuvalich.kuva_master_spawn_egg=赤毒玄骸刷怪蛋
+item.kuvalich.kuva_larvling_spawn_egg=赤毒幼体刷怪蛋
+kuvaweapon.item_module.argon_crystal_shoot=§6氩晶射击
+kuvaweapon.item_module.argon_crystal_wrath=§6氩晶之怒
+kuvaweapon.item_module.chainsaw_from_hell=§6地狱链锯
+kuvaweapon.item_module.continuous_misery=§6无尽苦难
+kuvaweapon.item_module.disaster_shoot=§6灾难射击
+kuvaweapon.item_module.elemental_argon_crystal_wrath=§6元素 压迫点
+kuvaweapon.item_module.fierce_bow=§6烈弓
+kuvaweapon.item_module.lesion_blow=§6病变打击
+kuvaweapon.item_module.magical_growth=§6魔力增生
+kuvaweapon.item_module.magic_missile=§6魔力飞弹
+kuvaweapon.item_module.malicious=§6灾厄
+kuvaweapon.item_module.organ_shatter=§6肢解
+kuvaweapon.item_module.pandora_star=§6潘多拉之星
+kuvaweapon.item_module.persuasion=§6劝善
+kuvaweapon.item_module.phantom_arrow=§6幻影箭矢
+kuvaweapon.item_module.point_strike=§6致命一击
+kuvaweapon.item_module.pressure_point=§6压迫点
+kuvaweapon.item_module.reach=§6剑风
+kuvaweapon.item_module.sawtooth_clip=§6锯齿弹链
+kuvaweapon.item_module.single_point_breakthrough=§6单点突破
+kuvaweapon.item_module.tear=§6撕裂
+kuvaweapon.item_module.touches_of_extension=§6触染延伸
+kuvaweapon.item_module.true_steel=§6斩铁
+kuvaweapon.item_module.arcane_potential=§6奥术潜能
+kuvaweapon.item_module.ballistics_expert=§6弹道专家
+kuvaweapon.item_module.marksmans_gift=§6神射天赋
 kuvaweapon.item_module.arrow_electricity=§9电矢
 kuvaweapon.item_module.arrow_fire=§9火矢
 kuvaweapon.item_module.arrow_ice=§9冰矢
@@ -304,47 +687,95 @@ kuvaweapon.item_module.stream=§9击其中流
 kuvaweapon.item_module.sure_shot=§9准确射手
 kuvaweapon.item_module.triple_whammy=§9三重打击
 kuvaweapon.item_module.weapon_aptitude=§9武器才能
-
-# ========================================
-# 武器模组 - 黄金品质(金色)
-# ========================================
-kuvaweapon.item_module.accelerated_blast=§6加速冲击
-kuvaweapon.item_module.auger_strike=§6螺钻打击
-kuvaweapon.item_module.buzz_kill=§6败兴虐杀
-kuvaweapon.item_module.collision_force=§6冲击巨力
-kuvaweapon.item_module.creeping_bullseye=§6匍匐靶心
-kuvaweapon.item_module.critical_delay=§6关键延迟
-kuvaweapon.item_module.eldest_elemental_envoy=§6大元素使
-kuvaweapon.item_module.elemental_strike=§6元素打击
-kuvaweapon.item_module.firestorm=§6烈焰风暴
-kuvaweapon.item_module.frostmourne=§6霜之哀伤
-kuvaweapon.item_module.hammer_shot=§6重锤射击
-kuvaweapon.item_module.heavy_caliber=§6重口径
-kuvaweapon.item_module.heavy_trauma=§6重创
-kuvaweapon.item_module.high_voltage=§6高压电流
-kuvaweapon.item_module.hollow_point=§6空尖弹
-kuvaweapon.item_module.infinity_blade=§6无尽之刃
-kuvaweapon.item_module.jagged_edge=§6锯刃
-kuvaweapon.item_module.joy_of_fire=§6火之高兴
-kuvaweapon.item_module.katana_energy=§6宽刃剑气
-kuvaweapon.item_module.maiming_strike=§6致残突击
-kuvaweapon.item_module.malignant_force=§6致命火力
-kuvaweapon.item_module.rain_of_arrows=§6箭如雨下
-kuvaweapon.item_module.reflex_coil=§6反射线圈
-kuvaweapon.item_module.rending_strike=§6撕裂打击
-kuvaweapon.item_module.residual_epidemic=§6残疫
-kuvaweapon.item_module.rime_rounds=§6白霜弹头
-kuvaweapon.item_module.split_chamber=§6分裂膛室
-kuvaweapon.item_module.spoiled_strike=§6腐坏打击
-kuvaweapon.item_module.sundering_strike=§6破甲
-kuvaweapon.item_module.tainted_mag=§6腐败弹匣
-kuvaweapon.item_module.thermite_rounds=§6铝热焊弹
-kuvaweapon.item_module.vile_acceleration=§6卑劣加速
-kuvaweapon.item_module.vital_sense=§6弱点感应
-
-# ========================================
-# 武器模组 - Prime品质(青色)
-# ========================================
+kuvaweapon.item_module.arcane_ballistics=§9奥能轨迹
+kuvaweapon.item_module.berserker_rage=§9狂战士之怒
+kuvaweapon.item_module.death_barrage=§9死亡弹幕
+kuvaweapon.item_module.dual_covenant=§9双重契约
+kuvaweapon.item_module.hunters_moment=§9猎杀时刻
+kuvaweapon.item_module.infection_protocol=§9感染协议
+kuvaweapon.item_module.mystic_archery=§9秘法弓术
+kuvaweapon.item_module.predatory_instinct=§9掠食本能
+kuvaweapon.item_module.shockwave_domain=§9震荡领域
+kuvaweapon.item_module.suppressive_fire=§9火力压制
+kuvaweapon.item_module.violent_aesthetic=§9非暴力美学
+kuvaweapon.item_module.accelerated_blast=§e加速冲击
+kuvaweapon.item_module.auger_strike=§e螺钻打击
+kuvaweapon.item_module.buzz_kill=§e败兴虐杀
+kuvaweapon.item_module.collision_force=§e冲击巨力
+kuvaweapon.item_module.creeping_bullseye=§e匍匐靶心
+kuvaweapon.item_module.critical_delay=§e关键延迟
+kuvaweapon.item_module.eldest_elemental_envoy=§e大元素使
+kuvaweapon.item_module.elemental_strike=§e元素打击
+kuvaweapon.item_module.firestorm=§e烈焰风暴
+kuvaweapon.item_module.frostmourne=§e霜之哀伤
+kuvaweapon.item_module.hammer_shot=§e重锤射击
+kuvaweapon.item_module.heavy_caliber=§e重口径
+kuvaweapon.item_module.heavy_trauma=§e重创
+kuvaweapon.item_module.high_voltage=§e高压电流
+kuvaweapon.item_module.hollow_point=§e空尖弹
+kuvaweapon.item_module.infinity_blade=§e无尽之刃
+kuvaweapon.item_module.jagged_edge=§e锯刃
+kuvaweapon.item_module.joy_of_fire=§e火之高兴
+kuvaweapon.item_module.katana_energy=§e宽刃剑气
+kuvaweapon.item_module.maiming_strike=§e致残突击
+kuvaweapon.item_module.malignant_force=§e致命火力
+kuvaweapon.item_module.rain_of_arrows=§e箭如雨下
+kuvaweapon.item_module.reflex_coil=§e反射线圈
+kuvaweapon.item_module.rending_strike=§e撕裂打击
+kuvaweapon.item_module.residual_epidemic=§e残疫
+kuvaweapon.item_module.rime_rounds=§e白霜弹头
+kuvaweapon.item_module.split_chamber=§e分裂膛室
+kuvaweapon.item_module.spoiled_strike=§e腐坏打击
+kuvaweapon.item_module.sundering_strike=§e破甲
+kuvaweapon.item_module.tainted_mag=§e腐败弹匣
+kuvaweapon.item_module.thermite_rounds=§e铝热焊弹
+kuvaweapon.item_module.vile_acceleration=§e卑劣加速
+kuvaweapon.item_module.vital_sense=§e弱点感应
+kuvaweapon.item_module.apocalypse_split=§e末日分裂
+kuvaweapon.item_module.arcane_domination=§e秘法主宰
+kuvaweapon.item_module.arcane_torrent=§e奥术洪流
+kuvaweapon.item_module.ballistic_master=§e弹道大师
+kuvaweapon.item_module.berserkers_oath=§e狂战士誓约
+kuvaweapon.item_module.biohazard=§e0号实验
+kuvaweapon.item_module.blood_frenzy=§e血之狂舞
+kuvaweapon.item_module.bombardment=§e狂轰滥炸
+kuvaweapon.item_module.catastrophe=§e灾厄降临
+kuvaweapon.item_module.chain_catastrophe=§e连锁灾难
+kuvaweapon.item_module.condition_outbreak=§e异况超量
+kuvaweapon.item_module.corrosion_king=§e剥皮者
+kuvaweapon.item_module.corrosion_tide=§e腐蚀狂潮
+kuvaweapon.item_module.corrosive_erosion=§e腐蚀熔蚀
+kuvaweapon.item_module.crying_wounds=§e裂口
+kuvaweapon.item_module.doomsday_arrow=§e末日箭矢
+kuvaweapon.item_module.dual_disaster=§e双重灾难
+kuvaweapon.item_module.dual_legend=§e双刃传奇
+kuvaweapon.item_module.elemental_fusion=§e元素融合
+kuvaweapon.item_module.em_storm=§e电磁风暴
+kuvaweapon.item_module.gladiators_glory=§e角斗士荣耀
+kuvaweapon.item_module.hunters_code=§e猎人法则
+kuvaweapon.item_module.iron_oath=§e钢铁誓言
+kuvaweapon.item_module.legendary_shot=§e神射传说
+kuvaweapon.item_module.magnetic_collapse=§e磁场崩溃
+kuvaweapon.item_module.magnetic_overlord=§e磁暴领主
+kuvaweapon.item_module.melee_fury=§e近战狂怒
+kuvaweapon.item_module.meltdown_protocol=§e熔毁协议
+kuvaweapon.item_module.mystic_apocalypse=§e秘法终末
+kuvaweapon.item_module.nuclear_control_breakthrough=§e核控突破
+kuvaweapon.item_module.nuclear_storm=§e核子风暴
+kuvaweapon.item_module.pandemic_outbreak=§e病毒切
+kuvaweapon.item_module.plague_herald=§e瘟疫使者
+kuvaweapon.item_module.predatory_hybrid=§e掠食双修
+kuvaweapon.item_module.predators_mark=§e掠食者印记
+kuvaweapon.item_module.ranged_fury=§e远程狂怒
+kuvaweapon.item_module.rapid_nuclide=§e迅发核素
+kuvaweapon.item_module.radiation_lord=§e辐射君主
+kuvaweapon.item_module.reapers_scythe=§e死神镰刀
+kuvaweapon.item_module.scorched_earth=§e燃尽天际
+kuvaweapon.item_module.slaughter_feast=§e屠戮盛宴
+kuvaweapon.item_module.toxic_cloud=§e毒气扩散
+kuvaweapon.item_module.ultimate_violence=§e暴力终末
+kuvaweapon.item_module.viral_tyrant=§e病入膏肓
+kuvaweapon.item_module.viral_vector=§e病毒轨迹
 kuvaweapon.item_module.bane_of_arthropod_prime=§b灭亡 节肢动物 Prime
 kuvaweapon.item_module.bane_of_illager_prime=§b灭亡 灾厄生物 Prime
 kuvaweapon.item_module.bane_of_undead_prime=§b灭亡 亡灵生物 Prime
@@ -362,102 +793,6 @@ kuvaweapon.item_module.malicious_prime=§b灾厄 Prime
 kuvaweapon.item_module.persuasion_prime=§b劝善 Prime
 kuvaweapon.item_module.pressure_point_prime=§b压迫点 Prime
 kuvaweapon.item_module.reach_prime=§b剑风 Prime
-
-# ========================================
-# 武器模组 - 镀层系列(Prime品质)
-# ========================================
-kuvaweapon.item_module.galvanized_aptitude=§7镀层 武器才能
-kuvaweapon.item_module.galvanized_chamber=§7镀层 分裂膛室
-kuvaweapon.item_module.galvanized_continuous_misery=§7镀层无尽苦难
-kuvaweapon.item_module.galvanized_firestorm=§7镀层 烈焰风暴
-kuvaweapon.item_module.galvanized_fury=§7镀层 狂暴
-kuvaweapon.item_module.galvanized_reach=§7镀层 剑风
-kuvaweapon.item_module.galvanized_speed_trigger=§7镀层 灵敏扳机
-kuvaweapon.item_module.galvanized_steel=§7镀层 斩铁
-
-# ========================================
-# 武器模组 - 青铜品质(新增)
-# ========================================
-kuvaweapon.item_module.arcane_potential=§e奥术潜能
-kuvaweapon.item_module.ballistics_expert=§e弹道专家
-kuvaweapon.item_module.marksmans_gift=§e神射天赋
-
-# ========================================
-# 武器模组 - 白银品质(新增)
-# ========================================
-kuvaweapon.item_module.arcane_ballistics=§9奥能轨迹
-kuvaweapon.item_module.berserker_rage=§9狂战士之怒
-kuvaweapon.item_module.death_barrage=§9死亡弹幕
-kuvaweapon.item_module.dual_covenant=§9双重契约
-kuvaweapon.item_module.hunters_moment=§9猎杀时刻
-kuvaweapon.item_module.infection_protocol=§9感染协议
-kuvaweapon.item_module.mystic_archery=§9秘法弓术
-kuvaweapon.item_module.predatory_instinct=§9掠食本能
-kuvaweapon.item_module.shockwave_domain=§9震荡领域
-kuvaweapon.item_module.suppressive_fire=§9火力压制
-kuvaweapon.item_module.violent_aesthetic=§9非暴力美学
-
-# ========================================
-# 武器模组 - 黄金品质(新增)
-# ========================================
-kuvaweapon.item_module.apocalypse_split=§6末日分裂
-kuvaweapon.item_module.arcane_domination=§6秘法主宰
-kuvaweapon.item_module.arcane_torrent=§6奥术洪流
-kuvaweapon.item_module.ballistic_master=§6弹道大师
-kuvaweapon.item_module.berserkers_oath=§6狂战士誓约
-kuvaweapon.item_module.biohazard=§60号实验
-kuvaweapon.item_module.blood_frenzy=§6血之狂舞
-kuvaweapon.item_module.bombardment=§6狂轰滥炸
-kuvaweapon.item_module.catastrophe=§6灾厄降临
-kuvaweapon.item_module.chain_catastrophe=§6连锁灾难
-kuvaweapon.item_module.condition_outbreak=§6异况超量
-kuvaweapon.item_module.corrosion_king=§6剥皮者
-kuvaweapon.item_module.corrosion_tide=§6腐蚀狂潮
-kuvaweapon.item_module.corrosive_erosion=§6腐蚀熔蚀
-kuvaweapon.item_module.crying_wounds=§6裂口
-kuvaweapon.item_module.doomsday_arrow=§6末日箭矢
-kuvaweapon.item_module.dual_disaster=§6双重灾难
-kuvaweapon.item_module.dual_legend=§6双刃传奇
-kuvaweapon.item_module.elemental_fusion=§6元素融合
-kuvaweapon.item_module.em_storm=§6电磁风暴
-kuvaweapon.item_module.gladiators_glory=§6角斗士荣耀
-kuvaweapon.item_module.hunters_code=§6猎人法则
-kuvaweapon.item_module.iron_oath=§6钢铁誓言
-kuvaweapon.item_module.legendary_shot=§6神射传说
-kuvaweapon.item_module.magnetic_collapse=§6磁场崩溃
-kuvaweapon.item_module.magnetic_overlord=§6磁暴领主
-kuvaweapon.item_module.melee_fury=§6近战狂怒
-kuvaweapon.item_module.meltdown_protocol=§6熔毁协议
-kuvaweapon.item_module.mystic_apocalypse=§6秘法终末
-kuvaweapon.item_module.nuclear_control_breakthrough=§6核控突破
-kuvaweapon.item_module.nuclear_storm=§6核子风暴
-kuvaweapon.item_module.pandemic_outbreak=§6病毒切
-kuvaweapon.item_module.physical_triad=§6虐杀原形
-kuvaweapon.item_module.plague_herald=§6瘟疫使者
-kuvaweapon.item_module.predatory_hybrid=§6掠食双修
-kuvaweapon.item_module.predators_mark=§6掠食者印记
-kuvaweapon.item_module.ranged_fury=§6远程狂怒
-kuvaweapon.item_module.rapid_nuclide=§6迅发核素
-kuvaweapon.item_module.radiation_lord=§6辐射君主
-kuvaweapon.item_module.reapers_scythe=§6死神镰刀
-kuvaweapon.item_module.scorched_earth=§6燃尽天际
-kuvaweapon.item_module.slaughter_feast=§6屠戮盛宴
-kuvaweapon.item_module.toxic_cloud=§6毒气扩散
-kuvaweapon.item_module.ultimate_violence=§6暴力终末
-kuvaweapon.item_module.viral_tyrant=§6病入膏肓
-kuvaweapon.item_module.viral_vector=§6病毒轨迹
-kuvaweapon.item_module.critical_rebuild=§6临界重构
-kuvaweapon.item_module.pioneer=§6先锋
-kuvaweapon.item_module.yoke_reinforcement=§6负轭增援
-kuvaweapon.item_module.destruction_attrition=§6毁灭损耗
-kuvaweapon.item_module.focused_hindrance=§6集中妨害
-kuvaweapon.item_module.chaotic_hindrance=§6混乱妨害
-kuvaweapon.item_module.heart_burn=§6急火攻心
-kuvaweapon.item_module.sniper_correction=§6狙击修正
-
-# ========================================
-# 武器模组 - Prime品质(新增)
-# ========================================
 kuvaweapon.item_module.arcane_ballistics_prime=§b奥能轨迹 Prime
 kuvaweapon.item_module.catastrophe_prime=§b灾厄降临 Prime
 kuvaweapon.item_module.corrosion_king_prime=§b剥皮者 Prime
@@ -472,11 +807,14 @@ kuvaweapon.item_module.plague_herald_prime=§b瘟疫使者 Prime
 kuvaweapon.item_module.predatory_instinct_prime=§b掠食本能 Prime
 kuvaweapon.item_module.reapers_scythe_prime=§b死神镰刀 Prime
 kuvaweapon.item_module.violent_aesthetic_prime=§b非暴力美学 Prime
-kuvaweapon.item_module.destruction_attrition_prime=§b毁灭损耗 Prime
-
-# ========================================
-# 武器模组 - 镀层系列(新增)
-# ========================================
+kuvaweapon.item_module.galvanized_aptitude=§7镀层 武器才能
+kuvaweapon.item_module.galvanized_chamber=§7镀层 分裂膛室
+kuvaweapon.item_module.galvanized_continuous_misery=§7镀层无尽苦难
+kuvaweapon.item_module.galvanized_firestorm=§7镀层 烈焰风暴
+kuvaweapon.item_module.galvanized_fury=§7镀层 狂暴
+kuvaweapon.item_module.galvanized_reach=§7镀层 剑风
+kuvaweapon.item_module.galvanized_speed_trigger=§7镀层 灵敏扳机
+kuvaweapon.item_module.galvanized_steel=§7镀层 斩铁
 kuvaweapon.item_module.galvanized_death_barrage=§7镀层 死亡弹幕
 kuvaweapon.item_module.galvanized_dual_covenant=§7镀层 双重契约
 kuvaweapon.item_module.galvanized_hunters_moment=§7镀层 猎杀时刻
@@ -485,35 +823,22 @@ kuvaweapon.item_module.galvanized_predatory_instinct=§7镀层 掠食本能
 kuvaweapon.item_module.galvanized_reapers_scythe=§7镀层 死神镰刀
 kuvaweapon.item_module.galvanized_shockwave_domain=§7镀层 震荡领域
 kuvaweapon.item_module.galvanized_violent_aesthetic=§7镀层 暴力美学
-
-# ========================================
-# 模组装备提示
-# ========================================
-kuvaweapon.item_module_info=已装备以下模组:
-
-# ========================================
-# 战甲模组 - 青铜品质(黄色)
-# ========================================
-kuvaweapon.warframe_module.aviator=§e飞行员
-kuvaweapon.warframe_module.beast_of_burden=§e社畜
-kuvaweapon.warframe_module.bones=§e骸骨
-kuvaweapon.warframe_module.charged_armor=§e充能装甲
-kuvaweapon.warframe_module.flame_repellent=§e火焰防护
-kuvaweapon.warframe_module.gladiator_aegis=§e角斗士 圣盾
-kuvaweapon.warframe_module.inspire=§e振奋
-kuvaweapon.warframe_module.lightning_rod=§e避雷针
-kuvaweapon.warframe_module.maliwan=§e马里旺
-kuvaweapon.warframe_module.mobilize=§e跃动信号
-kuvaweapon.warframe_module.plated_armor=§e镀层 甲壳
-kuvaweapon.warframe_module.redirection=§e蓄能重划
-kuvaweapon.warframe_module.steel_fiber=§e钢铁纤维
-kuvaweapon.warframe_module.vigilante_vigor=§e私法 活力
-kuvaweapon.warframe_module.vitality=§e生命力
-kuvaweapon.warframe_module.wild=§e狂野之心
-
-# ========================================
-# 战甲模组 - 白银品质(蓝色)
-# ========================================
+kuvaweapon.warframe_module.aviator=§6飞行员
+kuvaweapon.warframe_module.beast_of_burden=§6社畜
+kuvaweapon.warframe_module.bones=§6骸骨
+kuvaweapon.warframe_module.charged_armor=§6充能装甲
+kuvaweapon.warframe_module.flame_repellent=§6火焰防护
+kuvaweapon.warframe_module.gladiator_aegis=§6角斗士 圣盾
+kuvaweapon.warframe_module.inspire=§6振奋
+kuvaweapon.warframe_module.lightning_rod=§6避雷针
+kuvaweapon.warframe_module.maliwan=§6马里旺
+kuvaweapon.warframe_module.mobilize=§6跃动信号
+kuvaweapon.warframe_module.plated_armor=§6镀层 甲壳
+kuvaweapon.warframe_module.redirection=§6蓄能重划
+kuvaweapon.warframe_module.steel_fiber=§6钢铁纤维
+kuvaweapon.warframe_module.vigilante_vigor=§6私法 活力
+kuvaweapon.warframe_module.vitality=§6生命力
+kuvaweapon.warframe_module.wild=§6狂野之心
 kuvaweapon.warframe_module.athena=§9雅典娜
 kuvaweapon.warframe_module.augur_accord=§9预言 协约
 kuvaweapon.warframe_module.carnis_carapace=§9肉碾虫 壳甲
@@ -526,32 +851,20 @@ kuvaweapon.warframe_module.rush=§9冲刺
 kuvaweapon.warframe_module.saxum_carapace=§9重岩者 壳甲
 kuvaweapon.warframe_module.stand_your_ground=§9不动如山
 kuvaweapon.warframe_module.treasure_thief=§9密藏小偷
-kuvaweapon.warframe_module.parasitic_armor=§9寄生护甲
-
-# ========================================
-# 战甲模组 - 黄金品质(金色)
-# ========================================
-kuvaweapon.warframe_module.armored_agility=§6灵活装甲
-kuvaweapon.warframe_module.deep_friendship=§6情同手足
-kuvaweapon.warframe_module.eden_6=§6伊甸六号
-kuvaweapon.warframe_module.fortitude=§6不屈不挠
-kuvaweapon.warframe_module.narrow_minded=§6心智偏狭
-kuvaweapon.warframe_module.overclock=§6超频
-kuvaweapon.warframe_module.overextended=§6过度延展
-kuvaweapon.warframe_module.pal=§6帕鲁
-kuvaweapon.warframe_module.rapid_recovery=§6急速复原
-kuvaweapon.warframe_module.rejuvenation=§6返老还童
-kuvaweapon.warframe_module.sacrificial_blaze=§6以我残躯化烈火
-kuvaweapon.warframe_module.sure_footed=§6顶天立地
-kuvaweapon.warframe_module.treasure_hunter=§6密藏猎人
-kuvaweapon.warframe_module.vigor=§6活力
-kuvaweapon.warframe_module.concerto=§6协奏
-kuvaweapon.warframe_module.kovas_elegance=§6库娃的优雅
-kuvaweapon.warframe_module.force_field_shield=§6力场护盾
-
-# ========================================
-# 战甲模组 - Prime品质(青色)
-# ========================================
+kuvaweapon.warframe_module.armored_agility=§e灵活装甲
+kuvaweapon.warframe_module.deep_friendship=§e情同手足
+kuvaweapon.warframe_module.eden_6=§e伊甸六号
+kuvaweapon.warframe_module.fortitude=§e不屈不挠
+kuvaweapon.warframe_module.narrow_minded=§e心智偏狭
+kuvaweapon.warframe_module.overclock=§e超频
+kuvaweapon.warframe_module.overextended=§e过度延展
+kuvaweapon.warframe_module.pal=§e帕鲁
+kuvaweapon.warframe_module.rapid_recovery=§e急速复原
+kuvaweapon.warframe_module.rejuvenation=§e返老还童
+kuvaweapon.warframe_module.sacrificial_blaze=§e以我残躯化烈火
+kuvaweapon.warframe_module.sure_footed=§e顶天立地
+kuvaweapon.warframe_module.treasure_hunter=§e密藏猎人
+kuvaweapon.warframe_module.vigor=§e活力
 kuvaweapon.warframe_module.charged_armor_prime=§b充能装甲 Prime
 kuvaweapon.warframe_module.inspire_prime=§b振奋 Prime
 kuvaweapon.warframe_module.overclock_prime=§b超频 Prime
@@ -562,10 +875,6 @@ kuvaweapon.warframe_module.treasure_hunter_prime=§b密藏猎人 Prime
 kuvaweapon.warframe_module.treasure_thief_prime=§b密藏小偷 Prime
 kuvaweapon.warframe_module.vigor_prime=§b活力 Prime
 kuvaweapon.warframe_module.vitality_prime=§b生命力 Prime
-
-# ========================================
-# 战甲模组 - 执刑官系列(Prime品质)
-# ========================================
 kuvaweapon.warframe_module.executioner_deep_friendship=§c执刑官 情同手足
 kuvaweapon.warframe_module.executioner_digging_power=§c执刑官 碎岩者之力
 kuvaweapon.warframe_module.executioner_fast_deflection=§c执刑官 快速充能
@@ -578,360 +887,1464 @@ kuvaweapon.warframe_module.executioner_steel_fiber=§c执刑官 钢铁纤维
 kuvaweapon.warframe_module.executioner_treasure_hunter=§c执刑官 密藏猎人
 kuvaweapon.warframe_module.executioner_vigor=§c执刑官 活力
 kuvaweapon.warframe_module.executioner_vitality=§c执刑官 生命力
-
-# ========================================
-# 物品描述与提示文本
-# ========================================
-item.kuva.tooltip=双子女皇所渴望的神秘红色液体
-item.lich_reliquary.tooltip=抬头吧,而后悔悟吧,我们是多么渺小
-item.requiem_gem.tooltip=人们总是不知自身为何而战
-item.requiem_riddle.tooltip=忘却那深渊的故乡吧(使用后可直接查看谜语答案)
-item.requiem_ultimatum.tooltip=使用后召唤一个赤毒玄骸。小心使用
-item.riven_sliver.tooltip=奇特之物
-
-# ========================================
-# 安魂卡片描述 - 第一段
-# ========================================
-item.fass.first_tooltip=挣扎吧,呻吟吧,这就是我们的国度
-item.jahu.first_tooltip=物质法则缺乏约束力
-item.khra.first_tooltip=对于从相切位面演化出的宇宙来说
-item.lohk.first_tooltip=来自沉思之渊的视线,落在了我们身上
-item.netra.first_tooltip=腐朽的大军以震颤之音散布亵渎的言语
-item.ris.first_tooltip=光明的太空之中,飘荡着焦黑的星辰
-item.vome.first_tooltip=面对疯狂的宇宙,法律选择了臣服
-item.xata.first_tooltip=它的使者都是天上掉落的星星
-
-# ========================================
-# 安魂卡片描述 - 第二段
-# ========================================
-item.fass.second_tooltip=在这乱世之中,等待失败者的只有死亡
-item.jahu.second_tooltip=因为太阳和爱都已退散
-item.khra.second_tooltip=我们是开拓者,也是终结者
-item.lohk.second_tooltip=其源头为不明之物
-item.netra.second_tooltip=执行那可怕的计划
-item.ris.second_tooltip=他们只会观察、指责、否认
-item.vome.second_tooltip=而那些坚定之人则去乞求
-item.xata.second_tooltip=天和地都在燃烧
-
-# ========================================
-# 赤毒武器列表
-# ========================================
-item.arca_titron.name=弧电振子锤
-item.caustacyst.name=灼蚀变体镰
-item.destreza_prime.name=技巧之剑Prime
-item.gram_prime.name=格拉姆Prime
-item.guandao_prime.name=关刀Prime
-item.kuva_shildeg.name=赤毒希尔德
-item.machete.name=马谢特砍刀
-item.paracesis.name=心智之殁
-item.pennant.name=尖幡
-item.prisma_veritux.name=棱晶真理巨剑
-item.reaper_prime.name=收割者Prime
-item.sancti_magistar.name=圣洁执法者
-item.vitrica.name=金璃剑
-
-# ========================================
-# 属性类型
-# ========================================
-attribute.name.generic.reachDistance=范围扩展
-
-# ========================================
-# 游戏内消息提示
-# ========================================
-message.kuvalich.failedToDecrypt=成功击杀玄骸,但谜语(或顺序)错误解密失败,让玄骸达到%s级。
-message.kuvalich.firstCorrect=解密失败,第一个答案正确!
-message.kuvalich.getPoints=你的解密进度增加了%s点,目前解密进度为 %s/%s,注意界面显示的不一定是正确的顺序!
-message.kuvalich.maxLevel=你已经解密出所有答案,请按照顺序摆放卡片,击杀赤毒玄骸进行解密!
-message.kuvalich.maximumLevelWeapon=解密成功,当前解密获得武器等级上限提升至%s级!
-message.kuvalich.minimumLevelWeapon=解密成功,当前解密获得武器等级下限提升至%s级!
-message.kuvalich.requiemRiddleAnswer=当前谜语的答案为 %s / %s / %s
-message.kuvalich.requiemRiddleNotAnswer=当前谜语尚无解答！请先解密任意一个答案后再使用！
-message.kuvalich.secondCorrect=解密失败,第二个答案正确!
-message.kuvalich.confiscation.stolen=你的 %s 被赤毒玄骸掠夺了，请成功解密击杀玄骸夺回自己的物品！
-
-# ========================================
-# 物品没收系统 - 没收时嘲讽语录
-# ========================================
-message.kuvalich.confiscation.wallet=朋友，你的钱包有点薄？呵呵呵呵。
-message.kuvalich.confiscation.tax=想要经过我的领地，朋友？是时候留下买路财了。
-message.kuvalich.confiscation.something=我想我这有你的东西？啊哈哈哈哈！
-message.kuvalich.confiscation.closer=好极了。你越来越靠近了。我觉得你现在应该能追上我了。
-message.kuvalich.confiscation.yoink=哟！你曾经所拥有的现在都是我的了。再见。
-message.kuvalich.confiscation.sector=所有从我星区通过的人都必须留下买路财。你也不例外，我的小对手。
-message.kuvalich.confiscation.tithe=我的对手：我负责征税，这是我作为这个星区的控制者所享有的权利。
-message.kuvalich.confiscation.coin=我取走你的硬币，就像我取走你的性命、你的力量和你的喜悦一样轻而易举。
-message.kuvalich.confiscation.accepted=征税已接受。你可以走了。
-
-# ========================================
-# 物品没收系统 - 解密成功时死亡语录
-# ========================================
-message.kuvalich.death.hurts=我没有骗你，这就是字面意义上的一直很疼。
-message.kuvalich.death.fair=呃，还算公平吧，哼！
-message.kuvalich.death.nexttime=再会，朋友。
-message.kuvalich.death.winsome=有得必有失，嚯！
-message.kuvalich.death.comeon=噢，来吧——啊啊啊！
-message.kuvalich.death.forgive=二位女皇，请原谅我。
-message.kuvalich.death.failed=我失败了。
-message.kuvalich.death.unacceptable=不能接受。
-
-# ========================================
-# 物品没收系统 - 返还物品提示
-# ========================================
-message.kuvalich.confiscation.return=你之前被没收的 %d 件物品已从玄骸那里掉落！
-
-# ═══════════════════════════════════════════════════════════════
-# 配置界面国际化
-# ═══════════════════════════════════════════════════════════════
-
-# ========== 主配置标题 ==========
-config.kuvalich.title=赤毒玄骸
-config.kuvalich.title.tooltip=赤毒玄骸系统相关配置
-
-# ========== 模组管理配置标题 ==========
-config.kuvalich.modules.title=模组管理
-config.kuvalich.modules.title.tooltip=管理模组的启用与禁用
-
-# ========== 配置分类 ==========
-config.kuvalich.kuvalich=玄骸系统
-config.kuvalich.kuvalich.tooltip=赤毒玄骸核心系统配置
-config.kuvalich.kuvaweapon=赤毒武器
-config.kuvalich.kuvaweapon.tooltip=赤毒武器基础属性配置
-
-# ========== 模组管理 ==========
-config.kuvalich.modules.disabledModuleTypes=禁用的模组类型
-config.kuvalich.modules.disabledModuleTypes.tooltip=填入模组的type值即可禁止该类型的所有模组
-
-# ========== 玄骸系统配置 ==========
-config.kuvalich.kuvalich.enableDetailedLogging=启用详细调试日志
-config.kuvalich.kuvalich.enableDetailedLogging.tooltip=启用后会在日志中记录所有详细信息
-config.kuvalich.kuvalich.requiemUltimatumDropChance=安魂通牒掉落几率(%%)
-config.kuvalich.kuvalich.requiemUltimatumDropChance.tooltip=成功破解赤毒玄骸后掉落安魂通牒的几率
-config.kuvalich.kuvalich.minDecryptionProgress=最小解密进度
-config.kuvalich.kuvalich.minDecryptionProgress.tooltip=每次击杀获得的最小解密进度
-config.kuvalich.kuvalich.maxDecryptionProgress=最大解密进度
-config.kuvalich.kuvalich.maxDecryptionProgress.tooltip=每次击杀获得的最大解密进度
-config.kuvalich.kuvalich.firstStage=第一阶段解密点数
-config.kuvalich.kuvalich.firstStage.tooltip=第一阶段解密所需点数
-config.kuvalich.kuvalich.secondStage=第二阶段解密点数
-config.kuvalich.kuvalich.secondStage.tooltip=第二阶段解密所需点数
-config.kuvalich.kuvalich.thirdStage=第三阶段解密点数
-config.kuvalich.kuvalich.thirdStage.tooltip=第三阶段解密所需点数
-config.kuvalich.kuvalich.masterPotionMultiplier=击杀玄骸额外点数倍率
-config.kuvalich.kuvalich.masterPotionMultiplier.tooltip=击杀赤毒玄骸获得的额外解密点数倍率
-config.kuvalich.kuvalich.damageDisplay=显示伤害数字
-config.kuvalich.kuvalich.damageDisplay.tooltip=是否显示所有伤害数字
-config.kuvalich.kuvalich.damagePriority=伤害修正优先级
-config.kuvalich.kuvalich.damagePriority.tooltip=伤害修正的优先级设置
-config.kuvalich.kuvalich.battleBoost=战斗伤害提升
-config.kuvalich.kuvalich.battleBoost.tooltip=战斗中每秒伤害提升比例
-config.kuvalich.kuvalich.reducedDamage=解密失败伤害削减
-config.kuvalich.kuvalich.reducedDamage.tooltip=每次解密失败后对玄骸造成的伤害削减
-config.kuvalich.kuvalich.increaseDamage=解密失败敌人伤害提升
-config.kuvalich.kuvalich.increaseDamage.tooltip=每次解密失败后玄骸对你造成的伤害提升
-config.kuvalich.kuvalich.benchmarkLevel=武器等级基准
-config.kuvalich.kuvalich.benchmarkLevel.tooltip=武器等级计算的基准值
-config.kuvalich.kuvalich.baseMinimumLevel=基础最低武器等级
-config.kuvalich.kuvalich.baseMinimumLevel.tooltip=武器可以获得的基础最低等级
-config.kuvalich.kuvalich.baseMaximumLevel=基础最高武器等级
-config.kuvalich.kuvalich.baseMaximumLevel.tooltip=武器可以获得的基础最高等级
-config.kuvalich.kuvalich.minimumLevelCapIncrease=最小等级下限提升
-config.kuvalich.kuvalich.minimumLevelCapIncrease.tooltip=每次升级时最小等级下限的提升量
-config.kuvalich.kuvalich.maximumLevelCapIncrease=最大等级上限提升
-config.kuvalich.kuvalich.maximumLevelCapIncrease.tooltip=每次升级时最大等级上限的提升量
-config.kuvalich.kuvalich.minimumLevel=绝对最低武器等级
-config.kuvalich.kuvalich.minimumLevel.tooltip=武器可以达到的绝对最低等级
-config.kuvalich.kuvalich.maximumLevel=绝对最高武器等级
-config.kuvalich.kuvalich.maximumLevel.tooltip=武器可以达到的绝对最高等级
-config.kuvalich.kuvalich.upgradeMultiplier=武器升级倍率
-config.kuvalich.kuvalich.upgradeMultiplier.tooltip=安魂之融武器升级时的属性倍率
-config.kuvalich.kuvalich.upgradeLimit=武器升级次数上限
-config.kuvalich.kuvalich.upgradeLimit.tooltip=武器可以升级的最大次数
-config.kuvalich.kuvalich.shieldBaseMultiplier=护盾基础值倍率
-config.kuvalich.kuvalich.shieldBaseMultiplier.tooltip=护盾容量 = 生命值上限 × 护盾加成 × 此倍率\n• 0.5 = 50%% 生命值(默认)\n• 1.0 = 100%% 生命值
-
-# ========== 物品没收系统配置 ==========
-config.kuvalich.kuvalich.confiscationSettings=物品没收系统设置
-config.kuvalich.kuvalich.confiscationSettings.tooltip=控制玄骸没收物品机制的配置
-config.kuvalich.kuvalich.confiscationChance=物品没收概率
-config.kuvalich.kuvalich.confiscationChance.tooltip=玩家解密谜语后捡起物品被没收的概率(%%),设为0禁用
-
-# ========== 武器击杀叠层系统 ==========
-config.kuvalich.kuvalich.weaponKillStackSettings=武器击杀叠层设置
-config.kuvalich.kuvalich.weaponKillStackSettings.tooltip=控制所有武器击杀叠加效果的配置
-config.kuvalich.kuvalich.weaponStackDecayTicks=武器叠层持续时间
-config.kuvalich.kuvalich.weaponStackDecayTicks.tooltip=武器叠层效果的持续时间(ticks)，200=10秒
-config.kuvalich.kuvalich.maxStacksBaseDamage=基础伤害 x 目标身上的每种异常状态最大层数
-config.kuvalich.kuvalich.maxStacksBaseDamage.tooltip=基础伤害 x 目标身上的每种异常状态叠层的最大层数
-config.kuvalich.kuvalich.maxStacksMultishot=多重射击最大层数
-config.kuvalich.kuvalich.maxStacksMultishot.tooltip=多重射击叠层的最大层数
-config.kuvalich.kuvalich.maxStacksMeleeCritMult=近战暴击伤害最大层数
-config.kuvalich.kuvalich.maxStacksMeleeCritMult.tooltip=近战暴击伤害叠层的最大层数
-config.kuvalich.kuvalich.maxStacksTriggerChance=触发几率最大层数
-config.kuvalich.kuvalich.maxStacksTriggerChance.tooltip=触发几率叠层的最大层数
-config.kuvalich.kuvalich.maxStacksAttackRange=攻击范围最大层数
-config.kuvalich.kuvalich.maxStacksAttackRange.tooltip=攻击范围叠层的最大层数
-config.kuvalich.kuvalich.maxStacksAttackSpeed=攻击速度最大层数
-config.kuvalich.kuvalich.maxStacksAttackSpeed.tooltip=攻击速度叠层的最大层数
-config.kuvalich.kuvalich.maxStacksBurstingRadius=爆炸半径最大层数
-config.kuvalich.kuvalich.maxStacksBurstingRadius.tooltip=爆炸半径叠层的最大层数
-config.kuvalich.kuvalich.maxStacksFiringRate=射速最大层数
-config.kuvalich.kuvalich.maxStacksFiringRate.tooltip=射速叠层的最大层数
-
-# ========== 战甲击杀叠层系统 ==========
-config.kuvalich.kuvalich.warframeKillStackSettings=战甲击杀叠层设置
-config.kuvalich.kuvalich.warframeKillStackSettings.tooltip=控制所有战甲击杀叠加效果的配置
-config.kuvalich.kuvalich.warframeStackDecayTicks=战甲叠层持续时间
-config.kuvalich.kuvalich.warframeStackDecayTicks.tooltip=战甲叠层效果的持续时间(ticks)，400=20秒
-config.kuvalich.kuvalich.maxStacksHealth=生命值最大层数
-config.kuvalich.kuvalich.maxStacksHealth.tooltip=生命值叠层的最大层数
-config.kuvalich.kuvalich.maxStacksShield=护盾容量最大层数
-config.kuvalich.kuvalich.maxStacksShield.tooltip=护盾容量叠层的最大层数
-config.kuvalich.kuvalich.maxStacksArmor=护甲最大层数
-config.kuvalich.kuvalich.maxStacksArmor.tooltip=护甲叠层的最大层数
-config.kuvalich.kuvalich.maxStacksSprintSpeed=冲刺速度最大层数
-config.kuvalich.kuvalich.maxStacksSprintSpeed.tooltip=冲刺速度叠层的最大层数
-config.kuvalich.kuvalich.maxStacksShieldRecoveryRate=护盾恢复速率最大层数
-config.kuvalich.kuvalich.maxStacksShieldRecoveryRate.tooltip=护盾恢复速率叠层的最大层数
-config.kuvalich.kuvalich.maxStacksShieldRecoveryDelay=护盾恢复延迟最大层数
-config.kuvalich.kuvalich.maxStacksShieldRecoveryDelay.tooltip=护盾恢复延迟叠层的最大层数
-config.kuvalich.kuvalich.maxStacksFireProtection=火焰抗性最大层数
-config.kuvalich.kuvalich.maxStacksFireProtection.tooltip=火焰抗性叠层的最大层数
-config.kuvalich.kuvalich.maxStacksElectricProtection=电击抗性最大层数
-config.kuvalich.kuvalich.maxStacksElectricProtection.tooltip=电击抗性叠层的最大层数
-config.kuvalich.kuvalich.maxStacksHomologousProtection=同源抗性最大层数
-config.kuvalich.kuvalich.maxStacksHomologousProtection.tooltip=同源抗性叠层的最大层数
-config.kuvalich.kuvalich.maxStacksResponseRate=生命恢复倍率最大层数
-config.kuvalich.kuvalich.maxStacksResponseRate.tooltip=生命恢复倍率叠层的最大层数
-config.kuvalich.kuvalich.maxStacksItemDropMultiplier=战利品掉落最大层数
-config.kuvalich.kuvalich.maxStacksItemDropMultiplier.tooltip=战利品掉落倍率叠层的最大层数
-config.kuvalich.kuvalich.maxStacksDiggingSpeed=挖掘速度最大层数
-config.kuvalich.kuvalich.maxStacksDiggingSpeed.tooltip=挖掘速度叠层的最大层数
-
-# ========== 生成设置 ==========
-config.kuvalich.kuvalich.kuvaLichSpawnWeight=赤毒玄骸生成权重
-config.kuvalich.kuvalich.kuvaLichSpawnWeight.tooltip=赤毒玄骸的生成权重
-config.kuvalich.kuvalich.kuvaLichMinSpawnCount=赤毒玄骸最小生成数量
-config.kuvalich.kuvalich.kuvaLichMinSpawnCount.tooltip=赤毒玄骸的最小生成数量
-config.kuvalich.kuvalich.kuvaLichMaxSpawnCount=赤毒玄骸最大生成数量
-config.kuvalich.kuvalich.kuvaLichMaxSpawnCount.tooltip=赤毒玄骸的最大生成数量
-config.kuvalich.kuvalich.kuvaSlaveSpawnWeight=赤毒奴仆生成权重
-config.kuvalich.kuvalich.kuvaSlaveSpawnWeight.tooltip=赤毒奴仆的生成权重
-config.kuvalich.kuvalich.kuvaSlaveMinSpawnCount=赤毒奴仆最小生成数量
-config.kuvalich.kuvalich.kuvaSlaveMinSpawnCount.tooltip=赤毒奴仆的最小生成数量
-config.kuvalich.kuvalich.kuvaSlaveMaxSpawnCount=赤毒奴仆最大生成数量
-config.kuvalich.kuvalich.kuvaSlaveMaxSpawnCount.tooltip=赤毒奴仆的最大生成数量
-
-# ========== 赤毒武器配置 ==========
-config.kuvalich.kuvaweapon.attributeMultiplier=武器属性倍率
-config.kuvalich.kuvaweapon.attributeMultiplier.tooltip=所有赤毒武器的属性倍率
-
-# 赤毒希尔德
-config.kuvalich.kuvaweapon.attackDamageKuvaShildeg=赤毒希尔德 - 攻击伤害
-config.kuvalich.kuvaweapon.attackDamageKuvaShildeg.tooltip=赤毒希尔德的基础攻击伤害
-config.kuvalich.kuvaweapon.attackSpeedKuvaShildeg=赤毒希尔德 - 攻击速度
-config.kuvalich.kuvaweapon.attackSpeedKuvaShildeg.tooltip=赤毒希尔德的基础攻击速度
-config.kuvalich.kuvaweapon.movementSpeedKuvaShildeg=赤毒希尔德 - 移动速度
-config.kuvalich.kuvaweapon.movementSpeedKuvaShildeg.tooltip=赤毒希尔德的移动速度修正
-
-# 尖幡
-config.kuvalich.kuvaweapon.attackDamagePennant=尖幡 - 攻击伤害
-config.kuvalich.kuvaweapon.attackDamagePennant.tooltip=尖幡的基础攻击伤害
-config.kuvalich.kuvaweapon.attackSpeedPennant=尖幡 - 攻击速度
-config.kuvalich.kuvaweapon.attackSpeedPennant.tooltip=尖幡的基础攻击速度
-config.kuvalich.kuvaweapon.movementSpeedPennant=尖幡 - 移动速度
-config.kuvalich.kuvaweapon.movementSpeedPennant.tooltip=尖幡的移动速度修正
-
-# 关刀Prime
-config.kuvalich.kuvaweapon.attackDamageGuandaoPrime=关刀Prime - 攻击伤害
-config.kuvalich.kuvaweapon.attackDamageGuandaoPrime.tooltip=关刀Prime的基础攻击伤害
-config.kuvalich.kuvaweapon.attackSpeedGuandaoPrime=关刀Prime - 攻击速度
-config.kuvalich.kuvaweapon.attackSpeedGuandaoPrime.tooltip=关刀Prime的基础攻击速度
-config.kuvalich.kuvaweapon.movementSpeedGuandaoPrime=关刀Prime - 移动速度
-config.kuvalich.kuvaweapon.movementSpeedGuandaoPrime.tooltip=关刀Prime的移动速度修正
-
-# 心智之殁
-config.kuvalich.kuvaweapon.attackDamageParacesis=心智之殁 - 攻击伤害
-config.kuvalich.kuvaweapon.attackDamageParacesis.tooltip=心智之殁的基础攻击伤害
-config.kuvalich.kuvaweapon.attackSpeedParacesis=心智之殁 - 攻击速度
-config.kuvalich.kuvaweapon.attackSpeedParacesis.tooltip=心智之殁的基础攻击速度
-config.kuvalich.kuvaweapon.movementSpeedParacesis=心智之殁 - 移动速度
-config.kuvalich.kuvaweapon.movementSpeedParacesis.tooltip=心智之殁的移动速度修正
-
-# 弧电振子锤
-config.kuvalich.kuvaweapon.attackDamageArcaTitron=弧电振子锤 - 攻击伤害
-config.kuvalich.kuvaweapon.attackDamageArcaTitron.tooltip=弧电振子锤的基础攻击伤害
-config.kuvalich.kuvaweapon.attackSpeedArcaTitron=弧电振子锤 - 攻击速度
-config.kuvalich.kuvaweapon.attackSpeedArcaTitron.tooltip=弧电振子锤的基础攻击速度
-config.kuvalich.kuvaweapon.movementSpeedArcaTitron=弧电振子锤 - 移动速度
-config.kuvalich.kuvaweapon.movementSpeedArcaTitron.tooltip=弧电振子锤的移动速度修正
-
-# 收割者Prime
-config.kuvalich.kuvaweapon.attackDamageReaperPrime=收割者Prime - 攻击伤害
-config.kuvalich.kuvaweapon.attackDamageReaperPrime.tooltip=收割者Prime的基础攻击伤害
-config.kuvalich.kuvaweapon.attackSpeedReaperPrime=收割者Prime - 攻击速度
-config.kuvalich.kuvaweapon.attackSpeedReaperPrime.tooltip=收割者Prime的基础攻击速度
-config.kuvalich.kuvaweapon.movementSpeedReaperPrime=收割者Prime - 移动速度
-config.kuvalich.kuvaweapon.movementSpeedReaperPrime.tooltip=收割者Prime的移动速度修正
-
-# 金璃剑
-config.kuvalich.kuvaweapon.attackDamageVitrica=金璃剑 - 攻击伤害
-config.kuvalich.kuvaweapon.attackDamageVitrica.tooltip=金璃剑的基础攻击伤害
-config.kuvalich.kuvaweapon.attackSpeedVitrica=金璃剑 - 攻击速度
-config.kuvalich.kuvaweapon.attackSpeedVitrica.tooltip=金璃剑的基础攻击速度
-config.kuvalich.kuvaweapon.movementSpeedVitrica=金璃剑 - 移动速度
-config.kuvalich.kuvaweapon.movementSpeedVitrica.tooltip=金璃剑的移动速度修正
-
-# 格拉姆Prime
-config.kuvalich.kuvaweapon.attackDamageGramPrime=格拉姆Prime - 攻击伤害
-config.kuvalich.kuvaweapon.attackDamageGramPrime.tooltip=格拉姆Prime的基础攻击伤害
-config.kuvalich.kuvaweapon.attackSpeedGramPrime=格拉姆Prime - 攻击速度
-config.kuvalich.kuvaweapon.attackSpeedGramPrime.tooltip=格拉姆Prime的基础攻击速度
-config.kuvalich.kuvaweapon.movementSpeedGramPrime=格拉姆Prime - 移动速度
-config.kuvalich.kuvaweapon.movementSpeedGramPrime.tooltip=格拉姆Prime的移动速度修正
-
-# 圣洁执法者
-config.kuvalich.kuvaweapon.attackDamageSanctiMagistar=圣洁执法者 - 攻击伤害
-config.kuvalich.kuvaweapon.attackDamageSanctiMagistar.tooltip=圣洁执法者的基础攻击伤害
-config.kuvalich.kuvaweapon.attackSpeedSanctiMagistar=圣洁执法者 - 攻击速度
-config.kuvalich.kuvaweapon.attackSpeedSanctiMagistar.tooltip=圣洁执法者的基础攻击速度
-config.kuvalich.kuvaweapon.movementSpeedSanctiMagistar=圣洁执法者 - 移动速度
-config.kuvalich.kuvaweapon.movementSpeedSanctiMagistar.tooltip=圣洁执法者的移动速度修正
-
-# 技巧之剑Prime
-config.kuvalich.kuvaweapon.attackDamageDestrezaPrime=技巧之剑Prime - 攻击伤害
-config.kuvalich.kuvaweapon.attackDamageDestrezaPrime.tooltip=技巧之剑Prime的基础攻击伤害
-config.kuvalich.kuvaweapon.attackSpeedDestrezaPrime=技巧之剑Prime - 攻击速度
-config.kuvalich.kuvaweapon.attackSpeedDestrezaPrime.tooltip=技巧之剑Prime的基础攻击速度
-config.kuvalich.kuvaweapon.movementSpeedDestrezaPrime=技巧之剑Prime - 移动速度
-config.kuvalich.kuvaweapon.movementSpeedDestrezaPrime.tooltip=技巧之剑Prime的移动速度修正
-
-# 棱晶真理巨剑
-config.kuvalich.kuvaweapon.attackDamagePrismaVeritux=棱晶真理巨剑 - 攻击伤害
-config.kuvalich.kuvaweapon.attackDamagePrismaVeritux.tooltip=棱晶真理巨剑的基础攻击伤害
-config.kuvalich.kuvaweapon.attackSpeedPrismaVeritux=棱晶真理巨剑 - 攻击速度
-config.kuvalich.kuvaweapon.attackSpeedPrismaVeritux.tooltip=棱晶真理巨剑的基础攻击速度
-config.kuvalich.kuvaweapon.movementSpeedPrismaVeritux=棱晶真理巨剑 - 移动速度
-config.kuvalich.kuvaweapon.movementSpeedPrismaVeritux.tooltip=棱晶真理巨剑的移动速度修正
-
-# 马谢特砍刀
-config.kuvalich.kuvaweapon.attackDamageMachete=马谢特砍刀 - 攻击伤害
-config.kuvalich.kuvaweapon.attackDamageMachete.tooltip=马谢特砍刀的基础攻击伤害
-config.kuvalich.kuvaweapon.attackSpeedMachete=马谢特砍刀 - 攻击速度
-config.kuvalich.kuvaweapon.attackSpeedMachete.tooltip=马谢特砍刀的基础攻击速度
-config.kuvalich.kuvaweapon.movementSpeedMachete=马谢特砍刀 - 移动速度
-config.kuvalich.kuvaweapon.movementSpeedMachete.tooltip=马谢特砍刀的移动速度修正
-
-# 灼蚀变体镰
-config.kuvalich.kuvaweapon.attackDamageCaustacyst=灼蚀变体镰 - 攻击伤害
-config.kuvalich.kuvaweapon.attackDamageCaustacyst.tooltip=灼蚀变体镰的基础攻击伤害
-config.kuvalich.kuvaweapon.attackSpeedCaustacyst=灼蚀变体镰 - 攻击速度
-config.kuvalich.kuvaweapon.attackSpeedCaustacyst.tooltip=灼蚀变体镰的基础攻击速度
-config.kuvalich.kuvaweapon.movementSpeedCaustacyst=灼蚀变体镰 - 移动速度
-config.kuvalich.kuvaweapon.movementSpeedCaustacyst.tooltip=灼蚀变体镰的移动速度修正
-
-item.custommodule.common.name=§e自定义模组
-item.custommodule.uncommon.name=§9自定义模组
-item.custommodule.rare.name=§6自定义模组
-item.custommodule.prime.name=§b自定义模组
-item.custommodule.galvanized.name=§7自定义模组
-item.custommodule.executioner.name=§c自定义模组
+kuvaweapon.item_module_info=已装备以下模组:
+config.kuvalich.category.shield=护盾系统
+config.kuvalich.shieldCapMultiplier=护盾上限倍率
+config.kuvalich.shieldCapMultiplier.tooltip=护盾上限基于最大生命值的倍率\n§70.5§r = 0.5倍(默认)\n公式: 护盾上限 = 最大生命值 × 护盾属性 × 此倍率\n§7示例:§r 当护盾属性=1.0,倍率=0.5时\n护盾上限为最大生命值的50%%\n§7示例:§r 当护盾属性=2.0,倍率=0.5时\n护盾上限为最大生命值的100%%
+config.kuvalich.enableDamageNumbers=启用伤害跳字
+config.kuvalich.enableDamageNumbers.tooltip=启用飘字伤害显示\n§7true§r = 启用(默认)\n§7false§r = 禁用且不发送数据包\n关闭后将完全不消耗网络资源
+config.kuvalich.mergeDamageNumbers=合并伤害数字
+config.kuvalich.mergeDamageNumbers.tooltip=把短时间内同一只怪身上的多条伤害数字合并成一条\n数值累加、暴击颜色取最高、图标取并集\n本模组的元素伤害只与同元素合并，保证元素图标准确\n§7true§r = 合并(默认)\n§7false§r = 每一下各显示一个数字
+config.kuvalich.mergeDamageWindowMs=合并窗口(毫秒)
+config.kuvalich.mergeDamageWindowMs.tooltip=一条数字出现后，多长时间内的后续伤害并入它\n§7200§r = 0.2秒(默认)\n§70§r = 不合并
+config.kuvalich.damageNumberScale=伤害数字大小
+config.kuvalich.damageNumberScale.tooltip=伤害数字的大小倍率，在各档暴击原有大小的基础上再乘\n§71.0§r = 默认大小\n§70.5§r = 缩小一半
+config.kuvalich.enableTrueDamage=启用真伤系统
+config.kuvalich.enableTrueDamage.tooltip=启用真伤系统(绕过setHealth和伤害减免)\n§7true§r = 启用(默认)\n§7false§r = 使用标准setHealth方法\n启用时将查找并缓存实体真正的血量字段\n这会绕过自定义血量系统如Apollyon\n禁用时使用标准的setHealth方法
+effect.kuvalich.ice=冰冻
+effect.kuvalich.fire=火焰
+effect.kuvalich.armor=护甲强化
+effect.kuvalich.virus=病毒
+effect.kuvalich.health=生命强化
+effect.kuvalich.poison=毒素
+effect.kuvalich.vitrica=金璃诅咒
+effect.kuvalich.magnetic=磁力
+effect.kuvalich.puncture=穿刺
+effect.kuvalich.corrosion=腐蚀
+effect.kuvalich.arca_titron=弧电充能
+effect.kuvalich.attack_speed=攻速提升
+effect.kuvalich.guandao_prime=关刀之势
+effect.kuvalich.movement_speed=迅捷
+effect.kuvalich.negative_armor=护甲削弱
+effect.kuvalich.reach_distance=臂展延伸
+effect.kuvalich.negative_health=虚弱
+effect.kuvalich.knockback_resistance=稳固
+effect.kuvalich.negative_attack_speed=攻速迟缓
+effect.kuvalich.negative_movement_speed=缓慢
+effect.kuvalich.negative_reach_distance=臂展缩短
+effect.kuvalich.negative_knockback_resistance=易击退
+config.kuvalich.category.oreGen=矿石生成
+config.kuvalich.requiemOreVeinCount=安魂矿石 - 每区块脉体数
+config.kuvalich.requiemOreVeinCount.tooltip=每个区块尝试生成安魂矿石脉体的次数\n§78§r = 8个脉体(默认)\n§70§r = 禁用矿石生成\n⚠ 需要重启游戏，仅对新生成区块生效
+config.kuvalich.requiemOreVeinSize=安魂矿石 - 脉体最大尺寸
+config.kuvalich.requiemOreVeinSize.tooltip=每个安魂矿石脉体最多包含的方块数\n§74§r = 每脉最多4块(默认)\n⚠ 需要重启游戏，仅对新生成区块生效
+config.kuvalich.requiemOreMinHeight=安魂矿石 - 最低Y坐标
+config.kuvalich.requiemOreMinHeight.tooltip=安魂矿石生成的最低Y坐标\n§7-64§r = 最低可用层(默认，此版本实际从 Y=5 起)\n⚠ 需要重启游戏，仅对新生成区块生效
+config.kuvalich.requiemOreMaxHeight=安魂矿石 - 最高Y坐标
+config.kuvalich.requiemOreMaxHeight.tooltip=安魂矿石生成的最高Y坐标\n§728§r = Y=28(默认，类似钻石矿)\n⚠ 需要重启游戏，仅对新生成区块生效
+config.kuvalich.experienceOreVeinCount=经验矿石 - 每区块脉体数
+config.kuvalich.experienceOreVeinCount.tooltip=每个区块尝试生成经验矿石脉体的次数\n§716§r = 16个脉体(默认)\n§70§r = 禁用矿石生成\n⚠ 需要重启游戏，仅对新生成区块生效
+config.kuvalich.experienceOreVeinSize=经验矿石 - 脉体最大尺寸
+config.kuvalich.experienceOreVeinSize.tooltip=每个经验矿石脉体最多包含的方块数\n§74§r = 每脉最多4块(默认)\n⚠ 需要重启游戏，仅对新生成区块生效
+config.kuvalich.experienceOreMinHeight=经验矿石 - 最低Y坐标
+config.kuvalich.experienceOreMinHeight.tooltip=经验矿石生成的最低Y坐标\n§7-64§r = 最低可用层(默认，此版本实际从 Y=5 起)\n⚠ 需要重启游戏，仅对新生成区块生效
+config.kuvalich.experienceOreMaxHeight=经验矿石 - 最高Y坐标
+config.kuvalich.experienceOreMaxHeight.tooltip=经验矿石生成的最高Y坐标\n§7128§r = Y=128(默认)\n⚠ 需要重启游戏，仅对新生成区块生效
+config.kuvalich.category.oreDrops=矿石掉落概率
+config.kuvalich.expMultiplier=经验倍数
+config.kuvalich.expMultiplier.tooltip=持有灭骸附魔挖掘安魂矿石时的经验倍数\n§72§r = 2倍经验(默认)
+config.kuvalich.cardDropChanceWithEnchant=持附魔时卡片掉落概率(%%)
+config.kuvalich.cardDropChanceWithEnchant.tooltip=持有灭骸附魔工具时安魂卡片的掉落概率(%%)\n§775§r = 75%%概率(默认)
+config.kuvalich.baseCardDropChance=基础卡片掉落概率(%%)
+config.kuvalich.baseCardDropChance.tooltip=无灭骸附魔时的基础安魂卡片掉落概率(%%)\n此值会被时运等级削减\n§725§r = 25%%概率(默认)
+config.kuvalich.fortuneReductionPerLevel=时运每级削减量(%%)
+config.kuvalich.fortuneReductionPerLevel.tooltip=每级时运对基础卡片掉落概率的削减量\n§72.5§r = 每级-2.5%%(默认)\n示例: 基础25%%, 时运III → 25 - 7.5 = 17.5%%
+config.kuvalich.minCardDropChance=最低卡片掉落概率(%%)
+config.kuvalich.minCardDropChance.tooltip=即使时运等级很高时的最低卡片掉落概率(%%)\n§75§r = 最低5%%(默认)
+config.kuvalich.commonModuleDropChance=青铜模组掉落概率(%%)
+config.kuvalich.commonModuleDropChance.tooltip=挖掘安魂矿石时掉落青铜模组的概率(%%)\n§715§r = 15%%概率(默认)\n75%%为武器模组，25%%为战甲模组
+config.kuvalich.uncommonModuleDropChance=白银模组掉落概率(%%)
+config.kuvalich.uncommonModuleDropChance.tooltip=挖掘安魂矿石时掉落白银模组的概率(%%)\n§710§r = 10%%概率(默认)\n75%%为武器模组，25%%为战甲模组
+config.kuvalich.rareModuleDropChance=黄金模组掉落概率(%%)
+config.kuvalich.rareModuleDropChance.tooltip=挖掘安魂矿石时掉落黄金模组的概率(%%)\n§75§r = 5%%概率(默认)\n75%%为武器模组，25%%为战甲模组
+config.kuvalich.category.slaveDrops=赤毒奴仆掉落战利品
+config.kuvalich.slaveKuvaDropChance=奴仆 - 赤毒掉落概率(%%)
+config.kuvalich.slaveKuvaDropChance.tooltip=被玩家击杀时掉落赤毒的概率(%%)\n§710§r = 10%%概率(默认)
+config.kuvalich.slaveKuvaMinAmount=奴仆 - 赤毒最小数量
+config.kuvalich.slaveKuvaMinAmount.tooltip=奴仆掉落赤毒的最小数量\n§72§r = 2个(默认)
+config.kuvalich.slaveKuvaMaxAmount=奴仆 - 赤毒最大数量
+config.kuvalich.slaveKuvaMaxAmount.tooltip=奴仆掉落赤毒的最大数量\n§78§r = 8个(默认)
+config.kuvalich.slaveRivenSliverDropChance=奴仆 - 裂罅碎块掉落概率(%%)
+config.kuvalich.slaveRivenSliverDropChance.tooltip=被玩家击杀时掉落裂罅碎块的概率(%%)\n§710§r = 10%%概率(默认)
+config.kuvalich.slaveRequiemGemBaseChance=奴仆 - 安魂宝石基础概率(%%)
+config.kuvalich.slaveRequiemGemBaseChance.tooltip=被玩家击杀时掉落安魂宝石的基础概率(%%)\n每级抢夺附魔提升slaveRequiemGemLootingBonus个百分点\n§725§r = 25%%基础概率(默认)
+config.kuvalich.slaveRequiemGemLootingBonus=奴仆 - 宝石抢夺每级加成(%%)
+config.kuvalich.slaveRequiemGemLootingBonus.tooltip=每级抢夺附魔对安魂宝石掉落概率的加成(%%)\n§72.5§r = 每级+2.5%%(默认)\n示例: 基础25%%, 抢夺III → 25 + 7.5 = 32.5%%
+config.kuvalich.category.masterDrops=赤毒玄骸掉落战利品
+config.kuvalich.masterKuvaMinAmount=玄骸 - 赤毒最小数量
+config.kuvalich.masterKuvaMinAmount.tooltip=玄骸死亡时掉落赤毒的最小数量\n§732§r = 32个(默认)
+config.kuvalich.masterKuvaMaxAmount=玄骸 - 赤毒最大数量
+config.kuvalich.masterKuvaMaxAmount.tooltip=玄骸死亡时掉落赤毒的最大数量\n§764§r = 64个(默认)
+config.kuvalich.masterRivenSliverMinAmount=玄骸 - 裂罅碎块最小数量
+config.kuvalich.masterRivenSliverMinAmount.tooltip=玄骸死亡时掉落裂罅碎块的最小数量\n§74§r = 4个(默认)
+config.kuvalich.masterRivenSliverMaxAmount=玄骸 - 裂罅碎块最大数量
+config.kuvalich.masterRivenSliverMaxAmount.tooltip=玄骸死亡时掉落裂罅碎块的最大数量\n§78§r = 8个(默认)
+config.kuvalich.masterPrimeModuleChance=玄骸 - Prime模组概率(%%)
+config.kuvalich.masterPrimeModuleChance.tooltip=玄骸死亡时掉落Prime模组而非裂罅模组的概率(%%)\n§750§r = 50%%Prime，50%%裂罅(默认)
+config.kuvalich.category.commonDrops=通用掉落设置
+config.kuvalich.moduleWeaponRatio=模组武器比例(%%)
+config.kuvalich.moduleWeaponRatio.tooltip=掉落模组时，该模组为武器模组的概率(%%)\n§775§r = 75%%武器，25%%战甲(默认)\n适用于所有实体的模组掉落
+config.kuvalich.moduleAttributeMultiplier=模组属性全局倍率
+config.kuvalich.moduleAttributeMultiplier.tooltip=应用于所有模组属性数值的全局倍率（包含裂罅模组）\n§71.0§r = 原始数值(默认)\n§72.0§r = 所有属性翻倍\n§70.5§r = 所有属性减半\n适用于所有品质的武器和战甲模组：\n青铜 / 白银 / 黄金 / Prime / 裂罅\n§c裂罅模组：倍率在随机词条和倾向性缩放之后叠加生效§r\n负面属性也会等比例缩放
+config.kuvalich.keyAttributeMultiplier=关键词条全局倍率
+config.kuvalich.keyAttributeMultiplier.tooltip=独立应用于关键机制词条的全局倍率\n包含：所有暴击几率/暴击伤害、触发几率/触发时间、护盾恢复速率/恢复延迟，以及对应的击杀叠层版本\n与通用词条倍率相互独立，默认均为1.0互不影响\n1.0 = 原始数值(默认)
+kuvaweapon.item_module.burst_reload=§6爆发装填
+kuvaweapon.item_module.magazine_amplifier=§6弹夹增幅
+kuvaweapon.item_module.swift_magazine=§6迅捷弹匣
+kuvaweapon.item_module.piercing_round=§6穿甲弹头
+kuvaweapon.item_module.electromagnetic_accelerator=§6电磁加速弹
+kuvaweapon.item_module.steady_shot=§6稳固射击
+kuvaweapon.item_module.lightweight_magazine=§6轻量弹匣
+kuvaweapon.item_module.terminal_velocity=§9极限速度
+kuvaweapon.item_module.lethal_trajectory=§9致命弹道
+kuvaweapon.item_module.barrage_protocol=§9弹幕倾泻
+kuvaweapon.item_module.tactical_reload=§9战术装填
+kuvaweapon.item_module.steady_aim=§9镇定射击
+kuvaweapon.item_module.ballistic_calibration=§9弹道校准
+kuvaweapon.item_module.surplus_ammo=§9超量供弹
+kuvaweapon.item_module.empowered_reload=§e赋能装填
+kuvaweapon.item_module.wildfire=§e野火
+kuvaweapon.item_module.tainted_magazine=§e腐败弹夹
+kuvaweapon.item_module.stabilizer=§e稳定
+kuvaweapon.item_module.lethal_precision=§e致命精准
+kuvaweapon.item_module.bullet_storm=§e弹雨风暴
+kuvaweapon.item_module.overloaded_magazine=§e过载弹匣
+kuvaweapon.item_module.rapid_reload=§e急速换弹
+kuvaweapon.item_module.cryo_chain=§e冰封弹链
+kuvaweapon.item_module.scorched_ammo=§e焦土弹药
+kuvaweapon.item_module.toxin_injection=§e毒素注射
+kuvaweapon.item_module.thunder_barrage=§e雷暴弹幕
+kuvaweapon.item_module.viral_payload=§e病毒载荷
+kuvaweapon.item_module.magnetic_pulse=§e磁力脉冲
+kuvaweapon.item_module.corrosive_payload=§e腐蚀弹头
+kuvaweapon.item_module.explosive_round=§e爆裂弹头
+kuvaweapon.item_module.radiation_penetration=§e辐射穿透
+kuvaweapon.item_module.electromagnetic_overload=§e电磁过载
+kuvaweapon.item_module.gas_dispersal=§e毒气弥散
+kuvaweapon.item_module.burst_reload_prime=§b爆发装填 Prime
+kuvaweapon.item_module.magazine_amplifier_prime=§b弹夹增幅 Prime
+kuvaweapon.item_module.lethal_trajectory_prime=§b致命弹道 Prime
+kuvaweapon.item_module.tactical_reload_prime=§b战术装填 Prime
+kuvaweapon.item_module.steady_aim_prime=§b镇定射击 Prime
+kuvaweapon.item_module.ballistic_calibration_prime=§b弹道校准 Prime
+kuvaweapon.item_attribute_type.first_bullet_damage=弹匣中第一发子弹伤害
+kuvaweapon.item_module.chambered_prime=§e膛室 Prime
+item.module.bane_of_undefined=对 奇特生物 伤害
+item.module.bane_of_undead=对 亡灵生物 伤害
+item.module.bane_of_arthropod=对 节肢动物 伤害
+item.module.bane_of_illager=对 灾厄生物 伤害
+item.module.dashMeleeCriticalStrikeProbability=冲刺暴击几率
+item.module.dashAttackRange=冲刺攻击范围
+item.module.dashTriggerChance=冲刺触发几率
+item.module.reload_speed=装填速度
+item.module.magazine_size=弹夹容量
+item.module.projectile_speed=投射物速度
+item.module.recoil_reduction=后坐力降低
+item.module.first_bullet_damage=首发子弹伤害
+item.module.killStackBaseDamage=每层负面效果基伤
+item.module.killStackMultishot=多重射击
+item.module.killStackMeleeCriticalMultiplier=近战暴伤
+item.module.killStackTriggerChance=触发几率
+item.module.killStackAttackRange=攻击范围
+item.module.killStackAttackSpeed=攻击速度
+item.module.killStackBurstingRadius=爆炸半径
+item.module.killStackFiringRate=射速
+item.kuvalich.forma=塑形块
+item.kuvalich.forma.tooltip=以此重塑武器的命运之形
+item.kuvalich.shadow_forma=暗影塑形块
+item.kuvalich.shadow_forma.tooltip=无视面板锁定重塑武器，并解除其锁定
+item.kuvalich.forma_locked=⚠ 面板已锁定 - 无法使用塑形块重置
+config.kuvalich.maxConfiscatedItems=没收物品上限
+config.kuvalich.maxConfiscatedItems.tooltip=每个解密周期中赤毒玄骸最多没收的物品数量\n§764§r = 最多64件(默认)\n§70§r = 禁用没收系统(无论概率如何)
+config.kuvalich.formaLockEnabled=启用塑形块锁定
+config.kuvalich.formaLockEnabled.tooltip=启用后每次使用塑形块洗面板时\n有概率永久锁定武器的基础面板属性\n锁定后该武器将无法再使用塑形块\n§7false§r = 关闭(默认)
+config.kuvalich.formaLockChance=塑形块锁定概率(%%)
+config.kuvalich.formaLockChance.tooltip=使用塑形块洗面板后永久锁定面板的概率\n§710.0§r = 10%%概率(默认)\n仅在启用塑形块锁定时生效\n锁定后面板属性将永久固定，无法再次重置
+kuvaweapon.item_attribute_type.gun_damage=枪械伤害
+kuvaweapon.item_attribute_type.headshot_damage=爆头伤害倍率
+kuvaweapon.item_attribute_type.aim_time=瞄准速度
+kuvaweapon.item_attribute_type.accuracy=精准度
+item.module.gun_damage=枪械伤害
+item.module.headshot_damage=爆头倍率
+item.module.aim_time=瞄准速度
+item.module.accuracy=精准度
+kuvaweapon.item_module.precise_shot=§6精准射击
+kuvaweapon.item_module.swift_aim=§6迅捷举镜
+kuvaweapon.item_module.vital_target=§6致命要害
+kuvaweapon.item_module.sniper_instinct=§6狙击直觉
+kuvaweapon.item_module.heavy_round=§6重装弹头
+kuvaweapon.item_module.aim_training=§6瞄准训练
+kuvaweapon.item_module.ballistic_focus=§9弹道聚焦
+kuvaweapon.item_module.headhunter=§9猎首者
+kuvaweapon.item_module.quickdraw_sight=§9极速瞄具
+kuvaweapon.item_module.armor_piercing_core=§9穿甲弹芯
+kuvaweapon.item_module.tactical_edge=§9战术优势
+kuvaweapon.item_module.focused_firepower=§9火力集中
+kuvaweapon.item_module.ballistics=§9弹道学
+kuvaweapon.item_module.lethal_accuracy=§9致命精准
+kuvaweapon.item_module.weak_point_lock=§9弱点锁定
+kuvaweapon.item_module.headshot_expert=§9爆头专家
+kuvaweapon.item_module.quick_response=§9快速反应
+kuvaweapon.item_module.lethal_ballistics=§e致命弹道学
+kuvaweapon.item_module.executioners_eye=§e处刑者之眼
+kuvaweapon.item_module.ballistic_dominion=§e弹道支配
+kuvaweapon.item_module.zero_calibration=§e零点校准
+kuvaweapon.item_module.annihilation_barrage=§e毁灭弹幕
+kuvaweapon.item_module.sniper_doctrine=§e狙击精要
+kuvaweapon.item_module.lightning_aim=§e闪电瞄准
+kuvaweapon.item_module.executioner=§e处刑者
+kuvaweapon.item_module.master_ballistics=§e弹道大师学
+kuvaweapon.item_module.one_shot_kill=§e一击必杀
+kuvaweapon.item_module.death_stare=§e死亡凝视
+kuvaweapon.item_module.swift_annihilation=§e迅捷毁灭
+kuvaweapon.item_module.ballistics_prime=§b弹道学 Prime
+kuvaweapon.item_module.executioner_prime=§b处刑者 Prime
+kuvaweapon.item_module.quickdraw_sight_prime=§b极速瞄具 Prime
+kuvaweapon.item_module.galvanized_ballistics=§7镀层 弹道学
+kuvaweapon.item_module.galvanized_headhunter=§7镀层 猎首者
+kuvaweapon.item_module.galvanized_quickdraw_sight=§7镀层 极速瞄具
+kuvaweapon.item_module.galvanized_focused_firepower=§7镀层 火力集中
+kuvaweapon.item_module.weak_point_lock_prime=§b弱点锁定 Prime
+kuvaweapon.item_module.lethal_accuracy_prime=§b致命精准 Prime
+kuvaweapon.item_module.quick_response_prime=§b快速反应 Prime
+kuvaweapon.item_module.headshot_expert_prime=§b爆头专家 Prime
+config.kuvalich.elementFireDamageMultiplier=火焰元素伤害倍率
+config.kuvalich.elementFireDamageMultiplier.tooltip=火焰元素触发的持续伤害倍率\n§71.0§r = 原始伤害(默认)
+config.kuvalich.elementPoisonDamageMultiplier=毒素元素伤害倍率
+config.kuvalich.elementPoisonDamageMultiplier.tooltip=毒素元素触发的持续伤害倍率\n§71.0§r = 原始伤害(默认)
+config.kuvalich.elementSlashDamageMultiplier=切割元素伤害倍率
+config.kuvalich.elementSlashDamageMultiplier.tooltip=切割元素触发的持续伤害倍率\n§71.0§r = 原始伤害(默认)
+config.kuvalich.elementGasDamageMultiplier=毒气元素伤害倍率
+config.kuvalich.elementGasDamageMultiplier.tooltip=毒气元素触发的范围持续伤害倍率\n§71.0§r = 原始伤害(默认)
+config.kuvalich.elementElectricityDamageMultiplier=电击元素伤害倍率
+config.kuvalich.elementElectricityDamageMultiplier.tooltip=电击元素触发的瞬发伤害倍率\n§71.0§r = 原始伤害(默认)
+config.kuvalich.elementExplosionDamageMultiplier=爆炸元素伤害倍率
+config.kuvalich.elementExplosionDamageMultiplier.tooltip=爆炸元素触发的范围伤害倍率\n§71.0§r = 原始伤害(默认)
+config.kuvalich.itemDropEffectMultiplier=战利品效果生效倍率(%%)
+config.kuvalich.itemDropEffectMultiplier.tooltip=战甲模组的战利品掉落加成实际生效倍率\n§7100.0§r = 完全生效(默认)\n§750.0§r = 效果减半\n§70.0§r = 模组加成不生效\n缩放后倍率低于0时非装备类物品不会掉落
+config.kuvalich.category.multiSlot=多槽位装备
+config.kuvalich.enableOffhandModule=启用副手模组
+config.kuvalich.enableOffhandModule.tooltip=启用副手（盾牌手）的模组属性加成\n§7true§r = 启用(默认)\n副手物品必须经过开光，其模组才会生效
+config.kuvalich.enableHelmetModule=启用头盔模组
+config.kuvalich.enableHelmetModule.tooltip=启用头盔槽位的模组属性加成\n§7false§r = 关闭(默认)
+config.kuvalich.enableChestplateModule=启用胸甲模组
+config.kuvalich.enableChestplateModule.tooltip=启用胸甲槽位的模组属性加成\n§7false§r = 关闭(默认)
+config.kuvalich.enableLeggingsModule=启用护腿模组
+config.kuvalich.enableLeggingsModule.tooltip=启用护腿槽位的模组属性加成\n§7false§r = 关闭(默认)
+config.kuvalich.enableBootsModule=启用靴子模组
+config.kuvalich.enableBootsModule.tooltip=启用靴子槽位的模组属性加成\n§7false§r = 关闭(默认)
+config.kuvalich.enableCuriosModule=启用饰品栏模组
+config.kuvalich.enableCuriosModule.tooltip=启用Baubles饰品栏的模组属性加成\n需要安装Baubles模组\n§7false§r = 关闭(默认)
+config.kuvalich.curiosModuleMaxSlots=饰品栏最大检查数
+config.kuvalich.curiosModuleMaxSlots.tooltip=最大检查的Baubles饰品槽位数量\n§7999§r = 检查所有槽位(默认)\n§71§r = 只检查第一个槽位
+config.kuvalich.offhandEffectMultiplier=副手生效倍率(%%)
+config.kuvalich.offhandEffectMultiplier.tooltip=副手模组属性的生效倍率\n§750.0§r = 半效(默认)\n§7100.0§r = 完全生效\n§70.0§r = 无效果
+config.kuvalich.armorEffectMultiplier=护甲槽位生效倍率(%%)
+config.kuvalich.armorEffectMultiplier.tooltip=护甲槽位模组属性的生效倍率\n统一应用于头盔、胸甲、护腿和靴子\n§725.0§r = 四分之一效果(默认)\n§7100.0§r = 完全生效
+config.kuvalich.curiosEffectMultiplier=饰品栏生效倍率(%%)
+config.kuvalich.curiosEffectMultiplier.tooltip=饰品栏模组属性的生效倍率\n§725.0§r = 四分之一效果(默认)\n§7100.0§r = 完全生效
+config.kuvalich.category.recast=三合一合成
+config.kuvalich.enablePrimeModuleRecast=武器Prime三合一
+config.kuvalich.enablePrimeModuleRecast.tooltip=允许武器Prime模组参与三合一合成\n产出：未揭示的随机Prime模组\n§7false§r = 关闭(默认)
+config.kuvalich.enableRivenModuleRecast=武器裂罅三合一
+config.kuvalich.enableRivenModuleRecast.tooltip=允许武器裂罅模组参与三合一合成\n产出：未揭示的随机裂罅模组\n§7false§r = 关闭(默认)
+config.kuvalich.enableCrossTierRecast=武器跨品质三合一
+config.kuvalich.enableCrossTierRecast.tooltip=允许不同品质的武器模组混合三合一\n仅限青铜/白银/黄金品质混合\n产出品质按放入比例随机\n例: 2金+1铜 → 约67%%出金, 约33%%出铜\n§7false§r = 关闭(默认)
+config.kuvalich.enableWarframeModuleRecast=战甲模组三合一
+config.kuvalich.enableWarframeModuleRecast.tooltip=启用战甲模组在安魂之铸中的三合一合成\n§7true§r = 启用(默认)
+config.kuvalich.enableWarframePrimeModuleRecast=战甲Prime三合一
+config.kuvalich.enableWarframePrimeModuleRecast.tooltip=允许战甲Prime模组参与三合一合成\n产出：未揭示的随机战甲Prime模组\n§7false§r = 关闭(默认)
+config.kuvalich.enableWarframeRivenModuleRecast=战甲裂罅三合一
+config.kuvalich.enableWarframeRivenModuleRecast.tooltip=允许战甲裂罅模组参与三合一合成\n产出：未揭示的随机战甲裂罅模组\n§7false§r = 关闭(默认)
+config.kuvalich.enableWarframeCrossTierRecast=战甲跨品质三合一
+config.kuvalich.enableWarframeCrossTierRecast.tooltip=允许不同品质的战甲模组混合三合一\n规则同武器跨品质: 仅青铜/白银/黄金, 按比例随机\n§7false§r = 关闭(默认)
+item.module.extra_slot_header=额外装备加成
+item.module.extra_slot_per_stack=层
+tooltip.kuvalich.gun_enhance.info=§4女皇之力 §c× %1$s §4(§c伤害%2$s§4)
+config.kuvalich.category.taczEnhance=TACZ枪械永久强化
+config.kuvalich.taczGunEnhanceEnable=启用枪械永久强化
+config.kuvalich.taczGunEnhanceEnable.tooltip=启用TACZ枪械永久强化功能（玄骸之遗 + 枪械）\n§7true§r = 启用(默认)\n在安魂之融中使用玄骸之遗 + TACZ枪械，永久提升枪械基础伤害
+config.kuvalich.taczGunEnhancePercent=每次强化伤害增加(%%)
+config.kuvalich.taczGunEnhancePercent.tooltip=每次强化增加的伤害百分比（线性叠加，非复利）\n§70.1§r = 每次+10%%原始伤害(默认)\n示例: 0.25 = 每次强化+25%%原始伤害
+config.kuvalich.taczGunEnhanceMaxCount=最大强化次数
+config.kuvalich.taczGunEnhanceMaxCount.tooltip=允许的最大强化次数\n§7-1§r = 无限制(默认)\n设为正数可限制强化上限
+config.kuvalich.category.magicRecognition=第三方魔法识别
+config.kuvalich.enableThirdPartyMagicRecognition=启用第三方魔法识别
+config.kuvalich.enableThirdPartyMagicRecognition.tooltip=把其他魔法模组的法术伤害识别为魔法伤害（用于 magicDamage 词条与赤毒实体的适应性抗性）\n魔法是叠在近战/远程基础分支之上的独立层，不取代近战/远程/弹射物加成\n§7true§r = 启用(默认)\n关闭后只保留原版规则：message_id 含 magic，或伤害类型在 minecraft:witch_resistant_to 里\n召唤物/宠物替主人挥砍的命中一律不算魔法
+config.kuvalich.magicDamageNamespaces=魔法伤害命名空间
+config.kuvalich.magicDamageNamespaces.tooltip=整个命名空间的伤害类型都算魔法\n例如 goety 覆盖 goety:direct_shock、goety:hellfire 等全部类型\n默认: irons_spellbooks, gtbcs_geomancy_plus, goety, ars_nouveau, sweetmagic
+config.kuvalich.magicDamageTypeWhitelist=魔法伤害类型白名单
+config.kuvalich.magicDamageTypeWhitelist.tooltip=精确算魔法的伤害类型 id\n示例: ["somemod:arcane_bolt"]
+config.kuvalich.magicDamageTypeBlacklist=魔法伤害类型黑名单
+config.kuvalich.magicDamageTypeBlacklist.tooltip=精确不算魔法的伤害类型 id，优先级最高，压过其他所有规则\n默认排除 Goety 的召唤物攻击、镰刀/末影刃斩击、战利品爆炸与遣散
+config.kuvalich.endoDropMinAmount=内融核心最小掉落数量
+config.kuvalich.endoDropMinAmount.tooltip=每次掉落内融核心的最小数量\n§71§r = 1个(默认)
+config.kuvalich.endoDropMaxAmount=内融核心最大掉落数量
+config.kuvalich.endoDropMaxAmount.tooltip=每次掉落内融核心的最大数量\n§75§r = 5个(默认)\n当最小值等于最大值时固定掉落该数量
+config.kuvalich.enableMasteryOnReveal=揭示时赋予精通等级
+config.kuvalich.enableMasteryOnReveal.tooltip=揭示模组时是否读取精通记录赋予等级\n§7true§r = 赋予精通等级(默认)\n§7false§r = 每次揭示都是1级
+item.kuvalich.endo=内融核心
+item.kuvalich.ephemera=幻纹
+item.kuvalich.ephemera.style=款式：%s
+item.kuvalich.ephemera.origin=源自 %s
+item.kuvalich.ephemera.colors=配色：%s %s
+item.kuvalich.ephemera.unknown=款式无法识别
+item.kuvalich.ephemera.element=元素：%s
+item.kuvalich.ephemera.tuned=外观已调整
+kuvalich.ephemera.name.surge=踏涌幻纹
+kuvalich.ephemera.desc.surge=足下光池涌动，行进时贴地拖出长尾。
+kuvalich.ephemera.name.orbit=星轨幻纹
+kuvalich.ephemera.desc.orbit=数颗光核绕身运转，时而收拢迸散。
+kuvalich.ephemera.name.plume=曳翎幻纹
+kuvalich.ephemera.desc.plume=背后展开六片光羽，奔跑时曳成两道光幕。
+kuvalich.ephemera.name.wing=流翼幻纹
+kuvalich.ephemera.desc.wing=背后一对光翼缓缓开合，奔跑时收作流光。
+kuvalich.ephemera.name.coil=缠流幻纹
+kuvalich.ephemera.desc.coil=数股光流绕身盘旋，挥击时随之甩出。
+kuvalich.ephemera.name.vortex=踏涡幻纹
+kuvalich.ephemera.desc.vortex=足下旋涡升起涡幕，步履所至留下光痕。
+kuvalich.ephemera.name.halo=傲骨幻纹
+kuvalich.ephemera.desc.halo=头后竖起一圈铭文光环，双腕各绕一圈小环。
+kuvalich.ephemera.name.placard=谕牌幻纹
+kuvalich.ephemera.desc.placard=头后立起一面全息铭文牌，牌面铭文闪烁流转。
+kuvalich.ephemera.name.torque=雷环幻纹
+kuvalich.ephemera.desc.torque=两股绞环自颈后绕至肩前，能量沿环流动。
+kuvalich.ephemera.name.horn=圣角幻纹
+kuvalich.ephemera.desc.horn=双肩各拱起一道弧角，角尖收向头后。
+kuvalich.ephemera.name.disc=星盘幻纹
+kuvalich.ephemera.desc.disc=身侧各浮一面星图圆盘，缓缓自转。
+kuvalich.ephemera.name.crystal=悬晶幻纹
+kuvalich.ephemera.desc.crystal=身侧悬浮数块长条晶石，挥击时向前刺出。
+kuvalich.ephemera.name.screen=数幕幻纹
+kuvalich.ephemera.desc.screen=背后数层数据屏弧形环绕，数据条不断滚动。
+kuvalich.ephemera.name.tails=狐尾幻纹
+kuvalich.ephemera.desc.tails=腰后数条能量尾逐节摆动，奔跑时向后飘曳。
+kuvalich.ephemera.name.hook=骨钩幻纹
+kuvalich.ephemera.desc.hook=肩背伸出数根分节骨钩，挥击时猛然张开。
+kuvalich.ephemera.name.thorn=棘链幻纹
+kuvalich.ephemera.desc.thorn=数颗棘球漂浮身旁，以光线连成网，时聚时散。
+kuvalich.ephemera.name.helix=碎旋幻纹
+kuvalich.ephemera.desc.helix=碎片自足下盘旋上升，至头顶散去。
+kuvalich.ephemera.name.vine=缠藤幻纹
+kuvalich.ephemera.desc.vine=数根暗藤自足边斜绕全身，藤身透出一道光脉。
+item.kuvalich.kuvalich_guide=赤毒玄骸 冒险指南
+item.kuvalich.kuvalich_guide.tooltip=右键打开
+kuvalich.guide.title=赤毒玄骸 冒险指南
+kuvalich.guide.tip_wf=星际战甲小知识
+kuvalich.guide.pager.prev=◂ 上一篇
+kuvalich.guide.pager.next=下一篇 ▸
+kuvalich.guide.pager.prev_chapter=◂ 上一章 · %s
+kuvalich.guide.pager.next_chapter=下一章 · %s ▸
+kuvalich.guide.subtitle=安魂解密、赤毒武器与模组系统全攻略
+kuvalich.guide.search_hint=搜索…
+kuvalich.guide.nav.back=后退（右键 / Alt+← / 鼠标侧键 / Backspace）
+kuvalich.guide.nav.forward=前进（Alt+→ / 鼠标侧键）
+kuvalich.guide.nav.home=回到首页
+kuvalich.guide.hint.home=左键 打开分类 · 直接打字 搜索 · Esc 关闭
+kuvalich.guide.hint.read=右键 / Backspace 后退 · Alt+←/→ 后退/前进 · 直接打字 搜索 · Esc 关闭
+kuvalich.guide.hint.search=↑↓ 选择 · Enter 打开 · Esc 清空搜索
+kuvalich.guide.status.home=%s 个分类 · %s 篇
+kuvalich.guide.status.read=%s · %s / %s
+kuvalich.guide.contents=目录
+kuvalich.guide.entry_count=%s 篇
+kuvalich.guide.results=搜索结果
+kuvalich.guide.result_count=%s 条
+kuvalich.guide.no_results=没有找到匹配的条目，换个关键词试试
+kuvalich.guide.continue=继续阅读
+kuvalich.guide.start_here=新手从这里开始
+kuvalich.guide.empty=没有找到指南内容
+kuvalich.guide.entry_empty=这一篇暂时没有可显示的内容。
+kuvalich.guide.entry_error=这一篇排版出错了，详情见游戏日志。
+kuvalich.guide.given=你收到了一本「赤毒玄骸 冒险指南」，右键打开
+kuvalich.guide.inventory_full=背包已满，没能放进冒险指南。腾出一格，下次进入游戏或重生时补发
+kuvalich.guide.pick_entry=从左侧选择一篇
+kuvalich.guide.fmt.on=开启
+kuvalich.guide.fmt.off=关闭
+kuvalich.guide.fmt.yes=是
+kuvalich.guide.fmt.no=否
+kuvalich.guide.fmt.none=无
+kuvalich.guide.fmt.list_sep=、
+kuvalich.guide.fmt.sec=%s 秒
+kuvalich.guide.scale.title=界面大小：%s
+kuvalich.guide.scale.auto=自动（×%s）
+kuvalich.guide.scale.fixed=×%s（已指定）
+kuvalich.guide.scale.game=跟游戏一样（×%s）
+kuvalich.guide.scale.hint=左键字小一点，右键字大一点；Ctrl + 滚轮也行，Ctrl + 0 回到自动
+kuvalich.guide.scale.locked=只有这一档：窗口更大、游戏的界面缩放更大时才有别的大小可选
+kuvalich.guide.anim.on=开场动画：开
+kuvalich.guide.anim.off=开场动画：关
+kuvalich.guide.anim.hint=点一下切换。关掉以后，指南直接打开、直接合上，不放开场和收场动画
+kuvalich.guide.lookup.hold=按住 %s 在冒险指南中查看
+kuvalich.guide.lookup.chord=%s + %s
+item.kuvalich.endo.tooltip=蕴含古老力量的结晶，可用于强化模组
+item.module.level.max=MAX
+item.module.level.upgrade_cost=升级所需: %s 内融核心
+item.module.riven.cycle_cost=循环所需: %s 赤毒
+kuvalich.codex.title.weapon=武器模组图鉴
+kuvalich.codex.title.warframe=战甲模组图鉴
+kuvalich.codex.empty=暂无已注册的模组
+kuvalich.codex.close_hint=返回
+kuvalich.codex.creative_hint=[左键] 拿到背包　[Shift+左键] 直接装到空槽
+kuvalich.codex.survival_hint=生存模式下仅可查看
+kuvalich.codex.open_hint=模组图鉴
+kuvalich.codex.count_suffix=个
+kuvalich.codex.search_hint=搜索词条...
+kuvalich.codex.filter_result=筛选结果:
+kuvalich.codex.clear_search=清除搜索
+kuvaweapon.item_attribute_type.true_bullet=真实子弹
+kuvaweapon.item_attribute_type.gun_loot_drop=枪械战利品掉落倍率
+kuvaweapon.item_attribute_type.execute_threshold=处决阈值
+kuvaweapon.item_attribute_type.purge_buff=抹除增益概率
+kuvaweapon.item_attribute_type.execute_chance=秒杀概率
+item.module.true_bullet=真实子弹
+item.module.gun_loot_drop=枪械战利品掉落倍率
+item.module.execute_threshold=处决阈值
+item.module.purge_buff=抹除增益概率
+item.module.execute_chance=秒杀概率
+kuvaweapon.item_module.reapers_threshold=§9收割之刻
+kuvaweapon.item_module.soul_cleanse=§9涤魂
+kuvaweapon.item_module.decapitate=§9斩首
+kuvaweapon.item_module.penetrator_round=§9洞穿弹头
+kuvaweapon.item_module.spoils_collector=§9战利搜集
+kuvaweapon.item_module.enfeebling_strike=§9弱化打击
+kuvaweapon.item_module.soul_hunter=§9猎魂者
+kuvaweapon.item_module.solid_penetrator=§9实弹穿透
+kuvaweapon.item_module.scavenger_belt=§9拾荒弹链
+kuvaweapon.item_module.corrosive_hunter=§9腐蚀猎手
+kuvaweapon.item_module.cleansing_touch=§9涤魂触击
+kuvaweapon.item_module.venomous_decapitation=§9毒刃斩首
+kuvaweapon.item_module.purifying_arrow=§9净化箭
+kuvaweapon.item_module.true_core=§9真伤弹芯
+kuvaweapon.item_module.plunderers_eye=§9掠夺者之眼
+kuvaweapon.item_module.purifying_judgment=§e净世审判
+kuvaweapon.item_module.execution_blade=§e处决之刃
+kuvaweapon.item_module.decapitation_barrage=§e斩首弹幕
+kuvaweapon.item_module.reaper_barrage=§e收割弹幕
+kuvaweapon.item_module.phantom_round=§e幻影弹
+kuvaweapon.item_module.shadow_strike=§e影袭
+kuvaweapon.item_module.penetrating_execution=§e穿透处决
+kuvaweapon.item_module.bloody_plunder=§e血色掠夺
+kuvaweapon.item_module.war_supply=§e战利补给
+kuvaweapon.item_module.purge_barrage=§e净化弹幕
+kuvaweapon.item_module.reapers_concerto=§e死神协奏
+kuvaweapon.item_module.soul_reaver=§e净魂斩
+kuvaweapon.item_module.blighted_harvest=§e腐化收割
+kuvaweapon.item_module.frenzied_decapitation=§e狂乱斩首
+kuvaweapon.item_module.soul_harvest=§e灵魂榨取
+kuvaweapon.item_module.collector=§e收集者
+kuvaweapon.item_module.spirit_piercer=§e穿魂弹
+kuvaweapon.item_module.annihilation_volley=§e湮灭连射
+kuvaweapon.item_module.condemner=§e断罪者
+kuvaweapon.item_module.carrion_swarm=§e尸潮收割
+kuvaweapon.item_module.truths_touch=§e真理之触
+kuvaweapon.item_module.corrosive_execution=§e腐蚀处决
+kuvaweapon.item_module.plague_reaping=§e瘟疫收割
+kuvaweapon.item_module.thunderous_decapitation=§e雷暴斩首
+kuvaweapon.item_module.annihilating_blast=§e湮灭爆轰
+kuvaweapon.item_module.cleansing_storm=§e净化风暴
+kuvaweapon.item_module.soul_rend=§e夺魂连斩
+kuvaweapon.item_module.deaths_arrow=§e死亡箭雨
+kuvaweapon.item_module.blood_judgment=§e血祭审判
+kuvaweapon.item_module.frozen_execution=§e寒狱处决
+kuvaweapon.item_module.culling_field=§e灭杀领域
+kuvaweapon.item_module.tyrants_end=§e暴君终焉
+kuvaweapon.item_module.ap_true_round=§e穿甲真弹
+kuvaweapon.item_module.phantom_edge=§e影刃真伤
+kuvaweapon.item_module.silent_executioner=§e静默处决者
+kuvaweapon.item_module.precision_salvage=§e精准搜刮
+kuvaweapon.item_module.truth_barrage=§e真理弹幕
+kuvaweapon.item_module.reapers_threshold_prime=§b收割之刻 Prime
+kuvaweapon.item_module.soul_cleanse_prime=§b涤魂 Prime
+kuvaweapon.item_module.decapitate_prime=§b斩首 Prime
+kuvaweapon.item_module.penetrator_round_prime=§b洞穿弹头 Prime
+kuvaweapon.item_module.spoils_collector_prime=§b战利搜集 Prime
+kuvaweapon.item_module.heavy_impact=§6碎骨打击
+kuvaweapon.item_module.knockback_grip=§6震退之握
+kuvaweapon.item_module.scatter_impact=§6霰射冲击
+kuvaweapon.item_module.twin_edge=§6双刃
+kuvaweapon.item_module.rock_blow=§6钝击
+kuvaweapon.item_module.armor_pierce=§6破甲尖刺
+kuvaweapon.item_module.piercing_arrow=§6贯穿箭
+kuvaweapon.item_module.cloud_piercer=§6散射箭
+kuvaweapon.item_module.rending_blade=§6裂伤之刃
+kuvaweapon.item_module.spreading_venom=§6蔓延剧毒
+kuvaweapon.item_module.lingering_burn=§6余烬延烧
+kuvaweapon.item_module.lasting_arc=§6持久电弧
+kuvaweapon.item_module.frost_bind=§6寒缚
+kuvaweapon.item_module.aberration_blade=§6异类克星刃
+kuvaweapon.item_module.undead_bane_blade=§6灭尸之刃
+kuvaweapon.item_module.arthropod_purge=§6除虫打击
+kuvaweapon.item_module.illager_hunt=§6讨伐之弓
+kuvaweapon.item_module.lethal_combo=§6致命连击
+kuvaweapon.item_module.precise_volley=§6精准连射
+kuvaweapon.item_module.heavy_crit_core=§6重击核心
+kuvaweapon.item_module.weak_spot_strike=§6弱点打击
+kuvaweapon.item_module.spell_blade=§6法刃
+kuvaweapon.item_module.hex_trigger=§6咒术触发
+kuvaweapon.item_module.arcane_pierce=§6魔能穿刺
+kuvaweapon.item_module.lunge_strike=§6突进打击
+kuvaweapon.item_module.rapid_thrust=§6疾刺
+kuvaweapon.item_module.wide_sweep=§6横扫
+kuvaweapon.item_module.great_blade=§6巨刃
+kuvaweapon.item_module.steady_strike=§6稳固打击
+kuvaweapon.item_module.swift_slash=§6疾斩
+kuvaweapon.item_module.frenzy_strike=§6狂攻
+kuvaweapon.item_module.rapid_fire=§6速射
+kuvaweapon.item_module.chain_arrow=§6连珠箭
+kuvaweapon.item_module.missile_volley=§6飞弹齐射
+kuvaweapon.item_module.spread_shot=§6散射
+kuvaweapon.item_module.incendiary_round=§6燃烧弹
+kuvaweapon.item_module.frost_round=§6冰冻弹
+kuvaweapon.item_module.toxic_round=§6毒气弹
+kuvaweapon.item_module.shock_round=§6电磁弹
+kuvaweapon.item_module.burning_headshot=§6燃烧爆头
+kuvaweapon.item_module.freezing_headshot=§6冰封爆头
+kuvaweapon.item_module.thunder_headshot=§6雷霆爆头
+kuvaweapon.item_module.precise_burn=§6精准燃烧
+kuvaweapon.item_module.quick_trigger=§6速瞄触发
+kuvaweapon.item_module.heavy_firepower=§6重火力弹
+kuvaweapon.item_module.stable_aim=§6稳定瞄准
+kuvaweapon.item_module.belt_feed=§6弹链供给
+kuvaweapon.item_module.rapid_swap=§6快速换弹
+kuvaweapon.item_module.ap_shot=§6穿甲射击
+kuvaweapon.item_module.headshot_precision=§6爆头精准
+kuvaweapon.item_module.flame_slash=§9烈焰挥砍
+kuvaweapon.item_module.frost_strike=§9冰封打击
+kuvaweapon.item_module.venom_pierce=§9剧毒穿刺
+kuvaweapon.item_module.storm_volley=§9雷暴侵蚀
+kuvaweapon.item_module.searing_touch=§9炽炎之触
+kuvaweapon.item_module.frost_field=§9寒霜领域
+kuvaweapon.item_module.bone_crusher=§9碎骨重锤
+kuvaweapon.item_module.shockwave_blade=§9震荡刃
+kuvaweapon.item_module.scatter_blast=§9霰弹冲击
+kuvaweapon.item_module.elemental_hex_blade=§9元素咒刃
+kuvaweapon.item_module.arcane_storm=§9奥术风暴
+kuvaweapon.item_module.hex_arrow_rain=§9咒能箭雨
+kuvaweapon.item_module.undead_crit=§9猎魔暴击
+kuvaweapon.item_module.arthropod_venom=§9灭虫毒刃
+kuvaweapon.item_module.illager_arrow=§9讨逆箭
+kuvaweapon.item_module.aberration_bane=§9异界克星
+kuvaweapon.item_module.heavy_fist=§9重拳
+kuvaweapon.item_module.toxic_husk=§9毒躯
+kuvaweapon.item_module.lasting_toxin=§9持久毒云
+kuvaweapon.item_module.perma_frost=§9永冻
+kuvaweapon.item_module.gale_venom=§9疾风毒刃
+kuvaweapon.item_module.lunge_heavy=§9突袭重斩
+kuvaweapon.item_module.frenzy_slash=§9狂乱挥砍
+kuvaweapon.item_module.mighty_sweep=§9破绽横扫
+kuvaweapon.item_module.lethal_precision_melee=§9致命精准
+kuvaweapon.item_module.ballistic_calc=§9弹道精算
+kuvaweapon.item_module.burst_arrow=§9爆发箭
+kuvaweapon.item_module.barrage_suppress=§9弹幕压制
+kuvaweapon.item_module.flame_ap=§9烈焰穿甲
+kuvaweapon.item_module.venom_snipe=§9毒液狙击
+kuvaweapon.item_module.em_snipe=§9电磁狙杀
+kuvaweapon.item_module.true_precision=§9真伤精准
+kuvaweapon.item_module.flame_belt=§9炽焰枪击
+kuvaweapon.item_module.heavy_marksman=§9重装狙击
+kuvaweapon.item_module.loot_marksman=§9战利枪手
+kuvaweapon.item_module.quick_burn=§9速瞄燃烧
+kuvaweapon.item_module.precise_barrage=§9精准弹幕
+kuvaweapon.item_module.steady_volley=§9稳固连射
+kuvaweapon.item_module.ammo_endurance=§9弹链续航
+kuvaweapon.item_module.ap_barrage=§9穿甲弹幕
+kuvaweapon.item_module.doom_strike=§e终焉重击
+kuvaweapon.item_module.assassins_creed=§e刺客信条
+kuvaweapon.item_module.charging_decap=§e冲锋斩首
+kuvaweapon.item_module.arcane_execution=§e奥术处决
+kuvaweapon.item_module.arcane_purge=§e魔能净化
+kuvaweapon.item_module.tyrant_execution=§e暴君处决
+kuvaweapon.item_module.dash_purge=§e冲刺净化
+kuvaweapon.item_module.elemental_execution=§e元素处决
+kuvaweapon.item_module.titan_hammer=§e泰坦重锤
+kuvaweapon.item_module.shockwave_field=§e冲击波领域
+kuvaweapon.item_module.devastating_charge=§e毁灭冲撞
+kuvaweapon.item_module.plague_sweep=§e瘟疫横扫
+kuvaweapon.item_module.radiation_berserk=§e辐射狂战
+kuvaweapon.item_module.magnetic_pierce=§e磁暴穿刺
+kuvaweapon.item_module.viral_smash=§e病毒重击
+kuvaweapon.item_module.corrosive_spell=§e腐蚀法刃
+kuvaweapon.item_module.explosive_hex=§e爆裂咒术
+kuvaweapon.item_module.annihilator=§e歼灭者
+kuvaweapon.item_module.holy_judgment=§e圣裁
+kuvaweapon.item_module.apocalypse_bow=§e灭世弓
+kuvaweapon.item_module.genocide_strike=§e灭族打击
+kuvaweapon.item_module.arcane_elements=§e元素奥术
+kuvaweapon.item_module.archmage_blade=§e大法师之刃
+kuvaweapon.item_module.arcane_snipe=§e奥术狙击
+kuvaweapon.item_module.flame_execution=§e燃焰处决
+kuvaweapon.item_module.true_snipe=§e真伤狙杀
+kuvaweapon.item_module.corrosive_barrage=§e腐蚀弹幕
+kuvaweapon.item_module.radiation_gun=§e辐射弹药
+kuvaweapon.item_module.loot_snipe=§e战利狙击
+kuvaweapon.item_module.purge_storm=§e净化风暴弹
+kuvaweapon.item_module.titan_hammer_prime=§b神王之锤 Prime
+kuvaweapon.item_module.doom_judgment_prime=§b终焉审判 Prime
+kuvaweapon.item_module.shadow_assassin_prime=§b影刃刺客 Prime
+kuvaweapon.item_module.arcane_finisher_prime=§b奥术终结 Prime
+kuvaweapon.item_module.time_prison_prime=§b时之囚笼 Prime
+kuvaweapon.item_module.demon_codex_prime=§b屠魔圣典 Prime
+kuvaweapon.item_module.plague_lord_prime=§b瘟疫领主 Prime
+kuvaweapon.item_module.magnetic_lord_prime=§b磁暴领主 Prime
+kuvaweapon.item_module.viral_sovereign_prime=§b病毒君主 Prime
+kuvaweapon.item_module.archmage_prime=§b大法师 Prime
+kuvaweapon.item_module.elemental_god_prime=§b元素法神 Prime
+kuvaweapon.item_module.storm_raid_prime=§b风暴突袭 Prime
+kuvaweapon.item_module.apocalypse_archer_prime=§b灭世箭神 Prime
+kuvaweapon.item_module.tyrant_finisher_prime=§b暴君终结 Prime
+kuvaweapon.item_module.flame_execution_prime=§b燃焰处决 Prime
+kuvaweapon.item_module.true_marksman_prime=§b真伤狙神 Prime
+kuvaweapon.item_module.corrosive_tide_prime=§b腐蚀狂潮 Prime
+kuvaweapon.item_module.radiation_master_prime=§b辐射主宰 Prime
+kuvaweapon.item_module.loot_master_prime=§b战利狙神 Prime
+kuvaweapon.item_module.purge_storm_prime=§b净化风暴 Prime
+kuvalich.gate.fill_hint=填入正确答案（仅限创造模式）
+kuvalich.gate.murmurs=安魂密语
+kuvalich.gate.order_hint=此排列非正确顺序
+kuvalich.gate.progress=解密进度
+kuvalich.gate.stage.1=第一段
+kuvalich.gate.stage.2=第二段
+kuvalich.gate.stage.3=第三段
+kuvalich.gate.revealed=已揭示
+kuvalich.gate.not_started=未开始
+kuvalich.gate.place_cards=置入三张安魂卡 · %s / 3
+kuvalich.gate.ready=序列已就绪 · 处决时按此顺序验证
+kuvalich.gate.cards=安魂卡
+kuvalich.gate.detail_empty=将安魂卡置入中央三个卡槽。处决玄骸时，将按 I→II→III 的顺序逐一验证。
+kuvalich.gate.uses_left=剩余 %s 次
+kuvalich.gate.where.slot=卡槽 %s
+kuvalich.gate.where.inventory=背包
+kuvalich.gate.where.murmur=已揭示的密语
+kuvalich.gate.only_cards=仅可放入安魂卡
+kuvalich.gate.one_oull=仅可放入一张 Oull
+kuvalich.gate.one_each=同一种安魂卡仅可放入一张
+kuvalich.gate.duplicates_returned=灭骸之扉中同一种安魂卡仅可放入一张，多余的 %s 张已退还（背包已满时掉落在脚下）
+kuvalich.gate.tip.murmur_of=密语：%s
+kuvalich.gate.tip.stage_hint=进度达到上限时揭示一枚密语
+kuvalich.gate.tip.stage_locked=前一段揭示后开始
+kuvalich.gate.tip.unrevealed=未揭示
+kuvalich.gate.tip.waiting=尚未开始
+kuvalich.gate.tip.order=此处排列与正确顺序无关
+kuvalich.gate.tip.archive=关闭灭骸之扉并打开玄骸档案
+kuvalich.armory.mods=模组
+kuvalich.armory.installed=已装配模组
+kuvalich.armory.count=已装配 %s / %s
+kuvalich.armory.slot_locked=该槽位尚未解锁
+kuvalich.armory.unrevealed=未揭示的模组无法装配
+kuvalich.armory.slot_taken=该槽位已装配模组
+kuvalich.armory.one_riven=每件仅可装配一张裂罅模组
+kuvalich.armory.conflict=与「%s」冲突
+kuvalich.armory.stats=属性加成
+kuvalich.armory.more=另有 %s 项 · 滚轮
+kuvalich.armory.more_above=上面还有 %s 项
+kuvalich.armory.per_kill=/击杀
+kuvalich.armory.carry=待装配：%s · 等级 %s / %s
+kuvalich.armory.carry.plain=待装配：%s
+kuvalich.armory.placed=装配完成：%s · 等级 %s / %s
+kuvalich.armory.placed.max=装配完成：%s · 等级 %s · 满级
+kuvalich.armory.placed.plain=装配完成：%s
+kuvalich.armory.info.weapon=武器信息
+kuvalich.armory.info.loadout=装配概要
+kuvalich.armory.info.installed=已装配
+kuvalich.armory.info.level=模组等级
+kuvalich.armory.info.maxed=满级模组
+kuvalich.armory.info.element=赤毒元素
+kuvalich.armory.info.kuva_level=赤毒等级
+kuvalich.armory.info.forma=塑形
+kuvalich.armory.info.forma.locked=已锁定
+kuvalich.armory.info.forma.open=未锁定
+kuvalich.forge.stock=持有材料
+kuvalich.forge.stock.count=持有 %s
+kuvalich.forge.steps=流程
+kuvalich.evolve.step.item=置入物品
+kuvalich.evolve.step.material=置入材料
+kuvalich.evolve.step.take=取出结果
+kuvalich.recast.step.put=置入卡牌
+kuvalich.recast.step.make=生成产出
+kuvalich.recast.step.take=取出产出
+kuvalich.recast.stock.cards=安魂卡
+kuvalich.recast.stock.weapon=武器模组
+kuvalich.recast.stock.warframe=战甲模组
+kuvalich.weapon_table.place_weapon=放置武器
+kuvalich.weapon_table.need_weapon=请放置武器
+kuvalich.weapon_table.limit=模组容量 %s 槽
+kuvalich.weapon_table.locked=未解锁
+kuvalich.weapon_table.locked.need_weapon=请先于左侧放置武器
+kuvalich.weapon_table.locked.limit=该武器最多可装配 %s 个模组
+kuvalich.weapon_table.unreadable=无法读取
+kuvalich.weapon_table.unreadable.desc=此卡所属的模组未安装或数据已损坏，卡片原样保留在武器上
+kuvalich.weapon_table.unreadable.reject=该槽位的卡无法读取
+kuvalich.weapon_table.only_modules=仅可装配武器模组
+kuvalich.weapon_table.only_weapons=仅可放置可装配模组的武器
+kuvalich.weapon_table.weapon_taken=请先取下当前武器
+kuvalich.weapon_table.detail_empty=将武器置于左侧武器槽，再将模组装配至中央八个槽位。模组随武器保存，取下武器时一同移出。
+kuvalich.warframe_table.only_modules=仅可装配战甲模组
+kuvalich.warframe_table.on_body=战甲模组装配于自身，无需穿戴护甲即可生效
+kuvalich.warframe_table.detail_empty=将战甲模组装配至中央八个槽位，装配后立即生效。
+kuvalich.warframe_table.only_ephemera=仅可装配幻纹
+kuvalich.warframe_table.ephemera_slot=幻纹格
+kuvalich.warframe_table.ephemera_slot.desc=放入一件幻纹即可装配。
+kuvalich.ephemera.tune.button=调整外观
+kuvalich.ephemera.tune.button.desc=调整所装幻纹的颜色、渐变、大小与高度。
+kuvalich.ephemera.tune.title=调整外观：%s
+kuvalich.ephemera.tune.color=颜色
+kuvalich.ephemera.tune.primary=主色
+kuvalich.ephemera.tune.secondary=副色
+kuvalich.ephemera.tune.hue=色相
+kuvalich.ephemera.tune.saturation=饱和度
+kuvalich.ephemera.tune.value=明度
+kuvalich.ephemera.tune.hex=色值
+kuvalich.ephemera.tune.presets=预设
+kuvalich.ephemera.tune.preset.kuva=赤毒
+kuvalich.ephemera.tune.gradient=渐变
+kuvalich.ephemera.tune.gradient.0=关闭
+kuvalich.ephemera.tune.gradient.0.desc=仅使用主色。
+kuvalich.ephemera.tune.gradient.1=纵向
+kuvalich.ephemera.tune.gradient.1.desc=自脚下向上，由主色过渡到副色。
+kuvalich.ephemera.tune.gradient.2=径向
+kuvalich.ephemera.tune.gradient.2.desc=自中心向外，由主色过渡到副色。
+kuvalich.ephemera.tune.gradient.3=流动
+kuvalich.ephemera.tune.gradient.3.desc=两种颜色随时间交替流转。
+kuvalich.ephemera.tune.scale=大小
+kuvalich.ephemera.tune.height=高度
+kuvalich.ephemera.tune.reset=恢复默认
+kuvalich.ephemera.tune.done=完成
+kuvalich.recast.recipes=配方
+kuvalich.recast.row.cards=安魂卡三合一
+kuvalich.recast.row.cards.sub=三张合成随机一张
+kuvalich.recast.row.modules=模组三合一
+kuvalich.recast.row.modules.sub=三张合成一张‌未揭示模组
+kuvalich.recast.row.decompose=分解
+kuvalich.recast.row.decompose.sub=一张模组分解‌为内融核心
+kuvalich.recast.output=产出
+kuvalich.recast.reject=仅可放入安魂卡或模组
+kuvalich.recast.status.empty=请置入三张安魂卡或模组
+kuvalich.recast.status.count=已置入 %s / 3
+kuvalich.recast.status.last=再置入一张即立即合成 · 不可撤销
+kuvalich.recast.status.done=合成完成 · 请取出产出
+kuvalich.recast.status.preview=分解预览 · 取出即完成分解
+kuvalich.recast.detail_empty=置入三张同类卡牌可合成一张新卡；仅置入一张模组时，将其分解为内融核心。
+kuvalich.recast.decompose=分解预览
+kuvalich.recast.decompose.from=来源：%s
+kuvalich.recast.decompose.warn=取出任意数量即视为分解，该模组将被消耗
+kuvalich.recast.decompose.cancel=如需取消，请将模组取回背包
+kuvalich.recast.done=合成完成
+kuvalich.recast.done.card=安魂卡 · 耐久全满
+kuvalich.recast.done.module=未揭示 · 主手持有时右键揭示
+kuvalich.recast.done.take=取出产出后可继续合成
+kuvalich.recast.invalid=无法合成
+kuvalich.recast.invalid.fix=请取回不符合条件的卡牌后重新置入
+kuvalich.recast.cards.out=随机产出‌一张安魂卡‌（8 种等概率，耐久全满）
+kuvalich.recast.warn_third=置入第三张时立即合成，三张一并消耗，不可撤销
+kuvalich.recast.modules.out=再置入一张‌%s，即可产出一张‌未揭示的%s
+kuvalich.recast.modules.cross_hint=亦可混放青铜、白银、黄金品质，产出品质按各品质张数随机
+kuvalich.recast.modules.mixed=产出品质按三张中各品质的张数随机决定
+kuvalich.recast.single.merge=再置入两张‌同类模组，即改为三合一
+kuvalich.recast.tip.cards=任意三张安魂卡可合成一张随机新卡，已使用过的卡牌亦可
+kuvalich.recast.tip.instant=置入第三张时，三张卡牌即被消耗
+kuvalich.recast.tip.modules=三张同品质模组可合成一张同品质的未揭示模组
+kuvalich.recast.tip.cross_on=青铜、白银、黄金品质可混合放入，产出品质按张数比例随机
+kuvalich.recast.tip.cross_off=不同品质不可混合放入
+kuvalich.recast.tip.prime=三张 Prime 模组同样可以合成
+kuvalich.recast.tip.riven=三张裂罅模组同样可以合成
+kuvalich.recast.tip.warframe_on=战甲模组同样适用，但不可与武器模组混放
+kuvalich.recast.tip.warframe_off=战甲模组不可三合一
+kuvalich.recast.tip.decompose=仅置入一张武器或战甲模组时，产出槽将预览可分解出的内融核心数量
+kuvalich.recast.why.mixed_card=安魂卡与模组不可混放
+kuvalich.recast.why.mixed_kind=武器模组与战甲模组不可混放
+kuvalich.recast.why.warframe_off=战甲模组不可三合一
+kuvalich.recast.why.riven_mix=裂罅模组仅可与裂罅模组合成
+kuvalich.recast.why.riven_off=裂罅模组三合一未开放
+kuvalich.recast.why.prime_mix=Prime 模组仅可与 Prime 模组合成
+kuvalich.recast.why.prime_off=Prime 模组三合一未开放
+kuvalich.recast.why.cross_off=不同品质不可混放
+kuvalich.evolve.recipes=配方
+kuvalich.evolve.output=结果
+kuvalich.evolve.preview=预览
+kuvalich.evolve.op.fusion=融合
+kuvalich.evolve.op.imbue=开光
+kuvalich.evolve.op.forma=塑形
+kuvalich.evolve.op.riven=裂罅循环
+kuvalich.evolve.op.rank=模组升级
+kuvalich.evolve.op.gun=枪械强化
+kuvalich.evolve.op.shadow_forma=暗影塑形
+kuvalich.evolve.op.max_rank=升至满级
+kuvalich.evolve.slot.item=物品
+kuvalich.evolve.slot.material=材料
+kuvalich.evolve.status.empty=请置入待处理的物品与材料
+kuvalich.evolve.status.need_mat=请于材料槽‌置入材料
+kuvalich.evolve.status.need_item=请于物品槽置入‌待处理的物品
+kuvalich.evolve.status.preview=%s预览 · 取出结果后生效
+kuvalich.evolve.status.done=%s完成 · 请取出结果
+kuvalich.evolve.detail_empty=于物品槽置入‌待处理的物品，于材料槽‌置入材料；配方成立时，结果将显示于结果槽。
+kuvalich.evolve.no_recipe=配方不成立
+kuvalich.evolve.no_recipe.item=该物品无可用配方
+kuvalich.evolve.mat.kuva_weapon=赤毒武器
+kuvalich.evolve.level=等级 %s → %s
+kuvalich.evolve.fusion.keep=保留物品槽中的武器，元素替换为‌材料槽中‌武器的元素
+kuvalich.evolve.fusion.warn=取出结果时，材料槽中的武器及其装配的模组将一并消耗
+kuvalich.evolve.riven.paid=新词条已生成，赤毒已消耗
+kuvalich.evolve.riven.cycles=已循环 %s 次
+kuvalich.evolve.riven.warn=放弃该结果时，已消耗的赤毒不予返还
+kuvalich.evolve.riven.roll=循环
+kuvalich.evolve.riven.roll_n=循环 ×%s
+kuvalich.evolve.riven.reroll=再循环
+kuvalich.evolve.riven.reroll_n=再洗 %s 张
+kuvalich.evolve.riven.swap=换上
+kuvalich.evolve.riven.pick=换上这张
+kuvalich.evolve.riven.pick_n=换上第 %s 张
+kuvalich.evolve.riven.dismiss=都不要
+kuvalich.evolve.riven.tip.roll=循环：洗出新词条
+kuvalich.evolve.riven.tip.reroll=再洗：这张预览作废
+kuvalich.evolve.riven.tip.price=连着洗 %s 次，每次按当时的循环次数算价
+kuvalich.evolve.riven.tip.keep=不换上就关界面：赤毒不退
+kuvalich.evolve.riven.tip.swap=换上：预览换掉物品格里的原卡
+kuvalich.evolve.riven.tip.swap2=也可以直接把结果格里的卡拿走
+kuvalich.evolve.riven.tip.count=洗几张：1～10
+kuvalich.evolve.riven.tip.count2=滚轮也能调
+kuvalich.evolve.riven.tip.pick=换上：这张换掉物品格里的原卡
+kuvalich.evolve.riven.tip.pick2=其余几张作废
+kuvalich.evolve.riven.tip.pick_none=先点一张
+kuvalich.evolve.riven.tip.dismiss=都不要：保留原卡
+kuvalich.evolve.riven.tip.dismiss2=赤毒不退
+kuvalich.evolve.riven.price=耗赤毒 %s
+kuvalich.evolve.riven.price_refill=耗赤毒 %s（背包补 %s）
+kuvalich.evolve.riven.short=赤毒不足：要 %s，共 %s
+kuvalich.evolve.riven.need_kuva=材料槽里放入赤毒
+kuvalich.evolve.riven.label.cand=候选 %s / %s
+kuvalich.evolve.riven.label.picked=已选
+kuvalich.evolve.riven.label.cands=候选 %s 张
+kuvalich.evolve.riven.hint=点一张，这里逐条对照原卡
+kuvalich.evolve.riven.legend.up=变好
+kuvalich.evolve.riven.legend.down=变差 / 负面
+kuvalich.evolve.riven.legend.new=新词条
+kuvalich.evolve.riven.orig=原卡
+kuvalich.evolve.riven.next=下一次 赤毒 ×%s
+kuvalich.evolve.riven.orig_cycles=原卡已循环 %s 次
+kuvalich.evolve.riven.keep_warn=不换上时，赤毒不退
+kuvalich.evolve.riven.new=新
+kuvalich.evolve.riven.lost=失去
+kuvalich.evolve.riven.step.roll=按「循环」
+kuvalich.evolve.riven.step.swap=换上或拿走结果
+kuvalich.evolve.riven.step.pick=挑一张换上
+kuvalich.evolve.riven.msg.short=赤毒不够这几次循环
+kuvalich.evolve.riven.msg.disabled=这类裂罅已停用，洗不出新卡，赤毒没扣
+kuvalich.evolve.riven.msg.invalid=格子里的东西变了，这次没洗
+kuvalich.evolve.rank.cost=取出时‌消耗内融核心 ×%s
+kuvalich.evolve.rank.max=升级后达到满级
+kuvalich.evolve.forma.done=基础属性已重新随机
+kuvalich.evolve.forma.locked=已锁定：此后仅可使用暗影塑形块重铸
+kuvalich.evolve.shadow.done=基础属性已重新随机，锁定已解除
+kuvalich.evolve.imbue.done=开光完成，可装配模组
+kuvalich.evolve.gun.done=已强化 %s 次
+kuvalich.evolve.when.take=材料‌于取出结果时消耗
+kuvalich.evolve.when.now=材料已消耗，取出结果即可
+kuvalich.evolve.tip.left=物品槽：%s
+kuvalich.evolve.tip.mid=材料槽：%s
+kuvalich.evolve.recipe.fusion.left=赤毒武器（保留）
+kuvalich.evolve.recipe.fusion.when=取出结果时消耗，材料槽中的武器一并消耗
+kuvalich.evolve.recipe.imbue.left=未开光的单件物品
+kuvalich.evolve.recipe.imbue.when=置入时立即消耗 1 个
+kuvalich.evolve.recipe.forma.left=已开光的非赤毒武器
+kuvalich.evolve.recipe.forma.when=置入时立即消耗 1 个
+kuvalich.evolve.recipe.forma.shadow=暗影塑形块不受锁定限制，并会解除锁定
+kuvalich.evolve.recipe.riven.left=已揭示的裂罅模组
+kuvalich.evolve.recipe.riven.when=按「循环」时扣赤毒，洗几张扣几次的钱
+kuvalich.evolve.recipe.rank.left=已揭示、未满级的模组
+kuvalich.evolve.recipe.rank.when=取出结果时消耗
+kuvalich.evolve.recipe.gun.left=TACZ 枪械
+kuvalich.evolve.recipe.gun.when=置入时立即消耗 1 个
+kuvalich.evolve.reject.one=物品槽每次仅可置入一件
+kuvalich.evolve.reject.item=该物品无法置入物品槽
+kuvalich.evolve.reject.material=材料槽仅接受材料或赤毒武器
+kuvalich.evolve.why.riven_unrevealed=未揭示的裂罅模组无法循环
+kuvalich.evolve.why.kuva_short=赤毒不足，本次需要 %s 个
+kuvalich.evolve.why.fusion_both=融合需要两把赤毒武器
+kuvalich.evolve.why.kuva_riven=赤毒仅用于裂罅循环
+kuvalich.evolve.why.forma_kuva=赤毒武器无法使用塑形块
+kuvalich.evolve.why.forma_unimbued=需先开光，方可重铸基础属性
+kuvalich.evolve.why.forma_locked=已锁定，需使用暗影塑形块
+kuvalich.evolve.why.imbued=该物品已开光
+kuvalich.evolve.why.gun_only=玄骸之遗仅可强化 TACZ 枪械
+kuvalich.evolve.why.gun_max=该枪械已达强化上限
+kuvalich.evolve.why.gun_off=枪械强化未开放
+kuvalich.evolve.why.level_off=模组升级未开放
+kuvalich.evolve.why.endo_module=内融核心仅用于模组升级
+kuvalich.evolve.why.unrevealed=模组尚未揭示，请先手持右键揭示
+kuvalich.evolve.why.endo_short=内融核心不足，本次需要 %s 个
+kuvalich.evolve.why.generic=当前组合不构成配方
+tooltip.kuvalich.gun_enhance.count=§6玄骸强化: %sx
+tooltip.kuvalich.gun_enhance.percent=§6伤害提升: %s
+config.kuvalich.enableModuleLevelSystem=启用模组等级系统
+config.kuvalich.enableModuleLevelSystem.tooltip=是否启用模组等级与内融核心系统\n§7true§r = 启用(默认)\n关闭后所有模组按满属性计算
+config.kuvalich.moduleMaxLevel=模组最大等级
+config.kuvalich.moduleMaxLevel.tooltip=模组可升级到的最高等级\n§710§r = 10级(默认)\n模组实际属性 = 满值 × 当前等级 ÷ 最大等级
+config.kuvalich.endoDropChance=内融核心掉落概率(%%)
+config.kuvalich.endoDropChance.tooltip=手持已开光武器击杀怪物时掉落内融核心的概率\n§710.0§r = 10%%(默认)\n设为0则完全不掉落
+config.kuvalich.endoLastLevelCost=末级升级基准消耗
+config.kuvalich.endoLastLevelCost.tooltip=升到最高等级时的基准内融核心消耗\n§764§r = 64个(默认)\n其余等级按曲线换算，再乘品质系数
+config.kuvalich.endoCostExponent=升级消耗曲线指数
+config.kuvalich.endoCostExponent.tooltip=消耗随等级增长的指数\n§72.0§r = 平方增长(默认)\n数值越大，高等级越贵\n消耗 = 基准 × (等级÷(最大等级-1))^指数
+kuvalich.panel.group.panel=最终数值
+kuvalich.panel.group.damage=伤害加成
+kuvalich.panel.group.element=元素
+kuvalich.panel.group.gun=枪械
+kuvalich.panel.group.rare=特殊效果
+kuvalich.panel.group.stack=击杀叠层
+kuvalich.panel.group.extra=装备加成
+kuvalich.panel.group.modules=已装模组
+kuvalich.panel.group.source=词条来源
+kuvalich.panel.group.live=实时状态
+kuvalich.panel.stack.per=每层%s
+kuvalich.panel.stack.per_debuff=负面
+kuvalich.panel.stack.idle=未激活
+kuvalich.panel.stack.full=满层
+kuvalich.panel.stack.decaying=即将衰减
+kuvalich.panel.stack.unsynced=(未同步)
+kuvalich.panel.stack.none=这把武器没有击杀叠层词条
+kuvalich.panel.element.input=投入
+kuvalich.panel.element.pool=成池
+kuvalich.panel.trigger.breakdown=触发 %s × (1 模组%s) × (1 叠层%s) = %s
+kuvalich.panel.clamped=%s 被配置上限截断：%s → %s
+kuvalich.attr.short.damage=基础伤害
+kuvalich.attr.short.criticalStrikeProbability=暴击几率
+kuvalich.attr.short.criticalStrikeMultiplier=暴击倍率
+kuvalich.attr.short.triggerChance=触发几率
+kuvalich.attr.short.triggerTime=触发时长
+kuvalich.attr.short.multishot=多重射击
+kuvalich.attr.short.attackSpeed=攻击速度
+kuvalich.attr.short.firing_rate=射速
+kuvalich.attr.short.attackRange=攻击范围
+kuvalich.attr.short.bursting_radius=爆炸半径
+kuvalich.attr.short.meleeDamage=近战伤害
+kuvalich.attr.short.remoteDamage=远程伤害
+kuvalich.attr.short.arrowDamage=箭矢伤害
+kuvalich.attr.short.projectileDamage=弹射物伤害
+kuvalich.attr.short.magicDamage=魔法伤害
+kuvalich.attr.short.baseDamageWhenNotCriticalStrike=非暴击伤害
+kuvalich.attr.short.first_bullet_damage=首发伤害
+kuvalich.attr.short.bane_of_undefined=对奇特
+kuvalich.attr.short.bane_of_undead=对亡灵
+kuvalich.attr.short.bane_of_arthropod=对节肢
+kuvalich.attr.short.bane_of_illager=对灾厄
+kuvalich.attr.short.dashMeleeCriticalStrikeProbability=冲刺暴击
+kuvalich.attr.short.dashAttackRange=冲刺范围
+kuvalich.attr.short.dashTriggerChance=冲刺触发
+kuvalich.attr.short.reload_speed=装填速度
+kuvalich.attr.short.magazine_size=弹夹容量
+kuvalich.attr.short.projectile_speed=弹道速度
+kuvalich.attr.short.recoil_reduction=后坐力
+kuvalich.attr.short.gun_damage=枪械伤害
+kuvalich.attr.short.headshot_damage=爆头倍率
+kuvalich.attr.short.aim_time=瞄准速度
+kuvalich.attr.short.accuracy=精准度
+kuvalich.attr.short.true_bullet=真实伤害
+kuvalich.attr.short.gun_loot_drop=战利品掉落
+kuvalich.attr.short.execute_threshold=处决阈值
+kuvalich.attr.short.purge_buff=抹除增益
+kuvalich.attr.short.execute_chance=秒杀概率
+kuvalich.attr.short.killStackBaseDamage=基础伤害
+kuvalich.attr.short.killStackMultishot=多重射击
+kuvalich.attr.short.killStackMeleeCriticalMultiplier=暴击倍率
+kuvalich.attr.short.killStackTriggerChance=触发几率
+kuvalich.attr.short.killStackAttackRange=攻击范围
+kuvalich.attr.short.killStackAttackSpeed=攻击速度
+kuvalich.attr.short.killStackBurstingRadius=爆炸半径
+kuvalich.attr.short.killStackFiringRate=射速
+config.kuvalich.category.panel=面板显示
+config.kuvalich.panel.density=面板密度
+config.kuvalich.panel.density.tooltip=COMPACT：分组紧凑，同组词条打包同行，无关组不生成\nCLASSIC：经典逐条，与旧版本排版一致
+config.kuvalich.panel.maxLines=最大行数
+config.kuvalich.panel.maxLines.tooltip=本模组面板最多占多少行。原版对超高 tooltip 不裁剪不滚动，超屏会被切掉
+config.kuvalich.panel.widthRatio=行宽占屏比例
+config.kuvalich.panel.widthRatio.tooltip=一行的像素预算占屏幕宽度的比例
+config.kuvalich.panel.showGutter=显示分组装订线
+config.kuvalich.panel.showGutter.tooltip=行首的那一竖，用于区分不同的属性分组
+config.kuvalich.panel.showStacks=显示击杀叠层
+config.kuvalich.panel.showStacks.tooltip=显示当前叠了几层、当前加成、衰减倒计时
+config.kuvalich.panel.stackStyle=叠层显示样式
+config.kuvalich.panel.stackStyle.tooltip=DOTS：实心/空心圆点 + 3/5\nNUMERIC：只显示 3/5（自装字体包导致圆点变豆腐块时用这个）
+config.kuvalich.panel.showDecayTimer=显示衰减倒计时
+config.kuvalich.panel.showDecayTimer.tooltip=倒计时由客户端本地推算，服务端 TPS 偏低时会数得偏快
+config.kuvalich.panel.showElements=显示元素伤害
+config.kuvalich.panel.showElements.tooltip=元素组合与总伤害占一行
+config.kuvalich.panel.showExtraSlots=显示额外槽位加成
+config.kuvalich.panel.showExtraSlots.tooltip=副手 / 护甲 / 饰品上的模组带来的加成
+config.kuvalich.panel.showModuleList=显示已装备模组
+config.kuvalich.panel.showModuleList.tooltip=末尾列出这把武器装了哪些模组卡
+config.kuvalich.panel.showClampWarning=提示配置上限截断
+config.kuvalich.panel.showClampWarning.tooltip=词条被服务端配置的上限砍掉时，在 CTRL 来源视图里点名
+kuvalich.panel.stack.current=· 当前 %s/%s 层
+kuvalich.panel.group.other=其它
+kuvalich.panel.stack.melee_only=\ (仅近战)
+kuvalich.panel.trigger.capped=(已达单次命中上限)
+kuvalich.panel.trigger.dash=冲刺时 冲触%s → %s
+config.kuvalich.panel.enabled=启用武器面板
+config.kuvalich.panel.enabled.tooltip=本模组武器面板的总开关。整合包若使用自己的属性展示方案可整体关闭
+config.kuvalich.panel.symbolStyle=符号字符集
+config.kuvalich.panel.symbolStyle.tooltip=UNICODE：装订线 ▎、箭头 →、圆点 ●○、分隔 ·\nASCII：| -> * o , —— 自装字体包移除 unifont 回退时用这个
+config.kuvalich.panel.hideIrrelevantGroups=隐藏无关词条组
+config.kuvalich.panel.hideIrrelevantGroups.tooltip=开启：近战武器不显示装填/弹夹/爆头等枪械词条，一把铁剑能少掉近十行\n关闭：全部词条一律显示
+config.kuvalich.panel.showDamageGroup=显示伤害增益组
+config.kuvalich.panel.showDamageGroup.tooltip=近战/远程/箭矢/特攻/冲刺等伤害类词条
+config.kuvalich.panel.showGunGroup=显示枪械组
+config.kuvalich.panel.showGunGroup.tooltip=装填/弹夹/后坐/爆头/瞄准等 TACZ 枪械词条
+config.kuvalich.panel.showRareGroup=显示稀有效果组
+config.kuvalich.panel.showRareGroup.tooltip=处决阈值/抹除增益/秒杀概率
+config.kuvalich.panel.showUnknownAttributes=显示未登记词条
+config.kuvalich.panel.showUnknownAttributes.tooltip=整合包通过 kuvalich-custom-modules.json 添加的自定义词条。关闭后面板不显示，但战斗里依然生效
+config.kuvalich.panel.rowHeight=面板行高（像素）
+config.kuvalich.panel.rowHeight.tooltip=原版一行文本是 10px。若其它 tooltip 模组开了「压缩行距」把文本压到 8px，本面板是自定义渲染组件不受影响，把这里也调成 8 可以与周围对齐
+config.kuvalich.panel.position=面板位置
+config.kuvalich.panel.position.tooltip=BOTTOM：接在其它内容后面。TACZ 枪械这类本身带一大块自带信息（弹药/枪种/基础伤害）的物品适合这个\nTOP：贴在物品名下面。本模组自己的武器用这个更顺
+kuvalich.panel.clamped.header=被配置上限截断
+kuvalich.panel.source.none=这把武器的模组没有任何词条
+config.kuvalich.panel.showGroupBands=显示分组背景条
+config.kuvalich.panel.showGroupBands.tooltip=相邻两组交替一层极淡的底色，块与块之间一眼分得开
+kuvaweapon.warframe_attribute_type.oreDropMultiplier=挖矿倍率
+item.module.oreDropMultiplier=挖矿倍率
+kuvalich.attr.short.oreDropMultiplier=挖矿倍率
+kuvaweapon.warframe_module.miner_instinct=§6矿工直觉
+kuvaweapon.warframe_module.vein_resonance=§9矿脉共鸣
+kuvaweapon.warframe_module.vein_sense=§e矿脉嗅探
+kuvaweapon.warframe_module.deep_delver=§e深掘者
+kuvaweapon.warframe_module.astral_drill_prime=§b星髓钻探 Prime
+config.kuvalich.enableOreDropMultiplier=启用挖矿倍率
+config.kuvalich.enableOreDropMultiplier.tooltip=§7战甲词条「挖矿倍率」的总开关\n§7关闭后该词条不再生效，卡面仍会显示
+config.kuvalich.oreDropEffectMultiplier=挖矿倍率生效倍率(%%)
+config.kuvalich.oreDropEffectMultiplier.tooltip=§7战甲模组的挖矿加成实际生效倍率\n§7100.0§r = 完全生效(默认)\n§750.0§r = 效果减半\n§70.0§r = 模组加成不生效
+subtitles.kuvalich.block.kuva_machine.break=拆下赤毒机械
+subtitles.kuvalich.block.kuva_machine.place=放置赤毒机械
+subtitles.kuvalich.combat.crit.red=致命暴击
+subtitles.kuvalich.combat.execute=处决
+subtitles.kuvalich.element.proc=元素触发
+subtitles.kuvalich.entity.kuva.step=沉重脚步
+subtitles.kuvalich.entity.kuva.swing=赤毒挥击
+subtitles.kuvalich.entity.lich.alert=玄骸逼近
+subtitles.kuvalich.entity.lich.ambient=玄骸喘息
+subtitles.kuvalich.entity.lich.confiscate=物品被夺走
+subtitles.kuvalich.entity.lich.death=玄骸倒下
+subtitles.kuvalich.entity.lich.hurt=玄骸受伤
+subtitles.kuvalich.entity.lich.resist=玄骸适应了伤害
+subtitles.kuvalich.entity.lich.strike=玄骸重击
+subtitles.kuvalich.entity.lich.summon=玄骸现身
+subtitles.kuvalich.entity.thrall.alert=赤毒奴仆现身
+subtitles.kuvalich.entity.larvling.alert=赤毒幼体现身
+subtitles.kuvalich.entity.thrall.ambient=奴仆低吼
+subtitles.kuvalich.entity.larvling.ambient=幼体低吼
+subtitles.kuvalich.entity.thrall.death=奴仆死亡
+subtitles.kuvalich.entity.larvling.death=幼体死亡
+subtitles.kuvalich.entity.thrall.hurt=奴仆受伤
+subtitles.kuvalich.entity.larvling.hurt=幼体受伤
+subtitles.kuvalich.entity.thrall.strike=奴仆攻击
+subtitles.kuvalich.entity.larvling.strike=幼体攻击
+subtitles.kuvalich.item.module.reveal=模组揭示
+subtitles.kuvalich.item.module.reveal.epic=稀世模组揭示
+subtitles.kuvalich.mercy.downed=玄骸倒下了
+subtitles.kuvalich.mercy.downed.thrall=奴仆倒下了
+subtitles.kuvalich.mercy.downed.larvling=幼体倒下了
+subtitles.kuvalich.mercy.draw=灭骸之刃擒住
+subtitles.kuvalich.mercy.expire=玄骸化作赤毒散去
+subtitles.kuvalich.mercy.stab=灭骸之刃刺入
+subtitles.kuvalich.requiem.glyph.lock=安魂印记点亮
+subtitles.kuvalich.requiem.glyph.reject=安魂印记碎裂
+subtitles.kuvalich.requiem.return=被夺走的东西回来了
+subtitles.kuvalich.requiem.shatter=赤毒晶核碎裂
+subtitles.kuvalich.requiem.taunt=玄骸挣脱
+subtitles.kuvalich.ui.comm.lich=玄骸的通讯
+subtitles.kuvalich.ui.comm.lotus=Lotus 的通讯
+subtitles.kuvalich.ui.comm.ordis=Ordis 的通讯
+subtitles.kuvalich.ui.decrypt.complete=解密完成
+subtitles.kuvalich.ui.decrypt.reveal=线索揭示
+subtitles.kuvalich.warframe.last_stand=死亡抵抗
+subtitles.kuvalich.warframe.shield.break=护盾破碎
+subtitles.kuvalich.weapon.dash=冲刺突击
+kuvalich.guide.comm.lotus=Lotus
+kuvalich.guide.comm.ordis=Ordis
+kuvalich.guide.comm.label=通讯
+key.categories.kuvalich=赤毒玄骸
+key.kuvalich.lich_archive=玄骸档案
+kuvalich.lich.rage.0=冷漠
+kuvalich.lich.rage.1=恼怒
+kuvalich.lich.rage.2=气得冒烟
+kuvalich.lich.rage.3=狂怒
+kuvalich.lich.rage.4=暴怒
+kuvalich.lich.state.unborn=尚未诞生
+kuvalich.archive.title=玄骸档案
+kuvalich.archive.generation=赤毒玄骸 · 第 %s 只
+kuvalich.archive.persona.jovial=活泼
+kuvalich.archive.persona.logical=理性
+kuvalich.archive.persona.jovial.tooltip.0=活泼：攻击高、血薄，越打越凶，震荡和吸血偏强，适应得慢
+kuvalich.archive.persona.jovial.tooltip.1=对付它：速战速决，专挑弱点打
+kuvalich.archive.persona.logical.tooltip.0=理性：血厚甲硬，适应得快、回血快，增幅涨得慢
+kuvalich.archive.persona.logical.tooltip.1=对付它：换着伤害类型打，别一招用到底
+kuvalich.archive.rank.tooltip=等级 %s：每次判定出错，它升一级
+kuvalich.archive.rank.capped=%s 级起生命、护甲不再变化
+kuvalich.archive.rank.next.health=下一级：生命 %s → %s
+kuvalich.archive.rank.next.taken=下一级：它对你的伤害 +%s%% → +%s%%
+kuvalich.archive.rage=怒气
+kuvalich.archive.rage.tooltip.head=怒气满了，它就会来找你。
+kuvalich.archive.rage.tooltip.sources=让它更怒的事：
+kuvalich.archive.rage.src.thrall=处决奴仆
+kuvalich.archive.rage.src.progress=密语进度增长
+kuvalich.archive.rage.src.reveal=揭示新的密语
+kuvalich.archive.rage.src.time=时间一点点过去
+kuvalich.archive.attr.weakness=弱点
+kuvalich.archive.attr.resistance=抗性
+kuvalich.archive.attr.adaptive=适应
+kuvalich.archive.attr.weapon=武器
+kuvalich.archive.attr.birthplace=出生地
+kuvalich.archive.attr.fury=交战增幅
+kuvalich.archive.attr.dealt=你对它的伤害
+kuvalich.archive.attr.taken=它对你的伤害
+kuvalich.archive.attr.encounters=交手
+kuvalich.archive.attr.health=生命
+kuvalich.archive.attr.hit=一刀
+kuvalich.archive.attr.armor=护甲
+kuvalich.archive.card.vital=体质
+kuvalich.archive.card.ability=能力
+kuvalich.archive.card.fight=交战
+kuvalich.archive.cat.melee=近战
+kuvalich.archive.cat.arrow=弓箭
+kuvalich.archive.cat.projectile=其他弹射物
+kuvalich.archive.cat.magic=魔法
+kuvalich.archive.val.mult=%s ×%s
+kuvalich.archive.val.adaptive=同类伤害每层 −%s%%，至多 %s 层
+kuvalich.archive.val.fury=交战中每秒 +%s%%
+kuvalich.archive.val.minus=−%s%%
+kuvalich.archive.val.plus=+%s%%
+kuvalich.archive.val.weapon_levels=等级 %s～%s
+kuvalich.archive.val.weapon_fixed=等级 %s · %s
+kuvalich.archive.val.weapon_level=等级 %s
+kuvalich.archive.val.birthplace=%s · %s
+kuvalich.archive.val.encounters=%s 次
+kuvalich.archive.val.health=%s · 护甲 %s
+kuvalich.archive.val.hit=约 %s
+kuvalich.archive.ability.adaptive=适应：同一种伤害打得越多，它挡得越多
+kuvalich.archive.ability.fury=交战增幅：缠斗越久，它下手越重
+kuvalich.archive.ability.regen=自愈：它一直在回血，盯上目标时回得更快
+kuvalich.archive.ability.quake=震荡：它的重击会把身边的人一起掀开
+kuvalich.archive.ability.lifesteal=吸血：每砍中一刀，它就回一口血
+kuvalich.archive.tier.0=弱
+kuvalich.archive.tier.1=中
+kuvalich.archive.tier.2=强
+kuvalich.archive.tier.3=专长
+kuvalich.archive.skill.line=%s · %s
+kuvalich.archive.skill.adaptive=每层 −%s%%，至多 %s 层，%s 秒没挨这类打掉一层
+kuvalich.archive.skill.fury=交战中每秒 +%s%%
+kuvalich.archive.skill.fury.signature=专长：丢了目标后，增幅掉得慢一半
+kuvalich.archive.skill.regen=回血 ×%s
+kuvalich.archive.skill.quake=范围 %s 格，击退 ×%s
+kuvalich.archive.skill.lifesteal=每刀回攻击力 %s%% 的血
+kuvalich.archive.skill.lifesteal.signature=专长：重击扫到的每个人也各回一份
+kuvalich.archive.cards=当前安魂卡
+kuvalich.archive.cards.none=灭骸之扉里还没放卡
+kuvalich.archive.cards.uses=还能用 %s 次
+kuvalich.archive.attempts=处决记录
+kuvalich.archive.attempts.none=还没有处决记录
+kuvalich.archive.attempts.mercy=怜悯之击
+kuvalich.archive.attempts.direct=击杀时判定
+kuvalich.archive.attempt.correct=第 %s 位：对
+kuvalich.archive.attempt.wrong=第 %s 位：错
+kuvalich.archive.attempt.untried=第 %s 位：没判到
+kuvalich.archive.attempt.empty=第 %s 位：没放卡，算错
+kuvalich.archive.murmurs=已揭示的密语
+kuvalich.archive.murmur.unknown=未揭示 · %s / %s
+kuvalich.archive.murmur.order=这里的排列不代表正确顺序
+kuvalich.archive.confiscated=被它拿走的东西（%s）
+kuvalich.archive.confiscated.none=它还没拿走你任何东西
+kuvalich.archive.confiscated.more=还有 %s 件未显示，单击查看全部
+kuvalich.archive.confiscated.omitted=另有 %s 件未列出
+kuvalich.archive.confiscated.close=关闭
+kuvalich.archive.confiscated.slim=物品数据过多，此处仅显示物品种类和数量
+kuvalich.archive.status.unborn=赤毒里还没有你的玄骸
+kuvalich.archive.status.unborn.hint=处决一只赤毒幼体，它就会醒来
+kuvalich.archive.status.stalking=狩猎中 · %s
+kuvalich.archive.status.cooldown=暂时退去 · 约 %s 分钟后可能再来
+kuvalich.archive.status.incoming=正在来找你
+kuvalich.archive.status.wait.dimension=怒气已满 · 它在等你回到它够得着的地方
+kuvalich.archive.status.wait.peaceful=怒气已满 · 和平难度下它不会来
+kuvalich.archive.status.wait.creative=怒气已满 · 创造或旁观模式下它不会来
+kuvalich.archive.status.wait.busy=怒气已满 · 随时会到
+kuvalich.archive.status.present=就在附近
+kuvalich.archive.status.downed=倒地 · 等你动手
+kuvalich.archive.status.paused=已暂停
+kuvalich.archive.history.vanquished=上一只：%s · 已终结
+kuvalich.archive.history.reset=上一只：%s · 已解除
+kuvalich.archive.roster.entry=盟友名册 %s/%s
+kuvalich.archive.history.converted=上一只：%s · 已感化
+kuvalich.archive.ephemera=幻纹：%s
+kuvalich.archive.ephemera.tooltip=终结这只玄骸时，无论感化还是消灭，都会得到这件幻纹
+kuvalich.archive.roster=盟友名册（%s/%s）
+kuvalich.archive.roster.open=单击查看盟友名册
+kuvalich.archive.roster.none=尚无盟友
+kuvalich.archive.roster.none.tooltip=终结玄骸时选择「感化」，即可将其加入盟友名册
+kuvalich.archive.roster.meta=第 %s 只 · 等级 %s
+kuvalich.archive.roster.confirm=再次单击以遣散 %s
+kuvalich.archive.roster.release=遣散 %s
+kuvalich.archive.roster.release.hint=遣散后将离开盟友名册，无法恢复
+kuvalich.archive.roster.release.confirm=再次单击以确认遣散 %s
+kuvalich.archive.roster.present=此刻正在助战
+kuvalich.archive.roster.active=出战中：下次由它前来助战
+kuvalich.archive.roster.select=单击设为出战
+kuvalich.archive.roster.omitted=另有 %s 只未列出
+kuvalich.archive.inbox=待领取 %s 件
+kuvalich.archive.inbox.tooltip=背包有空位时自动放入，也可输入 /kuvalich inbox 立即领取
+kuvalich.archive.close=[%s] 关闭
+kuvalich.archive.open_hint=[%s] 玄骸档案
+kuvalich.archive.unknown=……
+kuvalich.nameplate.lich.other=%1$s · %2$s 的玄骸
+kuvalich.nameplate.ally=%s · 盟友
+kuvalich.nameplate.ally.other=%s 的盟友
+kuvalich.nameplate.thrall=%s 奴仆
+kuvalich.bossbar.lich=%1$s
+kuvalich.hud.murmur.label=安魂密语
+kuvalich.hud.murmur.all=三条密语已全部揭示
+kuvalich.hud.murmur.broken=密语已破解
+kuvalich.comm.chat=[%1$s] %2$s
+message.kuvalich.ultimatum.no_lich=你还没有玄骸。先找到并处决一只赤毒幼体
+message.kuvalich.ultimatum.already=%s 已经在路上，或者就在附近
+message.kuvalich.ultimatum.blocked=它到不了这里
+message.kuvalich.ultimatum.called=%s 收下了你的通牒
+message.kuvalich.larvling.appeared=附近出现了一只赤毒幼体
+kuvalich.larvling.overhead.caption=玄骸武器
+kuvalich.larvling.tag.level=Lv %s
+commands.kuvalich.lich.ok=已执行：%s
+commands.kuvalich.lich.fail=没有执行：%s
+commands.kuvalich.lich.downed=%s 已倒地
+commands.kuvalich.lich.down_refused=%s 现在不能倒地（怜悯之击关着，或者它已经倒地 / 正在离场）
+commands.kuvalich.lich.taunt_sent=已发送台词：%s 第 %s 句
+kuvalich.dim.minecraft.overworld=主世界
+kuvalich.dim.minecraft.the_nether=下界
+kuvalich.dim.minecraft.the_end=末地
+subtitles.kuvalich.ui.comm.lich.mutter=玄骸嘟囔
+kuvalich.comm.lotus.lich_born.1=Tenno，赤毒里醒来了一只玄骸，手里握着%3$s，它认得你的气味。从现在起，它会自己找上门来。
+kuvalich.comm.lotus.lich_born.2=Tenno，一只新的玄骸盯上了你，它拿的是%3$s。别等它挑时候，解开剩下的密语，亲手结束它。
+kuvalich.comm.lich.jovial.birth.1=%1$s，记住这个名字，朋友！往后你走到哪儿，这名字就跟到哪儿。
+kuvalich.comm.lich.jovial.birth.2=我从赤毒里爬出来，第一眼看见的就是你。真巧啊，朋友。
+kuvalich.comm.lich.jovial.birth.3=看见这把%3$s了吗？想要，就来拿。我赌你拿不走。
+kuvalich.comm.lich.jovial.arrive.1=朋友！好久不见，想我了没有？
+kuvalich.comm.lich.jovial.arrive.2=又见面了！为了你，我可是空出了一整天。
+kuvalich.comm.lich.jovial.arrive.3=%1$s 驾到！鼓掌就免了，朋友，跪下就行。
+kuvalich.comm.lich.jovial.arrive.4=找你一点都不费劲。你躲藏的本事，和你打架的本事一样差。
+kuvalich.comm.lich.jovial.arrive.5=来吧，朋友。今天这出戏，主角只有一个，就是我。
+kuvalich.comm.lich.jovial.ultimatum.1=一张纸就想把我叫来？行，朋友，我给你这个面子。
+kuvalich.comm.lich.jovial.ultimatum.2=你在找我？巧了，我也正在找你。
+kuvalich.comm.lich.jovial.ultimatum.3=自己送上门来，勇气可嘉。可惜勇气救不了你。
+kuvalich.comm.lich.jovial.downed.1=哎呀，脚下一滑。朋友，你可别当真。
+kuvalich.comm.lich.jovial.downed.2=过来啊！让我看看，你那几张安魂卡排对了没有。
+kuvalich.comm.lich.jovial.downed.3=跪下而已，又不是认输。你敢靠近，我就敢再站起来。
+kuvalich.comm.lich.jovial.downed.4=好，好，这一回合算你的。下一回合，可就轮到我了。
+kuvalich.comm.lich.jovial.stab.1=呃……下手挺狠嘛，朋友！
+kuvalich.comm.lich.jovial.stab.2=哈……哈，就这？再用点力啊！
+kuvalich.comm.lich.jovial.stab.3=疼……疼得好！可惜，还差得远呢。
+kuvalich.comm.lich.jovial.fail.1=错啦！哈哈，朋友，你的安魂卡排得一塌糊涂！
+kuvalich.comm.lich.jovial.fail.2=多谢款待！你每错一次，我就更强一分。
+kuvalich.comm.lich.jovial.fail.3=赤毒在笑，朋友，你听见了吗？它在笑你。
+kuvalich.comm.lich.jovial.fail.4=这顺序？你是闭着眼排的吧！下回见面，我可就不是今天这个我了。
+kuvalich.comm.lich.jovial.fail.5=刀是捅进来了，可惜捅错了地方。告辞，朋友！
+kuvalich.comm.lich.jovial.fail.6=以为我倒下就完了？起来！赤毒可不让我这么早退场，朋友。
+kuvalich.comm.lich.jovial.vanquished.1=原来……你真的猜对了……漂亮，朋友……
+kuvalich.comm.lich.jovial.vanquished.2=女皇啊……这一回……是我输了……
+kuvalich.comm.lich.jovial.vanquished.3=别得意……赤毒里……还有成千上万个我……
+kuvalich.comm.lich.jovial.vanquished.4=哈……这出戏……落幕得真快……
+kuvalich.comm.lich.jovial.vanquished.5=朋友……那把武器……替我好好用……
+kuvalich.comm.lich.jovial.vanquished.6=不……我还没……玩够呢……
+kuvalich.comm.lich.jovial.unclaimed.1=不来？那我可走了，朋友。下回别这么磨蹭。
+kuvalich.comm.lich.jovial.unclaimed.2=你错过了最好的机会！哈哈，回头见！
+kuvalich.comm.lich.jovial.unclaimed.3=心软了？朋友，你会后悔的。
+kuvalich.comm.lich.jovial.depart.1=跑得真快！好吧，今天就陪你玩到这儿。
+kuvalich.comm.lich.jovial.depart.2=藏好了？我很快就会再来找你。
+kuvalich.comm.lich.jovial.depart.3=你一躲起来就没意思了。下回可别让我等这么久。
+kuvalich.comm.lich.jovial.killed_you.1=躺好，朋友。下次来之前，记得把脑子带上。
+kuvalich.comm.lich.jovial.killed_you.2=这就倒了？我才刚热完身！
+kuvalich.comm.lich.jovial.killed_you.3=哈！放心，我不会让你就这么死了，你还得陪我玩很久。
+kuvalich.comm.lich.jovial.killed_you.4=安心睡吧，朋友。醒了以后，咱们再来一局。
+kuvalich.comm.lich.jovial.you_died.1=谁准你死在别人手里？你这条命是我的！
+kuvalich.comm.lich.jovial.you_died.2=朋友，你这样死法，可太给我丢脸了。
+kuvalich.comm.lich.jovial.you_died.3=被那种东西收拾了？下回要死，记得死在我面前。
+kuvalich.comm.lich.jovial.confiscate.1=这个不错，我收下了。多谢，朋友！
+kuvalich.comm.lich.jovial.confiscate.2=别找了，在我这儿。想要回去？来拿啊。
+kuvalich.comm.lich.jovial.confiscate.3=你捡一样，我拿一样，公平得很。
+kuvalich.comm.lich.jovial.confiscate.4=就当是保管费吧，朋友。东西放我这儿，丢不了。
+kuvalich.comm.lich.jovial.confiscate.5=手慢了！这件归我了。
+kuvalich.comm.lich.jovial.confiscate.6=嗯，眼光不错。下回挑件更贵的。
+kuvalich.comm.lich.jovial.idle.1=朋友，最近过得好吗？我可一直惦记着你。
+kuvalich.comm.lich.jovial.idle.2=我的奴仆又少了一个？你可真会讨我欢心。
+kuvalich.comm.lich.jovial.idle.3=躲哪儿去了？我数到十……算了，不数了，这就来找你。
+kuvalich.comm.lich.jovial.idle.4=赤毒一天比一天烫了，朋友。你猜这是为什么？
+kuvalich.comm.lich.jovial.idle.5=密语解开几句了？慢慢来，我不着急。
+kuvalich.comm.lich.jovial.idle.6=睡觉记得睁一只眼，朋友。
+kuvalich.comm.lich.jovial.idle.7=每倒下一个奴仆，我都替你记在账上。
+kuvalich.comm.lich.jovial.idle.8=女皇赐了我永生，朋友。你呢？你有什么？
+kuvalich.comm.lich.jovial.idle_furious.1=玩笑开够了，朋友。这回，我是真的生气了。
+kuvalich.comm.lich.jovial.idle_furious.2=赤毒在我血里烧！我等不及要见你了！
+kuvalich.comm.lich.jovial.idle_furious.3=笑不出来了，朋友。你把我惹恼了。
+kuvalich.comm.lich.jovial.archive.1=在翻我的底细？看仔细点，朋友，我也在看你。
+kuvalich.comm.lich.jovial.archive.2=记住这张脸。往后你一闭眼，看见的就是它。
+kuvalich.comm.lich.jovial.archive.3=研究得这么认真？可惜，书上可学不会怎么杀我。
+kuvalich.comm.lich.jovial.archive.4=安魂卡怎么排是你的事，朋友。排错了，就是我的乐子。
+kuvalich.comm.lich.jovial.converted.1=你本可以杀了我……朋友，这一声朋友，今天才算叫得真心。
+kuvalich.comm.lich.jovial.converted.2=那把%3$s你不要了？好。从今往后，我就是你手里的那把刀。
+kuvalich.comm.lich.jovial.converted.3=哈……输给你，我认。饶我一命的情分，我记一辈子，朋友。
+kuvalich.comm.lich.jovial.converted.4=女皇给了我永生，你给了我活路。往后我只认你一个，朋友。
+kuvalich.comm.lich.jovial.converted.5=我等着那最后一刀，等来的却是这个……朋友，往后这条命听你调遣。
+kuvalich.comm.lich.jovial.ally_arrive.1=被打成这样？朋友，幸好我路过。
+kuvalich.comm.lich.jovial.ally_arrive.2=让开点，朋友。这出戏，换我来唱。
+kuvalich.comm.lich.jovial.ally_arrive.3=哈！谁敢动我的朋友？先过我这一关。
+kuvalich.comm.lich.jovial.ally_arrive.4=听说这里有热闹？朋友，怎么不叫上我。
+kuvalich.comm.lich.jovial.ally_arrive.5=撑得够久了，朋友。剩下的，看我表演。
+kuvalich.comm.lich.jovial.ally_kill.1=一个。朋友，你数着没有？
+kuvalich.comm.lich.jovial.ally_kill.2=就这点本事？当年的我可比它难缠多了。
+kuvalich.comm.lich.jovial.ally_kill.3=哈，倒下了！下一个是谁？
+kuvalich.comm.lich.jovial.ally_kill.4=朋友，这一下够漂亮吧？
+kuvalich.comm.lich.jovial.ally_kill.5=太快了，我还没热身呢。
+kuvalich.comm.lich.jovial.ally_downed.1=哎呀，失手了。剩下的交给你，朋友，别丢我的脸。
+kuvalich.comm.lich.jovial.ally_downed.2=先走一步！撑住，朋友，我还会来。
+kuvalich.comm.lich.jovial.ally_downed.3=哈……这一跤摔得不太好看。朋友，替我把场子找回来。
+kuvalich.comm.lich.jovial.ally_downed.4=今天的戏……先唱到这儿。朋友，你可别倒下。
+kuvalich.comm.lich.jovial.ally_downed.5=可恶，被它们占了便宜……朋友，记着替我报仇。
+kuvalich.comm.lich.jovial.ally_leave.1=没得打了？那我歇着去了，朋友。
+kuvalich.comm.lich.jovial.ally_leave.2=戏散场了。下回有热闹，我再来。
+kuvalich.comm.lich.jovial.ally_leave.3=就这么结束了？朋友，下回挑点像样的对手。
+kuvalich.comm.lich.jovial.ally_leave.4=这一场算你欠我的，朋友。回头见。
+kuvalich.comm.lich.jovial.ally_leave.5=我先走了，朋友。想我的时候，就去惹点麻烦。
+kuvalich.comm.lich.logical.birth.1=我是 %1$s。从此刻起，你的每一步都在我的计算之内，对手。
+kuvalich.comm.lich.logical.birth.2=赤毒给了我形体，也给了我目标：你。
+kuvalich.comm.lich.logical.birth.3=%3$s在我手里。你能把它拿走的概率……很低。
+kuvalich.comm.lich.logical.arrive.1=定位完成。你的藏身处，毫无新意。
+kuvalich.comm.lich.logical.arrive.2=我来了，对手。准时，一如预期。
+kuvalich.comm.lich.logical.arrive.3=%1$s 到场。清算开始。
+kuvalich.comm.lich.logical.arrive.4=你的行动规律，我已经全部掌握。
+kuvalich.comm.lich.logical.arrive.5=逃跑只能推迟结局，改变不了结局。
+kuvalich.comm.lich.logical.ultimatum.1=主动召唤我？有趣的选择，但不是明智的选择。
+kuvalich.comm.lich.logical.ultimatum.2=你把这场会面提前了。结果不会因此改变。
+kuvalich.comm.lich.logical.ultimatum.3=传唤收到。我来结束这场无谓的追逐。
+kuvalich.comm.lich.logical.downed.1=暂时失衡而已。别误会，对手。
+kuvalich.comm.lich.logical.downed.2=你击倒了我。接下来，验证你的推理吧。
+kuvalich.comm.lich.logical.downed.3=跪下不等于失败。你的安魂卡，排对了吗？
+kuvalich.comm.lich.logical.downed.4=按概率算，你这一刀更可能落空。
+kuvalich.comm.lich.logical.stab.1=……疼痛，已记录。
+kuvalich.comm.lich.logical.stab.2=伤势……在可接受范围内。
+kuvalich.comm.lich.logical.stab.3=这一刀……说明不了任何问题。
+kuvalich.comm.lich.logical.fail.1=推理错误。这一步，我早就算到了。
+kuvalich.comm.lich.logical.fail.2=你的失败就是我的数据。我比上一次更强了。
+kuvalich.comm.lich.logical.fail.3=这就是你的答案？错得毫无悬念。
+kuvalich.comm.lich.logical.fail.4=又错了。你每失误一次，我离不朽就更近一步。
+kuvalich.comm.lich.logical.fail.5=刀已落下，答案错误。这场会面到此为止。
+kuvalich.comm.lich.logical.fail.6=倒下，然后站起。你所谓的胜利，只是一次计算偏差。
+kuvalich.comm.lich.logical.vanquished.1=不可能……我的计算……没有错……
+kuvalich.comm.lich.logical.vanquished.2=女皇……我辜负了你们……
+kuvalich.comm.lich.logical.vanquished.3=你……解开了……是我低估了你，对手……
+kuvalich.comm.lich.logical.vanquished.4=误差……太大了……
+kuvalich.comm.lich.logical.vanquished.5=这……不在……预料之中……
+kuvalich.comm.lich.logical.vanquished.6=记住……我不是……最后一个……
+kuvalich.comm.lich.logical.unclaimed.1=你错过了时机。时机不会再来。
+kuvalich.comm.lich.logical.unclaimed.2=犹豫，是你最大的弱点。
+kuvalich.comm.lich.logical.unclaimed.3=既然你不动手，我就不奉陪了。
+kuvalich.comm.lich.logical.depart.1=撤离是你唯一正确的决定。暂时如此。
+kuvalich.comm.lich.logical.depart.2=距离保护不了你，只能拖延。
+kuvalich.comm.lich.logical.depart.3=追踪中止。下一次，你不会这么幸运。
+kuvalich.comm.lich.logical.killed_you.1=结果符合预期。
+kuvalich.comm.lich.logical.killed_you.2=你的极限，就到这里。
+kuvalich.comm.lich.logical.killed_you.3=倒下吧。我会等你站起来，再击倒你一次。
+kuvalich.comm.lich.logical.killed_you.4=对手？你还配不上这个称呼。
+kuvalich.comm.lich.logical.you_died.1=死在别人手里？不合规矩。能结束你的只有我。
+kuvalich.comm.lich.logical.you_died.2=浪费。你的结局，本该由我来写。
+kuvalich.comm.lich.logical.you_died.3=这次死亡不算数，对手。
+kuvalich.comm.lich.logical.confiscate.1=征用。你的物资，现在由我调配。
+kuvalich.comm.lich.logical.confiscate.2=此物已登记入账。
+kuvalich.comm.lich.logical.confiscate.3=你拥有的一切，最终都会归我。
+kuvalich.comm.lich.logical.confiscate.4=这是代价，对手。习惯它。
+kuvalich.comm.lich.logical.confiscate.5=效率低下。你的东西，由我保管更合理。
+kuvalich.comm.lich.logical.confiscate.6=又一件。你的损失清单越来越长了。
+kuvalich.comm.lich.logical.idle.1=我在观察你，对手。一直都在。
+kuvalich.comm.lich.logical.idle.2=你消灭的每一个奴仆，都在向我报告你的位置。
+kuvalich.comm.lich.logical.idle.3=你在拖延。拖延对我有利。
+kuvalich.comm.lich.logical.idle.4=你的弱点，我已经列出了三条。想先听哪一条？
+kuvalich.comm.lich.logical.idle.5=赤毒不会遗忘，我也不会。
+kuvalich.comm.lich.logical.idle.6=密语解开几句了？你的进度太慢了。
+kuvalich.comm.lich.logical.idle.7=你换的藏身处越多，你的规律就越清楚。
+kuvalich.comm.lich.logical.idle.8=我不需要休息。你需要。
+kuvalich.comm.lich.logical.idle_furious.1=耐心已经耗尽。下一次见面，不再试探。
+kuvalich.comm.lich.logical.idle_furious.2=你已经是一个必须删除的变量了。
+kuvalich.comm.lich.logical.idle_furious.3=赤毒在沸腾。计算结论：立刻终结你。
+kuvalich.comm.lich.logical.archive.1=在查阅我的档案？资料有限，结论不会变。
+kuvalich.comm.lich.logical.archive.2=研究对手是正确的做法。可惜，对你来说太迟了。
+kuvalich.comm.lich.logical.archive.3=你在找我的弱点。我也在找你的。
+kuvalich.comm.lich.logical.archive.4=安魂卡的顺序只有一种正确答案。你找到了吗？
+kuvalich.comm.lich.logical.converted.1=你选了一个我从未算到的答案。从此刻起，我听你调遣。
+kuvalich.comm.lich.logical.converted.2=我曾以为结局只有胜负两种。你证明了还有第三种。
+kuvalich.comm.lich.logical.converted.3=放弃武器，保留一个变量。这个选择没有错，我会用余下的一切证明。
+kuvalich.comm.lich.logical.converted.4=我的计算里没有「饶恕」这一项。从今天起，我会把它补上。
+kuvalich.comm.lich.logical.converted.5=记录更正：我输给了你，也欠你一条命。今后由你下令。
+kuvalich.comm.lich.logical.ally_arrive.1=局势对你不利。由我接手。
+kuvalich.comm.lich.logical.ally_arrive.2=你的处境已低于临界值。介入。
+kuvalich.comm.lich.logical.ally_arrive.3=敌方数量与你的状态不成比例。修正中。
+kuvalich.comm.lich.logical.ally_arrive.4=支援抵达。目标已标记。
+kuvalich.comm.lich.logical.ally_arrive.5=你的生存概率正在下降。我来改变这个数字。
+kuvalich.comm.lich.logical.ally_kill.1=目标清除。
+kuvalich.comm.lich.logical.ally_kill.2=一个变量，已删除。
+kuvalich.comm.lich.logical.ally_kill.3=威胁减一。继续。
+kuvalich.comm.lich.logical.ally_kill.4=误差为零。
+kuvalich.comm.lich.logical.ally_kill.5=记录：又一个。
+kuvalich.comm.lich.logical.ally_downed.1=损伤超出阈值。撤出战斗。
+kuvalich.comm.lich.logical.ally_downed.2=这次是我计算失误。余下的，交给你。
+kuvalich.comm.lich.logical.ally_downed.3=机体受损。无法继续作战。
+kuvalich.comm.lich.logical.ally_downed.4=低估了敌方的数量。修正留待下次。
+kuvalich.comm.lich.logical.ally_downed.5=我先退出。你的存活，比我的记录重要。
+kuvalich.comm.lich.logical.ally_leave.1=威胁已消除。我退下了。
+kuvalich.comm.lich.logical.ally_leave.2=战斗结束。记录归档。
+kuvalich.comm.lich.logical.ally_leave.3=周边已无威胁。撤离。
+kuvalich.comm.lich.logical.ally_leave.4=本次支援完毕。
+kuvalich.comm.lich.logical.ally_leave.5=你的状态已回到安全范围。需要时，我会再来。
+kuvalich.marker.distance=%s米
+subtitles.kuvalich.mercy.stab.final=灭骸之刃刺穿
+subtitles.kuvalich.mercy.thrall=奴仆被处决
+subtitles.kuvalich.mercy.larvling=幼体被处决
+subtitles.kuvalich.mercy.escape=玄骸遁入赤毒雾
+subtitles.kuvalich.mercy.verdict=安魂裁决
+subtitles.kuvalich.mercy.swing=灭骸之刃挥出
+subtitles.kuvalich.mercy.tail=灭骸之刃余响
+subtitles.kuvalich.mercy.tail.wrong=灭骸之刃受阻
+subtitles.kuvalich.mercy.breakfree=灭骸之刃被挣出
+subtitles.kuvalich.mercy.grab=衣甲摩擦
+subtitles.kuvalich.mercy.leap=处决者腾身
+subtitles.kuvalich.mercy.land=处决者落地
+subtitles.kuvalich.requiem.dissolve=玄骸消散
+key.kuvalich.mercy=怜悯之击
+kuvalich.mercy.prompt.lich=安魂 怜悯之击
+kuvalich.mercy.prompt.thrall=密语 怜悯之击
+kuvalich.mercy.prompt.larvling=诞生 怜悯之击
+kuvalich.mercy.prompt.has_lich=你已有玄骸
+kuvalich.mercy.prompt.other=%s 的猎物
+kuvalich.mercy.deny.reach=再靠近一点
+kuvalich.mercy.deny.sight=中间有东西挡着
+kuvalich.mercy.deny.taken=已经有人先动手了
+kuvalich.mercy.deny.has_lich=你已经有玄骸了
+message.kuvalich.mercy.failed.1=第一刀就判错了：%1$s 挣脱逃走，升到 %2$s 级。
+message.kuvalich.mercy.failed.2=第一刀对了，第二刀判错：%1$s 挣脱逃走，升到 %2$s 级。
+message.kuvalich.mercy.failed.3=前两刀都对了，第三刀判错：%1$s 挣脱逃走，升到 %2$s 级。
+message.kuvalich.mercy.failed.nocard=一张安魂卡都没装，第一刀就判错了：%1$s 挣脱逃走，升到 %2$s 级。先去灭骸之扉放好卡。
+message.kuvalich.mercy.oull=它挣脱时落下一张 %s：放在哪一格都算对，同时只能装一张
+kuvalich.mercy.banner.rank_up=升级
+commands.kuvalich.mercy.ok=怜悯之击：%s
+commands.kuvalich.mercy.fail=怜悯之击：%s
+subtitles.kuvalich.entity.lich.adapt.full=玄骸适应了这种伤害
+kuvalich.hover_card.type.weapon=武器
+kuvalich.hover_card.type.warframe=战甲
+kuvalich.hover_card.type.veiled=未揭示
+kuvalich.hover_card.veiled_hint.1=主手持握时按右键，
+kuvalich.hover_card.veiled_hint.2=即可揭示此模组。
+kuvalich.hover_card.veiled_hint.short=主手持握时按右键揭示
+kuvaweapon.item_module.chaotic_hindrance=§6混乱妨害
+kuvaweapon.item_module.destruction_attrition=§6毁灭损耗
+kuvaweapon.item_module.heart_burn=§6急火攻心
+kuvaweapon.item_module.physical_triad=§6虐杀原形
+kuvaweapon.item_module.pioneer=§6先锋
+kuvaweapon.item_module.sniper_correction=§6狙击修正
+kuvaweapon.item_module.yoke_reinforcement=§6负轭增援
+kuvaweapon.warframe_module.concerto=§6协奏
+kuvaweapon.warframe_module.force_field_shield=§6力场护盾
+kuvaweapon.warframe_module.kovas_elegance=§6库娃的优雅
+kuvaweapon.warframe_module.parasitic_armor=§9寄生护甲

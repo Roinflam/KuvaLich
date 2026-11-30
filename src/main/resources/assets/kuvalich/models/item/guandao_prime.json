@@ -1,7 +1,7 @@
 {
   "parent": "item/handheld",
   "textures": {
-    "layer0": "kuvalich:items/guandao_prime"
+    "layer0": "kuvalich:item/guandao_prime"
   },
   "display": {
     "ground": {

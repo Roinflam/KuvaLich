@@ -1,0 +1,1117 @@
+{
+  "id": "combat",
+  "order": 50,
+  "title": "戰鬥機制",
+  "subtitle": "傷害結算、暴擊、元素與疊層",
+  "icon": "kuvalich:gram_prime",
+  "entries": [
+    {
+      "id": "damage",
+      "title": "傷害怎麼算",
+      "icon": "kuvalich:gram_prime",
+      "summary": "一下攻擊從出手到扣血的全過程",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "手感會騙人，Tenno。算出來的東西不會。"
+        },
+        {
+          "type": "p",
+          "text": "你打出的每一下，都要經過加成、蓄力、暴擊和剋制才落到對方身上，哪一步折了，掉的血就少一截。先把下面幾條記牢，日常交戰夠用；完整公式在篇末，不認識的名詞去[[start/glossary]]查。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "開光",
+              "讓武器有一套由隨機基礎屬性組成的<t>武器面板</t>，之後就能裝模組，普通武器到{item:kuvalich:requiem_evolve}裏開光"
+            ],
+            [
+              "赤毒武器",
+              "Boss {lang:entity.kuvalich.kuva_master}掉落的武器，天生開過光"
+            ],
+            [
+              "模組 / 詞條",
+              "插在武器上的強化卡，和 MC 裏常説的模組不是一回事，卡上每一行屬性叫一條詞條"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "交戰要點"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>主手</em>拿着開過光的武器，打出的傷害才吃模組加成，沒開光的武器完全按原版算。",
+            "每一下傷害分<t>物理</t>和<t>元素</t>兩部分，<w>暴擊只放大物理部分</w>，剋制兩部分都放大。",
+            "近戰<em>蓄滿力</em>再出手，沒蓄滿時原版先壓低一次傷害，物理和元素倍率還要按蓄力比例再折一次，蓄一半力出手，只剩滿蓄力時的約<w>五分之一</w>。",
+            "傷害最低為 0，負面詞條再多也不會變成負數。",
+            {
+              "if": "cfg:kuva_lich.enableDamageNumbers",
+              "text": "護甲、護盾這類減傷<em>最後</em>才扣，傷害數字顯示的就是扣完之後實際掉的血。"
+            },
+            {
+              "if": "!cfg:kuva_lich.enableDamageNumbers",
+              "text": "護甲、護盾這類減傷<em>最後</em>才扣。"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "從出手到扣血"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>分類</em>：你親手打中的算<t>近戰</t>，橫掃波及的也算，你射出的箭、彈射物和子彈打中的算<t>遠程</t>。",
+            "<em>加上傷害加成</em>：近戰和遠程各吃各的加成詞條，對照表在篇末。",
+            "<em>彙總元素</em>：把赤毒武器自帶的元素和所有元素詞條加在一起，見[[combat/elements]]。",
+            "<em>乘{lang:item.module.damage}</em>：物理和元素都乘。",
+            "<em>乘蓄力比例</em>：只有近戰乘，物理和元素都乘，滿蓄力是 ×1。",
+            "<em>擲暴擊</em>：只乘物理部分，見[[combat/crit]]。",
+            "<em>乘剋制倍率</em>：物理和元素都乘，見[[combat/bane]]。",
+            "<em>合算</em>：得出這一下的傷害，最低是 0。",
+            "<em>擲元素觸發</em>：給目標掛上狀態效果，詳見[[combat/element_status]]。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "打中之後"
+        },
+        {
+          "type": "list",
+          "items": [
+            "遠程命中且帶着{lang:item.module.bursting_radius}時，目標周圍的其它生物挨這一下 <t>50%</t> 的濺射傷害，<w>濺射只繞開你本人</w>，寵物和村民照樣捱打。",
+            "結算處決、抹除增益等特殊詞條，見[[reference/weapon_attr_special]]。",
+            "這一下夠打死目標時，擊殺疊層 +1，詳見[[combat/kill_stack]]。",
+            "最後才輪到目標的護甲、保護附魔、護盾和其它模組的減傷。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "常見失誤",
+          "text": "結算看的是<em>命中那一刻</em>主手上的物品，箭飛出去後換了武器，就按新武器算，副手拿弓射箭，吃的也是主手那件的面板。"
+        },
+        {
+          "type": "h",
+          "text": "深層情報"
+        },
+        {
+          "type": "table",
+          "header": [
+            "攻擊方式",
+            "吃哪些加成詞條"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            [
+              "近戰（含橫掃）",
+              "{lang:item.module.meleeDamage}"
+            ],
+            [
+              "普通箭、藥水箭",
+              "{lang:item.module.remoteDamage} + {lang:item.module.arrowDamage}"
+            ],
+            [
+              "其它彈射物",
+              "{lang:item.module.remoteDamage} + {lang:item.module.projectileDamage}"
+            ],
+            [
+              "算作魔法的傷害",
+              "在上面的基礎上再加 {lang:item.module.magicDamage}"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "「其它彈射物」包括追跡之箭、三叉戟、槍械子彈等。",
+            "「算作魔法的傷害」指原版的魔法類傷害。",
+            {
+              "if": "cfg:kuva_lich.enableThirdPartyMagicRecognition",
+              "text": "其它魔法模組的法術傷害也認作魔法。"
+            },
+            "擊殺疊層的基礎傷害加成會併入近戰和遠程加成。",
+            "濺射不觸發元素，也不疊武器擊殺疊層。"
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "最終傷害 = 原始傷害 × (物理倍率 + 元素倍率) × 剋制倍率"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "原始傷害",
+              "進入結算前的那一下傷害，武器攻擊力、蓄力、原版跳劈暴擊和鋒利等附魔都已算在內"
+            ],
+            [
+              "物理倍率",
+              "(1 + 傷害加成之和) × 基礎傷害 × 蓄力比例 × 暴擊檔倍率"
+            ],
+            [
+              "未暴擊時",
+              "((1 + 傷害加成之和) × 基礎傷害 + {lang:item.module.baseDamageWhenNotCriticalStrike}) × 蓄力比例"
+            ],
+            [
+              "元素倍率",
+              "元素詞條之和 × 基礎傷害 × 蓄力比例（不吃暴擊）"
+            ],
+            [
+              "蓄力比例",
+              "近戰取出手時的蓄力進度，範圍 0 ~ 1，滿蓄力是 1，遠程始終是 1"
+            ],
+            [
+              "基礎傷害低於 100%",
+              "<w>按平方計算</w>，面板 80% 實際只有 64%"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "原版已經按蓄力壓低了原始傷害，蓄力比例是在這之上<em>額外</em>再打的一次折。這道折扣只認你親手揮出的那一下：橫掃波及的傷害也按這一下算，寵物等其它攻擊者、自帶連段的武器（比如拔刀劍）一律按滿蓄力算。"
+        },
+        {
+          "type": "p",
+          "text": "目標身上的磁力等元素減益和赤毒敵人的[[enemies/lich_resistance|抗性]]，都已經事先乘進原始傷害，元素觸發則以這一下的物理部分為基數。玄骸的抗性會在它身上顯形：捱打那一面浮起的六邊形護壁格子越多、越實，它就越適應你這一類傷害，換一類再打；命中處橫着閃過一道亮光、幾點火星朝出手的方向彈回，是這一下打得太重或連擊太快，被它削掉了一截。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "mod:tacz",
+          "text": "TACZ 槍械的子彈按遠程結算，吃的是{lang:item.module.projectileDamage}，槍械專屬詞條見[[tacz/tacz_gun_attributes]]。"
+        }
+      ]
+    },
+    {
+      "id": "crit",
+      "title": "暴擊",
+      "icon": "kuvalich:destreza_prime",
+      "summary": "暴擊幾率、三檔暴擊與倍率",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<hl>暴擊</hl>按一定幾率讓這一下的物理傷害乘上<t>暴擊倍率</t>，下文把這個倍率記作 M。幾率和倍率都寫在武器面板上，配卡之前先看清這兩項，Tenno。"
+        },
+        {
+          "type": "p",
+          "text": "{lang:item.module.criticalStrikeProbability}可以超過 100%，超出的部分把暴擊<em>升檔</em>，從<c:F8FA2E>黃暴</c>升到<c:E8833A>橙暴</c>，再升到<c:E6131E>紅暴</c>，一檔比一檔痛。出紅暴的那一下，命中處還會迸出一點白光。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "暴擊幾率",
+            "結果"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "0 ~ 100%",
+              "按幾率出<c:F8FA2E>黃暴 ×M</c>，否則不暴擊"
+            ],
+            [
+              "100% ~ 200%",
+              "至少黃暴，超出 100% 的部分是出<c:E8833A>橙暴 ×2M</c> 的幾率"
+            ],
+            [
+              "200% ~ 300%",
+              "至少橙暴，超出 200% 的部分是出<c:E6131E>紅暴 ×3M</c> 的幾率"
+            ],
+            [
+              "超過 300%",
+              "必定紅暴 ×3M，<w>再高沒有額外收益</w>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "戰例",
+          "text": "M = 2.5、暴擊幾率 150% 時，一半的攻擊 ×2.5，另一半 ×5。暴擊幾率正好是 100%、200%、300% 時，分別<em>必定</em>出黃暴、橙暴、紅暴。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Ordis 查過記錄，始源星系的暴擊幾率同樣能突破 100%，檔位越高，跳出的數字就從黃色一路燒成橙色、紅色，Tenno 口中的「紅暴」，指的是第三檔及以上的暴擊。紅字落在玄骸身上的時候，總盼着<x>再紅些--再紅些--紅透它--</x>別無他意，只是喜歡這配色。"
+        },
+        {
+          "type": "h",
+          "text": "怎麼提高暴擊"
+        },
+        {
+          "type": "list",
+          "items": [
+            "基礎暴擊幾率和倍率寫在武器面板上，是武器<t>開光</t>、獲得面板時隨機擲出的，見[[weapons/weapon_panel]]。",
+            "裝上帶暴擊幾率、暴擊倍率詞條的<t>模組</t>，這些武器強化卡在基礎值上按百分比往上加。",
+            "近戰<em>蓄滿力</em>再出手，沒蓄滿時暴擊幾率和[[combat/damage|傷害倍率]]都按蓄力比例打折，連點輕擊幾乎不會暴擊。",
+            "疾跑時近戰還能額外吃到{lang:item.module.dashMeleeCriticalStrikeProbability}。",
+            "<w>暴擊只放大物理部分</w>，元素傷害不吃暴擊倍率。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "深層情報"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "近戰暴擊幾率",
+              "基礎暴擊幾率 × 蓄力比例 × (1 + {lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeProbability}，疾跑時再 + {lang:item.module.dashMeleeCriticalStrikeProbability})"
+            ],
+            [
+              "遠程暴擊幾率",
+              "基礎暴擊幾率 × (1 + {lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability})"
+            ],
+            [
+              "近戰暴擊倍率",
+              "基礎暴擊倍率 × (1 + {lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeMultiplier}) × (1 + 近戰暴傷疊層)"
+            ],
+            [
+              "遠程暴擊倍率",
+              "基礎暴擊倍率 × (1 + {lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier})"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "元素觸發的持續傷害以物理部分為基數，所以暴擊那一下掛上的持續傷害也更高。",
+            "沒暴擊時，這一下額外加上{lang:item.module.baseDamageWhenNotCriticalStrike}，近戰時這份加成同樣按蓄力比例打折。",
+            {
+              "if": "mod:tacz",
+              "text": "TACZ 會把一發子彈拆成普通段和穿甲段兩次傷害，兩段都有傷害時<em>各擲一次暴擊</em>。"
+            },
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.enableDamageNumbers",
+                "cfg:kuva_lich.mergeDamageNumbers",
+                "cfg:kuva_lich.mergeDamageWindowMs>0"
+              ],
+              "text": "這兩段的傷害數字會合成一條，顏色取較高的那一檔，見[[combat/damage_numbers]]。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bane",
+      "title": "剋制（歧視）",
+      "icon": "minecraft:zombie_head",
+      "summary": "對特定生物類型的額外傷害",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<hl>剋制</hl>詞條讓你對<em>某一類</em>生物多打傷害，常被叫作「歧視」。每一下只看目標自己屬於哪一類，也只認那一類的剋制詞條，所以先認清要打的是什麼，再決定堆哪一條。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "目標類型",
+            "吃哪條詞條",
+            "例子"
+          ],
+          "widths": [
+            2,
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "奇特生物",
+              "{lang:item.module.bane_of_undefined}",
+              "絕大多數生物，如玩家、苦力怕、終界使者、村民、女巫、劫毀獸、鐵人等"
+            ],
+            [
+              "亡靈生物",
+              "{lang:item.module.bane_of_undead}",
+              "喪屍、骷髏骨、夜魅、凋零怪，<hl>赤毒敵人{lang:entity.kuvalich.kuva_slave}和{lang:entity.kuvalich.kuva_master}也屬於這一類</hl>"
+            ],
+            [
+              "節肢動物",
+              "{lang:item.module.bane_of_arthropod}",
+              "蜘蛛、洞穴蜘蛛、蠹魚、終界蟎、蜜蜂"
+            ],
+            [
+              "災厄生物",
+              "{lang:item.module.bane_of_illager}",
+              "掠奪者、衞道士、喚魔者"
+            ],
+            [
+              "水生生物",
+              "{lang:item.module.bane_of_illager}",
+              "深海守衞、墨魚、魚類、海豚，<w>沒有專屬詞條，吃的是災厄那一條</w>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "「奇特生物」指沒有被指定類型的生物，和稀不稀有無關，其它模組的怪除非作者專門設了類型，大多也歸在這一類。"
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "打赤毒敵人",
+          "text": "{lang:entity.kuvalich.kuva_slave}和{lang:entity.kuvalich.kuva_master}這兩種赤毒敵人都是<t>亡靈生物</t>。對付它們，Tenno，就堆{lang:item.module.bane_of_undead}。元素怎麼搭配見篇末。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "那邊的派系 MOD 只對某一個敵對派系增傷，比如 Bane of Grineer，專挑一類敵人下手，Ordis 向來贊成。説中文的 Tenno 給這類 MOD 起了個直白的名字，叫「歧視卡」。到了這裏，派系換成了這個世界的生物類別。"
+        },
+        {
+          "type": "h",
+          "text": "深層情報"
+        },
+        {
+          "type": "formula",
+          "text": "剋制倍率 = 1 + 目標所屬類型的剋制詞條之和"
+        },
+        {
+          "type": "list",
+          "items": [
+            "物理和元素部分都乘剋制倍率，濺射直接沿用主目標的結果。",
+            "持續傷害、電擊、爆炸這些元素觸發的傷害，以乘過剋制的物理部分為基數，之後<em>還要再乘一次</em>剋制，相當於取平方，+50% 剋制在這些傷害上就是 ×2.25。",
+            "負數剋制會降低傷害，但只在打<em>那一類</em>目標時生效，打別的類型不受影響，傷害最低壓到 0。",
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "text": "打赤毒敵人時，電擊的觸發傷害對亡靈 ×1.5，見[[combat/element_status]]。"
+            },
+            "打赤毒敵人時，火焰的持續傷害對亡靈減半，{lang:entity.kuvalich.kuva_master}還<w>免疫火焰</w>，火焰對它只剩削甲的作用，詳見[[combat/element_status]]。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elements",
+      "title": "元素與複合元素",
+      "icon": "minecraft:blaze_powder",
+      "summary": "13 種傷害類型、組合規則與觸發",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "挑元素，挑的不只是傷害。<hl>元素</hl>是附加在攻擊上的傷害類型，比如火焰、冰凍、電擊。元素詞條給每一下附加<t>元素傷害</t>，也決定<t>元素觸發</t>時掛上什麼狀態。"
+        },
+        {
+          "type": "p",
+          "text": "<t>觸發</t>是按{lang:item.module.triggerChance}給目標掛上着火、減速、中毒等狀態效果，詳見[[combat/element_status]]。元素一共 13 種，按類別列在下表。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "類別",
+            "元素"
+          ],
+          "widths": [
+            1,
+            5
+          ],
+          "rows": [
+            [
+              "物理",
+              "<c:D8DCE2>{lang:kuvaweapon.type.slash}</c>、<c:9AA2AE>{lang:kuvaweapon.type.puncture}</c>、<c:F0F0F0>{lang:kuvaweapon.type.impact}</c>"
+            ],
+            [
+              "基礎",
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>、<c:6FD8F0>{lang:kuvaweapon.type.ice}</c>、<c:8296FF>{lang:kuvaweapon.type.electricity}</c>、<c:6BD96B>{lang:kuvaweapon.type.poison}</c>"
+            ],
+            [
+              "複合",
+              "<c:A8E86B>{lang:kuvaweapon.type.gas}</c>、<c:F0E060>{lang:kuvaweapon.type.radiation}</c>、<c:7A8CFF>{lang:kuvaweapon.type.magnetic}</c>、<c:C4DB4A>{lang:kuvaweapon.type.corrosion}</c>、<c:FF9B4A>{lang:kuvaweapon.type.explosion}</c>、<c:FF7AB0>{lang:kuvaweapon.type.virus}</c>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "四種基礎元素兩兩搭配，自動合成複合元素："
+        },
+        {
+          "type": "table",
+          "header": [
+            "基礎元素",
+            "+ 基礎元素",
+            "= 複合元素"
+          ],
+          "rows": [
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "<c:A8E86B>{lang:kuvaweapon.type.gas}</c>"
+            ],
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+              "<c:F0E060>{lang:kuvaweapon.type.radiation}</c>"
+            ],
+            [
+              "<c:6FD8F0>{lang:kuvaweapon.type.ice}</c>",
+              "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+              "<c:7A8CFF>{lang:kuvaweapon.type.magnetic}</c>"
+            ],
+            [
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+              "<c:C4DB4A>{lang:kuvaweapon.type.corrosion}</c>"
+            ],
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "<c:6FD8F0>{lang:kuvaweapon.type.ice}</c>",
+              "<c:FF9B4A>{lang:kuvaweapon.type.explosion}</c>"
+            ],
+            [
+              "<c:6FD8F0>{lang:kuvaweapon.type.ice}</c>",
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "<c:FF7AB0>{lang:kuvaweapon.type.virus}</c>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "這套規則，Ordis 並不陌生。始源星系的元素同樣由火焰、冰凍、電擊、毒素兩兩合成，結果取決於 MOD 擺放的先後，那裏的 Tenno 配卡時反覆斟酌的，往往就是這個順序。"
+        },
+        {
+          "type": "h",
+          "text": "合成順序"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<t>赤毒武器</t>是 Boss 掉的武器，它天生自帶的元素排第一位。",
+            "其餘元素按武器上<t>模組</t>的槽位順序排，同一張模組上的按詞條順序排。",
+            "同一種元素出現多次時，會合併到它第一次出現的位置。",
+            "從前往後看，每個基礎元素都和排在它前面、<em>還沒合成過</em>、能搭配的第一個基礎元素合成。",
+            "物理元素和本來就是複合的元素不參與合成，找不到搭檔的基礎元素保持原樣。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "戰例",
+          "text": "槽 1、槽 2、槽 3 依次放着{lang:kuvaweapon.type.fire}、{lang:kuvaweapon.type.ice}、{lang:kuvaweapon.type.electricity}時，前兩個先合成{lang:kuvaweapon.type.explosion}，{lang:kuvaweapon.type.electricity}落單，結果是{lang:kuvaweapon.type.explosion}加{lang:kuvaweapon.type.electricity}。想要{lang:kuvaweapon.type.radiation}，就把{lang:kuvaweapon.type.electricity}挪到{lang:kuvaweapon.type.ice}前面。"
+        },
+        {
+          "type": "h",
+          "text": "觸發幾率"
+        },
+        {
+          "type": "list",
+          "items": [
+            "觸發幾率超過 100% 時，整數部分是必定觸發的次數，小數部分再擲一次，例如 250% 就是必定觸發 2 次，另有 50% 幾率觸發第 3 次。",
+            "每次觸發按各元素的佔比<em>加權隨機</em>抽取一種，佔比越大越容易抽到。",
+            "合成只影響抽到什麼，元素傷害的總量始終是所有元素詞條之和。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "常見失誤",
+          "text": "想觸發什麼元素，就把它裝在武器本身上，赤毒武器自帶的元素也算，武器本身一個元素都沒有，觸發幾率再高也不會觸發。"
+        },
+        {
+          "type": "h",
+          "text": "深層情報"
+        },
+        {
+          "type": "formula",
+          "text": "觸發幾率 = 武器基礎觸發幾率 × (1 + {lang:item.module.triggerChance}，疾跑時再 + {lang:item.module.dashTriggerChance}) × (1 + 觸發疊層)"
+        },
+        {
+          "type": "list",
+          "items": [
+            "單次命中最多觸發 <t>5</t> 次，超過 500% 的部分沒有額外收益。",
+            "所有人的攻擊加在一起，每 tick 最多觸發 <t>100</t> 次，一個 tick 只有 1/20 秒，一大羣怪同時捱打時，排在後面的可能輪不到。",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "[[modules/multi_slot|副手等額外槽位]]上的元素詞條只增加元素傷害，同種元素的觸發傷害也會跟着提高，但<w>不會</w>把新元素加進觸發池。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "element_status",
+      "title": "元素狀態效果",
+      "icon": "minecraft:fermented_spider_eye",
+      "summary": "每種元素觸發後會發生什麼",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "毒雲和爆炸只放過你本人，Tenno，寵物和村民離目標近時，先把它們帶開。元素觸發時，目標會掛上抽中的那種元素的狀態，有的讓它持續掉血，有的削弱它，精確的傷害算法在篇末。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "t",
+              "1 + {lang:item.module.triggerTime}，決定狀態持續多久，沒有這條詞條時 t = 1，6t 秒就是 6 秒"
+            ],
+            [
+              "護盾",
+              "目標身上起傷害吸收作用的黃心，[[warframe/shield|戰甲護盾]]和金蘋果給的都算，大多數怪身上沒有"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "造成傷害的元素"
+        },
+        {
+          "type": "table",
+          "header": [
+            "元素",
+            "效果",
+            "持續"
+          ],
+          "widths": [
+            2,
+            6,
+            3
+          ],
+          "rows": [
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "點燃目標並每秒灼燒，同時逐步削減護甲和韌性",
+              "灼燒約 6t 秒"
+            ],
+            [
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "每秒造成毒傷，目標有護盾時無視護盾<em>直接扣血</em>",
+              "約 6t 秒"
+            ],
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "cells": [
+                "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+                "瞬間電擊一下，並讓目標麻痹，移速 -99%",
+                "麻痹 0.5t 秒"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier==0",
+              "cells": [
+                "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+                "觸發時不造成傷害，也不會麻痹目標，沒有任何效果",
+                "—"
+              ]
+            },
+            [
+              "<c:D8DCE2>{lang:kuvaweapon.type.slash}</c>",
+              "每秒<em>直接扣血</em>，無視護甲、護盾和無敵幀",
+              "約 6t 秒"
+            ],
+            [
+              "<c:A8E86B>{lang:kuvaweapon.type.gas}</c>",
+              "在命中點留下半徑 3 格的毒雲，每秒傷害雲裏所有生物",
+              "約 6t 秒"
+            ],
+            [
+              "<c:FF9B4A>{lang:kuvaweapon.type.explosion}</c>",
+              "炸傷目標和它周圍 3 格內的所有生物，不破壞方塊",
+              "瞬間"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "減益類元素"
+        },
+        {
+          "type": "table",
+          "header": [
+            "元素",
+            "效果",
+            "首層 → 滿層",
+            "持續"
+          ],
+          "widths": [
+            2,
+            5,
+            4,
+            2
+          ],
+          "rows": [
+            [
+              "<c:6FD8F0>{lang:kuvaweapon.type.ice}</c>",
+              "減慢移動、攻擊和飛行速度",
+              "50% → 90%（9 層）",
+              "6t 秒"
+            ],
+            [
+              "<c:9AA2AE>{lang:kuvaweapon.type.puncture}</c>",
+              "目標<g>造成的傷害降低</g>，近戰、射出的箭和彈射物都算在內，你打它的傷害不受影響",
+              "40% → 70%（4 層）",
+              "6t 秒"
+            ],
+            [
+              "<c:F0F0F0>{lang:kuvaweapon.type.impact}</c>",
+              "把目標擊退並略微挑起，衝擊越高推得越遠",
+              "—",
+              "瞬間"
+            ],
+            [
+              "<c:F0E060>{lang:kuvaweapon.type.radiation}</c>",
+              "目標發狂，優先攻擊附近的同種生物，沒有同種就打最近的生物，也可能是你",
+              "打同種 ×2 → ×6.5（10 層）",
+              "12t 秒"
+            ],
+            [
+              "<c:7A8CFF>{lang:kuvaweapon.type.magnetic}</c>",
+              "目標有護盾時，受到的所有傷害提高",
+              "×2 → ×4.25（10 層）",
+              "6t 秒"
+            ],
+            [
+              "<c:C4DB4A>{lang:kuvaweapon.type.corrosion}</c>",
+              "削減護甲和韌性",
+              "26% → 80%（10 層）",
+              "8t 秒"
+            ],
+            [
+              "<c:FF7AB0>{lang:kuvaweapon.type.virus}</c>",
+              "疊滿時最大生命值減半，切割的持續傷害也會更痛",
+              "滿 10 層 -50% 生命上限，切割 ×2 → ×4.25",
+              "6t 秒"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "同一種減益再次觸發會 +1 層，並刷新持續時間。",
+            "同一目標身上的同一種持續傷害<em>只有一條</em>，再次觸發只會刷新，<w>不會疊加</w>。",
+            "打硬仗時給怪<g>掛上穿刺</g>，它帶着穿刺時打出的傷害降低 40%~70%。",
+            "<b>毒雲和爆炸不分敵我</b>，除你本人以外，範圍內的寵物、村民和其他玩家都會受傷。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "{lang:kuvaweapon.type.slash}觸發的狀態在那邊叫「出血」，傷口血流不止，傷害無視護甲和護盾。{lang:kuvaweapon.type.magnetic}專剋護盾，{lang:kuvaweapon.type.corrosion}專削護甲，分工清清楚楚，看着就舒服。到了這裏，用的也是同樣的思路。"
+        },
+        {
+          "type": "h",
+          "text": "深層情報"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "基數",
+              "這一下的物理部分，已經包含暴擊和剋制"
+            ],
+            [
+              "元素值",
+              "該元素的詞條總和，複合元素取兩種基礎元素之和，赤毒武器自帶的元素也算在內"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "每次傷害 = 係數 × 基數 × 元素值 × 剋制倍率"
+        },
+        {
+          "type": "table",
+          "header": [
+            "元素",
+            "係數",
+            "修正"
+          ],
+          "widths": [
+            2,
+            3,
+            6
+          ],
+          "rows": [
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "0.5",
+              "節肢 ×1.5，亡靈 ×0.5，免疫火焰的目標不吃灼燒傷害"
+            ],
+            [
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "0.5",
+              "災厄 ×1.5，節肢 ×0.5"
+            ],
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "cells": [
+                "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+                "0.5",
+                "亡靈 ×1.5，目標有護盾時 ×0.5"
+              ]
+            },
+            [
+              "<c:D8DCE2>{lang:kuvaweapon.type.slash}</c>",
+              "0.35，<w>不乘元素值</w>",
+              "目標帶病毒時再 ×2 ~ ×4.25"
+            ],
+            [
+              "<c:A8E86B>{lang:kuvaweapon.type.gas}</c>",
+              "0.5",
+              "節肢 ×1.5，目標有護盾時 ×0.5"
+            ],
+            [
+              "<c:FF9B4A>{lang:kuvaweapon.type.explosion}</c>",
+              "0.5",
+              "目標有護盾時 ×1.5，沒有時 ×0.5"
+            ]
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.elementFireDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.fire}的觸發傷害再乘",
+                "{cfg:kuva_lich.elementFireDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementPoisonDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.poison}的觸發傷害再乘",
+                "{cfg:kuva_lich.elementPoisonDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=1",
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0"
+              ],
+              "cells": [
+                "{lang:kuvaweapon.type.electricity}的觸發傷害再乘",
+                "{cfg:kuva_lich.elementElectricityDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementSlashDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.slash}的觸發傷害再乘",
+                "{cfg:kuva_lich.elementSlashDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementGasDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.gas}的觸發傷害再乘",
+                "{cfg:kuva_lich.elementGasDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementExplosionDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.explosion}的觸發傷害再乘",
+                "{cfg:kuva_lich.elementExplosionDamageMultiplier|x}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "持續傷害每秒跳 1 次，一共跳 ⌈6t⌉ 次，也就是把 6t 向上取整。",
+            "{lang:kuvaweapon.type.fire}讓目標着火 6 秒，削甲約每 0.5 秒加深一檔，依次是 15%、30%、40%、50%，持續 6t 秒。",
+            "{lang:kuvaweapon.type.poison}在目標沒有護盾時按魔法傷害結算，有護盾時直接扣血，同時無視護甲和無敵幀。",
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "text": "{lang:kuvaweapon.type.electricity}只打被命中的那一隻。幾隻被麻痹的目標捱得近時，電弧會在它們之間連起來，那只是畫面，不會引雷，傷害也不會順着傳過去。"
+            },
+            "{lang:kuvaweapon.type.slash}的傷害和切割詞條的大小無關。",
+            "{lang:kuvaweapon.type.gas}的毒雲停在命中點，不跟着目標移動，但它和被命中的那一隻綁在一起，那隻死後，毒雲最多再跳一次就散。再次觸發時，雲挪到最新的命中點。",
+            "同種持續傷害再次觸發時會刷新剩餘跳數，每跳傷害取兩次中較高的那次。",
+            "每層的增量分別是{lang:kuvaweapon.type.ice} +5%、{lang:kuvaweapon.type.puncture} +10%、{lang:kuvaweapon.type.radiation} +0.5、{lang:kuvaweapon.type.magnetic} +0.25、{lang:kuvaweapon.type.corrosion} +6%。",
+            "{lang:kuvaweapon.type.radiation}讓目標發狂後，它會在 24 格內尋找攻擊對象。",
+            "{lang:kuvaweapon.type.impact}的擊退力度等於衝擊元素值 × 3。",
+            "電擊和爆炸打在被命中的那一隻身上時，常有一部分被原版的受擊無敵吃掉，數字會偏小甚至不顯示，周圍其它生物則不受影響。",
+            "這些狀態不屬於藥水效果，不會顯示在藥水欄裏，也不算[[combat/kill_stack|擊殺疊層]]裏的負面效果。",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "副手等額外槽位上的元素詞條也算進元素值。"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "毒氣 / 爆炸詞條的坑",
+          "text": "別被詞條的名字帶偏。毒氣和爆炸<em>觸發時</em>的傷害，分別只按{lang:kuvaweapon.type.fire}加{lang:kuvaweapon.type.poison}、{lang:kuvaweapon.type.fire}加{lang:kuvaweapon.type.ice}的詞條和赤毒武器自帶的元素計算。直接寫着「毒氣傷害」「爆炸傷害」的詞條只增加命中傷害、提高抽中的概率，武器上只有這種詞條時，抽中毒氣或爆炸也不造成觸發傷害。"
+        }
+      ]
+    },
+    {
+      "id": "kill_stack",
+      "title": "擊殺疊層",
+      "icon": "minecraft:skeleton_skull",
+      "summary": "連殺獲得的臨時增益與衰減規則",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "一段時間沒有擊殺，Tenno，層數就會慢慢往下掉，要疊就趁勢連着殺。名字裏帶「擊殺時獲取」的詞條屬於<hl>擊殺疊層</hl>，每殺一個生物疊 1 層，層數越多效果越強。"
+        },
+        {
+          "type": "p",
+          "text": "層數記在<em>你本人</em>身上，不在武器上，中途換武器不會丟：換一把同樣帶這種疊層詞條的武器，已有的層數照樣生效。"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "拿着帶疊層詞條的<t>開光</t>武器，打出一下<t>足以致死</t>的攻擊或觸發處決，武器帶着的每種疊層各 +1，計時重新開始。",
+            "遲遲沒有新的擊殺，疊層就逐層往下掉，每次掉 1 層，武器疊層的間隔是 <t>{cfg:kuva_lich.weaponStackDecayTicks|sec}</t>，下文的戰甲疊層是 <t>{cfg:kuva_lich.warframeStackDecayTicks|sec}</t>。",
+            "下線時層數全部清空，死亡則不會清空。"
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "武器疊層",
+            "每層效果",
+            "上限"
+          ],
+          "widths": [
+            3,
+            6,
+            1
+          ],
+          "rows": [
+            [
+              "{lang:item.module.killStackBaseDamage}",
+              "近戰和遠程傷害加成 + 每層值 × 層數 × <em>目標身上的負面效果數</em>",
+              "{cfg:kuva_lich.maxStacksBaseDamage}"
+            ],
+            [
+              "{lang:item.module.killStackMultishot}",
+              "{lang:item.module.multishot} + 每層值 × 層數",
+              "{cfg:kuva_lich.maxStacksMultishot}"
+            ],
+            [
+              "{lang:item.module.killStackMeleeCriticalMultiplier}",
+              "近戰暴擊倍率 × (1 + 每層值 × 層數)",
+              "{cfg:kuva_lich.maxStacksMeleeCritMult}"
+            ],
+            [
+              "{lang:item.module.killStackTriggerChance}",
+              "觸發幾率 × (1 + 每層值 × 層數)",
+              "{cfg:kuva_lich.maxStacksTriggerChance}"
+            ],
+            [
+              "{lang:item.module.killStackAttackRange}",
+              "{lang:item.module.attackRange} + 每層值 × 層數",
+              "{cfg:kuva_lich.maxStacksAttackRange}"
+            ],
+            [
+              "{lang:item.module.killStackAttackSpeed}",
+              "{lang:item.module.attackSpeed} + 每層值 × 層數",
+              "{cfg:kuva_lich.maxStacksAttackSpeed}"
+            ],
+            [
+              "{lang:item.module.killStackBurstingRadius}",
+              "遠程濺射半徑 + 每層值 × 2 × 層數（格）",
+              "{cfg:kuva_lich.maxStacksBurstingRadius}"
+            ],
+            [
+              "{lang:item.module.killStackFiringRate}",
+              "{lang:item.module.firing_rate} + 每層值 × 層數，弓和弩翻倍",
+              "{cfg:kuva_lich.maxStacksFiringRate}"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "基礎傷害疊層的坑",
+          "text": "它的加成要乘以<em>目標身上負面效果的個數</em>，算的是緩慢、虛弱、中毒、凋零等藥水類負面效果，其它模組的也算，元素觸發掛上的狀態<w>不計入</w>。目標身上一個都沒有時，層數再滿也是 +0。先給它掛上這類效果，再指望這一條。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "武器帶着哪條疊層詞條，就疊哪一種。",
+            "[[weapons/weapon_panel|武器面板]]上能看到每種疊層的當前層數。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "據檔案記載，那邊同樣有越殺越勇的 MOD，比如 Galvanized 系列，擊殺之後的一段時間裏，會疊起多重射擊或傷害加成。"
+        },
+        {
+          "type": "h",
+          "text": "戰甲疊層"
+        },
+        {
+          "type": "p",
+          "text": "<t>戰甲模組</t>是裝在{item:kuvalich:requiem_warframe_table}裏、給你本人加屬性的模組，它們也有生命、護盾、護甲、抗性等 12 種疊層詞條。規則一樣，疊起來卻更容易。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "致命一擊<em>記在你名下</em>就算數，近戰、箭、子彈、濺射都算，任何武器都行，沒開光也一樣。",
+            "按護甲、護盾結算後的實際傷害判斷是否致命。",
+            "元素持續傷害、電擊、爆炸造成的擊殺同樣不算。",
+            "各詞條的效果和上限見[[reference/warframe_attr_killstack]]。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "深層情報"
+        },
+        {
+          "type": "list",
+          "items": [
+            "武器疊層判定擊殺時，看的是這一下在護甲、護盾減免之前算出的傷害，夠不夠打掉目標剩下的生命，所以偶爾會疊了層、怪卻沒死。",
+            "<b>元素持續傷害、電擊、爆炸、濺射打死的，都不算武器疊層。</b>",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "[[modules/multi_slot|副手等額外槽位]]上的疊層詞條同樣有效，武器或這些槽位上帶着哪種，就會疊哪一種。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damage_numbers",
+      "title": "傷害數字顯示",
+      "icon": "minecraft:name_tag",
+      "summary": "傷害數字的顏色、圖示與合併",
+      "if": "cfg:kuva_lich.enableDamageNumbers",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "這一下打得怎麼樣，數字上寫得清清楚楚。用有面板、能裝模組的<t>開光</t>武器打出傷害，目標身上會冒出數字，慢慢往上飄，停留約 1 秒。看顏色和字號，就知道這一下有沒有暴擊、暴到了第幾檔。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "顏色",
+            "含義"
+          ],
+          "widths": [
+            1,
+            5
+          ],
+          "rows": [
+            [
+              "<c:FCFBFC>白</c>",
+              "沒暴擊，元素傷害也是白字，字小一號，後面帶元素圖示"
+            ],
+            [
+              "<c:55FFFF>淺藍</c>",
+              "沒暴擊，但目標身上有黃心護盾"
+            ],
+            [
+              "<c:F8FA2E>黃</c>",
+              "暴擊 ×M，M 是暴擊倍率"
+            ],
+            [
+              "<c:E8833A>橙</c>",
+              "二檔暴擊 ×2M"
+            ],
+            [
+              "<c:E6131E>紅</c>",
+              "三檔暴擊 ×3M"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "數字是<em>實際掉的血</em>，護甲、抗性、其它模組的減傷和受擊無敵都已扣除，打在護盾上的部分也算在內。打{lang:entity.kuvalich.kuva_master}時數字偏小，看它身上有沒有浮起六邊形護壁、命中處有沒有橫着閃過一道光，那是它的[[enemies/lich_resistance|抗性]]在削你的傷害。",
+            "暴擊檔越高字越大，從小到大依次是白字、黃字或藍字、橙字、紅字。黃、橙、紅三檔還描着一圈暗邊，剛冒出來時先放大一下、再縮回原樣。",
+            {
+              "if": "cfg:kuva_lich.damageDisplay",
+              "text": "沒開光的武器打出的傷害也會顯示白字。"
+            },
+            {
+              "if": "!cfg:kuva_lich.damageDisplay",
+              "text": "沒開光的武器打出的傷害不顯示數字。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mergeDamageNumbers",
+              "text": "每一下傷害都單獨顯示一個數字。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mergeDamageNumbers",
+                "cfg:kuva_lich.mergeDamageWindowMs==0"
+              ],
+              "text": "每一下傷害都單獨顯示一個數字。"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "數字旁的圖示"
+        },
+        {
+          "type": "list",
+          "items": [
+            "命中數字後面的元素圖示，表示這一下觸發了哪些元素。",
+            "護盾圖示表示有一部分傷害打在了護盾上。",
+            "火焰、毒素、電擊、切割、毒氣、爆炸這些會造成傷害的元素，除了在命中數字上加圖示，還會各自單獨飄出白字，後面帶着對應元素的圖示。",
+            {
+              "if": "mod:tacz",
+              "text": "匕首圖示代表{lang:item.module.true_bullet}的直接扣血，單獨顯示時是<c:FF55FF>紫字</c>。"
+            },
+            "數字前面帶蝴蝶結圖示的，是女僕等你馴服的生物拿開光武器打出的傷害，同樣顯示給你，但它們的元素傷害數字不顯示。"
+          ]
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.mergeDamageNumbers",
+            "cfg:kuva_lich.mergeDamageWindowMs>0"
+          ],
+          "text": "合併顯示"
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.mergeDamageNumbers",
+            "cfg:kuva_lich.mergeDamageWindowMs>0"
+          ],
+          "items": [
+            "同一隻怪身上 <t>{cfg:kuva_lich.mergeDamageWindowMs} 毫秒</t>內的多條數字會合成一條，數值相加，顏色取最高的一檔，圖示取併集。",
+            "元素傷害只和<em>同一種元素</em>的數字合併，不會混進命中數字。",
+            {
+              "if": "mod:tacz",
+              "text": "{lang:item.module.true_bullet}的數字通常會併進這一槍的命中數字裏，沒暴擊時整條數字變成紫色。"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "深層情報"
+        },
+        {
+          "type": "list",
+          "items": [
+            "這一下因受擊無敵、免疫或格擋被完全擋掉時不顯示數字。",
+            "數字太密時會略去一部分，實際傷害不受影響。"
+          ]
+        }
+      ]
+    }
+  ]
+}
