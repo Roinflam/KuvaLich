@@ -1,14 +1,14 @@
 package pers.roinflam.kuvalich.client.gui.hud;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import pers.roinflam.kuvalich.mc112.command.brigadier.CommandDispatcher;
+import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.FloatArgumentType;
+import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.IntegerArgumentType;
+import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.StringArgumentType;
 import pers.roinflam.kuvalich.mc112.command.CommandSourceStack;
 import pers.roinflam.kuvalich.mc112.command.Commands;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import pers.roinflam.kuvalich.mc112.command.client.RegisterClientCommandsEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;

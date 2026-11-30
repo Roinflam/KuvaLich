@@ -1,11 +1,11 @@
 package pers.roinflam.kuvalich.client.lich;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.ArgumentBuilder;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import pers.roinflam.kuvalich.mc112.command.brigadier.CommandDispatcher;
+import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.FloatArgumentType;
+import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.IntegerArgumentType;
+import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.StringArgumentType;
+import pers.roinflam.kuvalich.mc112.command.brigadier.builder.ArgumentBuilder;
+import pers.roinflam.kuvalich.mc112.command.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.command.CommandSourceStack;
 import pers.roinflam.kuvalich.mc112.command.Commands;

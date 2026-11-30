@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.client.mercy;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import pers.roinflam.kuvalich.mc112.command.brigadier.CommandDispatcher;
+import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import pers.roinflam.kuvalich.mc112.command.CommandSourceStack;
@@ -16,7 +16,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import pers.roinflam.kuvalich.mc112.command.client.RegisterClientCommandsEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;

@@ -1,13 +1,13 @@
 package pers.roinflam.kuvalich.mercy;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import pers.roinflam.kuvalich.mc112.command.brigadier.CommandDispatcher;
+import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.IntegerArgumentType;
+import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.StringArgumentType;
+import pers.roinflam.kuvalich.mc112.command.brigadier.builder.LiteralArgumentBuilder;
+import pers.roinflam.kuvalich.mc112.command.brigadier.context.CommandContext;
+import pers.roinflam.kuvalich.mc112.command.brigadier.exceptions.CommandSyntaxException;
+import pers.roinflam.kuvalich.mc112.command.brigadier.suggestion.SuggestionProvider;
+import pers.roinflam.kuvalich.mc112.command.brigadier.suggestion.SuggestionsBuilder;
 import pers.roinflam.kuvalich.mc112.command.CommandSourceStack;
 import pers.roinflam.kuvalich.mc112.command.Commands;
 import pers.roinflam.kuvalich.mc112.command.SharedSuggestionProvider;
@@ -762,7 +762,7 @@ public final class MercyCommand {
     }
 
     /** 只在第一个词的位置提示（后面是名字，不提示） */
-    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestFirstWord(
+    private static java.util.concurrent.CompletableFuture<pers.roinflam.kuvalich.mc112.command.brigadier.suggestion.Suggestions> suggestFirstWord(
             SuggestionsBuilder b, List<String> options) {
         if (b.getRemaining().indexOf(' ') >= 0) {
             return b.buildFuture();

@@ -1,9 +1,9 @@
 package pers.roinflam.kuvalich.client.mercy;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.context.CommandContext;
+import pers.roinflam.kuvalich.mc112.command.brigadier.CommandDispatcher;
+import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.IntegerArgumentType;
+import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.StringArgumentType;
+import pers.roinflam.kuvalich.mc112.command.brigadier.context.CommandContext;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;

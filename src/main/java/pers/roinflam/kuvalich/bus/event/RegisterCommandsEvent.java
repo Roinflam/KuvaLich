@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.bus.event;
 
-import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.CommandBuildContext;
+import pers.roinflam.kuvalich.mc112.command.brigadier.CommandDispatcher;
+import pers.roinflam.kuvalich.mc112.command.CommandBuildContext;
 import pers.roinflam.kuvalich.mc112.command.CommandSourceStack;
 import pers.roinflam.kuvalich.mc112.command.Commands;
 import pers.roinflam.kuvalich.bus.Event;

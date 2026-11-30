@@ -1,9 +1,9 @@
 package pers.roinflam.kuvalich.nemesis;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import pers.roinflam.kuvalich.mc112.command.brigadier.CommandDispatcher;
+import pers.roinflam.kuvalich.mc112.command.brigadier.builder.LiteralArgumentBuilder;
+import pers.roinflam.kuvalich.mc112.command.brigadier.context.CommandContext;
+import pers.roinflam.kuvalich.mc112.command.brigadier.exceptions.CommandSyntaxException;
 import pers.roinflam.kuvalich.mc112.command.CommandSourceStack;
 import pers.roinflam.kuvalich.mc112.command.Commands;
 import pers.roinflam.kuvalich.mc112.command.EntityArgument;

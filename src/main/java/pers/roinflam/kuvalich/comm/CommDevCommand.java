@@ -1,10 +1,10 @@
 package pers.roinflam.kuvalich.comm;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.IntegerArgumentType;
+import pers.roinflam.kuvalich.mc112.command.brigadier.arguments.StringArgumentType;
+import pers.roinflam.kuvalich.mc112.command.brigadier.builder.LiteralArgumentBuilder;
+import pers.roinflam.kuvalich.mc112.command.brigadier.context.CommandContext;
+import pers.roinflam.kuvalich.mc112.command.brigadier.exceptions.CommandSyntaxException;
 import pers.roinflam.kuvalich.mc112.command.CommandSourceStack;
 import pers.roinflam.kuvalich.mc112.command.Commands;
 import pers.roinflam.kuvalich.mc112.text.Component;

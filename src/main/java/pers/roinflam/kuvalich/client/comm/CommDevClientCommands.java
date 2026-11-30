@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.client.comm;
 
 import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import pers.roinflam.kuvalich.mc112.command.client.RegisterClientCommandsEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import pers.roinflam.kuvalich.utils.Reference;
