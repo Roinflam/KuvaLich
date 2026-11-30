@@ -3,7 +3,6 @@ package pers.roinflam.kuvalich.base.item;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.item.module.warframe.*;
 
-import javax.annotation.Nonnull;
 import java.util.*;
 
 /**
@@ -39,8 +38,7 @@ public abstract class AbstractWarframeModule extends AbstractModule {
             ))
     );
 
-    public AbstractWarframeModule(@Nonnull Properties properties) {
-        super(properties);
+    public AbstractWarframeModule() {
     }
 
     @Override

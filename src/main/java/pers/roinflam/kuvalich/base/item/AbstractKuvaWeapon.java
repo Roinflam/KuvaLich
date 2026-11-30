@@ -2,36 +2,26 @@ package pers.roinflam.kuvalich.base.item;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
-import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.attributes.IAttribute;
-import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.world.item.*;
-import net.minecraft.item.crafting.Ingredient;
-import javax.annotation.Nonnull;
+import net.minecraft.entity.ai.attributes.AttributeModifier;
+import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.item.EnumRarity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemSword;
+import net.minecraft.util.NonNullList;
+import pers.roinflam.kuvalich.mc112.registry.CreativeModeTab;
+import net.minecraftforge.common.util.EnumHelper;
+import pers.roinflam.kuvalich.mc112.attr.Operation;
+import pers.roinflam.kuvalich.mc112.text.TextLanguage;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
+import javax.annotation.Nonnull;
 import java.util.UUID;
 import java.util.function.Consumer;
-import com.github.bsideup.jabel.Desugar;
-import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.init.Items;
-import net.minecraft.item.EnumAction;
-import net.minecraft.item.EnumRarity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemArmor;
-import net.minecraft.item.ItemBlock;
-import net.minecraft.item.ItemBow;
-import net.minecraft.item.ItemElytra;
-import net.minecraft.item.ItemFishingRod;
-import net.minecraft.item.ItemShears;
-import net.minecraft.item.ItemShield;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemSword;
-import pers.roinflam.kuvalich.mc112.attr.Operation;
 
 /**
  * 赤毒武器基类
@@ -39,9 +29,9 @@ import pers.roinflam.kuvalich.mc112.attr.Operation;
  */
 public abstract class AbstractKuvaWeapon extends ItemSword {
 
-    // 1.20.1使用Tier代替ToolMaterial
-    // 1.20.1 uses Tier instead of ToolMaterial
-    public static final Tier KUVA = new KuvaTier(
+    // 1.20.1 是 Tier，1.12.2 用 ToolMaterial；名字和数值照 2.0.0 那份，修复材料为空
+    public static final Item.ToolMaterial KUVA = EnumHelper.addToolMaterial(
+            "kuva",
             3,                              // 采集等级 / Harvest level
             23333,                          // 耐久度 / Durability
             100.0f,                         // 挖掘速度 / Mining speed
@@ -59,8 +49,8 @@ public abstract class AbstractKuvaWeapon extends ItemSword {
     public static UUID MAX_HEALTH = UUID.fromString("157634e9-f993-110e-8705-dab08f43c437");
     public static UUID REACH_DISTANCE = UUID.fromString("e4e74f53-41a0-f8ae-41e8-8de5cfd7f2ed");
 
-    public AbstractKuvaWeapon(@Nonnull Item.Properties properties) {
-        super(KUVA, 0, 0, properties);  // 攻击伤害和速度由getAttributeModifiers控制
+    public AbstractKuvaWeapon() {
+        super(KUVA);  // 攻击伤害和速度由getAttributeModifiers控制
     }
 
     public abstract ItemStack getBaseAttribute(ItemStack itemStack);
@@ -70,6 +60,30 @@ public abstract class AbstractKuvaWeapon extends ItemSword {
         return EnumRarity.EPIC;
     }
 
+    @Override
+    public @Nonnull String getItemStackDisplayName(@Nonnull ItemStack stack) {
+        return TextLanguage.getOrDefault(getUnlocalizedName(stack)).trim();
+    }
+
+    // 1.12.2：搜索页和 JEI 逐个物品要子物品，不经过本模组那一页的生成器；从生成器里挑出自己的，两边列的才一样
+    @Override
+    public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> items) {
+        if (!(getCreativeTab() instanceof CreativeModeTab)) {
+            super.getSubItems(tab, items);
+            return;
+        }
+        if (!isInCreativeTab(tab)) {
+            return;
+        }
+        NonNullList<ItemStack> all = NonNullList.create();
+        getCreativeTab().displayAllRelevantItems(all);
+        for (ItemStack stack : all) {
+            if (stack.getItem() == this) {
+                items.add(stack);
+            }
+        }
+    }
+
     /**
      * 获取属性修饰符（1.20.1新API）
      * Get attribute modifiers (1.20.1 new API)
@@ -77,44 +91,44 @@ public abstract class AbstractKuvaWeapon extends ItemSword {
      * 这是 Forge 加在 Item 上的方法，故意不写 @Override：同名同描述符，Forge 上照样是覆写，别的加载器上由平台那边转调。
      * </p>
      */
-    public @Nonnull Multimap<IAttribute, AttributeModifier> getAttributeModifiers(
+    public @Nonnull Multimap<String, AttributeModifier> getAttributeModifiers(
             @Nonnull EntityEquipmentSlot slot,
             @Nonnull ItemStack stack) {
 
-        Multimap<IAttribute, AttributeModifier> multimap = HashMultimap.create();
+        Multimap<String, AttributeModifier> multimap = HashMultimap.create();
 
         if (slot == EntityEquipmentSlot.MAINHAND) {
             // 攻击伤害 / Attack damage
             multimap.put(
-                    SharedMonsterAttributes.ATTACK_DAMAGE,
+                    SharedMonsterAttributes.ATTACK_DAMAGE.getName(),
                     new AttributeModifier(
-                            BASE_ATTACK_DAMAGE_UUID,
+                            ATTACK_DAMAGE_MODIFIER,
                             Reference.MOD_ID + ":" + "attack_damage",
                             getAttackDamageAmount(stack),
-                            getAttackDamageOperation()
+                            getAttackDamageOperation().id()
                     )
             );
 
             // 攻击速度 / Attack speed
             multimap.put(
-                    SharedMonsterAttributes.ATTACK_SPEED,
+                    SharedMonsterAttributes.ATTACK_SPEED.getName(),
                     new AttributeModifier(
-                            BASE_ATTACK_SPEED_UUID,
+                            ATTACK_SPEED_MODIFIER,
                             Reference.MOD_ID + ":" + "attack_speed",
                             getAttackSpeedAmount(stack),
-                            getAttackSpeedOperation()
+                            getAttackSpeedOperation().id()
                     )
             );
 
             // 移动速度 / Movement speed
             if (getMovementSpeedAmount(stack) != 0) {
                 multimap.put(
-                        SharedMonsterAttributes.MOVEMENT_SPEED,
+                        SharedMonsterAttributes.MOVEMENT_SPEED.getName(),
                         new AttributeModifier(
                                 MOVEMENT_SPEED,
                                 Reference.MOD_ID + ":" + "movement_speed",
                                 getMovementSpeedAmount(stack),
-                                getMovementSpeedOperation()
+                                getMovementSpeedOperation().id()
                         )
                 );
             }
@@ -122,12 +136,12 @@ public abstract class AbstractKuvaWeapon extends ItemSword {
             // 击退抗性 / Knockback resistance
             if (getKnockbackResistanceAmount(stack) != 0) {
                 multimap.put(
-                        SharedMonsterAttributes.KNOCKBACK_RESISTANCE,
+                        SharedMonsterAttributes.KNOCKBACK_RESISTANCE.getName(),
                         new AttributeModifier(
                                 KNOCKBACK_RESISTANCE,
                                 Reference.MOD_ID + ":" + "knockback_resistance",
                                 getKnockbackResistanceAmount(stack),
-                                getKnockbackResistanceOperation()
+                                getKnockbackResistanceOperation().id()
                         )
                 );
             }
@@ -135,12 +149,12 @@ public abstract class AbstractKuvaWeapon extends ItemSword {
             // 最大生命值 / Max health
             if (getMaxHealthAmount(stack) != 0) {
                 multimap.put(
-                        SharedMonsterAttributes.MAX_HEALTH,
+                        SharedMonsterAttributes.MAX_HEALTH.getName(),
                         new AttributeModifier(
                                 MAX_HEALTH,
                                 Reference.MOD_ID + ":" + "max_health",
                                 getMaxHealthAmount(stack),
-                                getMaxHealthOperation()
+                                getMaxHealthOperation().id()
                         )
                 );
             }
@@ -197,46 +211,11 @@ public abstract class AbstractKuvaWeapon extends ItemSword {
                                                double critMult,
                                                double triggerChance) {
         KuvaItemData.updateSub(itemStack, Reference.MOD_ID + "_weaponModules", weaponModule -> {
-            weaponModule.putDouble("damage", damage);
-            weaponModule.putDouble("criticalStrikeProbability", critProb);
-            weaponModule.putDouble("criticalStrikeMultiplier", critMult);
-            weaponModule.putDouble("triggerChance", triggerChance);
+            weaponModule.setDouble("damage", damage);
+            weaponModule.setDouble("criticalStrikeProbability", critProb);
+            weaponModule.setDouble("criticalStrikeMultiplier", critMult);
+            weaponModule.setDouble("triggerChance", triggerChance);
         });
         return itemStack;
-    }
-
-    // 原来是 ForgeTier，数值照抄；修复材料为空、挖掘标签为 null 也和那时一样
-    private @Desugar record KuvaTier(int level, int uses, float speed, float attackDamageBonus,
-                            int enchantmentValue) implements Tier {
-
-        @Override
-        public int getUses() {
-            return uses;
-        }
-
-        @Override
-        public float getSpeed() {
-            return speed;
-        }
-
-        @Override
-        public float getAttackDamageBonus() {
-            return attackDamageBonus;
-        }
-
-        @Override
-        public int getLevel() {
-            return level;
-        }
-
-        @Override
-        public int getEnchantmentValue() {
-            return enchantmentValue;
-        }
-
-        @Override
-        public @Nonnull Ingredient getRepairIngredient() {
-            return Ingredient.EMPTY;
-        }
     }
 }

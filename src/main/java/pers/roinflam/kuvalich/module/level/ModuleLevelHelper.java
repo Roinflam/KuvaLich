@@ -54,7 +54,7 @@ public final class ModuleLevelHelper {
     public static int getModuleLevel(ItemStack moduleStack) {
         if (!isLevelSystemEnabled()) { return getMaxLevel(); }
         if (moduleStack == null || moduleStack.isEmpty()) { return 1; }
-        if (!KuvaItemData.has(moduleStack, MODULE_TAG, LEVEL_KEY)) { return 1; }
+        if (!KuvaItemData.has(moduleStack, MODULE_TAG, LEVEL_KEY)) { return AbstractModule.isLegacyCard(moduleStack) ? getMaxLevel() : 1; }
         int level = KuvaItemData.getInt(moduleStack, MODULE_TAG, LEVEL_KEY, 0);
         return Math.max(1, Math.min(level, getMaxLevel()));
     }

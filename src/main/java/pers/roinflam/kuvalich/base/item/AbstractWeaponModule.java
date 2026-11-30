@@ -3,7 +3,6 @@ package pers.roinflam.kuvalich.base.item;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.item.module.weapon.*;
 
-import javax.annotation.Nonnull;
 import java.util.*;
 
 /**
@@ -50,8 +49,7 @@ public abstract class AbstractWeaponModule extends AbstractModule {
             ))
     );
 
-    public AbstractWeaponModule(@Nonnull Properties properties) {
-        super(properties);
+    public AbstractWeaponModule() {
     }
 
     @Override

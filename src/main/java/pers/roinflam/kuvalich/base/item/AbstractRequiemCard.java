@@ -4,6 +4,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.EnumRarity;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
+import pers.roinflam.kuvalich.mc112.text.TextLanguage;
 
 import javax.annotation.Nonnull;
 
@@ -13,11 +14,14 @@ import javax.annotation.Nonnull;
  */
 public abstract class AbstractRequiemCard extends Item {
 
-    public AbstractRequiemCard(@Nonnull Item.Properties properties) {
-        super(properties
-                .stacksTo(1)           // 最大堆叠数1 / Max stack size 1
-                .durability(3)         // 最大耐久度3 / Max durability 3
-        );
+    public AbstractRequiemCard() {
+        setMaxStackSize(1);            // 最大堆叠数1 / Max stack size 1
+        setMaxDamage(3);               // 最大耐久度3 / Max durability 3
+    }
+
+    @Override
+    public @Nonnull String getItemStackDisplayName(@Nonnull ItemStack stack) {
+        return TextLanguage.getOrDefault(getUnlocalizedName(stack)).trim();
     }
 
     /**
@@ -59,13 +63,13 @@ public abstract class AbstractRequiemCard extends Item {
     }
 
     @Override
-    public boolean isBarVisible(@Nonnull ItemStack stack) {
+    public boolean showDurabilityBar(@Nonnull ItemStack stack) {
         for (ItemStack hidden : barHidden) {
             if (hidden == stack) {
                 return false;
             }
         }
-        return super.isBarVisible(stack);
+        return super.showDurabilityBar(stack);
     }
 
     /**

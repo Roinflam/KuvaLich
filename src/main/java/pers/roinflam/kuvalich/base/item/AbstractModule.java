@@ -3,9 +3,13 @@ package pers.roinflam.kuvalich.base.item;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
-import net.minecraft.nbt.NBTBase;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.util.NonNullList;
+import pers.roinflam.kuvalich.mc112.registry.CreativeModeTab;
+import pers.roinflam.kuvalich.mc112.migration.LegacyWorld;
+import pers.roinflam.kuvalich.mc112.text.TextLanguage;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -32,17 +36,37 @@ import net.minecraftforge.common.util.Constants;
  */
 public abstract class AbstractModule extends Item {
 
-    /**
-     * 1.20.1构造函数：只接收Properties，不需要name参数
-     * 1.20.1 constructor: only accepts Properties, no name parameter needed
-     */
-    public AbstractModule(@Nonnull Properties properties) {
-        super(properties.stacksTo(1)); // 设置最大堆叠数为1 / Set max stack size to 1
+    public AbstractModule() {
+        setMaxStackSize(1); // 设置最大堆叠数为1 / Set max stack size to 1
     }
 
     private static final String MODULE_TAG = Reference.MOD_ID + "_modules";
 
     public abstract boolean isWarframe();
+
+    @Override
+    public @Nonnull String getItemStackDisplayName(@Nonnull ItemStack stack) {
+        return TextLanguage.getOrDefault(getUnlocalizedName(stack)).trim();
+    }
+
+    // 1.12.2：搜索页和 JEI 逐个物品要子物品，不经过本模组那一页的生成器；从生成器里挑出自己的，两边列的卡才一样
+    @Override
+    public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> items) {
+        if (!(getCreativeTab() instanceof CreativeModeTab)) {
+            super.getSubItems(tab, items);
+            return;
+        }
+        if (!isInCreativeTab(tab)) {
+            return;
+        }
+        NonNullList<ItemStack> all = NonNullList.create();
+        getCreativeTab().displayAllRelevantItems(all);
+        for (ItemStack stack : all) {
+            if (stack.getItem() == this) {
+                items.add(stack);
+            }
+        }
+    }
 
     // ========== 原有方法（API已更新）==========
 
@@ -76,14 +100,14 @@ public abstract class AbstractModule extends Item {
         }
 
         return KuvaItemData.readRaw(itemStack, tag -> {
-            if (!tag.contains(MODULE_TAG, Constants.NBT.TAG_COMPOUND)) {
+            if (!tag.hasKey(MODULE_TAG, Constants.NBT.TAG_COMPOUND)) {
                 return Collections.<Map.Entry<String, Double>>emptySet();
             }
             Map<String, Double> attributeMap = new LinkedHashMap<>();
             NBTTagList attributeList = tag.getCompoundTag(MODULE_TAG).getTagList("attributeList", Constants.NBT.TAG_COMPOUND);
 
-            for (int i = 0; i < attributeList.size(); i++) {
-                NBTTagCompound attributeTag = attributeList.getCompoundTag(i);
+            for (int i = 0; i < attributeList.tagCount(); i++) {
+                NBTTagCompound attributeTag = attributeList.getCompoundTagAt(i);
                 attributeMap.put(
                         attributeTag.getString("attributeType"),
                         attributeTag.getDouble("attributeValue")
@@ -105,9 +129,9 @@ public abstract class AbstractModule extends Item {
             NBTTagCompound attributeTag = new NBTTagCompound();
             attributeTag.setString("attributeType", attributeType);
             attributeTag.setDouble("attributeValue", attributeValue);
-            attributeList.add(attributeTag);
+            attributeList.appendTag(attributeTag);
 
-            kuvalichModule.put("attributeList", attributeList);
+            kuvalichModule.setTag("attributeList", attributeList);
         });
     }
 
@@ -115,7 +139,28 @@ public abstract class AbstractModule extends Item {
         if (itemStack == null || itemStack.isEmpty()) {
             return;
         }
-        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.setString("type", type));
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> {
+            t.setString("type", type);
+            t.setInteger(FORMAT_KEY, FORMAT_VERSION);
+        });
+    }
+
+    /*
+     * 1.12.2：2.0.0 存的卡只有 type、没有格式戳，凭这个认出老卡，老卡在从 2.0.0 升上来的世界里恒按当前等级上限算。
+     * 格式戳只在 setType 里写（源码检查拦着别处写 type），这样新版产出的卡一定带戳，等级系统关着时掉的新卡打开后照样是 1 级。
+     * 读的时候判、不补写等级：补写会把上限冻在当时的数上。
+     */
+    private static final String FORMAT_KEY = "Fmt";
+    private static final int FORMAT_VERSION = 2;
+    private static final String LEVEL_KEY = "ModuleLevel";
+
+    public static boolean isLegacyCard(ItemStack itemStack) {
+        if (itemStack == null || itemStack.isEmpty() || !LegacyWorld.isLegacyWorld()) {
+            return false;
+        }
+        return KuvaItemData.has(itemStack, MODULE_TAG, "type")
+                && !KuvaItemData.has(itemStack, MODULE_TAG, FORMAT_KEY)
+                && !KuvaItemData.has(itemStack, MODULE_TAG, LEVEL_KEY);
     }
 
     public static String getType(ItemStack itemStack) {
@@ -136,11 +181,11 @@ public abstract class AbstractModule extends Item {
 
         for (String tag : tags) {
             if (tag != null && !tag.isEmpty()) {
-                tagList.add(NBTTagString.valueOf(tag));
+                tagList.appendTag(new NBTTagString(tag));
             }
         }
 
-        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.put("conflictTags", tagList));
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.setTag("conflictTags", tagList));
     }
 
     public static void setConflictTags(ItemStack itemStack, String... tags) {
@@ -159,8 +204,8 @@ public abstract class AbstractModule extends Item {
         NBTTagList tagList = KuvaItemData.getListCopy(itemStack, MODULE_TAG, "conflictTags", Constants.NBT.TAG_STRING);
         List<String> result = new ArrayList<>();
 
-        for (int i = 0; i < tagList.size(); i++) {
-            result.add(tagList.getString(i));
+        for (int i = 0; i < tagList.tagCount(); i++) {
+            result.add(tagList.getStringTagAt(i));
         }
 
         return result;

@@ -3,7 +3,7 @@ package pers.roinflam.kuvalich.item.module.warframe;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.creativetab.CreativeTabs;
+import pers.roinflam.kuvalich.mc112.registry.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.util.EnumHand;
@@ -51,8 +51,7 @@ public class WarframeRivenModule extends AbstractWarframeModule {
      */
     public static final String RIVEN_TYPE = "riven_warframe_module";
 
-    public WarframeRivenModule(Properties properties) {
-        super(properties);
+    public WarframeRivenModule() {
     }
 
     public static String generateRivenName() {
@@ -312,7 +311,7 @@ public class WarframeRivenModule extends AbstractWarframeModule {
     }
 
     public static void setCycle(ItemStack itemStack, int cycleNumber) {
-        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.putInt("Cycle", cycleNumber));
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.setInteger("Cycle", cycleNumber));
     }
 
     public static int getCycle(ItemStack itemStack) {
@@ -320,7 +319,7 @@ public class WarframeRivenModule extends AbstractWarframeModule {
     }
 
     private static void setTrend(ItemStack itemStack, int trend) {
-        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.putInt("Trend", trend));
+        KuvaItemData.updateSub(itemStack, MODULE_TAG, t -> t.setInteger("Trend", trend));
     }
 
     public static int getTrend(ItemStack itemStack) {
@@ -333,7 +332,7 @@ public class WarframeRivenModule extends AbstractWarframeModule {
      *
      * @param output 创造标签页输出 / creative tab output
      */
-    public static void registerCreativeTabItems(CreativeTabs.Output output) {
+    public static void registerCreativeTabItems(CreativeModeTab.Output output) {
         // 只有未被禁用时才显示随机Riven
         if (!isRivenDisabled()) {
             output.accept(getRandomModule());
@@ -341,9 +340,9 @@ public class WarframeRivenModule extends AbstractWarframeModule {
     }
 
     @Override
-    public ActionResult<ItemStack> use(World level, EntityPlayer player, EnumHand hand) {
+    public ActionResult<ItemStack> onItemRightClick(World level, EntityPlayer player, EnumHand hand) {
         ItemStack itemstack = player.getHeldItem(hand);
-        if (!level.isClientSide() && AbstractWeaponModule.isRandom(itemstack) && hand.equals(EnumHand.MAIN_HAND)) {
+        if (!level.isRemote && AbstractWeaponModule.isRandom(itemstack) && hand.equals(EnumHand.MAIN_HAND)) {
             // 检查Riven是否被禁用
             if (isRivenDisabled()) {
                 return ActionResult.newResult(EnumActionResult.FAIL, itemstack);
@@ -359,13 +358,13 @@ public class WarframeRivenModule extends AbstractWarframeModule {
 
 // 模组等级系统：赋予揭示等级
             ModuleLevelHelper.applyRevealLevel(module, player);
-            EntityItem entityItem = new EntityItem(level, player.getX(), player.getY(), player.getZ(), module);
+            EntityItem entityItem = new EntityItem(level, player.posX, player.posY, player.posZ, module);
             level.spawnEntity(entityItem);
 
             player.setHeldItem(hand, ItemStack.EMPTY);
             return ActionResult.newResult(EnumActionResult.SUCCESS, itemstack);
         }
-        return super.use(level, player, hand);
+        return super.onItemRightClick(level, player, hand);
     }
 
     @Override
