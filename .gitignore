@@ -23,3 +23,7 @@ run
 
 # Files from Forge MDK
 forge*changelog.txt
+
+# 前置模组和注解处理器的 jar 不进仓库，构建前自己放进 dependencies/（版本见 gradle.properties）
+/dependencies/
+!/tools/build/

@@ -11,13 +11,19 @@ buildscript {
 
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
-apply plugin: 'maven-publish'
 
-version = '2.0.0'
+version = mod_version
 group = 'pers.roinflam.kuvalich'
 archivesBaseName = 'KuvaLich-1.12.2'
 
 sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
+
+// 源码按 Java 17 写，javac 17 + Jabel 编成 52 版字节码；启动类路径指 JDK 8 的 rt.jar，Java 9 以上的库方法编译期就报错
+def jdk17Home = project.findProperty('jdk17Home') ?: 'C:/Program Files/Eclipse Adoptium/jdk-17.0.19.10-hotspot'
+def jdk8Home = project.findProperty('jdk8Home') ?: 'C:/Program Files/Eclipse Adoptium/jdk-8.0.504.1-hotspot'
+def mixinConfigList = ['kuvalich.mixins.json', 'kuvalich.soft.mixins.json']
+def refmapName = 'kuvalich.refmap.json'
+def refmapFile = file("$buildDir/mixin/$refmapName")
 
 minecraft {
     mappings channel: 'snapshot', version: '20171003-1.12'
@@ -25,70 +31,138 @@ minecraft {
     runs {
         client {
             workingDirectory project.file('run')
-            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
-            property 'forge.logging.console.level', 'debug'
+            property 'forge.logging.console.level', 'info'
+            property 'fml.coreMods.load', 'zone.rong.mixinbooter.MixinBooterPlugin,pers.roinflam.kuvalich.dev.DevMixinLoader'
+            property 'kuvalich.dev.mixinConfigs', mixinConfigList.join(',')
+            property 'mixin.env.remapRefMap', 'true'
         }
 
         server {
-            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
-            property 'forge.logging.console.level', 'debug'
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            property 'fml.coreMods.load', 'zone.rong.mixinbooter.MixinBooterPlugin,pers.roinflam.kuvalich.dev.DevMixinLoader'
+            property 'kuvalich.dev.mixinConfigs', mixinConfigList.join(',')
+            property 'mixin.env.remapRefMap', 'true'
         }
     }
 }
 
-repositories {
-    maven {
-        // Baubles 仓库
-        name = "Progwml6 maven"
-        url = "https://dvs1.progwml6.com/files/maven/"
-    }
-    maven {
-        // CurseForge Maven (备用)
-        name = "CurseMaven"
-        url = "https://cursemaven.com"
-    }
+configurations {
+    javacPlugins
 }
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2855'
 
-    compile fileTree(dir: 'dependencies', include: '*.jar')
-}
+    // 都是玩家另装的前置，不打进 jar；放 compile 是为了开发环境起服、起客户端时在类路径上
+    compile files("dependencies/mixinbooter-${mixinbooter_version}.jar")
+    compile files("dependencies/geckolib-forge-1.12.2-${geckolib_version}.jar")
+    compile files("dependencies/Baubles-1.12-${baubles_version}.jar")
 
-jar {
-    manifest {
-        attributes([
-                "Specification-Title"     : "BattleCorrection",
-                "Specification-Vendor"    : "Roinflam",
-                "Specification-Version"   : "1",
-                "Implementation-Title"    : project.name,
-                "Implementation-Version"  : "${version}",
-                "Implementation-Vendor"   : "Roinflam",
-                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
-        ])
-    }
-}
-
-jar.finalizedBy('reobfJar')
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            artifact jar
-        }
-    }
-    repositories {
-        maven {
-            url "file:///${project.projectDir}/mcmodsrepo"
-        }
-    }
+    compileOnly files('tools/build/jabel-javac-plugin-1.0.0.jar')
+    javacPlugins fileTree(dir: 'tools/build', include: '*.jar')
+    // MixinExtras 的处理器要排在 CleanMix 前面，先把自己的注入注解登记进去，映射表里才有它们
+    javacPlugins fileTree(dir: 'dependencies/ap', include: 'mixinextras-*.jar')
+    javacPlugins fileTree(dir: 'dependencies/ap', include: '*.jar', exclude: 'mixinextras-*.jar')
 }
 
 sourceSets {
     main {
         output.resourcesDir = output.classesDir
     }
+    // 开发环境起服、起客户端时把注入配置交给 MixinBooter 的核心模组，只在 runClient / runServer 的类路径上
+    dev {
+        compileClasspath += sourceSets.main.compileClasspath
+    }
 }
+
+// gradle <任务> -PserverOnly：只编逻辑侧，客户端各包换成 src/serverstub/java 里的同名空桩（排除表在 gradle/serveronly-excludes.txt），
+// 给逻辑侧测试提前起开发专用服用。编出来的类和 jar 不能发布
+if (project.hasProperty('serverOnly')) {
+    def mainJava = file('src/main/java').toPath()
+    def patterns = file('gradle/serveronly-excludes.txt').readLines()*.trim().findAll { it && !it.startsWith('#') }
+    sourceSets.main.java {
+        srcDir 'src/serverstub/java'
+        // 排除只对 src/main/java 生效，空桩和被排掉的类同名
+        exclude { el ->
+            !el.directory && el.file.toPath().startsWith(mainJava) &&
+                    patterns.any { org.apache.tools.ant.types.selectors.SelectorUtils.matchPath(it, el.relativePath.pathString) }
+        }
+    }
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+    options.fork = true
+    options.forkOptions.javaHome = file(jdk17Home)
+    options.forkOptions.jvmArgs += ['-J-Duser.language=en', '-J-Duser.country=US']
+    options.annotationProcessorPath = configurations.javacPlugins
+    options.compilerArgs += ['--boot-class-path', "$jdk8Home/jre/lib/rt.jar", '-Xplugin:jabel']
+}
+
+// 注解处理器（MixinBooter 带的 CleanMix）只认 SRG 格式的映射，把 ForgeGradle 出的 MCP→SRG tsrg 转一份
+def mcpToSrgSrg = file("$buildDir/mixin/mcp-srg.srg")
+task mixinSrg(dependsOn: 'createMcpToSrg') {
+    inputs.file { tasks.createMcpToSrg.output }
+    outputs.file mcpToSrgSrg
+    doLast {
+        def out = new StringBuilder()
+        String cls = null
+        tasks.createMcpToSrg.output.eachLine('UTF-8') { line ->
+            if (!line.trim() || line.startsWith('#')) return
+            if (!line.startsWith('\t')) {
+                def p = line.trim().split(' ')
+                cls = p[0]
+                out << "CL: ${p[0]} ${p[1]}\n"
+            } else {
+                def p = line.trim().split(' ')
+                if (p.length == 2) out << "FD: $cls/${p[0]} $cls/${p[1]}\n"
+                else if (p.length == 3) out << "MD: $cls/${p[0]} ${p[1]} $cls/${p[2]} ${p[1]}\n"
+            }
+        }
+        mcpToSrgSrg.parentFile.mkdirs()
+        mcpToSrgSrg.setText(out.toString(), 'UTF-8')
+    }
+}
+
+// 每个源码集各出各的映射表，发布 jar 只带 main 那份
+tasks.withType(JavaCompile) { t ->
+    t.dependsOn 'mixinSrg'
+    def out = t.name == 'compileJava' ? refmapFile : file("$buildDir/mixin/${t.name}.refmap.json")
+    t.doFirst {
+        out.parentFile.mkdirs()
+        t.options.compilerArgs += [
+                "-AreobfSrgFile=$mcpToSrgSrg",
+                "-AoutRefMapFile=$out",
+                '-AdefaultObfuscationEnv=searge'
+        ]
+    }
+}
+
+jar {
+    // 没有注入类时注解处理器不出映射表，补一份空的，免得两份注入配置找不到
+    doFirst {
+        if (!refmapFile.exists()) {
+            refmapFile.parentFile.mkdirs()
+            refmapFile.text = '{"mappings": {}, "data": {}}'
+        }
+    }
+    from(refmapFile)
+    manifest {
+        attributes([
+                "Specification-Title"     : "KuvaLich",
+                "Specification-Vendor"    : "Roinflam",
+                "Specification-Version"   : "1",
+                "Implementation-Title"    : "KuvaLich",
+                "Implementation-Version"  : "${version}",
+                "Implementation-Vendor"   : "Roinflam",
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                "MixinConfigs"            : mixinConfigList.join(',')
+        ])
+    }
+}
+
+jar.finalizedBy('reobfJar')
 
 processResources {
     inputs.property "version", project.version
@@ -102,3 +176,13 @@ processResources {
         exclude 'mcmod.info'
     }
 }
+
+// runClient / runServer 带上 dev 源码集（开发环境的注入配置靠它交给 MixinBooter）
+gradle.projectsEvaluated {
+    tasks.matching { it.name == 'runServer' || it.name == 'runClient' }.all { t ->
+        t.dependsOn 'devClasses'
+        t.classpath = files(sourceSets.dev.output) + t.classpath
+    }
+}
+
+if (file('gradle/gametest.gradle').exists()) apply from: 'gradle/gametest.gradle'

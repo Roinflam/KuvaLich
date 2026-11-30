@@ -10,9 +10,17 @@
     "authorList": [
       "Roinflam"
     ],
-    "credits": "特别感谢 白狐大小姐 为本项目提供的支持和帮助",
+    "credits": "特别感谢 白狐大小姐 为本项目提供的支持和帮助。需要另装 MixinBooter 和 GeckoLib。《Warframe》（星际战甲）是 Digital Extremes 的商标，本模组为非官方同人作品，与其无关联。 / Requires MixinBooter and GeckoLib, installed separately. Warframe is a trademark of Digital Extremes Ltd.; this is an unofficial fan-made mod and is not affiliated with them.",
     "logoFile": "",
     "screenshots": [],
-    "dependencies": []
+    "requiredMods": [
+      "mixinbooter",
+      "geckolib3"
+    ],
+    "dependencies": [
+      "mixinbooter",
+      "geckolib3"
+    ],
+    "useDependencyInformation": false
   }
 ]
