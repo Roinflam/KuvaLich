@@ -1,30 +1,15 @@
 package pers.roinflam.kuvalich.forge.item;
 
-import net.minecraft.client.renderer.tileentity.TileEntityItemStackRenderer;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import pers.roinflam.kuvalich.item.RivenSliver;
-
-import javax.annotation.Nonnull;
-import java.util.function.Consumer;
 
 public class ForgeRivenSliver extends RivenSliver {
 
-    public ForgeRivenSliver(@Nonnull Properties properties) {
-        super(properties);
+    public ForgeRivenSliver() {
+        super();
     }
 
     @Override
-    public void initializeClient(@Nonnull Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            private TileEntityItemStackRenderer renderer;
-
-            @Override
-            public TileEntityItemStackRenderer getCustomRenderer() {
-                if (this.renderer == null) {
-                    this.renderer = new pers.roinflam.kuvalich.client.renderer.RivenSliverItemRenderer();
-                }
-                return this.renderer;
-            }
-        });
+    public String rendererClassName() {
+        return "pers.roinflam.kuvalich.client.renderer.RivenSliverItemRenderer";
     }
 }
