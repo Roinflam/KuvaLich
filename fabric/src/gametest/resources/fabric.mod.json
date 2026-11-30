@@ -5,7 +5,7 @@
   "name": "KuvaLich GameTests",
   "environment": "*",
   "entrypoints": {
-    "main": ["pers.roinflam.kuvalich.fabric.gametest.KuvaFabricGameTests"]
+    "main": ["pers.roinflam.kuvalich.fabric.gametest.KuvaFabricGameTests", "pers.roinflam.kuvalich.fabric.gametest.OtherModStandIn"]
   },
   "depends": {
     "kuvalich": "*",
