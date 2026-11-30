@@ -43,7 +43,8 @@ public interface KuvaPlayerData {
     NBTTagCompound volatileData(EntityPlayer player);
 
     final class Holder {
-        static final Services.Lazy<KuvaPlayerData> INSTANCE = new Services.Lazy<>(KuvaPlayerData.class);
+        static final Services.Lazy<KuvaPlayerData> INSTANCE =
+                new Services.Lazy<>(pers.roinflam.kuvalich.forge.platform.ForgePlayerData::new);
 
         private Holder() {
         }

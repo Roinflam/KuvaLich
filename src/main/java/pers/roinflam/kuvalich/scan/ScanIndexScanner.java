@@ -40,7 +40,10 @@ public final class ScanIndexScanner {
     static final String EVENT_BUS_SUBSCRIBER = "Lpers/roinflam/kuvalich/bus/EventBusSubscriber;";
     static final String SUBSCRIBE_EVENT = "Lpers/roinflam/kuvalich/bus/SubscribeEvent;";
     static final String CLIENT_EVENT_PREFIX = "pers/roinflam/kuvalich/bus/event/client/";
-    static final String[] CLIENT_TYPE_PREFIXES = {"net/minecraft/client/", "com/mojang/blaze3d/"};
+    // 1.12.2：没有 blaze3d；mc112 里画图、界面、客户端钩子那几个包只在客户端有
+    static final String[] CLIENT_TYPE_PREFIXES = {"net/minecraft/client/", "net/minecraftforge/client/",
+            "net/minecraftforge/fml/client/", "pers/roinflam/kuvalich/mc112/gui/",
+            "pers/roinflam/kuvalich/mc112/render/", "pers/roinflam/kuvalich/mc112/hook/"};
 
     /** 扫描结果，已按类名排序 */
     public @Desugar record Result(List<ScanIndex.Subscriber> subscribers) {
@@ -140,7 +143,7 @@ public final class ScanIndexScanner {
 
     static ClassInfo read(byte[] bytes) {
         ClassInfo info = new ClassInfo();
-        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM5) {
             @Override
             public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
                 info.name = name.replace('/', '.');
@@ -152,7 +155,7 @@ public final class ScanIndexScanner {
                     return null;
                 }
                 info.subscriber = true;
-                return new AnnotationVisitor(Opcodes.ASM9) {
+                return new AnnotationVisitor(Opcodes.ASM5) {
                     @Override
                     public void visitEnum(String name, String enumDescriptor, String value) {
                         if ("side".equals(name)) {

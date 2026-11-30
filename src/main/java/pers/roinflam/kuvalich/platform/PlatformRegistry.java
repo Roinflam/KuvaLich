@@ -1,25 +1,21 @@
 package pers.roinflam.kuvalich.platform;
 
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.core.Registry;
-import pers.roinflam.kuvalich.mc112.registry.SimpleParticleType;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
-import pers.roinflam.kuvalich.mc112.registry.MenuType;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
+import net.minecraftforge.fml.common.registry.EntityEntry;
+import pers.roinflam.kuvalich.mc112.registry.CreativeModeTab;
+import pers.roinflam.kuvalich.mc112.registry.MenuType;
+import pers.roinflam.kuvalich.mc112.registry.Registries;
+import pers.roinflam.kuvalich.mc112.registry.SimpleParticleType;
 
 import java.util.function.Supplier;
 
 /**
  * 游戏内容的注册，和几样要由平台造的注册对象。
  * <p>
- * Forge 只能先声明、等注册事件再真正建对象（返回的是 {@code RegistryObject}，注册事件之前 {@code get()} 会抛异常）；
- * Fabric 当场注册。所以返回值只保证「注册阶段结束后可用」，声明时不要去取值。
- * 同一注册表内的先后就是调 {@link #register} 的先后（声音、粒子的原始 id 会进网络包，别打乱）。
+ * 先声明、等注册事件再真正建对象，注册阶段结束前 {@code get()} 会抛异常，声明时不要去取值。
+ * 同一注册表内的先后就是调 {@link #register} 的先后（声音、粒子、菜单的编号会进网络包，别打乱）。
+ * 1.12.2：菜单、粒子、创造栏没有注册表，在 {@code attach} 时按声明顺序当场建好。
  * </p>
  */
 public interface PlatformRegistry {
@@ -31,23 +27,20 @@ public interface PlatformRegistry {
      * @param path     本模组命名空间下的路径
      * @param factory  建对象的方法，由平台在注册时调一次
      */
-    <R, T extends R> Supplier<T> register(ResourceKey<? extends Registry<R>> registry, String path, Supplier<T> factory);
+    <R, T extends R> Supplier<T> register(Registries.Key<R> registry, String path, Supplier<T> factory);
 
     /** 打开时额外带一个方块坐标的菜单类型（本模组 5 个界面都是这样）。打开走 {@link PlatformMenus#open}。 */
     <T extends Container> MenuType<T> menuType(PosMenuFactory<T> factory);
 
-    /** 刷怪蛋。实体类型按供应器取：Forge 上物品可能先于实体建出来。 */
-    Item spawnEgg(Supplier<? extends EntityType<? extends EntityLiving>> type, int backgroundColor, int highlightColor,
-                  Item.Properties properties);
+    /** 刷怪蛋。实体按供应器取：物品先于实体建出来。1.12.2：底色、斑点色由客户端的物品着色取 {@code getColor}。 */
+    Item spawnEgg(Supplier<? extends EntityEntry> type, int backgroundColor, int highlightColor);
 
-    /** 不分行列的创造栏构造器（原版的要给行列，加载器各自排位）。 */
-    CreativeTabs.Builder creativeTab();
+    CreativeModeTab.Builder creativeTab();
 
-    /** 原版的构造器不公开。 */
     SimpleParticleType simpleParticle(boolean overrideLimiter);
 
-    /** 两个 GeckoLib 物品：物品渲染的接法两个加载器不一样，由平台建各自的子类。 */
-    Item geoItem(GeoItem kind, Item.Properties properties);
+    /** 两个 GeckoLib 物品：物品渲染的接法跟加载器走，由平台建各自的子类。 */
+    Item geoItem(GeoItem kind);
 
     enum GeoItem {
         KUVA,
@@ -55,7 +48,6 @@ public interface PlatformRegistry {
     }
 
     @FunctionalInterface
-    interface PosMenuFactory<T extends Container> {
-        T create(int windowId, InventoryPlayer inventory, BlockPos pos);
+    interface PosMenuFactory<T extends Container> extends MenuType.Factory<T> {
     }
 }

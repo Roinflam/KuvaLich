@@ -1,12 +1,10 @@
 package pers.roinflam.kuvalich.platform;
 
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.crafting.IRecipe;
@@ -58,11 +56,13 @@ public interface Platform {
      */
     float criticalHit(EntityPlayer player, Entity target, boolean vanillaCritical, float damageModifier);
 
-    /** 照命令召唤的样子初始化生物（配装备、随机属性）；Forge 上会先过它的事件，别的模组可以改。 */
+    /**
+     * 照命令召唤的样子初始化生物（配装备、随机属性）；Forge 上会先过它的事件，别的模组可以改。
+     * 1.12.2：没有生成原因和额外 NBT 两个参数；事件是 SpecialSpawn，被取消就不调 onInitialSpawn。
+     */
     @Nullable
     IEntityLivingData finalizeSpawn(EntityLiving mob, WorldServer level, DifficultyInstance difficulty,
-                                 MobSpawnType spawnType, @Nullable IEntityLivingData spawnData,
-                                 @Nullable NBTTagCompound spawnTag);
+                                 @Nullable IEntityLivingData spawnData);
 
     /**
      * 方块声音组，声音按供应器取。
@@ -83,7 +83,7 @@ public interface Platform {
 
     /** 有序合成的格子宽高；不是有序合成就是 null（按 3×3 摆）。 */
     @Nullable
-    RecipeGrid shapedGrid(IRecipe<?> recipe);
+    RecipeGrid shapedGrid(IRecipe recipe);
 
     @Desugar record RecipeGrid(int width, int height) {
     }

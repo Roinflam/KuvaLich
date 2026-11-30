@@ -9,3 +9,4 @@ pers/roinflam/kuvalich/forge/client/**
 pers/roinflam/kuvalich/forge/forward/client/**
 pers/roinflam/kuvalich/forge/platform/ForgeClient*.java
 pers/roinflam/kuvalich/forge/ForgeClientEntry.java
+pers/roinflam/kuvalich/platform/ClientPlatform.java

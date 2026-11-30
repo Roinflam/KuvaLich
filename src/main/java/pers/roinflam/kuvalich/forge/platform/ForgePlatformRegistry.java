@@ -1,77 +1,84 @@
 package pers.roinflam.kuvalich.forge.platform;
 
-import net.minecraft.core.Registry;
-import pers.roinflam.kuvalich.mc112.registry.SimpleParticleType;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.entity.EntityLiving;
 import net.minecraft.inventory.Container;
-import pers.roinflam.kuvalich.mc112.registry.MenuType;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
-import net.minecraftforge.common.ForgeSpawnEggItem;
-import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.eventhandler.EventBus;
-import pers.roinflam.kuvalich.mc112.registry.DeferredRegister;
+import net.minecraftforge.fml.common.registry.EntityEntry;
+import net.minecraftforge.registries.IForgeRegistryEntry;
 import pers.roinflam.kuvalich.forge.item.ForgeKuva;
 import pers.roinflam.kuvalich.forge.item.ForgeRivenSliver;
+import pers.roinflam.kuvalich.mc112.registry.CreativeModeTab;
+import pers.roinflam.kuvalich.mc112.registry.DeferredRegister;
+import pers.roinflam.kuvalich.mc112.registry.MenuType;
+import pers.roinflam.kuvalich.mc112.registry.Registries;
+import pers.roinflam.kuvalich.mc112.registry.SimpleParticleType;
 import pers.roinflam.kuvalich.platform.PlatformRegistry;
 import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.Reference;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/**
- * 每个注册表第一次用到时建一个 {@link DeferredRegister}，返回它给的 {@code RegistryObject}。
- * 主类在全部内容声明完后调 {@link #attach}；挂上之后再声明抛异常，免得晚声明的内容静默进不了注册表。
- */
 public final class ForgePlatformRegistry implements PlatformRegistry {
 
-    private final Map<ResourceKey<?>, DeferredRegister<?>> registers = new LinkedHashMap<>();
+    private final Map<Class<?>, DeferredRegister<?>> registers = new LinkedHashMap<>();
+    private final List<Eager<?>> eager = new ArrayList<>();
     private boolean attached;
 
-    public static void attach(EventBus modEventBus) {
-        ((ForgePlatformRegistry) Services.registry()).attachAll(modEventBus);
+    /** 主类在 preInit 里调；菜单、粒子、创造栏当场建好，其余等 Forge 的注册事件。 */
+    public static void attach(EventBus bus) {
+        ((ForgePlatformRegistry) Services.registry()).attachAll(bus);
     }
 
-    private synchronized void attachAll(EventBus modEventBus) {
+    private synchronized void attachAll(EventBus bus) {
         if (attached) {
-            throw new IllegalStateException("注册器已经挂到模组总线上了");
+            throw new IllegalStateException("注册器已经挂上总线了");
         }
         attached = true;
         for (DeferredRegister<?> register : registers.values()) {
-            register.register(modEventBus);
+            register.register(bus);
+        }
+        for (Eager<?> e : eager) {
+            e.build();
         }
     }
 
     @Override
-    public synchronized <R, T extends R> Supplier<T> register(ResourceKey<? extends Registry<R>> registry, String path,
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public synchronized <R, T extends R> Supplier<T> register(Registries.Key<R> registry, String path,
                                                               Supplier<T> factory) {
         if (attached) {
-            throw new IllegalStateException("注册器已经挂上模组总线，不能再声明 " + registry.location() + " / " + path);
+            throw new IllegalStateException("注册器已经挂上总线，不能再声明 " + registry.name() + " / " + path);
         }
-        @SuppressWarnings("unchecked")
-        DeferredRegister<R> register = (DeferredRegister<R>) registers.computeIfAbsent(registry,
-                key -> DeferredRegister.create(registry, Reference.MOD_ID));
-        return register.register(path, factory);
+        ResourceLocation id = new ResourceLocation(Reference.MOD_ID, path);
+        Class<? extends IForgeRegistryEntry<?>> type = registry.forgeType();
+        if (type == null) {
+            Eager<T> e = new Eager<>(id, factory);
+            eager.add(e);
+            return e;
+        }
+        DeferredRegister register = registers.computeIfAbsent(type,
+                key -> DeferredRegister.create((Class) key, Reference.MOD_ID));
+        return (Supplier<T>) register.register(path, (Supplier) factory);
     }
 
     @Override
     public <T extends Container> MenuType<T> menuType(PosMenuFactory<T> factory) {
-        return IForgeMenuType.create((windowId, inv, data) -> factory.create(windowId, inv, data.readBlockPos()));
+        return new MenuType<>(factory);
     }
 
     @Override
-    public Item spawnEgg(Supplier<? extends EntityType<? extends EntityLiving>> type, int backgroundColor, int highlightColor,
-                         Item.Properties properties) {
-        return new ForgeSpawnEggItem(type, backgroundColor, highlightColor, properties);
+    public Item spawnEgg(Supplier<? extends EntityEntry> type, int backgroundColor, int highlightColor) {
+        return new KuvaSpawnEggItem(type, backgroundColor, highlightColor);
     }
 
     @Override
-    public CreativeTabs.Builder creativeTab() {
-        return CreativeTabs.builder();
+    public CreativeModeTab.Builder creativeTab() {
+        return CreativeModeTab.builder();
     }
 
     @Override
@@ -80,10 +87,45 @@ public final class ForgePlatformRegistry implements PlatformRegistry {
     }
 
     @Override
-    public Item geoItem(GeoItem kind, Item.Properties properties) {
-        return switch (kind) {
-            case KUVA -> new ForgeKuva(properties);
-            case RIVEN_SLIVER -> new ForgeRivenSliver(properties);
-        };
+    public Item geoItem(GeoItem kind) {
+        switch (kind) {
+            case KUVA:
+                return new ForgeKuva();
+            case RIVEN_SLIVER:
+                return new ForgeRivenSliver();
+            default:
+                throw new IllegalArgumentException(String.valueOf(kind));
+        }
+    }
+
+    // 没有 Forge 注册表的几样：按声明顺序建，菜单和粒子顺手记上自己的名字
+    private static final class Eager<T> implements Supplier<T> {
+        private final ResourceLocation id;
+        private final Supplier<T> factory;
+        private volatile T value;
+
+        Eager(ResourceLocation id, Supplier<T> factory) {
+            this.id = id;
+            this.factory = factory;
+        }
+
+        void build() {
+            T v = factory.get();
+            if (v instanceof MenuType) {
+                ((MenuType<?>) v).setName(id);
+            } else if (v instanceof SimpleParticleType) {
+                ((SimpleParticleType) v).setId(id);
+            }
+            value = v;
+        }
+
+        @Override
+        public T get() {
+            T v = value;
+            if (v == null) {
+                throw new IllegalStateException("还没建：" + id);
+            }
+            return v;
+        }
     }
 }
