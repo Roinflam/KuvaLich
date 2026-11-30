@@ -18,7 +18,7 @@ public final class LichArchiveKeys {
 
     /** 能开就打开档案；返回有没有打开 */
     public static boolean open(Minecraft mc) {
-        if (mc.screen != null || mc.player == null || MercyClient.isActive()) {
+        if (mc.currentScreen != null || mc.player == null || MercyClient.isActive()) {
             return false;
         }
         mc.displayGuiScreen(new LichArchiveScreen());

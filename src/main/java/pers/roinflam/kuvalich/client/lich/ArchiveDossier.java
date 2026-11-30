@@ -1,9 +1,8 @@
 package pers.roinflam.kuvalich.client.lich;
 
-import com.mojang.blaze3d.platform.Window;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import net.minecraft.util.text.TextFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
@@ -274,11 +273,11 @@ final class ArchiveDossier {
 
     /** 按窗口算这一帧的字号、线宽和左列的左右边；{@code small} 是窗口太小、左右两栏各占一半的排法 */
     void layout(Minecraft mc, boolean small) {
-        Window win = mc.getWindow();
+        Window win = Window.get();
         screenW = win.getWidth();
         screenH = win.getHeight();
         gs = (float) win.getGuiScale();
-        evenOnly = mc.gameSettings.forceUnicodeFont().get();
+        evenOnly = mc.gameSettings.forceUnicodeFont;
         int p = Mth.clamp(Math.max(1, Math.round(gs)), 2, Math.max(2, screenH / 360));
         if (evenOnly && (p & 1) == 1) {
             p = Math.max(2, p - 1);
@@ -320,7 +319,7 @@ final class ArchiveDossier {
             if (rosterInline) {
                 rosterOpen = false;
             }
-            if (Util.getMillis() > confirmUntil) {
+            if (millis() > confirmUntil) {
                 confirmGen = -1;
             }
             if (aFrame > 0.01F) {
@@ -337,14 +336,14 @@ final class ArchiveDossier {
     /** 标题：一颗小菱形、「玄骸档案」，后面一条细线拖到左列右边 */
     private void drawTitle(float a, @Nullable LichArchivePacket.Data rosterEntry) {
         diamond(l0, top + u, 3, FxPalette.KUVA, -1, a);
-        String title = I18n.get("kuvalich.archive.title");
+        String title = I18n.format("kuvalich.archive.title");
         int tx = l0 + 9 * u;
         int tw = text(title, tx, top, u, FxPalette.TEXT_MID, a);
         int lineEnd = l1;
         if (rosterEntry != null) {
             // 名册在左列放不下：标题行右端放一个入口，右边对齐左列右边线，细线让到它左边 4 字像素。
             // 不用卡名那种全角括号：全角右括号的字形右半边是空的，右对齐时看着差半个字
-            String full = I18n.get("kuvalich.archive.roster.entry", rosterEntry.roster().size(), rosterEntry.rosterCap());
+            String full = I18n.format("kuvalich.archive.roster.entry", rosterEntry.roster().size(), rosterEntry.rosterCap());
             int room = l1 - (tx + tw + 12 * u) - 10 * u;
             String s = fit(full, Math.max(1, room / u));
             int sw = 10 * u + inkW(s) * u;
@@ -400,7 +399,7 @@ final class ArchiveDossier {
             }
             nameRgb = FxPalette.KUVA;
         } else {
-            line1 = I18n.get("kuvalich.lich.state.unborn");
+            line1 = I18n.format("kuvalich.lich.state.unborn");
             k1 = 2 * u;
             nameRgb = FxPalette.TEXT_MID;
         }
@@ -417,20 +416,20 @@ final class ArchiveDossier {
         int y3 = y2 + 11 * u;
         if (known && lich) {
             LichPersona persona = LichPersona.of(st.seed);
-            String head = I18n.get("kuvalich.archive.generation", Math.max(1, st.generation)) + " · ";
+            String head = I18n.format("kuvalich.archive.generation", Math.max(1, st.generation)) + " · ";
             text(head, nx, y2, u, FxPalette.ASH, a);
             int px = nx + font.width(head) * u;
-            String per = I18n.get("kuvalich.archive.persona." + persona.id);
+            String per = I18n.format("kuvalich.archive.persona." + persona.id);
             text(per, px, y2, u, persona == LichPersona.JOVIAL ? FxPalette.KUVA_HOT : FxPalette.TECH, a);
             if (data != null && LichTraits.unpackVaried(data.stats().skills()) && in(px, y2, inkW(per) * u, 8 * u)) {
                 String key = "kuvalich.archive.persona." + persona.id + ".tooltip.";
                 hoverLines = Compat.listOf(Component.translatable(key + "0"), Component.translatable(key + "1"));
             }
         } else if (known) {
-            text(fit(I18n.get("kuvalich.archive.status.unborn"), nameMax / u), nx, y2, u, FxPalette.TEXT_MID, a);
+            text(fit(I18n.format("kuvalich.archive.status.unborn"), nameMax / u), nx, y2, u, FxPalette.TEXT_MID, a);
         }
         if (known) {
-            String full = lich ? LichArchiveScreen.statusLine(st) : I18n.get("kuvalich.archive.status.unborn.hint");
+            String full = lich ? LichArchiveScreen.statusLine(st) : I18n.format("kuvalich.archive.status.unborn.hint");
             int rgb = lich ? (statusHot(st.state) ? FxPalette.KUVA : FxPalette.TEXT_MID) : FxPalette.ASH;
             String s = fit(full, (nameMax - 10 * u) / u);
             glyphLine(lich ? statusGlyph(st) : UNBORN, rgb, s, rgb, nx, y3, 8 * u, a);
@@ -453,10 +452,10 @@ final class ArchiveDossier {
                 // 放不下时截名字，结局那几个字留着
                 String key = historyKey(data.lastFate());
                 String last = LichArchiveScreen.upper(data.lastName());
-                String full = I18n.get(key, last);
+                String full = I18n.format(key, last);
                 int maxW = (l1 - l0) / u;
                 String s = inkW(full) <= maxW ? full
-                        : I18n.get(key, fit(last, Math.max(1, maxW - inkW(I18n.get(key, "")) - 1)));
+                        : I18n.format(key, fit(last, Math.max(1, maxW - inkW(I18n.format(key, "")) - 1)));
                 text(fit(s, maxW), l0, y, u, FxPalette.ASH, a);
                 if (s != full && in(l0, y, l1 - l0, 8 * u)) {
                     hoverLines = Compat.listOf(Component.literal(full));
@@ -515,12 +514,12 @@ final class ArchiveDossier {
     /** 怒气一行（图形 + 「怒气」、右边档位字和「2 / 4」）+ 下面五段条，每段按这一档里的进度填 */
     private void drawRage(LichStatePacket st, @Nullable LichArchivePacket.Data data, int y, long now, float a) {
         int colW = l1 - l0;
-        glyphLine(RAGE, FxPalette.KUVA, I18n.get("kuvalich.archive.rage"), FxPalette.ASH, l0, y, 8 * u, a);
+        glyphLine(RAGE, FxPalette.KUVA, I18n.format("kuvalich.archive.rage"), FxPalette.ASH, l0, y, 8 * u, a);
         int tier = Mth.clamp(st.tier, 0, RageTier.values().length - 1);
         String cnt = tier + " / " + (RageTier.values().length - 1);
         int cntW = inkW(cnt) * u;
         text(cnt, l1 - cntW, vmid(y, 8 * u, 7 * u), u, FxPalette.ASH, a);
-        String word = I18n.get(RageTier.values()[tier].langKey());
+        String word = I18n.format(RageTier.values()[tier].langKey());
         text(word, l1 - cntW - 6 * u - inkW(word) * u, vmid(y, 8 * u, textH(word) * u), u,
                 tier >= 3 ? FxPalette.KUVA : FxPalette.BONE, a);
 
@@ -852,7 +851,7 @@ final class ArchiveDossier {
     // ==================== 盟友名册 ====================
 
     private String rosterLegend(LichArchivePacket.Data d) {
-        return I18n.get("kuvalich.archive.roster", d.roster().size(), d.rosterCap());
+        return I18n.format("kuvalich.archive.roster", d.roster().size(), d.rosterCap());
     }
 
     /** 每只一行 8 字像素、行距 12，和交战卡同一个排法；没有盟友时一行说明 */
@@ -881,7 +880,7 @@ final class ArchiveDossier {
      */
     private void rosterRows(int x, int y, int w, List<LichArchivePacket.Ally> roster, int shown, float a) {
         if (roster.isEmpty()) {
-            String none = I18n.get("kuvalich.archive.roster.none");
+            String none = I18n.format("kuvalich.archive.roster.none");
             String s = fit(none, w / u);
             text(s, x, y, u, FxPalette.TEXT_MID, 0.7F * a);
             if (in(x, y, w, 8 * u)) {
@@ -902,7 +901,7 @@ final class ArchiveDossier {
         for (int i = 0; i < shown && i < roster.size(); i++) {
             LichArchivePacket.Ally al = roster.get(i);
             nameMax = Math.max(nameMax, inkW(LichArchiveScreen.upper(al.name())) * u);
-            metaMax = Math.max(metaMax, inkW(I18n.get("kuvalich.archive.roster.meta", al.generation(), al.rank())) * u);
+            metaMax = Math.max(metaMax, inkW(I18n.format("kuvalich.archive.roster.meta", al.generation(), al.rank())) * u);
         }
         int nameCap = avail - metaMax - 6 * u;
         boolean withMeta = nameCap >= 24 * u;
@@ -930,10 +929,10 @@ final class ArchiveDossier {
             }
             String name = LichArchiveScreen.upper(al.name());
             if (confirming) {
-                String s = fit(I18n.get("kuvalich.archive.roster.confirm", name), avail / u);
+                String s = fit(I18n.format("kuvalich.archive.roster.confirm", name), avail / u);
                 text(s, textX, vmid(ry, 8 * u, textH(s) * u), u, FxPalette.KUVA, a);
             } else {
-                String meta = I18n.get("kuvalich.archive.roster.meta", al.generation(), al.rank());
+                String meta = I18n.format("kuvalich.archive.roster.meta", al.generation(), al.rank());
                 String nm = fit(name, nameCol / u);
                 // 名字和后面那段同一条基线：按两段里高的那段竖直居中
                 int ty = vmid(ry, 8 * u, Math.max(textH(nm), withMeta ? textH(meta) : 0) * u);
@@ -972,9 +971,9 @@ final class ArchiveDossier {
         lines.add(Component.translatable("kuvalich.archive.roster.meta", al.generation(), al.rank())
                 .withStyle(TextFormatting.GRAY));
         if (al.weapon() >= 0 && al.weapon() < KuvaLichItems.KUVA_WEAPONS.size()) {
-            String weapon = new ItemStack(KuvaLichItems.KUVA_WEAPONS.get(al.weapon())).getDisplayName().getString();
+            String weapon = new ItemStack(KuvaLichItems.KUVA_WEAPONS.get(al.weapon())).getDisplayName();
             String el = al.element();
-            lines.add(Component.literal(el.isEmpty() ? weapon : weapon + " · " + I18n.get("kuvaweapon.type." + el))
+            lines.add(Component.literal(el.isEmpty() ? weapon : weapon + " · " + I18n.format("kuvaweapon.type." + el))
                     .withStyle(TextFormatting.GRAY));
         }
         if (!al.ephemera().isEmpty()) {
@@ -992,7 +991,7 @@ final class ArchiveDossier {
 
     static String ephemeraName(String id) {
         EphemeraType t = EphemeraType.byId(id);
-        return t != null && I18n.exists(t.nameKey()) ? I18n.get(t.nameKey()) : id;
+        return t != null && I18n.hasKey(t.nameKey()) ? I18n.format(t.nameKey()) : id;
     }
 
     /** 颜色跟武器元素走；元素没定的老玄骸用强调色 */
@@ -1007,7 +1006,7 @@ final class ArchiveDossier {
         int py = phys(my);
         if (entryW > 0 && inRect(px, py, entryX, entryY, entryW, entryH)) {
             rosterOpen = true;
-            rosterOpenMs = Util.getMillis();
+            rosterOpenMs = millis();
             confirmGen = -1;
             rpW = 0;
             return true;
@@ -1017,7 +1016,7 @@ final class ArchiveDossier {
 
     /** 点行设为出战（已经是出战的不发）；点遣散键先进确认，确认期内再点一次才遣散；点别处取消确认 */
     private boolean rowClick(int px, int py) {
-        long now = Util.getMillis();
+        long now = millis();
         for (int i = 0; i < rowCount; i++) {
             if (inRect(px, py, relX[i], relY[i], hitS, hitS)) {
                 if (confirmGen == rowGen[i] && now <= confirmUntil) {
@@ -1081,10 +1080,10 @@ final class ArchiveDossier {
         }
         begin(graphics, f, mx, my, data);
         try {
-            if (Util.getMillis() > confirmUntil) {
+            if (millis() > confirmUntil) {
                 confirmGen = -1;
             }
-            float a = Mth.clamp((Util.getMillis() - rosterOpenMs) / (float) PANEL_FADE_MS, 0.0F, 1.0F);
+            float a = Mth.clamp((millis() - rosterOpenMs) / (float) PANEL_FADE_MS, 0.0F, 1.0F);
             List<LichArchivePacket.Ally> roster = data.roster();
             int n = Math.min(LichArchivePacket.MAX_ALLIES, roster.size());
             int margin = 16 * u;
@@ -1092,7 +1091,7 @@ final class ArchiveDossier {
             // n 行的卡高 16 + 12n - 4 字像素；放不下全部时再让出底下那行字的 12
             int room = screenH - 2 * margin - 12 * u;
             int shown = n <= Math.max(1, room / (12 * u)) ? n : Math.max(1, (room - 12 * u) / (12 * u));
-            String foot = shown < n ? I18n.get("kuvalich.archive.roster.omitted", n - shown) : null;
+            String foot = shown < n ? I18n.format("kuvalich.archive.roster.omitted", n - shown) : null;
             int footH = foot != null ? 12 * u : 0;
 
             String legend = rosterLegend(data);
@@ -1103,11 +1102,11 @@ final class ArchiveDossier {
                 LichArchivePacket.Ally al = roster.get(i);
                 String name = LichArchiveScreen.upper(al.name());
                 nameMax = Math.max(nameMax, inkW(name));
-                metaMax = Math.max(metaMax, inkW(I18n.get("kuvalich.archive.roster.meta", al.generation(), al.rank())));
-                confirmMax = Math.max(confirmMax, inkW(I18n.get("kuvalich.archive.roster.confirm", name)));
+                metaMax = Math.max(metaMax, inkW(I18n.format("kuvalich.archive.roster.meta", al.generation(), al.rank())));
+                confirmMax = Math.max(confirmMax, inkW(I18n.format("kuvalich.archive.roster.confirm", name)));
             }
             int need = Math.max(nameMax + 6 + metaMax, confirmMax) * u;
-            int rowNeed = n == 0 ? inkW(I18n.get("kuvalich.archive.roster.none")) * u : 20 * u + need + 11 * u;
+            int rowNeed = n == 0 ? inkW(I18n.format("kuvalich.archive.roster.none")) * u : 20 * u + need + 11 * u;
             int footInk = foot != null ? inkW(foot) * u : 0;
             int w = Math.min(maxW, Math.max(rowNeed + 12 * u, Math.max(inkW(legend) * u + 27 * u,
                     Math.max(footInk + 12 * u, 140 * u))));
@@ -1170,7 +1169,7 @@ final class ArchiveDossier {
             int y = Math.round(y0 * gs);
             int maxY = Math.round(y1 * gs);
             int total = data != null ? data.confiscatedCount() : 0;
-            String legend = data != null ? taken : I18n.get("kuvalich.archive.confiscated", LichArchiveScreen.unknown());
+            String legend = data != null ? taken : I18n.format("kuvalich.archive.confiscated", LichArchiveScreen.unknown());
             if (data == null) {
                 cardFrame(x, y, w, 8 * u, a, legend, FxPalette.ASH, null, 0, null, 0);
                 text(LichArchiveScreen.unknown(), cx, cy, u, FxPalette.ASH, a);
@@ -1179,7 +1178,7 @@ final class ArchiveDossier {
             List<ItemStack> items = data.confiscated();
             if (total <= 0 || items.isEmpty()) {
                 cardFrame(x, y, w, 8 * u, a, legend, FxPalette.ASH, null, 0, null, 0);
-                String none = I18n.get("kuvalich.archive.confiscated.none");
+                String none = I18n.format("kuvalich.archive.confiscated.none");
                 text(fit(none, cw / u), cx, cy, u, FxPalette.TEXT_MID, 0.7F * a);
                 return;
             }
@@ -1313,7 +1312,7 @@ final class ArchiveDossier {
             return false;
         }
         takenOpen = true;
-        takenOpenMs = Util.getMillis();
+        takenOpenMs = millis();
         takenScroll = 0;
         takenFirst = 0;
         scrollAcc = 0.0D;
@@ -1404,14 +1403,14 @@ final class ArchiveDossier {
         }
         begin(graphics, f, mx, my, data);
         try {
-            float a = Mth.clamp((Util.getMillis() - takenOpenMs) / (float) PANEL_FADE_MS, 0.0F, 1.0F);
+            float a = Mth.clamp((millis() - takenOpenMs) / (float) PANEL_FADE_MS, 0.0F, 1.0F);
             List<ItemStack> items = data.confiscated();
             int n = items.size();
             int total = data.confiscatedCount();
             int s = 18 * u;
             int margin = 16 * u;
             int maxW = screenW - 2 * margin;
-            String foot = total > n ? I18n.get("kuvalich.archive.confiscated.omitted", total - n) : null;
+            String foot = total > n ? I18n.format("kuvalich.archive.confiscated.omitted", total - n) : null;
             int footH = foot != null ? 12 * u : 0;
 
             int cols = Math.min(n, Mth.clamp((maxW - 12 * u) / s, 1, PANEL_COLS));
@@ -1515,29 +1514,29 @@ final class ArchiveDossier {
     // ==================== 字的缓存 ====================
 
     private void ensureTexts(LichArchivePacket.Data d) {
-        String lang = Minecraft.getMinecraft().gameSettings.languageCode;
+        String lang = Minecraft.getMinecraft().gameSettings.language;
         if (textsBuilt && d == textsFor && lang.equals(textsLang)) {
             return;
         }
         textsBuilt = true;
         textsFor = d;
         textsLang = lang;
-        legWeapon = I18n.get("kuvalich.archive.attr.weapon");
-        legVital = I18n.get("kuvalich.archive.card.vital");
-        legWeak = I18n.get("kuvalich.archive.attr.weakness");
-        legResist = I18n.get("kuvalich.archive.attr.resistance");
-        legAbility = I18n.get("kuvalich.archive.card.ability");
-        legFight = I18n.get("kuvalich.archive.card.fight");
-        taken = I18n.get("kuvalich.archive.confiscated", d.confiscatedCount());
+        legWeapon = I18n.format("kuvalich.archive.attr.weapon");
+        legVital = I18n.format("kuvalich.archive.card.vital");
+        legWeak = I18n.format("kuvalich.archive.attr.weakness");
+        legResist = I18n.format("kuvalich.archive.attr.resistance");
+        legAbility = I18n.format("kuvalich.archive.card.ability");
+        legFight = I18n.format("kuvalich.archive.card.fight");
+        taken = I18n.format("kuvalich.archive.confiscated", d.confiscatedCount());
 
         // 武器：诞生时定下的那一把，服务端把上下限都填成它的等级、物品上带着元素
         ItemStack ws = d.weaponStack();
-        wName = ws.isEmpty() ? "" : ws.getDisplayName().getString();
+        wName = ws.isEmpty() ? "" : ws.getDisplayName();
         String type = ws.isEmpty() ? "" : KuvaWeaponUtil.getType(ws);
         boolean fixed = !type.isEmpty() && d.weaponLvMin() == d.weaponLvMax() && d.weaponLvMax() > 0;
         wElemMask = fixed ? LarvlingTag.elementGlyph(type) : null;
         wElemRgb = fixed ? KuvaPalette.element(type) : 0;
-        wElemName = fixed ? I18n.get("kuvaweapon.type." + type) : "";
+        wElemName = fixed ? I18n.format("kuvaweapon.type." + type) : "";
         if (ws.isEmpty()) {
             wLines = 0;
             wTip = null;
@@ -1547,11 +1546,11 @@ final class ArchiveDossier {
             wTip = null;
             wLevel = "";
         } else {
-            wTip = fixed ? I18n.get("kuvalich.archive.val.weapon_fixed", d.weaponLvMax(), wElemName)
-                    : I18n.get("kuvalich.archive.val.weapon_levels", d.weaponLvMin(), d.weaponLvMax());
+            wTip = fixed ? I18n.format("kuvalich.archive.val.weapon_fixed", d.weaponLvMax(), wElemName)
+                    : I18n.format("kuvalich.archive.val.weapon_levels", d.weaponLvMin(), d.weaponLvMax());
             if (wElemMask != null) {
                 wLines = 3;
-                wLevel = I18n.get("kuvalich.archive.val.weapon_level", d.weaponLvMax());
+                wLevel = I18n.format("kuvalich.archive.val.weapon_level", d.weaponLvMax());
             } else {
                 wLines = 2;
                 wLevel = wTip;
@@ -1559,50 +1558,50 @@ final class ArchiveDossier {
         }
 
         String eph = d.state().ephemera;
-        wEphemera = eph.isEmpty() ? "" : I18n.get("kuvalich.archive.ephemera", ephemeraName(eph));
+        wEphemera = eph.isEmpty() ? "" : I18n.format("kuvalich.archive.ephemera", ephemeraName(eph));
         wEphemeraRgb = ephemeraRgb(eph, type);
 
         LichArchivePacket.Stats st = d.stats();
         vitalValue[0] = st.health() > 0 ? Integer.toString(st.health()) : "—";
         vitalValue[1] = st.health() > 0 ? LichArchiveScreen.tenths(st.armorTenths()) : "—";
         vitalValue[2] = st.hitTenths() > 0
-                ? I18n.get("kuvalich.archive.val.hit", LichArchiveScreen.tenths(st.hitTenths())) : "—";
-        vitalCap[0] = I18n.get("kuvalich.archive.attr.health");
-        vitalCap[1] = I18n.get("kuvalich.archive.attr.armor");
-        vitalCap[2] = I18n.get("kuvalich.archive.attr.hit");
+                ? I18n.format("kuvalich.archive.val.hit", LichArchiveScreen.tenths(st.hitTenths())) : "—";
+        vitalCap[0] = I18n.format("kuvalich.archive.attr.health");
+        vitalCap[1] = I18n.format("kuvalich.archive.attr.armor");
+        vitalCap[2] = I18n.format("kuvalich.archive.attr.hit");
 
         int[] pct = st.affinityPct();
         for (int i = 0; i < LichTraits.CATEGORIES; i++) {
             int p = i < pct.length ? pct[i] : 100;
             String m = String.format(Locale.ROOT, "%.2f", p / 100.0D);
             multText[i] = "×" + m;
-            catTip[i] = I18n.get("kuvalich.archive.val.mult", I18n.get(CATEGORY_KEYS[i]), m);
+            catTip[i] = I18n.format("kuvalich.archive.val.mult", I18n.format(CATEGORY_KEYS[i]), m);
         }
 
         extraN = 0;
         if (st.adaptPct() > 0 && st.adaptStacks() > 0) {
             extraGlyph[extraN] = ADAPT_SMALL;
-            extraText[extraN++] = I18n.get("kuvalich.archive.val.adaptive", st.adaptPct(), st.adaptStacks());
+            extraText[extraN++] = I18n.format("kuvalich.archive.val.adaptive", st.adaptPct(), st.adaptStacks());
         }
         if (st.furyPermille() > 0) {
             extraGlyph[extraN] = FURY_SMALL;
-            extraText[extraN++] = I18n.get("kuvalich.archive.val.fury", LichArchiveScreen.pct1(st.furyPermille()));
+            extraText[extraN++] = I18n.format("kuvalich.archive.val.fury", LichArchiveScreen.pct1(st.furyPermille()));
         }
 
         fightN = 0;
         if (!d.birthBiome().isEmpty() || !d.birthDim().isEmpty()) {
-            addFight(BIRTH, FxPalette.TEXT_MID, I18n.get("kuvalich.archive.val.birthplace",
+            addFight(BIRTH, FxPalette.TEXT_MID, I18n.format("kuvalich.archive.val.birthplace",
                     LichArchiveScreen.biomeName(d.birthBiome()), LichArchiveScreen.dimName(d.birthDim())));
         }
-        addFight(ENCOUNTERS, FxPalette.TEXT_MID, I18n.get("kuvalich.archive.attr.encounters") + " "
-                + I18n.get("kuvalich.archive.val.encounters", d.encounters()));
+        addFight(ENCOUNTERS, FxPalette.TEXT_MID, I18n.format("kuvalich.archive.attr.encounters") + " "
+                + I18n.format("kuvalich.archive.val.encounters", d.encounters()));
         if (d.dealtPct() > 0) {
-            addFight(DEALT, RESIST, I18n.get("kuvalich.archive.attr.dealt") + " "
-                    + I18n.get("kuvalich.archive.val.minus", d.dealtPct()));
+            addFight(DEALT, RESIST, I18n.format("kuvalich.archive.attr.dealt") + " "
+                    + I18n.format("kuvalich.archive.val.minus", d.dealtPct()));
         }
         if (d.takenPct() > 0) {
-            addFight(TAKEN, FxPalette.KUVA, I18n.get("kuvalich.archive.attr.taken") + " "
-                    + I18n.get("kuvalich.archive.val.plus", d.takenPct()));
+            addFight(TAKEN, FxPalette.KUVA, I18n.format("kuvalich.archive.attr.taken") + " "
+                    + I18n.format("kuvalich.archive.val.plus", d.takenPct()));
         }
     }
 
@@ -1854,6 +1853,11 @@ final class ArchiveDossier {
     }
 
     /** 水平居中：容器左 {@code l}、宽 {@code cw}，内容宽 {@code w} → 内容左（余下的奇数像素放在右边） */
+    // 1.12.2 没有 Util.getMillis
+    private static long millis() {
+        return Minecraft.getSystemTime();
+    }
+
     private static int hmid(int l, int cw, int w) {
         return l + Math.floorDiv(cw - w, 2);
     }

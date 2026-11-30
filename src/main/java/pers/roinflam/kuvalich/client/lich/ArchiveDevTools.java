@@ -13,7 +13,12 @@ import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
+import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
+import net.minecraft.item.EnumDyeColor;
+import net.minecraft.client.gui.ScaledResolution;
+import pers.roinflam.kuvalich.mc112.gui.Window;
+import pers.roinflam.kuvalich.utils.InventoryUtil;
 import net.minecraft.init.Enchantments;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -191,10 +196,14 @@ public final class ArchiveDevTools {
                         .then(Commands.literal("guiscale")
                                 .then(Commands.argument("scale", IntegerArgumentType.integer(0, 8)).executes(ctx -> {
                                     Minecraft mc = Minecraft.getMinecraft();
-                                    mc.gameSettings.guiScale().set(IntegerArgumentType.getInteger(ctx, "scale"));
-                                    mc.resizeDisplay();
+                                    mc.gameSettings.guiScale = IntegerArgumentType.getInteger(ctx, "scale");
+                                    // 1.12.2 的界面倍数每帧现算，开着的界面要自己按新倍数重排
+                                    if (mc.currentScreen != null) {
+                                        ScaledResolution sr = new ScaledResolution(mc);
+                                        mc.currentScreen.onResize(mc, sr.getScaledWidth(), sr.getScaledHeight());
+                                    }
                                     ctx.getSource().sendSuccess(() -> Component.literal("gui scale "
-                                            + mc.getWindow().getGuiScale()), false);
+                                            + Window.get().getGuiScale()), false);
                                     return 1;
                                 })))
                         .then(weaponCommand("weapon", LichWeaponLayer.WORLD))
@@ -240,8 +249,8 @@ public final class ArchiveDevTools {
             return 0;
         }
         UUID id = mc.player.getUniqueID();
-        server.execute(() -> {
-            EntityPlayerMP p = server.getPlayerList().getPlayer(id);
+        server.addScheduledTask(() -> {
+            EntityPlayerMP p = server.getPlayerList().getPlayerByUUID(id);
             ItemStack st = CodexGiveItemPacket.findModule(type, true, rarity).copy();
             if (p == null || st.isEmpty()) {
                 return;
@@ -249,7 +258,7 @@ public final class ArchiveDevTools {
             if (level > 0) {
                 ModuleLevelHelper.setModuleLevel(st, level);
             }
-            p.getInventory().add(st);
+            InventoryUtil.giveOrDrop(p, st);
         });
         src.sendSuccess(() -> Component.literal("give module " + type), false);
         return 1;
@@ -380,7 +389,7 @@ public final class ArchiveDevTools {
             return;
         }
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.screen != null || mc.player == null) {
+        if (mc.currentScreen != null || mc.player == null) {
             return;
         }
         pendingOpen = false;
@@ -409,9 +418,9 @@ public final class ArchiveDevTools {
                 new ItemStack(Items.DIAMOND, 3), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.GOLDEN_APPLE, 2),
                 new ItemStack(Items.BREAD, 12), new ItemStack(Items.EMERALD, 7), new ItemStack(Items.BOW),
                 new ItemStack(Items.ENDER_PEARL, 4), new ItemStack(Items.IRON_INGOT, 16), new ItemStack(Items.SHIELD),
-                new ItemStack(Items.TORCH, 32), new ItemStack(Items.COOKED_BEEF, 9), new ItemStack(Items.REDSTONE, 20),
-                new ItemStack(Items.ARROW, 48), new ItemStack(Items.LAPIS_LAZULI, 11), new ItemStack(Items.GOLD_INGOT, 5),
-                new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.OAK_LOG, 30), new ItemStack(Items.COAL, 25),
+                new ItemStack(Blocks.TORCH, 32), new ItemStack(Items.COOKED_BEEF, 9), new ItemStack(Items.REDSTONE, 20),
+                new ItemStack(Items.ARROW, 48), new ItemStack(Items.DYE, 11, EnumDyeColor.BLUE.getDyeDamage()), new ItemStack(Items.GOLD_INGOT, 5),
+                new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Blocks.LOG, 30), new ItemStack(Items.COAL, 25),
                 new ItemStack(Items.EXPERIENCE_BOTTLE, 6), new ItemStack(Items.NAME_TAG), new ItemStack(Items.SADDLE),
                 new ItemStack(Items.TOTEM_OF_UNDYING), new ItemStack(Items.ELYTRA)
         };
@@ -424,8 +433,8 @@ public final class ArchiveDevTools {
         } else {
             for (int i = 0; i < demoTaken; i++) {
                 ItemStack s = pool[i % pool.length].copy();
-                if (i % 5 == 1 && s.isEnchantable()) {
-                    s.enchant(Enchantments.UNBREAKING, 3);
+                if (i % 5 == 1 && s.isItemEnchantable()) {
+                    s.addEnchantment(Enchantments.UNBREAKING, 3);
                 }
                 taken.add(s);
             }
