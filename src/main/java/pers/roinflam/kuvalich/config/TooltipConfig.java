@@ -141,6 +141,8 @@ public final class TooltipConfig {
         public final ForgeConfigSpec.BooleanValue showModuleList;
         /** 是否在词条被配置上限截断时给出提示（改造前是静默裁剪，面板会显示高于实际生效的值） */
         public final ForgeConfigSpec.BooleanValue showClampWarning;
+        /** 1.12.2：面板改用占位行画进原版提示框（和别的接管提示框的模组冲突时的退路） */
+        public final ForgeConfigSpec.BooleanValue placeholderRows;
 
         PanelConfig(ForgeConfigSpec.Builder builder) {
             builder.comment("═══════════════ 面板显示 / Tooltip Panel ═══════════════")
@@ -261,6 +263,12 @@ public final class TooltipConfig {
                     "词条被配置上限截断时是否提示 / Warn when an attribute is clamped by config",
                     "改造前是静默裁剪：面板显示 +300%、实际战斗按 +150% 结算，玩家无从得知。");
             showClampWarning = builder.define("showClampWarning", true);
+
+            builder.comment(
+                    "以占位行显示面板 / Draw the panel into the vanilla tooltip with placeholder rows",
+                    "默认关闭：带面板的物品，整个提示框由本模组绘制。",
+                    "与其他接管提示框的模组冲突、面板不显示时开启；开启后面板下方可能多出少量空白，提示框中的彩色文字按 16 色显示。");
+            placeholderRows = builder.define("placeholderRows", false);
 
             builder.pop();
         }

@@ -56,8 +56,10 @@ import pers.roinflam.kuvalich.mc112.render.Camera;
 import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
 import pers.roinflam.kuvalich.mc112.render.WorldStage;
 import pers.roinflam.kuvalich.mc112.text.Component;
+import pers.roinflam.kuvalich.mc112.util.Reflect;
 
 import javax.annotation.Nullable;
+import java.lang.reflect.Field;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -539,6 +541,10 @@ final class ForgeClientEvents {
     }
 
     static final class TooltipPre extends RenderTooltipEvent.Pre {
+        @Nullable
+        private static Field unmodifiableList;
+        private static boolean unmodifiableLooked;
+
         private final WeakEventRef<net.minecraftforge.client.event.RenderTooltipEvent.Pre> e;
 
         TooltipPre(net.minecraftforge.client.event.RenderTooltipEvent.Pre e) {
@@ -551,6 +557,62 @@ final class ForgeClientEvents {
         }
 
         @Override
+        public List<String> getLines() {
+            return e.get().getLines();
+        }
+
+        // Forge 把行表包成 Collections.unmodifiableList，拆出里面那份
+        @Nullable
+        @Override
+        @SuppressWarnings("unchecked")
+        public List<String> getEditableLines() {
+            List<String> lines = e.get().getLines();
+            if (!unmodifiableLooked) {
+                unmodifiableLooked = true;
+                try {
+                    Class<?> type = Reflect.classOrNull("java.util.Collections$UnmodifiableList");
+                    unmodifiableList = type == null ? null : Reflect.fieldOrNull(type, "list", "list");
+                } catch (RuntimeException ex) {
+                    // Java 9 以上不让碰 java.util 的私有字段
+                    unmodifiableList = null;
+                }
+            }
+            if (unmodifiableList == null || !unmodifiableList.getDeclaringClass().isInstance(lines)) {
+                return null;
+            }
+            try {
+                return (List<String>) unmodifiableList.get(lines);
+            } catch (IllegalAccessException | RuntimeException ex) {
+                return null;
+            }
+        }
+
+        @Override
+        public int getX() {
+            return e.get().getX();
+        }
+
+        @Override
+        public int getY() {
+            return e.get().getY();
+        }
+
+        @Override
+        public int getScreenWidth() {
+            return e.get().getScreenWidth();
+        }
+
+        @Override
+        public int getScreenHeight() {
+            return e.get().getScreenHeight();
+        }
+
+        @Override
+        public int getMaxWidth() {
+            return e.get().getMaxWidth();
+        }
+
+        @Override
         public boolean isCanceled() {
             return e.get().isCanceled();
         }
@@ -558,6 +620,44 @@ final class ForgeClientEvents {
         @Override
         public void setCanceled(boolean canceled) {
             e.get().setCanceled(canceled);
+        }
+    }
+
+    static final class TooltipPostText extends RenderTooltipEvent.PostText {
+        private final WeakEventRef<net.minecraftforge.client.event.RenderTooltipEvent.PostText> e;
+
+        TooltipPostText(net.minecraftforge.client.event.RenderTooltipEvent.PostText e) {
+            this.e = new WeakEventRef<>(e);
+        }
+
+        @Override
+        public ItemStack getItemStack() {
+            return e.get().getStack();
+        }
+
+        @Override
+        public List<String> getLines() {
+            return e.get().getLines();
+        }
+
+        @Override
+        public int getX() {
+            return e.get().getX();
+        }
+
+        @Override
+        public int getY() {
+            return e.get().getY();
+        }
+
+        @Override
+        public int getWidth() {
+            return e.get().getWidth();
+        }
+
+        @Override
+        public int getHeight() {
+            return e.get().getHeight();
         }
     }
 
@@ -589,6 +689,21 @@ final class ForgeClientEvents {
         @Override
         public PoseStack getPoseStack() {
             return pose;
+        }
+
+        @Override
+        public double getX() {
+            return e.get().getX();
+        }
+
+        @Override
+        public double getY() {
+            return e.get().getY();
+        }
+
+        @Override
+        public double getZ() {
+            return e.get().getZ();
         }
 
         @Override
@@ -628,6 +743,21 @@ final class ForgeClientEvents {
         @Override
         public PoseStack getPoseStack() {
             return pose;
+        }
+
+        @Override
+        public double getX() {
+            return e.get().getX();
+        }
+
+        @Override
+        public double getY() {
+            return e.get().getY();
+        }
+
+        @Override
+        public double getZ() {
+            return e.get().getZ();
         }
     }
 
@@ -679,6 +809,21 @@ final class ForgeClientEvents {
         @Override
         public int getPackedLight() {
             return e.get().getEntity().getBrightnessForRender();
+        }
+
+        @Override
+        public double getX() {
+            return x;
+        }
+
+        @Override
+        public double getY() {
+            return y;
+        }
+
+        @Override
+        public double getZ() {
+            return z;
         }
 
         @Override
@@ -740,6 +885,21 @@ final class ForgeClientEvents {
         @Override
         public int getPackedLight() {
             return e.get().getEntity().getBrightnessForRender();
+        }
+
+        @Override
+        public double getX() {
+            return x;
+        }
+
+        @Override
+        public double getY() {
+            return y;
+        }
+
+        @Override
+        public double getZ() {
+            return z;
         }
     }
 

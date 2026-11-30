@@ -2348,3 +2348,5 @@ kuvaweapon.warframe_module.concerto=§6協奏
 kuvaweapon.warframe_module.force_field_shield=§6力場護盾
 kuvaweapon.warframe_module.kovas_elegance=§6庫娃的優雅
 kuvaweapon.warframe_module.parasitic_armor=§9寄生護甲
+config.kuvalich.panel.placeholderRows=以佔位行顯示面板
+config.kuvalich.panel.placeholderRows.tooltip=與其他接管提示框的模組衝突、武器面板不顯示時啓用。啓用後面板下方可能多出少量空白，提示框中的彩色文字按 16 色顯示

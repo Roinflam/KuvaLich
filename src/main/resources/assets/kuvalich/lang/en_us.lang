@@ -2348,3 +2348,5 @@ kuvaweapon.warframe_module.concerto=§6Concerto
 kuvaweapon.warframe_module.force_field_shield=§6Force Field Shield
 kuvaweapon.warframe_module.kovas_elegance=§6Kuva's Elegance
 kuvaweapon.warframe_module.parasitic_armor=§9Parasitic Armor
+config.kuvalich.panel.placeholderRows=Placeholder rows for the panel
+config.kuvalich.panel.placeholderRows.tooltip=Turn this on if another mod that takes over tooltips keeps the weapon panel from showing. The panel may leave a little blank space below it, and colored tooltip text falls back to the 16 standard colors

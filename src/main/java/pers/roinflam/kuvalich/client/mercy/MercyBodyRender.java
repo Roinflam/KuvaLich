@@ -2,15 +2,12 @@ package pers.roinflam.kuvalich.client.mercy;
 
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.entity.player.EntityPlayer;
-import pers.roinflam.kuvalich.bus.WeakEventRef;
 import pers.roinflam.kuvalich.client.mercy.hook.MercyHeldItemLayer;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.math.Axis;
 import pers.roinflam.kuvalich.mc112.math.Mth;
-import pers.roinflam.kuvalich.mc112.util.Reflect;
 
 import javax.annotation.Nullable;
-import java.lang.reflect.Field;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -43,8 +40,6 @@ public final class MercyBodyRender {
     private static RenderPlayerEvent.Pre forced;
     private static boolean warned;
     private static boolean warnedPose;
-    @Nullable
-    private static Field eventField;
 
     private MercyBodyRender() {
     }
@@ -92,7 +87,7 @@ public final class MercyBodyRender {
         }
         float pt = event.getPartialTick();
         float k = BODY.blend;
-        double[] o = renderPos(event, player, pt);
+        double[] o = renderPos(event, player);
         PoseStack ps = MATRIX;
         ps.setIdentity();
         ps.translate(o[0], o[1], o[2]);
@@ -174,20 +169,9 @@ public final class MercyBodyRender {
         }
     }
 
-    // 1.12.2：事件包装没给渲染位置，从里面的 Forge 事件读；读不到按世界里的插值位置减镜头位置算
-    private static double[] renderPos(RenderPlayerEvent event, EntityPlayer player, float pt) {
+    // 1.12.2：Forge 事件给的是蹲下压低之前的位置，原版画的时候再减 0.125
+    private static double[] renderPos(RenderPlayerEvent event, EntityPlayer player) {
         double sneak = player.isSneaking() ? 0.125D : 0.0D;
-        if (eventField == null) {
-            eventField = Reflect.fieldOrNull(event.getClass(), "e", "e");
-        }
-        if (eventField != null && eventField.getDeclaringClass() == event.getClass()
-                && Reflect.<WeakEventRef<?>>get(eventField, event).get()
-                instanceof net.minecraftforge.client.event.RenderPlayerEvent forge) {
-            return new double[]{forge.getX(), forge.getY() - sneak, forge.getZ()};
-        }
-        net.minecraft.client.renderer.entity.RenderManager rm = event.getRenderer().getRenderManager();
-        return new double[]{Mth.lerp(pt, player.lastTickPosX, player.posX) - rm.viewerPosX,
-                Mth.lerp(pt, player.lastTickPosY, player.posY) - rm.viewerPosY - sneak,
-                Mth.lerp(pt, player.lastTickPosZ, player.posZ) - rm.viewerPosZ};
+        return new double[]{event.getX(), event.getY() - sneak, event.getZ()};
     }
 }

@@ -181,6 +181,8 @@ public final class ClientForwarders {
                 ItemTooltip.class, ItemTooltip::new);
         forward(net.minecraftforge.client.event.RenderTooltipEvent.Pre.class, RenderTooltipEvent.Pre.class,
                 TooltipPre.class, TooltipPre::new);
+        forward(net.minecraftforge.client.event.RenderTooltipEvent.PostText.class, RenderTooltipEvent.PostText.class,
+                TooltipPostText.class, TooltipPostText::new);
 
         forward(net.minecraftforge.client.event.RenderPlayerEvent.Pre.class, RenderPlayerEvent.Pre.class,
                 PlayerPre.class, PlayerPre::new);

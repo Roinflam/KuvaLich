@@ -4,13 +4,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.text.TextFormatting;
-import org.lwjgl.input.Mouse;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ItemTooltipEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderTooltipEvent;
+import pers.roinflam.kuvalich.config.TooltipConfig;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
@@ -43,6 +43,10 @@ import java.util.function.Function;
 public final class TooltipTakeover {
 
     private static final int TOOLTIP_Z = 400;
+    private static final int ROW_HEIGHT = 10;
+    // 占位行行首的记号：只有格式码，原版不画、不占宽
+    private static final String PLACEHOLDER_HEAD = "§r§k§r§r";
+    private static final String PLACEHOLDER_BODY = "§r§k§k§r";
     private static final ClientPlatform.TooltipColors VANILLA_COLORS =
             new ClientPlatform.TooltipColors(0xF0100010, 0x505000FF, 0x5028007F);
 
@@ -54,6 +58,10 @@ public final class TooltipTakeover {
     private static List<Component> capturedLines;
     // 自己发的那次 Pre 也会转回自带总线，别再接一次
     private static boolean firing;
+    @Nullable
+    private static ItemStack placeholderStack;
+    @Nullable
+    private static List<ClientTooltipComponent> placeholderRows;
 
     // 自带总线上的 GatherComponents 由这里发；登记组件工厂在启动时调，早于总线核对谁在发什么
     static {
@@ -87,7 +95,7 @@ public final class TooltipTakeover {
 
     /**
      * 放在最后：别的模组要取消原版提示框就先取消，这里不再接。
-     * 1.12.2：自带总线的 Pre 只给物品和取消，鼠标位置照原版界面的算法现算，行用上面记下的那份。
+     * 行用上面记下的那份；Pre 里比记下的多出来的（JEI 这类拿到行以后自己追加的）接在后面照原样画。
      */
     @SubscribeEvent(priority = EventPriority.LOWEST, order = 2)
     public static void onTooltipPre(RenderTooltipEvent.Pre event) {
@@ -102,12 +110,16 @@ public final class TooltipTakeover {
         capturedStack = null;
         capturedLines = null;
 
-        List<Either<FormattedText, TooltipComponent>> elements = new ArrayList<>(lines.size() + 4);
+        List<String> eventLines = event.getLines();
+        List<Either<FormattedText, TooltipComponent>> elements = new ArrayList<>(eventLines.size() + 4);
         for (int i = 0; i < lines.size(); i++) {
             Component line = lines.get(i);
             // 别的模组加的行读出来就是一串带 § 码的字，照原版补上行首的颜色；本模组写进去的组件原样用
             boolean plain = line.equals(Component.literal(line.getString()));
             elements.add(Either.left(plain ? Component.literal(legacyPrefix(stack, i) + line.getString()) : line));
+        }
+        for (int i = lines.size(); i < eventLines.size(); i++) {
+            elements.add(Either.left(Component.literal(eventLines.get(i))));
         }
         List<Either<FormattedText, TooltipComponent>> before = new ArrayList<>(elements);
         Gather gather = KuvaBus.post(new Gather(stack, elements));
@@ -118,13 +130,116 @@ public final class TooltipTakeover {
         if (elements.equals(before)) {
             return;
         }
+        if (TooltipConfig.PANEL.placeholderRows.get() && placeholders(stack, elements, event)) {
+            return;
+        }
         event.setCanceled(true);
-        Minecraft mc = Minecraft.getMinecraft();
-        int screenW = Window.get().getGuiScaledWidth();
-        int screenH = Window.get().getGuiScaledHeight();
-        int mouseX = Mouse.getX() * screenW / mc.displayWidth;
-        int mouseY = screenH - Mouse.getY() * screenH / mc.displayHeight - 1;
-        render(stack, elements, mouseX, mouseY, screenW, screenH);
+        render(stack, elements, event.getX(), event.getY(), Window.get().getGuiScaledWidth(),
+                Window.get().getGuiScaledHeight());
+    }
+
+    /**
+     * 占位行画法：组件换成若干行空白留出位置（宽用空格凑，高按 10 像素一行取整），原版照常画提示框，
+     * 字画完以后在 {@link #onTooltipPostText} 里把组件补画到占位行上。行表改不了就返回 false，退回整块自己画。
+     */
+    private static boolean placeholders(ItemStack stack, List<Either<FormattedText, TooltipComponent>> elements,
+                                        RenderTooltipEvent.Pre event) {
+        List<String> editable = event.getEditableLines();
+        if (editable == null) {
+            return false;
+        }
+        Font font = tooltipFont(stack);
+        List<String> rows = new ArrayList<>(elements.size() + 8);
+        List<ClientTooltipComponent> pending = new ArrayList<>(2);
+        for (Either<FormattedText, TooltipComponent> e : elements) {
+            if (e.left().isPresent()) {
+                FormattedText t = e.left().get();
+                rows.add(t instanceof Component ? ((Component) t).toVanilla().getFormattedText() : t.getString());
+                continue;
+            }
+            ClientTooltipComponent c = create(e.right().get());
+            if (c == null) {
+                continue;
+            }
+            pending.add(c);
+            int count = Math.max(1, (c.getHeight() + ROW_HEIGHT - 1) / ROW_HEIGHT);
+            rows.add(PLACEHOLDER_HEAD + padding(c.getWidth(font)));
+            for (int i = 1; i < count; i++) {
+                rows.add(PLACEHOLDER_BODY);
+            }
+        }
+        List<String> original = new ArrayList<>(editable);
+        try {
+            editable.clear();
+            editable.addAll(rows);
+        } catch (UnsupportedOperationException ex) {
+            // 别的模组传了只读的行表；万一清掉了一半，放回原样
+            try {
+                if (!editable.equals(original)) {
+                    editable.clear();
+                    editable.addAll(original);
+                }
+            } catch (UnsupportedOperationException ignored) {
+            }
+            return false;
+        }
+        placeholderStack = stack;
+        placeholderRows = pending;
+        return true;
+    }
+
+    // 空格 4 像素、粗体空格 5 像素，4a + 5b 能凑出 12 以上的任何宽度
+    private static String padding(int width) {
+        int bold = 0;
+        while (bold <= 3 && (width - bold * 5) % 4 != 0) {
+            bold++;
+        }
+        int plain = Math.max(0, (width - bold * 5 + 3) / 4);
+        StringBuilder sb = new StringBuilder(plain + bold + 4);
+        for (int i = 0; i < plain; i++) {
+            sb.append(' ');
+        }
+        if (bold > 0) {
+            sb.append(TextFormatting.BOLD);
+            for (int i = 0; i < bold; i++) {
+                sb.append(' ');
+            }
+        }
+        return sb.toString();
+    }
+
+    @SubscribeEvent
+    public static void onTooltipPostText(RenderTooltipEvent.PostText event) {
+        List<ClientTooltipComponent> pending = placeholderRows;
+        if (pending == null || placeholderStack != event.getItemStack()) {
+            return;
+        }
+        placeholderStack = null;
+        placeholderRows = null;
+        Font font = tooltipFont(event.getItemStack());
+        GuiGraphics graphics = new GuiGraphics(Minecraft.getMinecraft());
+        PoseStack pose = graphics.pose();
+        GlStateSnapshot own = GlPresets.spec().lighting(false).depthTest(true).depthMask(true).enter();
+        pose.pushPose();
+        try {
+            pose.translate(0.0F, 0.0F, (float) TOOLTIP_Z);
+            List<String> lines = event.getLines();
+            int x = event.getX();
+            int y = event.getY();
+            int next = 0;
+            for (int i = 0; i < lines.size() && next < pending.size(); i++) {
+                if (lines.get(i).startsWith(PLACEHOLDER_HEAD)) {
+                    ClientTooltipComponent c = pending.get(next++);
+                    c.renderText(font, x, y, pose.last().pose(), graphics.bufferSource());
+                    c.renderImage(font, x, y, graphics);
+                }
+                y += ROW_HEIGHT + (i == 0 ? 2 : 0);
+            }
+            graphics.flush();
+        } finally {
+            pose.popPose();
+            own.restore();
+        }
     }
 
     // 同原版 GuiScreen#getItemToolTip：第一行按稀有度上色，其余灰色

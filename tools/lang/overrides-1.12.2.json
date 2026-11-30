@@ -168,6 +168,19 @@
       "zh_cn": "§9寄生护甲",
       "zh_tw": "§9寄生護甲",
       "zh_hk": "§9寄生護甲"
+    },
+    "_comment_placeholder_rows": "1.12.2 独有的客户端配置项：面板改用占位行画进原版提示框，和别的接管提示框的模组冲突时用",
+    "config.kuvalich.panel.placeholderRows": {
+      "en_us": "Placeholder rows for the panel",
+      "zh_cn": "以占位行显示面板",
+      "zh_tw": "以佔位行顯示面板",
+      "zh_hk": "以佔位行顯示面板"
+    },
+    "config.kuvalich.panel.placeholderRows.tooltip": {
+      "en_us": "Turn this on if another mod that takes over tooltips keeps the weapon panel from showing. The panel may leave a little blank space below it, and colored tooltip text falls back to the 16 standard colors",
+      "zh_cn": "与其他接管提示框的模组冲突、武器面板不显示时开启。开启后面板下方可能多出少量空白，提示框中的彩色文字按 16 色显示",
+      "zh_tw": "與其他接管提示框的模組衝突、武器面板不顯示時開啟。開啟後面板下方可能多出少量空白，提示框中的彩色文字按 16 色顯示",
+      "zh_hk": "與其他接管提示框的模組衝突、武器面板不顯示時啓用。啓用後面板下方可能多出少量空白，提示框中的彩色文字按 16 色顯示"
     }
   },
   "alias": [

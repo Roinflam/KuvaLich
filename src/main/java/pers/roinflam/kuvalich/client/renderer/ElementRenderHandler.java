@@ -11,9 +11,6 @@ import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.entity.Entity;
 import pers.roinflam.kuvalich.mc112.render.Camera;
 import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
-import pers.roinflam.kuvalich.mc112.util.Reflect;
-import java.lang.reflect.Field;
-import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
@@ -102,7 +99,7 @@ public final class ElementRenderHandler {
         // 1.12.2：冰块和描边都用原版的 GL 画法当场画，GL 这时还在镜头原点，先挪到实体那里
         PoseStack ps = event.getPoseStack();
         ps.pushPose();
-        renderOrigin(event.getMultiBufferSource(), ps);
+        ps.translate(event.getX(), event.getY(), event.getZ());
         try {
             if (ice) {
                 renderIceCrystalsOnEntity(entity, ps, event.getMultiBufferSource(), event.getPackedLight());
@@ -112,24 +109,6 @@ public final class ElementRenderHandler {
             }
         } finally {
             ps.popPose();
-        }
-    }
-
-    @Nullable
-    private static Field[] offsetFields;
-
-    /**
-     * 1.12.2：事件没给实体的渲染位置，从事件缓冲记下的平移量读（缓冲画的时候才把 GL 挪过去）
-     */
-    private static void renderOrigin(MultiBufferSource source, PoseStack ps) {
-        if (offsetFields == null) {
-            Class<?> c = MultiBufferSource.BufferSource.class;
-            offsetFields = new Field[]{Reflect.field(c, "offset", "offset"), Reflect.field(c, "ox", "ox"),
-                    Reflect.field(c, "oy", "oy"), Reflect.field(c, "oz", "oz")};
-        }
-        if (source instanceof MultiBufferSource.BufferSource && Reflect.<Boolean>get(offsetFields[0], source)) {
-            ps.translate(Reflect.<Double>get(offsetFields[1], source), Reflect.<Double>get(offsetFields[2], source),
-                    Reflect.<Double>get(offsetFields[3], source));
         }
     }
 

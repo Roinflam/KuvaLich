@@ -17,6 +17,13 @@ public abstract class RenderPlayerEvent extends Event {
 
     public abstract PoseStack getPoseStack();
 
+    /** 1.12.2：实体在镜头坐标系里的渲染位置，同 Forge 事件的 {@code getX/getY/getZ} */
+    public abstract double getX();
+
+    public abstract double getY();
+
+    public abstract double getZ();
+
     /** 玩家渲染器画之前。取消就这一帧不画这个玩家，也不发 {@link Post}。 */
     public abstract static class Pre extends RenderPlayerEvent implements ICancellableEvent {
     }

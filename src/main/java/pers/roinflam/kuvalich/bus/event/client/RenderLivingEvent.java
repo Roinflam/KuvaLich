@@ -24,6 +24,13 @@ public abstract class RenderLivingEvent<T extends EntityLivingBase, M extends Mo
 
     public abstract int getPackedLight();
 
+    /** 1.12.2：实体在镜头坐标系里的渲染位置，同 Forge 事件的 {@code getX/getY/getZ} */
+    public abstract double getX();
+
+    public abstract double getY();
+
+    public abstract double getZ();
+
     /** 生物渲染器画之前。取消就这一帧不画这个生物，也不发 {@link Post}。 */
     public abstract static class Pre<T extends EntityLivingBase, M extends ModelBase> extends RenderLivingEvent<T, M>
             implements ICancellableEvent {
