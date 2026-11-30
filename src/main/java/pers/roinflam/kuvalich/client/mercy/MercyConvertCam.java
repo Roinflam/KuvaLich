@@ -2,8 +2,6 @@ package pers.roinflam.kuvalich.client.mercy;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.mercy.MercyBeats;
 import pers.roinflam.kuvalich.mercy.MercyCameraPath;
@@ -73,15 +71,14 @@ final class MercyConvertCam {
         }
         for (int t = b.convertCut; t <= e.handbackMs; t += 200) {
             MercyCamera.ShotPose p = at(e, t);
-            if (level.clip(new ClipContext(p.look(), p.pos(), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE,
-                    mc.player)).getType() != RayTraceResult.Type.MISS) {
+            if (MercyCamera.clip(level, p.look(), p.pos()) != null) {
                 return false;
             }
             if (!MercyCameraPath.outsideColumn(p.pos(), e.pl, 0.75D * e.shots.targetWidth,
                     e.pl.y + e.shots.targetHeight + 0.3D)) {
                 return false;
             }
-            if (executorAt(e, t).add(0.0D, 1.0D, 0.0D).distanceTo(p.pos()) < CLEAR_OF_EXECUTOR) {
+            if (executorAt(e, t).addVector(0.0D, 1.0D, 0.0D).distanceTo(p.pos()) < CLEAR_OF_EXECUTOR) {
                 return false;
             }
         }
@@ -110,9 +107,9 @@ final class MercyConvertCam {
         if (mo == MercyCameraPath.Motion.FULL) {
             Vec3d m = executorAt(e, t - LOOK_WINDOW_MS).add(executorAt(e, t)).add(executorAt(e, t + LOOK_WINDOW_MS))
                     .scale(1.0D / 3.0D);
-            look = e.pl.lerp(m, LOOK_BIAS);
+            look = MercyCamera.lerp(e.pl, m, LOOK_BIAS);
         } else {
-            look = e.pl.lerp(executorAt(e, e.handbackMs - 50L), LOOK_BIAS);
+            look = MercyCamera.lerp(e.pl, executorAt(e, e.handbackMs - 50L), LOOK_BIAS);
         }
         look = new Vec3d(look.x, e.pl.y + lh * u, look.z);
         // 侧角从 F 往它右手边（−S）转；整段路线绕目标转过的角度跟着加上
@@ -120,7 +117,7 @@ final class MercyConvertCam {
         Vec3d dir = e.f.scale(Math.cos(th)).add(e.s.scale(Math.sin(th) * e.side));
         double r = dist * (0.5D + 0.5D * u);
         double er = Math.toRadians(el);
-        Vec3d pos = look.add(dir.scale(r * Math.cos(er))).add(0.0D, r * Math.sin(er), 0.0D);
+        Vec3d pos = look.add(dir.scale(r * Math.cos(er))).addVector(0.0D, r * Math.sin(er), 0.0D);
         return new MercyCamera.ShotPose(pos, look, FOV, true);
     }
 

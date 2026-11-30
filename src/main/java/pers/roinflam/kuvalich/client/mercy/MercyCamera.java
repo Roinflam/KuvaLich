@@ -1,29 +1,33 @@
 package pers.roinflam.kuvalich.client.mercy;
 
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
-import net.minecraft.client.Camera;
-import net.minecraft.client.CameraType;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
+import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelPlayer;
 import net.minecraft.client.multiplayer.WorldClient;
-import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL11;
+import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
-import pers.roinflam.kuvalich.bus.event.client.RenderPlayerEvent;
+import pers.roinflam.kuvalich.bus.event.client.RenderLivingEvent;
 import pers.roinflam.kuvalich.bus.event.client.ViewportEvent;
+import pers.roinflam.kuvalich.mc112.hook.MouseLock;
+import pers.roinflam.kuvalich.mc112.util.Reflect;
+import pers.roinflam.kuvalich.utils.LogUtil;
+import java.lang.reflect.Field;
+import java.nio.FloatBuffer;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.mercy.MercyBeats;
@@ -48,7 +52,8 @@ import com.github.bsideup.jabel.Desugar;
  * 处决者的头和身子；第三人称收尾还要查目标有没有挡住处决者的头和胸。挡住了先绕注视点往外侧转、再镜像到另一侧，
  * 都不行才允许被方块挡时往回收，最后才退回玩家镜头。</p>
  *
- * <p>位置和朝向由 {@code MixinCameraMercy} 在 {@code Camera#setup} 末尾整个换掉；推镜（FOV）、震动、甩镜、滚转走
+ * <p>朝向在角度事件最前面换成机位的（{@link #onCameraSetupFirst}），位置由 {@code MixinCameraMercy} 在
+ * {@code EntityRenderer#orientCamera} 末尾改视图矩阵挪过去（1.12.2；注入落空时只转不移）；推镜（FOV）、震动、甩镜、滚转走
  * Forge 的视角事件。机位 FOV 是绝对值，不跟玩家的 FOV 设置（电影镜头要一致）。不做黑边、不做动态模糊。</p>
  *
  * <p>失败和「挣开站起」（这次验的几刀全对、还没到第三刀）在玄骸挣开之后都切宽镜头，看它和被推开的处决者：
@@ -205,8 +210,8 @@ public final class MercyCamera {
         /** 开始那一刻的 mercy_camera */
         boolean cameraOn;
         boolean switched;
-        @Nullable
-        CameraType saved;
+        /** 1.12.2：原来的 {@code thirdPersonView}，−1 = 没记 */
+        int saved = -1;
         /** 目标站姿身高 ÷ {@link #REF_HEIGHT} */
         double unit = 1.0D;
         /** 目标站姿高、宽（格） */
@@ -232,8 +237,27 @@ public final class MercyCamera {
     private static boolean arcEntryFrame;
     /** 这一帧藏了处决者的头，画完放回去 */
     @Nullable
-    private static ModelPlayer<AbstractClientPlayer> hiddenHead;
+    private static ModelPlayer hiddenHead;
     private static boolean hatWasVisible;
+
+    // 1.12.2：角度在 CameraSetup 事件里换（不靠注入），机位由 MixinCameraMercy 在 orientCamera 末尾改视图矩阵的平移。
+    // 这一帧原版镜头的偏航（事件改之前），flippedEye 当成 1.20.1 的 camera.getYRot() 用
+    private static float vanillaYaw;
+    /** 这一帧接管了：orientCamera 末尾要移机位 */
+    private static boolean overrideFrame;
+    /** orientCamera 开头的注入这一帧跑到了（落空时整场只转角度） */
+    private static boolean orientHeadSeen;
+    private static boolean preRead;
+    private static boolean warnedNoOrient;
+    private static final float[] VIEW_PRE = new float[16];
+    private static final float[] VIEW_TAIL = new float[16];
+    private static final float[] VIEW_OUT = new float[16];
+    private static final FloatBuffer VIEW_BUF = BufferUtils.createFloatBuffer(16);
+
+    // mouseHelper 被别的模组换过、装不上 MouseLock 时：每帧开头记下视角，鼠标转完再拧回去
+    private static boolean mouseFallback;
+    private static boolean mouseFallbackArmed;
+    private static float lockYaw, lockPitch, lockYawO, lockPitchO;
 
     /**
      * 开发命令 {@code /kuvafxc mercyorbit} 摆的固定机位：绕目标转的角度（0 = 处决者那一侧，90 = 侧面）、离目标多远、
@@ -378,7 +402,7 @@ public final class MercyCamera {
             // 离玄骸 ≈5.4 格的低机位，在它背后那一侧，看玄骸和被推开后的处决者（失败 Pe + 1.5F，挣开站起 Pe + 1.0F）的中点
             Vec3d pushed = e.pe.add(e.f.scale(MercyTimeline.pushDistance(e.plan)));
             Vec3d mid = e.pl.add(pushed).scale(0.5D);
-            return new ShotPose(frame(e, e.pl, -4.2D * u, 3.4D * u * side, 0.6D * u), mid.add(0.0D, 1.2D * u, 0.0D),
+            return new ShotPose(frame(e, e.pl, -4.2D * u, 3.4D * u * side, 0.6D * u), mid.addVector(0.0D, 1.2D * u, 0.0D),
                     70.0F, true);
         }
         Rig r = RIGS[s.ordinal()];
@@ -390,7 +414,7 @@ public final class MercyCamera {
     }
 
     private static Vec3d frame(MercyClient.Exec e, Vec3d o, double kf, double ks, double ku) {
-        return o.add(e.f.scale(kf)).add(e.s.scale(ks)).add(0.0D, ku, 0.0D);
+        return o.add(e.f.scale(kf)).add(e.s.scale(ks)).addVector(0.0D, ku, 0.0D);
     }
 
     /** 把镜头绕过注视点的竖轴往外侧（{@code F} 转向 {@code side·S}）转 {@code deg} 度，高度不变 */
@@ -406,7 +430,7 @@ public final class MercyCamera {
         double sn = Math.sin(r);
         double a2 = a * c - b * sn;
         double b2 = (a * sn + b * c) * side;
-        return look.add(e.f.scale(a2)).add(e.s.scale(b2)).add(0.0D, v.y, 0.0D);
+        return look.add(e.f.scale(a2)).add(e.s.scale(b2)).addVector(0.0D, v.y, 0.0D);
     }
 
     /** 方块、处决者、目标都没挡着就给出这个机位；{@code allowClip} 时被方块挡住的往回收到交点前 */
@@ -415,18 +439,17 @@ public final class MercyCamera {
         Minecraft mc = Minecraft.getMinecraft();
         WorldClient level = mc.world;
         if (level != null && mc.player != null) {
-            BlockHitResult hit = level.clip(new ClipContext(look, pos, ClipContext.Block.VISUAL,
-                    ClipContext.Fluid.NONE, mc.player));
-            if (hit.getType() != RayTraceResult.Type.MISS) {
+            RayTraceResult hit = clip(level, look, pos);
+            if (hit != null) {
                 if (!allowClip) {
                     return null;
                 }
                 Vec3d dir = pos.subtract(look);
-                double len = dir.length();
+                double len = dir.lengthVector();
                 if (len < 1.0E-4D) {
                     return null;
                 }
-                pos = hit.getLocation().subtract(dir.scale(0.2D / len));
+                pos = hit.hitVec.subtract(dir.scale(0.2D / len));
                 if (pos.distanceTo(look) < 0.8D) {
                     return null;
                 }
@@ -455,7 +478,7 @@ public final class MercyCamera {
     }
 
     private static Vec3d executorHead(Vec3d pe, MercyClient.Exec e) {
-        return pe.add(e.f.scale(EXEC_HEAD_F)).add(0.0D, EXEC_HEAD_U, 0.0D);
+        return pe.add(e.f.scale(EXEC_HEAD_F)).addVector(0.0D, EXEC_HEAD_U, 0.0D);
     }
 
     /**
@@ -467,7 +490,7 @@ public final class MercyCamera {
             return false;
         }
         Vec3d dir = pos.subtract(look);
-        double len = dir.length();
+        double len = dir.lengthVector();
         if (len <= SIGHT_SKIP) {
             return false;
         }
@@ -475,8 +498,8 @@ public final class MercyCamera {
         if (segmentPointDistance(from, pos, executorHead(pe, e)) < EXEC_HEAD_R) {
             return false;
         }
-        return segmentSegmentDistance(from, pos, pe.add(0.0D, EXEC_BODY_LO, 0.0D),
-                pe.add(0.0D, EXEC_BODY_HI, 0.0D)) >= EXEC_BODY_R;
+        return segmentSegmentDistance(from, pos, pe.addVector(0.0D, EXEC_BODY_LO, 0.0D),
+                pe.addVector(0.0D, EXEC_BODY_HI, 0.0D)) >= EXEC_BODY_R;
     }
 
     /**
@@ -486,13 +509,13 @@ public final class MercyCamera {
     private static boolean executorInView(MercyClient.Exec e, Vec3d pos) {
         double u = e.shots.unit;
         double r = TARGET_BODY_R * e.shots.targetWidth;
-        Vec3d lo = e.pl.add(0.0D, TARGET_BODY_LO * u, 0.0D);
-        Vec3d hi = e.pl.add(0.0D, TARGET_KNEEL_TOP * u, 0.0D);
+        Vec3d lo = e.pl.addVector(0.0D, TARGET_BODY_LO * u, 0.0D);
+        Vec3d hi = e.pl.addVector(0.0D, TARGET_KNEEL_TOP * u, 0.0D);
         for (int i = 0; i < 2; i++) {
-            Vec3d p = i == 0 ? e.pe.add(e.f.scale(EXEC_HEAD_F)).add(0.0D, EXEC_HEAD_U, 0.0D)
-                    : e.pe.add(e.f.scale(EXEC_CHEST_F)).add(0.0D, EXEC_CHEST_U, 0.0D);
+            Vec3d p = i == 0 ? e.pe.add(e.f.scale(EXEC_HEAD_F)).addVector(0.0D, EXEC_HEAD_U, 0.0D)
+                    : e.pe.add(e.f.scale(EXEC_CHEST_F)).addVector(0.0D, EXEC_CHEST_U, 0.0D);
             Vec3d d = p.subtract(pos);
-            double len = d.length();
+            double len = d.lengthVector();
             if (len <= EXEC_SKIP) {
                 return false;
             }
@@ -565,7 +588,7 @@ public final class MercyCamera {
 
     /** 在固定机位上叠推拉、绕、升降；注视点只按套路挪一个定值，不随时间动 */
     private static ShotPose moved(MercyClient.Exec e, ShotPose base, float[] m) {
-        Vec3d look = base.look().add(0.0D, -MercyCameraPath.lookDrop(e.variant) * e.shots.unit, 0.0D);
+        Vec3d look = base.look().addVector(0.0D, -MercyCameraPath.lookDrop(e.variant) * e.shots.unit, 0.0D);
         Vec3d pos = base.pos();
         float shift = MercyCameraPath.lookSide(e.variant);
         if (shift != 0.0F && e.shots.motion == MercyCameraPath.Motion.FULL) {
@@ -577,7 +600,7 @@ public final class MercyCamera {
             pos = swing(e, pos, look, side, -m[MercyCameraPath.ORBIT]);
         }
         if (m[MercyCameraPath.RISE] != 0.0F) {
-            pos = pos.add(0.0D, m[MercyCameraPath.RISE] * e.shots.unit, 0.0D);
+            pos = pos.addVector(0.0D, m[MercyCameraPath.RISE] * e.shots.unit, 0.0D);
         }
         if (m[MercyCameraPath.DOLLY] != 0.0F) {
             pos = look.add(pos.subtract(look).scale(1.0D - m[MercyCameraPath.DOLLY]));
@@ -621,7 +644,7 @@ public final class MercyCamera {
             e.shots.roll = MOVE[MercyCameraPath.ROLL];
             follow(e, t, raw, MOVE[MercyCameraPath.FOLLOW], MercyCameraPath.segment(e.variant, last, t));
         }
-        return new ShotPose(q.pos(), q.look().add(e.shots.fx, e.shots.fy, e.shots.fz), q.fov(), true);
+        return new ShotPose(q.pos(), q.look().addVector(e.shots.fx, e.shots.fy, e.shots.fz), q.fov(), true);
     }
 
     /**
@@ -710,7 +733,7 @@ public final class MercyCamera {
                         float x = i / (float) MercyCameraPath.ENTRY_SAMPLES;
                         Vec3d p = MercyCameraPath.entryArc(eye, eyeLook, pos, look, x);
                         if (blocked(mc, prev, p) || (i == MercyCameraPath.ENTRY_SAMPLES / 2
-                                && blocked(mc, eyeLook.lerp(look, x), p))) {
+                                && blocked(mc, lerp(eyeLook, look, x), p))) {
                             c.entryState = -1;
                         }
                         prev = p;
@@ -721,7 +744,7 @@ public final class MercyCamera {
                         c.entryState = -1;
                     }
                 } else {
-                    Vec3d mid = eye.lerp(pos, 0.5D);
+                    Vec3d mid = lerp(eye, pos, 0.5D);
                     if (blocked(mc, eye, pos) || blocked(mc, look, mid)) {
                         c.entryState = -1;
                     }
@@ -732,8 +755,21 @@ public final class MercyCamera {
     }
 
     private static boolean blocked(Minecraft mc, Vec3d a, Vec3d b) {
-        return mc.world.clip(new ClipContext(a, b, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player))
-                .getType() != RayTraceResult.Type.MISS;
+        return clip(mc.world, a, b) != null;
+    }
+
+    /**
+     * 1.12.2 没有 ClipContext：不认液体、跳过没有碰撞箱的方块（草、花），对上 1.20.1 的 VISUAL + Fluid.NONE。
+     * 没打中方块时是 null
+     */
+    @Nullable
+    static RayTraceResult clip(WorldClient level, Vec3d from, Vec3d to) {
+        RayTraceResult r = level.rayTraceBlocks(from, to, false, true, false);
+        return r != null && r.typeOfHit == RayTraceResult.Type.BLOCK ? r : null;
+    }
+
+    static Vec3d lerp(Vec3d a, Vec3d b, double t) {
+        return new Vec3d(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
     }
 
     /** 切宽镜头的过渡走到几成（已缓动）；不在这一段是 −1 */
@@ -767,13 +803,13 @@ public final class MercyCamera {
             c.wideState = 1;
             Minecraft mc = Minecraft.getMinecraft();
             if (mc.world != null && mc.player != null) {
-                Vec3d mid = from.pos().lerp(pos, 0.5D);
-                if (blocked(mc, from.pos(), pos) || blocked(mc, from.look().lerp(look, 0.5D), mid)) {
+                Vec3d mid = lerp(from.pos(), pos, 0.5D);
+                if (blocked(mc, from.pos(), pos) || blocked(mc, lerp(from.look(), look, 0.5D), mid)) {
                     c.wideState = -1;
                 }
             }
             for (int i = 1; i < 4 && c.wideState > 0; i++) {
-                if (!clearOfTarget(e, from.pos().lerp(pos, i / 4.0D))) {
+                if (!clearOfTarget(e, lerp(from.pos(), pos, i / 4.0D))) {
                     c.wideState = -1;
                 }
             }
@@ -811,14 +847,13 @@ public final class MercyCamera {
 
     /** 处决开始：不接管时（关了电影镜头、奴仆第三人称选项）当场切原版第三人称背后视角 */
     static void onBegin(MercyClient.Exec e) {
+        lockMouse();
         e.shots.cameraOn = EffectsDisplayConfig.mercyCamera();
         e.shots.motion = EffectsDisplayConfig.mercyCameraMotion();
         Entity t = e.target();
         if (t != null) {
-            EntityDimensions d = t.getType().getDimensions();
-            float k = t instanceof EntityLivingBase le ? le.getScale() : 1.0F;
-            e.shots.targetHeight = d.height * k;
-            e.shots.targetWidth = d.width * k;
+            e.shots.targetHeight = standingSize(t, true);
+            e.shots.targetWidth = standingSize(t, false);
             e.shots.unit = Mth.clamp(e.shots.targetHeight / REF_HEIGHT, 0.3D, 3.0D);
         }
         if ((e.cinematic && !e.shots.cameraOn) || (e.variant.thrall && EffectsDisplayConfig.thrallThirdPerson())) {
@@ -831,10 +866,10 @@ public final class MercyCamera {
             return;
         }
         Minecraft mc = Minecraft.getMinecraft();
-        e.shots.saved = mc.gameSettings.getCameraType();
+        e.shots.saved = mc.gameSettings.thirdPersonView;
         e.shots.switched = true;
-        if (e.shots.saved != CameraType.THIRD_PERSON_BACK) {
-            mc.gameSettings.setCameraType(CameraType.THIRD_PERSON_BACK);
+        if (e.shots.saved != 1) {
+            mc.gameSettings.thirdPersonView = 1;
         }
     }
 
@@ -845,8 +880,8 @@ public final class MercyCamera {
         }
         e.shots.switched = false;
         Minecraft mc = Minecraft.getMinecraft();
-        if (e.shots.saved != null && mc.gameSettings.getCameraType() != e.shots.saved) {
-            mc.gameSettings.setCameraType(e.shots.saved);
+        if (e.shots.saved >= 0 && mc.gameSettings.thirdPersonView != e.shots.saved) {
+            mc.gameSettings.thirdPersonView = e.shots.saved;
         }
     }
 
@@ -861,32 +896,38 @@ public final class MercyCamera {
         }
     }
 
-    /** 弧线进机位刚起步那几帧镜头还在处决者头里，不画他的头和帽子层 */
+    /**
+     * 弧线进机位刚起步那几帧镜头还在处决者头里，不画他的头和帽子层。
+     * 1.12.2：玩家渲染器在发 RenderPlayerEvent.Pre 之后才按皮肤设置重设各部件显隐，在那里藏会被冲掉，改在生物渲染事件里藏
+     */
     @SubscribeEvent(order = 1)
-    public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
+    public static void onRenderPlayerPre(RenderLivingEvent.Pre<?, ?> event) {
         showHead();
         MercyClient.Exec e = MercyClient.local();
         if (!arcEntryFrame || e == null || event.getEntity() != Minecraft.getMinecraft().player
-                || executorHead(e.pe, e).distanceToSqr(outX, outY, outZ) >= ENTRY_HIDE_HEAD * ENTRY_HIDE_HEAD) {
+                || executorHead(e.pe, e).squareDistanceTo(outX, outY, outZ) >= ENTRY_HIDE_HEAD * ENTRY_HIDE_HEAD) {
             return;
         }
-        ModelPlayer<AbstractClientPlayer> m = event.getRenderer().getModel();
-        hatWasVisible = m.hat.visible;
-        m.head.visible = false;
-        m.hat.visible = false;
+        ModelBase model = event.getRenderer().getMainModel();
+        if (!(model instanceof ModelPlayer m)) {
+            return;
+        }
+        hatWasVisible = m.bipedHeadwear.showModel;
+        m.bipedHead.showModel = false;
+        m.bipedHeadwear.showModel = false;
         hiddenHead = m;
     }
 
     @SubscribeEvent(order = 1)
-    public static void onRenderPlayerPost(RenderPlayerEvent.Post event) {
+    public static void onRenderPlayerPost(RenderLivingEvent.Post<?, ?> event) {
         showHead();
     }
 
     /** Pre 被别处取消时没有 Post，下一次渲染前也放回去 */
     private static void showHead() {
         if (hiddenHead != null) {
-            hiddenHead.head.visible = true;
-            hiddenHead.hat.visible = hatWasVisible;
+            hiddenHead.bipedHead.showModel = true;
+            hiddenHead.bipedHeadwear.showModel = hatWasVisible;
             hiddenHead = null;
         }
     }
@@ -907,10 +948,11 @@ public final class MercyCamera {
         }
         double a = pl.getEyeHeight() - MercyBodyRender.PIVOT;
         float f = BODY.flip * BODY.blend * Mth.DEG_TO_RAD;
-        float yaw = camera.rotationYaw;
+        float yaw = vanillaYaw;
         double r = yaw * Mth.DEG_TO_RAD;
         double fwd = a * Mth.sin(f);
-        Vec3d eye = camera.getPosition().add(-Math.sin(r) * fwd, a * (Mth.cos(f) - 1.0D), Math.cos(r) * fwd);
+        Vec3d eye = renderOrigin().addVector(-Math.sin(r) * fwd, pl.getEyeHeight() + a * (Mth.cos(f) - 1.0D),
+                Math.cos(r) * fwd);
         Vec3d d = e.anchor().subtract(eye);
         double along = -Math.sin(r) * d.x + Math.cos(r) * d.z;
         outX = eye.x;
@@ -924,11 +966,11 @@ public final class MercyCamera {
     // ==================== 给 Mixin 的入口 ====================
 
     /**
-     * {@code Camera#setup} 末尾调：要接管时算好这一帧的位置和朝向，返回 true，之后用 {@link #x()} 这几个取
+     * 每帧角度事件一开头调：要接管时算好这一帧的位置和朝向，返回 true，之后用 {@link #x()} 这几个取
      */
     public static boolean override(Camera camera) {
         MercyClient.Exec e = MercyClient.local();
-        if (camera != Minecraft.getMinecraft().entityRenderer.getMainCamera()) {
+        if (camera != Camera.main()) {
             return false;
         }
         arcEntryFrame = false;
@@ -938,7 +980,7 @@ public final class MercyCamera {
         if (devOrbitDist > 0.0F) {
             // 奴仆处决不切镜头、视角又被锁着朝向目标，要从侧面核对刀口就只能这样换机位（要先切到第三人称才画得出处决者）
             double a = devOrbitAngle * Mth.DEG_TO_RAD;
-            Vec3d look = e.pl.add(0.0D, devOrbitHeight, 0.0D);
+            Vec3d look = e.pl.addVector(0.0D, devOrbitHeight, 0.0D);
             Vec3d pos = look.add(e.f.scale(Math.cos(a) * devOrbitDist)).add(e.s.scale(Math.sin(a) * devOrbitDist));
             Vec3d n = look.subtract(pos).normalize();
             outX = pos.x;
@@ -968,7 +1010,7 @@ public final class MercyCamera {
             look = q.look();
         }
         Vec3d dir = look.subtract(pos);
-        double len = dir.length();
+        double len = dir.lengthVector();
         Vec3d n = len > 1.0E-4D ? dir.scale(1.0D / len) : new Vec3d(0.0D, 0.0D, 1.0D);
         if (s == Shot.CLOSEUP) {
             // 整段沿视线往前推 0.08 格
@@ -989,7 +1031,7 @@ public final class MercyCamera {
                     EntityPlayerSP pl = Minecraft.getMinecraft().player;
                     float pt = Minecraft.getMinecraft().getRenderPartialTicks();
                     fromPos = pl != null ? pl.getPositionEyes(pt) : pos;
-                    Vec3d view = pl != null ? pl.getViewVector(pt) : n;
+                    Vec3d view = pl != null ? pl.getLook(pt) : n;
                     double reach = look.distanceTo(fromPos);
                     if (entryArc(e)) {
                         // 弧线绕注视点转，起点的注视点放远一点，镜头起步时往侧面走得快，早点离开处决者自己的头
@@ -1016,10 +1058,10 @@ public final class MercyCamera {
             }
             if (x >= 0.0F && fromPos != null) {
                 arcEntryFrame = s != Shot.WIDE && entryArc(e);
-                pos = arcEntryFrame ? MercyCameraPath.entryArc(fromPos, fromLook, pos, look, x) : fromPos.lerp(pos, x);
-                look = fromLook.lerp(look, x);
+                pos = arcEntryFrame ? MercyCameraPath.entryArc(fromPos, fromLook, pos, look, x) : lerp(fromPos, pos, x);
+                look = lerp(fromLook, look, x);
                 dir = look.subtract(pos);
-                len = dir.length();
+                len = dir.lengthVector();
                 if (len > 1.0E-4D) {
                     n = dir.scale(1.0D / len);
                 }
@@ -1054,6 +1096,193 @@ public final class MercyCamera {
 
     public static float pitch() {
         return outPitch;
+    }
+
+    /**
+     * 1.12.2：原版在 orientCamera 里、转视角之前发 CameraSetup，这里最先跑：算好这一帧的机位，把偏航、俯仰换成机位的，
+     * 后面本模组的震动、甩镜和别的模组照 1.20.1 那样叠在机位朝向上。机位注入落空时就只做到这一步：只转不移
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST, order = Integer.MIN_VALUE)
+    public static void onCameraSetupFirst(ViewportEvent.ComputeCameraAngles event) {
+        relockView();
+        overrideFrame = false;
+        vanillaYaw = event.getYaw();
+        if (!override(event.getCamera())) {
+            return;
+        }
+        event.setYaw(outYaw);
+        event.setPitch(outPitch);
+        overrideFrame = true;
+        if (!orientHeadSeen && !warnedNoOrient) {
+            warnedNoOrient = true;
+            LogUtil.warn("Mercy camera: orientCamera hook is not active, the shot only turns and does not move");
+        }
+    }
+
+    /** MixinCameraMercy 在 orientCamera 开头调：记下转视角之前的视图矩阵（受伤、走路晃动和反胃扭曲都在里面） */
+    public static void orientBegin() {
+        orientHeadSeen = true;
+        overrideFrame = false;
+        preRead = MercyClient.local() != null;
+        if (preRead) {
+            readModelView(VIEW_PRE);
+        }
+    }
+
+    /** orientCamera 末尾调：这一帧接管了就把镜头挪到机位，转角度那一截（含震动、滚转）和开头那几样晃动原样留着 */
+    public static void orientEnd() {
+        if (!overrideFrame || !preRead) {
+            return;
+        }
+        overrideFrame = false;
+        readModelView(VIEW_TAIL);
+        Vec3d o = renderOrigin();
+        placeView(VIEW_PRE, VIEW_TAIL, Minecraft.getMinecraft().gameSettings.thirdPersonView == 2,
+                outX - o.x, outY - o.y, outZ - o.z, VIEW_OUT);
+        VIEW_BUF.clear();
+        VIEW_BUF.put(VIEW_OUT);
+        VIEW_BUF.flip();
+        GL11.glLoadMatrix(VIEW_BUF);
+    }
+
+    private static void readModelView(float[] into) {
+        VIEW_BUF.clear();
+        GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, VIEW_BUF);
+        VIEW_BUF.get(into, 0, 16);
+    }
+
+    /**
+     * 1.12.2 的视图矩阵在 orientCamera 末尾是：开头那份 · 第三人称后退 · 转角度 · 下移眼高。换成 开头那份 · 转角度 · 移到机位，
+     * {@code d} = 机位 − 渲染原点。矩阵按 GL 的列主序。转角度那一截直接取末尾那份的 3×3（第一人称和背后视角的后退只是平移），
+     * 正面视角多转的 180° 要去掉
+     */
+    static void placeView(float[] pre, float[] tail, boolean frontView, double dx, double dy, double dz, float[] out) {
+        System.arraycopy(tail, 0, out, 0, 16);
+        if (frontView) {
+            double[] inv = invert3(pre);
+            if (inv != null) {
+                // L = Lpre · Ry(180) · Lpre⁻¹ · Ltail，Ry(180) = diag(−1, 1, −1)
+                double[] a = new double[9];
+                for (int r = 0; r < 3; r++) {
+                    for (int c = 0; c < 3; c++) {
+                        double v = 0.0D;
+                        for (int k = 0; k < 3; k++) {
+                            v += inv[r * 3 + k] * tail[c * 4 + k];
+                        }
+                        a[r * 3 + c] = r == 1 ? v : -v;
+                    }
+                }
+                for (int r = 0; r < 3; r++) {
+                    for (int c = 0; c < 3; c++) {
+                        double v = 0.0D;
+                        for (int k = 0; k < 3; k++) {
+                            v += pre[k * 4 + r] * a[k * 3 + c];
+                        }
+                        out[c * 4 + r] = (float) v;
+                    }
+                }
+            }
+        }
+        for (int r = 0; r < 3; r++) {
+            out[12 + r] = (float) (pre[12 + r] - (out[r] * dx + out[4 + r] * dy + out[8 + r] * dz));
+        }
+    }
+
+    /** 列主序 4×4 左上 3×3 的逆，按行主序返回；奇异时 null */
+    @Nullable
+    private static double[] invert3(float[] m) {
+        double a = m[0], b = m[4], c = m[8];
+        double d = m[1], e = m[5], f = m[9];
+        double g = m[2], h = m[6], i = m[10];
+        double ca = e * i - f * h, cb = f * g - d * i, cc = d * h - e * g;
+        double det = a * ca + b * cb + c * cc;
+        if (Math.abs(det) < 1.0E-12D) {
+            return null;
+        }
+        double k = 1.0D / det;
+        return new double[]{
+                ca * k, (c * h - b * i) * k, (b * f - c * e) * k,
+                cb * k, (a * i - c * g) * k, (c * d - a * f) * k,
+                cc * k, (b * g - a * h) * k, (a * e - b * d) * k};
+    }
+
+    /** 镜头跟着的实体插值后的脚底：1.12.2 世界以它为原点画（和 {@code RenderManager.viewerPosX} 同一个算法） */
+    private static Vec3d renderOrigin() {
+        Minecraft mc = Minecraft.getMinecraft();
+        Entity v = mc.getRenderViewEntity();
+        if (v == null) {
+            return Vec3d.ZERO;
+        }
+        double pt = mc.getRenderPartialTicks();
+        return new Vec3d(v.lastTickPosX + (v.posX - v.lastTickPosX) * pt, v.lastTickPosY + (v.posY - v.lastTickPosY) * pt,
+                v.lastTickPosZ + (v.posZ - v.lastTickPosZ) * pt);
+    }
+
+    // ==================== 锁鼠标（1.12.2） ====================
+
+    /**
+     * 处决期间鼠标不转视角：换 mouseHelper 清位移和平滑镜头余量（交还那一刻也就不会甩）。
+     * 它被别的模组换过时退到每帧开头记下视角、鼠标转完再拧回去
+     */
+    private static void lockMouse() {
+        boolean ok = MouseLock.install(MercyClient::isActive);
+        if (!ok && !mouseFallback) {
+            LogUtil.warn("Mercy camera: mouseHelper is replaced by another mod, holding the view every frame instead");
+        }
+        mouseFallback = !ok;
+    }
+
+    // MercyClient 每帧开头会摆处决者的朝向，要在它之后记
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onRenderFrameHold(RenderFrameEvent.Pre event) {
+        mouseFallbackArmed = false;
+        EntityPlayerSP p = Minecraft.getMinecraft().player;
+        if (!mouseFallback || p == null || !MercyClient.isActive()) {
+            return;
+        }
+        lockYaw = p.rotationYaw;
+        lockPitch = p.rotationPitch;
+        lockYawO = p.prevRotationYaw;
+        lockPitchO = p.prevRotationPitch;
+        mouseFallbackArmed = true;
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onRenderFrameRelease(RenderFrameEvent.Post event) {
+        relockView();
+        mouseFallbackArmed = false;
+    }
+
+    private static void relockView() {
+        EntityPlayerSP p = Minecraft.getMinecraft().player;
+        if (!mouseFallbackArmed || p == null) {
+            return;
+        }
+        p.rotationYaw = lockYaw;
+        p.rotationPitch = lockPitch;
+        p.prevRotationYaw = lockYawO;
+        p.prevRotationPitch = lockPitchO;
+        MouseLock.clearSmoothing();
+    }
+
+    @Nullable
+    private static Field standHeight, standWidth;
+    private static boolean standLooked;
+
+    /** 1.12.2 没有 EntityDimensions：倒地的玄骸碰撞箱按比例压低过，这里要的是站姿尺寸（同 1.20.1 取实体类型的尺寸） */
+    private static float standingSize(Entity t, boolean height) {
+        if (t instanceof AbstractKuva) {
+            if (!standLooked) {
+                standLooked = true;
+                standHeight = Reflect.fieldOrNull(AbstractKuva.class, "standHeight", "standHeight");
+                standWidth = Reflect.fieldOrNull(AbstractKuva.class, "standWidth", "standWidth");
+            }
+            Field f = height ? standHeight : standWidth;
+            if (f != null && Reflect.get(f, t) instanceof Float v) {
+                return v;
+            }
+        }
+        return height ? t.height : t.width;
     }
 
     // ==================== 推镜、震动、甩镜 ====================
@@ -1177,8 +1406,7 @@ public final class MercyCamera {
     @SubscribeEvent(order = 1)
     public static void onComputeAngles(ViewportEvent.ComputeCameraAngles event) {
         MercyClient.Exec e = MercyClient.local();
-        if (e == null || e.handedBack
-                || event.getCamera() != Minecraft.getMinecraft().entityRenderer.getMainCamera()) {
+        if (e == null || e.handedBack || event.getCamera() != Camera.main()) {
             return;
         }
         long t = e.elapsed();
@@ -1195,7 +1423,7 @@ public final class MercyCamera {
         int[] stabs = stabTimes(e);
         float k = shakeScale(e);
         float yaw = 0.0F, pitch = 0.0F;
-        boolean firstPerson = Minecraft.getMinecraft().gameSettings.getCameraType().isFirstPerson();
+        boolean firstPerson = Minecraft.getMinecraft().gameSettings.thirdPersonView == 0;
         for (int i = 0; i < stabs.length; i++) {
             long d = raw - stabs[i];
             int seed = e.targetId * 31 + i * 7 + 11;
