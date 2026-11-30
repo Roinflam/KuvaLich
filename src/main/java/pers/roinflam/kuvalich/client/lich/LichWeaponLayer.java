@@ -2,22 +2,21 @@ package pers.roinflam.kuvalich.client.lich;
 
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.render.VertexConsumer;
-import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import pers.roinflam.kuvalich.mc112.math.Axis;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.RenderType;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.item.Item;
-import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType;
 import net.minecraft.item.ItemStack;
 import pers.roinflam.kuvalich.mc112.math.Quaternionf;
 import pers.roinflam.kuvalich.client.mercy.MercyCamera;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
-import software.bernie.geckolib3.geo.render.built.GeoBone;
-import software.bernie.geckolib3.renderers.geo.IGeoRenderer;
-import software.bernie.geckolib.renderer.layer.BlockAndItemGeoLayer;
-import software.bernie.geckolib.util.RenderUtils;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoBone;
+import pers.roinflam.kuvalich.mc112.geo.client.GeoRenderer;
+import pers.roinflam.kuvalich.mc112.geo.client.BlockAndItemGeoLayer;
+import pers.roinflam.kuvalich.mc112.geo.client.RenderUtils;
 
 /**
  * 玄骸手里的赤毒武器（只画出来，不真的装备，免得武器的攻击属性叠到怪身上）
@@ -94,7 +93,7 @@ public class LichWeaponLayer extends BlockAndItemGeoLayer<KuvaMasterEntity> {
     /** 绕刀柄转用的四元数（只在渲染线程用，免得每帧新建） */
     private static final Quaternionf ROLL = new Quaternionf();
 
-    public LichWeaponLayer(IGeoRenderer<KuvaMasterEntity> renderer) {
+    public LichWeaponLayer(GeoRenderer<KuvaMasterEntity> renderer) {
         super(renderer);
     }
 
@@ -104,8 +103,8 @@ public class LichWeaponLayer extends BlockAndItemGeoLayer<KuvaMasterEntity> {
     }
 
     @Override
-    protected ItemDisplayContext getTransformTypeForStack(GeoBone bone, ItemStack stack, KuvaMasterEntity animatable) {
-        return ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+    protected TransformType getTransformTypeForStack(GeoBone bone, ItemStack stack, KuvaMasterEntity animatable) {
+        return TransformType.THIRD_PERSON_RIGHT_HAND;
     }
 
     @Override
@@ -117,19 +116,19 @@ public class LichWeaponLayer extends BlockAndItemGeoLayer<KuvaMasterEntity> {
         }
         int index = animatable.getLichWeaponIndex();
         // 立绘本来空着手（档案空状态的剪影）就不换，免得胳膊没抬、手里却多出一把刀
-        ItemStack stack = stackOf(forceWeapon >= 0 && (animatable.getId() >= 0 || index >= 0) ? forceWeapon : index);
+        ItemStack stack = stackOf(forceWeapon >= 0 && (animatable.getEntityId() >= 0 || index >= 0) ? forceWeapon : index);
         if (stack == null) {
             return;
         }
-        if (animatable.getId() >= 0 && LichRenderState.alpha(animatable, partialTick) < 0.5F) {
+        if (animatable.getEntityId() >= 0 && LichRenderState.alpha(animatable, partialTick) < 0.5F) {
             return;
         }
-        if (MercyCamera.hidesTargetWeapon(animatable.getId())) {
+        if (MercyCamera.hidesTargetWeapon(animatable.getEntityId())) {
             return;
         }
         poseStack.pushPose();
         RenderUtils.translateToPivotPoint(poseStack, bone);
-        int mode = animatable.getId() >= 0 ? WORLD : LichPuppet.drawingBust() ? BUST : PORTRAIT;
+        int mode = animatable.getEntityId() >= 0 ? WORLD : LichPuppet.drawingBust() ? BUST : PORTRAIT;
         float[] hold = HOLD[mode];
         poseStack.translate(gripX, gripY, gripZ);
         // 转到原版手臂的坐标（y 朝手臂末端、-z 朝前），顺着看得见的前臂摆正
@@ -144,9 +143,8 @@ public class LichWeaponLayer extends BlockAndItemGeoLayer<KuvaMasterEntity> {
         poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.scale(scale, scale, scale);
-        Minecraft.getMinecraft().getRenderItem().renderStatic(animatable, stack,
-                ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, poseStack, bufferSource, animatable.level(),
-                packedLight, packedOverlay, animatable.getId());
+        // 1.12.2：原版物品只有 GL 画法，当场画掉，不进缓冲
+        BlockAndItemGeoLayer.renderItem(poseStack, stack, TransformType.THIRD_PERSON_RIGHT_HAND, animatable, packedLight);
         poseStack.popPose();
         // 物品可能换过缓冲，接着画剩下的骨骼前把实体自己的那份要回来
         bufferSource.getBuffer(renderType);
@@ -154,7 +152,7 @@ public class LichWeaponLayer extends BlockAndItemGeoLayer<KuvaMasterEntity> {
 
     /** 立绘（实体 id 为负）手里有武器：模型据此把拿武器的胳膊抬起来（{@link #PUPPET_ARM}、{@link #PUPPET_FOREARM}） */
     public static boolean puppetHoldsWeapon(KuvaMasterEntity entity) {
-        return entity.getId() < 0 && stackOf(entity.getLichWeaponIndex()) != null;
+        return entity.getEntityId() < 0 && stackOf(entity.getLichWeaponIndex()) != null;
     }
 
     /** 武器下标对应的物品；下标无效返回 null。每种武器只建一个物品堆，渲染时不分配 */

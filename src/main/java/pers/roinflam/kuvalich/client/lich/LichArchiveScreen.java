@@ -3,7 +3,6 @@ package pers.roinflam.kuvalich.client.lich;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import net.minecraft.util.text.TextFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
@@ -12,12 +11,16 @@ import net.minecraft.client.resources.I18n;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.text.MutableComponent;
 import net.minecraft.util.ResourceLocation;
-import pers.roinflam.kuvalich.mc112.gui.FormattedCharSequence;
+import pers.roinflam.kuvalich.mc112.text.FormattedCharSequence;
+import pers.roinflam.kuvalich.mc112.gui.Keys;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.item.ItemStack;
 import javax.annotation.Nullable;
-import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11;
+import pers.roinflam.kuvalich.mc112.render.GlPreset;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderGuiLayerEvent;
@@ -78,6 +81,8 @@ public class LichArchiveScreen extends Screen {
     private static final ResourceLocation SMOKE = KuvaIds.of(Reference.MOD_ID, "textures/gui/archive/smoke.png");
     private static final ResourceLocation BACKLIGHT = KuvaIds.of(Reference.MOD_ID,
             "textures/gui/archive/backlight.png");
+    /** 1.12.2 默认丢 α < 0.1，背光的软边会被切成硬边；1.20.1 的贴图着色器只丢全透明 */
+    private static final GlPreset SOFT_EDGE = GlPresets.spec().alphaFunc(GL11.GL_GREATER, 0.0F);
 
     /**
      * 整张档案往屏幕外推这么多；模型、物品、提示框都在这之上再往外推，跟着一起挪。
@@ -232,7 +237,7 @@ public class LichArchiveScreen extends Screen {
         }
         started = true;
         openClock = KuvaFxDirector.clockMs();
-        long real = Util.getMillis();
+        long real = millis();
         boolean reopen = real - lastCloseMs < QUICK_REOPEN_MS;
         quick = !EffectsDisplayConfig.archiveIntro() || reopen;
         if (demo == null) {
@@ -249,7 +254,7 @@ public class LichArchiveScreen extends Screen {
             onClose();
             return;
         }
-        long real = Util.getMillis();
+        long real = millis();
         if (demo == null && real >= nextRefreshMs) {
             nextRefreshMs = real + REFRESH_MS;
             ClientLichArchive.request();
@@ -258,7 +263,7 @@ public class LichArchiveScreen extends Screen {
 
     @Override
     public void removed() {
-        lastCloseMs = Util.getMillis();
+        lastCloseMs = millis();
         if (ambience != null) {
             ambience.fadeOut(300);
             ambience = null;
@@ -269,20 +274,29 @@ public class LichArchiveScreen extends Screen {
         }
     }
 
+    /** 1.20.1 {@code KeyMapping.matches}：只比键，不看冲突环境和修饰键；1.12.2 按键绑的是 LWJGL 键码 */
+    private static boolean archiveKey(int scanCode) {
+        return scanCode != 0 && KuvaKeyMappings.ARCHIVE.getKeyCode() == scanCode;
+    }
+
+    private static long millis() {
+        return Minecraft.getSystemTime();
+    }
+
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         // 「查看全部」开着时 Esc、档案键都只关它，档案留着
-        if (dossier.takenOpen && (keyCode == GLFW.GLFW_KEY_ESCAPE || KuvaKeyMappings.ARCHIVE.matches(keyCode, scanCode))) {
+        if (dossier.takenOpen && (keyCode == Keys.KEY_ESCAPE || archiveKey(scanCode))) {
             dossier.closeTaken();
             click();
             return true;
         }
-        if (dossier.rosterOpen && (keyCode == GLFW.GLFW_KEY_ESCAPE || KuvaKeyMappings.ARCHIVE.matches(keyCode, scanCode))) {
+        if (dossier.rosterOpen && (keyCode == Keys.KEY_ESCAPE || archiveKey(scanCode))) {
             dossier.closeRoster();
             click();
             return true;
         }
-        if (KuvaKeyMappings.ARCHIVE.matches(keyCode, scanCode)) {
+        if (archiveKey(scanCode)) {
             onClose();
             return true;
         }
@@ -492,7 +506,7 @@ public class LichArchiveScreen extends Screen {
         drawRight(g, f, mx, my, rx0, rx1, w, h, now, st, data, eFrame, lw);
         if (known) {
             // 被它拿走的东西：密语三角下面空 3 个字像素，到关闭提示上面 3 个字像素为止
-            float gap = dossier.u / (float) Minecraft.getMinecraft().getWindow().getGuiScale();
+            float gap = dossier.u / (float) Window.get().getGuiScale();
             dossier.drawTaken(g, f, mx, my, rx0, rx1, murmurBottom + 3.0F * gap, closeHintTop(h) - 3.0F * gap,
                     data, eBody);
             takeHover();
@@ -507,14 +521,14 @@ public class LichArchiveScreen extends Screen {
             // 字幕压在它腿上时被深度测试吃掉。先把排着的都画掉、清一次深度，字幕、名牌连同擦出动画一律压在模型上面；
             // 悬停提示框在这之后画，照样在最上层。跟模型多大、朝哪转都无关，不用去凑一个够高的 z
             g.flush();
-            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.IS_RUNNING_ON_MAC);
             drawSubtitle(g, f, w, h, now, st);
         }
         g.flush();
 
         // ---- 「查看全部」：盖在最上面，同样先清深度，模型、字幕都压不过它 ----
         if (dossier.takenOpen) {
-            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.IS_RUNNING_ON_MAC);
             hoverLines = null;
             hoverStack = ItemStack.EMPTY;
             hoverSlim = false;
@@ -524,7 +538,7 @@ public class LichArchiveScreen extends Screen {
             takeHover();
             g.flush();
         } else if (dossier.rosterOpen) {
-            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.IS_RUNNING_ON_MAC);
             hoverLines = null;
             hoverStack = ItemStack.EMPTY;
             hoverSlim = false;
@@ -538,9 +552,12 @@ public class LichArchiveScreen extends Screen {
         // ---- 悬停提示 ----
         if (!hoverStack.isEmpty() && hoverSlim) {
             // 包里去掉了这件的 NBT，原版提示框只剩种类和数量（附魔、内容物都没有），末尾说明一句，免得以为东西变了
-            List<Component> lines = new ArrayList<>(getTooltipFromItem(Minecraft.getMinecraft(), hoverStack));
+            List<Component> lines = new ArrayList<>();
+            for (String line : GuiGraphics.itemTooltipLines(Minecraft.getMinecraft(), hoverStack)) {
+                lines.add(Component.literal(line));
+            }
             lines.add(Component.translatable("kuvalich.archive.confiscated.slim").withStyle(TextFormatting.GRAY));
-            Services.client().renderItemTooltip(g, f, lines, hoverStack.getTooltipImage(), hoverStack, mx, my);
+            Services.client().renderItemTooltip(g, f, lines, hoverStack, mx, my);
         } else if (!hoverStack.isEmpty()) {
             g.renderTooltip(f, hoverStack, mx, my);
         } else if (hoverLines != null) {
@@ -564,7 +581,7 @@ public class LichArchiveScreen extends Screen {
      */
     private static float tsOf(int h, float frac) {
         float ts = SpacedText.round8(h * frac / 7.0F, 0.5F);
-        float crisp = (float) (2.0D / Minecraft.getMinecraft().getWindow().getGuiScale());
+        float crisp = (float) (2.0D / Window.get().getGuiScale());
         return Math.max(ts, crisp);
     }
 
@@ -586,8 +603,10 @@ public class LichArchiveScreen extends Screen {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, eFrame);
+            GlStateSnapshot soft = SOFT_EDGE.enter();
             g.blit(BACKLIGHT, Math.round(cx - bw * 0.5F), Math.round(h * 0.52F - bh * 0.5F), bw, bh, 0.0F, 0.0F,
                     128, 256, 128, 256);
+            soft.restore();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.disableBlend();
         }
@@ -688,17 +707,17 @@ public class LichArchiveScreen extends Screen {
         }
         int tier = LichTraits.unpackTier(stats.skills(), skill);
         String detail = switch (skill) {
-            case LichTraits.ADAPT -> I18n.get("kuvalich.archive.skill.adaptive", stats.adaptPct(), stats.adaptStacks(),
+            case LichTraits.ADAPT -> I18n.format("kuvalich.archive.skill.adaptive", stats.adaptPct(), stats.adaptStacks(),
                     num(LichTraits.ADAPT_DECAY_TICKS[tier] / 20.0D));
-            case LichTraits.FURY -> I18n.get("kuvalich.archive.skill.fury", pct1(stats.furyPermille()));
-            case LichTraits.REGEN -> I18n.get("kuvalich.archive.skill.regen", num(LichTraits.REGEN_SCALE[tier]));
-            case LichTraits.QUAKE -> I18n.get("kuvalich.archive.skill.quake", num(LichTraits.QUAKE_RADIUS[tier]),
+            case LichTraits.FURY -> I18n.format("kuvalich.archive.skill.fury", pct1(stats.furyPermille()));
+            case LichTraits.REGEN -> I18n.format("kuvalich.archive.skill.regen", num(LichTraits.REGEN_SCALE[tier]));
+            case LichTraits.QUAKE -> I18n.format("kuvalich.archive.skill.quake", num(LichTraits.QUAKE_RADIUS[tier]),
                     num(LichTraits.QUAKE_KNOCK[tier]));
-            default -> I18n.get("kuvalich.archive.skill.lifesteal",
+            default -> I18n.format("kuvalich.archive.skill.lifesteal",
                     (int) Math.round(LichTraits.LIFESTEAL_RATIO[tier] * 100.0D));
         };
         lines.add(Component.literal(varied
-                ? I18n.get("kuvalich.archive.skill.line", I18n.get("kuvalich.archive.tier." + tier), detail)
+                ? I18n.format("kuvalich.archive.skill.line", I18n.format("kuvalich.archive.tier." + tier), detail)
                 : detail));
         if (varied && tier == LichTraits.SIGNATURE) {
             if (skill == LichTraits.FURY) {
@@ -753,22 +772,32 @@ public class LichArchiveScreen extends Screen {
                 : String.format(Locale.ROOT, "%.1f", permille / 10.0F);
     }
 
+    /** 1.20.1 {@code ResourceLocation.tryParse}；1.12.2 的构造不校验字符，不会失败 */
+    @Nullable
+    private static ResourceLocation tryParse(String id) {
+        try {
+            return new ResourceLocation(id);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     static String biomeName(String id) {
-        ResourceLocation rl = ResourceLocation.tryParse(id);
+        ResourceLocation rl = tryParse(id);
         if (rl == null) {
             return id;
         }
         String key = "biome." + rl.getResourceDomain() + "." + rl.getResourcePath();
-        return I18n.exists(key) ? I18n.get(key) : rl.getResourcePath();
+        return I18n.hasKey(key) ? I18n.format(key) : rl.getResourcePath();
     }
 
     static String dimName(String id) {
-        ResourceLocation rl = ResourceLocation.tryParse(id);
+        ResourceLocation rl = tryParse(id);
         if (rl == null) {
             return id;
         }
         String key = "kuvalich.dim." + rl.getResourceDomain() + "." + rl.getResourcePath();
-        return I18n.exists(key) ? I18n.get(key) : rl.getResourcePath();
+        return I18n.hasKey(key) ? I18n.format(key) : rl.getResourcePath();
     }
 
     // ---------- 右栏 ----------
@@ -792,12 +821,12 @@ public class LichArchiveScreen extends Screen {
         }
 
         // 当前安魂卡
-        textFit(g, f, I18n.get("kuvalich.archive.cards"), x0, h * 0.085F, tsS, FxPalette.ASH, a, span);
+        textFit(g, f, I18n.format("kuvalich.archive.cards"), x0, h * 0.085F, tsS, FxPalette.ASH, a, span);
         float cardY = Math.max(h * 0.140F, h * 0.085F + 9.0F * tsS + sigil * 0.5F + Math.max(2.0F, sigil * 0.3F));
         if (data == null) {
             textFit(g, f, unknown(), x0, cardY - 3.5F * tsS, tsS, FxPalette.ASH, a, span);
         } else if (allEmpty(data.cards())) {
-            textFit(g, f, I18n.get("kuvalich.archive.cards.none"), x0, cardY - 3.5F * tsS, tsS, FxPalette.TEXT_MID,
+            textFit(g, f, I18n.format("kuvalich.archive.cards.none"), x0, cardY - 3.5F * tsS, tsS, FxPalette.TEXT_MID,
                     0.7F * a, span);
         } else {
             drawCards(g, mx, my, col, cardY, w, h, data.cards(), sigil, a, lw);
@@ -805,12 +834,12 @@ public class LichArchiveScreen extends Screen {
 
         // 处决记录：第一行从标题底下排起，符号放大（小窗口）时跟着往下让，不压标题
         float attemptsY = h * 0.215F;
-        textFit(g, f, I18n.get("kuvalich.archive.attempts"), x0, attemptsY, tsS, FxPalette.ASH, a, span);
+        textFit(g, f, I18n.format("kuvalich.archive.attempts"), x0, attemptsY, tsS, FxPalette.ASH, a, span);
         float rowY0 = attemptsY + 9.0F * tsS + sigil * 0.5F + Math.max(2.0F, sigil * 0.3F);
         if (data == null) {
             textFit(g, f, unknown(), x0, rowY0 - 3.5F * tsS, tsS, FxPalette.ASH, a, span);
         } else if (data.attempts().length == 0) {
-            textFit(g, f, I18n.get("kuvalich.archive.attempts.none"), x0, rowY0 - 3.5F * tsS, tsS,
+            textFit(g, f, I18n.format("kuvalich.archive.attempts.none"), x0, rowY0 - 3.5F * tsS, tsS,
                     FxPalette.TEXT_MID, 0.7F * a, span);
         } else {
             drawAttempts(g, f, mx, my, x0, x1, col, h, rowY0, data.attempts(), sigil, a, tsS, lw);
@@ -818,7 +847,7 @@ public class LichArchiveScreen extends Screen {
 
         // 已揭示的密语
         float my0 = h * 0.642F;
-        textFit(g, f, I18n.get("kuvalich.archive.murmurs"), x0, my0, tsS, FxPalette.ASH, a, span);
+        textFit(g, f, I18n.format("kuvalich.archive.murmurs"), x0, my0, tsS, FxPalette.ASH, a, span);
         GuiShapes.begin(g);
         float hlY = my0 + 9.0F * tsS + 1.0F;
         GuiShapes.hairline(g, x0, hlY, x0 + Math.min(span, w * 0.15F), hlY, lw,
@@ -1019,14 +1048,14 @@ public class LichArchiveScreen extends Screen {
         }
         float tsS = tsOf(h, 0.016F);
         float y = closeHintTop(h);
-        String close = I18n.get("kuvalich.archive.close", KuvaKeyMappings.ARCHIVE.getTranslatedKeyMessage().getString());
+        String close = I18n.format("kuvalich.archive.close", KuvaKeyMappings.ARCHIVE.getDisplayName());
         float closeR = width * 0.930F;
         float closeW = text(g, f, close, closeR, y, tsS, FxPalette.ASH, a, 0.0F, 1);
         if (data == null || data.inboxCount() <= 0) {
             return;
         }
         // 截断会把件数截掉。原位放不下就贴着关闭提示往左让，左栏右边线挡住了再退成只写件数
-        String full = I18n.get("kuvalich.archive.inbox", data.inboxCount());
+        String full = I18n.format("kuvalich.archive.inbox", data.inboxCount());
         float gapS = 8.0F * tsS;
         float right = closeR - closeW - gapS;
         float fullW = f.width(full) * tsS;
@@ -1071,22 +1100,22 @@ public class LichArchiveScreen extends Screen {
 
     static String statusLine(LichStatePacket st) {
         String s = switch (st.state) {
-            case STALKING, DEPARTING -> I18n.get("kuvalich.archive.status.stalking",
-                    I18n.get(RageTier.values()[Mth.clamp(st.tier, 0, RageTier.values().length - 1)].langKey()));
-            case COOLDOWN -> I18n.get("kuvalich.archive.status.cooldown", Math.max(1, (st.cooldownSec + 59) / 60));
+            case STALKING, DEPARTING -> I18n.format("kuvalich.archive.status.stalking",
+                    I18n.format(RageTier.values()[Mth.clamp(st.tier, 0, RageTier.values().length - 1)].langKey()));
+            case COOLDOWN -> I18n.format("kuvalich.archive.status.cooldown", Math.max(1, (st.cooldownSec + 59) / 60));
             case INCOMING -> switch (st.waitReason) {
-                case DIMENSION -> I18n.get("kuvalich.archive.status.wait.dimension");
-                case PEACEFUL -> I18n.get("kuvalich.archive.status.wait.peaceful");
-                case CREATIVE -> I18n.get("kuvalich.archive.status.wait.creative");
-                case BUSY, GRACE -> I18n.get("kuvalich.archive.status.wait.busy");
-                default -> I18n.get("kuvalich.archive.status.incoming");
+                case DIMENSION -> I18n.format("kuvalich.archive.status.wait.dimension");
+                case PEACEFUL -> I18n.format("kuvalich.archive.status.wait.peaceful");
+                case CREATIVE -> I18n.format("kuvalich.archive.status.wait.creative");
+                case BUSY, GRACE -> I18n.format("kuvalich.archive.status.wait.busy");
+                default -> I18n.format("kuvalich.archive.status.incoming");
             };
-            case ARRIVING, PRESENT -> I18n.get("kuvalich.archive.status.present");
-            case DOWNED -> I18n.get("kuvalich.archive.status.downed");
-            default -> I18n.get("kuvalich.archive.status.unborn");
+            case ARRIVING, PRESENT -> I18n.format("kuvalich.archive.status.present");
+            case DOWNED -> I18n.format("kuvalich.archive.status.downed");
+            default -> I18n.format("kuvalich.archive.status.unborn");
         };
         if (st.paused) {
-            s = s + " · " + I18n.get("kuvalich.archive.status.paused");
+            s = s + " · " + I18n.format("kuvalich.archive.status.paused");
         }
         return s;
     }
@@ -1103,7 +1132,7 @@ public class LichArchiveScreen extends Screen {
         float ts = tsOf(h, 0.018F);
         if (subtitleLines == null) {
             // 最宽 0.4 屏宽，也不碰到左栏的右边线和中右分栏线（中线两边对称，各留 8 字像素）
-            float gs = (float) Minecraft.getMinecraft().getWindow().getGuiScale();
+            float gs = (float) Window.get().getGuiScale();
             float cx = stageCx(w, h);
             float room = 2.0F * Math.min(cx - dossier.leftEdgeGui(), w * 0.75F - cx) - 16.0F * dossier.u / gs;
             int maxW = Math.max(40, Math.round(Math.min(w * 0.40F, room) / ts));
@@ -1178,7 +1207,7 @@ public class LichArchiveScreen extends Screen {
     }
 
     static String unknown() {
-        return I18n.get("kuvalich.archive.unknown");
+        return I18n.format("kuvalich.archive.unknown");
     }
 
     static String upper(String s) {
@@ -1328,8 +1357,8 @@ public class LichArchiveScreen extends Screen {
 
         @SubscribeEvent(order = 1)
         public static void onOverlay(RenderGuiLayerEvent.Pre event) {
-            if (Minecraft.getMinecraft().screen instanceof LichArchiveScreen
-                    || Minecraft.getMinecraft().screen instanceof ArchivePageScreen<?>) {
+            if (Minecraft.getMinecraft().currentScreen instanceof LichArchiveScreen
+                    || Minecraft.getMinecraft().currentScreen instanceof ArchivePageScreen<?>) {
                 event.setCanceled(true);
             }
         }

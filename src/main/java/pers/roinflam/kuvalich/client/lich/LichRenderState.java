@@ -127,7 +127,7 @@ public final class LichRenderState {
 
     /** 此刻的透明度 0~1，1 = 完全显形 */
     public static float alpha(Entity entity, float partialTick) {
-        int id = entity.getId();
+        int id = entity.getEntityId();
         if (id < 0) {
             return 1.0F;
         }
@@ -157,8 +157,8 @@ public final class LichRenderState {
 
     @SubscribeEvent(order = 7)
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
-        if (event.getLevel().isClientSide()) {
-            STATES.remove(event.getEntity().getId());
+        if (event.getLevel().isRemote) {
+            STATES.remove(event.getEntity().getEntityId());
         }
     }
 

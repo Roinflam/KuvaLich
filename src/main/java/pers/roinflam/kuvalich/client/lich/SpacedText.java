@@ -3,8 +3,8 @@ package pers.roinflam.kuvalich.client.lich;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.LightTexture;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
 
 import java.util.LinkedHashMap;

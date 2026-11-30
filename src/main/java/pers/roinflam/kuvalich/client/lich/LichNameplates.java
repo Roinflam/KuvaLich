@@ -11,19 +11,27 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.LightTexture;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
 import pers.roinflam.kuvalich.mc112.math.Vector4f;
+import pers.roinflam.kuvalich.mc112.math.Quaternionf;
+import pers.roinflam.kuvalich.mc112.gui.Window;
+import pers.roinflam.kuvalich.mc112.render.Camera;
+import pers.roinflam.kuvalich.mc112.render.GlPreset;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
+import pers.roinflam.kuvalich.mc112.util.Reflect;
+import net.minecraft.client.renderer.ActiveRenderInfo;
+import net.minecraft.util.math.Vec3d;
+import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
-import pers.roinflam.kuvalich.bus.EventStage;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderFrameEvent;
-import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.gui.requiem.GuiShapes;
@@ -34,6 +42,9 @@ import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
 import pers.roinflam.kuvalich.mercy.MercyState;
 
+import javax.annotation.Nullable;
+import java.lang.reflect.Field;
+import java.nio.FloatBuffer;
 import java.util.Arrays;
 
 /**
@@ -162,6 +173,9 @@ public final class LichNameplates {
     private static long frameNo;
     /** 这一帧主镜头的投影；光影的阴影那一遍也会画实体，投影对不上的那一遍不记框、不改透明度 */
     private static final Matrix4f MAIN_PROJ = new Matrix4f();
+    @Nullable
+    private static FloatBuffer mainProjBuf;
+    private static boolean mainProjLooked;
 
     private static final Int2ObjectOpenHashMap<Plate> PLATES = new Int2ObjectOpenHashMap<>();
     private static long lastPruneMs;
@@ -186,7 +200,7 @@ public final class LichNameplates {
     public static boolean render(AbstractKuva entity, PoseStack poseStack, MultiBufferSource buffer, int packedLight,
                                  float partialTick, float headDrop) {
         notePoseTop(entity, headDrop);
-        if (!EffectsDisplayConfig.lichNameplates() || LichPuppet.isPuppet(entity) || entity.getId() < 0
+        if (!EffectsDisplayConfig.lichNameplates() || LichPuppet.isPuppet(entity) || entity.getEntityId() < 0
                 || entity.hasCustomName() || !entity.isEntityAlive()) {
             return false;
         }
@@ -198,25 +212,32 @@ public final class LichNameplates {
         Minecraft mc = Minecraft.getMinecraft();
         EntityPlayerSP player = mc.player;
         // 奴仆处决是第一人称，飞跃下刺时镜头就在它头顶，名牌会糊满整屏
-        if (player == null || mc.gameSettings.hideGui || MercyClient.isCinematic()
-                || MercyClient.isLocalTarget(entity.getId()) || entity.isInvisibleTo(player)) {
+        if (player == null || mc.gameSettings.hideGUI || MercyClient.isCinematic()
+                || MercyClient.isLocalTarget(entity.getEntityId()) || entity.isInvisibleToPlayer(player)) {
             return false;
         }
         float fade = LichRenderState.alpha(entity, partialTick);
         if (fade <= 0.02F) {
             return false;
         }
-        double dist = Math.sqrt(mc.getRenderManager().distanceToSqr(entity));
+        Vec3d cam = Camera.main().getPosition();
+        double dist = Math.sqrt(entity.getDistanceSq(cam.x, cam.y, cam.z));
         long now = KuvaFxDirector.clockMs();
         prune(now);
         float height = plateHeight(entity, headDrop);
-        if (entity instanceof KuvaMasterEntity lich) {
-            return renderLich(lich, poseStack, buffer, dist, fade, now, mc, player, height);
+        // 1.12.2：字当场画，这时实体光照、光照贴图还开着；淡到 0.1 以下的字也要画出来
+        GlStateSnapshot gl = TEXT_STATE.enter();
+        try {
+            if (entity instanceof KuvaMasterEntity lich) {
+                return renderLich(lich, poseStack, buffer, dist, fade, now, mc, player, height);
+            }
+            if (entity instanceof KuvaSlaveEntity) {
+                return renderThrall(entity, poseStack, buffer, dist, fade, now, mc, player, height);
+            }
+            return false;
+        } finally {
+            gl.restore();
         }
-        if (entity instanceof KuvaSlaveEntity) {
-            return renderThrall(entity, poseStack, buffer, dist, fade, now, mc, player, height);
-        }
-        return false;
     }
 
     // ==================== 玄骸 ====================
@@ -227,14 +248,14 @@ public final class LichNameplates {
         if (!lich.isOwned() && !ally || dist > LICH_RANGE) {
             return false;
         }
-        Plate p = plateOf(lich.getId(), now);
+        Plate p = plateOf(lich.getEntityId(), now);
         if (!lineOfSight(p, player, lich, now)) {
             return false;
         }
         boolean mine = (ally ? lich.isAllyOf(player) : lich.isOwner(player)) && !ArchiveDevTools.forceOtherView;
         String name = lich.getLichName();
         String owner = mine ? "" : lich.getOwnerName();
-        String lang = mc.gameSettings.languageCode;
+        String lang = mc.gameSettings.language;
         if (!name.equals(p.source) || !owner.equals(p.source2) || !lang.equals(p.lang) || p.line1.isEmpty()) {
             p.source = name;
             p.source2 = owner;
@@ -257,7 +278,7 @@ public final class LichNameplates {
         if (a <= 0.02F) {
             return false;
         }
-        Font font = mc.font;
+        Font font = Font.get();
         float w1 = SpacedText.width(font, p.line1, SPACING);
         // 有第二行时整块往上挪一行，第二行贴着原来的位置
         float y1 = p.line2.isEmpty() ? 0.0F : -9.0F;
@@ -265,7 +286,7 @@ public final class LichNameplates {
         if (project(ps, mc, anchor, LICH_SCALE)) {
             a *= bossBarFade(mc, w1 * 0.5F, -y1);
             // 第二行比第一行矮四分之一、往下错开一行，下沿和只有一行时差不多
-            a *= crowdFade(p, lich.getId(), dist, w1 * 0.5F, -y1, p.line2.isEmpty() ? 9.0F : 8.0F,
+            a *= crowdFade(p, lich.getEntityId(), dist, w1 * 0.5F, -y1, p.line2.isEmpty() ? 9.0F : 8.0F,
                     lich.width * 0.5F / LICH_SCALE, screenY(ps, mc, height), screenY(ps, mc, 0.0F), a, now);
         }
         if (a <= 0.02F) {
@@ -273,7 +294,7 @@ public final class LichNameplates {
         }
         ps.pushPose();
         ps.translate(0.0F, anchor, 0.0F);
-        ps.mulPose(mc.getRenderManager().cameraOrientation());
+        ps.mulPose(cameraOrientation());
         ps.scale(-LICH_SCALE, -LICH_SCALE, LICH_SCALE);
         shadowedLine(ps, buffer, font, p.line1, -w1 * 0.5F, y1, ally ? FxPalette.ALLY : FxPalette.KUVA_PALE,
                 0.95F * a, Font.DisplayMode.NORMAL);
@@ -309,11 +330,11 @@ public final class LichNameplates {
         if (dist > THRALL_RANGE) {
             return false;
         }
-        Plate p = plateOf(thrall.getId(), now);
+        Plate p = plateOf(thrall.getEntityId(), now);
         // 幼体还不属于哪只玄骸，只写「赤毒幼体」
         boolean larvling = thrall instanceof KuvaLarvlingEntity;
         String lichName = larvling ? "" : ClientLichState.nameUpper();
-        String lang = mc.gameSettings.languageCode;
+        String lang = mc.gameSettings.language;
         if (!lichName.equals(p.source) || !lang.equals(p.lang) || p.line1.isEmpty()) {
             p.source = lichName;
             p.lang = lang;
@@ -333,12 +354,12 @@ public final class LichNameplates {
             return false;
         }
         Font.DisplayMode mode = visible ? Font.DisplayMode.NORMAL : Font.DisplayMode.SEE_THROUGH;
-        Font font = mc.font;
+        Font font = Font.get();
         float top = height + THRALL_ABOVE_HEAD;
         float w = SpacedText.width(font, p.line1, SPACING);
         if (project(ps, mc, top, THRALL_SCALE)) {
             a *= bossBarFade(mc, w * 0.5F, 0.0F);
-            a *= crowdFade(p, thrall.getId(), dist, w * 0.5F, 0.0F, 9.0F,
+            a *= crowdFade(p, thrall.getEntityId(), dist, w * 0.5F, 0.0F, 9.0F,
                     thrall.width * 0.5F / THRALL_SCALE, screenY(ps, mc, height), screenY(ps, mc, 0.0F), a, now);
         }
         if (a <= 0.02F) {
@@ -346,7 +367,7 @@ public final class LichNameplates {
         }
         ps.pushPose();
         ps.translate(0.0F, top, 0.0F);
-        ps.mulPose(mc.getRenderManager().cameraOrientation());
+        ps.mulPose(cameraOrientation());
         ps.scale(-THRALL_SCALE, -THRALL_SCALE, THRALL_SCALE);
         shadowedLine(ps, buffer, font, p.line1, -w * 0.5F, 0.0F, FxPalette.BONE, a, mode);
         ps.popPose();
@@ -356,6 +377,13 @@ public final class LichNameplates {
     // ==================== 小工具 ====================
 
     private static final Matrix4f PROJ_POSE = new Matrix4f();
+    private static final Matrix4f VIEW_PROJ = new Matrix4f();
+    private static final Quaternionf ORIENT = new Quaternionf();
+    private static final GlPreset TEXT_STATE = GlPresets.spec().lighting(false).lightmap(false)
+            .alphaFunc(GL11.GL_GREATER, 0.0F);
+    @Nullable
+    private static Field standHeight;
+    private static boolean standHeightLooked;
     private static final Vector4f CLIP = new Vector4f();
 
     /** {@link #project} 的结果：名牌锚点在屏幕上的位置（GUI 像素）、一个字体像素此刻占多少 GUI 像素 */
@@ -373,21 +401,36 @@ public final class LichNameplates {
         ps.pushPose();
         ps.translate(0.0F, lift, 0.0F);
         Matrix4f proj = RenderSystem.getProjectionMatrix();
-        PROJ_POSE.set(proj).mul(ps.last().pose());
+        PROJ_POSE.set(viewProj()).mul(ps.last().pose());
         ps.popPose();
         CLIP.set(0.0F, 0.0F, 0.0F, 1.0F).mul(PROJ_POSE);
         if (CLIP.w <= 0.05F) {
             return false;
         }
-        float gw = mc.getWindow().getGuiScaledWidth();
-        float gh = mc.getWindow().getGuiScaledHeight();
+        float gw = Window.get().getGuiScaledWidth();
+        float gh = Window.get().getGuiScaledHeight();
         projX = (CLIP.x / CLIP.w * 0.5F + 0.5F) * gw;
         projY = (0.5F - CLIP.y / CLIP.w * 0.5F) * gh;
         projUnit = scale * 0.5F * gh * proj.m11() / CLIP.w;
         // 只比视角和画幅：光影可能给主镜头的投影加一点抖动；阴影那一遍是正交投影（m33 = 1），一比就分得开
-        projMain = proj.m33() == 0.0F && Math.abs(proj.m11() - MAIN_PROJ.m11()) < 1.0E-3F
-                && Math.abs(proj.m00() - MAIN_PROJ.m00()) < 1.0E-3F;
+        Matrix4f main = mainProj();
+        projMain = proj.m33() == 0.0F && Math.abs(proj.m11() - main.m11()) < 1.0E-3F
+                && Math.abs(proj.m00() - main.m00()) < 1.0E-3F;
         return true;
+    }
+
+    /**
+     * 1.12.2：实体这一遍的姿势矩阵只从镜头所在的渲染原点平移到脚底，镜头的转动和眼高留在 GL 的模型视图里，
+     * 投到屏幕要把它也乘上
+     */
+    private static Matrix4f viewProj() {
+        return VIEW_PROJ.set(RenderSystem.getProjectionMatrix()).mul(RenderSystem.getModelViewMatrix());
+    }
+
+    /** 1.20.1 {@code EntityRenderDispatcher.cameraOrientation()}：{@code rotationYXZ(-yRot, xRot, 0)} */
+    private static Quaternionf cameraOrientation() {
+        Camera cam = Camera.main();
+        return ORIENT.rotationY(-cam.getYRot() * Mth.DEG_TO_RAD).rotateX(cam.getXRot() * Mth.DEG_TO_RAD);
     }
 
     /**
@@ -403,7 +446,7 @@ public final class LichNameplates {
         if (bottom <= 0) {
             return 1.0F;
         }
-        float gw = mc.getWindow().getGuiScaledWidth();
+        float gw = Window.get().getGuiScaledWidth();
         float unit = projUnit;
         float span = Math.max(BOSS_FADE_MIN_SPAN, 9.0F * unit);
         float band = Math.max(BOSS_BAND_MIN_HALF, BOSS_BAND_HALF_OF_WIDTH * gw);
@@ -416,8 +459,8 @@ public final class LichNameplates {
 
     /** 脚底往上 {@code lift} 格那一点投到屏幕上的 y（GUI 像素）；在镜头后面时当作屏幕最下沿 */
     private static float screenY(PoseStack ps, Minecraft mc, float lift) {
-        CLIP_Y.set(0.0F, lift, 0.0F, 1.0F).mul(ps.last().pose()).mul(RenderSystem.getProjectionMatrix());
-        float gh = mc.getWindow().getGuiScaledHeight();
+        CLIP_Y.set(0.0F, lift, 0.0F, 1.0F).mul(ps.last().pose()).mul(viewProj());
+        float gh = Window.get().getGuiScaledHeight();
         return CLIP_Y.w <= 0.05F ? gh : (0.5F - CLIP_Y.y / CLIP_Y.w * 0.5F) * gh;
     }
 
@@ -586,12 +629,17 @@ public final class LichNameplates {
         resolve();
     }
 
-    /** 记下这一帧主镜头的投影（实体在实心方块之后画），用来认出光影阴影那一遍 */
-    @SubscribeEvent(order = 5, stage = EventStage.AFTER_SOLID_BLOCKS)
-    public static void onRenderStage(RenderLevelStageEvent event) {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS) {
-            MAIN_PROJ.set(event.getProjectionMatrix());
+    /**
+     * 这一帧主镜头的投影，用来认出光影阴影那一遍。1.12.2 在实体之前没有世界阶段事件，取原版每帧摆好镜头后
+     * 存进 {@code ActiveRenderInfo.PROJECTION} 的那份
+     */
+    private static Matrix4f mainProj() {
+        if (!mainProjLooked) {
+            mainProjLooked = true;
+            Field f = Reflect.fieldOrNull(ActiveRenderInfo.class, "PROJECTION", "field_178813_c");
+            mainProjBuf = f == null ? null : Reflect.get(f, null);
         }
+        return mainProjBuf == null ? MAIN_PROJ : MAIN_PROJ.set(mainProjBuf);
     }
 
     /**
@@ -610,9 +658,33 @@ public final class LichNameplates {
     /** 站着时头顶离脚底多高（格）：奴仆按模型（见 {@link #THRALL_HEAD_TOP}），其余按碰撞箱 */
     private static float standingTop(AbstractKuva e) {
         if (e instanceof KuvaSlaveEntity && !(e instanceof KuvaLarvlingEntity)) {
-            return THRALL_HEAD_TOP * e.getScale();
+            return THRALL_HEAD_TOP * scaleOf(e);
         }
-        return e.getType().getDimensions().height * e.getScale();
+        return typeHeight(e) * scaleOf(e);
+    }
+
+    /** 1.20.1 {@code LivingEntity.getScale()} */
+    private static float scaleOf(AbstractKuva e) {
+        return e.isChild() ? 0.5F : 1.0F;
+    }
+
+    /**
+     * 实体类型登记的站姿高度（1.20.1 {@code getType().getDimensions().height}）。1.12.2 没有实体类型尺寸，
+     * 站姿高度只存在 {@code AbstractKuva} 的私有字段里；读不到时退回当前碰撞箱高度
+     */
+    private static float typeHeight(AbstractKuva e) {
+        if (!standHeightLooked) {
+            standHeightLooked = true;
+            standHeight = Reflect.fieldOrNull(AbstractKuva.class, "standHeight", "standHeight");
+        }
+        if (standHeight != null) {
+            try {
+                return standHeight.getFloat(e);
+            } catch (IllegalAccessException ignored) {
+                standHeight = null;
+            }
+        }
+        return e.height;
     }
 
     /**
@@ -620,16 +692,16 @@ public final class LichNameplates {
      * （开发命令对没倒地的目标直接演时，同步状态一直是 NONE，动画却在跪、躺）
      */
     private static boolean posed(AbstractKuva e) {
-        return e.getMercyState() != MercyState.NONE || MercyClient.elapsedMs(e.getId()) >= 0L;
+        return e.getMercyState() != MercyState.NONE || MercyClient.elapsedMs(e.getEntityId()) >= 0L;
     }
 
     private static void notePoseTop(AbstractKuva e, float headDrop) {
-        if (e.getId() < 0 || !posed(e)) {
+        if (e.getEntityId() < 0 || !posed(e)) {
             return;
         }
         long now = KuvaFxDirector.clockMs();
-        POSE_TOP.put(e.getId(), plateHeight(e, headDrop));
-        POSE_TOP_AT.put(e.getId(), now);
+        POSE_TOP.put(e.getEntityId(), plateHeight(e, headDrop));
+        POSE_TOP_AT.put(e.getEntityId(), now);
         // 名牌选项关着时下面画名牌那条路走不到，清理也在这里顺带做
         prune(now);
     }
@@ -638,7 +710,7 @@ public final class LichNameplates {
      * 倒地、处决里的实体此刻头顶的高度（离脚底，格）：这一帧画过本体就按模型实际的姿势，否则按碰撞箱
      */
     public static double poseTop(AbstractKuva e) {
-        int id = e.getId();
+        int id = e.getEntityId();
         long at = POSE_TOP_AT.getOrDefault(id, Long.MIN_VALUE);
         if (at != Long.MIN_VALUE && KuvaFxDirector.clockMs() - at <= POSE_TOP_STALE_MS) {
             return POSE_TOP.get(id);
@@ -653,7 +725,7 @@ public final class LichNameplates {
     public static double plateTopAboveHead(AbstractKuva e) {
         Minecraft mc = Minecraft.getMinecraft();
         EntityPlayerSP player = mc.player;
-        if (player == null || mc.gameSettings.hideGui || !EffectsDisplayConfig.lichNameplates()
+        if (player == null || mc.gameSettings.hideGUI || !EffectsDisplayConfig.lichNameplates()
                 || e.hasCustomName() || LichPuppet.isPuppet(e)) {
             return 0.0D;
         }

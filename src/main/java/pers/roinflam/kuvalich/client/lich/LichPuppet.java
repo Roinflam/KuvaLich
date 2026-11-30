@@ -1,18 +1,22 @@
 package pers.roinflam.kuvalich.client.lich;
 
+import net.minecraft.client.renderer.GLAllocation;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
+import org.lwjgl.opengl.GL11;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
-import com.mojang.math.Axis;
-import net.minecraft.Util;
+import pers.roinflam.kuvalich.mc112.math.Axis;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import pers.roinflam.kuvalich.mc112.render.LightTexture;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 import javax.annotation.Nullable;
+import java.nio.FloatBuffer;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
 import pers.roinflam.kuvalich.mc112.math.Vector3f;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
@@ -21,7 +25,6 @@ import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.client.renderer.KuvaMasterRenderer;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
-import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import com.github.bsideup.jabel.Desugar;
 
@@ -92,7 +95,7 @@ public final class LichPuppet {
 
     private static final Puppet[] PUPPETS = new Puppet[MAX_PUPPETS];
     private static final long[] LAST_USE = new long[MAX_PUPPETS];
-    private static final long EPOCH_NANOS = Util.getNanos();
+    private static final long EPOCH_NANOS = System.nanoTime();
 
     @Nullable
     private static KuvaMasterRenderer renderer;
@@ -101,13 +104,8 @@ public final class LichPuppet {
     private static World builtFor;
     private static int nextId = -1_000_000;
 
-    // runAsFancy 要一个 Runnable，参数经静态字段传进去，免得每帧建 lambda
-    private static Puppet drawPuppet;
-    private static PoseStack drawStack;
-    private static MultiBufferSource drawBuffers;
-    private static float drawPartial;
-    private static final Runnable DRAW = () -> renderer.render(drawPuppet, 0.0F, drawPartial, drawStack, drawBuffers,
-            LightTexture.FULL_BRIGHT);
+    /** 肖像两盏灯的位置，喂给 glLight（w = 0：平行光） */
+    private static final FloatBuffer LIGHT_POS = GLAllocation.createDirectFloatBuffer(4);
 
     private LichPuppet() {
     }
@@ -246,11 +244,11 @@ public final class LichPuppet {
         puppet.prevRenderYawOffset = bodyYaw;
         puppet.rotationYawHead = bodyYaw;
         puppet.prevRotationYawHead = bodyYaw;
-        puppet.setYRot(bodyYaw);
+        puppet.rotationYaw = bodyYaw;
         puppet.prevRotationYaw = bodyYaw;
-        puppet.setXRot(0.0F);
+        puppet.rotationPitch = 0.0F;
         puppet.prevRotationPitch = 0.0F;
-        puppet.tickCount = (int) wallTicks();
+        puppet.ticksExisted = (int) wallTicks();
 
         float d = Math.max(0.0F, Math.min(1.0F, dim));
         float[] old = RenderSystem.getShaderColor();
@@ -260,23 +258,35 @@ public final class LichPuppet {
         float oldA = old[3];
         RenderSystem.setShaderColor(r * (1.0F + (DIM_R - 1.0F) * d), g * (1.0F + (DIM_G - 1.0F) * d),
                 b * (1.0F + (DIM_B - 1.0F) * d), 1.0F);
-        RenderSystem.setShaderLights(PORTRAIT_LIGHT_0, PORTRAIT_LIGHT_1);
-        drawPuppet = puppet;
-        drawStack = ps;
-        drawBuffers = buffers;
-        drawPartial = partialTick;
+        GlStateSnapshot saved = GlPresets.capture();
         try {
-            RenderSystem.runAsFancy(DRAW);
+            portraitLights();
+            renderer.render(puppet, 0.0F, partialTick, ps, buffers, LightTexture.FULL_BRIGHT);
             if (buffers instanceof MultiBufferSource.BufferSource source) {
                 source.endBatch();
             }
         } finally {
-            drawPuppet = null;
-            drawStack = null;
-            drawBuffers = null;
             RenderSystem.setShaderColor(oldR, oldG, oldB, oldA);
-            RenderHelper.setupFor3DItems();
+            RenderHelper.disableStandardItemLighting();
+            saved.restore();
         }
+    }
+
+    /**
+     * 1.12.2：没有 setShaderLights，用原版物品光照那一套（两盏灯各 0.6 漫射、环境 0.4，和 1.20.1 着色器的算法一样），
+     * 再把两盏灯的方向换成肖像的。界面的模型视图矩阵只有平移，灯的方向就是界面坐标
+     */
+    private static void portraitLights() {
+        RenderHelper.enableStandardItemLighting();
+        lightDir(GL11.GL_LIGHT0, PORTRAIT_LIGHT_0);
+        lightDir(GL11.GL_LIGHT1, PORTRAIT_LIGHT_1);
+    }
+
+    private static void lightDir(int light, Vector3f dir) {
+        LIGHT_POS.clear();
+        LIGHT_POS.put(dir.x).put(dir.y).put(dir.z).put(0.0F);
+        LIGHT_POS.flip();
+        GlStateManager.glLight(light, GL11.GL_POSITION, LIGHT_POS);
     }
 
     /**
@@ -298,16 +308,14 @@ public final class LichPuppet {
                 return null;
             }
             try {
-                renderer = new KuvaMasterRenderer(new EntityRendererProvider.Context(mc.getRenderManager(),
-                        mc.getRenderItem(), mc.getBlockRenderer(), mc.getRenderManager().getItemInHandRenderer(),
-                        mc.getResourceManager(), mc.getEntityModels(), mc.font));
+                renderer = new KuvaMasterRenderer(mc.getRenderManager());
             } catch (Exception e) {
                 rendererFailed = true;
                 LogUtil.error("玄骸肖像的渲染器没建成，肖像退回徽记", e);
                 return null;
             }
         }
-        long now = Util.getMillis();
+        long now = millis();
         int free = -1;
         int oldest = 0;
         for (int i = 0; i < MAX_PUPPETS; i++) {
@@ -354,7 +362,11 @@ public final class LichPuppet {
 
     /** 墙钟刻数（带小数） */
     private static double wallTicks() {
-        return (Util.getNanos() - EPOCH_NANOS) / 50_000_000.0D;
+        return (System.nanoTime() - EPOCH_NANOS) / 50_000_000.0D;
+    }
+
+    private static long millis() {
+        return Minecraft.getSystemTime();
     }
 
     /** 只在内存里的玄骸：外观由肖像给，不进世界、不 tick */
@@ -364,8 +376,8 @@ public final class LichPuppet {
         int weapon = -1;
 
         Puppet(World level, int id) {
-            super(KuvaLichEntities.KUVA_MASTER.get(), level);
-            this.setId(id);
+            super(level);
+            this.setEntityId(id);
         }
 
         @Override

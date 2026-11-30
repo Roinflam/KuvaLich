@@ -1,13 +1,14 @@
 package pers.roinflam.kuvalich.client.lich;
 
-import com.mojang.blaze3d.platform.Window;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import net.minecraft.client.gui.components.LerpingBossEvent;
+import net.minecraft.client.gui.BossInfoClient;
 import pers.roinflam.kuvalich.mc112.text.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.entity.Entity;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
@@ -115,7 +116,7 @@ public final class LichBossBar {
         /** 别人看时名字后面那半句（含前面的「 · 」），按语言缓存 */
         String rest = "";
         String restLang = "";
-        Component lastName;
+        ITextComponent lastName;
         boolean otherView;
 
         int entityId = -1;
@@ -178,13 +179,13 @@ public final class LichBossBar {
     }
 
     /** 这条 Boss 条是不是本模组的玄骸条 */
-    public static boolean isLichBar(LerpingBossEvent event) {
-        return event.getName().getContents() instanceof TranslatableContents tc && KEY.equals(tc.getKey());
+    public static boolean isLichBar(BossInfoClient event) {
+        return event.getName() instanceof TextComponentTranslation tc && KEY.equals(tc.getKey());
     }
 
     @SubscribeEvent(order = 1)
     public static void onBossBar(CustomizeGuiOverlayEvent.BossEventProgress event) {
-        LerpingBossEvent boss = event.getBossEvent();
+        BossInfoClient boss = event.getBossEvent();
         if (!isLichBar(boss)) {
             return;
         }
@@ -207,10 +208,10 @@ public final class LichBossBar {
     // ==================== 画 ====================
 
     /** @return 实际用掉的高度（GUI 像素） */
-    private static int draw(GuiGraphics g, LerpingBossEvent boss, Bar bar, int y0, long now) {
+    private static int draw(GuiGraphics g, BossInfoClient boss, Bar bar, int y0, long now) {
         Minecraft mc = Minecraft.getMinecraft();
-        Window win = mc.getWindow();
-        font = mc.font;
+        Window win = Window.get();
+        font = Font.get();
         float gs = (float) win.getGuiScale();
         W = win.getWidth();
         H = win.getHeight();
@@ -221,7 +222,7 @@ public final class LichBossBar {
         // 倒地、被处决时按倒地画；起身时血已经回到段顶，照常画
         boolean down = state == MercyState.DOWNED || state == MercyState.EXECUTING;
         int phase = entity != null ? entity.getLichPhase() : 0;
-        float progress = Math.max(0.0F, Math.min(1.0F, boss.getProgress()));
+        float progress = Math.max(0.0F, Math.min(1.0F, boss.getPercent()));
         float shieldTarget = entity != null && entity.getShieldMax() > 0.0F
                 ? FxCurve.clamp01(entity.getShield() / entity.getShieldMax()) : -1.0F;
         if (demoHealth >= 0.0F) {
@@ -651,18 +652,18 @@ public final class LichBossBar {
 
     // ==================== 状态 ====================
 
-    private static Bar barOf(LerpingBossEvent boss, long now) {
-        Bar bar = BARS.get(boss.getId());
+    private static Bar barOf(BossInfoClient boss, long now) {
+        Bar bar = BARS.get(boss.getUniqueId());
         if (bar == null || now - bar.lastSeenMs > FORGET_MS) {
             // 第一次出现，或者隔了一阵（走远了、按 F1 藏了界面）又出现：重放入场
             bar = new Bar();
             bar.bornMs = now;
-            BARS.put(boss.getId(), bar);
+            BARS.put(boss.getUniqueId(), bar);
         }
         bar.lastSeenMs = now;
-        Component name = boss.getName();
+        ITextComponent name = boss.getName();
         Minecraft mc = Minecraft.getMinecraft();
-        String lang = mc.gameSettings.languageCode;
+        String lang = mc.gameSettings.language;
         if (name != bar.lastName || !lang.equals(bar.restLang) || bar.otherView != ArchiveDevTools.forceOtherView) {
             parse(bar, name, lang);
         }
@@ -679,12 +680,12 @@ public final class LichBossBar {
     }
 
     /** 名字变了（服务端每 20 tick 重设一次，内容一样也是新对象）或者换了语言才重新解析 */
-    private static void parse(Bar bar, Component name, String lang) {
+    private static void parse(Bar bar, ITextComponent name, String lang) {
         bar.lastName = name;
         bar.otherView = ArchiveDevTools.forceOtherView;
         bar.restLang = lang;
-        Object[] args = name.getContents() instanceof TranslatableContents tc ? tc.getArgs() : new Object[0];
-        String upper = args.length > 0 ? argString(args[0]) : name.getString();
+        Object[] args = name instanceof TextComponentTranslation tc ? tc.getFormatArgs() : new Object[0];
+        String upper = args.length > 0 ? argString(args[0]) : name.getUnformattedText();
         String rank = args.length > 1 ? argString(args[1]) : "";
         String ownerName = args.length > 2 ? argString(args[2]) : "";
         UUID owner = null;
@@ -714,8 +715,9 @@ public final class LichBossBar {
     }
 
     private static String argString(Object arg) {
-        if (arg instanceof Component c) {
-            return c.getString();
+        // 1.12.2：没有样式的字串参数从网络读回来就是 String，带样式的是 ITextComponent
+        if (arg instanceof ITextComponent c) {
+            return c.getUnformattedText();
         }
         return String.valueOf(arg);
     }
@@ -728,8 +730,8 @@ public final class LichBossBar {
             return null;
         }
         if (bar.entityId >= 0) {
-            Entity e = mc.world.getEntity(bar.entityId);
-            if (e instanceof KuvaMasterEntity k && !k.isRemoved() && bar.owner.equals(k.getOwnerUUID())) {
+            Entity e = mc.world.getEntityByID(bar.entityId);
+            if (e instanceof KuvaMasterEntity k && !isRemoved(k) && bar.owner.equals(k.getOwnerUUID())) {
                 return k;
             }
             bar.entityId = -1;
@@ -738,13 +740,17 @@ public final class LichBossBar {
             return null;
         }
         bar.nextScanMs = now + RESCAN_MS;
-        for (Entity e : mc.world.entitiesForRendering()) {
-            if (e instanceof KuvaMasterEntity k && e.getId() >= 0 && bar.owner.equals(k.getOwnerUUID())) {
-                bar.entityId = e.getId();
+        for (Entity e : mc.world.loadedEntityList) {
+            if (e instanceof KuvaMasterEntity k && e.getEntityId() >= 0 && bar.owner.equals(k.getOwnerUUID())) {
+                bar.entityId = e.getEntityId();
                 return k;
             }
         }
         return null;
+    }
+
+    private static boolean isRemoved(Entity e) {
+        return e.isDead;
     }
 
     private static void updateTrail(Bar bar, float progress, long now) {

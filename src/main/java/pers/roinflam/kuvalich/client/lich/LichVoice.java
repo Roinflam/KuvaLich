@@ -148,7 +148,7 @@ public final class LichVoice {
     public static Schedule speak(int seed, String text, long startMs, @Nullable Entity source, boolean hud,
                                  boolean audible) {
         Plan plan = plan(seed, text, startMs);
-        int entityId = source != null ? source.getId() : -1;
+        int entityId = source != null ? source.getEntityId() : -1;
         // 同一个实体、或者通讯窗上一句还没念完又开新的一句：旧的立刻收掉
         for (int i = ACTIVE.size() - 1; i >= 0; i--) {
             Voice v = ACTIVE.get(i);
@@ -202,8 +202,8 @@ public final class LichVoice {
      * 得到的是通讯窗上正在念的那一句。</p>
      */
     public static float envelope(@Nullable Entity entity, long nowMs) {
-        boolean hud = entity == null || entity.getId() < 0;
-        int id = hud ? -1 : entity.getId();
+        boolean hud = entity == null || entity.getEntityId() < 0;
+        int id = hud ? -1 : entity.getEntityId();
         float best = 0.0F;
         for (int i = 0, n = ACTIVE.size(); i < n; i++) {
             Voice v = ACTIVE.get(i);
