@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.bus.event.client;
 
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
 import net.minecraft.util.EnumHand;
 import pers.roinflam.kuvalich.bus.Event;
 import pers.roinflam.kuvalich.bus.ICancellableEvent;

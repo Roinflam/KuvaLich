@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.bus.event.client;
 
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import pers.roinflam.kuvalich.mc112.gui.Screen;
+import net.minecraft.client.gui.GuiScreen;
 import pers.roinflam.kuvalich.bus.Event;
 import pers.roinflam.kuvalich.bus.ICancellableEvent;
 
@@ -9,12 +9,12 @@ import pers.roinflam.kuvalich.bus.ICancellableEvent;
 public abstract class ScreenEvent extends Event {
 
     /** 事件所属的屏；{@link Opening} 里是要打开的那个。 */
-    public abstract Screen getScreen();
+    public abstract GuiScreen getScreen();
 
     /** {@code Minecraft#setScreen} 换上新屏之前。取消就不换。 */
     public abstract static class Opening extends ScreenEvent implements ICancellableEvent {
 
-        public abstract Screen getNewScreen();
+        public abstract GuiScreen getNewScreen();
     }
 
     public abstract static class Closing extends ScreenEvent {

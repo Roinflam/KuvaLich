@@ -1,6 +1,6 @@
 package pers.roinflam.kuvalich.bus.event.client;
 
-import net.minecraft.client.Camera;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import pers.roinflam.kuvalich.bus.Event;
 
 // Forge: ViewportEvent；NeoForge 1.21.1: ViewportEvent

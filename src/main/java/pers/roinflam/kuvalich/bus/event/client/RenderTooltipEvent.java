@@ -1,8 +1,8 @@
 package pers.roinflam.kuvalich.bus.event.client;
 
-import com.mojang.datafixers.util.Either;
+import pers.roinflam.kuvalich.mc112.util.Either;
 import pers.roinflam.kuvalich.mc112.text.FormattedText;
-import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import pers.roinflam.kuvalich.mc112.gui.TooltipComponent;
 import net.minecraft.item.ItemStack;
 import pers.roinflam.kuvalich.bus.Event;
 import pers.roinflam.kuvalich.bus.ICancellableEvent;

@@ -1,7 +1,7 @@
 package pers.roinflam.kuvalich.bus.event.client;
 
 import pers.roinflam.kuvalich.mc112.gui.PoseStack;
-import net.minecraft.client.Camera;
+import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.renderer.culling.Frustum;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
 import pers.roinflam.kuvalich.bus.Event;
