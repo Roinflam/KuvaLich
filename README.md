@@ -207,9 +207,11 @@
 | Component | Version |
 |-----------|---------|
 | Minecraft | 1.12.2 |
-| Forge | Latest for 1.12.2 |
+| Forge | 14.23.5.2855 or higher |
 | Java | 8 or higher |
-| GeckoLib | Required ([Download](https://www.curseforge.com/minecraft/mc-mods/geckolib)) |
+| MixinBooter | Required, 11.18 or higher ([Download](https://www.curseforge.com/minecraft/mc-mods/mixin-booter)) |
+| GeckoLib | Required, 3.0.31 ([Download](https://www.curseforge.com/minecraft/mc-mods/geckolib)) |
+| Baubles | Optional |
 
 ### 🤝 Compatibility
 
@@ -464,9 +466,11 @@ Mod values are based on original Warframe values. Single mods aren't too overpow
 | 组件 | 版本 |
 |------|------|
 | Minecraft | 1.12.2 |
-| Forge | 1.12.2 最新版 |
+| Forge | 14.23.5.2855 及以上 |
 | Java | 8 或更高 |
-| GeckoLib | 必需（[下载](https://www.curseforge.com/minecraft/mc-mods/geckolib)） |
+| MixinBooter | 必需，11.18 及以上（[下载](https://www.curseforge.com/minecraft/mc-mods/mixin-booter)） |
+| GeckoLib | 必需，3.0.31（[下载](https://www.curseforge.com/minecraft/mc-mods/geckolib)） |
+| Baubles | 可选 |
 
 ### 🤝 兼容性
 
