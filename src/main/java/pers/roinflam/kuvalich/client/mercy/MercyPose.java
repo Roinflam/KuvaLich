@@ -3,6 +3,7 @@ package pers.roinflam.kuvalich.client.mercy;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelRenderer;
+import pers.roinflam.kuvalich.forge.MixinProbe;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -2529,6 +2530,9 @@ public final class MercyPose {
                 ModelBase.copyModelAngles(model.bipedHead, model.bipedHeadwear);
             }
             return;
+        }
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinHumanoidModelMercy.mercyPose[摆处决姿势]");
         }
         float[] rest = SHIFTED.computeIfAbsent(model, m -> new float[]{m.bipedBody.rotationPointY,
                 m.bipedRightArm.rotationPointY, m.bipedLeftArm.rotationPointY});

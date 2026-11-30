@@ -9,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.AxisAlignedBB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import pers.roinflam.kuvalich.forge.MixinProbe;
 import pers.roinflam.kuvalich.mc112.attr.AttributeRegistry;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
 
@@ -52,6 +53,9 @@ public abstract class MixinPlayerSweep {
     )
     private AxisAlignedBB kuvalich$scaleSweepHitBox(AxisAlignedBB box, double x, double y, double z,
                                                     Operation<AxisAlignedBB> op) {
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinPlayerSweep.scaleSweepHitBox");
+        }
         AxisAlignedBB original = op.call(box, x, y, z);
         EntityPlayer player = (EntityPlayer) (Object) this;
 
@@ -91,6 +95,9 @@ public abstract class MixinPlayerSweep {
             )
     )
     private double kuvalich$removeSweepDistanceCheck(EntityPlayer self, Entity other, Operation<Double> op) {
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinPlayerSweep.removeSweepDistanceCheck");
+        }
         ItemStack weapon = self.getHeldItemMainhand();
         if (weapon.isEmpty() || !WeaponModuleHandler.hasBase(weapon)) {
             return op.call(self, other);

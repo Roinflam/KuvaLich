@@ -7,6 +7,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import pers.roinflam.kuvalich.forge.MixinProbe;
 import pers.roinflam.kuvalich.mc112.attr.AttributeRegistry;
 
 /**
@@ -23,6 +24,9 @@ public abstract class MixinEntityRendererReach {
 
     @ModifyConstant(method = "getMouseOver", constant = @Constant(doubleValue = 3.0D), require = 0)
     private double kuvalich$entityReach(double vanilla) {
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinEntityRendererReach.entityReach");
+        }
         EntityPlayer player = Minecraft.getMinecraft().player;
         if (player == null) {
             return vanilla;

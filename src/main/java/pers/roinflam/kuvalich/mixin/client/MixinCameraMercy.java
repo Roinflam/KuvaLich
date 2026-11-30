@@ -5,6 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import pers.roinflam.kuvalich.forge.MixinProbe;
 import pers.roinflam.kuvalich.client.mercy.MercyCamera;
 
 /**
@@ -21,11 +22,17 @@ public abstract class MixinCameraMercy {
 
     @Inject(method = "orientCamera", at = @At("HEAD"), require = 0)
     private void kuvalich$mercyViewBegin(float partialTicks, CallbackInfo ci) {
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinCameraMercy.mercyViewBegin");
+        }
         MercyCamera.orientBegin();
     }
 
     @Inject(method = "orientCamera", at = @At("TAIL"), require = 0)
     private void kuvalich$mercyShot(float partialTicks, CallbackInfo ci) {
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinCameraMercy.mercyShot");
+        }
         MercyCamera.orientEnd();
     }
 }

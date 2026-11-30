@@ -35,6 +35,7 @@ minecraft {
             property 'fml.coreMods.load', 'zone.rong.mixinbooter.MixinBooterPlugin,pers.roinflam.kuvalich.dev.DevMixinLoader'
             property 'kuvalich.dev.mixinConfigs', mixinConfigList.join(',')
             property 'mixin.env.remapRefMap', 'true'
+            property 'kuvalich.dev.mixinProbe', project.findProperty('mixinProbe') ?: 'false'
         }
 
         server {
@@ -43,6 +44,7 @@ minecraft {
             property 'fml.coreMods.load', 'zone.rong.mixinbooter.MixinBooterPlugin,pers.roinflam.kuvalich.dev.DevMixinLoader'
             property 'kuvalich.dev.mixinConfigs', mixinConfigList.join(',')
             property 'mixin.env.remapRefMap', 'true'
+            property 'kuvalich.dev.mixinProbe', project.findProperty('mixinProbe') ?: 'false'
         }
     }
 }

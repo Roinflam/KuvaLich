@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import pers.roinflam.kuvalich.forge.MixinProbe;
 import pers.roinflam.kuvalich.module.weapon.WeaponCombatHandler;
 
 /**
@@ -24,11 +25,17 @@ public abstract class MixinPlayerAttackStrength {
 
     @Inject(method = "attackTargetEntityWithCurrentItem", at = @At("HEAD"))
     private void kuvalich$beginVanillaAttack(Entity target, CallbackInfo ci) {
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinPlayerAttackStrength.beginVanillaAttack");
+        }
         WeaponCombatHandler.beginVanillaAttack();
     }
 
     @Inject(method = "attackTargetEntityWithCurrentItem", at = @At("RETURN"))
     private void kuvalich$endVanillaAttack(Entity target, CallbackInfo ci) {
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinPlayerAttackStrength.endVanillaAttack");
+        }
         WeaponCombatHandler.endVanillaAttack();
     }
 }

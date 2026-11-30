@@ -6,6 +6,7 @@ import net.minecraft.network.NetHandlerPlayServer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import pers.roinflam.kuvalich.forge.MixinProbe;
 import pers.roinflam.kuvalich.mc112.attr.AttributeRegistry;
 
 /**
@@ -17,12 +18,18 @@ public abstract class MixinServerEntityReach {
 
     @ModifyConstant(method = "processUseEntity", constant = @Constant(doubleValue = 36.0D))
     private double kuvalich$visibleReach(double vanilla) {
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinServerEntityReach.visibleReach");
+        }
         double reach = kuvalich$reach();
         return reach < 0 ? vanilla : (reach + 3.0) * (reach + 3.0);
     }
 
     @ModifyConstant(method = "processUseEntity", constant = @Constant(doubleValue = 9.0D))
     private double kuvalich$hiddenReach(double vanilla) {
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinServerEntityReach.hiddenReach");
+        }
         double reach = kuvalich$reach();
         return reach < 0 ? vanilla : reach * reach;
     }

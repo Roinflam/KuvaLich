@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import pers.roinflam.kuvalich.forge.MixinProbe;
 import pers.roinflam.kuvalich.module.weapon.DamageDisplayTracker;
 
 /**
@@ -117,6 +118,9 @@ public class MixinForgeHooksFinalDamage {
     @Inject(method = "onLivingDamage", at = @At("RETURN"), require = 1)
     private static void kuvalich$captureFinalDamage(EntityLivingBase entity, DamageSource source,
                                                     float amount, CallbackInfoReturnable<Float> cir) {
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinForgeHooksFinalDamage.captureFinalDamage");
+        }
         if (entity == null || entity.world.isRemote) {
             return;
         }

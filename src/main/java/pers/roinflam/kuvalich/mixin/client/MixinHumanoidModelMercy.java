@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import pers.roinflam.kuvalich.forge.MixinProbe;
 import pers.roinflam.kuvalich.client.mercy.MercyPose;
 
 /**
@@ -24,6 +25,9 @@ public abstract class MixinHumanoidModelMercy {
     @Inject(method = "setRotationAngles(FFFFFFLnet/minecraft/entity/Entity;)V", at = @At("TAIL"))
     private void kuvalich$mercyPose(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
                                     float headPitch, float scaleFactor, Entity entity, CallbackInfo ci) {
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinHumanoidModelMercy.mercyPose");
+        }
         if (entity instanceof EntityLivingBase) {
             MercyPose.apply((ModelBiped) (Object) this, (EntityLivingBase) entity);
         }

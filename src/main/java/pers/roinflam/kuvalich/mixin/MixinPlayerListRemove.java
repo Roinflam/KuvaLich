@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import pers.roinflam.kuvalich.forge.MixinProbe;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.world.inventory.RequiemMenuLogoutGuard;
 
@@ -18,6 +19,9 @@ public abstract class MixinPlayerListRemove {
 
     @Inject(method = "playerLoggedOut(Lnet/minecraft/entity/player/EntityPlayerMP;)V", at = @At("HEAD"))
     private void kuvalich$beforeRemove(EntityPlayerMP player, CallbackInfo ci) {
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinPlayerListRemove.beforeRemove");
+        }
         // 这里抛出去整个移除就断了，人会一直挂在在线名单里
         try {
             RequiemMenuLogoutGuard.beforeRemove(player);

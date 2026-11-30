@@ -67,6 +67,11 @@ public final class SoftMixinPlugin implements IMixinConfigPlugin {
         try {
             ClassNode mixin = mixinInfo.getClassNode(0);
             for (MethodNode m : mixin.methods) {
+                if (MixinProbe.ENABLED && m.name.startsWith(HANDLER_PREFIX) && isInjector(m)) {
+                    String simple = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
+                    MixinProbe.status(simple + "." + m.name.substring(HANDLER_PREFIX.length()),
+                            isCalled(targetClass, m.name) ? "挂上" : "没挂上，走退路");
+                }
                 if (m.name.startsWith(HANDLER_PREFIX) && isInjector(m) && !isCalled(targetClass, m.name)) {
                     String simple = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
                     String fallback = FALLBACKS.get(simple);

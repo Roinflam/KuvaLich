@@ -1,5 +1,6 @@
 package pers.roinflam.kuvalich.client.mercy;
 
+import pers.roinflam.kuvalich.forge.MixinProbe;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.render.Camera;
 import net.minecraft.client.Minecraft;
@@ -1131,6 +1132,9 @@ public final class MercyCamera {
     public static void orientEnd() {
         if (!overrideFrame || !preRead) {
             return;
+        }
+        if (MixinProbe.ENABLED) {
+            MixinProbe.hit("MixinCameraMercy.mercyShot[接管机位]");
         }
         overrideFrame = false;
         readModelView(VIEW_TAIL);
