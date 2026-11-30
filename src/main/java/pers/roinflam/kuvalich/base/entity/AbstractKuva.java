@@ -64,6 +64,7 @@ import pers.roinflam.kuvalich.mc112.geo.GeckoLibUtil;
 import java.util.UUID;
 import java.util.function.LongSupplier;
 import net.minecraftforge.common.util.Constants;
+import net.minecraft.network.datasync.EntityDataManager;
 
 /**
  * 赤毒玄骸基类（1.20.1版本）
@@ -94,36 +95,36 @@ public abstract class AbstractKuva extends EntityMob implements GeoEntity {
     // ==================== 同步数据 ====================
 
     private static final DataParameter<Boolean> HAS_TARGET =
-            SyncedData.defineId(AbstractKuva.class, SyncedData.BOOLEAN);
+            EntityDataManager.createKey(AbstractKuva.class, SyncedData.BOOLEAN);
 
     /** 怜悯之击状态，{@link MercyState} 的序号 */
     private static final DataParameter<Byte> DATA_MERCY_STATE =
-            SyncedData.defineId(AbstractKuva.class, SyncedData.BYTE);
+            EntityDataManager.createKey(AbstractKuva.class, SyncedData.BYTE);
     /** 倒地时是资格人的实体 id，处决时是处决者的实体 id，-1 = 没有 */
     private static final DataParameter<Integer> DATA_MERCY_ACTOR =
-            SyncedData.defineId(AbstractKuva.class, SyncedData.INT);
+            EntityDataManager.createKey(AbstractKuva.class, SyncedData.INT);
     /**
      * bit 0~15：倒地时的剩余 tick（处决时冻结），消散时的剩余 tick；
      * bit 16~23：可处决距离 × 10；bit 24~30：倒地总时长 ÷ 5 秒（画倒计时圈用）。
      * 只在状态切换和每 20 tick 写一次，别每 tick 写
      */
     private static final DataParameter<Integer> DATA_MERCY_TIMER =
-            SyncedData.defineId(AbstractKuva.class, SyncedData.INT);
+            EntityDataManager.createKey(AbstractKuva.class, SyncedData.INT);
     /** 处决时是开始处决那个效果包的计划位（见 MercyPlan），给晚进视野的客户端选姿势用 */
     private static final DataParameter<Integer> DATA_MERCY_PLAN =
-            SyncedData.defineId(AbstractKuva.class, SyncedData.INT);
+            EntityDataManager.createKey(AbstractKuva.class, SyncedData.INT);
     /** 终结的选择窗口：0 没有 / 1 等待中 / 2 消灭 / 3 感化。放同步数据而不是效果包，晚进视野的人也拿得到 */
     private static final DataParameter<Byte> DATA_MERCY_CHOICE =
-            SyncedData.defineId(AbstractKuva.class, SyncedData.BYTE);
+            EntityDataManager.createKey(AbstractKuva.class, SyncedData.BYTE);
     /** 适应性抗性层数：5 类伤害 × 每类 3 位，按 {@link DamageCategory} 的序号 × 3 排 */
     private static final DataParameter<Integer> ADAPT_PACKED =
-            SyncedData.defineId(AbstractKuva.class, SyncedData.INT);
+            EntityDataManager.createKey(AbstractKuva.class, SyncedData.INT);
     /** 交战增幅千分比 = 交战秒数 × 每秒增幅 × 1000 */
     private static final DataParameter<Integer> FURY_PERMILLE =
-            SyncedData.defineId(AbstractKuva.class, SyncedData.INT);
+            EntityDataManager.createKey(AbstractKuva.class, SyncedData.INT);
     /** 起势：下一刀快出手了，客户端摆蓄力姿势（{@link KuvaMeleeGoal} 写） */
     private static final DataParameter<Boolean> STRIKE_READY =
-            SyncedData.defineId(AbstractKuva.class, SyncedData.BOOLEAN);
+            EntityDataManager.createKey(AbstractKuva.class, SyncedData.BOOLEAN);
 
     // ==================== 动画 ====================
 

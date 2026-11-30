@@ -80,6 +80,7 @@ import java.util.*;
 import com.github.bsideup.jabel.Desugar;
 import pers.roinflam.kuvalich.mc112.attr.Operation;
 import pers.roinflam.kuvalich.mc112.util.Dimensions;
+import net.minecraft.network.datasync.EntityDataManager;
 
 /**
  * 赤毒玄骸实体
@@ -100,42 +101,42 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 主人的 UUID，没有主人时为空 */
     private static final DataParameter<Optional<UUID>> OWNER =
-            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.OPTIONAL_UUID);
+            EntityDataManager.createKey(KuvaMasterEntity.class, SyncedData.OPTIONAL_UUID);
     /** 主人的名字：别人看到时写成「某某的玄骸」 */
     private static final DataParameter<String> OWNER_NAME =
-            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.STRING);
+            EntityDataManager.createKey(KuvaMasterEntity.class, SyncedData.STRING);
     /** 玄骸自己的名字，首字母大写 */
     private static final DataParameter<String> LICH_NAME =
-            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.STRING);
+            EntityDataManager.createKey(KuvaMasterEntity.class, SyncedData.STRING);
     /** 玄骸等级（kuvaLevel + 1），Boss 条徽章用 */
     private static final DataParameter<Integer> LICH_RANK =
-            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.INT);
+            EntityDataManager.createKey(KuvaMasterEntity.class, SyncedData.INT);
     /** 外观和嗓音的种子 */
     private static final DataParameter<Integer> LICH_SEED =
-            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.INT);
+            EntityDataManager.createKey(KuvaMasterEntity.class, SyncedData.INT);
     /** 手里那把武器在赤毒武器列表里的下标，-1 = 没有。只用来显示，不真的装备 */
     private static final DataParameter<Integer> LICH_WEAPON =
-            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.INT);
+            EntityDataManager.createKey(KuvaMasterEntity.class, SyncedData.INT);
     /** 正在离场：客户端据此淡出、撤掉 Boss 条 */
     private static final DataParameter<Boolean> DEPARTING =
-            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.BOOLEAN);
+            EntityDataManager.createKey(KuvaMasterEntity.class, SyncedData.BOOLEAN);
     /** 无主的野生玄骸 */
     private static final DataParameter<Boolean> WILD =
-            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.BOOLEAN);
+            EntityDataManager.createKey(KuvaMasterEntity.class, SyncedData.BOOLEAN);
     /** 护盾现值和上限（原版不同步怪物的吸收值，Boss 条要画） */
     private static final DataParameter<Float> SHIELD =
-            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.FLOAT);
+            EntityDataManager.createKey(KuvaMasterEntity.class, SyncedData.FLOAT);
     private static final DataParameter<Float> SHIELD_MAX =
-            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.FLOAT);
+            EntityDataManager.createKey(KuvaMasterEntity.class, SyncedData.FLOAT);
     /** 打空了几段血（0~2），Boss 条认出倒地时正在回满的是哪一段 */
     private static final DataParameter<Byte> LICH_PHASE =
-            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.BYTE);
+            EntityDataManager.createKey(KuvaMasterEntity.class, SyncedData.BYTE);
     /** 感化后作为盟友现身时，帮的是哪个玩家。和 OWNER 互斥：盟友不走有主那一套 */
     private static final DataParameter<Optional<UUID>> ALLY_OF =
-            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.OPTIONAL_UUID);
+            EntityDataManager.createKey(KuvaMasterEntity.class, SyncedData.OPTIONAL_UUID);
     /** 带着的幻纹（款式、元素、颜色），空 = 不带。有主的从卡上读，盟友从名册条目读；野生的不带 */
     private static final DataParameter<NBTTagCompound> LICH_EPHEMERA =
-            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.COMPOUND_TAG);
+            EntityDataManager.createKey(KuvaMasterEntity.class, SyncedData.COMPOUND_TAG);
 
     // ==================== 回血参数（已砍半） ====================
 

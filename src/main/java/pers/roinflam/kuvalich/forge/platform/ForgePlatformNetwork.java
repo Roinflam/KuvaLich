@@ -82,7 +82,10 @@ public final class ForgePlatformNetwork implements PlatformNetwork {
     public static boolean acceptsRemote(Map<String, String> mods, Side remoteSide) {
         String version = mods.get(Reference.MOD_ID);
         if (version == null) {
-            LogUtil.warn("对方（" + remoteSide + "）没装赤毒玄骸，拒绝连接");
+            // 空表是 FML 启动时试探「接不接受原版对端」，不是真有人连进来
+            if (!mods.isEmpty()) {
+                LogUtil.warn("对方（" + remoteSide + "）没装赤毒玄骸，拒绝连接");
+            }
             return false;
         }
         boolean ok = new DefaultArtifactVersion(version)

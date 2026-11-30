@@ -1,7 +1,6 @@
 package pers.roinflam.kuvalich.mc112.entity;
 
 import com.google.common.base.Optional;
-import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializer;
@@ -14,7 +13,8 @@ import java.util.List;
 import java.util.UUID;
 
 // 实体同步数据：1.20.1 SynchedEntityData 的写法换到 EntityDataManager。
-// 序列化器照 1.20.1 的名字给；1.12.2 的可空 UUID 是 Guava 的 Optional，不是 java.util 的
+// 序列化器照 1.20.1 的名字给；1.12.2 的可空 UUID 是 Guava 的 Optional，不是 java.util 的。
+// 编号直接在实体类里调 EntityDataManager.createKey 取：1.12.2 看调用方是不是实体类本身，不是就在日志里报一次警告
 public final class SyncedData {
 
     public static final DataSerializer<Integer> INT = DataSerializers.VARINT;
@@ -26,10 +26,6 @@ public final class SyncedData {
     public static final DataSerializer<NBTTagCompound> COMPOUND_TAG = DataSerializers.COMPOUND_TAG;
 
     private SyncedData() {
-    }
-
-    public static <T> DataParameter<T> defineId(Class<? extends Entity> owner, DataSerializer<T> serializer) {
-        return EntityDataManager.createKey(owner, serializer);
     }
 
     // 1.20.1 SynchedEntityData#hasItem。1.12.2 没有公开的查法，按编号在全部条目里找

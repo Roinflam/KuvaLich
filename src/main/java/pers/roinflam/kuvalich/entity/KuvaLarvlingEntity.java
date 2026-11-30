@@ -28,6 +28,7 @@ import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import net.minecraft.network.datasync.EntityDataManager;
 
 /**
  * 赤毒幼体：还没有玄骸的玩家附近隔一阵出现一只，处决它，这个人的玄骸就诞生了
@@ -56,13 +57,13 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
 
     /** 将来那只玄骸的武器下标，-1 = 还没掷（倒地时亮给玩家看的就是这把；幼体自己空着手，原作如此） */
     private static final DataParameter<Integer> DATA_WEAPON =
-            SyncedData.defineId(KuvaLarvlingEntity.class, SyncedData.INT);
+            EntityDataManager.createKey(KuvaLarvlingEntity.class, SyncedData.INT);
     /** 那把武器定下的等级，0 = 还没掷 */
     private static final DataParameter<Integer> DATA_WEAPON_LEVEL =
-            SyncedData.defineId(KuvaLarvlingEntity.class, SyncedData.INT);
+            EntityDataManager.createKey(KuvaLarvlingEntity.class, SyncedData.INT);
     /** 那把武器定下的元素在 {@link KuvaWeaponUtil#LICH_ELEMENTS} 里的下标，-1 = 还没掷 */
     private static final DataParameter<Integer> DATA_WEAPON_TYPE =
-            SyncedData.defineId(KuvaLarvlingEntity.class, SyncedData.INT);
+            EntityDataManager.createKey(KuvaLarvlingEntity.class, SyncedData.INT);
 
     /** 为谁刷的（导演刷的才有；刷怪蛋、命令造的没有）。服务端 */
     @Nullable
