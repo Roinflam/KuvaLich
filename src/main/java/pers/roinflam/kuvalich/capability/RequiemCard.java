@@ -1,7 +1,5 @@
 package pers.roinflam.kuvalich.capability;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
@@ -270,7 +268,7 @@ public class RequiemCard {
             NBTTagCompound raw = unreadableCards[index];
             unreadableCards[index] = null;
             PlayerLedger.displacedToInbox(owner, raw,
-                    "安魂卡第 " + (index + 1) + " 格是读不出的卡，被换成了 " + card.getDisplayName().getString());
+                    "安魂卡第 " + (index + 1) + " 格是读不出的卡，被换成了 " + card.getDisplayName());
         }
         return card;
     }
@@ -995,25 +993,13 @@ public class RequiemCard {
 
     // ==================== NBT序列化 / NBT Serialization ====================
 
-    // 旧签名给外部的老调用留着；没绑玩家时 1.20.1 存读物品用不上 regs
+    // 1.12.2：存读物品不用注册表上下文，1.20.1 带 regs 的那一对重载没有了
     public NBTTagCompound serializeNBT() {
-        return serializeNBT(fallbackRegs());
-    }
-
-    public void deserializeNBT(NBTTagCompound nbt) {
-        deserializeNBT(fallbackRegs(), nbt);
-    }
-
-    private HolderLookup.Provider fallbackRegs() {
-        return owner != null ? owner.level().registryAccess() : RegistryAccess.EMPTY;
-    }
-
-    public NBTTagCompound serializeNBT(HolderLookup.Provider regs) {
         NBTTagCompound nbt = new NBTTagCompound();
 
-        nbt.put("oneCard", saveCard(0, oneCard, regs));
-        nbt.put("twoCard", saveCard(1, twoCard, regs));
-        nbt.put("threeCard", saveCard(2, threeCard, regs));
+        nbt.setTag("oneCard", saveCard(0, oneCard));
+        nbt.setTag("twoCard", saveCard(1, twoCard));
+        nbt.setTag("threeCard", saveCard(2, threeCard));
 
         nbt.setInteger("oneRiddle", oneRiddle);
         nbt.setInteger("twoRiddle", twoRiddle);
@@ -1032,27 +1018,27 @@ public class RequiemCard {
         NBTTagList confiscatedList = new NBTTagList();
         for (ItemStack item : confiscatedItems) {
             if (!item.isEmpty()) {
-                confiscatedList.add(KuvaStackIO.save(item, regs));
+                confiscatedList.appendTag(KuvaStackIO.save(item));
             }
         }
-        for (int i = 0; i < unreadableConfiscated.size(); i++) {
-            confiscatedList.add(unreadableConfiscated.getCompoundTag(i).copy());
+        for (int i = 0; i < unreadableConfiscated.tagCount(); i++) {
+            confiscatedList.appendTag(unreadableConfiscated.getCompoundTagAt(i).copy());
         }
-        nbt.put("confiscatedItems", confiscatedList);
+        nbt.setTag("confiscatedItems", confiscatedList);
 
         // 序列化精通记录 / Serialize mastery records
         NBTTagCompound masteryTag = new NBTTagCompound();
         for (Map.Entry<String, Integer> entry : moduleMastery.entrySet()) {
             masteryTag.setInteger(entry.getKey(), entry.getValue());
         }
-        nbt.put("moduleMastery", masteryTag);
+        nbt.setTag("moduleMastery", masteryTag);
 
         // 序列化发现记录 / Serialize discovery records
         NBTTagList discoveryList = new NBTTagList();
         for (String type : discoveredModules) {
-            discoveryList.add(NBTTagString.valueOf(type));
+            discoveryList.appendTag(new NBTTagString(type));
         }
-        nbt.put("discoveredModules", discoveryList);
+        nbt.setTag("discoveredModules", discoveryList);
 
         // 玄骸数据
         nbt.setInteger("lichDataVersion", LICH_DATA_VERSION);
@@ -1078,49 +1064,49 @@ public class RequiemCard {
             entryTag.setInteger("gen", entry.generation());
             entryTag.setInteger("rank", entry.rank());
             entryTag.setByte("fate", entry.fate());
-            historyList.add(entryTag);
+            historyList.appendTag(entryTag);
         }
-        nbt.put("lichHistory", historyList);
+        nbt.setTag("lichHistory", historyList);
         nbt.setBoolean("lichPaused", lichPaused);
         nbt.setInteger("larvlingWait", larvlingWait);
 
         return nbt;
     }
 
-    private NBTTagCompound saveCard(int index, @Nullable ItemStack card, HolderLookup.Provider regs) {
+    private NBTTagCompound saveCard(int index, @Nullable ItemStack card) {
         ItemStack stack = card != null ? card : ItemStack.EMPTY;
         if (stack.isEmpty() && unreadableCards[index] != null) {
             return unreadableCards[index].copy();
         }
-        return KuvaStackIO.save(stack, regs);
+        return KuvaStackIO.save(stack);
     }
 
-    private ItemStack loadCard(int index, NBTTagCompound tag, HolderLookup.Provider regs) {
-        KuvaStackIO.Loaded r = KuvaStackIO.load(tag, regs);
+    private ItemStack loadCard(int index, NBTTagCompound tag) {
+        KuvaStackIO.Loaded r = KuvaStackIO.load(tag);
         unreadableCards[index] = r.raw();
         return r.stack();
     }
 
-    public void deserializeNBT(HolderLookup.Provider regs, NBTTagCompound nbt) {
+    public void deserializeNBT(NBTTagCompound nbt) {
         if (nbt == null) {
             return;
         }
 
-        this.oneCard = loadCard(0, nbt.getCompoundTag("oneCard"), regs);
-        this.twoCard = loadCard(1, nbt.getCompoundTag("twoCard"), regs);
-        this.threeCard = loadCard(2, nbt.getCompoundTag("threeCard"), regs);
+        this.oneCard = loadCard(0, nbt.getCompoundTag("oneCard"));
+        this.twoCard = loadCard(1, nbt.getCompoundTag("twoCard"));
+        this.threeCard = loadCard(2, nbt.getCompoundTag("threeCard"));
 
-        this.oneRiddle = nbt.getInt("oneRiddle");
-        this.twoRiddle = nbt.getInt("twoRiddle");
-        this.threeRiddle = nbt.getInt("threeRiddle");
-        this.oneAnswer = nbt.getInt("oneAnswer");
-        this.twoAnswer = nbt.getInt("twoAnswer");
-        this.threeAnswer = nbt.getInt("threeAnswer");
-        this.unlockedCardStatus = nbt.getInt("unlockedCardStatus");
-        this.decryptionProgress = nbt.getInt("decryptionProgress");
-        this.kuvaLevel = nbt.getInt("kuvaLevel");
-        this.minimumLevelWeapon = nbt.getInt("minimumLevelWeapon");
-        this.maximumLevelWeapon = nbt.getInt("maximumLevelWeapon");
+        this.oneRiddle = nbt.getInteger("oneRiddle");
+        this.twoRiddle = nbt.getInteger("twoRiddle");
+        this.threeRiddle = nbt.getInteger("threeRiddle");
+        this.oneAnswer = nbt.getInteger("oneAnswer");
+        this.twoAnswer = nbt.getInteger("twoAnswer");
+        this.threeAnswer = nbt.getInteger("threeAnswer");
+        this.unlockedCardStatus = nbt.getInteger("unlockedCardStatus");
+        this.decryptionProgress = nbt.getInteger("decryptionProgress");
+        this.kuvaLevel = nbt.getInteger("kuvaLevel");
+        this.minimumLevelWeapon = nbt.getInteger("minimumLevelWeapon");
+        this.maximumLevelWeapon = nbt.getInteger("maximumLevelWeapon");
         if (!nbt.getBoolean(LEVEL_RANGE_FIXED)) {
             // 缺初始化期间写的存档：区间 = 0 + 历次解密成功的累加。补上当初漏掉的基础值，
             // 再按各自的绝对上限封顶 —— 结果正好等于「一开始就正确初始化」会得到的区间。
@@ -1142,12 +1128,12 @@ public class RequiemCard {
         // 反序列化没收物品列表
         this.confiscatedItems = new ArrayList<>();
         this.unreadableConfiscated = new NBTTagList();
-        if (nbt.contains("confiscatedItems", Constants.NBT.TAG_LIST)) {
+        if (nbt.hasKey("confiscatedItems", Constants.NBT.TAG_LIST)) {
             NBTTagList confiscatedList = nbt.getTagList("confiscatedItems", Constants.NBT.TAG_COMPOUND);
-            for (int i = 0; i < confiscatedList.size(); i++) {
-                KuvaStackIO.Loaded r = KuvaStackIO.load(confiscatedList.getCompoundTag(i), regs);
+            for (int i = 0; i < confiscatedList.tagCount(); i++) {
+                KuvaStackIO.Loaded r = KuvaStackIO.load(confiscatedList.getCompoundTagAt(i));
                 if (r.unreadable()) {
-                    unreadableConfiscated.add(r.raw());
+                    unreadableConfiscated.appendTag(r.raw());
                 } else if (!r.stack().isEmpty()) {
                     confiscatedItems.add(r.stack());
                 }
@@ -1156,19 +1142,19 @@ public class RequiemCard {
 
         // 反序列化精通记录 / Deserialize mastery records
         this.moduleMastery = new HashMap<>();
-        if (nbt.contains("moduleMastery", Constants.NBT.TAG_COMPOUND)) {
+        if (nbt.hasKey("moduleMastery", Constants.NBT.TAG_COMPOUND)) {
             NBTTagCompound masteryTag = nbt.getCompoundTag("moduleMastery");
             for (String key : masteryTag.getKeySet()) {
-                this.moduleMastery.put(key, masteryTag.getInt(key));
+                this.moduleMastery.put(key, masteryTag.getInteger(key));
             }
         }
 
         // 反序列化发现记录 / Deserialize discovery records
         this.discoveredModules = new HashSet<>();
-        if (nbt.contains("discoveredModules", Constants.NBT.TAG_LIST)) {
+        if (nbt.hasKey("discoveredModules", Constants.NBT.TAG_LIST)) {
             NBTTagList discoveryList = nbt.getTagList("discoveredModules", Constants.NBT.TAG_STRING);
-            for (int i = 0; i < discoveryList.size(); i++) {
-                String type = discoveryList.getString(i);
+            for (int i = 0; i < discoveryList.tagCount(); i++) {
+                String type = discoveryList.getStringTagAt(i);
                 if (type != null && !type.isEmpty()) {
                     discoveredModules.add(type);
                 }
@@ -1184,19 +1170,19 @@ public class RequiemCard {
      */
     private void readLichData(NBTTagCompound nbt) {
         resetLichData();
-        this.larvlingWait = nbt.contains("larvlingWait") ? nbt.getInt("larvlingWait") : -1;
-        if (nbt.getInt("lichDataVersion") < LICH_DATA_VERSION) {
+        this.larvlingWait = nbt.hasKey("larvlingWait") ? nbt.getInteger("larvlingWait") : -1;
+        if (nbt.getInteger("lichDataVersion") < LICH_DATA_VERSION) {
             return;
         }
         this.lichName = nbt.getString("lichName");
         this.lichSeed = nbt.getLong("lichSeed");
-        this.lichGeneration = nbt.getInt("lichGeneration");
+        this.lichGeneration = nbt.getInteger("lichGeneration");
         setLichRage(nbt.getFloat("lichRage"));
         this.lichCooldownUntil = nbt.getLong("lichCooldownUntil");
         this.lichEncounterOpen = nbt.getBoolean("lichEncounterOpen");
-        this.lichEncounters = nbt.getInt("lichEncounters");
-        this.lichWeapon = nbt.contains("lichWeapon") ? nbt.getInt("lichWeapon") : -1;
-        this.lichWeaponLevel = nbt.getInt("lichWeaponLevel");
+        this.lichEncounters = nbt.getInteger("lichEncounters");
+        this.lichWeapon = nbt.hasKey("lichWeapon") ? nbt.getInteger("lichWeapon") : -1;
+        this.lichWeaponLevel = nbt.getInteger("lichWeaponLevel");
         this.lichWeaponType = nbt.getString("lichWeaponType");
         this.lichBirthBiome = nbt.getString("lichBirthBiome");
         this.lichBirthDim = nbt.getString("lichBirthDim");
@@ -1206,10 +1192,10 @@ public class RequiemCard {
         int[] attempts = nbt.getIntArray("lichAttempts");
         this.lichAttempts = attempts.length > MAX_ATTEMPTS ? Arrays.copyOf(attempts, MAX_ATTEMPTS) : attempts;
         NBTTagList historyList = nbt.getTagList("lichHistory", Constants.NBT.TAG_COMPOUND);
-        for (int i = 0; i < historyList.size() && lichHistory.size() < MAX_HISTORY; i++) {
-            NBTTagCompound entryTag = historyList.getCompoundTag(i);
-            lichHistory.add(new HistoryEntry(entryTag.getString("name"), entryTag.getInt("gen"),
-                    entryTag.getInt("rank"), entryTag.getByte("fate")));
+        for (int i = 0; i < historyList.tagCount() && lichHistory.size() < MAX_HISTORY; i++) {
+            NBTTagCompound entryTag = historyList.getCompoundTagAt(i);
+            lichHistory.add(new HistoryEntry(entryTag.getString("name"), entryTag.getInteger("gen"),
+                    entryTag.getInteger("rank"), entryTag.getByte("fate")));
         }
         this.lichPaused = nbt.getBoolean("lichPaused");
     }

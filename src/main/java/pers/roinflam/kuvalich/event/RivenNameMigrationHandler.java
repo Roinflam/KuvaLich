@@ -1,6 +1,5 @@
 package pers.roinflam.kuvalich.event;
 
-import net.minecraft.util.text.TextFormatting;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.player.InventoryPlayer;
@@ -52,7 +51,7 @@ public class RivenNameMigrationHandler {
     private static final int SCAN_INTERVAL = 400;
 
     /** 传统颜色码的前导字符 */
-    private static final char LEGACY_PREFIX = TextFormatting.PREFIX_CODE;
+    private static final char LEGACY_PREFIX = (char) 0xA7;
 
     /**
      * 周期性扫描玩家背包，把旧格式的裂罅卡名改写成组件级样式。
@@ -61,20 +60,20 @@ public class RivenNameMigrationHandler {
      */
     @SubscribeEvent(order = 3)
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity().level().isRemote) return;
+        if (event.getEntity().world.isRemote) return;
         if (!(event.getEntity() instanceof EntityPlayerMP player)) return;
         // 错开模组发现那条扫描的节拍，别让两次全背包遍历撞在同一 tick
-        if ((player.tickCount + 37) % SCAN_INTERVAL != 0) return;
+        if ((player.ticksExisted + 37) % SCAN_INTERVAL != 0) return;
 
-        InventoryPlayer inv = player.getInventory();
+        InventoryPlayer inv = player.inventory;
         int migrated = 0;
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            if (migrate(inv.getItem(i))) {
+        for (int i = 0; i < inv.getSizeInventory(); i++) {
+            if (migrate(inv.getStackInSlot(i))) {
                 migrated++;
             }
         }
         if (migrated > 0) {
-            LogUtil.debugEvent("裂罅卡名迁移", player.getName().getString(),
+            LogUtil.debugEvent("裂罅卡名迁移", player.getName(),
                     "本次改写 " + migrated + " 张");
         }
     }
@@ -94,14 +93,20 @@ public class RivenNameMigrationHandler {
         // 没有自定义名字的（比如未鉴定的随机卡）不碰
         if (!KuvaItemData.hasName(stack)) return false;
 
-        String raw = stack.getDisplayName().getString();
+        String raw = stack.getDisplayName();
         if (raw.isEmpty() || raw.charAt(0) != LEGACY_PREFIX) return false;
 
         String stripped = stripLegacyCodes(raw);
         if (stripped.isEmpty()) return false;
 
-        KuvaItemData.setName(stack, Component.literal(stripped)
-                .withStyle(KuvaPalette.style(KuvaPalette.rarity(4))));
+        // 1.12.2：名字只能存成带 § 的字符串，新写法存回去照样以 § 开头，
+        // 先在副本上写一遍，和现在一样就不动，不然每 400 tick 都重写一次
+        Component name = Component.literal(stripped).withStyle(KuvaPalette.style(KuvaPalette.rarity(4)));
+        ItemStack probe = stack.copy();
+        KuvaItemData.setName(probe, name);
+        if (probe.getDisplayName().equals(raw)) return false;
+
+        KuvaItemData.setName(stack, name);
         return true;
     }
 

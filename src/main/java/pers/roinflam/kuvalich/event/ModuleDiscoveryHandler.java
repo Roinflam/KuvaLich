@@ -58,7 +58,7 @@ public class ModuleDiscoveryHandler {
      */
     @SubscribeEvent(order = 1)
     public static void onItemPickup(ItemEntityPickupEvent.Post event) {
-        if (event.getEntity().level().isRemote) return;
+        if (event.getEntity().world.isRemote) return;
         if (!(event.getEntity() instanceof EntityPlayerMP player)) return;
 
         tryDiscoverSingle(player, event.getStack());
@@ -70,14 +70,14 @@ public class ModuleDiscoveryHandler {
      */
     @SubscribeEvent(order = 7)
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity().level().isRemote) return;
+        if (event.getEntity().world.isRemote) return;
         if (!(event.getEntity() instanceof EntityPlayerMP player)) return;
 
         // 延迟1tick确保就绪 / Delay 1 tick
-        player.getServer().execute(() -> {
+        player.getServer().addScheduledTask(() -> {
             scanInventory(player);
             ModuleDiscoveryPacket.syncToPlayer(player);
-            LogUtil.debug("已向玩家 " + player.getName().getString() + " 同步模组发现记录");
+            LogUtil.debug("已向玩家 " + player.getName() + " 同步模组发现记录");
         });
     }
 
@@ -86,9 +86,9 @@ public class ModuleDiscoveryHandler {
      */
     @SubscribeEvent(order = 4)
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity().level().isRemote) return;
+        if (event.getEntity().world.isRemote) return;
         if (!(event.getEntity() instanceof EntityPlayerMP player)) return;
-        if (player.tickCount % SCAN_INTERVAL != 0) return;
+        if (player.ticksExisted % SCAN_INTERVAL != 0) return;
 
         boolean anyNew = scanInventory(player);
         if (anyNew) {
@@ -101,7 +101,7 @@ public class ModuleDiscoveryHandler {
      */
     @SubscribeEvent(order = 13)
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity().level().isRemote) {
+        if (event.getEntity().world.isRemote) {
             ModuleDiscoveryPacket.clearClientCache();
         }
     }
@@ -118,9 +118,9 @@ public class ModuleDiscoveryHandler {
         boolean[] anyNew = {false};
         RequiemCard requiemCard = KuvaPlayerData.get().card(player);
         if (requiemCard != null) {
-            InventoryPlayer inv = player.getInventory();
-            for (int i = 0; i < inv.getContainerSize(); i++) {
-                ItemStack stack = inv.getItem(i);
+            InventoryPlayer inv = player.inventory;
+            for (int i = 0; i < inv.getSizeInventory(); i++) {
+                ItemStack stack = inv.getStackInSlot(i);
                 if (stack.isEmpty()) continue;
                 if (!(stack.getItem() instanceof AbstractWeaponModule) &&
                         !(stack.getItem() instanceof AbstractWarframeModule)) continue;
@@ -153,7 +153,7 @@ public class ModuleDiscoveryHandler {
 
         boolean isNew = ModuleDiscoveryPacket.discoverAndSync(player, discoveryKey);
         if (isNew) {
-            LogUtil.debugEvent("模组发现", player.getName().getString(), "key: " + discoveryKey);
+            LogUtil.debugEvent("模组发现", player.getName(), "key: " + discoveryKey);
         }
     }
 

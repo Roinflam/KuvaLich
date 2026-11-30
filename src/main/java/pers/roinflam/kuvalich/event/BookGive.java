@@ -58,7 +58,7 @@ public final class BookGive {
      * @param player 玩家
      */
     public static void tryGive(EntityPlayer player) {
-        if (player.level().isClientSide()) {
+        if (player.world.isRemote) {
             return;
         }
 
@@ -67,7 +67,7 @@ public final class BookGive {
         }
 
         // 死亡界面：背包已清空、这具实体马上要被重生替换，放进来的书会跟着旧实体一起丢掉
-        if (player.isDeadOrDying()) {
+        if (player.getHealth() <= 0.0F) {
             return;
         }
 
@@ -79,14 +79,14 @@ public final class BookGive {
         // 不能用 add 的返回值判断，创造模式下它会抹掉物品还返回 true；hasRoomFor 问的是「真有地方放」
         if (!InventoryUtil.hasRoomFor(player, book)) {
             PlayerFeedback.chat(player, KuvaPalette.WARN, "kuvalich.guide.inventory_full");
-            LogUtil.debug("玩家 " + player.getName().getString() + " 背包已满，冒险指南留到下次登录 / 重生再发");
+            LogUtil.debug("玩家 " + player.getName() + " 背包已满，冒险指南留到下次登录 / 重生再发");
             return;
         }
         InventoryUtil.giveOrDrop(player, book);
 
-        KuvaPlayerData.get().persistedForWrite(player).putBoolean(GUIDEBOOK_GIVEN_TAG, true);
+        KuvaPlayerData.get().persistedForWrite(player).setBoolean(GUIDEBOOK_GIVEN_TAG, true);
 
         PlayerFeedback.chat(player, KuvaPalette.SUCCESS, "kuvalich.guide.given");
-        LogUtil.debug("已向玩家 " + player.getName().getString() + " 发放赤毒玄骸冒险指南");
+        LogUtil.debug("已向玩家 " + player.getName() + " 发放赤毒玄骸冒险指南");
     }
 }

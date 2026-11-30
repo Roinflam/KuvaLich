@@ -67,11 +67,11 @@ public class ConfiscationHandler {
         }
 
         event.setCanceled(true);
-        Vec3d where = entityItem.position().add(0.0D, entityItem.height * 0.5D, 0.0D);
+        Vec3d where = entityItem.getPositionVector().addVector(0.0D, entityItem.height * 0.5D, 0.0D);
         entityItem.setDead();
 
-        if (player.level() instanceof WorldServer level) {
-            KuvaFx.near(level, where, FX_RADIUS, FxId.CONFISCATE, -1, player.getId() + 1, taken.getRarity().ordinal());
+        if (player.world instanceof WorldServer level) {
+            KuvaFx.near(level, where, FX_RADIUS, FxId.CONFISCATE, -1, player.getEntityId() + 1, taken.getRarity().ordinal());
         }
         PlayerFeedback.actionBar(player, KuvaPalette.LICH, "message.kuvalich.confiscation.stolen",
                 requiemCard.getLichName(), taken.getDisplayName());

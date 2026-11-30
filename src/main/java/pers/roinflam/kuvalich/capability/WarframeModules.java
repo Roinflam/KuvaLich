@@ -1,7 +1,5 @@
 package pers.roinflam.kuvalich.capability;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -23,7 +21,7 @@ import pers.roinflam.kuvalich.utils.KuvaStackIO;
  * 60 人在线时约为每秒 4 × 60 × 8 = 1920 次深度 hash，纯属白烧主线程。</p>
  *
  * <p>修复：所有 setter 在内容<b>真正发生变化</b>时才递增 {@code version}，
- * 同步包只需比较一个 int。变更判定用 {@link ItemStack#matches}，
+ * 同步包只需比较一个 int。变更判定用 {@link ItemStack#areItemStacksEqual}，
  * 同引用会短路返回，因此菜单打开期间高频调用 setter 也几乎零开销。</p>
  */
 public class WarframeModules {
@@ -102,7 +100,7 @@ public class WarframeModules {
      * @return 内容不同返回 true
      */
     private static boolean isChanged(ItemStack oldStack, ItemStack newStack) {
-        return !ItemStack.matches(oldStack, newStack);
+        return oldStack != newStack && !ItemStack.areItemStacksEqual(oldStack, newStack);
     }
 
     /** 第 {@code index} 格（0～7 是模组，8 是幻纹格）是读不出的东西 */
@@ -117,7 +115,7 @@ public class WarframeModules {
             NBTTagCompound raw = unreadable[index];
             unreadable[index] = null;
             PlayerLedger.displacedToInbox(owner, raw,
-                    "战甲模组 " + KEYS[index] + " 格是读不出的东西，被换成了 " + newStack.getDisplayName().getString());
+                    "战甲模组 " + KEYS[index] + " 格是读不出的东西，被换成了 " + newStack.getDisplayName());
         }
         return newStack;
     }
@@ -240,44 +238,32 @@ public class WarframeModules {
      * 序列化到NBT
      * Serialize to NBT
      */
-    // 旧签名给外部的老调用留着；没绑玩家时 1.20.1 存读物品用不上 regs
+    // 1.12.2：存读物品不用注册表上下文，1.20.1 带 regs 的那一对重载没有了
     public NBTTagCompound serializeNBT() {
-        return serializeNBT(fallbackRegs());
-    }
-
-    public void deserializeNBT(NBTTagCompound nbt) {
-        deserializeNBT(fallbackRegs(), nbt);
-    }
-
-    private HolderLookup.Provider fallbackRegs() {
-        return owner != null ? owner.level().registryAccess() : RegistryAccess.EMPTY;
-    }
-
-    public NBTTagCompound serializeNBT(HolderLookup.Provider regs) {
         NBTTagCompound nbt = new NBTTagCompound();
 
-        nbt.put("one", saveSlot(0, getOne(), regs));
-        nbt.put("two", saveSlot(1, getTwo(), regs));
-        nbt.put("three", saveSlot(2, getThree(), regs));
-        nbt.put("four", saveSlot(3, getFour(), regs));
-        nbt.put("five", saveSlot(4, getFive(), regs));
-        nbt.put("six", saveSlot(5, getSix(), regs));
-        nbt.put("seven", saveSlot(6, getSeven(), regs));
-        nbt.put("eight", saveSlot(7, getEight(), regs));
-        nbt.put("ephemera", saveSlot(8, getEphemera(), regs));
+        nbt.setTag("one", saveSlot(0, getOne()));
+        nbt.setTag("two", saveSlot(1, getTwo()));
+        nbt.setTag("three", saveSlot(2, getThree()));
+        nbt.setTag("four", saveSlot(3, getFour()));
+        nbt.setTag("five", saveSlot(4, getFive()));
+        nbt.setTag("six", saveSlot(5, getSix()));
+        nbt.setTag("seven", saveSlot(6, getSeven()));
+        nbt.setTag("eight", saveSlot(7, getEight()));
+        nbt.setTag("ephemera", saveSlot(8, getEphemera()));
 
         return nbt;
     }
 
-    private NBTTagCompound saveSlot(int index, ItemStack stack, HolderLookup.Provider regs) {
+    private NBTTagCompound saveSlot(int index, ItemStack stack) {
         if (stack.isEmpty() && unreadable[index] != null) {
             return unreadable[index].copy();
         }
-        return KuvaStackIO.save(stack, regs);
+        return KuvaStackIO.save(stack);
     }
 
-    private ItemStack loadSlot(int index, NBTTagCompound nbt, HolderLookup.Provider regs) {
-        KuvaStackIO.Loaded r = KuvaStackIO.load(nbt.getCompoundTag(KEYS[index]), regs);
+    private ItemStack loadSlot(int index, NBTTagCompound nbt) {
+        KuvaStackIO.Loaded r = KuvaStackIO.load(nbt.getCompoundTag(KEYS[index]));
         unreadable[index] = r.raw();
         return r.stack();
     }
@@ -288,21 +274,21 @@ public class WarframeModules {
      *
      * <p>无条件标记脏，保证读档后必定重新同步一次。</p>
      */
-    public void deserializeNBT(HolderLookup.Provider regs, NBTTagCompound nbt) {
+    public void deserializeNBT(NBTTagCompound nbt) {
         if (nbt == null) {
             return;
         }
 
-        this.one = loadSlot(0, nbt, regs);
-        this.two = loadSlot(1, nbt, regs);
-        this.three = loadSlot(2, nbt, regs);
-        this.four = loadSlot(3, nbt, regs);
-        this.five = loadSlot(4, nbt, regs);
-        this.six = loadSlot(5, nbt, regs);
-        this.seven = loadSlot(6, nbt, regs);
-        this.eight = loadSlot(7, nbt, regs);
+        this.one = loadSlot(0, nbt);
+        this.two = loadSlot(1, nbt);
+        this.three = loadSlot(2, nbt);
+        this.four = loadSlot(3, nbt);
+        this.five = loadSlot(4, nbt);
+        this.six = loadSlot(5, nbt);
+        this.seven = loadSlot(6, nbt);
+        this.eight = loadSlot(7, nbt);
         // 老档没有这个键：getCompound 给空 tag，读出来是空
-        this.ephemera = loadSlot(8, nbt, regs);
+        this.ephemera = loadSlot(8, nbt);
 
         markDirty();
     }
