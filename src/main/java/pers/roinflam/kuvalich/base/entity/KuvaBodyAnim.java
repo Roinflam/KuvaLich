@@ -2,8 +2,8 @@ package pers.roinflam.kuvalich.base.entity;
 
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.mercy.MercyState;
-import software.bernie.geckolib3.core.controller.AnimationController;
-import software.bernie.geckolib3.core.event.predicate.AnimationEvent;
+import pers.roinflam.kuvalich.mc112.geo.AnimationController;
+import pers.roinflam.kuvalich.mc112.geo.AnimationState;
 import pers.roinflam.kuvalich.mc112.geo.RawAnimation;
 import software.bernie.geckolib3.core.PlayState;
 
@@ -109,7 +109,7 @@ public final class KuvaBodyAnim {
     }
 
     /** 主控制器：怜悯之击没接管时走这里 */
-    PlayState locomotion(AnimationEvent<?> state, boolean hasTarget) {
+    PlayState locomotion(AnimationState<?> state, boolean hasTarget) {
         state.getController().transitionLength(this.lich ? LICH_BLEND : THRALL_BLEND);
         if (state.isMoving()) {
             return state.setAndContinue(hasTarget ? RUN : WALK);
@@ -118,11 +118,11 @@ public final class KuvaBodyAnim {
     }
 
     /** 起势 / 出手这层 */
-    PlayState attackLayer(AnimationEvent<?> state) {
+    PlayState attackLayer(AnimationState<?> state) {
         AnimationController<?> c = state.getController();
         c.transitionLength(0);
         AbstractKuva e = this.entity;
-        if (e.getMercyState() != MercyState.NONE || e.isDeadOrDying()) {
+        if (e.getMercyState() != MercyState.NONE || e.getHealth() <= 0.0F) {
             this.stage = Stage.NONE;
             this.seenSwing = e.swingSeq;
             return stop();
@@ -184,7 +184,7 @@ public final class KuvaBodyAnim {
         return stop();
     }
 
-    private PlayState play(AnimationEvent<?> state, RawAnimation anim, long fadeMs) {
+    private PlayState play(AnimationState<?> state, RawAnimation anim, long fadeMs) {
         this.layerActive = true;
         if (anim == null) {
             return PlayState.CONTINUE;

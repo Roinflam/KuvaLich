@@ -1,16 +1,13 @@
 package pers.roinflam.kuvalich.entity;
 
 import net.minecraft.network.datasync.DataParameter;
-import net.minecraft.network.datasync.DataSerializers;
-import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.world.WorldServer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.DamageSource;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import pers.roinflam.kuvalich.mc112.attr.AttributeSupplier;
+import pers.roinflam.kuvalich.mc112.entity.SyncedData;
 import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
@@ -20,7 +17,6 @@ import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
-import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.init.KuvaLichSounds;
 import pers.roinflam.kuvalich.mercy.MercyRules;
@@ -60,13 +56,13 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
 
     /** 将来那只玄骸的武器下标，-1 = 还没掷（倒地时亮给玩家看的就是这把；幼体自己空着手，原作如此） */
     private static final DataParameter<Integer> DATA_WEAPON =
-            EntityDataManager.defineId(KuvaLarvlingEntity.class, DataSerializers.INT);
+            SyncedData.defineId(KuvaLarvlingEntity.class, SyncedData.INT);
     /** 那把武器定下的等级，0 = 还没掷 */
     private static final DataParameter<Integer> DATA_WEAPON_LEVEL =
-            EntityDataManager.defineId(KuvaLarvlingEntity.class, DataSerializers.INT);
+            SyncedData.defineId(KuvaLarvlingEntity.class, SyncedData.INT);
     /** 那把武器定下的元素在 {@link KuvaWeaponUtil#LICH_ELEMENTS} 里的下标，-1 = 还没掷 */
     private static final DataParameter<Integer> DATA_WEAPON_TYPE =
-            EntityDataManager.defineId(KuvaLarvlingEntity.class, DataSerializers.INT);
+            SyncedData.defineId(KuvaLarvlingEntity.class, SyncedData.INT);
 
     /** 为谁刷的（导演刷的才有；刷怪蛋、命令造的没有）。服务端 */
     @Nullable
@@ -79,13 +75,14 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
     /** 已经诞生过玄骸（同一只不会给两次）。服务端 */
     private boolean birthGiven;
 
-    public KuvaLarvlingEntity(EntityType<? extends EntityMob> entityType, World level) {
-        super(entityType, level);
+    public KuvaLarvlingEntity(World level) {
+        super(level);
+        setStandingSize(0.7F, 1.9F);
     }
 
     /** 比奴仆弱一截：血少、刀轻、甲薄，一个人也打得过 */
     public static AttributeSupplier.Builder createAttributes() {
-        return EntityMob.createMonsterAttributes()
+        return AttributeSupplier.builder()
                 .add(SharedMonsterAttributes.MAX_HEALTH, 70.0)
                 .add(SharedMonsterAttributes.ATTACK_DAMAGE, 5.0)
                 .add(SharedMonsterAttributes.KNOCKBACK_RESISTANCE, 0.3)
@@ -95,11 +92,17 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_WEAPON, -1);
-        this.entityData.define(DATA_WEAPON_LEVEL, 0);
-        this.entityData.define(DATA_WEAPON_TYPE, -1);
+    protected void applyEntityAttributes() {
+        super.applyEntityAttributes();
+        createAttributes().build().applyTo(this);
+    }
+
+    @Override
+    protected void entityInit() {
+        super.entityInit();
+        this.dataManager.register(DATA_WEAPON, -1);
+        this.dataManager.register(DATA_WEAPON_LEVEL, 0);
+        this.dataManager.register(DATA_WEAPON_TYPE, -1);
     }
 
     // ==================== 种子与武器 ====================
@@ -112,19 +115,19 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
         this.owner = owner;
         this.seed = seed;
         this.seeded = true;
-        this.entityData.set(DATA_WEAPON, LichProfile.weaponIndex(seed, KuvaLichItems.KUVA_WEAPONS.size()));
+        this.dataManager.set(DATA_WEAPON, LichProfile.weaponIndex(seed, KuvaLichItems.KUVA_WEAPONS.size()));
         int min = ModConfig.KUVA_LICH.baseMinimumLevel.get();
         int max = ModConfig.KUVA_LICH.baseMaximumLevel.get();
-        if (owner != null && this.level() instanceof WorldServer server) {
-            EntityPlayerMP p = server.getServer().getPlayerList().getPlayer(owner);
+        if (owner != null && this.world instanceof WorldServer server) {
+            EntityPlayerMP p = server.getMinecraftServer().getPlayerList().getPlayerByUUID(owner);
             RequiemCard card = p == null ? null : KuvaPlayerData.get().card(p);
             if (card != null) {
                 min = card.getMinimumLevelWeapon();
                 max = card.getMaximumLevelWeapon();
             }
         }
-        this.entityData.set(DATA_WEAPON_LEVEL, Math.max(1, LichProfile.weaponLevel(seed, min, max)));
-        this.entityData.set(DATA_WEAPON_TYPE, KuvaWeaponUtil.LICH_ELEMENTS.indexOf(LichProfile.weaponElement(seed)));
+        this.dataManager.set(DATA_WEAPON_LEVEL, Math.max(1, LichProfile.weaponLevel(seed, min, max)));
+        this.dataManager.set(DATA_WEAPON_TYPE, KuvaWeaponUtil.LICH_ELEMENTS.indexOf(LichProfile.weaponElement(seed)));
     }
 
     /** 刷怪蛋、命令造的：进世界时自己掷一个 */
@@ -137,7 +140,7 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
     @Override
     public void kuvaAddedToWorld() {
         super.kuvaAddedToWorld();
-        if (!this.level().isRemote) {
+        if (!this.world.isRemote) {
             ensureSeeded();
         }
     }
@@ -153,17 +156,17 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
 
     /** 手里那把（也是将来玄骸的那把）在武器列表里的下标，-1 = 没有。两端都能读 */
     public int getWeaponIndex() {
-        return this.entityData.get(DATA_WEAPON);
+        return this.dataManager.get(DATA_WEAPON);
     }
 
     /** 那把武器定下的等级，0 = 还没掷。两端都能读 */
     public int getWeaponLevel() {
-        return this.entityData.get(DATA_WEAPON_LEVEL);
+        return this.dataManager.get(DATA_WEAPON_LEVEL);
     }
 
     /** 那把武器定下的元素（如 {@code fire}），还没掷是空串。两端都能读 */
     public String getWeaponType() {
-        int i = this.entityData.get(DATA_WEAPON_TYPE);
+        int i = this.dataManager.get(DATA_WEAPON_TYPE);
         return i >= 0 && i < KuvaWeaponUtil.LICH_ELEMENTS.size() ? KuvaWeaponUtil.LICH_ELEMENTS.get(i) : "";
     }
 
@@ -199,10 +202,10 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
      */
     @Nullable
     public UUID pickClaimant(@Nullable UUID hitter) {
-        if (hitter != null && canReceiveLich(this.level().getPlayerByUUID(hitter))) {
+        if (hitter != null && canReceiveLich(this.world.getPlayerEntityByUUID(hitter))) {
             return hitter;
         }
-        if (this.owner != null && canReceiveLich(this.level().getPlayerByUUID(this.owner))) {
+        if (this.owner != null && canReceiveLich(this.world.getPlayerEntityByUUID(this.owner))) {
             return this.owner;
         }
         return null;
@@ -238,13 +241,13 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
      */
     @Override
     public double mercyChestHeight() {
-        return KuvaLichEntities.KUVA_SLAVE.get().getHeight() * MERCY_CHEST_FRAC * MODEL_SCALE;
+        return KuvaSlaveEntity.HEIGHT * MERCY_CHEST_FRAC * MODEL_SCALE;
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        if (!this.level().isRemote && getMercyState() != MercyState.NONE) {
+    public void onUpdate() {
+        super.onUpdate();
+        if (!this.world.isRemote && getMercyState() != MercyState.NONE) {
             this.everDowned = true;
         }
     }
@@ -263,9 +266,9 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
     protected void onKilled(DamageSource source) {
         boolean finishing = isMercyFinishing() || !MercyRules.enabledFor(this);
         EntityPlayer killer = MercyRules.creditedKiller(source);
-        if (this.level() instanceof WorldServer serverLevel) {
+        if (this.world instanceof WorldServer serverLevel) {
             KuvaFx.near(serverLevel, chest(), DEATH_FX_RANGE, FxId.THRALL_DEATH, this,
-                    killer == null ? 0 : killer.getId() + 1, isMercyFinishing() ? DEATH_AFTER_MERCY : 0);
+                    killer == null ? 0 : killer.getEntityId() + 1, isMercyFinishing() ? DEATH_AFTER_MERCY : 0);
         }
         markDeathFxSent();
         if (!finishing || isDemo() || this.birthGiven || !(killer instanceof EntityPlayerMP executor)) {
@@ -293,22 +296,17 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
 
     /** 走远了不自己消失，导演按主人的位置收它 */
     @Override
-    public boolean removeWhenFarAway(double distanceSq) {
+    protected boolean canDespawn() {
         return false;
     }
 
     /** 导演让它走（主人下线、走远、换维度、死了、已经有了玄骸）：消散，什么都不给。倒地、处决中的不动 */
     public boolean dismiss() {
-        if (this.level().isRemote || !this.isEntityAlive() || this.isRemoved() || isLeaving()
+        if (this.world.isRemote || !this.isEntityAlive() || this.isDead || isLeaving()
                 || getMercyState() != MercyState.NONE) {
             return false;
         }
         beginExpire();
         return true;
-    }
-
-    @Override
-    public @Nonnull EntityType<?> getType() {
-        return KuvaLichEntities.KUVA_LARVLING.get();
     }
 }

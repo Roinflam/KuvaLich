@@ -43,7 +43,7 @@ public final class AllyGoals {
         if (e instanceof EntityPlayer || e instanceof EntityCreeper) {
             return false;
         }
-        if (e instanceof IEntityOwnable pet && pet.getOwnerUUID() != null) {
+        if (e instanceof IEntityOwnable pet && pet.getOwnerId() != null) {
             return false;
         }
         if (e instanceof AbstractKuva kuva) {
@@ -68,7 +68,7 @@ public final class AllyGoals {
         if (e instanceof EntityPlayer) {
             return true;
         }
-        if (e instanceof IEntityOwnable pet && pet.getOwnerUUID() != null) {
+        if (e instanceof IEntityOwnable pet && pet.getOwnerId() != null) {
             return true;
         }
         return e instanceof KuvaMasterEntity lich && lich.isAlly();
@@ -77,12 +77,12 @@ public final class AllyGoals {
     /** 主人在处决、或手上的目标不再该打：放下目标、原地待命 */
     public static void standDownIfNeeded(KuvaMasterEntity ally) {
         EntityPlayerMP owner = ally.getAllyOwnerPlayer();
-        EntityLivingBase target = ally.getTarget();
+        EntityLivingBase target = ally.getAttackTarget();
         boolean busy = owner != null && MercyServer.isBusy(owner);
         if (busy || target != null && !isFoe(ally, target)) {
             ally.setAttackTarget(null);
             if (busy) {
-                ally.getNavigation().stop();
+                ally.getNavigator().clearPath();
             }
         }
     }
@@ -90,17 +90,17 @@ public final class AllyGoals {
     /** 该优先打的：正在打主人的、主人正在打的、刚打过自己的 */
     @Nullable
     static EntityLivingBase defendTarget(KuvaMasterEntity ally, EntityPlayerMP owner) {
-        int now = owner.tickCount;
+        int now = owner.ticksExisted;
         EntityLivingBase hurtBy = owner.getRevengeTarget();
-        if (hurtBy != null && now - owner.getLastHurtByMobTimestamp() <= ENGAGE_MEMORY && valid(ally, owner, hurtBy)) {
+        if (hurtBy != null && now - owner.getRevengeTimer() <= ENGAGE_MEMORY && valid(ally, owner, hurtBy)) {
             return hurtBy;
         }
         EntityLivingBase hit = owner.getLastAttackedEntity();
-        if (hit != null && now - owner.getLastHurtMobTimestamp() <= ENGAGE_MEMORY && valid(ally, owner, hit)) {
+        if (hit != null && now - owner.getLastAttackedEntityTime() <= ENGAGE_MEMORY && valid(ally, owner, hit)) {
             return hit;
         }
         EntityLivingBase mine = ally.getRevengeTarget();
-        if (mine != null && ally.tickCount - ally.getLastHurtByMobTimestamp() <= ENGAGE_MEMORY
+        if (mine != null && ally.ticksExisted - ally.getRevengeTimer() <= ENGAGE_MEMORY
                 && valid(ally, owner, mine)) {
             return mine;
         }
@@ -108,7 +108,7 @@ public final class AllyGoals {
     }
 
     private static boolean valid(KuvaMasterEntity ally, EntityPlayerMP owner, EntityLivingBase e) {
-        return e.level() == ally.level() && isFoe(ally, e) && e.distanceToSqr(owner) <= LEASH * LEASH;
+        return e.world == ally.world && isFoe(ally, e) && e.getDistanceSq(owner) <= LEASH * LEASH;
     }
 
     @Nullable
@@ -116,9 +116,9 @@ public final class AllyGoals {
         AxisAlignedBB box = ally.getEntityBoundingBox().grow(SEEK_RANGE, 6.0D, SEEK_RANGE);
         EntityLivingBase best = null;
         double bestDist = Double.MAX_VALUE;
-        for (EntityLivingBase e : ally.level().getEntitiesWithinAABB(EntityLivingBase.class, box, e -> valid(ally, owner, e))) {
-            double d = e.distanceToSqr(ally);
-            if (d < bestDist && ally.getSensing().canEntityBeSeen(e)) {
+        for (EntityLivingBase e : ally.world.getEntitiesWithinAABB(EntityLivingBase.class, box, e -> valid(ally, owner, e))) {
+            double d = e.getDistanceSq(ally);
+            if (d < bestDist && ally.getEntitySenses().canSee(e)) {
                 best = e;
                 bestDist = d;
             }
@@ -145,7 +145,7 @@ public final class AllyGoals {
             }
             this.cooldown = 5;
             EntityPlayerMP owner = ally.getAllyOwnerPlayer();
-            if (owner == null || owner.level() != ally.level() || MercyServer.isBusy(owner)) {
+            if (owner == null || owner.world != ally.world || MercyServer.isBusy(owner)) {
                 return false;
             }
             EntityLivingBase pick = defendTarget(ally, owner);
@@ -158,7 +158,7 @@ public final class AllyGoals {
 
         @Override
         public boolean canContinueToUse() {
-            EntityLivingBase target = this.mob.getTarget();
+            EntityLivingBase target = this.mob.getAttackTarget();
             EntityPlayerMP owner = ally.getAllyOwnerPlayer();
             if (target == null || owner == null || MercyServer.isBusy(owner) || !valid(ally, owner, target)) {
                 return false;
@@ -192,8 +192,8 @@ public final class AllyGoals {
         @Override
         public boolean canUse() {
             EntityPlayerMP o = ally.getAllyOwnerPlayer();
-            if (o == null || o.level() != ally.level() || ally.getTarget() != null || MercyServer.isBusy(o)
-                    || ally.distanceToSqr(o) < START * START) {
+            if (o == null || o.world != ally.world || ally.getAttackTarget() != null || MercyServer.isBusy(o)
+                    || ally.getDistanceSq(o) < START * START) {
                 return false;
             }
             this.owner = o;
@@ -202,9 +202,9 @@ public final class AllyGoals {
 
         @Override
         public boolean canContinueToUse() {
-            return this.owner != null && this.owner.isEntityAlive() && this.owner.level() == ally.level()
-                    && ally.getTarget() == null && !MercyServer.isBusy(this.owner)
-                    && ally.distanceToSqr(this.owner) > STOP * STOP;
+            return this.owner != null && this.owner.isEntityAlive() && this.owner.world == ally.world
+                    && ally.getAttackTarget() == null && !MercyServer.isBusy(this.owner)
+                    && ally.getDistanceSq(this.owner) > STOP * STOP;
         }
 
         @Override
@@ -215,7 +215,7 @@ public final class AllyGoals {
         @Override
         public void stop() {
             this.owner = null;
-            ally.getNavigation().stop();
+            ally.getNavigator().clearPath();
         }
 
         @Override
@@ -223,10 +223,10 @@ public final class AllyGoals {
             if (this.owner == null) {
                 return;
             }
-            ally.getLookControl().setLookAt(this.owner, 10.0F, ally.getMaxHeadXRot());
+            ally.getLookHelper().setLookPositionWithEntity(this.owner, 10.0F, ally.getVerticalFaceSpeed());
             if (--this.repath <= 0) {
                 this.repath = 10;
-                ally.getNavigation().moveTo(this.owner, 1.15D);
+                ally.getNavigator().tryMoveToEntityLiving(this.owner, 1.15D);
             }
         }
     }

@@ -2,26 +2,28 @@ package pers.roinflam.kuvalich.base.entity;
 
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTBase;
-import net.minecraft.command.CommandKill;
+import net.minecraft.entity.EnumCreatureAttribute;
+import net.minecraft.entity.item.EntityXPOrb;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.datasync.DataParameter;
-import net.minecraft.network.datasync.DataSerializers;
-import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.SoundEvent;
+import net.minecraft.world.EnumDifficulty;
+import net.minecraftforge.event.ForgeEventFactory;
 import pers.roinflam.kuvalich.mc112.damage.DamageTags;
+import pers.roinflam.kuvalich.mc112.damage.DamageTypes;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.world.entity.MobType;
-import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.ai.goal.*;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import pers.roinflam.kuvalich.mc112.entity.FloatGoal;
+import pers.roinflam.kuvalich.mc112.entity.GoalSelectors;
+import pers.roinflam.kuvalich.mc112.entity.HurtByTargetGoal;
+import pers.roinflam.kuvalich.mc112.entity.LookAtPlayerGoal;
+import pers.roinflam.kuvalich.mc112.entity.NearestAttackableTargetGoal;
+import pers.roinflam.kuvalich.mc112.entity.RandomLookAroundGoal;
+import pers.roinflam.kuvalich.mc112.entity.RandomStrollGoal;
+import pers.roinflam.kuvalich.mc112.entity.SyncedData;
+import pers.roinflam.kuvalich.mc112.entity.WaterAvoidingRandomStrollGoal;
 import net.minecraft.entity.monster.EntityCreeper;
 import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.player.EntityPlayer;
@@ -29,7 +31,7 @@ import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.World;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.block.state.IBlockState;
+import net.minecraft.block.Block;
 import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
@@ -51,20 +53,17 @@ import pers.roinflam.kuvalich.module.weapon.MagicDamageClassifier;
 import pers.roinflam.kuvalich.module.weapon.WeaponCombatHandler;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.worldgen.KuvaSpawnLimiter;
-import software.bernie.geckolib3.core.IAnimatable;
-import software.bernie.geckolib3.core.manager.AnimationFactory;
-import software.bernie.geckolib3.core.manager.AnimationData;
-import software.bernie.geckolib3.core.controller.AnimationController;
+import pers.roinflam.kuvalich.mc112.geo.GeoEntity;
+import pers.roinflam.kuvalich.mc112.geo.AnimatableInstanceCache;
+import pers.roinflam.kuvalich.mc112.geo.AnimatableManager;
+import pers.roinflam.kuvalich.mc112.geo.AnimationController;
 import pers.roinflam.kuvalich.mc112.geo.RawAnimation;
 import software.bernie.geckolib3.core.PlayState;
-import software.bernie.geckolib3.util.GeckoLibUtil;
+import pers.roinflam.kuvalich.mc112.geo.GeckoLibUtil;
 
 import java.util.UUID;
 import java.util.function.LongSupplier;
 import net.minecraftforge.common.util.Constants;
-import pers.roinflam.kuvalich.mc112.entity.Goal;
-import pers.roinflam.kuvalich.mc112.entity.MeleeAttackGoal;
-import pers.roinflam.kuvalich.mc112.jdk.Compat;
 
 /**
  * 赤毒玄骸基类（1.20.1版本）
@@ -75,7 +74,7 @@ import pers.roinflam.kuvalich.mc112.jdk.Compat;
  * subclasses override to implement specific resistance logic
  */
 @EventBusSubscriber
-public abstract class AbstractKuva extends EntityMob implements IAnimatable {
+public abstract class AbstractKuva extends EntityMob implements GeoEntity {
 
     // ==================== 基础伤害类型倍率 ====================
 
@@ -95,40 +94,40 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     // ==================== 同步数据 ====================
 
     private static final DataParameter<Boolean> HAS_TARGET =
-            EntityDataManager.defineId(AbstractKuva.class, DataSerializers.BOOLEAN);
+            SyncedData.defineId(AbstractKuva.class, SyncedData.BOOLEAN);
 
     /** 怜悯之击状态，{@link MercyState} 的序号 */
     private static final DataParameter<Byte> DATA_MERCY_STATE =
-            EntityDataManager.defineId(AbstractKuva.class, DataSerializers.BYTE);
+            SyncedData.defineId(AbstractKuva.class, SyncedData.BYTE);
     /** 倒地时是资格人的实体 id，处决时是处决者的实体 id，-1 = 没有 */
     private static final DataParameter<Integer> DATA_MERCY_ACTOR =
-            EntityDataManager.defineId(AbstractKuva.class, DataSerializers.INT);
+            SyncedData.defineId(AbstractKuva.class, SyncedData.INT);
     /**
      * bit 0~15：倒地时的剩余 tick（处决时冻结），消散时的剩余 tick；
      * bit 16~23：可处决距离 × 10；bit 24~30：倒地总时长 ÷ 5 秒（画倒计时圈用）。
      * 只在状态切换和每 20 tick 写一次，别每 tick 写
      */
     private static final DataParameter<Integer> DATA_MERCY_TIMER =
-            EntityDataManager.defineId(AbstractKuva.class, DataSerializers.INT);
+            SyncedData.defineId(AbstractKuva.class, SyncedData.INT);
     /** 处决时是开始处决那个效果包的计划位（见 MercyPlan），给晚进视野的客户端选姿势用 */
     private static final DataParameter<Integer> DATA_MERCY_PLAN =
-            EntityDataManager.defineId(AbstractKuva.class, DataSerializers.INT);
+            SyncedData.defineId(AbstractKuva.class, SyncedData.INT);
     /** 终结的选择窗口：0 没有 / 1 等待中 / 2 消灭 / 3 感化。放同步数据而不是效果包，晚进视野的人也拿得到 */
     private static final DataParameter<Byte> DATA_MERCY_CHOICE =
-            EntityDataManager.defineId(AbstractKuva.class, DataSerializers.BYTE);
+            SyncedData.defineId(AbstractKuva.class, SyncedData.BYTE);
     /** 适应性抗性层数：5 类伤害 × 每类 3 位，按 {@link DamageCategory} 的序号 × 3 排 */
     private static final DataParameter<Integer> ADAPT_PACKED =
-            EntityDataManager.defineId(AbstractKuva.class, DataSerializers.INT);
+            SyncedData.defineId(AbstractKuva.class, SyncedData.INT);
     /** 交战增幅千分比 = 交战秒数 × 每秒增幅 × 1000 */
     private static final DataParameter<Integer> FURY_PERMILLE =
-            EntityDataManager.defineId(AbstractKuva.class, DataSerializers.INT);
+            SyncedData.defineId(AbstractKuva.class, SyncedData.INT);
     /** 起势：下一刀快出手了，客户端摆蓄力姿势（{@link KuvaMeleeGoal} 写） */
     private static final DataParameter<Boolean> STRIKE_READY =
-            EntityDataManager.defineId(AbstractKuva.class, DataSerializers.BOOLEAN);
+            SyncedData.defineId(AbstractKuva.class, SyncedData.BOOLEAN);
 
     // ==================== 动画 ====================
 
-    private final AnimationFactory animationCache = GeckoLibUtil.createInstanceCache(this);
+    private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
 
     /** 走、跑、待机和起势 / 出手怎么挑（客户端状态都在里面） */
     private final KuvaBodyAnim bodyAnim = new KuvaBodyAnim(this);
@@ -176,7 +175,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     private boolean hardDeathBlow;
     /** 死亡后至少留多少 tick（给离场演出），取各方要求的最大值 */
     private int deathHoldTicks = DEFAULT_DEATH_HOLD_TICKS;
-    /** 只在 checkDespawn 执行的那一刻为真，用来认出原版自然消失发出的移除 */
+    /** 只在原版消失检查执行的那一刻为真（despawnEntity，和平难度是 EntityMob.onUpdate 的末尾），用来认出自然消失发出的移除 */
     private boolean inDespawnCheck;
     /** ≥ 0：消散 / 自然离开的演出中，到 0 移除。服务端 */
     private int leaveTicks = -1;
@@ -192,7 +191,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
 
     /** 客户端：上一 tick 的血量，-1 = 还没记；回血检测用 */
     private float lastClientHealth = -1.0F;
-    /** 客户端：上一次报回血的 tickCount */
+    /** 客户端：上一次报回血的 ticksExisted */
     private int lastRegenTick = -1000;
 
     // ==================== 客户端状态与钩子 ====================
@@ -240,7 +239,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     public RawAnimation mercyClip;
     public long mercyClipRaw = -1L;
 
-    /** 客户端字段：倒地剩余时间那份同步数据最近一次到达时的 {@link #tickCount} */
+    /** 客户端字段：倒地剩余时间那份同步数据最近一次到达时的 {@link #ticksExisted} */
     private int mercyTimerSyncTick;
 
     /** 演示用的玄骸：只在内存里，不跟区块存盘，重进世界后不会变成一只无主的真玄骸 */
@@ -271,8 +270,11 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
         OTHER
     }
 
-    public AbstractKuva(EntityType<? extends EntityMob> entityType, World level) {
-        super(entityType, level);
+    public AbstractKuva(World level) {
+        super(level);
+        // 1.12.2 的目标选择器每 3 tick 才查一次能不能开始，1.20.1 是 2 tick
+        GoalSelectors.matchTickRate(this.tasks);
+        GoalSelectors.matchTickRate(this.targetTasks);
     }
 
     // ==================== 伤害事件处理 ====================
@@ -285,7 +287,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      */
     @SubscribeEvent(order = 9)
     public static void onLivingHurt(LivingHurtEvent event) {
-        if (event.getEntity() == null || event.getEntity().level().isRemote) {
+        if (event.getEntity() == null || event.getEntity().world.isRemote) {
             return;
         }
 
@@ -385,7 +387,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
         if (source.getImmediateSource() instanceof EntityArrow) {
             return DamageCategory.ARROW;
         }
-        if (source.is(DamageTags.IS_PROJECTILE)) {
+        if (DamageTags.is(source, DamageTags.IS_PROJECTILE)) {
             return DamageCategory.PROJECTILE;
         }
         if (MagicDamageClassifier.isMagic(source)) {
@@ -407,7 +409,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      * @return 最终伤害值
      */
     public float applyResistance(DamageSource source, float damage) {
-        if (source.is(DamageTags.BYPASSES_INVULNERABILITY)) {
+        if (DamageTags.is(source, DamageTags.BYPASSES_INVULNERABILITY)) {
             return damage;
         }
         // 第一步：基础伤害类型修正（弓箭增伤、弹射物/魔法减伤）
@@ -448,10 +450,10 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
         float multiplier = 1.0F;
         if (source.getImmediateSource() instanceof EntityArrow) {
             multiplier *= ARROW_DAMAGE_MULTIPLIER;
-        } else if (source.is(DamageTags.IS_PROJECTILE)) {
+        } else if (DamageTags.is(source, DamageTags.IS_PROJECTILE)) {
             multiplier *= PROJECTILE_DAMAGE_MULTIPLIER;
         }
-        if (MagicDamageClassifier.isMagic(source) && !source.is(DamageTags.IS_PROJECTILE)) {
+        if (MagicDamageClassifier.isMagic(source) && !DamageTags.is(source, DamageTags.IS_PROJECTILE)) {
             multiplier *= MAGIC_DAMAGE_MULTIPLIER;
         }
         return multiplier;
@@ -494,12 +496,12 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     // ==================== 动画 ====================
 
     @Override
-    public @Nonnull MobType getMobType() {
-        return MobType.UNDEAD;
+    public @Nonnull EnumCreatureAttribute getCreatureAttribute() {
+        return EnumCreatureAttribute.UNDEAD;
     }
 
     @Override
-    public void registerControllers(AnimationData.ControllerRegistrar controllers) {
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<AbstractKuva> main = new AnimationController<>(this, "controller", 0, state -> {
             // 怜悯之击的片段之间不插值；走、跑、待机的过渡在 locomotion 里另设
             state.getController().transitionLength(0);
@@ -511,13 +513,13 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
                 state.getController().transitionLength(MercyAnimSelector.blendTicks(mercy));
                 return state.setAndContinue(mercy);
             }
-            return this.bodyAnim.locomotion(state, this.entityData.get(HAS_TARGET));
+            return this.bodyAnim.locomotion(state, this.dataManager.get(HAS_TARGET));
         });
         // 顿帧时玄骸跟着停：速度按比值给（见 MercyHitstop.clipSpeed），不在处决里是 1
         main.setAnimationSpeedHandler(MercyAnimSelector::speed);
         controllers.add(main);
         // 说话：后注册的控制器盖住同一根骨骼，说话时头部不再跟着走路 / 跑步摆。
-        // 计时用客户端演出钟（静态钩子），不用 tickCount：服务端节流时 tickCount 会和声音对不上。
+        // 计时用客户端演出钟（静态钩子），不用 ticksExisted：服务端节流时 ticksExisted 会和声音对不上。
         // 奴仆的 talkUntilMs 永远是 0，等于不播
         controllers.add(new AnimationController<>(this, "talk", 4, state -> {
             if (this.talkUntilMs > CLIENT_CLOCK.getAsLong()) {
@@ -542,17 +544,17 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
 
     /** 起势中：下一刀快出手了 */
     public boolean isStrikeReady() {
-        return this.entityData.get(STRIKE_READY);
+        return this.dataManager.get(STRIKE_READY);
     }
 
     void setStrikeReady(boolean ready) {
-        this.entityData.set(STRIKE_READY, ready);
+        this.dataManager.set(STRIKE_READY, ready);
     }
 
     @Override
-    public void swing(@Nonnull EnumHand hand, boolean updateSelf) {
-        super.swing(hand, updateSelf);
-        if (this.level().isRemote) {
+    public void swingArm(@Nonnull EnumHand hand) {
+        super.swingArm(hand);
+        if (this.world.isRemote) {
             this.swingSeq++;
         }
     }
@@ -561,25 +563,25 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     private static final RawAnimation TALK_SHOUT = RawAnimation.begin().thenPlay("talk_shout").thenLoop("talk");
 
     @Override
-    public AnimationFactory getAnimatableInstanceCache() {
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.animationCache;
     }
 
     // ==================== AI目标 ====================
 
     @Override
-    protected void registerGoals() {
+    protected void initEntityAI() {
         // 近战排在闲逛、张望前面：闲逛的优先级要是更高，打着打着会被它抢走移动权，停下来溜达几秒
-        this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new KuvaMeleeGoal(this, 1.0, true));
-        this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.7));
-        this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, EntityMob.class, 32.0F));
-        this.goalSelector.addGoal(4, new RandomStrollGoal(this, 0.7));
-        this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
+        GoalSelectors.addGoal(this.tasks, 0, new FloatGoal(this));
+        GoalSelectors.addGoal(this.tasks, 1, new KuvaMeleeGoal(this, 1.0, true));
+        GoalSelectors.addGoal(this.tasks, 2, new WaterAvoidingRandomStrollGoal(this, 0.7));
+        GoalSelectors.addGoal(this.tasks, 3, new LookAtPlayerGoal(this, EntityMob.class, 32.0F));
+        GoalSelectors.addGoal(this.tasks, 4, new RandomStrollGoal(this, 0.7));
+        GoalSelectors.addGoal(this.tasks, 5, new RandomLookAroundGoal(this));
 
-        this.targetSelector.addGoal(0, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, EntityPlayer.class, true));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, EntityMob.class, 16, true, true,
+        GoalSelectors.addGoal(this.targetTasks, 0, new HurtByTargetGoal(this));
+        GoalSelectors.addGoal(this.targetTasks, 1, new NearestAttackableTargetGoal<>(this, EntityPlayer.class, true));
+        GoalSelectors.addGoal(this.targetTasks, 2, new NearestAttackableTargetGoal<>(this, EntityMob.class, 16, true, true,
                 entity -> !(entity instanceof EntityCreeper) && !(entity instanceof AbstractKuva)));
     }
 
@@ -594,22 +596,34 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
         KuvaSpawnLimiter.untrack(this);
     }
 
+    @Override
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
+        kuvaAddedToWorld();
+    }
+
+    @Override
+    public void onRemovedFromWorld() {
+        super.onRemovedFromWorld();
+        kuvaRemovedFromWorld();
+    }
+
     // ==================== 状态管理 ====================
 
     @Override
     public void setAttackTarget(EntityLivingBase target) {
-        EntityLivingBase previous = getTarget();
+        EntityLivingBase previous = getAttackTarget();
         boolean hadTarget = previous != null && previous.isEntityAlive();
         boolean hasTarget = target != null && target.isEntityAlive();
-        this.entityData.set(HAS_TARGET, hasTarget);
+        this.dataManager.set(HAS_TARGET, hasTarget);
         super.setAttackTarget(target);
 
         // 登场警示：每只一辈子只发一次——第一次以 64 格内的玩家为目标时。
         // 召唤、到场演出生成的实体在生成时就 markAlerted() 了，不会再发
-        if (!level().isRemote && !arrivalShown && !hadTarget && target instanceof EntityPlayer
-                && target.distanceToSqr(this) <= ALERT_RANGE * ALERT_RANGE) {
+        if (!this.world.isRemote && !arrivalShown && !hadTarget && target instanceof EntityPlayer
+                && target.getDistanceSq(this) <= ALERT_RANGE * ALERT_RANGE) {
             arrivalShown = true;
-            level().broadcastEntityEvent(this, EV_ALERT);
+            this.world.setEntityState(this, EV_ALERT);
         }
     }
 
@@ -624,37 +638,40 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     }
 
     @Override
-    public void handleEntityEvent(byte id) {
+    public void handleStatusUpdate(byte id) {
         // 登场警示、近战命中和死亡第 20 tick 的白烟都换成自制演出；原版白烟不画（不调 super）
         if (id == EV_ALERT || id == EV_HIT || id == EV_DEATH_POOF) {
-            if (level().isRemote) {
+            if (this.world.isRemote) {
                 CLIENT_FX.entityEvent(this, id);
             }
             return;
         }
-        super.handleEntityEvent(id);
+        super.handleStatusUpdate(id);
+        if (this.world.isRemote) {
+            handleDamageEvent(id);
+        }
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(HAS_TARGET, false);
-        this.entityData.define(DATA_MERCY_STATE, (byte) 0);
-        this.entityData.define(DATA_MERCY_ACTOR, -1);
-        this.entityData.define(DATA_MERCY_TIMER, 0);
-        this.entityData.define(DATA_MERCY_PLAN, 0);
-        this.entityData.define(DATA_MERCY_CHOICE, (byte) 0);
-        this.entityData.define(ADAPT_PACKED, 0);
-        this.entityData.define(FURY_PERMILLE, 0);
-        this.entityData.define(STRIKE_READY, false);
+    protected void entityInit() {
+        super.entityInit();
+        this.dataManager.register(HAS_TARGET, false);
+        this.dataManager.register(DATA_MERCY_STATE, (byte) 0);
+        this.dataManager.register(DATA_MERCY_ACTOR, -1);
+        this.dataManager.register(DATA_MERCY_TIMER, 0);
+        this.dataManager.register(DATA_MERCY_PLAN, 0);
+        this.dataManager.register(DATA_MERCY_CHOICE, (byte) 0);
+        this.dataManager.register(ADAPT_PACKED, 0);
+        this.dataManager.register(FURY_PERMILLE, 0);
+        this.dataManager.register(STRIKE_READY, false);
     }
 
     @Override
-    public void onSyncedDataUpdated(@Nonnull DataParameter<?> key) {
-        super.onSyncedDataUpdated(key);
+    public void notifyDataManagerChange(@Nonnull DataParameter<?> key) {
+        super.notifyDataManagerChange(key);
         if (DATA_MERCY_TIMER.equals(key)) {
             // 倒地剩余时间每 20 tick 才同步一次，记下到达时刻，客户端据此往下推
-            this.mercyTimerSyncTick = this.tickCount;
+            this.mercyTimerSyncTick = this.ticksExisted;
         } else if (DATA_MERCY_STATE.equals(key)) {
             // 碰撞箱随倒地变矮：服务端的 refreshDimensions 不会把新碰撞箱同步过去，
             // 两端都在同步数据变化时各刷一次（原版史莱姆改大小也是这么做的），准星和攻击判定才对得上
@@ -667,69 +684,78 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     /** 倒地后碰撞箱高度的比例（眼高同比例） */
     protected abstract float downedHeightScale();
 
-    @Override
-    public @Nonnull EntityDimensions getDimensions(@Nonnull Pose pose) {
-        EntityDimensions base = super.getDimensions(pose);
+    // 1.12.2 没有 EntityDimensions：站姿尺寸由子类构造时定，倒地时按比例重设高度（眼高是高度的 0.85，跟着变）
+    private float standWidth = 0.6F;
+    private float standHeight = 1.8F;
+
+    protected void setStandingSize(float width, float height) {
+        this.standWidth = width;
+        this.standHeight = height;
+        refreshDimensions();
+    }
+
+    public void refreshDimensions() {
+        float h = this.standHeight;
         // 构造早期同步数据还没定义完时按站姿算
-        if (this.entityData == null || !this.entityData.hasItem(DATA_MERCY_STATE)) {
-            return base;
+        if (SyncedData.hasItem(this.dataManager, DATA_MERCY_STATE) && getMercyState() != MercyState.NONE) {
+            h *= downedHeightScale();
         }
-        return getMercyState() == MercyState.NONE ? base : base.scale(1.0F, downedHeightScale());
+        this.setSize(this.standWidth, h);
     }
 
     @Override
-    protected boolean isImmobile() {
-        // 原版据此跳过 serverAiStep：目标选择、寻路、近战都停
-        return super.isImmobile() || getMercyState() != MercyState.NONE;
+    protected boolean isMovementBlocked() {
+        // 原版据此跳过 updateEntityActionState：目标选择、寻路、近战都停
+        return super.isMovementBlocked() || getMercyState() != MercyState.NONE;
     }
 
     @Override
-    public void knockBack(double strength, double x, double z) {
+    public void knockBack(@Nonnull net.minecraft.entity.Entity attacker, float strength, double x, double z) {
         if (getMercyState() != MercyState.NONE) {
             return;
         }
-        super.knockBack(strength, x, z);
+        super.knockBack(attacker, strength, x, z);
     }
 
     @Override
-    public boolean ignoreExplosion() {
-        return getMercyState() != MercyState.NONE || super.ignoreExplosion();
+    public boolean isImmuneToExplosions() {
+        return getMercyState() != MercyState.NONE || super.isImmuneToExplosions();
     }
 
     @Override
-    protected void pushEntities() {
+    protected void collideWithNearbyEntities() {
         // 倒地的玄骸会把贴身的处决者推开
         if (getMercyState() != MercyState.NONE) {
             return;
         }
-        super.pushEntities();
+        super.collideWithNearbyEntities();
     }
 
     @Override
-    public boolean isPushable() {
-        return getMercyState() == MercyState.NONE && super.isPushable();
+    public boolean canBePushed() {
+        return getMercyState() == MercyState.NONE && super.canBePushed();
     }
 
     @Override
-    public boolean removeWhenFarAway(double distanceSq) {
-        return getMercyState() == MercyState.NONE && this.leaveTicks < 0 && super.removeWhenFarAway(distanceSq);
+    protected boolean canDespawn() {
+        return getMercyState() == MercyState.NONE && this.leaveTicks < 0 && super.canDespawn();
     }
 
     // ==================== 怜悯之击：同步数据 ====================
 
     /** 当前的怜悯之击状态 */
     public MercyState getMercyState() {
-        return MercyState.byOrdinal(this.entityData.get(DATA_MERCY_STATE));
+        return MercyState.byOrdinal(this.dataManager.get(DATA_MERCY_STATE));
     }
 
     /** 倒地时的资格人 / 处决时的处决者的实体 id，没有为 -1 */
     public int getMercyActorId() {
-        return this.entityData.get(DATA_MERCY_ACTOR);
+        return this.dataManager.get(DATA_MERCY_ACTOR);
     }
 
     /** 最近一次同步的剩余 tick（倒地剩余、消散剩余；处决时是冻结的值） */
     public int getMercyRemainingTicks() {
-        return this.entityData.get(DATA_MERCY_TIMER) & 0xFFFF;
+        return this.dataManager.get(DATA_MERCY_TIMER) & 0xFFFF;
     }
 
     /**
@@ -738,25 +764,25 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     public float getMercyRemainingTicks(float partialTick) {
         float remaining = getMercyRemainingTicks();
         MercyState state = getMercyState();
-        if (this.level().isRemote && (state == MercyState.DOWNED || state == MercyState.LEAVING)) {
-            remaining -= (this.tickCount - this.mercyTimerSyncTick) + partialTick;
+        if (this.world.isRemote && (state == MercyState.DOWNED || state == MercyState.LEAVING)) {
+            remaining -= (this.ticksExisted - this.mercyTimerSyncTick) + partialTick;
         }
         return Math.max(0.0F, remaining);
     }
 
     /** 可以处决这只实体的最大距离（格） */
     public float getMercyReach() {
-        return ((this.entityData.get(DATA_MERCY_TIMER) >> 16) & 0xFF) / 10.0F;
+        return ((this.dataManager.get(DATA_MERCY_TIMER) >> 16) & 0xFF) / 10.0F;
     }
 
     /** 倒地的总时长（秒），按 5 秒一档 */
     public int getMercyTotalSeconds() {
-        return ((this.entityData.get(DATA_MERCY_TIMER) >> 24) & 0x7F) * 5;
+        return ((this.dataManager.get(DATA_MERCY_TIMER) >> 24) & 0x7F) * 5;
     }
 
     /** 处决时的计划位（见 {@code MercyPlan}），不在处决时是上一次的残值 */
     public int getMercyPlan() {
-        return this.entityData.get(DATA_MERCY_PLAN);
+        return this.dataManager.get(DATA_MERCY_PLAN);
     }
 
     /** 把倒地的剩余 tick、可处决距离、倒地总时长压成计时字段的值 */
@@ -768,50 +794,50 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     }
 
     public void setMercyState(MercyState state) {
-        this.entityData.set(DATA_MERCY_STATE, (byte) state.ordinal());
+        this.dataManager.set(DATA_MERCY_STATE, (byte) state.ordinal());
     }
 
     public void setMercyActorId(int entityId) {
-        this.entityData.set(DATA_MERCY_ACTOR, entityId);
+        this.dataManager.set(DATA_MERCY_ACTOR, entityId);
     }
 
     /** 写计时字段，值用 {@link #packMercyTimer} 拼 */
     public void setMercyTimerBits(int bits) {
-        this.entityData.set(DATA_MERCY_TIMER, bits);
+        this.dataManager.set(DATA_MERCY_TIMER, bits);
     }
 
     public void setMercyPlanBits(int bits) {
-        this.entityData.set(DATA_MERCY_PLAN, bits);
+        this.dataManager.set(DATA_MERCY_PLAN, bits);
     }
 
     public static final byte CHOICE_NONE = 0, CHOICE_WAITING = 1, CHOICE_VANQUISH = 2, CHOICE_CONVERT = 3;
 
     public byte getMercyChoice() {
-        return this.entityData.get(DATA_MERCY_CHOICE);
+        return this.dataManager.get(DATA_MERCY_CHOICE);
     }
 
     public void setMercyChoice(byte choice) {
-        this.entityData.set(DATA_MERCY_CHOICE, choice);
+        this.dataManager.set(DATA_MERCY_CHOICE, choice);
     }
 
     // ==================== 适应层数与交战增幅：同步数据 ====================
 
     /** 适应性抗性层数，5 类 × 3 位，按 {@link DamageCategory} 的序号 × 3 排 */
     public int getAdaptPacked() {
-        return this.entityData.get(ADAPT_PACKED);
+        return this.dataManager.get(ADAPT_PACKED);
     }
 
     /** 交战增幅千分比 */
     public int getFuryPermille() {
-        return this.entityData.get(FURY_PERMILLE);
+        return this.dataManager.get(FURY_PERMILLE);
     }
 
     public void setAdaptPacked(int packed) {
-        this.entityData.set(ADAPT_PACKED, packed);
+        this.dataManager.set(ADAPT_PACKED, packed);
     }
 
     public void setFuryPermille(int permille) {
-        this.entityData.set(FURY_PERMILLE, permille);
+        this.dataManager.set(FURY_PERMILLE, permille);
     }
 
     // ==================== 怜悯之击：服务端入口 ====================
@@ -822,7 +848,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      * 血量直接压到这一段的底（最后一段留 1）；已经倒地、正在处决、起身中、已经死了的不处理
      */
     public void forceDowned(@Nullable EntityPlayerMP qualified) {
-        if (this.level().isRemote || !this.isEntityAlive() || this.dead || getMercyState() != MercyState.NONE) {
+        if (this.world.isRemote || !this.isEntityAlive() || this.dead || getMercyState() != MercyState.NONE) {
             return;
         }
         MercyServer.forceDowned(this, qualified);
@@ -867,7 +893,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      */
     @Nullable
     public EntityPlayer recentPlayerAttacker() {
-        return this.lastHurtByPlayerTime > 0 ? this.lastHurtByPlayer : null;
+        return this.recentlyHit > 0 ? this.attackingPlayer : null;
     }
 
     /** 这次死亡是处决走完的那一下（只有它给奖励） */
@@ -921,16 +947,16 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      * {@link #EXPIRE_TICKS} tick 后移除。不触发死亡事件，什么都不给
      */
     public void beginExpire() {
-        if (this.level().isRemote || this.isRemoved()) {
+        if (this.world.isRemote || this.isDead) {
             return;
         }
         setMercyState(MercyState.LEAVING);
-        this.setNoAi(true);
-        this.getNavigation().stop();
+        this.setNoAI(true);
+        this.getNavigator().clearPath();
         this.mercyRemaining = EXPIRE_TICKS;
         setMercyTimerBits(packMercyTimer(EXPIRE_TICKS, MercyRules.reach(), 0));
         this.leaveTicks = EXPIRE_TICKS;
-        if (this.level() instanceof WorldServer serverLevel) {
+        if (this.world instanceof WorldServer serverLevel) {
             KuvaFx.near(serverLevel, chest(), 32.0D, FxId.LICH_EXPIRE, this, 0, EXPIRE_TICKS);
         }
     }
@@ -942,7 +968,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
 
     /** 胸口位置（效果包的原点） */
     public Vec3d chest() {
-        return position().add(0.0D, height * MercyRules.LICH_ANCHOR, 0.0D);
+        return getPositionVector().addVector(0.0D, height * MercyRules.LICH_ANCHOR, 0.0D);
     }
 
     /**
@@ -951,14 +977,14 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     public void setFuryOverride(int permille, int ticks) {
         this.furyOverride = Math.max(0, permille);
         this.furyOverrideTicks = Math.max(0, ticks);
-        if (!this.level().isRemote) {
+        if (!this.world.isRemote) {
             setFuryPermille(this.furyOverrideTicks > 0 ? this.furyOverride : furyFromBattle());
         }
     }
 
     /** 管理命令一键复位：回到满血、没有任何怜悯之击状态（处决由调用方先收掉） */
     public void resetMercy() {
-        if (this.level().isRemote || !this.isEntityAlive()) {
+        if (this.world.isRemote || !this.isEntityAlive()) {
             return;
         }
         this.mercyRemaining = 0;
@@ -966,7 +992,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
         this.mercyFinishing = false;
         this.leaveTicks = -1;
         this.riseTicks = 0;
-        this.setNoAi(false);
+        this.setNoAI(false);
         setMercyActorId(-1);
         setMercyTimerBits(0);
         setMercyPlanBits(0);
@@ -981,12 +1007,12 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      * 计划位留着，客户端按它挑从哪个姿势站起来
      */
     public void beginRise(int ticks) {
-        if (this.level().isRemote || !this.isEntityAlive()) {
+        if (this.world.isRemote || !this.isEntityAlive()) {
             return;
         }
         this.riseTicks = Math.max(1, ticks);
         this.setAttackTarget(null);
-        this.getNavigation().stop();
+        this.getNavigator().clearPath();
         setMercyRemaining(0);
         setMercyState(MercyState.RISING);
     }
@@ -1024,7 +1050,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
 
     /** 分段的：这一下（已经扣过护盾和血）把这一段打空了 */
     private boolean reachedSegmentFloor(DamageSource source) {
-        if (this.level().isRemote || this.dead || this.isRemoved() || getMercyState() != MercyState.NONE
+        if (this.world.isRemote || this.dead || this.isDead || getMercyState() != MercyState.NONE
                 || !isSegmented() || isHardDeath(source) || !MercyRules.canDown(this)) {
             return false;
         }
@@ -1035,7 +1061,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     /** 分段的回血不越过这一段的上沿 */
     @Override
     public void heal(float amount) {
-        if (!this.level().isRemote && isSegmented() && getMercyState() == MercyState.NONE) {
+        if (!this.world.isRemote && isSegmented() && getMercyState() == MercyState.NONE) {
             amount = Math.min(amount, segmentCeil() - this.getHealth());
             if (amount <= 0.0F) {
                 return;
@@ -1058,7 +1084,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
         if (floor > 0.0F && this.getHealth() <= floor + 1.0E-3F && MercyRules.canDown(this)) {
             DamageSource last = this.getLastDamageSource();
             this.setHealth(floor);
-            MercyServer.enterDowned(this, last != null ? last : this.damageSources().generic());
+            MercyServer.enterDowned(this, last != null ? last : DamageSource.GENERIC);
         }
     }
 
@@ -1077,18 +1103,20 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      * 演示用的不存盘；正在消散 / 自然离开的也不存：这段时间关着 AI、状态又不进存档，
      * 这时候存盘读回来就是一只不会动的怪，反正一两秒后就要移除，干脆不存
      */
-    @Override
     public boolean shouldBeSaved() {
-        return !demo && this.leaveTicks < 0 && super.shouldBeSaved();
+        return !demo && this.leaveTicks < 0;
+    }
+
+    // 1.12.2 没有 shouldBeSaved，区块存实体走的是这个
+    @Override
+    public boolean writeToNBTOptional(@Nonnull NBTTagCompound compound) {
+        return shouldBeSaved() && super.writeToNBTOptional(compound);
     }
 
     // ==================== 致命伤先倒地 ====================
 
-    // 取类字面量的名字，不写死字符串：Fabric 正式环境的类名是中间名，Forge 上取到的和以前写死的一样
-    private static final String KILL_COMMAND_CLASS = CommandKill.class.getName();
-
     /**
-     * 能真打死它、不先倒地也不受倒地保护的只有两种：{@code /kill} 命令（见 {@link #kill()}），
+     * 能真打死它、不先倒地也不受倒地保护的只有两种：{@code /kill} 命令（见 {@link #onKillCommand()}），
      * 和真的掉出了世界（脚底低于世界底 64 格，原版每 tick 扣 4 点的那个）。
      * <p>
      * 不按「绕过无敌」的标签认：别的模组的真伤、斩杀、持续伤害的致死一击常借 {@code genericKill}、
@@ -1097,32 +1125,25 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      */
     protected boolean isHardDeath(DamageSource source) {
         return this.hardDeathBlow
-                || source.is(DamageTypes.FELL_OUT_OF_WORLD) && this.getY() < this.level().getMinBuildHeight() - 64;
+                || DamageTags.isType(source, DamageTypes.FELL_OUT_OF_WORLD) && this.posY < -64.0D;
     }
 
     /**
-     * 原版 {@code LivingEntity.kill()} 就是一下 {@code hurt(genericKill, Float.MAX_VALUE)}。
-     * 只有 {@code /kill} 命令调过来的那次按真死结算；别的模组拿它当斩杀用的，照普通致命伤处理：
-     * 没倒地的先倒地，倒地、处决、消散期间打不动
+     * 原版 {@code onKillCommand()} 就是一下 {@code attackEntityFrom(OUT_OF_WORLD, Float.MAX_VALUE)}，按真死结算。
+     * 1.12.2：{@code /kill} 走的是这个专门的方法，不用像 1.20.1 那样翻调用栈分辨 kill() 是谁调的
      */
     @Override
-    public void kill() {
-        if (this.level().isRemote || this.hardDeathBlow || !calledFromKillCommand()) {
-            super.kill();
+    public void onKillCommand() {
+        if (this.world.isRemote || this.hardDeathBlow) {
+            super.onKillCommand();
             return;
         }
         this.hardDeathBlow = true;
         try {
-            super.kill();
+            super.onKillCommand();
         } finally {
             this.hardDeathBlow = false;
         }
-    }
-
-    /** 调用栈前几层里有没有 /kill 命令（kill() 很少调，看一眼栈不费事） */
-    private static boolean calledFromKillCommand() {
-        return Compat.StackWalker.getInstance().walk(frames -> frames.limit(16)
-                .anyMatch(f -> KILL_COMMAND_CLASS.equals(f.getClassName())));
     }
 
     /**
@@ -1130,7 +1151,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      * 只有 {@link #isHardDeath} 认的（{@code /kill}、真掉出世界）照常真死
      */
     private boolean interceptLethal(DamageSource source) {
-        if (this.level().isRemote || this.dead || this.isRemoved() || getMercyState() != MercyState.NONE
+        if (this.world.isRemote || this.dead || this.isDead || getMercyState() != MercyState.NONE
                 || isHardDeath(source) || !MercyRules.canDown(this)) {
             return false;
         }
@@ -1157,7 +1178,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     @Override
     public void setHealth(float health) {
         // 先比大小：构造期间 LivingEntity 设满血时子类字段还没初始化，往上设的不往下看
-        if (health < this.getHealth() && !this.level().isRemote && isDamageProtected()) {
+        if (health < this.getHealth() && !this.world.isRemote && isDamageProtected()) {
             float keep = protectedHealth();
             if (health < keep) {
                 health = Math.min(this.getHealth(), keep);
@@ -1171,7 +1192,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      * 不拦的话会按「绕过倒地的死亡」结算，不判定、不给进度，怜悯之击就白打了
      */
     private boolean keepAliveWhileProtected(DamageSource source) {
-        if (this.level().isRemote || this.dead || this.isRemoved() || !isDamageProtected()
+        if (this.world.isRemote || this.dead || this.isDead || !isDamageProtected()
                 || isHardDeath(source)) {
             return false;
         }
@@ -1192,8 +1213,8 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      * 血量不到 0，原版 hurt 就不会放死亡音、不调 die
      */
     @Override
-    protected void actuallyHurt(@Nonnull DamageSource source, float amount) {
-        super.actuallyHurt(source, amount);
+    protected void damageEntity(@Nonnull DamageSource source, float amount) {
+        super.damageEntity(source, amount);
         if (this.getHealth() <= 0.0F) {
             interceptLethal(source);
         } else if (reachedSegmentFloor(source)) {
@@ -1207,15 +1228,16 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      * 再补发默认的死亡效果包（前面没有哪一路发过的话）
      */
     @Override
-    public void die(@Nonnull DamageSource source) {
+    public void onDeath(@Nonnull DamageSource source) {
         if (keepAliveWhileProtected(source) || interceptLethal(source)) {
             return;
         }
-        // Forge 的 LivingDeathEvent 在 super.die() 里触发，被别的模组取消时 this.dead 保持 false，那时什么都不给
-        super.die(source);
-        if (this.level().isRemote || !this.dead) {
+        // Forge 的 LivingDeathEvent 在 super.onDeath() 里触发，被别的模组取消时 this.dead 保持 false，那时什么都不给
+        super.onDeath(source);
+        if (this.world.isRemote || !this.dead) {
             return;
         }
+        dropDeathExperience();
         onKilled(source);
         if (!this.deathFxSent) {
             sendDeathFx(source);
@@ -1236,8 +1258,8 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      * 开头兜底「直接把血量写成 0、没调 die」的路线：受保护期间补回倒地时的值，没倒地的照常先倒地
      */
     @Override
-    protected void tickDeath() {
-        if (!this.level().isRemote && !this.dead) {
+    protected void onDeathUpdate() {
+        if (!this.world.isRemote && !this.dead) {
             // 受保护期间血量被直接写成 0、又没走 die：补回来，不然这里数满就悄悄移除了
             if (isDamageProtected()) {
                 this.setHealth(protectedHealth());
@@ -1245,60 +1267,86 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
             }
             if (getMercyState() == MercyState.NONE) {
                 DamageSource last = this.getLastDamageSource();
-                if (interceptLethal(last != null ? last : this.damageSources().generic())) {
+                if (interceptLethal(last != null ? last : DamageSource.GENERIC)) {
                     return;
                 }
             }
         }
         ++this.deathTime;
-        if (this.deathTime >= this.deathHoldTicks && !this.level().isRemote && !this.isRemoved()) {
-            this.remove(RemovalReason.KILLED);
+        if (this.deathTime >= this.deathHoldTicks && !this.world.isRemote && !this.isDead) {
+            this.setDead();
         }
     }
 
+    // 1.12.2 的 canDropLoot 同时管战利品和经验；经验在 dropDeathExperience 里另判
     @Override
+    protected boolean canDropLoot() {
+        return shouldDropLoot();
+    }
+
     protected boolean shouldDropLoot() {
         // 怜悯之击开着时，绕过倒地的死亡（/kill、虚空）不掉原版战利品；演示用的一律不掉
-        return !isDemo() && (this.mercyFinishing || !MercyRules.enabledFor(this)) && super.shouldDropLoot();
+        return !isDemo() && (this.mercyFinishing || !MercyRules.enabledFor(this)) && super.canDropLoot();
     }
 
     /** 演示用的不掉经验（录像时满地经验球） */
-    @Override
     public boolean shouldDropExperience() {
-        return !isDemo() && super.shouldDropExperience();
+        return !isDemo() && !this.isChild();
+    }
+
+    /**
+     * 1.12.2 原版在死亡计时第 20 tick 掉经验，onDeathUpdate 整个没调原版，所以照 1.20.1 在死的那一刻掉
+     */
+    private void dropDeathExperience() {
+        if (this.recentlyHit > 0 && shouldDropExperience() && this.world.getGameRules().getBoolean("doMobLoot")) {
+            int xp = ForgeEventFactory.getExperienceDrop(this, this.attackingPlayer, this.getExperiencePoints(this.attackingPlayer));
+            while (xp > 0) {
+                int split = EntityXPOrb.getXPSplit(xp);
+                xp -= split;
+                this.world.spawnEntity(new EntityXPOrb(this.world, this.posX, this.posY, this.posZ, split));
+            }
+        }
     }
 
     // ==================== 自然消失的截停 ====================
 
     @Override
-    public void checkDespawn() {
+    protected void despawnEntity() {
         if (this.leaveTicks >= 0) {
             return;
         }
         this.inDespawnCheck = true;
         try {
-            super.checkDespawn();
+            super.despawnEntity();
         } finally {
             this.inDespawnCheck = false;
         }
     }
 
+    // 1.12.2 的和平难度清怪不在 despawnEntity 里，是 EntityMob.onUpdate 末尾直接 setDead；
+    // EntityLiving.onUpdate 最后调的是它，从这里到 onUpdate 返回之间只剩那一下
+    @Override
+    protected void updateLeashedState() {
+        super.updateLeashedState();
+        this.inDespawnCheck = !this.world.isRemote && this.world.getDifficulty() == EnumDifficulty.PEACEFUL;
+    }
+
     /**
-     * 原版自然消失（和平难度清怪、走远后随机消失、事件放行）都是在 checkDespawn 里直接 discard，
-     * 不复制它的判断，只把那一下移除截下来：附近有人就先演一遍离场再移除
+     * 原版自然消失（和平难度清怪、走远后随机消失、事件放行）都是直接 setDead，
+     * 不复制它的判断，只把那一下移除截下来：附近有人就先演一遍离场再移除。
+     * 1.12.2 没有带原因的移除，别的 setDead（卸载、别的模组清理、受保护期间的直接移除）一律照办
      */
     @Override
-    public void remove(@Nonnull RemovalReason reason) {
-        if (this.inDespawnCheck && reason == RemovalReason.DISCARDED && !this.level().isRemote
-                && beginNaturalLeave()) {
-            return;
+    public void setDead() {
+        if (this.inDespawnCheck && !this.world.isRemote && !this.isDead) {
+            // 只截这一下：收处决时要是又移除一次，那次照办
+            this.inDespawnCheck = false;
+            // 离场演出中和平难度每 tick 都来一下，1.20.1 演出中压根不做消失检查
+            if (this.leaveTicks >= 0 || beginNaturalLeave()) {
+                return;
+            }
         }
-        // 受保护期间没死就被按「被杀」直接移除（别的模组的抹杀，不走死亡）：不认，留在原状态。
-        // 自己死后的移除（tickDeath）这时已经 dead；消散、离开到时走的是 discard
-        if (reason == RemovalReason.KILLED && !this.dead && !this.level().isRemote && isDamageProtected()) {
-            return;
-        }
-        super.remove(reason);
+        super.setDead();
     }
 
     private boolean beginNaturalLeave() {
@@ -1308,7 +1356,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
         if (getMercyState() == MercyState.EXECUTING) {
             // 正在处决：先按中断收掉这一场（定案后会快进到死），死了就不用再演离场
             MercyServer.onTargetLeaving(this);
-            if (!this.isEntityAlive() || this.isRemoved()) {
+            if (!this.isEntityAlive() || this.isDead) {
                 return true;
             }
         }
@@ -1328,8 +1376,8 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
 
     private boolean anyPlayerWithin(double range) {
         // 旁观者也算：自己看着它消失的人不分模式
-        for (EntityPlayer p : this.level().players()) {
-            if (p.distanceToSqr(this) <= range * range) {
+        for (EntityPlayer p : this.world.playerEntities) {
+            if (p.getDistanceSq(this) <= range * range) {
                 return true;
             }
         }
@@ -1339,13 +1387,14 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     // ==================== tick ====================
 
     @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isRemote) {
+    public void onUpdate() {
+        super.onUpdate();
+        this.inDespawnCheck = false;
+        if (this.world.isRemote) {
             clientTick();
             return;
         }
-        if (this.isRemoved()) {
+        if (this.isDead) {
             return;
         }
         if (this.furyOverrideTicks > 0 && --this.furyOverrideTicks == 0) {
@@ -1378,7 +1427,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      * 分段的这段血跟着计时从底回到顶，到时正好满
      */
     private void tickDowned() {
-        if (!MercyServer.isFrozen(this.level())) {
+        if (!MercyServer.isFrozen(this.world)) {
             this.mercyRemaining--;
         }
         if (isSegmented()) {
@@ -1390,7 +1439,7 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
                 this.setHealth(refill);
             }
         }
-        if (this.tickCount % 20 == 0) {
+        if (this.ticksExisted % 20 == 0) {
             setMercyActorId(MercyServer.resolveQualifiedId(this));
             syncMercyTimer();
         }
@@ -1402,37 +1451,52 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     /** 客户端：挥臂检测、回血检测。实体类两端都加载，客户端的事只经 {@link #CLIENT_FX} 过去 */
     private void clientTick() {
         // 挥臂包到了以后 swingTime 先是 -1，aiStep 里加到 0：这一刻就是挥臂的第一 tick，每次挥臂只成立一次
-        if (this.swinging && this.swingTime == 0) {
+        if (this.isSwingInProgress && this.swingProgressInt == 0) {
             CLIENT_FX.swing(this);
         }
         float health = this.getHealth();
         if (this.lastClientHealth >= 0.0F && health - this.lastClientHealth >= this.getMaxHealth() * 0.01F
-                && this.tickCount - this.lastRegenTick >= 20 && getMercyState() == MercyState.NONE
-                && !this.isDeadOrDying()) {
-            this.lastRegenTick = this.tickCount;
+                && this.ticksExisted - this.lastRegenTick >= 20 && getMercyState() == MercyState.NONE
+                && this.getHealth() > 0.0F) {
+            this.lastRegenTick = this.ticksExisted;
             CLIENT_FX.regen(this);
         }
         this.lastClientHealth = health;
     }
 
-    @Override
-    public void handleDamageEvent(@Nonnull DamageSource source) {
-        super.handleDamageEvent(source);
-        if (this.level().isRemote) {
-            CLIENT_FX.damageEvent(this, source);
+    /**
+     * 1.12.2 没有带伤害来源的受伤包，客户端只收到受伤的实体事件（2 普通、33 荆棘、36 溺水、37 烧伤），
+     * 来源按事件号补一个原版的，打的人是谁不知道
+     */
+    private void handleDamageEvent(byte id) {
+        DamageSource source;
+        switch (id) {
+            case 2:
+            case 33:
+                source = DamageSource.GENERIC;
+                break;
+            case 36:
+                source = DamageSource.DROWN;
+                break;
+            case 37:
+                source = DamageSource.ON_FIRE;
+                break;
+            default:
+                return;
         }
+        CLIENT_FX.damageEvent(this, source);
     }
 
     @Override
-    public void aiStep() {
-        super.aiStep();
+    public void onLivingUpdate() {
+        super.onLivingUpdate();
 
-        if (!this.level().isRemote) {
+        if (!this.world.isRemote) {
             updateTargetStatus();
             handleHealing();
 
             // 抗性衰减每秒检查一次即可，无需每tick
-            if (level().getTotalWorldTime() % RESISTANCE_CHECK_INTERVAL == 0) {
+            if (this.world.getTotalWorldTime() % RESISTANCE_CHECK_INTERVAL == 0) {
                 tickResistance();
             }
         }
@@ -1444,9 +1508,9 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
      * 更新目标存在状态的同步数据
      */
     private void updateTargetStatus() {
-        EntityLivingBase target = this.getTarget();
+        EntityLivingBase target = this.getAttackTarget();
         boolean hasTarget = target != null && target.isEntityAlive();
-        this.entityData.set(HAS_TARGET, hasTarget);
+        this.dataManager.set(HAS_TARGET, hasTarget);
     }
 
     /**
@@ -1458,11 +1522,11 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
         if (getMercyState() != MercyState.NONE) {
             return;
         }
-        if (level().getTotalWorldTime() % 20 != 0 || this.getHealth() >= this.getMaxHealth()) {
+        if (this.world.getTotalWorldTime() % 20 != 0 || this.getHealth() >= this.getMaxHealth()) {
             return;
         }
 
-        float healAmount = this.entityData.get(HAS_TARGET)
+        float healAmount = this.dataManager.get(HAS_TARGET)
                 ? getHasTargetTickHeal()
                 : getTickHeal();
 
@@ -1478,12 +1542,12 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
         if (getMercyState() != MercyState.NONE) {
             return;
         }
-        if (this.entityData.get(HAS_TARGET)) {
+        if (this.dataManager.get(HAS_TARGET)) {
             battleTick++;
-        } else if (battleTick > 0 && (this.tickCount % 2 == 0 || !furyLingers())) {
+        } else if (battleTick > 0 && (this.ticksExisted % 2 == 0 || !furyLingers())) {
             battleTick--;
         }
-        if (!this.level().isRemote && this.tickCount % 20 == 0 && this.furyOverrideTicks <= 0) {
+        if (!this.world.isRemote && this.ticksExisted % 20 == 0 && this.furyOverrideTicks <= 0) {
             setFuryPermille(furyFromBattle());
         }
     }
@@ -1499,9 +1563,9 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
     }
 
     @Override
-    public boolean hurt(@Nonnull DamageSource source, float amount) {
+    public boolean attackEntityFrom(@Nonnull DamageSource source, float amount) {
         // 免疫摔落伤害
-        if (source.is(DamageTags.IS_FALL)) {
+        if (DamageTags.is(source, DamageTags.IS_FALL)) {
             return false;
         }
         // 倒地、处决、起身、消散、自然离开期间不受伤；只有 /kill、真掉出世界照常（别的模组借「绕过无敌」的真伤也挡）
@@ -1510,12 +1574,12 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
             return false;
         }
         if (!hard || this.hardDeathBlow) {
-            return super.hurt(source, amount);
+            return super.attackEntityFrom(source, amount);
         }
-        // 真掉出世界的这一下：结算期间血量下限、死亡兜底都让开（/kill 在 kill() 里已经标上了）
+        // 真掉出世界的这一下：结算期间血量下限、死亡兜底都让开（/kill 在 onKillCommand() 里已经标上了）
         this.hardDeathBlow = true;
         try {
-            return super.hurt(source, amount);
+            return super.attackEntityFrom(source, amount);
         } finally {
             this.hardDeathBlow = false;
         }
@@ -1531,16 +1595,16 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
 
     /** 方块脚步照常，再叠一层赤毒的金属步声 */
     @Override
-    protected void playStepSound(@Nonnull BlockPos pos, @Nonnull IBlockState state) {
-        super.playStepSound(pos, state);
+    protected void playStepSound(@Nonnull BlockPos pos, @Nonnull Block block) {
+        super.playStepSound(pos, block);
         this.playSound(KuvaLichSounds.ENTITY_KUVA_STEP.get(), 0.5F, 1.0F);
     }
 
     // ==================== NBT存档 ====================
 
     @Override
-    public void addAdditionalSaveData(@Nonnull NBTTagCompound compound) {
-        super.addAdditionalSaveData(compound);
+    public void writeEntityToNBT(@Nonnull NBTTagCompound compound) {
+        super.writeEntityToNBT(compound);
         compound.setInteger("BattleTick", this.battleTick);
         if (this.arrivalShown) {
             compound.setBoolean("KuvaArrivalShown", true);
@@ -1554,19 +1618,19 @@ public abstract class AbstractKuva extends EntityMob implements IAnimatable {
             if (this.mercyQualified != null) {
                 mercy.setUniqueId("ActorUUID", this.mercyQualified);
             }
-            compound.put("Mercy", mercy);
+            compound.setTag("Mercy", mercy);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(@Nonnull NBTTagCompound compound) {
-        super.readAdditionalSaveData(compound);
-        this.battleTick = compound.getInt("BattleTick");
+    public void readEntityFromNBT(@Nonnull NBTTagCompound compound) {
+        super.readEntityFromNBT(compound);
+        this.battleTick = compound.getInteger("BattleTick");
         this.arrivalShown = compound.getBoolean("KuvaArrivalShown");
-        if (compound.contains("Mercy", Constants.NBT.TAG_COMPOUND)) {
+        if (compound.hasKey("Mercy", Constants.NBT.TAG_COMPOUND)) {
             NBTTagCompound mercy = compound.getCompoundTag("Mercy");
-            this.mercyQualified = mercy.hasUniqueId("ActorUUID") ? mercy.getUUID("ActorUUID") : null;
-            this.mercyRemaining = Math.max(1, mercy.getInt("Remaining"));
+            this.mercyQualified = mercy.hasUniqueId("ActorUUID") ? mercy.getUniqueId("ActorUUID") : null;
+            this.mercyRemaining = Math.max(1, mercy.getInteger("Remaining"));
             setMercyActorId(-1);
             syncMercyTimer();
             setMercyState(MercyState.DOWNED);

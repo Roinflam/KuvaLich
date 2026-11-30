@@ -4,8 +4,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.nbt.NBTTagCompound;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.network.datasync.DataParameter;
-import net.minecraft.network.datasync.DataSerializers;
-import net.minecraft.network.datasync.EntityDataManager;
+import com.google.common.base.Optional;
 import net.minecraft.world.WorldServer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.SoundEvent;
@@ -14,25 +13,28 @@ import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.util.DamageSource;
 import net.minecraft.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.world.entity.MobSpawnType;
+import pers.roinflam.kuvalich.mc112.entity.MobSpawnType;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.ai.attributes.IAttribute;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import pers.roinflam.kuvalich.mc112.attr.AttributeSupplier;
 import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import pers.roinflam.kuvalich.mc112.entity.GoalSelectors;
+import pers.roinflam.kuvalich.mc112.entity.HurtByTargetGoal;
+import pers.roinflam.kuvalich.mc112.entity.RandomStrollGoal;
+import pers.roinflam.kuvalich.mc112.entity.SyncedData;
 import pers.roinflam.kuvalich.mc112.entity.TargetGoal;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import pers.roinflam.kuvalich.mc112.entity.TargetingConditions;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.ITeleporter;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nonnull;
@@ -46,7 +48,6 @@ import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
 import pers.roinflam.kuvalich.fx.ServerFxQueue;
-import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.init.KuvaLichSounds;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
@@ -99,42 +100,42 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 主人的 UUID，没有主人时为空 */
     private static final DataParameter<Optional<UUID>> OWNER =
-            EntityDataManager.defineId(KuvaMasterEntity.class, DataSerializers.OPTIONAL_UUID);
+            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.OPTIONAL_UUID);
     /** 主人的名字：别人看到时写成「某某的玄骸」 */
     private static final DataParameter<String> OWNER_NAME =
-            EntityDataManager.defineId(KuvaMasterEntity.class, DataSerializers.STRING);
+            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.STRING);
     /** 玄骸自己的名字，首字母大写 */
     private static final DataParameter<String> LICH_NAME =
-            EntityDataManager.defineId(KuvaMasterEntity.class, DataSerializers.STRING);
+            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.STRING);
     /** 玄骸等级（kuvaLevel + 1），Boss 条徽章用 */
     private static final DataParameter<Integer> LICH_RANK =
-            EntityDataManager.defineId(KuvaMasterEntity.class, DataSerializers.INT);
+            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.INT);
     /** 外观和嗓音的种子 */
     private static final DataParameter<Integer> LICH_SEED =
-            EntityDataManager.defineId(KuvaMasterEntity.class, DataSerializers.INT);
+            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.INT);
     /** 手里那把武器在赤毒武器列表里的下标，-1 = 没有。只用来显示，不真的装备 */
     private static final DataParameter<Integer> LICH_WEAPON =
-            EntityDataManager.defineId(KuvaMasterEntity.class, DataSerializers.INT);
+            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.INT);
     /** 正在离场：客户端据此淡出、撤掉 Boss 条 */
     private static final DataParameter<Boolean> DEPARTING =
-            EntityDataManager.defineId(KuvaMasterEntity.class, DataSerializers.BOOLEAN);
+            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.BOOLEAN);
     /** 无主的野生玄骸 */
     private static final DataParameter<Boolean> WILD =
-            EntityDataManager.defineId(KuvaMasterEntity.class, DataSerializers.BOOLEAN);
+            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.BOOLEAN);
     /** 护盾现值和上限（原版不同步怪物的吸收值，Boss 条要画） */
     private static final DataParameter<Float> SHIELD =
-            EntityDataManager.defineId(KuvaMasterEntity.class, DataSerializers.FLOAT);
+            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.FLOAT);
     private static final DataParameter<Float> SHIELD_MAX =
-            EntityDataManager.defineId(KuvaMasterEntity.class, DataSerializers.FLOAT);
+            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.FLOAT);
     /** 打空了几段血（0~2），Boss 条认出倒地时正在回满的是哪一段 */
     private static final DataParameter<Byte> LICH_PHASE =
-            EntityDataManager.defineId(KuvaMasterEntity.class, DataSerializers.BYTE);
+            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.BYTE);
     /** 感化后作为盟友现身时，帮的是哪个玩家。和 OWNER 互斥：盟友不走有主那一套 */
     private static final DataParameter<Optional<UUID>> ALLY_OF =
-            EntityDataManager.defineId(KuvaMasterEntity.class, DataSerializers.OPTIONAL_UUID);
+            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.OPTIONAL_UUID);
     /** 带着的幻纹（款式、元素、颜色），空 = 不带。有主的从卡上读，盟友从名册条目读；野生的不带 */
     private static final DataParameter<NBTTagCompound> LICH_EPHEMERA =
-            EntityDataManager.defineId(KuvaMasterEntity.class, DataSerializers.COMPOUND_TAG);
+            SyncedData.defineId(KuvaMasterEntity.class, SyncedData.COMPOUND_TAG);
 
     // ==================== 回血参数（已砍半） ====================
 
@@ -285,8 +286,10 @@ public class KuvaMasterEntity extends AbstractKuva {
     /** 最后一次受到任何伤害的gameTick（用于全局重置判断） */
     private long lastAnyHitTick = 0;
 
-    public KuvaMasterEntity(EntityType<? extends EntityMob> entityType, World level) {
-        super(entityType, level);
+    public KuvaMasterEntity(World level) {
+        super(level);
+        setStandingSize(1.75F, 3.4F);
+        this.isImmuneToFire = true;
         // 预初始化所有伤害类别的适应层数，避免运行时computeIfAbsent创建对象
         for (DamageCategory category : DamageCategory.values()) {
             adaptiveResistance.put(category, new AdaptiveStack());
@@ -295,36 +298,36 @@ public class KuvaMasterEntity extends AbstractKuva {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(OWNER, Optional.empty());
-        this.entityData.define(OWNER_NAME, "");
-        this.entityData.define(LICH_NAME, "");
-        this.entityData.define(LICH_RANK, 0);
-        this.entityData.define(LICH_SEED, 0);
-        this.entityData.define(LICH_WEAPON, -1);
-        this.entityData.define(DEPARTING, false);
-        this.entityData.define(WILD, false);
-        this.entityData.define(SHIELD, 0.0F);
-        this.entityData.define(SHIELD_MAX, 0.0F);
-        this.entityData.define(LICH_PHASE, (byte) 0);
-        this.entityData.define(ALLY_OF, Optional.empty());
-        this.entityData.define(LICH_EPHEMERA, new NBTTagCompound());
+    protected void entityInit() {
+        super.entityInit();
+        this.dataManager.register(OWNER, Optional.absent());
+        this.dataManager.register(OWNER_NAME, "");
+        this.dataManager.register(LICH_NAME, "");
+        this.dataManager.register(LICH_RANK, 0);
+        this.dataManager.register(LICH_SEED, 0);
+        this.dataManager.register(LICH_WEAPON, -1);
+        this.dataManager.register(DEPARTING, false);
+        this.dataManager.register(WILD, false);
+        this.dataManager.register(SHIELD, 0.0F);
+        this.dataManager.register(SHIELD_MAX, 0.0F);
+        this.dataManager.register(LICH_PHASE, (byte) 0);
+        this.dataManager.register(ALLY_OF, Optional.absent());
+        this.dataManager.register(LICH_EPHEMERA, new NBTTagCompound());
     }
 
     public EphemeraLook getEphemeraLook() {
-        return EphemeraLook.fromTag(this.entityData.get(LICH_EPHEMERA));
+        return EphemeraLook.fromTag(this.dataManager.get(LICH_EPHEMERA));
     }
 
     private void setEphemeraLook(EphemeraLook look) {
-        this.entityData.set(LICH_EPHEMERA, look.toTag());
+        this.dataManager.set(LICH_EPHEMERA, look.toTag());
     }
 
     @Override
-    public void onSyncedDataUpdated(@Nonnull DataParameter<?> key) {
-        super.onSyncedDataUpdated(key);
-        if (LICH_EPHEMERA.equals(key) && this.level().isClientSide()) {
-            EphemeraStateTable.CLIENT.put(this.getId(), getEphemeraLook());
+    public void notifyDataManagerChange(@Nonnull DataParameter<?> key) {
+        super.notifyDataManagerChange(key);
+        if (LICH_EPHEMERA.equals(key) && this.world.isRemote) {
+            EphemeraStateTable.CLIENT.put(this.getEntityId(), getEphemeraLook());
         }
     }
 
@@ -333,21 +336,21 @@ public class KuvaMasterEntity extends AbstractKuva {
     /** 主人的 UUID；没有主人返回 {@code null} */
     @Nullable
     public UUID getOwnerUUID() {
-        return this.entityData.get(OWNER).orElse(null);
+        return this.dataManager.get(OWNER).orNull();
     }
 
     /** 是不是某个玩家专属的玄骸 */
     public boolean isOwned() {
-        return this.entityData.get(OWNER).isPresent();
+        return this.dataManager.get(OWNER).isPresent();
     }
 
     public boolean isAlly() {
-        return this.entityData.get(ALLY_OF).isPresent();
+        return this.dataManager.get(ALLY_OF).isPresent();
     }
 
     @Nullable
     public UUID getAllyOwnerUUID() {
-        return this.entityData.get(ALLY_OF).orElse(null);
+        return this.dataManager.get(ALLY_OF).orNull();
     }
 
     public boolean isAllyOf(EntityPlayer player) {
@@ -358,10 +361,10 @@ public class KuvaMasterEntity extends AbstractKuva {
     @Nullable
     public EntityPlayerMP getAllyOwnerPlayer() {
         UUID owner = getAllyOwnerUUID();
-        if (owner == null || !(this.level() instanceof WorldServer serverLevel)) {
+        if (owner == null || !(this.world instanceof WorldServer serverLevel)) {
             return null;
         }
-        return serverLevel.getServer().getPlayerList().getPlayer(owner);
+        return serverLevel.getMinecraftServer().getPlayerList().getPlayerByUUID(owner);
     }
 
     /** 盟友对应名册里的哪一代；不是盟友为 -1。只在服务端 */
@@ -371,7 +374,7 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 是不是无主的野生玄骸 */
     public boolean isWild() {
-        return this.entityData.get(WILD);
+        return this.dataManager.get(WILD);
     }
 
     /** 这个玩家是不是它的主人 */
@@ -384,20 +387,20 @@ public class KuvaMasterEntity extends AbstractKuva {
     @Nullable
     public EntityPlayerMP getOwnerPlayer() {
         UUID owner = getOwnerUUID();
-        if (owner == null || !(this.level() instanceof WorldServer serverLevel)) {
+        if (owner == null || !(this.world instanceof WorldServer serverLevel)) {
             return null;
         }
-        return serverLevel.getServer().getPlayerList().getPlayer(owner);
+        return serverLevel.getMinecraftServer().getPlayerList().getPlayerByUUID(owner);
     }
 
     /** 玄骸自己的名字，首字母大写；无主的返回空串 */
     public String getLichName() {
-        return this.entityData.get(LICH_NAME);
+        return this.dataManager.get(LICH_NAME);
     }
 
     /** 主人的名字（别人看到「某某的玄骸」用），主人离线时也能读到 */
     public String getOwnerName() {
-        return this.entityData.get(OWNER_NAME);
+        return this.dataManager.get(OWNER_NAME);
     }
 
     /**
@@ -415,16 +418,16 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 玄骸等级（kuvaLevel + 1），所有给玩家看的「玄骸等级」都用它 */
     public int getLichRank() {
-        return this.entityData.get(LICH_RANK);
+        return this.dataManager.get(LICH_RANK);
     }
 
     public int getLichSeed() {
-        return this.entityData.get(LICH_SEED);
+        return this.dataManager.get(LICH_SEED);
     }
 
     /** 手里那把武器的下标，-1 = 没有 */
     public int getLichWeaponIndex() {
-        return this.entityData.get(LICH_WEAPON);
+        return this.dataManager.get(LICH_WEAPON);
     }
 
     /** 这个玩家能不能处决它：只有主人，无主的一律不行。倒地、距离、朝向另外判 */
@@ -439,7 +442,7 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 正在离场 */
     public boolean isDeparting() {
-        return this.entityData.get(DEPARTING);
+        return this.dataManager.get(DEPARTING);
     }
 
     /**
@@ -450,7 +453,7 @@ public class KuvaMasterEntity extends AbstractKuva {
      * 其余的照常离场。</p>
      */
     public void beginDeparture(EncounterEnd reason) {
-        if (this.level().isRemote || this.departTicks >= 0 || this.isRemoved() || !this.isEntityAlive()) {
+        if (this.world.isRemote || this.departTicks >= 0 || this.isDead || !this.isEntityAlive()) {
             return;
         }
         if (MercyServer.interceptDeparture(this)) {
@@ -468,17 +471,19 @@ public class KuvaMasterEntity extends AbstractKuva {
      * @param fxArg 离场包的 a：结束原因的序号，或 {@link #NATURAL_LEAVE_FX}
      */
     public void departNow(int fxArg) {
-        if (this.level().isRemote || this.departTicks >= 0 || this.isRemoved() || !this.isEntityAlive()) {
+        if (this.world.isRemote || this.departTicks >= 0 || this.isDead || !this.isEntityAlive()) {
             return;
         }
-        this.entityData.set(DEPARTING, true);
-        this.setNoAi(true);
-        this.getNavigation().stop();
-        this.setDeltaMovement(Vec3d.ZERO);
+        this.dataManager.set(DEPARTING, true);
+        this.setNoAI(true);
+        this.getNavigator().clearPath();
+        this.motionX = 0.0D;
+        this.motionY = 0.0D;
+        this.motionZ = 0.0D;
         this.appearGraceTicks = 0;
         this.departTicks = DEPART_TICKS;
         LichDirector.onDepartureStarted(this);
-        if (this.level() instanceof WorldServer serverLevel) {
+        if (this.world instanceof WorldServer serverLevel) {
             KuvaFx.near(serverLevel, chestPosition(), 64.0D, FxId.LICH_DEPART, this, fxArg, 0);
         }
     }
@@ -492,35 +497,34 @@ public class KuvaMasterEntity extends AbstractKuva {
      */
     public void bindOwner(EntityPlayerMP owner, RequiemCard card) {
         card.ensureEphemeraRolled();
-        this.entityData.set(OWNER, Optional.of(owner.getUniqueID()));
-        this.entityData.set(OWNER_NAME, owner.getGameProfile().getName());
-        this.entityData.set(LICH_NAME, card.getLichName());
-        this.entityData.set(LICH_RANK, card.getLichRank());
-        this.entityData.set(LICH_SEED, (int) card.getLichSeed());
-        this.entityData.set(LICH_WEAPON, card.getLichWeapon());
-        this.entityData.set(WILD, false);
+        this.dataManager.set(OWNER, Optional.of(owner.getUniqueID()));
+        this.dataManager.set(OWNER_NAME, owner.getGameProfile().getName());
+        this.dataManager.set(LICH_NAME, card.getLichName());
+        this.dataManager.set(LICH_RANK, card.getLichRank());
+        this.dataManager.set(LICH_SEED, (int) card.getLichSeed());
+        this.dataManager.set(LICH_WEAPON, card.getLichWeapon());
+        this.dataManager.set(WILD, false);
         setEphemeraLook(EphemeraLook.ofDefault(card.getLichEphemera(),
                 EphemeraType.elementFor(card.getLichSeed(), card.getLichWeaponType())));
         this.lichSeedFull = card.getLichSeed();
         applyTraits(LichTraits.current(this.lichSeedFull, card.getLichRank()));
-        this.setPersistenceRequired();
+        this.enablePersistence();
         this.markAlerted();
 
-        this.targetSelector.removeAllGoals(goal -> true);
-        this.targetSelector.addGoal(0, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(1, new OwnerHuntGoal(this));
+        GoalSelectors.removeAllGoals(this.targetTasks, goal -> true);
+        GoalSelectors.addGoal(this.targetTasks, 0, new HurtByTargetGoal(this));
+        GoalSelectors.addGoal(this.targetTasks, 1, new OwnerHuntGoal(this));
 
-        IAttributeInstance follow = this.getAttribute(SharedMonsterAttributes.FOLLOW_RANGE);
+        IAttributeInstance follow = this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE);
         if (follow != null && follow.getModifier(NEMESIS_FOLLOW_ID) == null) {
-            follow.addTransientModifier(new AttributeModifier(NEMESIS_FOLLOW_ID, NEMESIS_FOLLOW_NAME, 32.0D,
-                    Operation.ADDITION));
+            follow.applyModifier(Operation.ADDITION.modifier(NEMESIS_FOLLOW_ID, NEMESIS_FOLLOW_NAME, 32.0D).setSaved(false));
         }
-        this.getNavigation().setMaxVisitedNodesMultiplier(1.5F);
+        // 1.12.2 的寻路每次按追踪距离属性现取搜索范围，节点上限是写死的，没有倍率可调
 
         setLichPhase(0);
         this.unclaimedDowns = 0;
         this.shieldDelayTicks = 0;
-        this.entityData.set(SHIELD_MAX, shieldCap());
+        this.dataManager.set(SHIELD_MAX, shieldCap());
         this.setAbsorptionAmount(shieldCap());
     }
 
@@ -530,17 +534,17 @@ public class KuvaMasterEntity extends AbstractKuva {
      */
     public void setupAlly(EntityPlayerMP owner, NBTTagCompound entry, double healthScale, double damageScale) {
         long seed = entry.getLong(AllyRoster.SEED);
-        int rank = Math.max(1, entry.getInt(AllyRoster.RANK));
-        this.entityData.set(ALLY_OF, Optional.of(owner.getUniqueID()));
-        this.entityData.set(OWNER_NAME, owner.getGameProfile().getName());
-        this.entityData.set(LICH_NAME, entry.getString(AllyRoster.NAME));
-        this.entityData.set(LICH_RANK, rank);
-        this.entityData.set(LICH_SEED, (int) seed);
-        this.entityData.set(LICH_WEAPON, entry.getInt(AllyRoster.WEAPON));
-        this.entityData.set(WILD, false);
+        int rank = Math.max(1, entry.getInteger(AllyRoster.RANK));
+        this.dataManager.set(ALLY_OF, Optional.of(owner.getUniqueID()));
+        this.dataManager.set(OWNER_NAME, owner.getGameProfile().getName());
+        this.dataManager.set(LICH_NAME, entry.getString(AllyRoster.NAME));
+        this.dataManager.set(LICH_RANK, rank);
+        this.dataManager.set(LICH_SEED, (int) seed);
+        this.dataManager.set(LICH_WEAPON, entry.getInteger(AllyRoster.WEAPON));
+        this.dataManager.set(WILD, false);
         setEphemeraLook(EphemeraLook.ofDefault(AllyRoster.ephemeraOf(entry),
                 EphemeraType.elementFor(seed, entry.getString(AllyRoster.WEAPON_TYPE))));
-        this.allyGeneration = entry.getInt(AllyRoster.GENERATION);
+        this.allyGeneration = entry.getInteger(AllyRoster.GENERATION);
         this.lichSeedFull = seed;
         applyTraits(LichTraits.current(seed, rank));
         setTraitModifier(SharedMonsterAttributes.MAX_HEALTH, ALLY_HEALTH_ID, healthScale - 1.0D,
@@ -548,13 +552,13 @@ public class KuvaMasterEntity extends AbstractKuva {
         setTraitModifier(SharedMonsterAttributes.ATTACK_DAMAGE, ALLY_ATTACK_ID, damageScale - 1.0D,
                 Operation.MULTIPLY_TOTAL);
         this.setHealth(this.getMaxHealth());
-        this.setPersistenceRequired();
+        this.enablePersistence();
         this.markAlerted();
 
-        this.targetSelector.removeAllGoals(goal -> true);
-        this.targetSelector.addGoal(0, new AllyGoals.Target(this));
-        this.goalSelector.removeAllGoals(goal -> goal instanceof RandomStrollGoal);
-        this.goalSelector.addGoal(2, new AllyGoals.Follow(this));
+        GoalSelectors.removeAllGoals(this.targetTasks, goal -> true);
+        GoalSelectors.addGoal(this.targetTasks, 0, new AllyGoals.Target(this));
+        GoalSelectors.removeAllGoals(this.tasks, goal -> goal instanceof RandomStrollGoal);
+        GoalSelectors.addGoal(this.tasks, 2, new AllyGoals.Follow(this));
     }
 
     // ==================== 分段血条 ====================
@@ -586,14 +590,14 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 打空了几段（0~2）；客户端读同步数据 */
     public int getLichPhase() {
-        return this.level().isRemote ? Mth.clamp(this.entityData.get(LICH_PHASE), 0, SEGMENTS - 1) : this.lichPhase;
+        return this.world.isRemote ? Mth.clamp(this.dataManager.get(LICH_PHASE), 0, SEGMENTS - 1) : this.lichPhase;
     }
 
     /** 直接设打空了几段（开发命令、测试用）；没倒地时血量压进新的这一段 */
     public void setLichPhase(int phase) {
         this.lichPhase = Mth.clamp(phase, 0, SEGMENTS - 1);
-        this.entityData.set(LICH_PHASE, (byte) this.lichPhase);
-        if (!this.level().isRemote && isSegmented() && getMercyState() == MercyState.NONE) {
+        this.dataManager.set(LICH_PHASE, (byte) this.lichPhase);
+        if (!this.world.isRemote && isSegmented() && getMercyState() == MercyState.NONE) {
             this.setHealth(Mth.clamp(this.getHealth(), Math.min(segmentFloor() + 1.0F, segmentCeil()), segmentCeil()));
         }
     }
@@ -638,20 +642,20 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 护盾现值；客户端读同步数据 */
     public float getShield() {
-        return this.level().isRemote ? this.entityData.get(SHIELD) : this.getAbsorptionAmount();
+        return this.world.isRemote ? this.dataManager.get(SHIELD) : this.getAbsorptionAmount();
     }
 
     /** 护盾上限；客户端读同步数据 */
     public float getShieldMax() {
-        return this.level().isRemote ? this.entityData.get(SHIELD_MAX) : shieldCap();
+        return this.world.isRemote ? this.dataManager.get(SHIELD_MAX) : shieldCap();
     }
 
     /** 护盾就是原版的吸收值：伤害先扣它、磁力伤害认它；改了顺手写进同步数据 */
     @Override
     public void setAbsorptionAmount(float amount) {
         super.setAbsorptionAmount(amount);
-        if (!this.level().isRemote) {
-            this.entityData.set(SHIELD, this.getAbsorptionAmount());
+        if (!this.world.isRemote) {
+            this.dataManager.set(SHIELD, this.getAbsorptionAmount());
         }
     }
 
@@ -670,15 +674,15 @@ public class KuvaMasterEntity extends AbstractKuva {
      * 挨了打：护盾的恢复重新等。规则和玩家的基础护盾一样，这一下之后护盾空了，等的时间乘倍数
      */
     @Override
-    protected void actuallyHurt(@Nonnull DamageSource source, float amount) {
-        super.actuallyHurt(source, amount);
-        if (!this.level().isRemote && isAlly() && this.getHealth() <= 0.0F && !isHardDeath(source)) {
+    protected void damageEntity(@Nonnull DamageSource source, float amount) {
+        super.damageEntity(source, amount);
+        if (!this.world.isRemote && isAlly() && this.getHealth() <= 0.0F && !isHardDeath(source)) {
             // 盟友被打倒是退去，不死、不倒地；血量留 1，原版 hurt 就不会接着调 die
             this.setHealth(1.0F);
             AllyDirector.onAllyKnockedOut(this);
             return;
         }
-        if (this.level().isRemote || shieldCap() <= 0.0F) {
+        if (this.world.isRemote || shieldCap() <= 0.0F) {
             return;
         }
         int delay = ModConfig.KUVA_LICH.lichShieldDelaySeconds.get() * 20;
@@ -691,7 +695,7 @@ public class KuvaMasterEntity extends AbstractKuva {
     /** 每 tick：等待倒数；能打的时候每秒回一截，超过上限的压回上限 */
     private void tickShield() {
         float cap = shieldCap();
-        this.entityData.set(SHIELD_MAX, cap);
+        this.dataManager.set(SHIELD_MAX, cap);
         float shield = this.getAbsorptionAmount();
         if (shield > cap) {
             this.setAbsorptionAmount(cap);
@@ -701,7 +705,7 @@ public class KuvaMasterEntity extends AbstractKuva {
             this.shieldDelayTicks--;
             return;
         }
-        if (shield < cap && getMercyState() == MercyState.NONE && this.tickCount % 20 == 0) {
+        if (shield < cap && getMercyState() == MercyState.NONE && this.ticksExisted % 20 == 0) {
             float step = (float) (cap * ModConfig.KUVA_LICH.lichShieldRegenPercent.get() / 100.0D);
             this.setAbsorptionAmount(Math.min(cap, shield + step));
         }
@@ -709,7 +713,7 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 等级变了（处决失败等）时把同步数据和面板跟上 */
     public void refreshRank(RequiemCard card) {
-        this.entityData.set(LICH_RANK, card.getLichRank());
+        this.dataManager.set(LICH_RANK, card.getLichRank());
         if (this.traits != null) {
             applyTraits(LichTraits.current(this.lichSeedFull, card.getLichRank()));
         }
@@ -736,13 +740,13 @@ public class KuvaMasterEntity extends AbstractKuva {
     }
 
     private void setTraitModifier(IAttribute attribute, UUID id, double amount, Operation op) {
-        IAttributeInstance instance = this.getAttribute(attribute);
+        IAttributeInstance instance = this.getEntityAttribute(attribute);
         if (instance == null) {
             return;
         }
         instance.removeModifier(id);
         if (Math.abs(amount) > 1.0E-6D) {
-            instance.addTransientModifier(new AttributeModifier(id, TRAIT_MODIFIER_NAME, amount, op));
+            instance.applyModifier(op.modifier(id, TRAIT_MODIFIER_NAME, amount).setSaved(false));
         }
     }
 
@@ -755,7 +759,7 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 一刀的伤害（服务端算法）：攻击 × 难度序号 × 0.85，不含交战增幅和玩家身上的等级加成 */
     public static double hitDamage(double attack, EnumDifficulty difficulty) {
-        return attack * difficulty.getId() * ATTACK_DAMAGE_MULTIPLIER;
+        return attack * difficulty.getDifficultyId() * ATTACK_DAMAGE_MULTIPLIER;
     }
 
     /**
@@ -767,8 +771,8 @@ public class KuvaMasterEntity extends AbstractKuva {
             return;
         }
         this.appearGraceTicks = Math.max(this.appearGraceTicks, ticks);
-        this.setNoAi(true);
-        this.getNavigation().stop();
+        this.setNoAI(true);
+        this.getNavigator().clearPath();
     }
 
     /** 还在显形 */
@@ -791,7 +795,7 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 标记成无主的野生玄骸（刷怪蛋、命令、别的模组直接加进世界的） */
     public void markWild() {
-        this.entityData.set(WILD, true);
+        this.dataManager.set(WILD, true);
     }
 
     /** 读档时带着 KuvaWild 标记（以后存下来的野生玄骸）；没有的是以前自然生成的 */
@@ -799,27 +803,30 @@ public class KuvaMasterEntity extends AbstractKuva {
         return this.wildTagLoaded;
     }
 
-    /** finalizeSpawn 记下的生成方式；没经过 finalizeSpawn 的为 null */
+    /**
+     * finalizeSpawn 记下的生成方式；没经过 finalizeSpawn 的为 null。
+     * 1.12.2 的 onInitialSpawn 不给生成方式，这里恒为 null：刷怪笼在生成检查那一步就拦了，自然生成本来没有
+     */
     @Nullable
     public MobSpawnType getFreshSpawnType() {
         return this.freshSpawnType;
     }
 
     private Vec3d chestPosition() {
-        return position().add(0.0D, height * 0.62D, 0.0D);
+        return getPositionVector().addVector(0.0D, height * 0.62D, 0.0D);
     }
 
     /**
      * 给演示用的玄骸写上名字和等级，不绑主人
      */
     public void setDemoIdentity(String name, int rank) {
-        this.entityData.set(LICH_NAME, name);
-        this.entityData.set(LICH_RANK, rank);
+        this.dataManager.set(LICH_NAME, name);
+        this.dataManager.set(LICH_RANK, rank);
     }
 
     /** 演示玄骸手里拿哪把武器（只管画面；掉落照旧看主人的档案） */
     public void setDemoWeapon(int weaponIndex) {
-        this.entityData.set(LICH_WEAPON, weaponIndex);
+        this.dataManager.set(LICH_WEAPON, weaponIndex);
     }
 
     /**
@@ -828,13 +835,19 @@ public class KuvaMasterEntity extends AbstractKuva {
      * @return 属性构建器
      */
     public static AttributeSupplier.Builder createAttributes() {
-        return EntityMob.createMonsterAttributes()
+        return AttributeSupplier.builder()
                 .add(SharedMonsterAttributes.MAX_HEALTH, LichTraits.BASE_HEALTH)
                 .add(SharedMonsterAttributes.ATTACK_DAMAGE, LichTraits.BASE_ATTACK)
                 .add(SharedMonsterAttributes.KNOCKBACK_RESISTANCE, LichTraits.BASE_KNOCKBACK_RESIST)
                 .add(SharedMonsterAttributes.MOVEMENT_SPEED, 0.35)
                 .add(SharedMonsterAttributes.FOLLOW_RANGE, 64.0)
                 .add(SharedMonsterAttributes.ARMOR, LichTraits.BASE_ARMOR);
+    }
+
+    @Override
+    protected void applyEntityAttributes() {
+        super.applyEntityAttributes();
+        createAttributes().build().applyTo(this);
     }
 
     // ==================== 三层动态抗性 ====================
@@ -849,7 +862,7 @@ public class KuvaMasterEntity extends AbstractKuva {
      */
     @Override
     protected float applyAdvancedResistance(DamageSource source, float damage) {
-        long currentTick = this.level().getTotalWorldTime();
+        long currentTick = this.world.getTotalWorldTime();
         DamageCategory category = classifyDamage(source);
 
         // 第一层：适应性抗性（连续同类伤害逐渐减免）
@@ -976,7 +989,7 @@ public class KuvaMasterEntity extends AbstractKuva {
      */
     @Override
     protected void tickResistance() {
-        long currentTick = this.level().getTotalWorldTime();
+        long currentTick = this.world.getTotalWorldTime();
 
         // 全局重置：10秒未受到任何伤害，清空所有适应层数
         if (lastAnyHitTick > 0 && currentTick - lastAnyHitTick > FULL_RESET_TICKS) {
@@ -1035,21 +1048,21 @@ public class KuvaMasterEntity extends AbstractKuva {
      * @return 是否命中成功
      */
     @Override
-    public boolean doHurtTarget(@Nonnull Entity target) {
+    public boolean attackEntityAsMob(@Nonnull Entity target) {
         // 挥砍声、命中声都由客户端按挥臂和实体事件 103 放，服务端不再直接放
-        float attackDamage = (float) this.getAttributeValue(SharedMonsterAttributes.ATTACK_DAMAGE);
-        float finalDamage = (float) hitDamage(attackDamage, this.level().getDifficulty());
+        float attackDamage = (float) this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
+        float finalDamage = (float) hitDamage(attackDamage, this.world.getDifficulty());
         float lifesteal = this.traits != null ? (float) this.traits.lifesteal() : HEAL_PER_ATTACK;
 
         int swept = attackNearbyEntities(finalDamage, target);
 
-        if (target.hurt(this.damageSources().mobAttack(this), finalDamage)) {
+        if (target.attackEntityFrom(DamageSource.causeMobDamage(this), finalDamage)) {
             applyKnockback(target);
             float before = this.getHealth();
             // 吸血是专长时，震荡扫到的每一个也回一份
             int heals = this.traits != null && this.traits.isSignature(LichTraits.LIFESTEAL) ? 1 + swept : 1;
             this.heal(attackDamage * lifesteal * heals);
-            this.level().broadcastEntityEvent(this, EV_HIT);
+            this.world.setEntityState(this, EV_HIT);
             KuvaStateServer.onStrike(this, target, this.getHealth() - before);
             return true;
         }
@@ -1069,7 +1082,7 @@ public class KuvaMasterEntity extends AbstractKuva {
         double radius = this.traits != null ? this.traits.quakeRadius() : AOE_RADIUS;
         AxisAlignedBB aabb = this.getEntityBoundingBox().grow(radius);
         // 盟友在主人身边出手，震荡只扫敌对生物，不然主人、队友、宠物、村民都会挨，而玩家又打不动它
-        List<EntityLivingBase> nearbyEntities = this.level().getEntitiesWithinAABB(
+        List<EntityLivingBase> nearbyEntities = this.world.getEntitiesWithinAABB(
                 EntityLivingBase.class,
                 aabb,
                 isAlly() ? entity -> !entity.equals(excludeEntity) && AllyGoals.isFoe(this, entity)
@@ -1078,7 +1091,7 @@ public class KuvaMasterEntity extends AbstractKuva {
 
         int hit = 0;
         for (EntityLivingBase nearby : nearbyEntities) {
-            if (nearby.hurt(this.damageSources().mobAttack(this), damage)) {
+            if (nearby.attackEntityFrom(DamageSource.causeMobDamage(this), damage)) {
                 applyKnockback(nearby);
                 hit++;
             }
@@ -1093,20 +1106,16 @@ public class KuvaMasterEntity extends AbstractKuva {
      * @param target 被击退的目标
      */
     private void applyKnockback(Entity target) {
-        Vec3d originalTargetVelocity = target.getDeltaMovement();
+        Vec3d originalTargetVelocity = new Vec3d(target.motionX, target.motionY, target.motionZ);
         double knock = this.traits != null ? this.traits.quakeKnock() : 1.0D;
 
-        target.setDeltaMovement(
-                originalTargetVelocity.x * KNOCKBACK_MULTIPLIER * knock,
-                originalTargetVelocity.y * VERTICAL_KNOCKBACK * knock,
-                originalTargetVelocity.z * KNOCKBACK_MULTIPLIER * knock
-        );
+        target.motionX = originalTargetVelocity.x * KNOCKBACK_MULTIPLIER * knock;
+        target.motionY = originalTargetVelocity.y * VERTICAL_KNOCKBACK * knock;
+        target.motionZ = originalTargetVelocity.z * KNOCKBACK_MULTIPLIER * knock;
 
-        this.setDeltaMovement(
-                originalTargetVelocity.x * SELF_KNOCKBACK_MULTIPLIER,
-                originalTargetVelocity.y * SELF_KNOCKBACK_MULTIPLIER,
-                originalTargetVelocity.z * SELF_KNOCKBACK_MULTIPLIER
-        );
+        this.motionX = originalTargetVelocity.x * SELF_KNOCKBACK_MULTIPLIER;
+        this.motionY = originalTargetVelocity.y * SELF_KNOCKBACK_MULTIPLIER;
+        this.motionZ = originalTargetVelocity.z * SELF_KNOCKBACK_MULTIPLIER;
     }
 
     // ==================== 死亡与掉落 ====================
@@ -1137,10 +1146,10 @@ public class KuvaMasterEntity extends AbstractKuva {
     /** 没有别的路发过死亡包时的默认那个：处决收尾 b = 1，其余 b = 0（三刀成功的收尾自己发 b = 2，不走这里） */
     @Override
     protected void sendDeathFx(DamageSource source) {
-        if (level() instanceof WorldServer serverLevel) {
+        if (this.world instanceof WorldServer serverLevel) {
             Entity killer = source.getTrueSource();
             KuvaFx.near(serverLevel, chestPosition(), 48.0D, FxId.LICH_DEATH, this,
-                    killer instanceof EntityPlayer ? killer.getId() + 1 : 0, isMercyFinishing() ? 1 : 0);
+                    killer instanceof EntityPlayer ? killer.getEntityId() + 1 : 0, isMercyFinishing() ? 1 : 0);
         }
     }
 
@@ -1164,19 +1173,19 @@ public class KuvaMasterEntity extends AbstractKuva {
      * @param killer 打出最后一击的实体（效果包里的朝向用），不知道为 null
      */
     public void resolveForOwner(@Nullable Entity killer) {
-        if (level().isRemote) {
+        if (this.world.isRemote) {
             return;
         }
         EntityPlayerMP owner = getOwnerPlayer();
         RequiemCard card = owner == null ? null
                 : KuvaPlayerData.get().card(owner);
-        if (owner == null || card == null || owner.level() != level()
-                || owner.distanceToSqr(this) > RESOLVE_RANGE * RESOLVE_RANGE) {
+        if (owner == null || card == null || owner.world != this.world
+                || owner.getDistanceSq(this) > RESOLVE_RANGE * RESOLVE_RANGE) {
             LichDirector.endEncounter(owner, this, EncounterEnd.KILLED_OTHER, false);
             return;
         }
 
-        int requiemArg = (killer instanceof EntityPlayer ? killer : owner).getId() + 1;
+        int requiemArg = (killer instanceof EntityPlayer ? killer : owner).getEntityId() + 1;
         if (card.isReadyCard() && !isMercyFinishing()) {
             int prefix = card.correctPrefixLength();
             LichDirector.onMercyResult(owner, this, packDirectAttempt(card, prefix), prefix >= 3);
@@ -1189,9 +1198,9 @@ public class KuvaMasterEntity extends AbstractKuva {
         }
         giveDecryptionProgress(owner, card);
         LichDirector.endEncounter(owner, this, EncounterEnd.KILLED_OTHER, false);
-        if (level() instanceof WorldServer serverLevel) {
+        if (this.world instanceof WorldServer serverLevel) {
             KuvaFx.near(serverLevel, chestPosition(), 48.0D, FxId.LICH_DEATH, this,
-                    killer instanceof EntityPlayer ? killer.getId() + 1 : 0, 1);
+                    killer instanceof EntityPlayer ? killer.getEntityId() + 1 : 0, 1);
         }
         this.deathFxSent = true;
     }
@@ -1245,7 +1254,7 @@ public class KuvaMasterEntity extends AbstractKuva {
         }
         fxFlags |= Math.min(3, countCardsWornOut(card)) << 2;
         fxFlags |= cardIdBits(card);
-        if (level() instanceof WorldServer serverLevel) {
+        if (this.world instanceof WorldServer serverLevel) {
             KuvaFx.near(serverLevel, chestPosition(), 64.0D, FxId.REQUIEM_SUCCESS, this, requiemArg, fxFlags);
         }
         this.deathFxSent = true;
@@ -1253,7 +1262,7 @@ public class KuvaMasterEntity extends AbstractKuva {
 
         SuccessResult result;
         try {
-            result = computeAndApplySuccess(owner, card, this.getPosition());
+            result = computeAndApplySuccess(owner, card, new BlockPos(this));
         } catch (RuntimeException e) {
             // 定案先算后改，抛在这里卡上什么都没动，玄骸下次还会来
             LogUtil.error("直接判定成功时定案出错", e);
@@ -1284,7 +1293,7 @@ public class KuvaMasterEntity extends AbstractKuva {
      * 再结束遭遇；猜对几位、升级的聊天和玄骸的嘲讽等冲击和化雾演完再发
      */
     private void directFailure(EntityPlayerMP owner, RequiemCard card, int prefix, int requiemArg) {
-        if (level() instanceof WorldServer serverLevel) {
+        if (this.world instanceof WorldServer serverLevel) {
             int b = Math.min(3, prefix) | cardIdBits(card);
             KuvaFx.near(serverLevel, chestPosition(), 64.0D, FxId.REQUIEM_FAIL, this, requiemArg, b);
         }
@@ -1294,7 +1303,7 @@ public class KuvaMasterEntity extends AbstractKuva {
         boolean firstCorrect = card.isFirstCorrectAnswer();
         boolean secondCorrect = firstCorrect && card.isTwoCorrectAnswer();
         int rank = applyFailure(card);
-        KuvaFx.player(owner, FxId.RANK_UP, chestPosition(), this.getId(), rank, (prefix + 1) << 1);
+        KuvaFx.player(owner, FxId.RANK_UP, chestPosition(), this.getEntityId(), rank, (prefix + 1) << 1);
 
         giveDecryptionProgress(owner, card);
         LichDirector.endEncounter(owner, this, EncounterEnd.MERCY_FAILED, false);
@@ -1401,13 +1410,13 @@ public class KuvaMasterEntity extends AbstractKuva {
             drops.add(new ItemStack(KuvaLichItems.REQUIEM_ULTIMATUM.get(), 1));
         }
 
-        String dim = level().dimension().location().toString();
+        String dim = dimensionKey(this.world);
 
         // 拆堆和存 NBT 会跑到别的模组的物品代码，账要在动卡之前整份造好
         List<ItemStack> returns = card.getConfiscatedItems();
         NBTTagCompound finale = new Finale(generation, seed, lichName, rank, KuvaLichItems.KUVA_WEAPONS.indexOf(weapon),
                 weaponLevel, weaponType, ephemera, drops, returns, dim, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D)
-                .save(player.level().registryAccess());
+                .save();
 
         // 以下只剩改卡和写账，不能再加会抛的调用
         // 主人开着灭骸之扉（玄骸被同伴 / 别的东西打死时可能开着）：先关，不然卡槽会把扣掉的卡写回去
@@ -1425,6 +1434,15 @@ public class KuvaMasterEntity extends AbstractKuva {
         PlayerLedger.putFinaleTag(player, finale);
 
         return new SuccessResult(generation, this, riddles, usesAfter, lichName, returns.size(), wornOut);
+    }
+
+    // 1.12.2 没有维度键，和玄骸导演记维度的写法一致：原版三个维度写成 minecraft:overworld 这样，别的用维度类型名
+    private static String dimensionKey(World world) {
+        DimensionType type = world.provider.getDimensionType();
+        if (type == DimensionType.OVERWORLD || type == DimensionType.NETHER || type == DimensionType.THE_END) {
+            return "minecraft:" + type.getName();
+        }
+        return type.getName();
     }
 
     /**
@@ -1601,8 +1619,8 @@ public class KuvaMasterEntity extends AbstractKuva {
      * @param compound NBT标签
      */
     @Override
-    public void addAdditionalSaveData(@Nonnull NBTTagCompound compound) {
-        super.addAdditionalSaveData(compound);
+    public void writeEntityToNBT(@Nonnull NBTTagCompound compound) {
+        super.writeEntityToNBT(compound);
 
         // 保存适应性抗性层数
         NBTTagCompound resistanceTag = new NBTTagCompound();
@@ -1610,9 +1628,9 @@ public class KuvaMasterEntity extends AbstractKuva {
             NBTTagCompound stackTag = new NBTTagCompound();
             stackTag.setInteger("Stacks", entry.getValue().stacks);
             stackTag.setLong("LastHit", entry.getValue().lastHitTick);
-            resistanceTag.put(entry.getKey().name(), stackTag);
+            resistanceTag.setTag(entry.getKey().name(), stackTag);
         }
-        compound.put("AdaptiveResistance", resistanceTag);
+        compound.setTag("AdaptiveResistance", resistanceTag);
         compound.setLong("LastAnyHitTick", lastAnyHitTick);
         // 有主的根本不存盘（shouldBeSaved），存下来的只会是无主的；带上标记，读档时和以前自然生成的区分开
         if (isWild()) {
@@ -1626,16 +1644,16 @@ public class KuvaMasterEntity extends AbstractKuva {
      * @param compound NBT标签
      */
     @Override
-    public void readAdditionalSaveData(@Nonnull NBTTagCompound compound) {
-        super.readAdditionalSaveData(compound);
+    public void readEntityFromNBT(@Nonnull NBTTagCompound compound) {
+        super.readEntityFromNBT(compound);
 
-        if (compound.contains("AdaptiveResistance")) {
+        if (compound.hasKey("AdaptiveResistance")) {
             NBTTagCompound resistanceTag = compound.getCompoundTag("AdaptiveResistance");
             for (DamageCategory category : DamageCategory.values()) {
-                if (resistanceTag.contains(category.name())) {
+                if (resistanceTag.hasKey(category.name())) {
                     NBTTagCompound stackTag = resistanceTag.getCompoundTag(category.name());
                     AdaptiveStack stack = adaptiveResistance.get(category);
-                    stack.stacks = stackTag.getInt("Stacks");
+                    stack.stacks = stackTag.getInteger("Stacks");
                     stack.lastHitTick = stackTag.getLong("LastHit");
                 }
             }
@@ -1652,16 +1670,7 @@ public class KuvaMasterEntity extends AbstractKuva {
     // ==================== 专属玄骸：生命周期 ====================
 
     @Override
-    public IEntityLivingData finalizeSpawn(@Nonnull WorldServer level, @Nonnull DifficultyInstance difficulty,
-                                        @Nonnull MobSpawnType spawnType, @Nullable IEntityLivingData groupData,
-                                        @Nullable NBTTagCompound tag) {
-        // 记下生成方式，加入世界时据此拦掉刷怪笼、自然生成等来源
-        this.freshSpawnType = spawnType;
-        return super.finalizeSpawn(level, difficulty, spawnType, groupData, tag);
-    }
-
-    @Override
-    public boolean hurt(@Nonnull DamageSource source, float amount) {
+    public boolean attackEntityFrom(@Nonnull DamageSource source, float amount) {
         // 显形、离场期间半透明，被打、被打退都很怪；只放过 /kill、真掉出世界（别的模组借「绕过无敌」的真伤也挡）
         if ((this.appearGraceTicks > 0 || this.departTicks >= 0) && !isHardDeath(source)) {
             return false;
@@ -1670,20 +1679,20 @@ public class KuvaMasterEntity extends AbstractKuva {
         if (isAlly() && !isHardDeath(source) && AllyGoals.fromPlayerSide(source)) {
             return false;
         }
-        return super.hurt(source, amount);
+        return super.attackEntityFrom(source, amount);
     }
 
     @Override
-    public void die(@Nonnull DamageSource source) {
+    public void onDeath(@Nonnull DamageSource source) {
         // 兜底别的模组先写血量再调 die 的路线：盟友照样只是退去。/kill 和真掉出世界照常死，名册不受影响
-        if (!this.level().isRemote && isAlly() && !isHardDeath(source) && !this.isRemoved()) {
+        if (!this.world.isRemote && isAlly() && !isHardDeath(source) && !this.isDead) {
             if (this.getHealth() <= 0.0F) {
                 this.setHealth(1.0F);
             }
             AllyDirector.onAllyKnockedOut(this);
             return;
         }
-        super.die(source);
+        super.onDeath(source);
     }
 
     @Override
@@ -1697,14 +1706,14 @@ public class KuvaMasterEntity extends AbstractKuva {
     }
 
     @Override
-    public void tick() {
-        if (!this.level().isRemote && isAlly() && !this.dead && this.getHealth() <= 0.0F && !this.isRemoved()) {
+    public void onUpdate() {
+        if (!this.world.isRemote && isAlly() && !this.dead && this.getHealth() <= 0.0F && !this.isDead) {
             // 血量被直接写成 0、没走 hurt / die 的：同样当成被打倒
             this.setHealth(1.0F);
             AllyDirector.onAllyKnockedOut(this);
         }
-        super.tick();
-        if (this.level().isRemote || this.isRemoved()) {
+        super.onUpdate();
+        if (this.world.isRemote || this.isDead) {
             return;
         }
         // 计时放在 tick 里：关了 AI 以后照样走
@@ -1730,22 +1739,22 @@ public class KuvaMasterEntity extends AbstractKuva {
         if (this.departTicks >= 0) {
             return;
         }
-        this.setNoAi(false);
+        this.setNoAI(false);
         EntityPlayerMP owner = getOwnerPlayer();
         if (owner != null && canHuntOwner(owner)) {
             this.setAttackTarget(owner);
-            this.getNavigation().moveTo(owner, 1.2D);
+            this.getNavigator().tryMoveToEntityLiving(owner, 1.2D);
         }
     }
 
     @Override
-    public void aiStep() {
-        super.aiStep();
-        if (!this.level().isRemote && isOwned() && this.departTicks < 0 && this.appearGraceTicks == 0
-                && this.tickCount % 20 == 0) {
+    public void onLivingUpdate() {
+        super.onLivingUpdate();
+        if (!this.world.isRemote && isOwned() && this.departTicks < 0 && this.appearGraceTicks == 0
+                && this.ticksExisted % 20 == 0) {
             refocusOnOwner();
         }
-        if (!this.level().isRemote && isAlly() && this.departTicks < 0 && this.tickCount % 5 == 0) {
+        if (!this.world.isRemote && isAlly() && this.departTicks < 0 && this.ticksExisted % 5 == 0) {
             AllyGoals.standDownIfNeeded(this);
         }
     }
@@ -1758,12 +1767,12 @@ public class KuvaMasterEntity extends AbstractKuva {
         if (owner == null || !canHuntOwner(owner)) {
             return;
         }
-        EntityLivingBase target = this.getTarget();
+        EntityLivingBase target = this.getAttackTarget();
         if (target == owner) {
             return;
         }
         if (target != null && target.isEntityAlive() && target == this.getRevengeTarget()
-                && this.tickCount - this.getLastHurtByMobTimestamp() <= RETARGET_OWNER_AFTER) {
+                && this.ticksExisted - this.getRevengeTimer() <= RETARGET_OWNER_AFTER) {
             return;
         }
         this.setAttackTarget(owner);
@@ -1771,19 +1780,30 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 主人在同一个世界、活着、能被当成敌人（不是创造 / 旁观）、在 96 格内 */
     private boolean canHuntOwner(EntityPlayerMP owner) {
-        return owner.level() == this.level() && owner.isEntityAlive() && owner.canBeSeenAsEnemy()
-                && owner.distanceToSqr(this) <= OWNER_HUNT_RANGE * OWNER_HUNT_RANGE;
+        return owner.world == this.world && owner.isEntityAlive() && TargetingConditions.canBeSeenAsEnemy(owner)
+                && owner.getDistanceSq(this) <= OWNER_HUNT_RANGE * OWNER_HUNT_RANGE;
     }
 
     @Override
     public void kuvaRemovedFromWorld() {
         super.kuvaRemovedFromWorld();
-        if (!this.level().isRemote && isOwned()) {
-            LichDirector.onLichRemoved(this, this.getRemovalReason());
+        if (!this.world.isRemote && isOwned()) {
+            LichDirector.onLichRemoved(this, removalReason());
         }
-        if (!this.level().isRemote && isAlly()) {
+        if (!this.world.isRemote && isAlly()) {
             AllyDirector.onAllyRemoved(this);
         }
+    }
+
+    /**
+     * 1.12.2 没有移除原因：没被移走（区块卸载、关服）是 null，走完死亡流程的是被杀，其余（自然离场、离场演完、别的模组移除）按丢弃
+     */
+    @Nullable
+    private LichDirector.RemovalReason removalReason() {
+        if (!this.isDead) {
+            return null;
+        }
+        return this.dead ? LichDirector.RemovalReason.KILLED : LichDirector.RemovalReason.DISCARDED;
     }
 
     /**
@@ -1796,18 +1816,27 @@ public class KuvaMasterEntity extends AbstractKuva {
     }
 
     /** 有主的、盟友不走传送门 */
-    @Override
     public boolean canChangeDimensions() {
-        return !isOwned() && !isAlly() && super.canChangeDimensions();
+        return !isOwned() && !isAlly();
+    }
+
+    // 1.12.2 没有 canChangeDimensions，下界、末地传送门都从这里换维度
+    @Override
+    @Nullable
+    public Entity changeDimension(int dimension, @Nonnull ITeleporter teleporter) {
+        if (!canChangeDimensions()) {
+            return null;
+        }
+        return super.changeDimension(dimension, teleporter);
     }
 
     /** 有主的叫它自己的名字：原版死亡消息「被 Drokag Tuzz 杀死了」就自动换成名字 */
     @Override
-    public @Nonnull Component getName() {
+    public @Nonnull String getName() {
         if (isOwned() || isAlly()) {
             String name = getLichName();
             if (!name.isEmpty()) {
-                return Component.literal(name);
+                return name;
             }
         }
         return super.getName();
@@ -1828,7 +1857,7 @@ public class KuvaMasterEntity extends AbstractKuva {
         @Override
         public boolean canUse() {
             EntityPlayerMP owner = lich.getOwnerPlayer();
-            if (owner == null || lich.getTarget() == owner || !lich.canHuntOwner(owner)) {
+            if (owner == null || lich.getAttackTarget() == owner || !lich.canHuntOwner(owner)) {
                 return false;
             }
             if (!conditions.test(lich, owner)) {
@@ -1843,10 +1872,5 @@ public class KuvaMasterEntity extends AbstractKuva {
             this.mob.setAttackTarget(this.targetMob);
             super.start();
         }
-    }
-
-    @Override
-    public @Nonnull EntityType<?> getType() {
-        return KuvaLichEntities.KUVA_MASTER.get();
     }
 }

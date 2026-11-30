@@ -6,8 +6,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.DamageSource;
 import net.minecraft.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import pers.roinflam.kuvalich.mc112.attr.AttributeSupplier;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.monster.EntityMob;
@@ -24,7 +23,6 @@ import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
-import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.init.KuvaLichSounds;
 import pers.roinflam.kuvalich.mercy.KuvaStateServer;
@@ -89,8 +87,13 @@ public class KuvaSlaveEntity extends AbstractKuva {
     /** 死亡包 b：处决走完的那次死亡 */
     private static final int DEATH_AFTER_MERCY = 1 << 1;
 
-    public KuvaSlaveEntity(EntityType<? extends EntityMob> entityType, World level) {
-        super(entityType, level);
+    /** 站姿碰撞箱（宽 × 高） */
+    public static final float WIDTH = 1.5F;
+    public static final float HEIGHT = 2.9F;
+
+    public KuvaSlaveEntity(World level) {
+        super(level);
+        setStandingSize(WIDTH, HEIGHT);
     }
 
     /**
@@ -99,13 +102,19 @@ public class KuvaSlaveEntity extends AbstractKuva {
      * @return 属性构建器
      */
     public static AttributeSupplier.Builder createAttributes() {
-        return EntityMob.createMonsterAttributes()
+        return AttributeSupplier.builder()
                 .add(SharedMonsterAttributes.MAX_HEALTH, 100.0)
                 .add(SharedMonsterAttributes.ATTACK_DAMAGE, 8.0)
                 .add(SharedMonsterAttributes.KNOCKBACK_RESISTANCE, 0.4)
                 .add(SharedMonsterAttributes.MOVEMENT_SPEED, 0.35)
                 .add(SharedMonsterAttributes.FOLLOW_RANGE, 32.0)
                 .add(SharedMonsterAttributes.ARMOR, 4.0);
+    }
+
+    @Override
+    protected void applyEntityAttributes() {
+        super.applyEntityAttributes();
+        createAttributes().build().applyTo(this);
     }
 
     // ==================== 抗性：固定25%减伤 ====================
@@ -144,16 +153,16 @@ public class KuvaSlaveEntity extends AbstractKuva {
      * @return 是否命中成功
      */
     @Override
-    public boolean doHurtTarget(@Nonnull Entity target) {
+    public boolean attackEntityAsMob(@Nonnull Entity target) {
         // 挥砍声、命中声都由客户端按挥臂和实体事件 103 放，服务端不再直接放
-        float attackDamage = (float) this.getAttributeValue(SharedMonsterAttributes.ATTACK_DAMAGE);
-        float finalDamage = attackDamage * this.level().getDifficulty().getId() * ATTACK_DAMAGE_MULTIPLIER;
+        float attackDamage = (float) this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
+        float finalDamage = attackDamage * this.world.getDifficulty().getDifficultyId() * ATTACK_DAMAGE_MULTIPLIER;
 
-        if (target.hurt(this.damageSources().mobAttack(this), finalDamage)) {
+        if (target.attackEntityFrom(DamageSource.causeMobDamage(this), finalDamage)) {
             applyKnockback(target);
             float before = this.getHealth();
             this.heal(attackDamage * HEAL_PER_ATTACK);
-            this.level().broadcastEntityEvent(this, EV_HIT);
+            this.world.setEntityState(this, EV_HIT);
             KuvaStateServer.onStrike(this, target, this.getHealth() - before);
             return true;
         }
@@ -168,19 +177,15 @@ public class KuvaSlaveEntity extends AbstractKuva {
      * @param target 被击退的目标
      */
     private void applyKnockback(Entity target) {
-        Vec3d originalTargetVelocity = target.getDeltaMovement();
+        Vec3d originalTargetVelocity = new Vec3d(target.motionX, target.motionY, target.motionZ);
 
-        target.setDeltaMovement(
-                originalTargetVelocity.x * KNOCKBACK_MULTIPLIER,
-                originalTargetVelocity.y * VERTICAL_KNOCKBACK,
-                originalTargetVelocity.z * KNOCKBACK_MULTIPLIER
-        );
+        target.motionX = originalTargetVelocity.x * KNOCKBACK_MULTIPLIER;
+        target.motionY = originalTargetVelocity.y * VERTICAL_KNOCKBACK;
+        target.motionZ = originalTargetVelocity.z * KNOCKBACK_MULTIPLIER;
 
-        this.setDeltaMovement(
-                originalTargetVelocity.x * SELF_KNOCKBACK_MULTIPLIER,
-                originalTargetVelocity.y * SELF_KNOCKBACK_MULTIPLIER,
-                originalTargetVelocity.z * SELF_KNOCKBACK_MULTIPLIER
-        );
+        this.motionX = originalTargetVelocity.x * SELF_KNOCKBACK_MULTIPLIER;
+        this.motionY = originalTargetVelocity.y * SELF_KNOCKBACK_MULTIPLIER;
+        this.motionZ = originalTargetVelocity.z * SELF_KNOCKBACK_MULTIPLIER;
     }
 
     // ==================== 死亡与掉落 ====================
@@ -227,12 +232,15 @@ public class KuvaSlaveEntity extends AbstractKuva {
             out.add(sp);
         }
         int range = ModConfig.KUVA_LICH.thrallProgressShareRange.get();
-        if (range <= 0 || !(level() instanceof WorldServer serverLevel)) {
+        if (range <= 0 || !(this.world instanceof WorldServer serverLevel)) {
             return out;
         }
         double rangeSq = (double) range * range;
-        for (EntityPlayerMP p : serverLevel.players()) {
-            if (p != killer && p.isEntityAlive() && !p.isSpectator() && p.distanceToSqr(this) <= rangeSq && hasLich(p)) {
+        for (EntityPlayer ep : serverLevel.playerEntities) {
+            if (!(ep instanceof EntityPlayerMP p)) {
+                continue;
+            }
+            if (p != killer && p.isEntityAlive() && !p.isSpectator() && p.getDistanceSq(this) <= rangeSq && hasLich(p)) {
                 out.add(p);
             }
         }
@@ -256,7 +264,7 @@ public class KuvaSlaveEntity extends AbstractKuva {
         EntityPlayerMP best = null;
         double bestSq = Double.MAX_VALUE;
         for (EntityPlayerMP p : sharers) {
-            double d = p.distanceToSqr(this);
+            double d = p.getDistanceSq(this);
             if (d < bestSq) {
                 bestSq = d;
                 best = p;
@@ -289,9 +297,9 @@ public class KuvaSlaveEntity extends AbstractKuva {
     }
 
     private void sendThrallDeath(@Nullable EntityPlayer killer, int b) {
-        if (level() instanceof WorldServer serverLevel) {
+        if (this.world instanceof WorldServer serverLevel) {
             KuvaFx.near(serverLevel, chest(), DEATH_FX_RANGE, FxId.THRALL_DEATH, this,
-                    killer == null ? 0 : killer.getId() + 1, b);
+                    killer == null ? 0 : killer.getEntityId() + 1, b);
         }
     }
 
@@ -331,7 +339,7 @@ public class KuvaSlaveEntity extends AbstractKuva {
      * @param player 击杀的玩家
      */
     private void dropLoot(EntityPlayer player) {
-        BlockPos pos = this.getPosition();
+        BlockPos pos = new BlockPos(this);
 
         dropModule(pos);
 
@@ -349,7 +357,7 @@ public class KuvaSlaveEntity extends AbstractKuva {
             spawnItem(pos, new ItemStack(KuvaLichItems.RIVEN_SLIVER.get(), 1));
         }
 
-        int lootingLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.MOB_LOOTING, player.getHeldItemMainhand());
+        int lootingLevel = EnchantmentHelper.getEnchantmentLevel(Enchantments.LOOTING, player.getHeldItemMainhand());
         double gemChance = ModConfig.KUVA_LICH.slaveRequiemGemBaseChance.get()
                 + ModConfig.KUVA_LICH.slaveRequiemGemLootingBonus.get() * lootingLevel;
         if (RandomUtil.percentageChance(gemChance)) {
@@ -400,8 +408,8 @@ public class KuvaSlaveEntity extends AbstractKuva {
             return;
         }
 
-        EntityItem entityItem = new EntityItem(level(), pos.getX(), pos.getY(), pos.getZ(), itemStack);
-        level().spawnEntity(entityItem);
+        EntityItem entityItem = new EntityItem(this.world, pos.getX(), pos.getY(), pos.getZ(), itemStack);
+        this.world.spawnEntity(entityItem);
     }
 
     // ==================== 怜悯之击：碰撞箱、自然消失、声音 ====================
@@ -426,10 +434,5 @@ public class KuvaSlaveEntity extends AbstractKuva {
     @Override
     protected SoundEvent getHurtSound(@Nonnull DamageSource damageSource) {
         return KuvaLichSounds.ENTITY_THRALL_HURT.get();
-    }
-
-    @Override
-    public @Nonnull EntityType<?> getType() {
-        return KuvaLichEntities.KUVA_SLAVE.get();
     }
 }

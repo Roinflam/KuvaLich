@@ -75,7 +75,7 @@ public class KuvaMeleeGoal extends MeleeAttackGoal {
         this.kuva.setStrikeReady(ready);
         if (ready && this.readyTicks >= this.minReady && distSqr <= reachSqr && this.isTimeToAttack()) {
             this.resetAttackCooldown();
-            this.mob.swing(EnumHand.MAIN_HAND);
+            this.mob.swingArm(EnumHand.MAIN_HAND);
             this.kuva.setStrikeReady(false);
             this.readyTicks = 0;
             this.strikeIn = STRIKE_DELAY;
@@ -92,8 +92,8 @@ public class KuvaMeleeGoal extends MeleeAttackGoal {
             return;
         }
         double reach = Math.sqrt(this.getAttackReachSqr(target)) + HIT_SLACK;
-        if (this.mob.getPerceivedTargetDistanceSquareForMeleeAttack(target) <= reach * reach) {
-            this.mob.doHurtTarget(target);
+        if (this.getPerceivedTargetDistanceSquareForMeleeAttack(target) <= reach * reach) {
+            this.mob.attackEntityAsMob(target);
         }
     }
 }
