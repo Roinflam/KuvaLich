@@ -3,16 +3,19 @@ package pers.roinflam.kuvalich.client.gui.requiem;
 import net.minecraft.client.renderer.GlStateManager;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
+import pers.roinflam.kuvalich.mc112.render.BufferUploader;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.VertexFormat;
-import net.minecraft.Util;
-import net.minecraft.client.Camera;
+import pers.roinflam.kuvalich.mc112.render.Camera;
+import pers.roinflam.kuvalich.mc112.render.GlPreset;
+import pers.roinflam.kuvalich.mc112.render.GlPresets;
+import pers.roinflam.kuvalich.mc112.render.GlStateSnapshot;
+import pers.roinflam.kuvalich.mc112.render.Mode;
+import pers.roinflam.kuvalich.mc112.render.Tesselator;
 import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import net.minecraft.client.renderer.EntityRenderer;
+import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
+import org.lwjgl.opengl.GL11;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
@@ -81,6 +84,8 @@ public final class RequiemSigils {
     private static final float ROW = 1.0F / 3.0F;
     /** 挑档时允许把一档缩小到多少：画 80 px 时用 96 档（缩一点），不用 48 档放大 */
     private static final float TIER_SLACK = 0.85F;
+    // 1.12.2 默认丢 α < 0.1 的片元，预模糊的光边、淡的光晕会被切掉；1.20.1 的贴图着色器只丢 α = 0
+    private static final GlPreset SOFT_EDGE = GlPresets.spec().alphaFunc(GL11.GL_GREATER, 0.0F);
 
     /** 点亮的外发光透明度（{@code KUVA_PALE}） */
     private static final float LIT_GLOW = 0.3F;
@@ -210,7 +215,7 @@ public final class RequiemSigils {
     public static void drawLayers(GuiGraphics g, int cardId, float cx, float cy, float size,
                                   int fillArgb, int haloArgb, int glowArgb, int lineArgb) {
         if (cardId == OULL_ID) {
-            long t = Util.getMillis() % ((long) OULL_PERIOD_MS * CARD_COUNT);
+            long t = millis() % ((long) OULL_PERIOD_MS * CARD_COUNT);
             int frame = (int) (t / OULL_PERIOD_MS);
             int next = (frame + 1) % CARD_COUNT;
             int into = (int) (t % OULL_PERIOD_MS) - OULL_HOLD_MS;
@@ -244,9 +249,9 @@ public final class RequiemSigils {
 
         GuiShapes.flush(g);
         Matrix4f m = g.pose().last().pose();
+        GlStateSnapshot alpha = SOFT_EDGE.enter();
         RenderSystem.enableBlend();
         RenderSystem.disableCull();
-        RenderSystem.setShader(EntityRenderer::getPositionColorTexShader);
         // 光晕垫在填的下面：卡面里面是深红，光只从外轮廓往外透；没有填的时候（判错）整块透着红
         float k = 1.0F;
         boolean additive = EffectsDisplayConfig.additiveGlow();
@@ -274,6 +279,12 @@ public final class RequiemSigils {
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
+        alpha.restore();
+    }
+
+    // 1.12.2 没有 Util.getMillis
+    private static long millis() {
+        return Minecraft.getSystemTime();
     }
 
     private static void glowBlend(boolean additive) {
@@ -297,7 +308,7 @@ public final class RequiemSigils {
     /** 画在 HUD 上（没开界面）时，辉光按相机处的白天补偿压暗；开着界面时背景是界面自己的，不压 */
     private static float hudGlowScale() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.screen != null) {
+        if (mc.currentScreen != null) {
             return 1.0F;
         }
         Camera cam = KuvaFxDirector.camera();
@@ -311,8 +322,8 @@ public final class RequiemSigils {
     private static void quad(Matrix4f m, float x0, float y0, float x1, float y1,
                              float u0, float v0, float u1, float v1, int argb) {
         int a = argb >>> 24, r = (argb >> 16) & 255, gr = (argb >> 8) & 255, b = argb & 255;
-        BufferBuilder buf = Tessellator.getInstance().getBuilder();
-        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormats.POSITION_COLOR_TEX);
+        BufferBuilder buf = Tesselator.getInstance().getBuilder();
+        buf.begin(Mode.QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
         buf.vertex(m, x0, y0, 0.0F).color(r, gr, b, a).uv(u0, v0).endVertex();
         buf.vertex(m, x0, y1, 0.0F).color(r, gr, b, a).uv(u0, v1).endVertex();
         buf.vertex(m, x1, y1, 0.0F).color(r, gr, b, a).uv(u1, v1).endVertex();
@@ -331,9 +342,16 @@ public final class RequiemSigils {
         public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
             TextureManager tm = Minecraft.getMinecraft().getTextureManager();
             for (ResourceLocation r : LINE_TEX) {
-                tm.getTexture(r);
+                preload(tm, r);
             }
-            tm.getTexture(SOFT_TEX);
+            preload(tm, SOFT_TEX);
+        }
+
+        // 1.12.2 的 getTexture 只查表不加载，没载过的自己载
+        private static void preload(TextureManager tm, ResourceLocation r) {
+            if (tm.getTexture(r) == null) {
+                tm.loadTexture(r, new SimpleTexture(r));
+            }
         }
     }
 }

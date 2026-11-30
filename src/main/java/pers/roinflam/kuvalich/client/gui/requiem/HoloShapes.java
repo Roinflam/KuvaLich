@@ -3,15 +3,16 @@ package pers.roinflam.kuvalich.client.gui.requiem;
 import net.minecraft.client.renderer.GlStateManager;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
+import pers.roinflam.kuvalich.mc112.render.BufferUploader;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.VertexFormat;
+import pers.roinflam.kuvalich.mc112.render.Mode;
+import pers.roinflam.kuvalich.mc112.render.Tesselator;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.GameSettings;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import net.minecraft.client.renderer.EntityRenderer;
 import pers.roinflam.kuvalich.mc112.text.Style;
-import pers.roinflam.kuvalich.mc112.gui.FormattedCharSequence;
+import pers.roinflam.kuvalich.mc112.text.FormattedCharSequence;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
 import pers.roinflam.kuvalich.utils.KuvaIds;
@@ -64,9 +65,8 @@ public final class HoloShapes {
             RenderSystem.defaultBlendFunc();
         }
         RenderSystem.disableCull();
-        RenderSystem.setShader(EntityRenderer::getPositionColorShader);
-        BufferBuilder buf = Tessellator.getInstance().getBuilder();
-        buf.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
+        BufferBuilder buf = Tesselator.getInstance().getBuilder();
+        buf.begin(Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
         return buf;
     }
 
@@ -253,7 +253,12 @@ public final class HoloShapes {
 
     /** 读数字体下这串字的宽（字像素，含末字后面那 1 像素字距） */
     public static int hudWidth(Font font, String s) {
-        return font.width(FormattedCharSequence.forward(s, HUD));
+        boolean prev = pixelGlyphs();
+        try {
+            return font.width(FormattedCharSequence.forward(s, HUD));
+        } finally {
+            restoreGlyphs(prev);
+        }
     }
 
     /** 用读数字体、按整数倍物理像素画字 */
@@ -264,8 +269,25 @@ public final class HoloShapes {
         g.pose().pushPose();
         g.pose().translate(x, y, 0.0F);
         g.pose().scale(p, p, 1.0F);
-        g.drawString(font, FormattedCharSequence.forward(s, HUD), 0, 0, argb, false);
+        boolean prev = pixelGlyphs();
+        try {
+            g.drawString(font, FormattedCharSequence.forward(s, HUD), 0, 0, argb, false);
+        } finally {
+            restoreGlyphs(prev);
+        }
         g.pose().popPose();
+    }
+
+    // 1.12.2：没有字体定义，读数字体的「不随强制 Unicode 换字形」靠量宽、画字时临时把那一项关掉
+    private static boolean pixelGlyphs() {
+        GameSettings gs = Minecraft.getMinecraft().gameSettings;
+        boolean prev = gs.forceUnicodeFont;
+        gs.forceUnicodeFont = false;
+        return prev;
+    }
+
+    private static void restoreGlyphs(boolean prev) {
+        Minecraft.getMinecraft().gameSettings.forceUnicodeFont = prev;
     }
 
     /** 按整数倍物理像素画字（一个字像素 = {@code p} 个物理像素），不糊 */

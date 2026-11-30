@@ -3,12 +3,11 @@ package pers.roinflam.kuvalich.client.gui.requiem;
 import net.minecraft.client.renderer.GlStateManager;
 import pers.roinflam.kuvalich.mc112.gui.RenderSystem;
 import pers.roinflam.kuvalich.mc112.render.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
+import pers.roinflam.kuvalich.mc112.render.BufferUploader;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.vertex.VertexFormat;
-import net.minecraft.client.Minecraft;
+import pers.roinflam.kuvalich.mc112.render.Mode;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
-import net.minecraft.client.renderer.EntityRenderer;
+import pers.roinflam.kuvalich.mc112.gui.Window;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import pers.roinflam.kuvalich.mc112.math.Matrix4f;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
@@ -16,7 +15,7 @@ import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 /**
  * 界面里用的抗锯齿线框图元：菱形、圆环弧、三角、发丝线、凸多边形和小圆点
  *
- * <p>全部用位置 + 颜色的三角形直接画（{@code GameRenderer::getPositionColorShader}），不用贴图。
+ * <p>全部用位置 + 颜色的三角形直接画（{@code POSITION_COLOR}），不用贴图。
  * 抗锯齿靠顶点色：线和填充的边缘按 1 个物理像素做一道透明度过渡（以真实边缘为中线，里外各半个像素），
  * 所以 GUI 缩放 4 时 1 px 的细线也是干净的，斜线没有锯齿。不足 1 个物理像素的线按覆盖比例降透明度。</p>
  *
@@ -94,7 +93,7 @@ public final class GuiShapes {
             buffer = new BufferBuilder(4096);
         }
         if (!building) {
-            buffer.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
+            buffer.begin(Mode.TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
             building = true;
         }
     }
@@ -116,7 +115,6 @@ public final class GuiShapes {
             RenderSystem.defaultBlendFunc();
         }
         RenderSystem.disableCull();
-        RenderSystem.setShader(EntityRenderer::getPositionColorShader);
         BufferUploader.drawWithShader(rb);
         RenderSystem.enableCull();
         RenderSystem.defaultBlendFunc();
@@ -254,12 +252,12 @@ public final class GuiShapes {
 
     /** 界面细线的物理像素粗细：{@code max(1, round(窗口物理高度 / 720))}，1080p 是 2 */
     public static int lineWidthPx() {
-        return Math.max(1, Math.round(Minecraft.getMinecraft().getWindow().getHeight() / 720.0F));
+        return Math.max(1, Math.round(Window.get().getHeight() / 720.0F));
     }
 
     private static float physicalPixel(Matrix4f m) {
         float scale = Mth.sqrt(m.m00() * m.m00() + m.m01() * m.m01());
-        double gui = Minecraft.getMinecraft().getWindow().getGuiScale();
+        double gui = Window.get().getGuiScale();
         float s = (float) (scale * gui);
         return s > 1.0E-4F ? 1.0F / s : 1.0F;
     }
