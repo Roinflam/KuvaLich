@@ -1,6 +1,7 @@
 package pers.roinflam.kuvalich.world.inventory;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -13,11 +14,13 @@ import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.EntityTravelToDimensionEvent;
 import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.ServerStoppingEvent;
 import pers.roinflam.kuvalich.nemesis.FinaleSettlement;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.utils.InventoryUtil;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -81,6 +84,27 @@ public final class RequiemMenuLogoutGuard {
                 InventoryUtil.giveOrDrop(player, carried);
             }
             player.closeContainer();
+        }
+    }
+
+    // 关服时原版先存全部玩家再逐个断线，断线要等发包完成后才处理，关服时已经等不到了：
+    // remove 不走、下线事件不发，开着的界面里和光标上的东西都不在存档里。趁玩家还在，照下线那样先收好
+    @SubscribeEvent(order = 4)
+    public static void closeRequiemMenusOnStop(ServerStoppingEvent event) {
+        // Fabric 起服失败也发关服事件，那时还没有玩家列表
+        PlayerList list = event.getServer().getPlayerList();
+        if (list == null) {
+            return;
+        }
+        for (ServerPlayer player : new ArrayList<>(list.getPlayers())) {
+            if (!isRequiemMenu(player.containerMenu)) {
+                continue;
+            }
+            try {
+                returnCarriedAndClose(player);
+            } catch (RuntimeException | LinkageError e) {
+                LogUtil.error("关服前关闭 " + player.getGameProfile().getName() + " 的安魂界面出错", e);
+            }
         }
     }
 
