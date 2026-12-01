@@ -1,6 +1,6 @@
 # 处决叠层音效的素材来源
 
-本文件列出 `forge/src/main/resources/assets/kuvalich/sounds/mercy/layer/` 下各音效所用的素材。所有素材均为 CC0（公有领域贡献），下载时核对过来源页面的许可证一栏。成品经过裁切、变调、滤波、混合和响度统一，转为单声道 Ogg Vorbis；原始文件不随模组分发。
+本文件列出 `common/src/main/resources/assets/kuvalich/sounds/mercy/layer/` 下各音效所用的素材。所有素材均为 CC0（公有领域贡献），下载时核对过来源页面的许可证一栏。成品经过裁切、变调、滤波、混合和响度统一，转为单声道 Ogg Vorbis；原始文件不随模组分发。
 
 ## 素材包
 
