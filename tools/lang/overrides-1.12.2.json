@@ -200,7 +200,7 @@
       "zh_tw": "與其他接管提示框的模組衝突、武器面板不顯示時開啟。開啟後面板下方可能多出少量空白，提示框中的彩色文字按 16 色顯示",
       "zh_hk": "與其他接管提示框的模組衝突、武器面板不顯示時啓用。啓用後面板下方可能多出少量空白，提示框中的彩色文字按 16 色顯示"
     },
-    "_comment_config_sections": "1.12.2 的配置界面按配置文件的小节分组，1.20.1 的配置界面不按小节分、也不列这一项；能找到同义原文的小节在 alias 里",
+    "_comment_config_sections": "1.12.2 的配置界面按配置文件的小节分组，1.20.1 的配置界面不按小节分；能找到同义原文的小节在 alias 里",
     "config.kuvalich.category.effects": {
       "en_us": "Effects and Sounds",
       "zh_cn": "特效与音效",
@@ -213,17 +213,378 @@
       "zh_tw": "模組卡懸停展開卡",
       "zh_hk": "模組卡懸停展開卡"
     },
-    "config.kuvalich.inboxLoginDelayTicks": {
-      "en_us": "Inbox Delivery Delay After Login",
-      "zh_cn": "登录后发放待领取物品的等待时间",
-      "zh_tw": "登入後發放待領取物品的等待時間",
-      "zh_hk": "登入後發放待領取物品的等待時間"
+    "_comment_biomes": "1.12.2 原版没有群系译名，档案里的出生地按 1.12.2 的群系注册名取下面的名字；中文取原版 1.16.5 同一群系的译名，英文取 1.12.2 自带的显示名",
+    "kuvalich.biome.minecraft.ocean": {
+      "en_us": "Ocean",
+      "zh_cn": "海洋",
+      "zh_tw": "海洋",
+      "zh_hk": "海洋"
     },
-    "config.kuvalich.inboxLoginDelayTicks.tooltip": {
-      "en_us": "Ticks after login before pending items (finale rewards, returned confiscations) are first placed into the inventory (20 ticks = 1 second). Raise this if the server runs a plugin that restores player inventories some time after login, so delivered items are not overwritten",
-      "zh_cn": "玩家登录后，待领取物品（终结奖励、归还的没收物品）首次放入背包前的等待时间（tick，20 tick 为 1 秒）。服务器装有在登录后一段时间才恢复玩家背包的插件时，可调大此值，避免放入的物品被恢复的背包覆盖",
-      "zh_tw": "玩家登入後，待領取物品（終結獎勵、歸還的沒收物品）首次放入背包前的等待時間（tick，20 tick 為 1 秒）。伺服器裝有在登入後一段時間才恢復玩家背包的插件時，可調大此值，避免放入的物品被恢復的背包覆蓋",
-      "zh_hk": "玩家登入後，待領取物品（終結獎勵、歸還的沒收物品）首次放入背包前的等待時間（tick，20 tick 為 1 秒）。伺服器裝有在登入後一段時間才恢復玩家背包的插件時，可調大此值，避免放入的物品被恢復的背包覆蓋"
+    "kuvalich.biome.minecraft.plains": {
+      "en_us": "Plains",
+      "zh_cn": "平原",
+      "zh_tw": "平原",
+      "zh_hk": "平原"
+    },
+    "kuvalich.biome.minecraft.desert": {
+      "en_us": "Desert",
+      "zh_cn": "沙漠",
+      "zh_tw": "沙漠",
+      "zh_hk": "沙漠"
+    },
+    "kuvalich.biome.minecraft.extreme_hills": {
+      "en_us": "Extreme Hills",
+      "zh_cn": "山地",
+      "zh_tw": "山地",
+      "zh_hk": "山地"
+    },
+    "kuvalich.biome.minecraft.forest": {
+      "en_us": "Forest",
+      "zh_cn": "森林",
+      "zh_tw": "森林",
+      "zh_hk": "森林"
+    },
+    "kuvalich.biome.minecraft.taiga": {
+      "en_us": "Taiga",
+      "zh_cn": "针叶林",
+      "zh_tw": "針葉林",
+      "zh_hk": "針葉林"
+    },
+    "kuvalich.biome.minecraft.swampland": {
+      "en_us": "Swampland",
+      "zh_cn": "沼泽",
+      "zh_tw": "沼澤",
+      "zh_hk": "沼澤地"
+    },
+    "kuvalich.biome.minecraft.river": {
+      "en_us": "River",
+      "zh_cn": "河流",
+      "zh_tw": "河流",
+      "zh_hk": "河流"
+    },
+    "kuvalich.biome.minecraft.hell": {
+      "en_us": "Hell",
+      "zh_cn": "下界荒地",
+      "zh_tw": "地獄荒原",
+      "zh_hk": "地獄荒原"
+    },
+    "kuvalich.biome.minecraft.sky": {
+      "en_us": "The End",
+      "zh_cn": "末地",
+      "zh_tw": "終界",
+      "zh_hk": "終界"
+    },
+    "kuvalich.biome.minecraft.frozen_ocean": {
+      "en_us": "FrozenOcean",
+      "zh_cn": "冻洋",
+      "zh_tw": "寒凍海洋",
+      "zh_hk": "冰洋"
+    },
+    "kuvalich.biome.minecraft.frozen_river": {
+      "en_us": "FrozenRiver",
+      "zh_cn": "冻河",
+      "zh_tw": "寒凍河流",
+      "zh_hk": "冰河"
+    },
+    "kuvalich.biome.minecraft.ice_flats": {
+      "en_us": "Ice Plains",
+      "zh_cn": "积雪的冻原",
+      "zh_tw": "冰雪凍原",
+      "zh_hk": "雪原"
+    },
+    "kuvalich.biome.minecraft.ice_mountains": {
+      "en_us": "Ice Mountains",
+      "zh_cn": "雪山",
+      "zh_tw": "冰雪山地",
+      "zh_hk": "雪山"
+    },
+    "kuvalich.biome.minecraft.mushroom_island": {
+      "en_us": "MushroomIsland",
+      "zh_cn": "蘑菇岛",
+      "zh_tw": "蘑菇地",
+      "zh_hk": "蘑菇地"
+    },
+    "kuvalich.biome.minecraft.mushroom_island_shore": {
+      "en_us": "MushroomIslandShore",
+      "zh_cn": "蘑菇岛岸",
+      "zh_tw": "蘑菇地海岸",
+      "zh_hk": "蘑菇地海岸"
+    },
+    "kuvalich.biome.minecraft.beaches": {
+      "en_us": "Beach",
+      "zh_cn": "沙滩",
+      "zh_tw": "沙灘",
+      "zh_hk": "沙灘"
+    },
+    "kuvalich.biome.minecraft.desert_hills": {
+      "en_us": "DesertHills",
+      "zh_cn": "沙漠丘陵",
+      "zh_tw": "沙漠丘陵",
+      "zh_hk": "沙漠丘陵地"
+    },
+    "kuvalich.biome.minecraft.forest_hills": {
+      "en_us": "ForestHills",
+      "zh_cn": "繁茂的丘陵",
+      "zh_tw": "疏林丘陵",
+      "zh_hk": "疏林丘陵地"
+    },
+    "kuvalich.biome.minecraft.taiga_hills": {
+      "en_us": "TaigaHills",
+      "zh_cn": "针叶林丘陵",
+      "zh_tw": "針葉林丘陵",
+      "zh_hk": "針葉林丘陵地"
+    },
+    "kuvalich.biome.minecraft.smaller_extreme_hills": {
+      "en_us": "Extreme Hills Edge",
+      "zh_cn": "山地边缘",
+      "zh_tw": "山地邊緣",
+      "zh_hk": "山地邊緣"
+    },
+    "kuvalich.biome.minecraft.jungle": {
+      "en_us": "Jungle",
+      "zh_cn": "丛林",
+      "zh_tw": "叢林",
+      "zh_hk": "叢林"
+    },
+    "kuvalich.biome.minecraft.jungle_hills": {
+      "en_us": "JungleHills",
+      "zh_cn": "丛林丘陵",
+      "zh_tw": "叢林丘陵",
+      "zh_hk": "叢林丘陵地"
+    },
+    "kuvalich.biome.minecraft.jungle_edge": {
+      "en_us": "JungleEdge",
+      "zh_cn": "丛林边缘",
+      "zh_tw": "叢林邊緣",
+      "zh_hk": "叢林邊緣"
+    },
+    "kuvalich.biome.minecraft.deep_ocean": {
+      "en_us": "Deep Ocean",
+      "zh_cn": "深海",
+      "zh_tw": "深海",
+      "zh_hk": "深海"
+    },
+    "kuvalich.biome.minecraft.stone_beach": {
+      "en_us": "Stone Beach",
+      "zh_cn": "石岸",
+      "zh_tw": "石岸",
+      "zh_hk": "石岸"
+    },
+    "kuvalich.biome.minecraft.cold_beach": {
+      "en_us": "Cold Beach",
+      "zh_cn": "积雪的沙滩",
+      "zh_tw": "冰雪沙灘",
+      "zh_hk": "冰雪沙灘"
+    },
+    "kuvalich.biome.minecraft.birch_forest": {
+      "en_us": "Birch Forest",
+      "zh_cn": "桦木森林",
+      "zh_tw": "樺木森林",
+      "zh_hk": "樺木森林"
+    },
+    "kuvalich.biome.minecraft.birch_forest_hills": {
+      "en_us": "Birch Forest Hills",
+      "zh_cn": "桦木森林丘陵",
+      "zh_tw": "樺木森林丘陵",
+      "zh_hk": "樺木森林丘陵地"
+    },
+    "kuvalich.biome.minecraft.roofed_forest": {
+      "en_us": "Roofed Forest",
+      "zh_cn": "黑森林",
+      "zh_tw": "黑森林",
+      "zh_hk": "黑森林"
+    },
+    "kuvalich.biome.minecraft.taiga_cold": {
+      "en_us": "Cold Taiga",
+      "zh_cn": "积雪的针叶林",
+      "zh_tw": "冰雪針葉林",
+      "zh_hk": "冰雪針葉林"
+    },
+    "kuvalich.biome.minecraft.taiga_cold_hills": {
+      "en_us": "Cold Taiga Hills",
+      "zh_cn": "积雪的针叶林丘陵",
+      "zh_tw": "冰雪針葉林丘陵",
+      "zh_hk": "冰雪針葉林丘陵地"
+    },
+    "kuvalich.biome.minecraft.redwood_taiga": {
+      "en_us": "Mega Taiga",
+      "zh_cn": "巨型针叶林",
+      "zh_tw": "巨木針葉林",
+      "zh_hk": "巨木針葉林"
+    },
+    "kuvalich.biome.minecraft.redwood_taiga_hills": {
+      "en_us": "Mega Taiga Hills",
+      "zh_cn": "巨型针叶林丘陵",
+      "zh_tw": "巨木針葉林丘陵",
+      "zh_hk": "巨木針葉林丘陵地"
+    },
+    "kuvalich.biome.minecraft.extreme_hills_with_trees": {
+      "en_us": "Extreme Hills+",
+      "zh_cn": "繁茂的山地",
+      "zh_tw": "疏林山地",
+      "zh_hk": "疏林山地"
+    },
+    "kuvalich.biome.minecraft.savanna": {
+      "en_us": "Savanna",
+      "zh_cn": "热带草原",
+      "zh_tw": "莽原",
+      "zh_hk": "熱帶稀樹草原"
+    },
+    "kuvalich.biome.minecraft.savanna_rock": {
+      "en_us": "Savanna Plateau",
+      "zh_cn": "热带高原",
+      "zh_tw": "莽原高地",
+      "zh_hk": "熱帶稀樹草原高地"
+    },
+    "kuvalich.biome.minecraft.mesa": {
+      "en_us": "Mesa",
+      "zh_cn": "恶地",
+      "zh_tw": "惡地",
+      "zh_hk": "惡地"
+    },
+    "kuvalich.biome.minecraft.mesa_rock": {
+      "en_us": "Mesa Plateau F",
+      "zh_cn": "繁茂的恶地高原",
+      "zh_tw": "疏林惡地高地",
+      "zh_hk": "疏林惡地高地"
+    },
+    "kuvalich.biome.minecraft.mesa_clear_rock": {
+      "en_us": "Mesa Plateau",
+      "zh_cn": "恶地高原",
+      "zh_tw": "惡地高地",
+      "zh_hk": "惡地高地"
+    },
+    "kuvalich.biome.minecraft.void": {
+      "en_us": "The Void",
+      "zh_cn": "虚空",
+      "zh_tw": "虛空",
+      "zh_hk": "虛空"
+    },
+    "kuvalich.biome.minecraft.mutated_plains": {
+      "en_us": "Sunflower Plains",
+      "zh_cn": "向日葵平原",
+      "zh_tw": "向日葵平原",
+      "zh_hk": "向日葵平原"
+    },
+    "kuvalich.biome.minecraft.mutated_desert": {
+      "en_us": "Desert M",
+      "zh_cn": "沙漠湖泊",
+      "zh_tw": "沙漠湖泊",
+      "zh_hk": "沙漠湖泊"
+    },
+    "kuvalich.biome.minecraft.mutated_extreme_hills": {
+      "en_us": "Extreme Hills M",
+      "zh_cn": "沙砾山地",
+      "zh_tw": "礫質山地",
+      "zh_hk": "砂礫山地"
+    },
+    "kuvalich.biome.minecraft.mutated_forest": {
+      "en_us": "Flower Forest",
+      "zh_cn": "繁花森林",
+      "zh_tw": "繁花森林",
+      "zh_hk": "繁花森林"
+    },
+    "kuvalich.biome.minecraft.mutated_taiga": {
+      "en_us": "Taiga M",
+      "zh_cn": "针叶林山地",
+      "zh_tw": "針葉林山地",
+      "zh_hk": "針葉林山地"
+    },
+    "kuvalich.biome.minecraft.mutated_swampland": {
+      "en_us": "Swampland M",
+      "zh_cn": "沼泽丘陵",
+      "zh_tw": "沼澤丘陵",
+      "zh_hk": "沼澤丘陵地"
+    },
+    "kuvalich.biome.minecraft.mutated_ice_flats": {
+      "en_us": "Ice Plains Spikes",
+      "zh_cn": "冰刺平原",
+      "zh_tw": "冰刺",
+      "zh_hk": "冰刺之地"
+    },
+    "kuvalich.biome.minecraft.mutated_jungle": {
+      "en_us": "Jungle M",
+      "zh_cn": "丛林变种",
+      "zh_tw": "特化叢林",
+      "zh_hk": "特化叢林"
+    },
+    "kuvalich.biome.minecraft.mutated_jungle_edge": {
+      "en_us": "JungleEdge M",
+      "zh_cn": "丛林边缘变种",
+      "zh_tw": "特化叢林邊緣",
+      "zh_hk": "特化叢林邊緣"
+    },
+    "kuvalich.biome.minecraft.mutated_birch_forest": {
+      "en_us": "Birch Forest M",
+      "zh_cn": "高大桦木森林",
+      "zh_tw": "高樺木森林",
+      "zh_hk": "高樺木森林"
+    },
+    "kuvalich.biome.minecraft.mutated_birch_forest_hills": {
+      "en_us": "Birch Forest Hills M",
+      "zh_cn": "高大桦木丘陵",
+      "zh_tw": "高樺木丘陵",
+      "zh_hk": "高樺木丘陵地"
+    },
+    "kuvalich.biome.minecraft.mutated_roofed_forest": {
+      "en_us": "Roofed Forest M",
+      "zh_cn": "黑森林丘陵",
+      "zh_tw": "黑森林丘陵",
+      "zh_hk": "黑森林丘陵地"
+    },
+    "kuvalich.biome.minecraft.mutated_taiga_cold": {
+      "en_us": "Cold Taiga M",
+      "zh_cn": "积雪的针叶林山地",
+      "zh_tw": "冰雪針葉林山地",
+      "zh_hk": "冰雪針葉林山地"
+    },
+    "kuvalich.biome.minecraft.mutated_redwood_taiga": {
+      "en_us": "Mega Spruce Taiga",
+      "zh_cn": "巨型云杉针叶林",
+      "zh_tw": "巨杉針葉林",
+      "zh_hk": "巨杉針葉林"
+    },
+    "kuvalich.biome.minecraft.mutated_redwood_taiga_hills": {
+      "en_us": "Redwood Taiga Hills M",
+      "zh_cn": "巨型云杉针叶林丘陵",
+      "zh_tw": "巨杉針葉林丘陵",
+      "zh_hk": "巨杉針葉林丘陵地"
+    },
+    "kuvalich.biome.minecraft.mutated_extreme_hills_with_trees": {
+      "en_us": "Extreme Hills+ M",
+      "zh_cn": "沙砾山地+",
+      "zh_tw": "礫質山地+",
+      "zh_hk": "砂礫山地+"
+    },
+    "kuvalich.biome.minecraft.mutated_savanna": {
+      "en_us": "Savanna M",
+      "zh_cn": "破碎的热带草原",
+      "zh_tw": "零碎莽原",
+      "zh_hk": "零散熱帶稀樹草原"
+    },
+    "kuvalich.biome.minecraft.mutated_savanna_rock": {
+      "en_us": "Savanna Plateau M",
+      "zh_cn": "破碎的热带高原",
+      "zh_tw": "零碎莽原高地",
+      "zh_hk": "零散熱帶稀樹草原高地"
+    },
+    "kuvalich.biome.minecraft.mutated_mesa": {
+      "en_us": "Mesa (Bryce)",
+      "zh_cn": "被风蚀的恶地",
+      "zh_tw": "侵蝕惡地",
+      "zh_hk": "侵蝕惡地"
+    },
+    "kuvalich.biome.minecraft.mutated_mesa_rock": {
+      "en_us": "Mesa Plateau F M",
+      "zh_cn": "繁茂的恶地高原变种",
+      "zh_tw": "特化疏林惡地高地",
+      "zh_hk": "特化疏林惡地高地"
+    },
+    "kuvalich.biome.minecraft.mutated_mesa_clear_rock": {
+      "en_us": "Mesa Plateau M",
+      "zh_cn": "恶地高原变种",
+      "zh_tw": "特化惡地高地",
+      "zh_hk": "特化惡地高地"
     }
   },
   "alias": [

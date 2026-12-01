@@ -767,7 +767,16 @@ public class LichArchiveScreen extends Screen {
             return id;
         }
         String key = "biome." + rl.getResourceDomain() + "." + rl.getResourcePath();
-        return I18n.hasKey(key) ? I18n.format(key) : rl.getResourcePath();
+        if (I18n.hasKey(key)) {
+            return I18n.format(key);
+        }
+        // 1.12.2 原版群系没有语言键，原版的译名表在本模组语言文件里；别的模组的群系用它自带的显示名
+        String own = "kuvalich." + key;
+        if (I18n.hasKey(own)) {
+            return I18n.format(own);
+        }
+        net.minecraft.world.biome.Biome biome = net.minecraft.world.biome.Biome.REGISTRY.getObject(rl);
+        return biome != null ? biome.getBiomeName() : rl.getResourcePath();
     }
 
     static String dimName(String id) {
