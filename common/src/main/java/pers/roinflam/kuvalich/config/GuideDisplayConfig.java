@@ -31,11 +31,11 @@ public final class GuideDisplayConfig {
     /** 指定倍数的上限 */
     public static final int MAX_FIXED = 10;
 
-    private static ModConfigSpec.IntValue guiScale;
-    private static ModConfigSpec.BooleanValue introAnimation;
-    private static ModConfigSpec.BooleanValue commTypewriter;
-    private static ModConfigSpec.BooleanValue commSound;
-    private static ModConfigSpec.BooleanValue guideSounds;
+    static ModConfigSpec.IntValue guiScale;
+    static ModConfigSpec.BooleanValue introAnimation;
+    static ModConfigSpec.BooleanValue commTypewriter;
+    static ModConfigSpec.BooleanValue commSound;
+    static ModConfigSpec.BooleanValue guideSounds;
     private static volatile int cachedGuiScale = AUTO;
     private static volatile boolean cachedIntroAnimation = true;
     private static volatile boolean cachedCommTypewriter = true;

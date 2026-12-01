@@ -9,9 +9,9 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  */
 public final class HoverCardConfig {
 
-    private static ModConfigSpec.BooleanValue enabled;
-    private static ModConfigSpec.IntValue sizePercent;
-    private static ModConfigSpec.BooleanValue tilt;
+    static ModConfigSpec.BooleanValue enabled;
+    static ModConfigSpec.IntValue sizePercent;
+    static ModConfigSpec.BooleanValue tilt;
 
     private static volatile boolean cachedEnabled = true;
     private static volatile int cachedSizePercent = 45;
