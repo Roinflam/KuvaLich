@@ -35,6 +35,11 @@ public class ClothConfigScreen {
                     ModuleConfig.MODULE_CONFIG.save();
                     // 面板配置是独立的 CLIENT spec，要单独存
                     TooltipConfig.CLIENT_CONFIG.save();
+                    // 这几份客户端配置读的是缓存，不等文件监视器重载，存完当场刷新
+                    net.minecraftforge.fml.config.ModConfig.Type client = net.minecraftforge.fml.config.ModConfig.Type.CLIENT;
+                    GuideDisplayConfig.onGuideDisplayConfigReloading(null, client);
+                    EffectsDisplayConfig.onEffectsDisplayConfigReloading(null, client);
+                    HoverCardConfig.onHoverCardConfigReloading(null, client);
                 });
 
         ConfigEntryBuilder entryBuilder = builder.entryBuilder();
@@ -70,6 +75,8 @@ public class ClothConfigScreen {
                 .setTooltip(Component.translatable("config.kuvalich.oreDropEffectMultiplier.tooltip"))
                 .setSaveConsumer(ModConfig.KUVA_LICH.oreDropEffectMultiplier::set)
                 .build());
+        debugCategory.addEntry(strList(entryBuilder, "oreDropWhitelist", ModConfig.KUVA_LICH.oreDropWhitelist, null));
+        debugCategory.addEntry(strList(entryBuilder, "oreDropBlacklist", ModConfig.KUVA_LICH.oreDropBlacklist, null));
 
         // ═══════════════════════════════════════════════════════════════
         // 护盾系统
@@ -112,6 +119,8 @@ public class ClothConfigScreen {
                 .setTooltip(Component.translatable("config.kuvalich.maxConfiscatedItems.tooltip"))
                 .setSaveConsumer(ModConfig.KUVA_LICH.maxConfiscatedItems::set)
                 .build());
+        confiscationCategory.addEntry(intIn(entryBuilder, "inboxLoginDelayTicks",
+                ModConfig.KUVA_LICH.inboxLoginDelayTicks, 200, 20, 6000));
 
         confiscationCategory.addEntry(entryBuilder.startDoubleField(
                         Component.translatable("config.kuvalich.requiemUltimatumDropChance"),
@@ -592,6 +601,10 @@ public class ClothConfigScreen {
                     ModuleConfig.rebuildCache();
                 })
                 .build());
+        moduleCategory.addEntry(strList(entryBuilder, "attributeValueRanges",
+                ModuleConfig.ATTRIBUTE_VALUE_RANGES, ModuleConfig::rebuildCache));
+        moduleCategory.addEntry(strList(entryBuilder, "attributeTotalCaps",
+                ModuleConfig.ATTRIBUTE_TOTAL_CAPS, ModuleConfig::rebuildCache));
 
         // ═══════════════════════════════════════════════════════════════
         // 多槽位装备模组系统
@@ -714,11 +727,19 @@ public class ClothConfigScreen {
                 .setTooltip(Component.translatable("config.kuvalich.enableGuidebook.tooltip"))
                 .setSaveConsumer(ModConfig.KUVA_LICH.enableGuidebook::set)
                 .build());
+        guidebookCategory.addEntry(intIn(entryBuilder, "guide.gui_scale", GuideDisplayConfig.guiScale,
+                GuideDisplayConfig.AUTO, GuideDisplayConfig.FOLLOW_GAME, GuideDisplayConfig.MAX_FIXED));
+        guidebookCategory.addEntry(bool(entryBuilder, "guide.intro_animation", GuideDisplayConfig.introAnimation, true));
+        guidebookCategory.addEntry(bool(entryBuilder, "guide.comm_typewriter", GuideDisplayConfig.commTypewriter, true));
+        guidebookCategory.addEntry(bool(entryBuilder, "guide.comm_sound", GuideDisplayConfig.commSound, true));
+        guidebookCategory.addEntry(bool(entryBuilder, "guide.guide_sounds", GuideDisplayConfig.guideSounds, true));
 
         // ═══════════════════════════════════════════════════════════════
         // 面板显示（纯客户端，见 TooltipConfig）
         // ═══════════════════════════════════════════════════════════════
         buildPanelCategory(builder, entryBuilder);
+        buildHoverCardCategory(builder, entryBuilder);
+        buildEffectsCategory(builder, entryBuilder);
 
         return builder.build();
     }
@@ -806,6 +827,85 @@ public class ClothConfigScreen {
         panel.addEntry(toggle(entryBuilder, "showExtraSlots", cfg.showExtraSlots, true));
         panel.addEntry(toggle(entryBuilder, "showModuleList", cfg.showModuleList, true));
         panel.addEntry(toggle(entryBuilder, "showClampWarning", cfg.showClampWarning, true));
+    }
+
+    private static void buildHoverCardCategory(ConfigBuilder builder, ConfigEntryBuilder entryBuilder) {
+        ConfigCategory card = builder.getOrCreateCategory(
+                Component.translatable("config.kuvalich.category.hover_card"));
+
+        card.addEntry(bool(entryBuilder, "hover_card.enabled", HoverCardConfig.enabled, true));
+        card.addEntry(intIn(entryBuilder, "hover_card.unfoldSizePercent", HoverCardConfig.sizePercent, 45, 33, 100));
+        card.addEntry(bool(entryBuilder, "hover_card.tilt", HoverCardConfig.tilt, true));
+    }
+
+    private static void buildEffectsCategory(ConfigBuilder builder, ConfigEntryBuilder entryBuilder) {
+        ConfigCategory fx = builder.getOrCreateCategory(
+                Component.translatable("config.kuvalich.category.effects"));
+
+        fx.addEntry(enumOf(entryBuilder, "effects.intensity", EffectsDisplayConfig.Intensity.class,
+                EffectsDisplayConfig.intensity, EffectsDisplayConfig.Intensity.FULL));
+        fx.addEntry(bool(entryBuilder, "effects.additive_glow", EffectsDisplayConfig.additiveGlow, true));
+        fx.addEntry(bool(entryBuilder, "effects.screen_effects", EffectsDisplayConfig.screenEffects, true));
+        fx.addEntry(bool(entryBuilder, "effects.screen_flash", EffectsDisplayConfig.screenFlash, true));
+        fx.addEntry(dblIn(entryBuilder, "effects.ui_volume", EffectsDisplayConfig.uiVolume, 1.0, 0.0, 1.0));
+        fx.addEntry(bool(entryBuilder, "effects.lich_alert", EffectsDisplayConfig.lichAlert, true));
+        fx.addEntry(bool(entryBuilder, "effects.damage_number_pop", EffectsDisplayConfig.damageNumberPop, true));
+        fx.addEntry(bool(entryBuilder, "effects.comm_hud", EffectsDisplayConfig.commHud, true));
+        fx.addEntry(bool(entryBuilder, "effects.comm_chat_copy", EffectsDisplayConfig.commChatCopy, false));
+        fx.addEntry(dblIn(entryBuilder, "effects.comm_ghost", EffectsDisplayConfig.commGhost, 0.5, 0.0, 1.0));
+        fx.addEntry(bool(entryBuilder, "effects.comm_static", EffectsDisplayConfig.commStatic, true));
+        fx.addEntry(bool(entryBuilder, "effects.combat_sound_plus", EffectsDisplayConfig.combatSoundPlus, false));
+        fx.addEntry(bool(entryBuilder, "effects.thrall_alert", EffectsDisplayConfig.thrallAlert, false));
+        fx.addEntry(bool(entryBuilder, "effects.thrall_outline", EffectsDisplayConfig.thrallOutline, true));
+        fx.addEntry(bool(entryBuilder, "effects.thrall_marker", EffectsDisplayConfig.thrallMarker, false));
+        fx.addEntry(bool(entryBuilder, "effects.lich_edge_pulse", EffectsDisplayConfig.lichEdgePulse, false));
+        fx.addEntry(bool(entryBuilder, "effects.lich_mutter", EffectsDisplayConfig.lichMutter, true));
+        fx.addEntry(bool(entryBuilder, "effects.lich_nameplates", EffectsDisplayConfig.lichNameplates, true));
+        fx.addEntry(bool(entryBuilder, "effects.archive_intro", EffectsDisplayConfig.archiveIntro, true));
+        fx.addEntry(bool(entryBuilder, "effects.mercy_camera", EffectsDisplayConfig.mercyCamera, true));
+        fx.addEntry(enumOf(entryBuilder, "effects.mercy_camera_motion", pers.roinflam.kuvalich.mercy.MercyCameraPath.Motion.class,
+                EffectsDisplayConfig.mercyCameraMotion, pers.roinflam.kuvalich.mercy.MercyCameraPath.Motion.FULL));
+        fx.addEntry(bool(entryBuilder, "effects.thrall_third_person", EffectsDisplayConfig.thrallThirdPerson, false));
+        fx.addEntry(bool(entryBuilder, "effects.thrall_push_in", EffectsDisplayConfig.thrallPushIn, false));
+        fx.addEntry(bool(entryBuilder, "effects.mercy_short_outro", EffectsDisplayConfig.mercyShortOutro, false));
+        fx.addEntry(bool(entryBuilder, "effects.mercy_hitstop", EffectsDisplayConfig.mercyHitstop, true));
+        fx.addEntry(dblIn(entryBuilder, "effects.mercy_shake", EffectsDisplayConfig.mercyShake, 1.0, 0.0, 2.0));
+        fx.addEntry(bool(entryBuilder, "effects.mercy_vanilla_model", EffectsDisplayConfig.mercyVanillaModel, true));
+        fx.addEntry(bool(entryBuilder, "effects.mercy_rankup_sound", EffectsDisplayConfig.mercyRankupSound, true));
+        fx.addEntry(bool(entryBuilder, "effects.kuva_state_fx", EffectsDisplayConfig.kuvaStateFx, true));
+        fx.addEntry(bool(entryBuilder, "effects.hud_notices", EffectsDisplayConfig.hudNotices, true));
+        fx.addEntry(enumOf(entryBuilder, "effects.ephemera", EffectsDisplayConfig.EphemeraMode.class,
+                EffectsDisplayConfig.ephemera, EffectsDisplayConfig.EphemeraMode.ALL));
+        fx.addEntry(intIn(entryBuilder, "effects.ephemera_max_visible", EffectsDisplayConfig.ephemeraMaxVisible, 12, 1, 64));
+        fx.addEntry(intIn(entryBuilder, "effects.ephemera_distance", EffectsDisplayConfig.ephemeraDistance, 32, 16, 64));
+    }
+
+    private static <E extends Enum<E>> me.shedaniel.clothconfig2.api.AbstractConfigListEntry<E> enumOf(
+            ConfigEntryBuilder entryBuilder, String name, Class<E> type,
+            net.minecraftforge.common.ForgeConfigSpec.EnumValue<E> value, E defaultValue) {
+        return entryBuilder.startEnumSelector(Component.translatable("config.kuvalich." + name), type, value.get())
+                .setDefaultValue(defaultValue)
+                .setTooltip(Component.translatable("config.kuvalich." + name + ".tooltip"))
+                .setSaveConsumer(value::set)
+                .build();
+    }
+
+    /** 字符串列表，默认为空；afterSave 给要重建缓存的项用 */
+    private static me.shedaniel.clothconfig2.api.AbstractConfigListEntry<java.util.List<String>> strList(
+            ConfigEntryBuilder entryBuilder, String name,
+            net.minecraftforge.common.ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> value,
+            Runnable afterSave) {
+        return entryBuilder.startStrList(Component.translatable("config.kuvalich." + name),
+                        new java.util.ArrayList<String>(value.get()))
+                .setDefaultValue(java.util.List.of())
+                .setTooltip(Component.translatable("config.kuvalich." + name + ".tooltip"))
+                .setSaveConsumer(list -> {
+                    value.set(list);
+                    if (afterSave != null) {
+                        afterSave.run();
+                    }
+                })
+                .build();
     }
 
     /** 服务端配置的布尔开关：名字和提示取 {@code config.kuvalich.<name>} / {@code .tooltip} */

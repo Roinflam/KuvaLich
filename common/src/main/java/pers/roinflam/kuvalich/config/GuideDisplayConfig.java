@@ -31,11 +31,11 @@ public final class GuideDisplayConfig {
     /** 指定倍数的上限 */
     public static final int MAX_FIXED = 10;
 
-    private static ForgeConfigSpec.IntValue guiScale;
-    private static ForgeConfigSpec.BooleanValue introAnimation;
-    private static ForgeConfigSpec.BooleanValue commTypewriter;
-    private static ForgeConfigSpec.BooleanValue commSound;
-    private static ForgeConfigSpec.BooleanValue guideSounds;
+    static ForgeConfigSpec.IntValue guiScale;
+    static ForgeConfigSpec.BooleanValue introAnimation;
+    static ForgeConfigSpec.BooleanValue commTypewriter;
+    static ForgeConfigSpec.BooleanValue commSound;
+    static ForgeConfigSpec.BooleanValue guideSounds;
     private static volatile int cachedGuiScale = AUTO;
     private static volatile boolean cachedIntroAnimation = true;
     private static volatile boolean cachedCommTypewriter = true;

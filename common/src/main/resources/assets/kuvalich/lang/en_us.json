@@ -1875,6 +1875,8 @@
   "kuvalich.attr.short.killStackFiringRate": "Fire Rate",
   "_comment.config_panel": "------- Panel config -------",
   "config.kuvalich.category.panel": "Tooltip Panel",
+  "config.kuvalich.category.hover_card": "Module Card Hover View",
+  "config.kuvalich.category.effects": "Effects and Sounds",
   "config.kuvalich.panel.density": "Panel density",
   "config.kuvalich.panel.density.tooltip": "COMPACT: grouped, packed onto shared lines, irrelevant groups omitted\nCLASSIC: one attribute per line, same as the old layout",
   "config.kuvalich.panel.maxLines": "Max lines",

@@ -1875,6 +1875,8 @@
   "kuvalich.attr.short.killStackFiringRate": "射速",
   "_comment.config_panel": "------- 面板配置 / Panel config -------",
   "config.kuvalich.category.panel": "面板顯示",
+  "config.kuvalich.category.hover_card": "模組卡懸停展開卡",
+  "config.kuvalich.category.effects": "特效與音效",
   "config.kuvalich.panel.density": "面板密度",
   "config.kuvalich.panel.density.tooltip": "COMPACT：分組緊湊，同組詞條打包同行，無關組不生成\nCLASSIC：經典逐條，與舊版本排版一致",
   "config.kuvalich.panel.maxLines": "最大行數",

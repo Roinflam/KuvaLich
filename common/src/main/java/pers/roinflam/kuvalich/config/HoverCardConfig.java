@@ -9,9 +9,9 @@ import net.minecraftforge.common.ForgeConfigSpec;
  */
 public final class HoverCardConfig {
 
-    private static ForgeConfigSpec.BooleanValue enabled;
-    private static ForgeConfigSpec.IntValue sizePercent;
-    private static ForgeConfigSpec.BooleanValue tilt;
+    static ForgeConfigSpec.BooleanValue enabled;
+    static ForgeConfigSpec.IntValue sizePercent;
+    static ForgeConfigSpec.BooleanValue tilt;
 
     private static volatile boolean cachedEnabled = true;
     private static volatile int cachedSizePercent = 45;
