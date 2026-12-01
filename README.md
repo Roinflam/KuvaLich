@@ -1,544 +1,254 @@
 <div align="center">
 
-# ⚔️ Kuva Lich | 赤毒玄骸
+<img src="https://cdn.modrinth.com/data/cached_images/1cd701917b3f414b4d367cfe209cd7d9a4eb42dc.jpg" alt="Kuva Lich" width="800">
+
+# Kuva Lich | 赤毒玄骸
 
 [![CurseForge Downloads](https://cf.way2muchnoise.eu/full_kuvalich_downloads.svg?badge_style=for_the_badge)](https://www.curseforge.com/minecraft/mc-mods/kuvalich)
-[![MCMOD](https://img.shields.io/badge/MCMOD-14140-red?style=for-the-badge)](https://www.mcmod.cn/class/14140.html)
+[![Modrinth Downloads](https://img.shields.io/modrinth/dt/kuvalich?style=for-the-badge&logo=modrinth&label=Modrinth)](https://modrinth.com/mod/kuvalich)
 [![MC Version](https://img.shields.io/badge/Minecraft-1.12.2-brightgreen?style=for-the-badge&logo=minecraft)](https://minecraft.net)
-[![Forge](https://img.shields.io/badge/Forge-Latest-orange?style=for-the-badge)](https://files.minecraftforge.net/)
+[![Forge](https://img.shields.io/badge/Forge-14.23.5.2855+-orange?style=for-the-badge)](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.12.2.html)
+[![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey?style=for-the-badge)](LICENSE)
 
 [![GitHub](https://img.shields.io/badge/GitHub-Roinflam-181717?style=for-the-badge&logo=github)](https://github.com/Roinflam)
 [![Bilibili](https://img.shields.io/badge/Bilibili-@Roinflam-00A1D6?style=for-the-badge&logo=bilibili)](https://space.bilibili.com/285030707/)
 
----
-
-### 🌏 Choose Your Language / 选择语言
-
 </div>
 
 <details open>
-<summary><h2>🇺🇸 English (Click to expand/collapse)</h2></summary>
+<summary><h2>English</h2></summary>
 
-### 📖 About
+**Kuva Lich** is a combat and progression mod for Minecraft 1.21.1 (NeoForge and Fabric), 1.20.1 (Forge and Fabric) and 1.12.2 (Forge), modeled on the Kuva Lich system of *Warframe*. Every player raises a personal Lich and can only finish it by placing three Requiem cards in the right order. Mods fit any weapon: vanilla swords and bows, TACZ guns and weapons from other mods.
 
-**Kuva Lich** is a Warframe-inspired RPG combat mod for Minecraft 1.12.2. It brings the Kuva Lich system from Warframe into Minecraft, allowing you to battle Kuva Liches, equip various mods on your weapons, and experience the joy of Riven rolling! When your favorite weapon lacks damage, you can install various mods to transform it into a top-tier weapon!
+| Minecraft | Loader / Java | Install on | Dependencies |
+|---|---|---|---|
+| 1.21.1 | NeoForge 21.1.265 or newer, Java 21 | Client and server | None (GeckoLib and Cloth Config API are bundled) |
+| 1.21.1 | Fabric Loader 0.17.0 or newer, Java 21 | Client and server | Fabric API 0.116.18 or newer (GeckoLib, Cloth Config API and Forge Config API Port are bundled) |
+| 1.20.1 | Forge 47.x, Java 17 | Client and server | None (GeckoLib and Cloth Config API are bundled) |
+| 1.20.1 | Fabric Loader 0.16.14 or newer, Java 17 | Client and server | Fabric API 0.92.6 or newer (GeckoLib, Cloth Config API and Forge Config API Port are bundled) |
+| 1.12.2 | Forge 14.23.5.2855 or newer, Java 8 | Client and server | MixinBooter 11.18 or newer (12.4 recommended), GeckoLib 3.0.31 |
 
-> 📝 **Terminology:** In this document, "Mod" refers to Minecraft's unofficial content extensions, while "mods" refers to in-game augment systems inspired by Warframe.
+This branch holds the 1.12.2 version. The 1.21.1 and 1.20.1 versions are on their own branches and have the same content. All cards and screenshots on this page are from the 1.20.1 version.
 
-### ✨ Features
+On 1.12.2, Baubles is optional and provides the trinket slot bonuses. The 1.12.2 version has no TACZ integration.
 
-- 🎴 **8 Requiem Cards** - FASS, JAHU, KHRA, LOHK, NETRA, RIS, VOME, XATA
-- ⚔️ **13 Kuva Weapons** - Guandao Prime, Paracesis, Gram Prime, and more
-- 🔧 **Weapon Mod System** - Bronze, Silver, Gold, Prime, Galvanized, Riven tiers
-- 🛡️ **Warframe Mod System** - Armor, health, shield, and various attribute bonuses
-- 💀 **Lich System** - Defeat Kuva Slaves for decryption progress, challenge Kuva Lich
-- 🌟 **14 Element Types** - Fire, Ice, Electric, Toxin, Radiation, Viral, Corrosion, etc.
-- ✨ **6 Unique Enchantments** - Death Resistance, Escort, First Strike, Lethal, etc.
-- 🏗️ **Functional Blocks** - Requiem Evolve, Requiem Gate, Weapon/Warframe Arsenal
-- 🔄 **Universal Compatibility** - Works with ALL weapons from any mod
+### 1.12.2 version
 
-### 📥 Installation
+- Requires MixinBooter 11.18 or newer (12.4 recommended) and GeckoLib 3.0.31. MixinBooter 12.5 crashes on Forge 14.23.5.2855 and should not be used.
+- Gameplay, values, config options, commands and key bindings are the same as in the 1.20.1 version.
+- The config files are `kuvalich-common.cfg`, `kuvalich-modules.cfg` and the client-side `kuvalich-tooltip.cfg`, with the same keys as 1.20.1. The config screen is opened from the Mods list.
+- Worlds saved by 2.0.0 are upgraded when opened. Open and save a 1.0.x world once with 2.0.0 first. Back up the world and the config folder before upgrading.
+- The remaining differences from the 1.20.1 version are listed in the changelog.
 
-1. **Download Minecraft Forge** for 1.12.2 (latest version recommended)
-   - [Download Forge →](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.12.2.html)
+### Mod cards
 
-2. **Download Kuva Lich** from MCMOD
-   - [Download Mod →](https://www.mcmod.cn/class/14140.html)
+Hovering a mod in an inventory unfolds it into a full card. Frames come in six tiers, and each of the 498 cards has its own cover image staged in game.
 
-3. **Install the mod**
-   - Place the `.jar` file into `.minecraft/mods/` folder
-   - Launch Minecraft with Forge profile
+![Six card tiers](https://cdn.modrinth.com/data/cached_images/22269b5944527443e2ea7fe3ded873373698d4bd.jpg)
+*Bronze, Silver, Gold, Prime, Riven and Executioner*
 
-4. **Done!** Start your Warframe-style adventure in Minecraft!
+### Veiled mods
 
-### 🎯 Weapon Attribute System
+Dropped mods start veiled and are revealed with a right-click in the main hand. Riven stats are fully random and can be rerolled with Kuva at the Requiem Forge.
 
-<details>
-<summary><b>⚔️ Basic Weapon Attributes</b></summary>
+![Veiled mod cards](https://cdn.modrinth.com/data/cached_images/63f8ed5781641f2ecbdfff92874b0a9815bad754.jpg)
 
-| Attribute | Description |
-|-----------|-------------|
-| **Melee Damage** | Bonus damage for melee attacks |
-| **Remote Damage** | Bonus damage for ranged attacks |
-| **Arrow Damage** | Bonus damage for bow attacks |
-| **Projectile Damage** | Bonus damage for projectiles |
-| **Magic Damage** | Bonus damage for magic attacks |
-| **Attack Speed** | Increases attack speed |
-| **Attack Range** | Increases melee attack range |
-| **Firing Rate** | Increases bow draw speed (doubled for bows) |
+### Warframe mods
 
-</details>
+Warframe mods go on the player through the Requiem Warframe Arsenal. No armor is needed.
 
-<details>
-<summary><b>💥 Critical Attributes</b></summary>
+![Warframe mod cards](https://cdn.modrinth.com/data/cached_images/82b47ef6ee41f76cbfc06de20c1b92f5692c6f5c.jpg)
 
-| Attribute | Description |
-|-----------|-------------|
-| **Melee Crit Chance** | Critical strike chance for melee |
-| **Melee Crit Multiplier** | Critical damage multiplier for melee |
-| **Remote Crit Chance** | Critical strike chance for ranged |
-| **Remote Crit Multiplier** | Critical damage multiplier for ranged |
-| **Dash Crit Chance** | Critical chance during sprint attacks |
+### Weapon panel
 
-</details>
+Any item that receives a base panel at the Requiem Forge accepts weapon mods. The tooltip panel lists the final stats, kill stacks, element combinations and installed mods.
 
-<details>
-<summary><b>🔥 Elemental Damage</b></summary>
+![Weapon tooltip panels](https://cdn.modrinth.com/data/cached_images/b694207f55c7d5c31e92aeda560bba0973cedaa4.png)
+*Left: Kuva Shildeg with eight mods. Right: a diamond sword with three.*
 
-| Base Elements | Combined Elements |
-|---------------|-------------------|
-| Fire | Explosion |
-| Ice | Gas |
-| Electricity | Magnetic |
-| Poison | Radiation |
-| Slash | Viral |
-| Impact | Corrosion |
-| Puncture | |
+### A personal Lich
 
-</details>
+While a player has no Lich, a Kuva Larvling appears from time to time. Executing it gives birth to a Lich with its own name, weapon, element, personality and rank. The Lich Profile (default `K`) shows everything about it.
 
-<details>
-<summary><b>📈 Kill Stack Attributes</b></summary>
+![Lich Profile](https://cdn.modrinth.com/data/cached_images/f2e61d3bcbe847419ed2ff6eb0001499c1d4f7cb.jpg)
 
-| Attribute | Description |
-|-----------|-------------|
-| **Kill Stack Attack Range** | Attack range bonus on kill, stacks up to X times |
-| **Kill Stack Attack Speed** | Attack speed bonus on kill, stacks up to X times |
-| **Kill Stack Multishot** | Multishot bonus on kill, stacks up to X times |
-| **Kill Stack Trigger Chance** | Status chance bonus on kill, stacks up to X times |
-| **Kill Stack Crit Multiplier** | Crit multiplier bonus on kill, stacks up to X times |
+### Mercy
 
-</details>
+A Lich has three health segments. Each time one empties it goes down, and the Mercy key (default `X`) checks the next Requiem card. Eight finishers are drawn at random, never the same one twice in a row for the same player.
 
-### 🛡️ Warframe Attribute System
+![A Mercy finisher](https://cdn.modrinth.com/data/cached_images/7fb42b8ce6bd5c1170521fe8690c571a31e1eb60.jpg)
 
-<details>
-<summary><b>❤️ Survivability Attributes</b></summary>
+### Convert or Vanquish
 
-| Attribute | Description |
-|-----------|-------------|
-| **Health / Fixed Health** | Increases maximum health |
-| **Shield / Fixed Shield** | Increases shield capacity |
-| **Armor / Fixed Armor** | Reduces incoming damage |
-| **Shield Recovery Rate** | Increases shield regeneration speed |
-| **Shield Recovery Delay** | Reduces delay before shield regeneration |
+When all three cards are right, the final execution pauses: vanquish the Lich for its rewards, or convert it into an ally.
 
-</details>
+### Ephemera
 
-<details>
-<summary><b>💨 Mobility Attributes</b></summary>
+A Lich has a 20% chance to carry an Ephemera, granted when the Lich is finished. There are 18 styles, each with a different form under each of the seven elements. Ephemera are cosmetic only.
 
-| Attribute | Description |
-|-----------|-------------|
-| **Sprint Speed** | Increases movement speed |
-| **Jump Boost** | Increases jump height |
-| **Digging Speed** | Increases mining speed |
-| **Reach Distance** | Increases mining range |
+![Ephemera](https://cdn.modrinth.com/data/cached_images/c06f51b5156e8f34663cd8c30f26c7d5eb412b74.jpg)
+
+### For server owners and modpack makers
+
+- **Config files:** `config/kuvalich-common.cfg` holds the gameplay values (spawning, decryption, Lich stats, Mercy, allies, Ephemera); `config/kuvalich-modules.cfg` adjusts the values of every built-in mod card and defines custom ones; `kuvalich-tooltip.cfg` holds client display options.
+- **Config screen:** select Kuva Lich in the Mods list and click *Config*. On Fabric, the Mods list is provided by Mod Menu.
+- **Spawning:** spawn weight, nearby limit, count radius and minimum spacing are set separately for Liches and Thralls.
+- **Toggles:** Mercy kills, conversion, allies and Lich personalities can each be turned off; the guide follows those settings.
+- **Commands:** operators can use `/kuvalich` to inspect and adjust each player's Lich, roster and pending items.
+
+### FAQ
+
+**Do I need to have played Warframe?**
+No. The Field Guide explains every system from the start; players who know Warframe will simply recognize more of it.
+
+**Can weapons from other mods take mods?**
+Yes. Any item can be consecrated at the Requiem Forge, including weapons from SlashBlade, gun mods and magic mods.
+
+**Does the server need it?**
+Yes, install it on both the client and the server. It also works in single player.
+
+**Can I put it in a modpack?**
+Yes, no need to ask. Please credit the author; commercial use is not allowed (see the license below).
+
+**Anything to know before updating?**
+Back up your config folder first, and update the client and the server together. The changelog of each version lists what changed.
+
+### Building from source
+
+The 1.12.2 version is a single Gradle project built with ForgeGradle 3 and Gradle 4.9 (use the included `gradlew`). The sources use Java 17 syntax and are compiled to Java 8 bytecode with the Jabel compiler plugin, which is included in `tools/build/`.
+
+1. Install JDK 8 to run Gradle and JDK 17 for the compiler. Pass their locations with `-Pjdk17Home=<path>` and `-Pjdk8Home=<path>` if they differ from the defaults in `build.gradle`.
+2. Put these jars into `dependencies/`: `mixinbooter-12.4.jar`, `geckolib-forge-1.12.2-3.0.31.jar` and `Baubles-1.12-1.5.2.jar`.
+3. Run `gradlew build`. The jar is written to `build/libs/`.
+
+[Source code](https://github.com/Roinflam/KuvaLich) · [Issues](https://github.com/Roinflam/KuvaLich/issues) · [MC百科](https://www.mcmod.cn/class/14140.html)
+
+### License and credits
+
+- Licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (full text: [LICENSE](LICENSE)): free to use, modify and include in modpacks; no commercial use; redistributed or modified versions must credit the original author (Roinflam), state what was changed, and use the same license.
+- Warframe is a trademark of Digital Extremes Ltd. Kuva Lich and the other names and concepts from Warframe referenced in this mod belong to their respective owners. This is an unofficial fan-made mod and is not affiliated with or endorsed by Digital Extremes.
+- The 1.12.2 version bundles no third-party libraries. [GeckoLib](https://github.com/bernie-g/geckolib) (MIT) and MixinBooter are installed separately.
+- Sound sources are listed in [SOUND-SOURCES.md](SOUND-SOURCES.md); the card font license is in [`ofl.txt`](src/main/resources/assets/kuvalich/textures/gui/hover_card/glyph/ofl.txt).
+- Special thanks to 白狐大小姐.
 
 </details>
 
 <details>
-<summary><b>🛡️ Resistance Attributes</b></summary>
+<summary><h2>中文</h2></summary>
 
-| Attribute | Description |
-|-----------|-------------|
-| **Fire Protection** | Reduces fire damage |
-| **Electric Protection** | Reduces electric damage |
-| **Fall Protection** | Reduces fall damage |
-| **Homologous Protection** | Reduces homologous damage |
-| **Knockback Resistance** | Chance to resist knockback |
+**赤毒玄骸**是 Minecraft 1.21.1（NeoForge 与 Fabric）、1.20.1（Forge 与 Fabric）和 1.12.2（Forge）的战斗与成长模组，按《星际战甲》的赤毒玄骸系统制作。每名玩家会培养出一只专属玄骸，只有按正确顺序摆好三张安魂卡并依次处决，才能将其终结。模组卡可以装在任何武器上，包括原版武器、TACZ 枪械和其他模组的武器。
 
-</details>
+| Minecraft | 加载器 / Java | 安装位置 | 前置 |
+|---|---|---|---|
+| 1.21.1 | NeoForge 21.1.265 及以上，Java 21 | 客户端和服务端 | 无（已内置 GeckoLib 与 Cloth Config API） |
+| 1.21.1 | Fabric Loader 0.17.0 及以上，Java 21 | 客户端和服务端 | Fabric API 0.116.18 及以上（已内置 GeckoLib、Cloth Config API 与 Forge Config API Port） |
+| 1.20.1 | Forge 47.x，Java 17 | 客户端和服务端 | 无（已内置 GeckoLib 与 Cloth Config API） |
+| 1.20.1 | Fabric Loader 0.16.14 及以上，Java 17 | 客户端和服务端 | Fabric API 0.92.6 及以上（已内置 GeckoLib、Cloth Config API 与 Forge Config API Port） |
+| 1.12.2 | Forge 14.23.5.2855 及以上，Java 8 | 客户端和服务端 | MixinBooter 11.18 及以上（推荐 12.4）、GeckoLib 3.0.31 |
 
-### ⚙️ Configuration Options
+本分支为 1.12.2 版，1.21.1 版与 1.20.1 版在各自的分支上，内容相同。页面中的卡片和截图均来自 1.20.1 版。
 
-<details>
-<summary><b>🎮 Lich System Settings</b></summary>
+1.12.2 版中，Baubles 为可选联动，提供饰品栏加成；1.12.2 版不含 TACZ 联动。
 
-| Option | Description |
-|--------|-------------|
-| **Requiem Ultimatum Drop Chance** | Drop chance after successful decryption |
-| **Min/Max Decryption Progress** | Progress range per kill |
-| **First/Second/Third Stage Points** | Required points for each decryption stage |
-| **Master Potion Multiplier** | Extra points multiplier for killing Kuva Lich |
-| **Reduced Damage** | Damage reduction per failed decryption |
-| **Increase Damage** | Enemy damage increase per failed decryption |
+### 1.12.2 版
 
-</details>
+- 需要 MixinBooter 11.18 及以上（推荐 12.4）和 GeckoLib 3.0.31。MixinBooter 12.5 在 Forge 14.23.5.2855 上会导致崩溃，不要使用。
+- 玩法、数值、配置项、指令和按键与 1.20.1 版相同。
+- 配置文件为 `kuvalich-common.cfg`、`kuvalich-modules.cfg` 和客户端的 `kuvalich-tooltip.cfg`，键名与 1.20.1 相同，配置界面从「模组」列表打开。
+- 2.0.0 保存的存档打开时自动升级；1.0.x 的存档先用 2.0.0 打开并保存一次。升级前先备份存档和 config 文件夹。
+- 与 1.20.1 版的其余差异见更新日志。
 
-<details>
-<summary><b>⚔️ Weapon Settings</b></summary>
+### 模组卡
 
-| Option | Description |
-|--------|-------------|
-| **Benchmark Level** | Base level for weapon calculation |
-| **Base Minimum/Maximum Level** | Weapon level range |
-| **Upgrade Multiplier** | Attribute multiplier when upgrading |
-| **Upgrade Limit** | Maximum upgrade times |
-| **Attribute Multiplier** | Global weapon attribute multiplier |
+鼠标停在模组卡上，图标原地展开成完整的卡。边框分青铜、白银、黄金、Prime、裂罅、执刑官六档，498 张卡各有一张游戏内摆拍的卡面。
 
-</details>
+![六档模组卡](https://cdn.modrinth.com/data/cached_images/34aa2dcabfcc6e30fd81e66f514f5b53756d9d56.jpg)
+*青铜、白银、黄金、Prime、裂罅、执刑官*
 
-<details>
-<summary><b>📊 Kill Stack Settings</b></summary>
+### 未揭示的模组
 
-| Option | Description |
-|--------|-------------|
-| **Weapon Stack Decay Ticks** | Duration of weapon stack effects (200 = 10s) |
-| **Warframe Stack Decay Ticks** | Duration of warframe stack effects (400 = 20s) |
-| **Max Stacks (Various)** | Maximum stack count for each attribute type |
+掉落的模组卡起初没有揭示，主手持握时按右键即可揭示。裂罅模组揭示后词条完全随机，可在安魂之融中用赤毒重洗。
 
-</details>
+![未揭示的模组卡](https://cdn.modrinth.com/data/cached_images/9082aac334f01c59e510363767d4749671519622.jpg)
 
-<details>
-<summary><b>👾 Spawn Settings</b></summary>
+### 战甲模组
 
-| Option | Description |
-|--------|-------------|
-| **Kuva Lich Spawn Weight** | Spawn weight for Kuva Lich |
-| **Kuva Lich Min/Max Spawn Count** | Spawn count range for Kuva Lich |
-| **Kuva Slave Spawn Weight** | Spawn weight for Kuva Slave |
-| **Kuva Slave Min/Max Spawn Count** | Spawn count range for Kuva Slave |
+战甲模组装在玩家身上，放进安魂之战甲军械库即可生效，不需要穿盔甲。
 
-</details>
+![战甲模组卡](https://cdn.modrinth.com/data/cached_images/ff8d4f510acb2399230d14f2dc2f469b8c897f17.jpg)
 
-### 🔧 Requirements
+### 武器面板
 
-| Component | Version |
-|-----------|---------|
-| Minecraft | 1.12.2 |
-| Forge | 14.23.5.2855 or higher |
-| Java | 8 or higher |
-| MixinBooter | Required, 11.18 or higher ([Download](https://www.curseforge.com/minecraft/mc-mods/mixin-booter)) |
-| GeckoLib | Required, 3.0.31 ([Download](https://www.curseforge.com/minecraft/mc-mods/geckolib)) |
-| Baubles | Optional |
+任何物品在安魂之融中获得基础面板后，都可以安装武器模组。悬浮面板列出最终数值、击杀叠层、元素组合和已装模组。
 
-### 🤝 Compatibility
+![武器悬浮面板](https://cdn.modrinth.com/data/cached_images/4f587ce050a8859f4e6b860e2392f04a811441ae.png)
+*左：赤毒希尔德，装满八张模组；右：装了三张模组的钻石剑*
 
-- ✅ **All Weapon Mods** - Works with Slash Blade, guns, wands, and more
-- ✅ **Vanilla Items** - All vanilla weapons supported
-- ✅ **RPG Modpacks** - Designed for deep combat customization
+### 专属玄骸
 
-### 📚 Documentation
+玩家没有玄骸时，赤毒幼体会不时出现。处决幼体后诞生一只专属玄骸，带有名字、武器、元素、性格和等级。玄骸档案（默认 `K`）显示它的全部情报。
 
-- 📖 [MCMOD Wiki](https://www.mcmod.cn/class/14140.html) - Full documentation
-- 🐛 [Report Issues](https://www.mcmod.cn/class/14140.html) - Bug reports and suggestions
+![玄骸档案](https://cdn.modrinth.com/data/cached_images/7bcecb77d890467a560823328c1510a16159fbde.jpg)
 
-### ❓ FAQ
+### 怜悯之击
 
-<details>
-<summary><b>Can I play without Warframe experience?</b></summary>
+玄骸血条分三段，每段打空时倒地，按怜悯之击（默认 `X`）依次验证安魂卡。处决共有八套动作，同一名玩家不会连续抽到同一套。
 
-Absolutely! Players familiar with Warframe will recognize the mechanics more easily, but it's fully playable without prior knowledge.
+![怜悯之击](https://cdn.modrinth.com/data/cached_images/7fb42b8ce6bd5c1170521fe8690c571a31e1eb60.jpg)
 
-</details>
+### 感化或消灭
 
-<details>
-<summary><b>Can all weapons use mods?</b></summary>
+三张安魂卡全部正确时，最后一次处决会停下来，由玩家选择消灭玄骸领取奖励，或将其感化为盟友。
 
-Yes! Not only items from this mod and vanilla Minecraft, but weapons from ALL other mods can be equipped with mods, including Slash Blade, guns, Witchery wands, etc.
+![感化或消灭](https://cdn.modrinth.com/data/cached_images/59626026649b29ef2ba15bdfebd1c39fa343c3de.jpg)
 
-</details>
+### 幻纹
 
-<details>
-<summary><b>Are the mod values overpowered?</b></summary>
+每只玄骸有 20% 的几率带有幻纹，终结它即可获得。幻纹共 18 款，在七种元素下各有不同形态，只改变外观。
 
-Mod values are based on original Warframe values. Single mods aren't too overpowered, and high-quality mods (like Prime) are difficult to obtain, requiring significant time investment.
+![幻纹](https://cdn.modrinth.com/data/cached_images/c06f51b5156e8f34663cd8c30f26c7d5eb412b74.jpg)
 
-</details>
+### 服主与整合包作者
 
-<details>
-<summary><b>How do I start?</b></summary>
+- **配置文件**：`config/kuvalich-common.cfg` 为玩法数值（生成、解密、玄骸面板、处决、盟友、幻纹等）；`config/kuvalich-modules.cfg` 可统一调整全部内置模组卡的数值，也可新建自定义模组卡；`kuvalich-tooltip.cfg` 为客户端显示设置；
+- **配置界面**：在「模组」列表中选中 KuvaLich，点击「配置」打开，Fabric 版的模组列表由 Mod Menu 提供；
+- **生成**：赤毒玄骸和赤毒奴仆的生成权重、附近数量上限、统计半径和最小间距分别设置；
+- **开关**：怜悯之击、感化、盟友和玄骸性格均可单独关闭，冒险指南的内容随之变化；
+- **指令**：`/kuvalich` 系列管理指令可查看和调整每名玩家的玄骸、盟友名册和待领取物品。
 
-1. Enchant pickaxe with "Requiem Destroyed" and mine Requiem Ore
-2. Kill Kuva Slaves to increase decryption progress
-3. Check decrypted answers at Requiem Gate
-4. Place cards in correct order and defeat Kuva Lich
-5. Obtain exclusive weapons and Prime/Riven mods!
+### 常见问题
 
-</details>
+**没有玩过《星际战甲》能否上手？**
+可以。冒险指南从头讲解全部玩法，玩过《星际战甲》的玩家会更熟悉其中的设定。
 
-### 📜 License
+**其他模组的武器能否安装模组？**
+可以。任何物品都可以在安魂之融中开光，包括拔刀剑、枪械和魔法类模组的武器。
 
-- ✅ Free for personal use and modification
-- ✅ Free to include in modpacks
-- ❌ No commercial use without permission
-- ⚠️ Modified redistributions must credit the original author
+**服务器能否使用？**
+可以，客户端和服务端都需要安装。
 
-### 👤 Credits
+**可以加入整合包吗？**
+可以，无需另行询问；请注明原作者，不得用于商业用途（见下方许可与声明）。
 
-**Developer:** Roinflam  
-**Inspired by:** Digital Extremes - Warframe
-**Special Thanks:** 建议重开
+**更新前需要注意什么？**
+建议先备份 config 文件夹，客户端和服务端一同更新。各版本的改动见更新日志。
+
+### 从源码构建
+
+1.12.2 版为单个 Gradle 工程，使用 ForgeGradle 3 和 Gradle 4.9（使用仓库自带的 `gradlew`）。源码按 Java 17 语法编写，借助 Jabel 编译器插件编译为 Java 8 字节码，插件位于 `tools/build/`。
+
+1. 安装 JDK 8（运行 Gradle）和 JDK 17（编译器）。安装位置与 `build.gradle` 中的默认值不同时，用 `-Pjdk17Home=<路径>` 和 `-Pjdk8Home=<路径>` 指定。
+2. 将 `mixinbooter-12.4.jar`、`geckolib-forge-1.12.2-3.0.31.jar` 和 `Baubles-1.12-1.5.2.jar` 放进 `dependencies/` 目录。
+3. 运行 `gradlew build`，产物位于 `build/libs/`。
+
+[源代码](https://github.com/Roinflam/KuvaLich) · [问题反馈](https://github.com/Roinflam/KuvaLich/issues) · [MC百科](https://www.mcmod.cn/class/14140.html)
+
+### 许可与声明
+
+- 本模组采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)（知识共享 署名-非商业性使用-相同方式共享 4.0 国际）协议，全文见 [LICENSE](LICENSE)：可以免费使用、修改、加入整合包；不得用于商业用途；转载或发布修改版需署名原作者 Roinflam、注明改动，并沿用同一协议；
+- 《Warframe》（星际战甲）是 Digital Extremes Ltd. 的商标。本模组中引用的赤毒玄骸等游戏名称和设定，版权归各自权利人所有。本模组为非官方同人作品，与 Digital Extremes 无关联，也未获其认可；
+- 1.12.2 版不内嵌第三方库，[GeckoLib](https://github.com/bernie-g/geckolib)（MIT 许可）和 MixinBooter 需另行安装；
+- 音效来源见 [SOUND-SOURCES.md](SOUND-SOURCES.md)，卡面字体许可见 [`ofl.txt`](src/main/resources/assets/kuvalich/textures/gui/hover_card/glyph/ofl.txt)；
+- 特别鸣谢白狐大小姐。
 
 </details>
-
----
-
-<details>
-<summary><h2>🇨🇳 中文 (点击展开/折叠)</h2></summary>
-
-### 📖 关于模组
-
-**赤毒玄骸**是一个为 Minecraft 1.12.2 制作的《星际战甲》风格 RPG 战斗模组。它将《Warframe》中的玄骸系统带入 Minecraft，让你可以对战赤毒玄骸，给武器装上各式各样的模组，更能体验洗紫卡的快乐！当你喜欢的武器苦于伤害面板太低时，可以给它装上各种模组让它变成趁手的顶尖武器！
-
-> 📝 **术语说明：**在本文档中，"Mod"指 Minecraft 的非官方内容拓展，而"模组"指本 Mod 根据《Warframe》中增幅器制作的游戏内容。
-
-### ✨ 特色功能
-
-- 🎴 **8 种安魂卡片** - FASS、JAHU、KHRA、LOHK、NETRA、RIS、VOME、XATA
-- ⚔️ **13 种赤毒武器** - 关刀Prime、心智之殁、格拉姆Prime 等
-- 🔧 **武器模组系统** - 青铜、白银、黄金、Prime、镀层、裂罅等品质
-- 🛡️ **战甲模组系统** - 护甲、生命、护盾等多种属性加成
-- 💀 **玄骸系统** - 击杀赤毒奴仆获取解密进度，挑战赤毒玄骸
-- 🌟 **14 种元素类型** - 火焰、冰冻、电击、毒素、辐射、病毒、腐蚀等
-- ✨ **6 种独特附魔** - 死亡抵抗、护卫、先攻、斩杀、灭骸等
-- 🏗️ **功能方块** - 安魂之融、灭骸之扉、武器/战甲军械库
-- 🔄 **全面兼容** - 支持任何模组的所有武器
-
-### 📥 安装方法
-
-1. **下载 Minecraft Forge** 1.12.2 版本（推荐最新版）
-   - [下载 Forge →](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.12.2.html)
-
-2. **下载赤毒玄骸**从 MCMOD
-   - [下载模组 →](https://www.mcmod.cn/class/14140.html)
-
-3. **安装模组**
-   - 将 `.jar` 文件放入 `.minecraft/mods/` 文件夹
-   - 使用 Forge 启动游戏
-
-4. **完成！**开始你的星际战甲风格冒险吧！
-
-### 🎯 武器属性系统
-
-<details>
-<summary><b>⚔️ 基础武器属性</b></summary>
-
-| 属性 | 描述 |
-|------|------|
-| **近战伤害** | 近战攻击的额外伤害 |
-| **远程伤害** | 远程攻击的额外伤害 |
-| **箭矢伤害** | 弓箭攻击的额外伤害 |
-| **弹射物伤害** | 弹射物的额外伤害 |
-| **魔法伤害** | 魔法攻击的额外伤害 |
-| **攻击速度** | 提高攻击速度 |
-| **攻击范围** | 提高近战攻击范围 |
-| **射速** | 提高拉弓速度（弓类效果加倍） |
-
-</details>
-
-<details>
-<summary><b>💥 暴击属性</b></summary>
-
-| 属性 | 描述 |
-|------|------|
-| **近战暴击几率** | 近战攻击的暴击几率 |
-| **近战暴击伤害** | 近战攻击的暴击伤害倍率 |
-| **远程暴击几率** | 远程攻击的暴击几率 |
-| **远程暴击伤害** | 远程攻击的暴击伤害倍率 |
-| **冲刺暴击几率** | 冲刺攻击时的暴击几率 |
-
-</details>
-
-<details>
-<summary><b>🔥 元素伤害</b></summary>
-
-| 基础元素 | 复合元素 |
-|----------|----------|
-| 火焰 | 爆炸 |
-| 冰冻 | 毒气 |
-| 电击 | 磁力 |
-| 毒素 | 辐射 |
-| 切割 | 病毒 |
-| 冲击 | 腐蚀 |
-| 穿刺 | |
-
-</details>
-
-<details>
-<summary><b>📈 击杀叠加属性</b></summary>
-
-| 属性 | 描述 |
-|------|------|
-| **攻击范围叠加** | 击杀时获取攻击范围加成，最多叠加X次 |
-| **攻击速度叠加** | 击杀时获取攻击速度加成，最多叠加X次 |
-| **多重射击叠加** | 击杀时获取多重射击加成，最多叠加X次 |
-| **触发几率叠加** | 击杀时获取触发几率加成，最多叠加X次 |
-| **暴击伤害叠加** | 击杀时获取暴击伤害加成，最多叠加X次 |
-
-</details>
-
-### 🛡️ 战甲属性系统
-
-<details>
-<summary><b>❤️ 生存属性</b></summary>
-
-| 属性 | 描述 |
-|------|------|
-| **生命值 / 固定生命值** | 增加最大生命值 |
-| **护盾容量 / 固定护盾** | 增加护盾容量 |
-| **护甲 / 固定护甲** | 减少受到的伤害 |
-| **护盾恢复** | 提高护盾回复速度 |
-| **护盾恢复延迟** | 减少护盾开始回复的延迟 |
-
-</details>
-
-<details>
-<summary><b>💨 机动属性</b></summary>
-
-| 属性 | 描述 |
-|------|------|
-| **冲刺速度** | 提高移动速度 |
-| **跳跃高度** | 提高跳跃高度 |
-| **挖掘速度** | 提高挖掘速度 |
-| **挖掘距离** | 提高挖掘范围 |
-
-</details>
-
-<details>
-<summary><b>🛡️ 抗性属性</b></summary>
-
-| 属性 | 描述 |
-|------|------|
-| **火焰抗性** | 减少火焰伤害 |
-| **电击抗性** | 减少电击伤害 |
-| **摔落抗性** | 减少摔落伤害 |
-| **同源抗性** | 减少同源伤害 |
-| **击倒抗性** | 几率抵抗击倒 |
-
-</details>
-
-### ⚙️ 配置选项
-
-<details>
-<summary><b>🎮 玄骸系统设置</b></summary>
-
-| 选项 | 描述 |
-|------|------|
-| **安魂通牒掉落几率** | 成功破解后的掉落概率 |
-| **最小/最大解密进度** | 每次击杀获得的进度区间 |
-| **第一/二/三阶段解密点数** | 各阶段所需解密点数 |
-| **击杀玄骸额外点数倍率** | 击杀赤毒玄骸获得的额外倍率 |
-| **解密失败伤害削减** | 每次解密失败后对玄骸伤害削减 |
-| **解密失败敌人伤害提升** | 每次解密失败后玄骸对你伤害提升 |
-
-</details>
-
-<details>
-<summary><b>⚔️ 武器设置</b></summary>
-
-| 选项 | 描述 |
-|------|------|
-| **武器等级基准** | 武器等级计算的基准值 |
-| **基础最低/最高武器等级** | 武器可达到的等级区间 |
-| **武器升级倍率** | 升级时的属性倍率 |
-| **武器升级次数上限** | 武器可升级的最大次数 |
-| **武器属性倍率** | 全局武器属性倍率 |
-
-</details>
-
-<details>
-<summary><b>📊 击杀叠层设置</b></summary>
-
-| 选项 | 描述 |
-|------|------|
-| **武器叠层持续时间** | 武器叠层效果持续时间（200=10秒） |
-| **战甲叠层持续时间** | 战甲叠层效果持续时间（400=20秒） |
-| **各属性最大层数** | 各类属性的最大叠加层数 |
-
-</details>
-
-<details>
-<summary><b>👾 生成设置</b></summary>
-
-| 选项 | 描述 |
-|------|------|
-| **赤毒玄骸生成权重** | 赤毒玄骸的生成权重 |
-| **赤毒玄骸最小/最大生成数量** | 赤毒玄骸的生成数量区间 |
-| **赤毒奴仆生成权重** | 赤毒奴仆的生成权重 |
-| **赤毒奴仆最小/最大生成数量** | 赤毒奴仆的生成数量区间 |
-
-</details>
-
-### 🔧 运行需求
-
-| 组件 | 版本 |
-|------|------|
-| Minecraft | 1.12.2 |
-| Forge | 14.23.5.2855 及以上 |
-| Java | 8 或更高 |
-| MixinBooter | 必需，11.18 及以上（[下载](https://www.curseforge.com/minecraft/mc-mods/mixin-booter)） |
-| GeckoLib | 必需，3.0.31（[下载](https://www.curseforge.com/minecraft/mc-mods/geckolib)） |
-| Baubles | 可选 |
-
-### 🤝 兼容性
-
-- ✅ **所有武器模组** - 支持拔刀剑、枪械、法杖等
-- ✅ **原版物品** - 所有原版武器均可使用
-- ✅ **RPG 整合包** - 专为深度战斗定制设计
-
-### 📚 文档资料
-
-- 📖 [MCMOD 百科](https://www.mcmod.cn/class/14140.html) - 完整文档
-- 🐛 [反馈问题](https://www.mcmod.cn/class/14140.html) - Bug 报告和建议
-
-### ❓ 常见问题
-
-<details>
-<summary><b>没玩过《Warframe》可以玩吗？</b></summary>
-
-完全可以！只是玩过星际战甲的玩家会更熟悉这里的玩法机制。
-
-</details>
-
-<details>
-<summary><b>所有武器都能安装模组吗？</b></summary>
-
-是的！不仅本 Mod 和原版物品，其他所有 Mod 的武器也可以安装模组，包括拔刀剑、枪械、巫术法杖等都能获得属性加成！
-
-</details>
-
-<details>
-<summary><b>模组数值会不会太超模？</b></summary>
-
-模组数值基于《Warframe》原数值创作，单张模组不会特别超标。高品质模组（如 Prime）较难获取，需要投入大量时间。
-
-</details>
-
-<details>
-<summary><b>该怎么开始玩？</b></summary>
-
-1. 给镐子附魔"灭骸"后破坏安魂矿石
-2. 击杀赤毒奴仆增加解密进度
-3. 在灭骸之扉查看解密出来的答案
-4. 摆放正确卡片顺序击杀赤毒玄骸
-5. 获得赤毒专属武器和 Prime/裂罅模组！
-
-</details>
-
-### 📜 许可证
-
-- ✅ 可自由用于个人使用和修改
-- ✅ 可自由加入整合包
-- ❌ 未经许可禁止商业使用
-- ⚠️ 修改后重新发布必须注明原作者
-
-### 👤 制作人员
-
-**开发者：** Roinflam  
-**灵感来源：** Digital Extremes - Warframe（星际战甲）  
-**特别鸣谢：** 白狐大小姐
-</details>
-
----
-
-<div align="center">
-
-**Made with ❤️ for Warframe & Minecraft fans**
-
-*"抬头吧，而后悔悟吧，我们是多么渺小"*
-
-[![MCMOD](https://img.shields.io/badge/View_on-MCMOD-red?style=for-the-badge)](https://www.mcmod.cn/class/14140.html)
-
-</div>
