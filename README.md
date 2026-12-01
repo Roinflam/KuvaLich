@@ -19,15 +19,17 @@
 <details open>
 <summary><h2>English</h2></summary>
 
-**Kuva Lich** is a combat and progression mod for Minecraft 1.20.1 (Forge and Fabric) and 1.12.2 (Forge), modeled on the Kuva Lich system of *Warframe*. Every player raises a personal Lich and can only finish it by placing three Requiem cards in the right order. Mods fit any weapon: vanilla swords and bows, TACZ guns and weapons from other mods.
+**Kuva Lich** is a combat and progression mod for Minecraft 1.21.1 (NeoForge and Fabric), 1.20.1 (Forge and Fabric) and 1.12.2 (Forge), modeled on the Kuva Lich system of *Warframe*. Every player raises a personal Lich and can only finish it by placing three Requiem cards in the right order. Mods fit any weapon: vanilla swords and bows, TACZ guns and weapons from other mods.
 
 | Minecraft | Loader / Java | Install on | Dependencies |
 |---|---|---|---|
+| 1.21.1 | NeoForge 21.1.265 or newer, Java 21 | Client and server | None (GeckoLib and Cloth Config API are bundled) |
+| 1.21.1 | Fabric Loader 0.17.0 or newer, Java 21 | Client and server | Fabric API 0.116.18 or newer (GeckoLib, Cloth Config API and Forge Config API Port are bundled) |
 | 1.20.1 | Forge 47.x, Java 17 | Client and server | None (GeckoLib and Cloth Config API are bundled) |
 | 1.20.1 | Fabric Loader 0.16.14 or newer, Java 17 | Client and server | Fabric API 0.92.6 or newer (GeckoLib, Cloth Config API and Forge Config API Port are bundled) |
-| 1.12.2 | Forge 14.23.x, Java 8 | Client and server | None |
+| 1.12.2 | Forge 14.23.5.2855 or newer, Java 8 | Client and server | MixinBooter 11.18 or newer (12.4 recommended), GeckoLib 3.0.31 |
 
-The existing 1.12.2 releases remain available for download, and the new content described here will be brought to that version in later updates. All cards and screenshots on this page are from the 1.20.1 version.
+This branch holds the 1.20.1 version. The 1.21.1 and 1.12.2 versions are on their own branches and have the same content. All cards and screenshots on this page are from the 1.20.1 version.
 
 On 1.20.1 Forge, TACZ and Curios are optional. Without them, the gun stats and the Curios slot bonuses do not appear.
 
@@ -160,15 +162,17 @@ Everything else (Forge, Fabric Loader, Fabric API, Architectury Loom, GeckoLib, 
 <details>
 <summary><h2>中文</h2></summary>
 
-**赤毒玄骸**是 Minecraft 1.20.1（Forge 与 Fabric）和 1.12.2（Forge）的战斗与成长模组，按《星际战甲》的赤毒玄骸系统制作。每名玩家会培养出一只专属玄骸，只有按正确顺序摆好三张安魂卡并依次处决，才能将其终结。模组卡可以装在任何武器上，包括原版武器、TACZ 枪械和其他模组的武器。
+**赤毒玄骸**是 Minecraft 1.21.1（NeoForge 与 Fabric）、1.20.1（Forge 与 Fabric）和 1.12.2（Forge）的战斗与成长模组，按《星际战甲》的赤毒玄骸系统制作。每名玩家会培养出一只专属玄骸，只有按正确顺序摆好三张安魂卡并依次处决，才能将其终结。模组卡可以装在任何武器上，包括原版武器、TACZ 枪械和其他模组的武器。
 
 | Minecraft | 加载器 / Java | 安装位置 | 前置 |
 |---|---|---|---|
+| 1.21.1 | NeoForge 21.1.265 及以上，Java 21 | 客户端和服务端 | 无（已内置 GeckoLib 与 Cloth Config API） |
+| 1.21.1 | Fabric Loader 0.17.0 及以上，Java 21 | 客户端和服务端 | Fabric API 0.116.18 及以上（已内置 GeckoLib、Cloth Config API 与 Forge Config API Port） |
 | 1.20.1 | Forge 47.x，Java 17 | 客户端和服务端 | 无（已内置 GeckoLib 与 Cloth Config API） |
 | 1.20.1 | Fabric Loader 0.16.14 及以上，Java 17 | 客户端和服务端 | Fabric API 0.92.6 及以上（已内置 GeckoLib、Cloth Config API 与 Forge Config API Port） |
-| 1.12.2 | Forge 14.23.x，Java 8 | 客户端和服务端 | 无 |
+| 1.12.2 | Forge 14.23.5.2855 及以上，Java 8 | 客户端和服务端 | MixinBooter 11.18 及以上（推荐 12.4）、GeckoLib 3.0.31 |
 
-1.12.2 版仍可下载，本页介绍的新内容将在后续更新中同步到该版本；页面中的卡片和截图均来自 1.20.1 版。
+本分支为 1.20.1 版，1.21.1 版与 1.12.2 版在各自的分支上，内容相同。页面中的卡片和截图均来自 1.20.1 版。
 
 1.20.1 Forge 版中，TACZ 和 Curios 为可选联动，未安装时不显示枪械词条和饰品栏加成。
 
