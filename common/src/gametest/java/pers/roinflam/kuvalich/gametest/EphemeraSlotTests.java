@@ -22,6 +22,7 @@ import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.bus.event.EntityTravelToDimensionEvent;
 import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerEvent;
+import pers.roinflam.kuvalich.bus.event.ServerStoppingEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import pers.roinflam.kuvalich.capability.WarframeModules;
@@ -45,6 +46,7 @@ import java.util.List;
 public final class EphemeraSlotTests {
 
     private static final String BATCH = "kl_ephemera_slot";
+    private static final String BATCH_STOP = "kl_ephemera_slot_stop";
     private static final int EPH = RequiemWarframeTableMenu.EPHEMERA_SLOT;
     /** 菜单里快捷栏第 0 格的序号 */
     private static final int HOTBAR0 = RequiemWarframeTableMenu.INV_START;
@@ -525,6 +527,46 @@ public final class EphemeraSlotTests {
         h.succeed();
     }
 
+    // 关服时原版不走 PlayerList.remove，只有关服事件这一道；单独一批，免得关掉同批别的测试开着的界面
+    @GameTest(template = "empty", batch = BATCH_STOP)
+    public static void serverStopReturnsOpenMenu(GameTestHelper h) {
+        // 下面直接调方法、不发事件（发事件会连带跑处决结算等别的关服监听），所以另核它挂在总线上
+        h.assertTrue(pers.roinflam.kuvalich.bus.KuvaBus.dump(ServerStoppingEvent.class).stream()
+                .anyMatch(l -> l.contains("closeRequiemMenusOnStop")), "关服监听挂上了总线");
+        ServerPlayer p = KuvaTestKit.player(h);
+        ItemStack e1 = eph(EphemeraType.SURGE, "fire");
+        wm(p).setEphemera(e1.copy());
+        RequiemWarframeTableMenu menu = open(p);
+        menu.clicked(EPH, 0, ClickType.PICKUP, p);
+        h.assertTrue(ItemStack.matches(menu.getCarried(), e1), "拿到光标上");
+
+        ServerPlayer full = KuvaTestKit.player(h);
+        for (int i = 0; i < 36; i++) {
+            full.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
+        }
+        full.getInventory().offhand.set(0, new ItemStack(Items.DIRT, 64));
+        RequiemWarframeTableMenu fm = open(full);
+        fm.setCarried(new ItemStack(Items.DIAMOND, 40));
+
+        RequiemMenuLogoutGuard.closeRequiemMenusOnStop(new ServerStoppingEvent(h.getLevel().getServer()));
+
+        List<ItemEntity> dropped = h.getLevel().getEntitiesOfClass(ItemEntity.class,
+                p.getBoundingBox().minmax(full.getBoundingBox()).inflate(4.0D),
+                e -> e.getItem().is(KuvaLichItems.EPHEMERA.get()) || e.getItem().is(Items.DIAMOND));
+        dropped.forEach(ItemEntity::discard);
+        h.assertTrue(dropped.isEmpty(), "关服时不扔地上：" + dropped.size());
+        h.assertTrue(p.containerMenu == p.inventoryMenu && full.containerMenu == full.inventoryMenu, "两人的界面都关了");
+        h.assertTrue(menu.getCarried().isEmpty() && p.getInventory().countItem(KuvaLichItems.EPHEMERA.get()) == 1
+                && wm(p).getEphemera().isEmpty(), "光标上那件回了背包，只有一件");
+        h.assertTrue(fm.getCarried().isEmpty() && PlayerLedger.inboxCount(full) == 40, "背包满的进待领取：" + PlayerLedger.inboxCount(full));
+
+        ServerPlayer again = relog(h, p);
+        h.assertTrue(again.getInventory().countItem(KuvaLichItems.EPHEMERA.get()) == 1, "存盘读回后背包里还在");
+        ServerPlayer againFull = relog(h, full);
+        h.assertTrue(PlayerLedger.inboxCount(againFull) == 40, "存盘读回后待领取还在");
+        h.succeed();
+    }
+
     /** 整份玩家数据存盘再读进一个新玩家对象（不进玩家列表） */
     private static ServerPlayer relog(GameTestHelper h, ServerPlayer p) {
         CompoundTag saved = p.saveWithoutId(new CompoundTag());
@@ -624,6 +666,11 @@ public final class EphemeraSlotTests {
 
     @AfterBatch(batch = BATCH)
     public static void afterBatch(ServerLevel level) {
+        KuvaTestKit.afterBatch(level);
+    }
+
+    @AfterBatch(batch = BATCH_STOP)
+    public static void afterStopBatch(ServerLevel level) {
         KuvaTestKit.afterBatch(level);
     }
 }
