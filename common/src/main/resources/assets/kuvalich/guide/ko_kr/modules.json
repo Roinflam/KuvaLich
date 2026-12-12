@@ -1,0 +1,1295 @@
+{
+  "id": "modules",
+  "order": 60,
+  "title": "Mod 시스템",
+  "subtitle": "슬롯은 무기와 전쟁으로 변합니다",
+  "icon": "kuvalich:item_prime_module",
+  "entries": [
+    {
+      "id": "module_overview",
+      "title": "어떤 mods와 설치하는 방법",
+      "icon": "kuvalich:item_common_module",
+      "summary": "Mod 유형, 소스, 공개 및 설치",
+      "items": [
+        "kuvalich:item_common_module",
+        "kuvalich:item_uncommon_module",
+        "kuvalich:item_rare_module",
+        "kuvalich:item_prime_module"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "Cephalon Ordis는 Arsenal의 키퍼를 임명했습니다. 각 구석은 완벽한 순서에 있습니다. 직접, 통신수 도움이."
+        },
+        {
+          "type": "p",
+          "text": "당신의 손상과 당신의 생존은 당신의 카드에 떨어뜨립니다, Tenno. 무기와 플레이어에게는 각각 여덟 개의 모드 슬롯이 있습니다. <hl>모드</hl> 당신은 무기 또는 전쟁에 슬롯을 격상시키는 카드, 몇 가지를 나르는 각 <t>stats의</t> '+'와 같은120% {lang:kuvaweapon.item_attribute_type.meleeDamage}'. 설치는 그것을 사용하지 않습니다, 당신은 그것을 꺼내 다른 곳에서 이동 할 수 있습니다."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "원래 시스템에서 Mod는 Warframe 또는 무기로 슬롯 된 업그레이드 카드입니다. 여기에 같은 것은 mod라고합니다. 각 기어의 조각은 너무 많은 방을 가지고 있으므로 유지하고 어떻게 결합하는지 결정하십시오."
+        },
+        {
+          "type": "p",
+          "text": "<dim>Kuva, Requiem, Riven 및 이와 유사한 용어는 Warframe에서 온다; 당신이 [[start/glossary]].</dim>에서 알 수없는 것"
+        },
+        {
+          "type": "table",
+          "header": [
+            "제품정보",
+            "설치하기",
+            "일할 때"
+          ],
+          "rows": [
+            [
+              "<t>무기 모드</t>",
+              "축성한 무기, <t>8</t> 각 슬롯; 그 무기와 함께 mods 여행",
+              "당신이 당신의 주요 손에 그것으로 공격할 때"
+            ],
+            [
+              "<t>워프레임 모드</t>",
+              "너 자신, <t>8</t> 슬롯",
+              "장착하면 항상 적용"
+            ]
+          ],
+          "widths": [
+            2,
+            4,
+            3
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "'consecrated'이란 무엇입니까?",
+          "text": "<hl>Consecrating</hl>는 무기 통계 패널을 제공합니다. 한 가지없이 항목은 무기 모드가 없습니다. [[weapons/kuva_weapons|쿠바 무기]]은 조개되었습니다. 검, 활, 방패, 장갑 및 같은 칼을 위해 {item:kuvalich:requiem_evolve}에서 먼저 넣고 {item:kuvalich:riven_sliver}로 옮깁니다. [[weapons/requiem_evolve]]을 참조하십시오."
+        },
+        {
+          "type": "h",
+          "text": "단계 1: mods를 얻는다"
+        },
+        {
+          "type": "table",
+          "header": [
+            "원본",
+            "팟캐스트",
+            "확률"
+          ],
+          "rows": [
+            [
+              "[[world/requiem_ore|레퀴엠 광석]]가 Requiem 카드를 떨어뜨릴 때",
+              "비난된 청동/는/금 형태",
+              "금 {cfg:kuva_lich.rareModuleDropChance|pctv}, 은 {cfg:kuva_lich.uncommonModuleDropChance|pctv}, 청동 {cfg:kuva_lich.commonModuleDropChance|pctv}"
+            ],
+            [
+              "마무리 [[enemies/kuva_slave|쿠바 노예]] 자신",
+              "위와 같",
+              "위와 같"
+            ],
+            [
+              "완료 [[enemies/kuva_master|쿠바 리치]] 성공적인 해독에",
+              "항상 하나의 비열한 전성기 또는 Riven mod",
+              "전성기 {cfg:kuva_lich.masterPrimeModuleChance|pctv}, 그렇지 않으면 Riven"
+            ],
+            [
+              "세 개를 하나로 합성할 수 있는 곳: [[weapons/requiem_recast|레퀴엠 재련대]]",
+              "미확인 모드 한 개",
+              "자주 묻는 질문"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> 의 떨어졌다 mods; 나머지는 Warframe mods."
+        },
+        {
+          "type": "h",
+          "text": "단계 2: 공개"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "팟캐스트 <t>미공개</t> 카드: 그 이름은 이렇게 말한다, 그것의 통계 읽기 <dim>+??% ???</dim>, 그리고 그것은 아직 설치될 수 없습니다.",
+            "<w>main hand</w> 및 마우스 오른쪽 버튼으로 잡아. 오프 - 손은 아무것도하지 않습니다.",
+            "카드 소시지와 공개 된 모드는 발에 떨어 뜨립니다. 그것을 선택합니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "단계 3: 설치"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_weapon_table}의 무기 슬롯으로 무기를 넣으십시오.",
+            "드래그는 8개의 모드 슬롯으로 변합니다, 또는 <t>Shift + click</t>는 당신의 재고목록에서 그것을 받아들이는 구멍에 그것을 보낼 것입니다.",
+            "무기를 꺼내서 mods가 작성되었습니다. 교환하려면 다시 넣고 카드를 꺼내십시오. mods를 제거하면 아무것도 비용이 들지 않습니다."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Warframe mods는 더 간단합니다: {item:kuvalich:requiem_warframe_table}을 열고 슬롯으로 떨어뜨립니다. [[warframe/warframe_module]]를 참조하십시오."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "첫 번째 단계",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "새로 밝혀진 모드는 보통 <t>1</t> 레벨이며 전체 효과의 1/{cfg:kuva_lich.moduleMaxLevel} 만 제공하므로 처음에는 조금이라도 할 것 같습니다. 먼저 레벨을 갖추십시오. [[modules/module_level]]를 참조하십시오."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "그 때에 적합하지 않을 때",
+          "text": "보통 그것은 세 가지 중 하나입니다 : 같은 mod의 두 사본, 1 개 이상의 Riven mod, 또는 아직 밝혀지지 않는 카드. <b>pulse red</b> 슬롯의 mod를 선택하고 슬롯에 대한 시계를 선택합니다; 그 충돌입니다. 전체 규칙은 [[modules/module_limits]]에 있습니다."
+        }
+      ]
+    },
+    {
+      "id": "module_limits",
+      "title": "수정 규칙 및 제한",
+      "icon": "minecraft:barrier",
+      "summary": "슬롯, 충돌, 하나의 Riven 및 기타 규칙",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "이 규칙은 무기 또는 전쟁을 취할 수 있는지 결정합니다. 비소가 mod를 배치 할 수 없을 때, 목록, Tenno를 내려갑니다. 이유가 있습니다."
+        },
+        {
+          "type": "list",
+          "items": [
+            "모든 무기 또는 Warframe 의 은밀한 <t>8</t> 슬롯, 어떤 수준.",
+            "<b>각 mod의 한 복사</b>. 정상, 주요한 및 [[modules/module_rarity|아연 도금]] 같은 모드로 버전 수, 그래서 단지 분노, 분노 프라임 및 아연 도금 후미는 갈 수 있습니다.",
+            "동일한 통계를 밀어주는 <b>Mods는 또한 분쟁</b>일지도 모릅니다. 진실한 강철 및 Lethal 결합은 둘 다 melee 긴요한 기회를, 그래서 그들 중 하나만 적합합니다.",
+            "품목 당 최대 <t>1</t> [[modules/riven_module|리벤 모드]].",
+            "카드가 설치되지 않을 수 없으므로, 먼저 메인 클릭으로 표시하십시오."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "빨간색 시계",
+          "text": "arsenal의 mod를 선택하면 <b>pulse red</b>와 충돌하는 슬롯과 Shift + click faileds, 분쟁 슬롯이 몇 번 깜박입니다. 빨간색을 볼 경우 다른 mod를 선택하십시오."
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.disabledModuleTypes",
+          "text": "결코 밝혀지지 않는 모드"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.disabledModuleTypes",
+          "text": "이 유형은 카드를 공개 할 때 결코 생산되지 않습니다 : <b>{cfg:modules.disabledModuleTypes|list}</b><dim>(내부 유형 이름)</dim>"
+        },
+        {
+          "type": "list",
+          "if": "cfg:modules.disabledModuleTypes",
+          "items": [
+            "그런 유형의 모든 버전은 정상적인, 주요한, 직류 전기를 통한 또는 실행자에 관하여, 포함됩니다.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "이미 소유한 <g>Mods는 unaffected</g>입니다; 그들은 아직도 설치될 수 있습니다, 일 및 수평."
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "이미 소유한 <g>Mods는 unaffected</g>입니다; 그들은 아직도 설치되고 일 수 있습니다."
+            },
+            {
+              "if": "!module:riven_weapon_module",
+              "text": "무기는 그들 중 하나입니다. 무기가 파괴 될 수 없습니다, 그리고 이미 가지고있는 것들 <b>사이클링 할 수 없습니다</b> (없음) Kuva 촬영)."
+            },
+            {
+              "if": "!module:riven_warframe_module",
+              "text": "Warframe Rivens는 그들 중입니다. Unrevealed Warframe Riven은 공개되지 않으며 이미 <b>can't는 Cycled</b> (Kuva가 촬영되지 않음)이 없습니다."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "카드 당 가치 범위"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "일부 통계는 'stat:min:max': <t>{cfg:modules.attributeValueRanges|list}</t>로 작성된 단일 카드에 최소 및 최대가 있습니다."
+        },
+        {
+          "type": "list",
+          "if": "cfg:modules.attributeValueRanges",
+          "items": [
+            "범위가 경계로 계산되는 값, unlisted stats는 제한되지 않습니다.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "범위는 수평 스케일링 전에 <em>max-level</em> 값에 적용됩니다. 최대 3 (300 %), 최대 레벨 +400 % 카드는 +300 %로 계산되며, 반 레벨에서 +150%입니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "최대 3(300%), +400% 카드는 +300%로 계산됩니다."
+            },
+            "카드 자체는 여전히 원래 번호를 보여줍니다. 범위가 적용 된 후 각 카드의 값을 보여주는 소스보기에 대한 무기 패널에 <t>Ctrl</t>를 보유합니다."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.attributeTotalCaps",
+          "text": "stat 당 총 모자"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeTotalCaps",
+          "text": "몇몇 카드가 동일한 통계를 추가할 때, 그들의 합계는 'stat:cap'로, 썼습니다: <t>{cfg:modules.attributeTotalCaps|list}</t>"
+        },
+        {
+          "type": "list",
+          "if": "cfg:modules.attributeTotalCaps",
+          "items": [
+            "긍정 합계는 모자를 씌우고 있습니다; 부정적인 합계는 untouched, unlisted 통계는 너무 제한되지 않습니다.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "캡은 레벨 스케일링 후 값에 적용됩니다."
+            },
+            "[[combat/kill_stack|킬 스택]] 보너스는 모자 후에 추가됩니다, 그래서 그들은 그것을 과거에 갈 수 있습니다.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "모자는 품목 당 계산됩니다. 당신의 주요 손 무기에 8개의 mods는 함께 모자를 씌우고, 그래서 당신의 8개의 Warframe mods입니다; 떨어져 손과 같은 여분 구멍에 있는 품목은 그들의 자신의 비율에 모자를 씌워지고, [[modules/multi_slot]]를 보십시오."
+            },
+            {
+              "if": [
+                "!cfg:kuva_lich.enableOffhandModule",
+                "!cfg:kuva_lich.enableHelmetModule",
+                "!cfg:kuva_lich.enableChestplateModule",
+                "!cfg:kuva_lich.enableLeggingsModule",
+                "!cfg:kuva_lich.enableBootsModule",
+                "!cfg:kuva_lich.enableCuriosModule||!mod:curios"
+              ],
+              "text": "모자는 품목 당 계산됩니다. 당신의 주요 손 무기에 8개의 형태는 함께 모자를 씌우고, 그래서 당신의 8개의 Warframe 형태입니다."
+            },
+            "Warframe 화재, 전기, 균질 및 낙하 저항, 방패 충전 지연과 함께, 추가보다 곱하기, 그래서이 캡은 그들에 적용되지 않습니다.",
+            "stat가 잘라지면 무기 패널에서 Ctrl을 잡고 절단 후 값과 여분의 부분을 보여줍니다."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "규칙의 이름"
+        },
+        {
+          "type": "h",
+          "if": [
+            "!cfg:modules.attributeValueRanges",
+            "cfg:modules.attributeTotalCaps"
+          ],
+          "text": "규칙의 이름"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "규칙의 값은 소수점이므로 <t>1</t>은 100 %와 <t>-0.5</t>는 −50%를 의미합니다. 고정 건강, 방패 및 장갑과 같은 고정 가치 통계는 일반 포인트입니다. 일반적인 통계 이름은 아래에 나열되어 나머지는 [[reference]]에 있습니다."
+        },
+        {
+          "type": "p",
+          "if": [
+            "!cfg:modules.attributeValueRanges",
+            "cfg:modules.attributeTotalCaps"
+          ],
+          "text": "규칙의 값은 소수점이므로 <t>1</t>은 100 %와 <t>-0.5</t>는 −50%를 의미합니다. 고정 건강, 방패 및 장갑과 같은 고정 가치 통계는 일반 포인트입니다. 일반적인 통계 이름은 아래에 나열되어 나머지는 [[reference]]에 있습니다."
+        },
+        {
+          "type": "table",
+          "if": "cfg:modules.attributeValueRanges",
+          "header": [
+            "규칙에 글",
+            "게임 이름"
+          ],
+          "rows": [
+            [
+              "meleeDamage",
+              "{lang:kuvaweapon.item_attribute_type.meleeDamage}"
+            ],
+            [
+              "remoteDamage",
+              "{lang:kuvaweapon.item_attribute_type.remoteDamage}"
+            ],
+            [
+              "멀티샷",
+              "{lang:kuvaweapon.item_attribute_type.multishot}"
+            ],
+            [
+              "attackSpeed",
+              "{lang:kuvaweapon.item_attribute_type.attackSpeed}"
+            ],
+            [
+              "triggerChance",
+              "{lang:kuvaweapon.item_attribute_type.triggerChance}"
+            ],
+            [
+              "meleeCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeProbability}"
+            ],
+            [
+              "meleeCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeMultiplier}"
+            ],
+            [
+              "remoteCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}"
+            ],
+            [
+              "remoteCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}"
+            ],
+            [
+              "체력",
+              "{lang:kuvaweapon.warframe_attribute_type.health}"
+            ],
+            [
+              "보호막",
+              "{lang:kuvaweapon.warframe_attribute_type.shield}"
+            ],
+            [
+              "방어력",
+              "{lang:kuvaweapon.warframe_attribute_type.armor}"
+            ]
+          ],
+          "widths": [
+            3,
+            2
+          ]
+        },
+        {
+          "type": "table",
+          "if": [
+            "!cfg:modules.attributeValueRanges",
+            "cfg:modules.attributeTotalCaps"
+          ],
+          "header": [
+            "규칙에 글",
+            "게임 이름"
+          ],
+          "rows": [
+            [
+              "meleeDamage",
+              "{lang:kuvaweapon.item_attribute_type.meleeDamage}"
+            ],
+            [
+              "remoteDamage",
+              "{lang:kuvaweapon.item_attribute_type.remoteDamage}"
+            ],
+            [
+              "멀티샷",
+              "{lang:kuvaweapon.item_attribute_type.multishot}"
+            ],
+            [
+              "attackSpeed",
+              "{lang:kuvaweapon.item_attribute_type.attackSpeed}"
+            ],
+            [
+              "triggerChance",
+              "{lang:kuvaweapon.item_attribute_type.triggerChance}"
+            ],
+            [
+              "meleeCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeProbability}"
+            ],
+            [
+              "meleeCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeMultiplier}"
+            ],
+            [
+              "remoteCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}"
+            ],
+            [
+              "remoteCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}"
+            ],
+            [
+              "체력",
+              "{lang:kuvaweapon.warframe_attribute_type.health}"
+            ],
+            [
+              "보호막",
+              "{lang:kuvaweapon.warframe_attribute_type.shield}"
+            ],
+            [
+              "방어력",
+              "{lang:kuvaweapon.warframe_attribute_type.armor}"
+            ]
+          ],
+          "widths": [
+            3,
+            2
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "text": "카드 값 승수"
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.moduleAttributeMultiplier==1",
+            "cfg:kuva_lich.keyAttributeMultiplier!=1"
+          ],
+          "text": "카드 값 승수"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "rows": [
+            [
+              "일반 통계 승수",
+              "{cfg:kuva_lich.moduleAttributeMultiplier|x}"
+            ],
+            [
+              "키 통계 승수",
+              "{cfg:kuva_lich.keyAttributeMultiplier|x}"
+            ]
+          ]
+        },
+        {
+          "type": "kv",
+          "if": [
+            "cfg:kuva_lich.moduleAttributeMultiplier==1",
+            "cfg:kuva_lich.keyAttributeMultiplier!=1"
+          ],
+          "rows": [
+            [
+              "일반 통계 승수",
+              "{cfg:kuva_lich.moduleAttributeMultiplier|x}"
+            ],
+            [
+              "키 통계 승수",
+              "{cfg:kuva_lich.keyAttributeMultiplier|x}"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "items": [
+            "카드가 <em>created</em> 인 경우 멀티 플라이어가 적용되므로 카드의 숫자는 이미 포함됩니다.",
+            "<em>Key stats</em>는 중요한 기회, 긴요한 손상, 상태 기회, 상태 내구 및 방패 재충전 비율 및 지연, dash 공격에 긴요한 기회 및 상태 기회를 포함하여.",
+            "melee 중요한 손상, 상태 기회 및 방패 재충전의 살인 더미 버전은 너무 중요한 통계입니다; 다른 모든 것은 <em>general stat</em>입니다.",
+            "Riven mods는 모든 통계에 대한 일반적인 승수만 사용합니다."
+          ]
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.moduleAttributeMultiplier==1",
+            "cfg:kuva_lich.keyAttributeMultiplier!=1"
+          ],
+          "items": [
+            "카드가 <em>created</em> 인 경우 멀티 플라이어가 적용되므로 카드의 숫자는 이미 포함됩니다.",
+            "<em>Key stats</em>는 중요한 기회, 긴요한 손상, 상태 기회, 상태 내구 및 방패 재충전 비율 및 지연, dash 공격에 긴요한 기회 및 상태 기회를 포함하여.",
+            "melee 중요한 손상, 상태 기회 및 방패 재충전의 살인 더미 버전은 너무 중요한 통계입니다; 다른 모든 것은 <em>general stat</em>입니다.",
+            "Riven mods는 모든 통계에 대한 일반적인 승수만 사용합니다."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module_rarity",
+      "title": "모드 rarity",
+      "icon": "kuvalich:item_prime_module",
+      "summary": "다섯 rarities: 색상, 소스, 차이",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "색상으로 희귀도를 구분합니다. 모드에는 다섯 가지 희귀도가 있습니다. 무기와 Warframe mods는 같은 다섯 계층을 공유합니다; <em>통계 라인의 색상</em> 카드에 그것은 그것의 rarity 색깔입니다."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:item_common_module",
+            "kuvalich:item_uncommon_module",
+            "kuvalich:item_rare_module",
+            "kuvalich:item_prime_module",
+            "kuvalich:item_riven_module"
+          ],
+          "caption": "다섯 무기 모드 계층; Warframe mods는 다른 것을 보고 있지만 같은 계층을 사용"
+        },
+        {
+          "type": "table",
+          "header": [
+            "희귀도",
+            "원본"
+          ],
+          "rows": [
+            [
+              "<c:CD7F32>브론즈</c>",
+              "[[world/requiem_ore|레퀴엠 광석]], [[enemies/kuva_slave|쿠바 노예]]"
+            ],
+            [
+              "<c:C0C0C0>실버</c>",
+              "위와 같"
+            ],
+            [
+              "<c:FFD700>골드</c>",
+              "위와 같"
+            ],
+            [
+              "<c:55FFFF>명</c>",
+              "완료 [[enemies/kuva_master|쿠바 리치]] 성공적인 해독에"
+            ],
+            [
+              "<c:FF55FF>Riven</c>'s 수색",
+              "위와 같"
+            ]
+          ],
+          "widths": [
+            1,
+            3
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<c:FF55FF>Riven 모드</c> 완전히 무작위 통계가 있습니다 [[modules/riven_module]]. 남는 카드를 그냥 두지 마세요. 다음 작업대에서 세 장을 한 장으로 합성하세요: [[weapons/requiem_recast|레퀴엠 재련대]]."
+        },
+        {
+          "type": "h",
+          "text": "프라임 등급의 세 계열"
+        },
+        {
+          "type": "table",
+          "header": [
+            "(주)",
+            "그것은 무엇입니까?",
+            "이름 *"
+          ],
+          "rows": [
+            [
+              "프라임",
+              "일반 모드의 강화판입니다. 두 버전 중 하나만 장착할 수 있습니다",
+              "압력 포인트 프라임, 활력 프라임"
+            ],
+            [
+              "<t>Galvanized</t> (소)",
+              "Carries <hl>kill stack</hl> 통계 및 모든 죽이기와 더 강한 성장",
+              "직류 전기를 통한 약실, 직류 전기를 통한 강철"
+            ],
+            [
+              "<t>Executioner</t> (와이드 프레임)",
+              "Carries kill stack stats, 주로 생존력, 그리고 약간의 속도, loot 및 파는",
+              "Executioner Vitality, Executioner 강철 섬유"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "스택을 어떻게 구축하고 떨어지는 방법, [[combat/kill_stack]]을 참조하십시오."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "청동, 은 및 금 층은 거기에 존재합니다. 명확한 층은 호랑이 책, Ordis 발견을 위해 만듭니다. 주요한 Mod는 주요한에 짧게 한 정상의 더 강한 버전이고, 모든 죽이기를 가진 그들의 보너스를 건축하는 직류 전기를 통한 형태입니다."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "동일한 mod는 Silver 'Fury'와 Prime 'Fury Prime'과 같은 여러 계층에 존재할 수 있습니다. 당신이 이름을 못하게 하지 마십시오. 그들은 <w>count와 같은 mod</w>로 설정할 수 없습니다."
+        }
+      ]
+    },
+    {
+      "id": "module_level",
+      "title": "모드 레벨 및 Endo",
+      "icon": "kuvalich:endo",
+      "summary": "레벨 스케일링, 업그레이드 비용, Endo 소스",
+      "items": [
+        "kuvalich:endo"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "모드는 레벨이 없습니다. 모든 카드는 필요한 업그레이드없이 Tenno, 그것을 얻을만큼 전체 강도에서 작동합니다."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "얼마나 많은 카드가 가치가 얼마나 멀리 수준에 따라 달라집니다. 모드는 <t>{cfg:kuva_lich.moduleMaxLevel}</t>까지 수준이 있습니다. 새로 밝혀진 모드는 보통 1 레벨이며 <hl>{item:kuvalich:endo}</hl>로 한 번에 한 레벨을 올리는 형태를 업그레이드 할 수 있습니다."
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "실제적인 효력 = 최대 수준 가치 × 현재 수준 ÷ {cfg:kuva_lich.moduleMaxLevel}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "<b>A 레벨 1 모드는 전체 값의 1/{cfg:kuva_lich.moduleMaxLevel}을 제공합니다</b>, 왜 새로운 모드가 아무것도 할 것 같다."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "카드의 숫자는 이미 수준으로 확장됩니다. 진행중인 바는 <t>Lv.current/max</t>에 의해 이어지고 최대 수준에서 사라집니다."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "낭비하지: Ordis의 자신의 심장 후 규칙. 아카이브는 말 모드는 Endo로 순위, 그리고 더 이상 Tenno를 해결하는 데 더 이상 필요는 그것의 일부를 반환."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Requiem Forge에서 업그레이드"
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "items": [
+            "을 읽다 {item:kuvalich:requiem_evolve} 그리고 한 번에 한 번에 왼쪽 슬롯에서,하지-yet-maxed mod를 넣어.",
+            "물자 구멍에 있는 {item:kuvalich:endo}를 두십시오. 카드는 지금 <t>Upgrade 비용을 보여줍니다: N Endo</t>.",
+            "수량이 충분하면 오른쪽 슬롯에 레벨이 한 단계 높은 모드가 나타납니다. <g>Endo 당신이 그것을 가지고 갈 때만 보냈다</g>.",
+            "각 업그레이드는 1 레벨을 추가합니다. 왼쪽 슬롯에서 새로운 카드를 뒤로 넣을 수 있습니다."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "몇 가지 Endo가 걸립니다"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "더 높은 수준의 비용과 더 낮은 rarities 비용 덜. 마지막 주요한 수준 혼자 걸립니다 <t>{cfg:kuva_lich.endoLastLevelCost}</t>. 당신이 실제로 사용할 카드에 당신의 Endo를 보내십시오."
+        },
+        {
+          "type": "table",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.moduleMaxLevel==10",
+            "cfg:kuva_lich.endoLastLevelCost==64",
+            "cfg:kuva_lich.endoCostExponent==2"
+          ],
+          "header": [
+            "희귀도",
+            "레벨당 비용 (1→2에서 9→10)",
+            "의 의 은"
+          ],
+          "rows": [
+            [
+              "<c:CD7F32>브론즈</c>",
+              "1, 1, 2, 4, 5, 7, 10, 13, 16",
+              "<em>59</em>"
+            ],
+            [
+              "<c:C0C0C0>실버</c>",
+              "1, 2, 4, 7, 10, 14, 20, 26, 32",
+              "<em>116</em>"
+            ],
+            [
+              "<c:FFD700>골드</c>",
+              "1, 3, 6, 10, 15, 21, 30, 39, 48",
+              "<em>173</em>"
+            ],
+            [
+              "<c:55FFFF>프라임</c> / <c:FF55FF>Riven</c>",
+              "1, 3, 7, 13, 20, 28, 39, 51, 64",
+              "<em>226</em>"
+            ]
+          ],
+          "widths": [
+            2,
+            5,
+            1
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Endo가 어디에서 왔는지"
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "header": [
+            "원본",
+            "계정 정보"
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.endoDropChance>0",
+              "cells": [
+                "당신의 주요 손에 침입 된 무기와 함께 마비 몬스터를 죽이기",
+                "{cfg:kuva_lich.endoDropChance|pctv} 의 기회 {cfg:kuva_lich.endoDropMinAmount}-{cfg:kuva_lich.endoDropMaxAmount}"
+              ]
+            },
+            [
+              "광업 [[world/experience_ore|경험치 광석]]",
+              "50% 의 기회 1-2"
+            ],
+            [
+              "[[weapons/requiem_recast|레퀴엠 재련대]]에서 mod를 다루기",
+              "강렬과 수준에 따라 대부분의 64"
+            ]
+          ],
+          "widths": [
+            3,
+            2
+          ]
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.enableMasteryOnReveal"
+          ],
+          "text": "Mastery: 레벨링은 결코 낭비되지 않습니다"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.enableMasteryOnReveal"
+          ],
+          "text": "작업을 수평하게합니다. Requiem Forge에서 어떤 수준에 mod를 수평하게하면, 동일한 유형의 모든 mod와 rarity의 <t>reveal</t>가 나중에 그 수준에서 나옵니다."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.enableMasteryOnReveal"
+          ],
+          "text": "Mastery는 <em>right-click to reveal</em>, 그리고 Requiem Forge에서 얻은 레벨 만 해당됩니다. 이미 공개 된 모드는 절대로 자신을 수평하게하지 않습니다."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "레벨 n → n+1 = {cfg:kuva_lich.endoLastLevelCost} × (n ÷ {cfg:kuva_lich.moduleMaxLevel|add:-1}) ^ {cfg:kuva_lich.endoCostExponent} × rarity 인자"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "강렬 요인: <c:CD7F32>Bronze</c> 25%, <c:C0C0C0>은</c> 50%, <c:FFD700>Gold</c> 75%, <c:55FFFF>Prime</c> 및 <c:FF55FF>Riven</c> 100%년. 첫번째 부분은 돌연변이 이고, 강렬 요인에 의해 곱해, 최소한 1."
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.endoDropChance>0",
+              "text": "죽음에서 단수는 포부 괴물을 계산합니다; 슬림, ghasts, 팬텀과 같은 수를 계산하지 않습니다."
+            },
+            "광업 경험 실크 터치와 Ore는 Endo를 제공하지 않습니다.",
+            "mod는 청동 1, 실버 2, 골드 4, 프라임 또는 리벤 8, 플러스 1 레벨 이상 1, 대부분의 64. 카드 사용 됩니다.",
+            "Rivens는 dismantled, +를 때 여분을 주게합니다1 사이클 당 지금까지, 플러스 +2 / +4 / +8 / +16 관련 기사 2-5.",
+            {
+              "if": "cfg:kuva_lich.enableMasteryOnReveal",
+              "text": "Mastery는 유형과 rarity에 의해 추적됩니다, 그래서 같은 계층 공유 하나의 레코드의 카드는 Fury Prime 및 아연 도금 후이와 같은. 무기 리어는 melee, 범위 및 유니버설에 별도로 트랙, Warframe Rivens는 하나의 레코드를 공유하는 동안."
+            },
+            "사이클링 riven <g>keeps 그것의 level</g>, 그래서 당신은 그것을 먼저 수평하고 나중에 사이클링 할 수 있습니다; 참조 [[modules/riven_module]]."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module_codex",
+      "title": "모드 코덱",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "의논하기 Tab 모든 mods를 찾아 arsenal에서",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "오퍼레이터, 수백 가지 모드를 전부 외울 필요는 없습니다. 각 무기고에는 코덱스가 있습니다. ‘{lang:kuvalich.codex.title.weapon}’ 및 ‘{lang:kuvalich.codex.title.warframe}’에서 모드를 둘러보고 카드의 전체 내용을 확인하세요. 오디스가 둘 다 깔끔하게 정리해 뒀습니다!"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_weapon_table} 또는 {item:kuvalich:requiem_warframe_table}을 엽니 다.",
+            "<t>Tab</t> 를 눌러 일치하는 코덱을 엽니 다.",
+            "의논하기 Tab 비소에 다시 돌아 가기. Esc 먼저 검색 상자를 정리하고 두 번째 프레스에 반환합니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "codex에서 무엇을"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Mods는 청동, 은, 금 및 전성기로 그룹화되고, 각 그룹 우두머리는 층의 발견과 총 조사를 보여줍니다.",
+            "오른쪽 상단의 배지는 전체 코덱의 <t>discovered / total</t>를 보여줍니다.",
+            "전체 카드를 볼 수있는 모드를 Hover.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "코덱의 값은 <em>max Level</em>에 표시됩니다."
+            },
+            "상단의 검색 상자는 stat 이름과 숫자를 포함하여 카드의 이름 또는 모든 텍스트에 일치합니다. 그것은 케이스를 무시하고 하나의 키워드로 전체 입력을 치료합니다.",
+            "마우스 휠로 스크롤하거나 오른쪽에 스크롤을 드래그하십시오."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "codex는 목록이 없습니다 <c:FF55FF>Riven 모드</c> 그들의 통계는 무작위이기 때문에. Ordis 불평할 수 있는 작은 인내가 있습니다. 보기 [[modules/riven_module]] 그들은 어떻게 롤."
+        },
+        {
+          "type": "h",
+          "text": "발견 된 것과 같은 어떤 수"
+        },
+        {
+          "type": "list",
+          "items": [
+            "공개 된 모드를 선택하거나 재고에서 하나가 발견되면 표시하십시오.",
+            "당신의 재고는 당신이 게임에 가입하고 그 후에 5 초마다 검사됩니다.",
+            "무기 또는 전쟁 프레임에 설치 된 모드는 스캔되지 않습니다.",
+            "동일한 mod의 다른 rarities는 별도로 기록됩니다.",
+            "발견되지 않은 세포는 아이콘을 표시하지 않고, 몇 개의 스크램블 라인 만, 그러나 hovering 여전히 통계를 보여줍니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "창조적인 형태"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "을 읽다",
+              "당신의 재고목록에서 하나를 넣어; 당신의 재고가 가득 차면 거절되고 세포는 빨간을 쩍입니다"
+            ],
+            [
+              "Shift + 클릭",
+              "현재 무기의 첫 번째 무료 유효 슬롯으로 설치하거나 Warframe의"
+            ],
+            [
+              "그 때에 적합하지 않을 때",
+              "충돌에 주입, 슬롯이없는 경우, 또는 무기 아르센al은 무기를 보유하지 않을 때"
+            ],
+            [
+              "Survival 형태",
+              "만보기; 클릭 아무것도 아무것도"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "riven_module",
+      "title": "리벤 모드",
+      "icon": "kuvalich:item_riven_module",
+      "summary": "무작위 통계, 분해 및 사이클링",
+      "items": [
+        "kuvalich:item_riven_module",
+        "kuvalich:warframe_riven_module"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<c:FF55FF>Riven mods</c>는 완전히 무작위 통계, 2-3 긍정적인 것 및 아마도 1개의 부정적인 것을 가지고 있고, 당신이 성공적인 해독에 [[enemies/kuva_master|쿠바 리치]]를 완료할 때 주로 하락합니다. 당신이 다시 얻을 결코 Kuva를 재개하는 각 재개비 비용. 당신이 시작하기 전에 당신의 계산, Tenno; 운은 청구서를 지불하지 않을 것입니다."
+        },
+        {
+          "type": "p",
+          "text": "무기 리어 및 Warframe 리스가 있으며, 모두는 메인 클릭으로 표시됩니다. 각 무기 또는 Warframe은 <t>1</t>만 보유할 수 있습니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "무기 Riven 모드",
+            "이름 시작",
+            "의논하기",
+            "가능한 통계"
+          ],
+          "rows": [
+            [
+              "근접",
+              "ღ♥ღ",
+              "25%",
+              "Melee 통계 + 공유 통계"
+            ],
+            [
+              "지원되는",
+              "리모트Riven",
+              "25%",
+              "Ranged 통계 + 공유 통계"
+            ],
+            [
+              "(주)대영",
+              "OmniRiven, 그리스",
+              "50%",
+              "모든 무기 통계"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "모드는 카드와 결코 변경되지 않은 순간에 잠겨 있습니다. Warframe Rivens에는 모드가 없습니다. 그 이름은 Warframe과 시작합니다."
+        },
+        {
+          "type": "h",
+          "text": "{lang:kuvaweapon.item_type_riven_trend.tooltip} (●●●○○)"
+        },
+        {
+          "type": "p",
+          "text": "분해는 1-5 채워진 점으로 보입니다. 그것은 계시하고 <w>never 변화에, 심지어 때 cyclo</w>. 더 많은 점은 더 강한 통계 그러나 pricier 주기를 의미합니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "관련 제품",
+            "긍정 요인",
+            "부정적인 요인"
+          ],
+          "rows": [
+            [
+              "●○○○○",
+              "×0.6",
+              "×0.7"
+            ],
+            [
+              "●●○○○",
+              "×0.8",
+              "×0.9"
+            ],
+            [
+              "●●●○○",
+              "×1.0",
+              "×1.1"
+            ],
+            [
+              "●●●●○",
+              "×1.2",
+              "×1.3"
+            ],
+            [
+              "●●●●●",
+              "×1.4",
+              "×1.5"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "숫자가 구르는 방법"
+        },
+        {
+          "type": "table",
+          "header": [
+            "레이아웃 (25% 각)",
+            "긍정 요인",
+            "부정적인 요인"
+          ],
+          "rows": [
+            [
+              "2 긍정적인",
+              "×1.0",
+              "—"
+            ],
+            [
+              "2 긍정적인 + 1 부정적인",
+              "<g>×1.2</g>",
+              "×0.75"
+            ],
+            [
+              "3 긍정적인",
+              "<b>×0.75</b>",
+              "—"
+            ],
+            [
+              "3 긍정적인 + 1 부정적인",
+              "×0.9",
+              "×1.125"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "각 stat = 기본 값 × 레이아웃 요소 × 분해 인자 × 무작위 롤"
+        },
+        {
+          "type": "p",
+          "text": "무작위 목록: 긍정적인 통계를 위한 0.9-1.1, 부정적인 것을 위한 0.8-1.2."
+        },
+        {
+          "type": "p",
+          "text": "예를 들어, 2 개의 긍정적 인 1 개의 부정적인 통계가있는 분해 3 카드에 {lang:kuvaweapon.item_attribute_type.meleeDamage} 통계에는 최대 수준에서 165%의 기초가있어 약 165% × 1.2 × 1.0 × 0.9-1.1 = <t>178%-218%</t>에 있습니다."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "text": "위의 모든 것은 일반 통계 승수가 다발한 것입니다. <t>{cfg:kuva_lich.moduleAttributeMultiplier|x}</t>; 참조 [[modules/module_limits]]."
+        },
+        {
+          "type": "h",
+          "text": "자전거: rerolling 와 Kuva"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_evolve} 및 {item:kuvalich:kuva} 재료 슬롯의 왼쪽 슬롯에서 공개 된 Riven을 넣어. Kuva를 얻는 곳 : [[start/materials]].",
+            "약실의 밑에, <t>[−] ×1 [+]</t> (1-10, 일폭 바퀴는 너무 작동)를 한 번에 구르는 방법 많은 것을 놓고 <t>Cycle</t>를 누르십시오. <w>This는 당신이 구른 카드 당 pay</w>: 한 번이고, 본래 카드의 주기 조사는 동일한 수에 의해 위로 갑니다.",
+            "롤링 1 : 새로운 카드는 오른쪽에 나타나고, 오른쪽 열은 모든 통계를 나열하고 그것이 올라 또는 아래로 갔다. 당신이 그것을 좋아한다면, <t>Equip</t> 테이블에 스왑하고 사이클을 유지하거나, 단순히 오른쪽 슬롯에서 꺼내십시오. 원래는 사라집니다. 그렇지 않으면 <t>Recycle</t>를 누릅니다. 이 카드는 버려지고 다시 지불합니다.",
+            "몇몇을 구르십시오: 선택권은 하나씩 놓입니다. 각의 점은 <g>green</g>입니다 본래, 더 나쁜 부정적인을 위한 <b>red</b> 보다는 더 나은, 본래가 없는 통계를 위한 자주색입니다. 적당한 란에서 그것을 비교하기 위하여, 그것을 선정하기 위하여 그것을, 그 때 누르십시오 <t>Take #N</t>; 나머지는 표제됩니다.",
+            "그들이 원하지 않는 경우, <t>Keep old</t>를 눌러 왼쪽 슬롯에서 원래 백업을 찍거나 화면을 닫습니다. 원래 숙박 및 Kuva는 이미 환불되지 않습니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Kuva가 지급되는 방법",
+          "text": "Kuva는 재료 슬롯의 첫 번째, 재고에서 나머지, 그리고 재료 슬롯은 재고에서 토핑됩니다, 그래서 쿠바 재고 조사에 너무 그리고 당신은 스택에 의해 더미에 그것을 피드 필요가 없습니다. 다른 한 후 다른 하나를 압연과 같은 여러 비용을 회전: 각 카드는 그 순간에 사이클 카운트에 가격. 당신이 선택하는 동안, 왼쪽 슬롯 및 재료 슬롯은 당신이 하나 걸릴 때까지 잠겨 또는 오래된 카드를 유지. 한 번에 단일 미리보기를 추가하거나 Kuva를 제거하지 않습니다."
+        },
+        {
+          "type": "h",
+          "text": "사이클 비용의 Kuva 방법"
+        },
+        {
+          "type": "formula",
+          "text": "무기 Riven: 분 (가게까지, 8) + 2 × 분해 − 1　|　Warframe Riven: 분 (가게까지, 8) + 기질²"
+        },
+        {
+          "type": "table",
+          "header": [
+            "관련 제품",
+            "무기 Riven",
+            "워프레임 리벤"
+          ],
+          "rows": [
+            [
+              "1",
+              "1-9",
+              "1-9"
+            ],
+            [
+              "2",
+              "3-11",
+              "4-12"
+            ],
+            [
+              "3",
+              "5-13",
+              "9-17"
+            ],
+            [
+              "4",
+              "7-15",
+              "16-24"
+            ],
+            [
+              "5",
+              "9-17",
+              "25-33"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "각 세포는 모자에 첫번째 주기의 비용에서 뛰습니다. 각 주기는 1개 더 많은 것, 8 주기 후에 일어나는 비용 멈춥니다."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "사이클 카운트는 '{lang:kuvaweapon.item_type_riven_cycle.tooltip}'으로 카드에 나타납니다, 0에 숨겨. Requiem Forge 화면이 열리지만, 카드는 <t>Cycle 비용 : N Kuva</t>을 직접 보여줍니다."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "연산자, Riven Mods in Origin System은 도전을 완료하여 공개해야 하며, <x>Kuva-- Kuva-- KU--</x> hm의 비용을 절감해야 합니다. Recalibrated: 사이클링 비용 Kuva는 무기에서 무기로 변화합니다. 더 높은 것은, 더 강한 Riven의 통계입니다."
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!module:riven_weapon_module",
+          "title": "무기는 밝혀지지 않습니다",
+          "text": "Kuva Liches는 여전히 비난 무기를 떨어뜨릴 수 있지만, 마우스 오른쪽 클릭은 그들을 밝혀지지 않습니다. 무기는 이미 사이클링 할 수 없습니다. <t>Cycle</t>를 누르면 Kuva가없고 아무것도 제공하지 않습니다. [[weapons/requiem_recast|레퀴엠 재련대]]의 무인 원치 않는 한."
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!module:riven_warframe_module",
+          "title": "Warframe Rivens는 밝혀지지 않습니다",
+          "text": "Kuva Liches는 여전히 비공식 전쟁 구조 인 Rivens를 떨어 뜨릴 수 있지만 오른쪽 클릭은 밝혀지지 않습니다. Warframe Rivens는 이미 사이클링 할 수 없습니다. <t>Cycle</t>를 누르면 Kuva가없고 아무것도 제공하지 않습니다. [[weapons/requiem_recast|레퀴엠 재련대]]에서 원치 않는 한 것들."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "공개 확률: 5 점 2.5%, 4 점 대략 4.9%, 1-3 점 대략 30.9% 각각.",
+            "무기는 <b>never 롤 [[combat/elements|결합 요소]]</b>, 가스, 레이디션, 자석, 부식성, 폭발 및 바이러스입니다; 결합 된 요소는 주로 골드와 프라임 모드에 나타납니다.",
+            "부정적인 통계는 결코 스택 통계를 죽이지 않습니다.",
+            "무기 리벤의 음수 능력치에는 네 가지 기본 원소가 나오지 않습니다. {lang:kuvaweapon.item_attribute_type.true_bullet}, {lang:kuvaweapon.item_attribute_type.gun_loot_drop}, {lang:kuvaweapon.item_attribute_type.execute_threshold}, {lang:kuvaweapon.item_attribute_type.purge_buff} 또는 {lang:kuvaweapon.item_attribute_type.execute_chance}.",
+            {
+              "if": "mod:tacz",
+              "text": "다발, 불박 및 파열 반경을 포함하여 총 전용 통계는, 범위와 보편적인 무기 rivens에 나타날 수 있습니다."
+            },
+            "Warframe Rivens는 고정된 건강, 방패 또는 기갑과 같은 고정 가치 통계를 결코 구부리지 않습니다.",
+            "사이클링 카드는 원래의 모드를 유지하고 분해; 그 이름은 다시 롤입니다.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "사이클은 레벨을 너무 유지, 그래서 당신은 riven을 먼저 수평하고 나중에 사이클을 할 수 있습니다."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multi_slot",
+      "title": "멀티 슬롯 보너스",
+      "icon": "minecraft:shield",
+      "summary": "오프-핸드 및 기타 슬롯에 Mods는 보너스를 추가",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "당신의 주요 손 무기에 모 항상 전체 강도에서 일합니다. 아래에 나열된 슬롯의 항목은 또한 감소 된 속도로 당신의 공격에 모드 보너스를 추가 할 수 있습니다, 그들은 <hl>consecrated 및 modded</hl>. 당신의 주요 손 넘어,이 슬롯은 당신의 힘으로도 계산, Tenno."
+        },
+        {
+          "type": "table",
+          "header": [
+            "슬롯",
+            "효력 비율"
+          ],
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule",
+                "cfg:kuva_lich.offhandEffectMultiplier>0"
+              ],
+              "cells": [
+                "기타 제품",
+                "{cfg:kuva_lich.offhandEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableHelmetModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "릴륨",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableChestplateModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "화학제품",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableLeggingsModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "관련 상품",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableBootsModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "뚱 베어",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "mod:curios",
+                "cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.curiosEffectMultiplier>0",
+                "cfg:kuva_lich.curiosModuleMaxSlots>=999"
+              ],
+              "cells": [
+                "Curios 슬롯",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "mod:curios",
+                "cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.curiosEffectMultiplier>0",
+                "cfg:kuva_lich.curiosModuleMaxSlots<999"
+              ],
+              "cells": [
+                "Curios 슬롯",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv}의 첫번째 {cfg:kuva_lich.curiosModuleMaxSlots}의 구멍 전용"
+              ]
+            }
+          ],
+          "widths": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "추가 보너스 = 그 항목에 보너스 × 슬롯의 효과율 × 그 항목의 패널 손상 승수"
+        },
+        {
+          "type": "p",
+          "text": "이 슬롯에서 높은 패널 손상 멀티 플라이어를 가진 아이템을 넣으십시오."
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.enableOffhandModule",
+            "cfg:kuva_lich.offhandEffectMultiplier>0"
+          ],
+          "text": "예를 들어, 오프 핸들 방패는 최대 레벨 + 100 % {lang:kuvaweapon.item_attribute_type.meleeDamage}을 운반하므로 패널 손상 승수는 1.2이고 오프 핸들링은 {cfg:kuva_lich.offhandEffectMultiplier|pctv}이므로 추가 <t>+{cfg:kuva_lich.offhandEffectMultiplier|mul:1.2|pctv}</t>를 얻습니다."
+        },
+        {
+          "type": "h",
+          "text": "그것을 사용하는 방법"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "아이템을 설정 {item:kuvalich:requiem_evolve} 을 사용 {item:kuvalich:riven_sliver}.",
+            "{item:kuvalich:requiem_weapon_table}에 넣어 무기에있을 때 <em>weapon mods</em>를 설치.",
+            "위에 나열된 슬롯 중 하나에 넣어.",
+            "주요 손에 침입 된 무기와 공격; 보너스는 그 다음을 추가됩니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "둘 다 consecrated이어야 합니다",
+          "text": "1) 이 구멍에 있는 품목 <b>must는 consecrated</b>, 또는 그들의 형태는 조사하지 않습니다. 2) <b>Your 주요 손은 consecrated 무기 too</b>를 붙들어야 합니다. 당신의 주요 손에 있는 정규적인 품목으로, 전체적인 형태 체계는 손상 계산, 여분 보너스로  체재합니다."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "이 보너스는 주요 무기 패널 ([[weapons/weapon_panel]])에 합병되며 8 개의 슬롯 중 하나를 사용하지 않습니다."
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeTotalCaps",
+          "text": "<dim>총 캡은 여기에 항목 당 계산됩니다 : 각 항목은 주요 손으로 별도로, [[modules/module_limits]].</dim>을 참조하십시오."
+        }
+      ],
+      "if": [
+        "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+        "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+      ]
+    }
+  ]
+}

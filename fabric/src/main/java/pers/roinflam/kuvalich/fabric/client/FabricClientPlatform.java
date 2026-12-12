@@ -121,6 +121,12 @@ public final class FabricClientPlatform implements ClientPlatform {
     }
 
     @Override
+    public boolean claimPress(KeyMapping key) {
+        // 物理键不进原版点击队列。按下、松开可能都在两次 tick 之间，直接认已经匹配过的按下事件。
+        return pollsPhysical(key) || ClientPlatform.super.claimPress(key);
+    }
+
+    @Override
     public int drainPresses(KeyMapping key) {
         KeyDef def = DEFS.get(key);
         if (def == null || !def.pollPhysical()) {

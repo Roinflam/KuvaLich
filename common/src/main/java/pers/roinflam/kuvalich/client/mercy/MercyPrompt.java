@@ -167,6 +167,7 @@ public final class MercyPrompt {
     private static boolean selectedOwn;
     /** 处决键收下过的那一下还按着没松开 */
     private static boolean holdClaimed;
+    private static boolean pressClaimed;
     /** 正在画（或淡出中）的小牌对应的实体 */
     private static int cardId = -1;
     private static boolean cardOwn;
@@ -234,7 +235,7 @@ public final class MercyPrompt {
      *
      * <p>按下时看处决键这一下有没有收到（{@code KeyMapping.click} 只分给激活中的绑定，同一时刻再问一遍激活条件结果一样），
      * 收到了就一直归它到松开：按住不放时原版每次自动连发都会再点一次同键的绑定，处决演完小牌没了、手还按着的话，
-     * 那些连发也不能落到别的按键上。处决键自己的点击留给 tick 末尾的 {@link #handleKey}。</p>
+     * 那些连发也不能落到别的按键上。收下的点击留给 tick 末尾的 {@link #handleKey}。</p>
      */
     private static void claimMercyInput(InputConstants.Key key, int action) {
         KeyMapping mercy = KuvaKeyMappings.MERCY;
@@ -248,6 +249,9 @@ public final class MercyPrompt {
         }
         if (action == GLFW.GLFW_PRESS) {
             holdClaimed = client.isActiveAndMatches(mercy, key);
+            if (holdClaimed && offering()) {
+                pressClaimed |= client.claimPress(mercy);
+            }
         }
         if (!holdClaimed) {
             return;
@@ -271,6 +275,8 @@ public final class MercyPrompt {
         DOWNED.clear();
         if (player == null || level == null) {
             selectedId = -1;
+            holdClaimed = false;
+            pressClaimed = false;
             drainKey();
             return;
         }
@@ -281,9 +287,10 @@ public final class MercyPrompt {
                 DOWNED.add(kuva);
             }
         }
+        // 先处理按下时亮着的小牌，不能因为这刻转了头就把请求发给另一只。
+        handleKey(mc, player);
         select(mc, player);
         refreshTexts(mc);
-        handleKey();
         pruneAnchors();
     }
 
@@ -432,23 +439,24 @@ public final class MercyPrompt {
         return k instanceof KuvaMasterEntity ? LICH_ANCHOR : THRALL_ANCHOR;
     }
 
-    /** 按键在这一 tick 里被按了几下：小牌显示着就发请求（限流），没显示就丢掉 */
-    private static void handleKey() {
-        int presses = Services.client().drainPresses(KuvaKeyMappings.MERCY);
-        if (presses == 0 || selectedId < 0 || !selectedOwn) {
+    /** 同一刻的按下事件和按键轮询只算一次。资格、距离和视线仍由服务端复核。 */
+    private static void handleKey(Minecraft mc, LocalPlayer player) {
+        boolean pressed = Services.client().drainPresses(KuvaKeyMappings.MERCY) > 0 || pressClaimed;
+        pressClaimed = false;
+        if (!pressed || !offering() || !playerReady(mc, player)
+                || !(mc.level.getEntity(selectedId) instanceof AbstractKuva k)
+                || !k.isAlive() || k.getMercyState() != MercyState.DOWNED || !isOwn(k, player)) {
             return;
         }
-        for (int i = 0; i < presses; i++) {
-            long now = Util.getMillis();
-            if (now - SENT[sentIdx] < 1000L) {
-                break;
-            }
-            SENT[sentIdx] = now;
-            sentIdx = (sentIdx + 1) % SENT.length;
-            KuvaNet.toServer(new MercyRequestPacket(selectedId));
-            if (Services.platform().isDevEnv()) {
-                LogUtil.info("mercy request sent: entity " + selectedId);
-            }
+        long now = Util.getMillis();
+        if (now - SENT[sentIdx] < 1000L) {
+            return;
+        }
+        SENT[sentIdx] = now;
+        sentIdx = (sentIdx + 1) % SENT.length;
+        KuvaNet.toServer(new MercyRequestPacket(selectedId));
+        if (Services.platform().isDevEnv()) {
+            LogUtil.info("mercy request sent: entity " + selectedId);
         }
     }
 

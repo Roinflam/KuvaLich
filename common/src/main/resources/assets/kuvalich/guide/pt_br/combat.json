@@ -1,0 +1,1117 @@
+{
+  "id": "combat",
+  "order": 50,
+  "title": "Mecânicas de combate",
+  "subtitle": "Dano, crits, elementos e pilhas de matar",
+  "icon": "kuvalich:gram_prime",
+  "entries": [
+    {
+      "id": "damage",
+      "title": "Como os danos funcionam",
+      "icon": "kuvalich:gram_prime",
+      "summary": "Como um golpe vai do balanço para a perda de saúde",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "A sensação de um golpe pode mentir, Tenno."
+        },
+        {
+          "type": "p",
+          "text": "Cada batida que você faz passa por bônus, carga, crit e desfibrila antes de atingir o alvo, falta a qualquer passo e tira menos saúde, aprende os pontos abaixo primeiro, eles cobrem as lutas diárias, a fórmula completa está no final, e termos desconhecidos estão em [[start/glossary]]."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Consagre",
+              "Dá uma arma própria <t>Painel de estatísticas</t> Consagra armas comuns na área de segurança. {item:kuvalich:requiem_evolve}"
+            ],
+            [
+              "Arma de Kuva",
+              "Uma arma lançada pelo chefe {lang:entity.kuvalich.kuva_master}, já vem consagrada."
+            ],
+            [
+              "Mod / atributo",
+              "Uma carta de atualização colocada em uma arma, não uma Minecraft Cada linha de estatísticas no cartão é um atributo."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Campo essencial"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Apenas danos de uma arma consagrada em sua mão <em>main</em> recebe bônus mod; armas não consagradas usam danos de baunilha simples.",
+            "Cada hit tem uma parte <t>physical</t> e uma parte <t>elemental</t>. <w>Crits só aumenta a parte física</w>; bane aumenta ambos.",
+            "As armas de melee balançam em <em>carga total</em>. abaixo da carga total, baunilha já diminui os danos, e os multiplicadores físicos e elementares são reduzidos pela carga novamente, então uma balança semi-carregada negocia apenas <w>cerca de um quinto</w> de um ataque de carga total.",
+            "Dano nunca vai abaixo de 0, por mais atributos negativos que você empilhe.",
+            {
+              "if": "cfg:kuva_lich.enableDamageNumbers",
+              "text": "Armaduras, escudos e outras reduções vêm <em>last</em>; os números de danos mostram a saúde perdida depois deles."
+            },
+            {
+              "if": "!cfg:kuva_lich.enableDamageNumbers",
+              "text": "Armadura, escudos e outras reduções vêm <em>last</em>."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Do balanço para a perda de saúde"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>Classify</em>: um golpe que você mesmo aterrizar, varrer hits incluídos, é <t>melee</t>; um tiro de uma flecha, projétil ou bala que você disparou é <t>ranged</t>.",
+            "<em>Adicionar bônus de danos</em>: melee e variou cada um usar seus próprios atributos de bônus, listados na mesa no final.",
+            "<em>Sum os elementos</em>: adicionar o elemento inato da arma Kuva a cada atributo elementar (ver [[combat/elements]]).",
+            "<em>Multiply por {lang:item.module.damage}</em>: ambas as partes.",
+            "<em>Multiply por acusação</em>: só melee, ambas as partes, e carga total é ×1.",
+            "<em>Roll the crit</em>: parte física apenas (ver [[combat/crit]]).",
+            "<em>Multiply por Bane</em>: ambas as partes (ver [[combat/bane]]).",
+            "<em>Add up</em>: o resultado é o dano deste golpe, nunca abaixo de 0.",
+            "<em>Roll status procs</em>: aplicar efeitos de status ao alvo (ver [[combat/element_status]])."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Depois do ataque"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Em um hit variado com {lang:item.module.bursting_radius}, outras multidões em torno do alvo tomar <t>50%</t> deste hit como splash. <w>Splash só poupa você</w>, assim animais de estimação e aldeões são atingidos também.",
+            "Atributos especiais, como execução e remoção de buff resolvem (ver [[reference/weapon_attr_special]]).",
+            "Se este golpe for suficiente para matar, suas pilhas de matança subirão por 1 (ver [[combat/kill_stack]]).",
+            "Só então a armadura do alvo, proteção, escudo e outras reduções de mods se aplicam."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Erros comuns",
+          "text": "O que conta é o item em sua mão principal <em>no momento do impacto</em>, troque de armas enquanto uma flecha está voando e a nova arma é usada, e um arco disparado do lado de fora ainda usa o painel do item principal."
+        },
+        {
+          "type": "h",
+          "text": "Informações profundas"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Ataquem!",
+            "Atributos de bônus usados"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            [
+              "Melee (incl. varredura)",
+              "{lang:item.module.meleeDamage}"
+            ],
+            [
+              "Seta normal e pontada",
+              "{lang:item.module.remoteDamage} + {lang:item.module.arrowDamage}"
+            ],
+            [
+              "Outro projétil",
+              "{lang:item.module.remoteDamage} + {lang:item.module.projectileDamage}"
+            ],
+            [
+              "Conta como mágica",
+              "soma {lang:item.module.magicDamage} em cima do acima"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "\"Outro projétil\" cobre flechas espectrais, tridentes, balas de arma, etc.",
+            "\"Conta como mágica\" significa dano mágico de baunilha.",
+            {
+              "if": "cfg:kuva_lich.enableThirdPartyMagicRecognition",
+              "text": "Dano ortográfico de outros mods mágicos também é reconhecido como magia."
+            },
+            "O bônus da pilha de danos básicos é adicionado ao melee e variaram os bônus.",
+            "Splash nunca processa elementos e nunca constrói armas para matar pilhas."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "Dano final = Danos brutos × (multo físico + multo elementar) × Mult Bane"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Dano bruto",
+              "A batida antes deste cálculo, com danos na arma, carga, críticos de salto de baunilha e encantamentos como a Sharpness já nele."
+            ],
+            [
+              "Mult físico",
+              "1 + soma de bônus de danos) × Danos de base × carga × multiplicador de nível de crit"
+            ],
+            [
+              "Em um não-crito",
+              "((1 + soma de bônus de danos) × Danos de base + {lang:item.module.baseDamageWhenNotCriticalStrike}) × Carga"
+            ],
+            [
+              "Elementar mult",
+              "soma dos atributos elementares × Danos de Base × Carga (critérios não se aplicam)"
+            ],
+            [
+              "Carregar",
+              "Para mime, como o balanço foi carregado, de 0 a 1 com carga total em 1; sempre 1 para variado"
+            ],
+            [
+              "Danos na base abaixo de 100%",
+              "<w>squared</w>, então 80% no painel é realmente 64%"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "O jogo base já reduz o dano bruto de um golpe sem carga. A carga o reduz <em>novamente</em>. Essa segunda redução só vale para golpes que você desfere. Os acertos de varredura seguem a carga do golpe inicial. Mascotes, outros atacantes e armas com sistema próprio de combos, como as do SlashBlade, sempre contam como totalmente carregados."
+        },
+        {
+          "type": "p",
+          "text": "O dano bruto já leva em conta os efeitos negativos no alvo, como Magnético, e as [[enemies/lich_resistance|resistências]] dos inimigos de Kuva. Os efeitos de status usam a parte física do golpe como base. As resistências de um Lich aparecem no corpo dele. Quanto mais células preenchidas e sólidas houver na placa hexagonal do lado atingido, mais ele se adaptou àquele tipo de dano. Alterne o tipo de dano. Um clarão achatado no ponto de impacto e faíscas na direção do atacante indicam que o golpe foi forte demais ou os golpes vieram rápido demais e parte do dano foi reduzida."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "mod:tacz",
+          "text": "As balas de armas da TACZ se resolvem conforme o alcance dos golpes e usam {lang:item.module.projectileDamage} para atributos somente de armas, ver [[tacz/tacz_gun_attributes]]."
+        }
+      ]
+    },
+    {
+      "id": "crit",
+      "title": "Acertos Críticos",
+      "icon": "kuvalich:destreza_prime",
+      "summary": "Crit chance, os três níveis de crit e multiplicadores",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Um <hl>crit</hl> é uma chance para um dano físico de um hit ser multiplicado pelo Multiplicador <t>Crítico</t>, escrito M abaixo. Tanto a chance quanto o multiplicador estão no painel de estatísticas da arma; leia-os antes de construir, Tenno."
+        },
+        {
+          "type": "p",
+          "text": "{lang:item.module.criticalStrikeProbability} pode ir acima de 100%, e o excesso <em>upgrades</em> seus crits de <c:F8FA2E>yellow</c> a <c:E8833A>orange</c> a <c:E6131E>red</c>, cada nível batendo mais forte."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Chance de crítico",
+            "Resultado"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "0 ~ 100%",
+              "Rolo para um <c:F8FA2E> crit amarelo × M</c>, caso contrário, nenhum crit"
+            ],
+            [
+              "100% ~ 200%",
+              "no mínimo amarelo. O que passar de 100% vira chance de <c:E8833A>crítico laranja ×2M</c>"
+            ],
+            [
+              "200% ~ 300%",
+              "no mínimo laranja. O que passar de 200% vira chance de <c:E6131E>crítico vermelho ×3M</c>"
+            ],
+            [
+              "Acima de 300%",
+              "Sempre vermelho ×3M; <w>qualquer coisa maior não faz nada</w>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Exemplo de campo",
+          "text": "Com M = 2,5 e 150% de chance, metade de seus sucessos é igual a 2,5 e a outra metade a 5, exatamente a 100%, 200% e 300% você é <em>garanteed</em> um crit amarelo, laranja e vermelho, respectivamente."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Ordis No Sistema de Origem, a chance de crit também pode exceder 100%E quando a camada sobe, os números queimam de amarelo para laranja para vermelho. Tenno Falando de \"critos vermelhos\", eles significam nível 3 Quando o vermelho cai em um Lich, sempre se espera que o seu coração se torne um <x>mais vermelho... mais... MAIS...</x> Nada além de um carinho pela paleta."
+        },
+        {
+          "type": "h",
+          "text": "Levantando seus crits"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A chance de crit base e multiplicador estão no painel de estatísticas, rolou aleatoriamente quando a arma foi <t>consagrada</t> e conseguiu seu painel; veja [[weapons/weapon_panel]].",
+            "Instale <t>mods</t> com crit chance ou atributos multiplicadores de crit; essas cartas de atualização de armas aumentam os valores de base em uma porcentagem.",
+            "Ataque com armas corpo a corpo a <em>Carga total</em>Abaixo da carga total, a chance de crit é reduzida pela carga, e assim são os [[combat/damage|multiplicadores de danos]]Então, clicar em spam quase nunca faz mal.",
+            "Ataques de melee também têm {lang:item.module.dashMeleeCriticalStrikeProbability}.",
+            "<w>Crits só aumenta a parte física</w>, dano elementar ignora o multiplicador de crit."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Informações profundas"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Chance de crítico corpo a corpo",
+              "Base crit chance × carga × (1 + {lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeProbability}, mais {lang:item.module.dashMeleeCriticalStrikeProbability} enquanto correndo)"
+            ],
+            [
+              "Chance de crítico à distância",
+              "Crit chance base × (1 + {lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability})"
+            ],
+            [
+              "Multiplicador de crit melee",
+              "multiplicador de crit base × (1 + {lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeMultiplier}) × (1 + melee pilhas de danos crit)"
+            ],
+            [
+              "Multiplicador de hematócrito",
+              "Multiplicador de crit base × (1 + {lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier})"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "Os DoTs usam a parte física como base, então um hematócrito aplica um DoT mais forte.",
+            "Em um não-crito, o sucesso ganha {lang:item.module.baseDamageWhenNotCriticalStrike}; em Melee atinge este bônus é escalado por carga também.",
+            {
+              "if": "mod:tacz",
+              "text": "TACZ divide cada bala em dois casos de dano, um normal e um perfurante, e quando ambos causam danos, <em>cada um faz seu próprio crit</em>."
+            },
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.enableDamageNumbers",
+                "cfg:kuva_lich.mergeDamageNumbers",
+                "cfg:kuva_lich.mergeDamageWindowMs>0"
+              ],
+              "text": "As duas instâncias mostram como um número de dano na cor da camada mais alta (ver [[combat/damage_numbers]])."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bane",
+      "title": "Bônus contra facções",
+      "icon": "minecraft:zombie_head",
+      "summary": "Dano de bônus contra tipos específicos da máfia",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<hl>Bane</hl> atributos, muitas vezes chamados de \"discriminação\", fazem você atingir <em>one tipo</em> de multidão mais difícil."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Tipo alvo",
+            "Atributo usado",
+            "Exemplos"
+          ],
+          "widths": [
+            2,
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "Desconhecido (padrão)",
+              "{lang:item.module.bane_of_undefined}",
+              "A maioria das máfias, como jogadores, rastejantes, endermen, aldeões, bruxas, devastantes e golems de ferro."
+            ],
+            [
+              "Mortos-vivos",
+              "{lang:item.module.bane_of_undead}",
+              "Zumbis, esqueletos, fantasmas, os Wither; <hl>os inimigos Kuva, {lang:entity.kuvalich.kuva_slave} e {lang:entity.kuvalich.kuva_master}, contam também</hl>"
+            ],
+            [
+              "Artrópode",
+              "{lang:item.module.bane_of_arthropod}",
+              "aranhas, aranhas da caverna, peixes prateados, endermites, abelhas"
+            ],
+            [
+              "Saqueador",
+              "{lang:item.module.bane_of_illager}",
+              "Vingadores, vingadores, evocadores"
+            ],
+            [
+              "Aquático",
+              "{lang:item.module.bane_of_illager}",
+              "guardiões, lulas, peixes, golfinhos; <w>no atributo de seus próprios, eles usam o Illager um</w>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "\"Desconhecido\" não tem nada a ver com raridade, é o tipo de multidão que ninguém designou."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Contra os inimigos Kuva",
+          "text": "Ambos os inimigos Kuva, o {lang:entity.kuvalich.kuva_slave} e o {lang:entity.kuvalich.kuva_master}, são <t>mortos-vivos</t> contra eles, Tenno, pilha {lang:item.module.bane_of_undead}."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Mods de Facção como Bane of Grineer acrescentam danos a uma facção inimiga, e destacar um tipo de inimigo é um hábito que Ordis aprova."
+        },
+        {
+          "type": "h",
+          "text": "Informações profundas"
+        },
+        {
+          "type": "formula",
+          "text": "Multiplicador de bane = 1 + soma de atributos de bane para o tipo do alvo"
+        },
+        {
+          "type": "list",
+          "items": [
+            "As partes físicas e elementares se multiplicam, o respingo herda o resultado do alvo principal.",
+            "O dano de status causado por efeitos contínuos, Eletricidade e Explosão usa como base o dano físico que já recebeu o bônus contra aquele tipo de inimigo. Depois, <em>aplica o bônus outra vez</em>. Isso eleva o multiplicador ao quadrado, então +50% vira ×2.25 nesse dano.",
+            "A queda negativa diminui os danos, mas apenas contra <em>Isso</em> -Drogas no fundo. 0.",
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "text": "Contra os inimigos de Kuva, o dano ao processo de eletricidade é de 1,5 em mortos-vivos (ver [[combat/element_status]])."
+            },
+            "Contra os inimigos de Kuva, o Heat DoT é reduzido para metade em mortos-vivos, e o {lang:entity.kuvalich.kuva_master} é <w>imune</w>, então o Heat só tira sua armadura (ver [[combat/element_status]])."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elements",
+      "title": "Elementos e Combinações",
+      "icon": "minecraft:blaze_powder",
+      "summary": "13 tipos de danos, combinações e procedimentos de status",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Escolher um elemento é escolher mais do que dano. <hl>Elementos</hl> São tipos de danos adicionados aos seus ataques, como calor, frio e eletricidade. <t>Dano elemental</t> Para cada golpe e decidir qual o status de <t>ativação de status</t> Aplica-se."
+        },
+        {
+          "type": "p",
+          "text": "A <t>status proc</t> coloca um efeito de status como queimação, desaceleração ou veneno no alvo, baseado em {lang:item.module.triggerChance} (ver [[combat/element_status]]), os 13 elementos estão listados por classe abaixo."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Classe",
+            "Elementos"
+          ],
+          "widths": [
+            1,
+            5
+          ],
+          "rows": [
+            [
+              "Físico",
+              "<c:D8DCE2>{lang:kuvaweapon.type.slash}</c>, <c:9AA2AE>{lang:kuvaweapon.type.puncture}</c>, <c:F0F0F0>{lang:kuvaweapon.type.impact}</c>"
+            ],
+            [
+              "Base",
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>, <c:6FD8F0>{lang:kuvaweapon.type.ice}</c>, <c:8296FF>{lang:kuvaweapon.type.electricity}</c>, <c:6BD96B>{lang:kuvaweapon.type.poison}</c>"
+            ],
+            [
+              "Combinado",
+              "<c:A8E86B>{lang:kuvaweapon.type.gas}</c>, <c:F0E060>{lang:kuvaweapon.type.radiation}</c>, <c:7A8CFF>{lang:kuvaweapon.type.magnetic}</c>, <c:C4DB4A>{lang:kuvaweapon.type.corrosion}</c>, <c:FF9B4A>{lang:kuvaweapon.type.explosion}</c>, <c:FF7AB0>{lang:kuvaweapon.type.virus}</c>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Os pares dos quatro elementos básicos combinam-se automaticamente em um elemento combinado:"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Elemento base",
+            "+ Elemento base",
+            "= Combinado"
+          ],
+          "rows": [
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "<c:A8E86B>{lang:kuvaweapon.type.gas}</c>"
+            ],
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+              "<c:F0E060>{lang:kuvaweapon.type.radiation}</c>"
+            ],
+            [
+              "<c:6FD8F0>{lang:kuvaweapon.type.ice}</c>",
+              "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+              "<c:7A8CFF>{lang:kuvaweapon.type.magnetic}</c>"
+            ],
+            [
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+              "<c:C4DB4A>{lang:kuvaweapon.type.corrosion}</c>"
+            ],
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "<c:6FD8F0>{lang:kuvaweapon.type.ice}</c>",
+              "<c:FF9B4A>{lang:kuvaweapon.type.explosion}</c>"
+            ],
+            [
+              "<c:6FD8F0>{lang:kuvaweapon.type.ice}</c>",
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "<c:FF7AB0>{lang:kuvaweapon.type.virus}</c>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "No Sistema de Origem, Calor, Frio, Eletricidade e Toxina também combinam em pares, e o resultado depende da ordem dos mods."
+        },
+        {
+          "type": "h",
+          "text": "Ordem de Combinação"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Uma arma <t>Kuva</t>, a arma que o chefe larga, coloca seu elemento inato em primeiro lugar.",
+            "O resto segue a ordem dos slots <t>mod</t> na arma, e dentro de um mod, a ordem de seus atributos.",
+            "Um elemento que aparece mais de uma vez se funde em sua primeira posição.",
+            "Indo de frente para trás, cada elemento base combina com o primeiro elemento base anterior que é <em>ainda não combinado</em> e pode combinar com ele.",
+            "Elementos físicos e já combinados nunca combinam, um elemento base sem parceiro permanece como está."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Exemplo de campo",
+          "text": "Com {lang:kuvaweapon.type.fire} na fenda 1, {lang:kuvaweapon.type.ice} na fenda 2 e {lang:kuvaweapon.type.electricity} na fenda 3, os dois primeiros se tornam {lang:kuvaweapon.type.explosion} e {lang:kuvaweapon.type.electricity} é deixado sozinho, dando {lang:kuvaweapon.type.explosion} Mais {lang:kuvaweapon.type.electricity}Por que? {lang:kuvaweapon.type.radiation}, mova-se {lang:kuvaweapon.type.electricity} à frente de {lang:kuvaweapon.type.ice}."
+        },
+        {
+          "type": "h",
+          "text": "Chance de status"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Acima de 100%, a parte inteira determina quantas ativações são garantidas, e o restante dá uma chance extra. Com 250%, há 2 ativações garantidas e 50% de chance de uma terceira.",
+            "Cada processo escolhe um elemento aleatoriamente, <em>ponderado</em> pela parte de cada elemento, então uma parte maior é mais provável de ser escolhida.",
+            "Combinar só muda o que pode ser escolhido, dano elementar total é sempre a soma de todos os atributos elementares."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Erros comuns",
+          "text": "Coloque qualquer elemento que queira processar na arma em si, e o elemento Kuva inato conta, uma arma sem elemento próprio nunca processe, por mais que seja sua chance de status."
+        },
+        {
+          "type": "h",
+          "text": "Informações profundas"
+        },
+        {
+          "type": "formula",
+          "text": "Possibilidade de status = chance de status da base de armas × (1 + {lang:item.module.triggerChance}, mais {lang:item.module.dashTriggerChance} enquanto corre) × (1 + pilhas de status de chance)"
+        },
+        {
+          "type": "list",
+          "items": [
+            "No máximo <t>5</t> proces por hit, então nada ganha mais que 500%.",
+            "Todos os hits combinados podem proc no máximo <t>100</t> vezes por carrapato, e um tique é apenas 1/20 s, então quando uma grande multidão é atingida de uma vez, os últimos podem perder.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "Atributos elementares em slots extras, como o fora de mão (ver [[modules/multi_slot]]) só adicionar danos elementares, proc dano do mesmo elemento incluído; eles fazem <w>not</w> adicionar novos elementos para o proc pool."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "element_status",
+      "title": "Efeitos do estado",
+      "icon": "minecraft:fermented_spider_eye",
+      "summary": "O que cada elemento faz quando procede",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nuvens de gás e explosão poupam apenas você, Tenno, então afaste animais de estimação e aldeões do alvo antes de atacar, quando um processo de status, o alvo recebe o efeito do elemento escolhido, algum dano de negócio ao longo do tempo e alguns enfraquecem, o exato dano matemático está no final."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "t",
+              "1 + {lang:item.module.triggerTime}, define quanto duram os efeitos, sem esse atributo t = 1, então \"6t s\" significa 6 segundos"
+            ],
+            [
+              "Escudo",
+              "corações amarelos (absorção) no alvo, seja de um escudo de Warframe ou uma maçã dourada (ver [[warframe/shield]])."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Elementos de Damagem"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Elemento",
+            "Efeito",
+            "Duração"
+          ],
+          "widths": [
+            2,
+            6,
+            3
+          ],
+          "rows": [
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "Coloca fogo no alvo e queima a cada segundo, também tira armadura e resistência passo a passo.",
+              "Queime ~6ts"
+            ],
+            [
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "Se o alvo tem um escudo, ele salta o escudo e atinge <em>saúde diretamente</em>.",
+              "~6TS S"
+            ],
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "cells": [
+                "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+                "Um choque instantâneo mais paralisia (-99% velocidade de movimento)",
+                "Paralisia 0,5 ts"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier==0",
+              "cells": [
+                "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+                "Um processo não faz nada: sem danos e sem paralisia",
+                "—"
+              ]
+            },
+            [
+              "<c:D8DCE2>{lang:kuvaweapon.type.slash}</c>",
+              "Danos <em>saúde diretamente</em> a cada segundo, ignorando armadura, escudo e i-frames",
+              "~6TS S"
+            ],
+            [
+              "<c:A8E86B>{lang:kuvaweapon.type.gas}</c>",
+              "Deixa uma nuvem de 3 quarteirões no ponto de ataque que danifica cada multidão dentro de cada segundo.",
+              "~6TS S"
+            ],
+            [
+              "<c:FF9B4A>{lang:kuvaweapon.type.explosion}</c>",
+              "Explode o alvo e cada multidão dentro de 3 quarteirões dele, sem danos no bloco",
+              "instantâneo"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Elementos Debuff"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Elemento",
+            "Efeito",
+            "1º acúmulo → máximo",
+            "Duração"
+          ],
+          "widths": [
+            2,
+            5,
+            4,
+            2
+          ],
+          "rows": [
+            [
+              "<c:6FD8F0>{lang:kuvaweapon.type.ice}</c>",
+              "Movimento lento, ataque e velocidade de voo",
+              "50% → 90% (9 pilhas)",
+              "6TS S"
+            ],
+            [
+              "<c:9AA2AE>{lang:kuvaweapon.type.puncture}</c>",
+              "O alvo <g>lida com menos danos</g> com melee, flechas e outros projéteis dispara; seus golpes nele não são afetados",
+              "40% → 70% (4 pilhas)",
+              "6TS S"
+            ],
+            [
+              "<c:F0F0F0>{lang:kuvaweapon.type.impact}</c>",
+              "Bate o alvo de volta e aparece ligeiramente; mais impacto empurra mais longe",
+              "—",
+              "instantâneo"
+            ],
+            [
+              "<c:F0E060>{lang:kuvaweapon.type.radiation}</c>",
+              "O alvo enlouquece e ataca multidões próximas de seu próprio tipo primeiro, caso contrário, a multidão mais próxima, que pode ser você.",
+              "Vs do próprio tipo ×2 → ×6.5 (10 pilhas)",
+              "12TS S"
+            ],
+            [
+              "<c:7A8CFF>{lang:kuvaweapon.type.magnetic}</c>",
+              "Enquanto o alvo tem um escudo, todos os danos são maiores",
+              "×2 → ×4.25 (10 pilhas)",
+              "6TS S"
+            ],
+            [
+              "<c:C4DB4A>{lang:kuvaweapon.type.corrosion}</c>",
+              "Tira armadura e resistência",
+              "26% → 80% (10 pilhas)",
+              "8TS S"
+            ],
+            [
+              "<c:FF7AB0>{lang:kuvaweapon.type.virus}</c>",
+              "A saúde máxima do alvo é reduzida para metade, faz Slash DoT doer mais.",
+              "-50% de saúde máxima em 10 pilhas; Slash ×2 → ×4.25",
+              "6TS S"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "Produzir o mesmo debuff de novo adiciona uma pilha e refresca sua duração.",
+            "Um alvo só tem <em>one</em> DoT de cada elemento, e um novo processo só o atualiza; DoTs fazem <w>not</w> pilha.",
+            "Numa luta difícil, <g>aplicar Puntura</g>... enquanto uma multidão o carrega, o dano que ele causa cai em 40% ~ 70%.",
+            "<b>Nuvens de gás e Blast atingiram amigos e inimigos</b>, além de você, animais de estimação, aldeões e outros jogadores ao alcance todos se machucam."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Ali, um {lang:kuvaweapon.type.slash} O ferimento continua sangrando, e o dano ignora armaduras e escudos. {lang:kuvaweapon.type.magnetic} Contras escudos e {lang:kuvaweapon.type.corrosion} Este mundo mantém a mesma ideia."
+        },
+        {
+          "type": "h",
+          "text": "Informações profundas"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Base",
+              "Este golpe é parte física (critério e derrota incluído)"
+            ],
+            [
+              "Valor do elemento",
+              "Um elemento combinado usa a soma de seus dois elementos básicos, e o elemento Kuva inato conta também."
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "Cada batida = coeficiente × base × valor do elemento × bane"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Elemento",
+            "Coeficiente",
+            "Modificadores"
+          ],
+          "widths": [
+            2,
+            3,
+            6
+          ],
+          "rows": [
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "0.5",
+              "Artrópodes x1,5, mortos-vivos x0,5; alvos imunes ao fogo não causam dano à queimadura"
+            ],
+            [
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "0.5",
+              "Ilagers ×1,5, artrópodes ×0,5"
+            ],
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "cells": [
+                "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+                "0.5",
+                "Mortos-vivos ×1,5; alvo blindado ×0,5"
+              ]
+            },
+            [
+              "<c:D8DCE2>{lang:kuvaweapon.type.slash}</c>",
+              "0.35, <w>no valor do elemento</w>",
+              "×2 ~ ×4.25 Mais se o alvo tiver Viral"
+            ],
+            [
+              "<c:A8E86B>{lang:kuvaweapon.type.gas}</c>",
+              "0.5",
+              "Artrópodes ×1,5; alvo protegido ×0,5"
+            ],
+            [
+              "<c:FF9B4A>{lang:kuvaweapon.type.explosion}</c>",
+              "0.5",
+              "Alvo blindado ×1.5, caso contrário ×0.5"
+            ]
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.elementFireDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.fire} Dano proc também",
+                "{cfg:kuva_lich.elementFireDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementPoisonDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.poison} Dano proc também",
+                "{cfg:kuva_lich.elementPoisonDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=1",
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0"
+              ],
+              "cells": [
+                "{lang:kuvaweapon.type.electricity} Dano proc também",
+                "{cfg:kuva_lich.elementElectricityDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementSlashDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.slash} Dano proc também",
+                "{cfg:kuva_lich.elementSlashDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementGasDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.gas} Dano proc também",
+                "{cfg:kuva_lich.elementGasDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementExplosionDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.explosion} Dano proc também",
+                "{cfg:kuva_lich.elementExplosionDamageMultiplier|x}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "Pulso dos pontos uma vez por segundo, pulsos 6t no total (6t arredondados para cima).",
+            "{lang:kuvaweapon.type.fire}: o alvo queima por 6 segundos; a armadura se aprofunda a cada 0,5 segundos (15% → 30% → 40% → 50%) e dura 6 segundos.",
+            "{lang:kuvaweapon.type.poison}Sem um escudo, é um dano mágico, com um escudo vai direto para a saúde, também ignorando armaduras e i-frames.",
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "text": "{lang:kuvaweapon.type.electricity}Quando vários alvos paralisados se aproximam, arcos podem ligá-los, mas isso é visual, não inflama nada e não carrega danos."
+            },
+            "{lang:kuvaweapon.type.slash}O dano não depende do tamanho dos seus atributos Slash.",
+            "{lang:kuvaweapon.type.gas}: a nuvem fica onde foi colocada e não segue o alvo, está ligada à multidão atingida e desaparece no máximo um pulso após morrer.",
+            "Um novo processo do mesmo DoT refresca os pulsos restantes e mantém os danos maiores por impulso.",
+            "Aumento de {lang:kuvaweapon.type.ice} +5%, {lang:kuvaweapon.type.puncture} +10%, {lang:kuvaweapon.type.radiation} +0,5, {lang:kuvaweapon.type.magnetic} +0,25, {lang:kuvaweapon.type.corrosion} +6%.",
+            "{lang:kuvaweapon.type.radiation}O alvo berserk procura por vítimas dentro de nós. 24 Blocos.",
+            "{lang:kuvaweapon.type.impact}: força de knockback = valor do elemento de impacto × 3.",
+            "No alvo atingido, a eletricidade e a explosão são muitas vezes parcialmente comidas pela invulnerabilidade de baunilha, então os números saem menores ou não, as multidões próximas não são afetadas por isso.",
+            "Esses status não são efeitos de poção, então eles não aparecem na lista de efeitos e não contam como \"debuffs\" para pilhas de matar (ver [[combat/kill_stack]]).",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "Atributos elementares em slots extras, como a contagem fora da mão em direção ao valor do elemento também."
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Armadilha de atributos Gás / Explosão",
+          "text": "O dano <em>proc</em> do gás só conta {lang:kuvaweapon.type.fire} + {lang:kuvaweapon.type.poison} atributos, e o da explosão apenas {lang:kuvaweapon.type.fire} + {lang:kuvaweapon.type.ice}, mais o elemento Kuva inato."
+        }
+      ]
+    },
+    {
+      "id": "kill_stack",
+      "title": "Acúmulos por abate",
+      "icon": "minecraft:skeleton_skull",
+      "summary": "Afiados temporários de listras de matar, e como eles se deterioram",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Os atributos marcados como \"Ganhado na morte\" são <hl>kill stacks</hl>: cada morte adiciona 1 pilha, e mais pilhas significam um efeito mais forte."
+        },
+        {
+          "type": "p",
+          "text": "As pilhas são armazenadas em <em>You</em>, não na arma, então trocar de armas no meio da luta não perde nada: mover para outra arma com o mesmo atributo pilha e suas pilhas atuais ainda se aplicam."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Com uma arma <t>consagrada</t> (um cujo painel pode segurar mods) que carrega atributos de pilha, aterrissar um <t>lethal</t> golpe ou desencadear uma execução, e cada tipo de pilha que a arma carrega ganha 1 e reinicia seu temporizador.",
+            "Sem novas mortes, você perde 1 pilha por intervalo, que é <t>{cfg:kuva_lich.weaponStackDecayTicks|sec}</t> para pilhas de armas e <t>{cfg:kuva_lich.warframeStackDecayTicks|sec}</t> para as pilhas Warframe abaixo.",
+            "Sair limpa tudo, morrer não."
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "Arma empilhada",
+            "Efeito per-stack",
+            "MÁX."
+          ],
+          "widths": [
+            3,
+            6,
+            1
+          ],
+          "rows": [
+            [
+              "{lang:item.module.killStackBaseDamage}",
+              "Melee e variado bônus de danos + valor × pilhas × <em>número de debuffs no alvo</em>",
+              "{cfg:kuva_lich.maxStacksBaseDamage}"
+            ],
+            [
+              "{lang:item.module.killStackMultishot}",
+              "{lang:item.module.multishot} + valor × pilhas",
+              "{cfg:kuva_lich.maxStacksMultishot}"
+            ],
+            [
+              "{lang:item.module.killStackMeleeCriticalMultiplier}",
+              "multiplicador de crit melee × (1 + valor × pilhas)",
+              "{cfg:kuva_lich.maxStacksMeleeCritMult}"
+            ],
+            [
+              "{lang:item.module.killStackTriggerChance}",
+              "status chance × (1 + valor × pilhas)",
+              "{cfg:kuva_lich.maxStacksTriggerChance}"
+            ],
+            [
+              "{lang:item.module.killStackAttackRange}",
+              "{lang:item.module.attackRange} + valor × pilhas",
+              "{cfg:kuva_lich.maxStacksAttackRange}"
+            ],
+            [
+              "{lang:item.module.killStackAttackSpeed}",
+              "{lang:item.module.attackSpeed} + valor × pilhas",
+              "{cfg:kuva_lich.maxStacksAttackSpeed}"
+            ],
+            [
+              "{lang:item.module.killStackBurstingRadius}",
+              "O raio de respingo variou + valor × 2 × pilhas (blocos)",
+              "{cfg:kuva_lich.maxStacksBurstingRadius}"
+            ],
+            [
+              "{lang:item.module.killStackFiringRate}",
+              "{lang:item.module.firing_rate} + valor × pilhas; dobrado para arcos e arcos.",
+              "{cfg:kuva_lich.maxStacksFiringRate}"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Armadilha de danos na base",
+          "text": "Seu bônus é multiplicado pelo número <em>de debuffs no alvo</em>, apenas debuffs estilo poção, como Lento, Fraqueza, Veneno e Contagem de Wither, outros mods incluídos, enquanto status de elementos procs do <w>not</w>, sem nenhum no alvo, mesmo pilhas máximas dão +0, obter tais efeitos primeiro, em seguida, contar com esta pilha."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Um tipo de pilha só constrói enquanto sua arma carrega esse atributo.",
+            "O painel de armas mostra as pilhas atuais de cada tipo (ver [[weapons/weapon_panel]])."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "De acordo com os arquivos, há mods de empilhamento lá também, como a série Galvanized."
+        },
+        {
+          "type": "h",
+          "text": "Stacks de Warframe"
+        },
+        {
+          "type": "p",
+          "text": "<t>Warframe mods</t> são mods instalados no {item:kuvalich:requiem_warframe_table} que te impulsionam, eles têm 12 tipos de atributos de pilha de morte também, como saúde, escudo, armadura e resistências, as regras são as mesmas, mas elas se constroem mais facilmente."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Qualquer golpe de morte <em>acreditado para você</em> conta, seja melee, seta, bala ou respingo, de qualquer arma, consagrada ou não.",
+            "Se o golpe foi letal é julgado pelo dano real após a armadura e escudo.",
+            "Mata por elementos DoTs, Eletricidade ou Explosão ainda não contam.",
+            "Para o efeito de cada atributo e cap, ver [[reference/warframe_attr_killstack]]."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Informações profundas"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A verificação de morte da arma pergunta se o dano calculado, antes da armadura e escudo, é pelo menos a saúde do alvo, então de vez em quando você ganha uma pilha enquanto a máfia sobrevive.",
+            "<b>Kills by element DoTs, Electricity, Blast or splash não contam para pilhas de armas.</b>",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "Atributos de pilha em slots extras, como o off-hand (ver [[modules/multi_slot]]) contam também, e um tipo de pilha constrói se a arma ou qualquer um desses slots carregam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damage_numbers",
+      "title": "Números de Danos",
+      "icon": "minecraft:name_tag",
+      "summary": "Cores, ícones e fusão de números de danos",
+      "if": "cfg:kuva_lich.enableDamageNumbers",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Os números dizem exatamente como um golpe caiu, quando você lida com danos com uma arma <t>consagrada</t>, um com um painel que pode segurar mods, números aparecem no alvo e flutuam lentamente para cima por cerca de 1 segundo, sua cor e tamanho dizem se o hematócrito, e em que nível."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Cor",
+            "O que quer dizer?"
+          ],
+          "widths": [
+            1,
+            5
+          ],
+          "rows": [
+            [
+              "<c:FCFBFC>Branco</c>",
+              "Sem crit; dano elementar é branco também, um tamanho menor, seguido por ícones de elementos"
+            ],
+            [
+              "<c:55FFFF>Aqua</c>",
+              "Sem crit, mas o alvo tem um escudo (coração amarelo)"
+            ],
+            [
+              "<c:F8FA2E>Amarelo</c>",
+              "CRIT ×M (M = Multiplicador Crítico)"
+            ],
+            [
+              "<c:E8833A>Laranja</c>",
+              "Nível 2 crit × 2M"
+            ],
+            [
+              "<c:E6131E>Red</c>",
+              "Nível 3 crit × 3M"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "O número é o <em>Saúde realmente perdida</em>Se seus números em um escudo são mais baixos que os de um escudo, {lang:entity.kuvalich.kuva_master} Uma placa de hexágono que sobe sobre ela, ou um flash plano através do ponto de impacto, significa sua [[enemies/lich_resistance|Resistências]] Estão cortando seus danos.",
+            "Os níveis de hematócrito mais altos usam um texto maior: o branco é menor, depois o amarelo/azul, depois o laranja, e o vermelho é maior.",
+            {
+              "if": "cfg:kuva_lich.damageDisplay",
+              "text": "Danos de armas não consagradas mostram números brancos também."
+            },
+            {
+              "if": "!cfg:kuva_lich.damageDisplay",
+              "text": "Danos de armas não consagradas não mostram números."
+            },
+            {
+              "if": "!cfg:kuva_lich.mergeDamageNumbers",
+              "text": "Cada hit mostra seu próprio número."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mergeDamageNumbers",
+                "cfg:kuva_lich.mergeDamageWindowMs==0"
+              ],
+              "text": "Cada hit mostra seu próprio número."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Ícones Próximos aos Números"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Ícones de elementos depois de um número de sucesso mostram quais elementos esse hit acionou.",
+            "Um ícone de escudo significa que parte do golpe caiu em um escudo.",
+            "Elementos de destruição (calor, toxina, eletricidade, Slash, gás, explosão) também flutuam seu próprio número branco com o ícone de elemento correspondente.",
+            {
+              "if": "mod:tacz",
+              "text": "Um ícone de adaga marca perda de saúde direta de {lang:item.module.true_bullet}, que mostra em <c:FF55FF>purple</c> por conta própria."
+            },
+            "Um ícone de fita na frente do número marca danos tratados com armas consagradas por criaturas que você domestica, como as empregadas, esses números são mostrados para você também, mas seus números de dano elementar não são."
+          ]
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.mergeDamageNumbers",
+            "cfg:kuva_lich.mergeDamageWindowMs>0"
+          ],
+          "text": "Números Mergulhados"
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.mergeDamageNumbers",
+            "cfg:kuva_lich.mergeDamageWindowMs>0"
+          ],
+          "items": [
+            "Números na mesma multidão em <t>{cfg:kuva_lich.mergeDamageWindowMs} ms</t> se fundem em um, os valores se somam, a cor toma o nível mais alto e os ícones são combinados.",
+            "Os danos elementares só se fundem com números do mesmo elemento <em></em>, nunca em números de sucesso.",
+            {
+              "if": "mod:tacz",
+              "text": "{lang:item.module.true_bullet} números geralmente dobram para o número de sucesso do tiro, que fica roxo se não fosse um crit."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Informações profundas"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Nada mostra quando um golpe é totalmente bloqueado (invulnerabilidade, imunidade, bloqueio de escudo).",
+            "Quando os números ficam muito densos, alguns são deixados de fora, mas danos reais não são afetados."
+          ]
+        }
+      ]
+    }
+  ]
+}

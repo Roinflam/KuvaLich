@@ -37,6 +37,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.nemesis.LichTraits;
 import pers.roinflam.kuvalich.fx.FxId;
@@ -575,8 +576,11 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
 
         this.targetSelector.addGoal(0, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, 16, true, true,
-                entity -> !(entity instanceof Creeper) && !(entity instanceof AbstractKuva)));
+        // 幼体可以还击，但不能在找玩家的间隙主动转去追路过的怪。
+        if (!(this instanceof KuvaLarvlingEntity)) {
+            this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, 16, true, true,
+                    entity -> !(entity instanceof Creeper) && !(entity instanceof AbstractKuva)));
+        }
     }
 
     // ==================== 在场名单（自然生成密度限制用） ====================
@@ -596,14 +600,15 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
     public void setTarget(LivingEntity target) {
         LivingEntity previous = getTarget();
         boolean hadTarget = previous != null && previous.isAlive();
-        boolean hasTarget = target != null && target.isAlive();
-        this.entityData.set(HAS_TARGET, hasTarget);
         super.setTarget(target);
+        // 选敌事件可以被取消或改写，警示和动作只跟实际接受的目标走。
+        LivingEntity current = getTarget();
+        this.entityData.set(HAS_TARGET, current != null && current.isAlive());
 
         // 登场警示：每只一辈子只发一次——第一次以 64 格内的玩家为目标时。
         // 召唤、到场演出生成的实体在生成时就 markAlerted() 了，不会再发
-        if (!level().isClientSide && !arrivalShown && !hadTarget && target instanceof Player
-                && target.distanceToSqr(this) <= ALERT_RANGE * ALERT_RANGE) {
+        if (!level().isClientSide && !arrivalShown && !hadTarget && current instanceof Player
+                && current.distanceToSqr(this) <= ALERT_RANGE * ALERT_RANGE) {
             arrivalShown = true;
             level().broadcastEntityEvent(this, EV_ALERT);
         }

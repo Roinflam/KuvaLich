@@ -1,0 +1,834 @@
+{
+  "id": "warframe",
+  "order": 70,
+  "title": "Warframe",
+  "subtitle": "Восемь всегда включенных слотов и щитов для модов",
+  "icon": "kuvalich:requiem_warframe_table",
+  "entries": [
+    {
+      "id": "warframe_table",
+      "title": "Warframe Арсенал",
+      "icon": "kuvalich:requiem_warframe_table",
+      "summary": "Куда уходят моды Warframe: рецепт и использование",
+      "items": [
+        "kuvalich:requiem_warframe_table"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Ты заслужил эту власть, Тенно, никто тебе её не дарил."
+        },
+        {
+          "type": "p",
+          "text": "<hl>Warframe mods</hl> идут на вас сами, Тенно, и для строительства этого арсенала требуется как минимум две удачные охоты. {item:kuvalich:requiem_warframe_table} - это то место, где вы их устанавливаете. Установленные моды <g>всегда активны</g>; вам не нужно ничего держать или носить броню."
+        },
+        {
+          "type": "p",
+          "text": "Здесь «Warframe» означает вы сами. «Mods» - это карты, которые добавляют статистику, и они бывают двух видов, модов оружия и модов Warframe. Посмотрите на любой другой незнакомый термин в [[start/glossary|Словарь]]."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Название «Арсенал» знакомо Ордису. На корабле «Арсенал» выбраны Warframes и оружие и установлены моды. Warframe — биомеханический боевой костюм, управляемый Tenno, и каждый из них имеет свой внешний вид и способности."
+        },
+        {
+          "type": "h",
+          "text": "Как его построить"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_warframe_table"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>×4</t>"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "<t>×1</t>"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "<t>×1</t>, <w>весь блок потребляется</w>; [[weapons/requiem_evolve|постройте еще один]], если он все еще нужен"
+            ],
+            [
+              "{item:minecraft:obsidian}",
+              "<t>×3</t>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Не ранний игровой процесс",
+          "text": "{item:kuvalich:lich_reliquary} падает только тогда, когда вы выслеживаете свой собственный [[enemies/kuva_master|Лич Кувы]] с успешным [[requiem/decryption|декодирование]], что означает, что все три карты Реквиема и их порядок верны. <t>1</t> за успех.\\n{item:kuvalich:requiem_evolve}, станок для модернизации оружия, также принимает <t>1</t> по собственному рецепту, поэтому нужно как минимум две победы Лича."
+        },
+        {
+          "type": "p",
+          "text": "<dim>Откуда берется каждый материал: [[start/materials]].</dim>"
+        },
+        {
+          "type": "h",
+          "text": "Как его использовать"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Поместите его и щелкните правой кнопкой мыши <t>8</t> Слоты в целом, это ваш Warframe Слоты для модов.",
+            "Перетащите мод в пустой слот, или <t>Shift + Left-click</t> в вашем инвентаре, чтобы отправить его в первый слот, который принимает его.",
+            "Мод <g>вступает в силу в тот момент, когда он идет в</g> и останавливает момент, когда он выходит, не закрывая экран.",
+            "Нажмите <t>Tab</t>, чтобы открыть сторону Warframe [[modules/module_codex|Кодекс модов]].",
+            "Экран также имеет «{lang:kuvalich.warframe_table.ephemera_slot}», который содержит только Эфемеру, см. [[warframe/ephemera]]."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Когда мод не войдет"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<w>Не раскрывается еще</w>. Мод, статистика которого показывает, что ??? должен быть раскрыт первым, так что держите его в своей основной руке и щелкните правой кнопкой мыши; открытый мод падает у ваших ног.",
+            "<w>Только один мод на семью</w>. Vitality, Vitality Prime и Executioner Vitality являются версиями одной семьи, поэтому войти может только одна из них.",
+            "Моды с несвязанными именами также могут иметь одну семью, такую как Athena и Redirection.",
+            "Максимально <t>1</t> [[modules/riven_module|Мод Разлома]] (мод, статистика которого случайна) может быть установлен.",
+            "Моды, которые добавляют <t>loot капельного мультипликатора</t>, исключают друг друга, и так же моды, которые добавляют мультипликатор <t>ore капельного</t>; Моды Riven освобождены от этого правила.",
+            "Пока вы держите мод на курсоре, установлены моды, которые конфликтуют с ним <b>flash red</b>."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Моды живут на вас, а не в блоке",
+          "text": "Все восемь слотов следуют за <em>you</em>. Любой Арсенал, который вы открываете, показывает ваши собственные моды, и любой, кто его открывает, видит свои собственные.\\nСмерть, смена измерения и возвращение из Конца все <g>оставляют их целыми, и они никогда не сбрасывают</g>.Разбивая Арсенал, их тоже не трогают."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Добывайте его с бриллиантом",
+          "text": "Для возвращения Арсенала нужен <em>-алмазный киркас или лучше</em>; любой другой инструмент уничтожает его без капли. Он в два раза жестче обсидиана, так что это занимает некоторое время."
+        }
+      ]
+    },
+    {
+      "id": "ephemera",
+      "title": "Ephemera",
+      "icon": "kuvalich:ephemera",
+      "summary": "Косметические световые эффекты выиграли у Личей",
+      "items": [
+        "kuvalich:ephemera"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<hl>Ephemera</hl> - это слой света, который окружает вас. Он меняет только ваш внешний вид и не влияет на статистику. Он исходит от Личей, которые вы заканчиваете, Тенно, и после оснащения все вокруг могут его увидеть."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.lichEphemeraChance>0",
+          "text": "Как получить один"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.lichEphemeraChance>0",
+          "items": [
+            "У каждого новорожденного Лиха есть <t>{cfg:kuva_lich.lichEphemeraChance|pct}</t> шанс нести эфемеру, решенную при рождении.",
+            {
+              "if": "cfg:kuva_lich.lichEphemeraBackfill",
+              "text": "Лич, родившийся до существования Эфемеры, получает один и тот же ролл, когда вы присоединяетесь к игре."
+            },
+            "Лич с одной из них показывает «Эфемеру: стиль» в [[requiem/lich_archive]] году и носит ее на своем собственном теле.",
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "text": "Когда вы закончите, вы получите его Эфемеру, будь то [[enemies/lich_convert|Обратить]] или победите его. Сначала он идет к [[requiem/pending_items|В ожидании]], а затем добавляется в ваш инвентарь."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.convertEnabled",
+              "text": "Когда вы закончите, вы получите его Эфемеру. Сначала он идет в [[requiem/pending_items|В ожидании]], а затем добавляется в ваш инвентарь."
+            },
+            "Неудачная расшифровка или побег не дают никакой Эфемеры."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Восемнадцать стилей"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Стиль",
+            "Позиция",
+            "Смотри"
+          ],
+          "widths": [
+            2,
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.ephemera.name.halo}",
+              "За головой",
+              "{lang:kuvalich.ephemera.desc.halo}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.placard}",
+              "За головой",
+              "{lang:kuvalich.ephemera.desc.placard}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.torque}",
+              "За головой",
+              "{lang:kuvalich.ephemera.desc.torque}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.horn}",
+              "Плечи и руки",
+              "{lang:kuvalich.ephemera.desc.horn}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.disc}",
+              "Плечи и руки",
+              "{lang:kuvalich.ephemera.desc.disc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.crystal}",
+              "Плечи и руки",
+              "{lang:kuvalich.ephemera.desc.crystal}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.plume}",
+              "Назад",
+              "{lang:kuvalich.ephemera.desc.plume}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.wing}",
+              "Назад",
+              "{lang:kuvalich.ephemera.desc.wing}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.screen}",
+              "Назад",
+              "{lang:kuvalich.ephemera.desc.screen}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.tails}",
+              "Назад",
+              "{lang:kuvalich.ephemera.desc.tails}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.hook}",
+              "Назад",
+              "{lang:kuvalich.ephemera.desc.hook}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.orbit}",
+              "Вокруг тела",
+              "{lang:kuvalich.ephemera.desc.orbit}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.coil}",
+              "Вокруг тела",
+              "{lang:kuvalich.ephemera.desc.coil}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.thorn}",
+              "Вокруг тела",
+              "{lang:kuvalich.ephemera.desc.thorn}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.helix}",
+              "Вокруг тела",
+              "{lang:kuvalich.ephemera.desc.helix}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.vine}",
+              "Вокруг тела",
+              "{lang:kuvalich.ephemera.desc.vine}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.surge}",
+              "Под ногами",
+              "{lang:kuvalich.ephemera.desc.surge}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.vortex}",
+              "Под ногами",
+              "{lang:kuvalich.ephemera.desc.vortex}"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Стиль определяет форму. Элемент следует элементу оружия Лича и устанавливает как цвета по умолчанию, так и форму. Один и тот же стиль принимает разную форму под каждым из семи элементов:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:kuvaweapon.type.fire}: языки пламени, широкие у основания и направленные на кончик, с восходящими угли.",
+            "{lang:kuvaweapon.type.ice}: твердые кристаллы, замедленное движение и медленно падающие ледяные хлопья.",
+            "{lang:kuvaweapon.type.electricity}: зазубренные дуги, которые мерцают и вылетают и бросают искры.",
+            "{lang:kuvaweapon.type.poison}: опускающиеся нити, которые заканчиваются падающими каплями и бассейном на земле.",
+            "{lang:kuvaweapon.type.impact}: световые полосы и ударные кольца, которые пульсируют наружу на ударе и сбрасывают мусор.",
+            "{lang:kuvaweapon.type.magnetic}: дуги замкнутого поля с мелкими частицами, спиралевидными внутрь.",
+            "{lang:kuvaweapon.type.radiation}: тонкие лучи неравномерной длины, тусклые и вспыхивающие, с шестиугольными пятнами на земле."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Каждый стиль остается подавленным, стоя и разворачиваясь бегом, прыжками, качанием и получением ударов."
+        },
+        {
+          "type": "h",
+          "text": "Оснащение и удаление"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Откройте {item:kuvalich:requiem_warframe_table} и найдите «{lang:kuvalich.warframe_table.ephemera_slot}».",
+            "Поместите Эфемеру в него, чтобы оборудовать его. Слот больше ничего не принимает.",
+            "Чтобы разобрать его, вытащите его из слота."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Подобно модам Warframe, слот принадлежит вам, а не блоку. Он не нуждается в броне и остается после смерти, см. [[warframe/warframe_table]]."
+        },
+        {
+          "type": "h",
+          "text": "Корректировка внешнего вида"
+        },
+        {
+          "type": "p",
+          "text": "С помощью Ephemera в слоте нажмите кнопку «{lang:kuvalich.ephemera.tune.button}» рядом с ней, чтобы открыть цветовую панель."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{lang:kuvalich.ephemera.tune.color}",
+              "{lang:kuvalich.ephemera.tune.primary} и {lang:kuvalich.ephemera.tune.secondary}, каждый набор с ползунками оттенка, насыщения и значения или введённый в виде шестнадцатеричного кода"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.presets}",
+              "Семь цветов элементов плюс «{lang:kuvalich.ephemera.tune.preset.kuva}»; нажмите один, чтобы применить его"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient}",
+              "Четыре режима, см. ниже"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.scale}",
+              "<t>0.5×</t> до <t>2×</t>"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.height}",
+              "<t>-0.5</t> - <t>+0.5</t>"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.reset}",
+              "Восстанавливает внешний вид Ephemera по умолчанию"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "{lang:kuvalich.ephemera.tune.gradient}",
+            "Эффект"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.0}",
+              "{lang:kuvalich.ephemera.tune.gradient.0.desc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.1}",
+              "{lang:kuvalich.ephemera.tune.gradient.1.desc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.2}",
+              "{lang:kuvalich.ephemera.tune.gradient.2.desc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.3}",
+              "{lang:kuvalich.ephemera.tune.gradient.3.desc}"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Корректировки остаются с пунктом",
+          "text": "Корректировки хранятся на самой Эфемере. Вынимая ее и возвращая обратно, или передавая кому-то другому, сохраняет внешний вид. Настроенная Эфемера показывает дополнительную линию «{lang:item.kuvalich.ephemera.tuned}» в своем наборе инструментов."
+        },
+        {
+          "type": "h",
+          "text": "отображение"
+        },
+        {
+          "type": "list",
+          "items": [
+            "После того, как вы оснастите его, вы и окружающие вас игроки сможете увидеть его.",
+            "Помимо блоков <t>24</t>, другие игроки видят уменьшенную версию.",
+            "У первого лица части вокруг тела и над головой скрыты, поэтому они не блокируют вид.",
+            "Он тускнеет, когда подкрадывается, и скрыт, когда невидим.",
+            "Ваши собственные настройки клиента могут показывать все из них, уменьшать все из них, показывать только свои или выключать их, и могут ограничивать, сколько их показано и как далеко. Это влияет только на вас."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Тольтеп"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Стиль и элемент",
+            "У тех, кто был взят из инвентаря Creative, нет такой линии.",
+            "Цвета: два образца для первичного и вторичного цвета",
+            "Дополнительная линия «{lang:item.kuvalich.ephemera.tuned}» после корректировки",
+            "Описание стиля как последней строки"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warframe_module",
+      "title": "Как работают мода Warframe",
+      "icon": "kuvalich:warframe_rare_module",
+      "summary": "Всегда включено, как стекаются значения, когда применяется каждая статистика",
+      "items": [
+        "kuvalich:warframe_common_module",
+        "kuvalich:warframe_uncommon_module",
+        "kuvalich:warframe_rare_module",
+        "kuvalich:warframe_prime_module"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Эти восемь слотов никогда не простаивают, Тенно. Моды, установленные в [[warframe/warframe_table|Warframe Арсенал]], <g>активны в любое время</g>, независимо от того, сражаетесь ли вы, добываете или путешествуете, даже с пустыми руками, и броня не требуется."
+        },
+        {
+          "type": "p",
+          "text": "Последняя строка наконечника Warframe гласит «{lang:kuvaweapon.warframe_type.tooltip}»; мод оружия — «{lang:kuvaweapon.item_type.tooltip}». Ни один из них не подходит для слотов другого."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:warframe_common_module",
+            "kuvalich:warframe_uncommon_module",
+            "kuvalich:warframe_rare_module",
+            "kuvalich:warframe_prime_module",
+            "kuvalich:warframe_riven_module"
+          ],
+          "caption": "Пять уровней мода Warframe, или раритеты; см. [[modules/module_rarity]]"
+        },
+        {
+          "type": "h",
+          "text": "Откуда они берутся и откуда берутся"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.moduleWeaponRatio<100",
+              "text": "Капли от [[world/requiem_ore|Руда Реквиема]], [[enemies/kuva_slave|Рабы Кувы]] и [[enemies/kuva_master|Лич Кувы]] босса могут включать в себя моды; <t>{cfg:kuva_lich.moduleWeaponRatio|mul:-1|add:100|pctv}</t> из них являются модами Warframe, остальные - модами оружия."
+            },
+            {
+              "if": "!cfg:kuva_lich.moduleWeaponRatio<100",
+              "text": "Моды, сброшенные на [[world/requiem_ore|Руда Реквиема]], [[enemies/kuva_slave|Рабы Кувы]] и [[enemies/kuva_master|Лич Кувы]] босса, являются модами оружия; Моды Warframe никогда не сбрасываются с них."
+            },
+            {
+              "if": "cfg:kuva_lich.enableWarframeModuleRecast",
+              "text": "Поместите три запасных мода Warframe в [[weapons/requiem_recast|Перековка Реквиема]], чтобы объединить их в один."
+            },
+            "Один мод Warframe, размещенный в [[weapons/requiem_recast|Перековка Реквиема]], разбит на {item:kuvalich:endo}."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Моды в Системе Происхождения отсортированы строго по тому, что им подходит, правилом Ордиса скорее восхищается.Варфрейм Моды идут только на Варфреймах, а винтовка, дробовик, ближний и другое оружие Моды только на собственном виде оружия."
+        },
+        {
+          "type": "h",
+          "text": "Как ценности складываются"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "Реальное значение каждого мода = его значение максимального уровня × текущий уровень ÷ <t>{cfg:kuva_lich.moduleMaxLevel}</t>.Набор инструментов уже показывает скорректированное число, а выравнивание использует {item:kuvalich:endo}; см. [[modules/module_level]]."
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "Моды не имеют уровней, поэтому каждый мод работает в полную силу."
+            },
+            "Тот же показатель в восьми модах составляет <em>added up</em>, а отрицательные значения отменяют положительные.",
+            "Исключения: {lang:kuvaweapon.warframe_attribute_type.fireProtection}, {lang:kuvaweapon.warframe_attribute_type.electricProtection}, {lang:kuvaweapon.warframe_attribute_type.homologousProtection}, {lang:kuvaweapon.warframe_attribute_type.fallProtection} и {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay} <em>multiply</em>, а сопротивление от стопок убийств умножается сверху."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "60% {lang:kuvaweapon.warframe_attribute_type.fireProtection} на мод + 50% от стеков → вы берете 40% × 50% = 20% (не 110% иммунитета)"
+        },
+        {
+          "type": "h",
+          "text": "Пять характеристик, которые становятся атрибутами ванили"
+        },
+        {
+          "type": "p",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.health}, {lang:kuvaweapon.warframe_attribute_type.armor}, {lang:kuvaweapon.warframe_attribute_type.sprintSpeed}, {lang:kuvaweapon.warframe_attribute_type.knockbackResistance} и {lang:kuvaweapon.warframe_attribute_type.reachDistance} преобразуются в ванильные атрибуты, обновляются каждые <t>0,25</t> с."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Остатки выпадают",
+          "text": "Эти пять считают в целом <t>10%</t> шагов, <w>округлил вниз</w>: +25% действительно +20%, и все ниже +10% ничего не делает. Отрицательные значения подсчитывают в шагах тоже, и {lang:kuvaweapon.warframe_attribute_type.health} никогда не идет ниже -90%."
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:kuvaweapon.warframe_attribute_type.armor} весит броню и броню, у вас <em>уже есть</em>; без брони и без другого источника брони любой процент по-прежнему равен 0.",
+            "{lang:kuvaweapon.warframe_attribute_type.sprintSpeed} увеличивает скорость движения, поэтому ходьба также становится быстрее.",
+            "{lang:kuvaweapon.warframe_attribute_type.reachDistance} только расширяет, насколько далеко вы можете достичь блоков, а не вашей атаки."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Другие статистические данные"
+        },
+        {
+          "type": "p",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.fireProtection}, {lang:kuvaweapon.warframe_attribute_type.electricProtection}, {lang:kuvaweapon.warframe_attribute_type.homologousProtection} и {lang:kuvaweapon.warframe_attribute_type.fallProtection} вырезают часть каждого удара, которая достигает вашего <em>health</em> на процент."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Статус",
+            "Эффект"
+          ],
+          "widths": [
+            2,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.shield}, {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate}, {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay}",
+              "Применяется каждую секунду; см. [[warframe/shield]]"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.responseRate}",
+              "Все исцеление × (1 + значение); в общей сложности -100% или ниже вы <b>не можете исцелиться вообще</b>"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.diggingSpeed}",
+              "Скорость майнинга × (1 + значение); в общей сложности на -100% или ниже вы <b>не можете разбить любой блок</b>"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.jumpBoost}",
+              "Скорость прыжка × √(1 + значение)"
+            ],
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}",
+                "Животные и монстры, которых вы убиваете, сбрасывают больше при эффективности <t>{cfg:kuva_lich.itemDropEffectMultiplier|pctv}</t>"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier"
+              ],
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.oreDropMultiplier}",
+                "Руды, которые вы добываете, см. [[world/ore_drop_multiplier]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Статистика Kill-Stack"
+        },
+        {
+          "type": "p",
+          "text": "Статистика, в названии которой говорится \"Охваченный убийством\" - это <hl>kill stacks</hl>. Чем больше вы убиваете, тем больше бонус, и он исчезает, как только вы прекращаете убивать; см. [[combat/kill_stack]]. Чтобы сохранить их, продолжайте убивать."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Каждый смертельный удар, который вы наносите, ближний или дальний, дает каждому убийственному стеку <t>+ 1</t> стек, вплоть до его собственной шапки; шапки находятся в [[reference/warframe_attr_killstack]].",
+            "Бонус = значение на стек × текущие стека.",
+            "После вашего последнего убийства вы теряете <t>1</t> стека каждые <t>{cfg:kuva_lich.warframeStackDecayTicks|sec}</t>; вырубка очищает их."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Если окончательный удар вызван повреждением [[combat/elements|элемент]], таким как сжигание, повреждение токсином или слэшем с течением времени или дополнительное повреждение электрическим или взрывным устройством, вы не получите стеков Warframe.",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "text": "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier} никогда не умножает снаряжение и инструменты с долговечностью, а стройности, штампы, фантомы и тому подобное не считаются монстрами, поэтому они не получают бонуса."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "Освященные предметы в подручных, бронированных слотах и слотах Curios, те, которые могут удерживать модификатор, придают <em>модификатор оружия</em> вашей основной руке. Это отдельная система от модов Warframe; см. [[modules/multi_slot]]."
+            },
+            "Ограничения на значения модов применяются и к модам Warframe; см. [[modules/module_limits]].",
+            "Для получения информации о состоянии дел см. [[reference/warframe_attr_survival]], [[reference/warframe_attr_resist]], [[reference/warframe_attr_mobility]] и [[reference/warframe_attr_killstack]]."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shield",
+      "title": "Щиты",
+      "icon": "kuvalich:warframe_uncommon_module",
+      "summary": "Щиты желтого сердца: колпачок, подзарядка, задержка, подводные камни",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Твой <hl>shield</hl> - это ванильное <t>yellow Hearts</t> (поглощение). Когда тебя бьют, броня сначала уменьшает повреждение, затем желтые сердца впитывают его, и только то, что осталось, поражает твое здоровье."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Пока ваш [[warframe/warframe_module|Моды варфрейма]] дает общее количество {lang:kuvaweapon.warframe_attribute_type.shield} выше 0, ваши желтые сердца медленно пополняются до крышки самостоятельно. Не позволяйте им высохнуть, Тенно; после того, как они опустеют, они ждут три раза дольше, прежде чем подзарядиться."
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!cfg:kuva_lich.shieldCapMultiplier",
+          "title": "Потенциал щита обратный",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.shield} не дает вам желтых сердец вообще. Пока у вас есть, желтые сердца из других источников, таких как золотые яблоки, тоже протираются; они длятся только некоторое время после того, как вы получите удар или ударите что-то."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Щитная шапка"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Шапка щита = максимальное здоровье × {lang:kuvaweapon.warframe_attribute_type.shield} × {cfg:kuva_lich.shieldCapMultiplier}"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "rows": [
+            [
+              "20 здоровья, {lang:kuvaweapon.warframe_attribute_type.shield} +100%",
+              "Cap <t>{cfg:kuva_lich.shieldCapMultiplier|mul:20|round:2}</t> points = <t>{cfg:kuva_lich.shieldCapMultiplier|mul:10|round:2}</t> желтые сердца"
+            ],
+            [
+              "То же самое +100%, 40 здоровья",
+              "Капсула <t>{cfg:kuva_lich.shieldCapMultiplier|mul:40|round:2}</t> точка"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Здоровье Макса является одним из факторов, поэтому укладка {lang:kuvaweapon.warframe_attribute_type.health} поднимает ваш щитовой колпачок."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Когда начинается подзарядка"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Щиты не перезаряжаются все время.После того, как вы <em>берете повреждение</em> или <em>хите что-то</em>, есть ожидание, прежде чем они начнут."
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "header": [
+            "Положение",
+            "Результат"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "Тебя ударили или ударили что-то, желтые сердца остались",
+              "Подождите <t>10 s</t> × коэффициент задержки, затем начните подзарядку"
+            ],
+            [
+              "Желтые сердца <b>empty</b> после этого удара",
+              "Ожидание <b>×3</b> (база <t>30 s</t>)"
+            ],
+            [
+              "Как только ожидание закончится",
+              "Каждую секунду: шапка × <t>1%</t> × (1 + {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate})"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "items": [
+            "Без {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate} пустой до полного занимает <t>100 s</t>; с +100% это занимает <t>50 s</t>.",
+            "Коэффициент задержки = продукт (1 + {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay}) по модам; отрицательные значения сокращают время ожидания.",
+            "Убийственные стеки также могут питать щиты, как объясняет [[combat/kill_stack]]. {lang:kuvaweapon.warframe_attribute_type.shield} стеки до <t>{cfg:kuva_lich.maxStacksShield}</t> раз, {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate} до <t>{cfg:kuva_lich.maxStacksShieldRecoveryRate}</t> и {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay} до <t>{cfg:kuva_lich.maxStacksShieldRecoveryDelay}</t>."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "title": "Удары по вещам также сбрасывают ожидание",
+          "text": "Щиты едва перезаряжаются, пока вы продолжаете сражаться, и возвращаются только после того, как вы остановитесь.\\nКак только ваши желтые сердца опустеют, каждый удар, который вы делаете или приземляетесь, перезапускает тройное ожидание, <t>30 s</t> у основания. Когда они высохнут, пройдите некоторое расстояние и позвольте им вернуться, прежде чем вы начнете сражаться."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Записи показывают, что Warframe щиты там также получают повреждения до здоровья и перезаряжаются самостоятельно после короткого времени без попадания; если они полностью истощены, ожидание перед подзарядкой дольше. Ordis был бы <x>Разберитесь - болт от BOLT-</x> Прости за взрыв."
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Сначала блокируются щиты, а затем применяются сопротивления, поэтому {lang:kuvaweapon.warframe_attribute_type.fireProtection} и т.п. уменьшают только ту часть, которая попадает к вашему здоровью.",
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "Ожидание округляется до целых секунд. Значения мод несут крошечную дополнительную фракцию (инструмент -30% на самом деле -30,01%), поэтому -30% дает <t>6</t> с, а не 7."
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "В то время как у вас есть {lang:kuvaweapon.warframe_attribute_type.shield}, желтые сердечки над крышкой, такие как те, что от заколдованного золотого яблока, подстрижены к крышке, когда вы не находитесь в ожидании."
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "После повторного размножения желтые сердца начинаются с 0. Убойный удар обычно уже начал тройное ожидание, которое должно закончиться до того, как они перезарядятся; время на экране смерти не учитывается."
+            },
+            "{lang:kuvaweapon.warframe_attribute_type.fixedShield} не появляется ни на одном из встроенных модов, только на дополнительных пользовательских модах. При наличии колпачка именно столько точек вместо того, чтобы основываться на {lang:kuvaweapon.warframe_attribute_type.shield}."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Если кто-то ударит вас, например, другой игрок, держит освященное оружие, которое может держать модов, некоторые элементы действуют по-разному против желтых сердец, как указано ниже. [[combat/element_status]]."
+        },
+        {
+          "type": "table",
+          "header": [
+            "элемент",
+            "Против желтого сердца"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "<b>Токсин</b>",
+              "Повреждения со временем идут вокруг них прямо к здоровью"
+            ],
+            [
+              "<b>Разрез</b>",
+              "Повреждение со временем всегда напрямую влияет на здоровье"
+            ],
+            [
+              "<b>Магнит</b>",
+              "Под магнитным статусом вы получаете больше повреждений, пока они у вас есть"
+            ],
+            [
+              "<b>Взрыв</b>",
+              "Сделки <t>3</t> раз больше с целью, чем с одной без них"
+            ],
+            [
+              "<g>Электрический</g>, <g>Газ</g>",
+              "Половину повреждений мишеней с ними"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curios",
+      "title": "Слоты Curios",
+      "icon": "kuvalich:item_rare_module",
+      "summary": "Освященные безделушки придают моду на оружие вашей главной руке",
+      "if": [
+        "mod:curios",
+        "cfg:kuva_lich.enableCuriosModule",
+        "cfg:kuva_lich.curiosEffectMultiplier>0"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<em>освященный элемент</em>, то есть тот, который может содержать модификатор, придает модификатор <hl>оружия</hl> вашему основному оружию с меньшей скоростью, когда вы носите его в слоте Curios."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Не то же самое, что модификатор Warframe",
+          "text": "Моды Warframe используются только в {item:kuvalich:requiem_warframe_table} и никогда не нуждаются в слоте Curios."
+        },
+        {
+          "type": "h",
+          "text": "Заказы"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Выберите предмет, который можно носить в слоте Curios. Мод Kuva Lich не добавляет собственных безделушек, поэтому используйте кольцо, ожерелье или аналогичное из другого мода.",
+            "Поместите его, как единый элемент, в {item:kuvalich:requiem_evolve} с {item:kuvalich:riven_sliver} до <hl>, освятите</hl>.",
+            "Установите на него модификатор оружия в {item:kuvalich:requiem_weapon_table}.",
+            "С тех пор, когда ваша главная рука держит <em>освященное оружие</em>, эти цифры добавляются к нему по формуле ниже."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "Статуя из безделушки = значение модов оружия × {cfg:kuva_lich.curiosEffectMultiplier|pctv} × собственный безделушка {lang:kuvalich.attr.short.damage}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Каждый освященный предмет, который вы носите, считается, каждый разработан отдельно.",
+            {
+              "if": "cfg:kuva_lich.curiosModuleMaxSlots<999",
+              "text": "Только первые слоты <t>{cfg:kuva_lich.curiosModuleMaxSlots}</t> Curios считаются; безделушки в более поздних слотах нет."
+            },
+            "{lang:kuvalich.attr.short.damage} безделушка, свернутая при освящении, тоже является фактором, поэтому 150% считается × 1,5, а 60% оставляет только 60%. Перезагрузите его с [[weapons/forma|Forma]], если вам это не нравится.",
+            "<w>Если ваша главная рука не освященное оружие, безделушки ничего не дают.</w>",
+            "Панель вашего основного оружия включает в себя бонусы за безделушки. <dim>Панель может не совпадать точно; фактический ущерб - это то, что считается.</dim>"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Слоты для рук и брони следуют одним и тем же правилам с разной скоростью; см. [[modules/multi_slot]]."
+        }
+      ]
+    }
+  ]
+}

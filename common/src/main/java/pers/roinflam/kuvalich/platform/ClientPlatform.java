@@ -68,6 +68,11 @@ public interface ClientPlatform {
      */
     int drainPresses(KeyMapping key);
 
+    /** 物理按下事件到达时，先收下分给这个绑定的点击，保留加载器对组合键的优先级。 */
+    default boolean claimPress(KeyMapping key) {
+        return drainPresses(key) > 0;
+    }
+
     /**
      * 伤害数字渲染接到客户端 tick 末尾和「粒子画完」那一刻。第一次用到伤害数字时调一次，再调抛异常。
      * Forge 上是在这一刻往 Forge 总线挂监听，不进自带总线。

@@ -1,0 +1,1593 @@
+{
+  "id": "reference",
+  "order": 100,
+  "title": "관련 기사",
+  "subtitle": "모든 속성은 어떻게 작동하고 스택",
+  "icon": "kuvalich:item_riven_module",
+  "entries": [
+    {
+      "id": "attr_rules",
+      "title": "일반 규칙",
+      "icon": "kuvalich:item_riven_module",
+      "summary": "첫 번째 읽기 : 용어 및 스택 규칙",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "당신이 전에, 연산자, Orbiter의 마스터 아카이브, Ordis의 자신의 손에있는 모든 열, 그래서 그들을 닫고 싶어 하나 열심히 원."
+        },
+        {
+          "type": "p",
+          "text": "<hl>Mods</hl>는 업그레이드 카드입니다. 무기 모드는 무기와 전쟁 모드에 이동하여 자신의 몸에 이동하고 카드의 각 보너스 라인은 <hl>attribute</hl>입니다. 이 장은 빠른 구경을 목적으로 모든 속성을 나열합니다."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "의 값",
+              "카드에 적힌 백분율입니다. 계산식에서는 +30%를 <t>0.3</t>으로 표기합니다"
+            ],
+            [
+              "같은 속성",
+              "하나의 무기 또는 하나에 모든 mod에서 동일한 속성 Warframe loadout는 입니다 <g>그대로 합산</g>, 그 후에 한 번 적용하십시오"
+            ],
+            [
+              "Negative 속성",
+              "[[start/glossary|리벤 모드]], 그 속성은 임의이며, 전체에서 빼는 부정적인 값을 수행 할 수 있습니다; 역방향의 부정적인 총 작품"
+            ],
+            [
+              "카드 당 Multiplied",
+              "네, Warframe 저항 및 {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay} 카드로 예외와 곱 카드입니다; 그들의 항목을 참조하십시오"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Mod 순위",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "최대 등급의 모드는 <t>current 등급 ÷ {cfg:kuva_lich.moduleMaxLevel}</t> 속성의. 카드의 숫자는 이미 확장되어 있으므로 당신이 얻는 것이 무엇인지 알 수 있습니다. 순위를 위해 [[modules/module_level]]을 참조하십시오."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "카드 값",
+          "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "모든 mod는 카드에 인쇄 된 전체 값에 적용됩니다."
+        },
+        {
+          "type": "h",
+          "text": "10% 단위로만 적용되는 능력치"
+        },
+        {
+          "type": "p",
+          "text": "이 능력치는 <w>10% 단위로만 적용</w>되며 나머지는 버립니다. 25%는 20%로 계산되고 9%는 효과가 없습니다. 모드를 조합할 때 단위를 맞춰 보세요. 오디스는 원래 딱 떨어지는 숫자를 좋아하니까요."
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:item.module.attackSpeed}",
+            "{lang:item.module.attackRange}의 5% 도달만 추가하는 각 단계",
+            "{lang:kuvaweapon.warframe_attribute_type.health}",
+            "{lang:kuvaweapon.warframe_attribute_type.armor}",
+            "{lang:kuvaweapon.warframe_attribute_type.sprintSpeed}",
+            "{lang:kuvaweapon.warframe_attribute_type.knockbackResistance}",
+            "{lang:kuvaweapon.warframe_attribute_type.reachDistance}"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "카드의 숫자는 혼자 카드, 무기 패널은 무기의 속성의 모든 보여줍니다 (읽는 방법 [[weapons/weapon_panel]] 참조).",
+            {
+              "if": "cfg:modules.attributeValueRanges",
+              "text": "일부 속성은 최소 카드와 최대 카드가 있습니다. 값은 제한으로 클램핑되며 카드의 수는이 표시되지 않습니다 ([[modules/module_limits]])."
+            },
+            {
+              "if": "cfg:modules.attributeTotalCaps",
+              "text": "일부 속성은 결합 된 합계에 모자를 가지고 있으며 위의 것은 손실됩니다 ([[modules/module_limits]])."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "[[modules/multi_slot|이 슬롯의 모델]]",
+            "당신의 주요 무기에 추가"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule",
+                "cfg:kuva_lich.offhandEffectMultiplier"
+              ],
+              "cells": [
+                "기타 제품",
+                "{cfg:kuva_lich.offhandEffectMultiplier|pctv} × 그 패널 {lang:item.module.damage}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableHelmetModule",
+                "cfg:kuva_lich.armorEffectMultiplier"
+              ],
+              "cells": [
+                "릴륨",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} × 그 패널 {lang:item.module.damage}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableChestplateModule",
+                "cfg:kuva_lich.armorEffectMultiplier"
+              ],
+              "cells": [
+                "화학제품",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} × 그 패널 {lang:item.module.damage}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableLeggingsModule",
+                "cfg:kuva_lich.armorEffectMultiplier"
+              ],
+              "cells": [
+                "관련 상품",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} × 그 패널 {lang:item.module.damage}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableBootsModule",
+                "cfg:kuva_lich.armorEffectMultiplier"
+              ],
+              "cells": [
+                "뚱 베어",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} × 그 패널 {lang:item.module.damage}"
+              ]
+            },
+            {
+              "if": [
+                "mod:curios",
+                "cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.curiosEffectMultiplier"
+              ],
+              "cells": [
+                "Curios 슬롯",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv} × 그 패널 {lang:item.module.damage}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weapon_attr_damage",
+      "title": "무기 · 손상",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "Melee, 범위, 마법과 금지 손상",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "모든 계정의 Ordis 유지,이 종류의 가장 쉬운입니다. 이 속성은 당신이 공격하는 방법 (melee, ranged, magic) 또는 생물의 한 종류에 의해 직접 손상을 추가, 금지라고합니다."
+        },
+        {
+          "type": "p",
+          "text": "첫 번째 몇 가지 모두 하나에 이동 <hl>damage 풀</hl>, 그들은 추가하고 함께 타격을 밀어. 한 melee 또는 범위, 결코 둘 다로 히트 수."
+        },
+        {
+          "type": "table",
+          "header": [
+            "팟캐스트",
+            "적용할 때",
+            "어떻게 작동하나요?"
+          ],
+          "widths": [
+            3,
+            5,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:item.module.meleeDamage}",
+              "Melee: 당신은 표적을 스스로 명중합니다 (swings, 청소)",
+              "풀에 추가"
+            ],
+            [
+              "{lang:item.module.remoteDamage}",
+              "범위: 당신이 불을 붙은 무언가 (꽃, 투사, 탄알)",
+              "풀에 추가"
+            ],
+            [
+              "{lang:item.module.arrowDamage}",
+              "범위, 그리고 히트는 정상 또는 찢어진 화살표입니다",
+              "Ranged 손상과 함께 풀에 추가"
+            ],
+            [
+              "{lang:item.module.projectileDamage}",
+              "범위, 그리고 히트는 다른 투사성: 스노우볼, 스펙트럼 화살표, 삼체, 총알",
+              "Ranged 손상과 함께 풀에 추가"
+            ],
+            [
+              "{lang:item.module.magicDamage}",
+              "마법의 손상으로 히트 수",
+              "<g>Also</g> 풀에 추가, melee의 상단에 / 범위"
+            ],
+            [
+              "{lang:item.module.baseDamageWhenNotCriticalStrike}",
+              "히트는 crit하지 않았다",
+              "으로 추가, <w>not</w> 패널베이스 손상에 의해 멀티 곱; melee에 충전에 의해 스케일"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "일단 위기 기회는 100 % 이상의 모든 충돌 위기가됩니다, 그래서 {lang:item.module.baseDamageWhenNotCriticalStrike} 다시 적용하지 않습니다."
+        },
+        {
+          "type": "h",
+          "text": "Bane 속성"
+        },
+        {
+          "type": "p",
+          "text": "bane 속성은 대상의 한 종류에 대한 손상을 추가하고 \"통제\"라고도합니다. 그것은 자체 승수, <t>× (1 + 값)</t>이며 물리적 및 원소 부품 모두에 적용됩니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "팟캐스트",
+            "의 특징"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            [
+              "{lang:item.module.bane_of_undefined}",
+              "“Unknown”, 대부분의 mobs를 커버하는 바닐라 기본 유형"
+            ],
+            [
+              "{lang:item.module.bane_of_undead}",
+              "zombies, skeletons 및 withers와 같은 언데드"
+            ],
+            [
+              "{lang:item.module.bane_of_arthropod}",
+              "거미, 은붕어 및 꿀벌과 같은 Arthropods"
+            ],
+            [
+              "{lang:item.module.bane_of_illager}",
+              "일 래커; <dim>water mobs는 또한 이 그룹으로 떨어졌다</dim>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "운영자, 기원 시스템은 Grineer의 Bane과 같은 \"+X % 손상\"모드의 동일한 종류가 있습니다. 사실이 Grineer, Corpus 및 기타; 여기에 그들은 이미이 세계 생물의 종류가되었습니다."
+        },
+        {
+          "type": "h",
+          "text": "수학"
+        },
+        {
+          "type": "formula",
+          "text": "물리적 = 익지않는 손상 × (1 + 수영장) × 패널 기본 손상 × 책임 × 반대로 × 금지"
+        },
+        {
+          "type": "formula",
+          "text": "요소 = 원료 손상 × 요소 총 × 패널 기본 손상 × 책임 × 금지 (크리치 없음)"
+        },
+        {
+          "type": "p",
+          "text": "이 수식에서, <t>charge</t>는 그네가 얼마나 멀리 충전 된지에 의해 melee를 확장합니다. 1로 가득 찬 충전 수만, 그래서 일찍 비용을 많이 스윙; 범위는 항상 1."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "100% 미만의 패널 기본 손상",
+          "text": "무기 정보에서 {lang:item.module.damage} 수치가 100% 미만이면 <w>제곱</w>하여 계산합니다. 80%는 실제로 64%, 50%는 25%입니다."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "공격자는 손상, 주름, 요소 및 실행과 같은 공격에 대해 해결되며 <em>main Hand</em>의 모드를 보유 할 수있는 무기가 필요합니다. 그렇지 않으면 적용되지 않습니다.",
+            "당신의 주요 손에 있는 무엇이든은 배열된 파열 사용 <w>히트 땅 때</w>, 그래서 당신이 무기를 교환하는 경우 화살표 비행에, 새로운 무기의 속성이 사용됩니다.",
+            "[[start/glossary|리벤 모드]]에 부정적인 손상 속성은 풀에서 빼앗습니다. 최악의 히트 거래 0 손상, 결코 부정적인."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "전체 계산 주문 및 마술 손상이 감지되는 방법, [[combat/damage]]을 참조하십시오; 금지를 위해, [[combat/bane]]를 참조하십시오."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "mod:tacz",
+            "module:chambered"
+          ],
+          "text": "{lang:item.module.first_bullet_damage}, {lang:item.module.gun_damage} 및 {lang:item.module.headshot_damage} 총에서만 작동 ([[tacz/tacz_gun_attributes]])."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "mod:tacz",
+            "!module:chambered"
+          ],
+          "text": "{lang:item.module.gun_damage} 및 {lang:item.module.headshot_damage} 총에서만 작동합니다 ([[tacz/tacz_gun_attributes]])."
+        }
+      ]
+    },
+    {
+      "id": "weapon_attr_crit",
+      "title": "무기 · 긴요",
+      "icon": "kuvalich:gram_prime",
+      "summary": "Crit 기회, crit 멀티 플라이어, 층",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "오퍼레이터, 치명타가 발생하면 피해량이 배율만큼 증가합니다. 이 능력치들은 치명타 확률과 치명타 배율을 높여 줍니다."
+        },
+        {
+          "type": "p",
+          "text": "패널의 {lang:item.module.criticalStrikeProbability} 및 {lang:item.module.criticalStrikeMultiplier} 모두는 무기의 자신의 기본 값 × (1 + 속성)과 동일합니다. Melee와 범위있는 사용은 별도의 속성을 사용합니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "팟캐스트",
+            "(주)",
+            "어떻게 작동하나요?"
+          ],
+          "widths": [
+            4,
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeProbability}",
+              "Melee crits 더 자주",
+              "기본 위기 확률 × (1 + 값)"
+            ],
+            [
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeMultiplier}",
+              "Melee crits 타격 harder",
+              "기본 핏 멀티 플라이어 × (1 + 값)"
+            ],
+            [
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}",
+              "더 자주 묻는 질문",
+              "기본 위기 확률 × (1 + 값)"
+            ],
+            [
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}",
+              "Ranged crits 타격 더 열심히",
+              "기본 핏 멀티 플라이어 × (1 + 값)"
+            ],
+            [
+              "{lang:item.module.dashMeleeCriticalStrikeProbability}",
+              "Melee crits 더 자주 동안 sprinting",
+              "sprinting 동안, <g>added</g> to melee crit 기회 전에 곱하기"
+            ],
+            [
+              "{lang:item.module.killStackMeleeCriticalMultiplier} ([[reference/weapon_attr_killstack|쌓아 버릴]])",
+              "Melee crits hit harder 와 모든 kill",
+              "<w>Separate 승압기</w>, × (1 + 값 × 스택)"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Crit 티어"
+        },
+        {
+          "type": "p",
+          "text": "크리트 확률은 100 % 이상 갈 수 있습니다. 모든 히트 곡을 붙여서 여분은 더 높은 계층에 도달 할 수있는 기회입니다."
+        },
+        {
+          "type": "table",
+          "if": "!cfg:kuva_lich.enableDamageNumbers",
+          "header": [
+            "최종 위기 기회",
+            "결과"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "100% 이하",
+              "롤스에 크릿, × crit 멀티 플라이어"
+            ],
+            [
+              "100% ~ 200%",
+              "항상 치명타가 발생합니다. 100% 초과분이 2단계 치명타 확률이 되며, 피해는 × 치명타 배율 × 2입니다"
+            ],
+            [
+              "200% ~ 300%",
+              "최소 2단계 치명타가 발생합니다. 200% 초과분이 3단계 치명타 확률이 되며, 피해는 × 치명타 배율 × 3입니다"
+            ],
+            [
+              "300% 이상",
+              "항상 tier 3; <w>anything 더 높은 제공 아무것도 extra</w>"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.enableDamageNumbers",
+          "header": [
+            "최종 위기 기회",
+            "결과",
+            "번호 색깔"
+          ],
+          "widths": [
+            2,
+            5,
+            2
+          ],
+          "rows": [
+            [
+              "100% 이하",
+              "롤스에 크릿, × crit 멀티 플라이어",
+              "<c:F8FA2E>노란색</c>"
+            ],
+            [
+              "100% ~ 200%",
+              "항상 치명타가 발생합니다. 100% 초과분이 2단계 치명타 확률이 되며, 피해는 × 치명타 배율 × 2입니다",
+              "<c:F8FA2E>황색</c> / <c:E8833A>오렌지</c>"
+            ],
+            [
+              "200% ~ 300%",
+              "최소 2단계 치명타가 발생합니다. 200% 초과분이 3단계 치명타 확률이 되며, 피해는 × 치명타 배율 × 3입니다",
+              "<c:E8833A>오렌지</c> / <c:E6131E>레드</c>"
+            ],
+            [
+              "300% 이상",
+              "항상 tier 3; <w>anything 더 높은 제공 아무것도 extra</w>",
+              "<c:E6131E>레드</c>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableDamageNumbers",
+          "text": "각 층에는 자체 번호 색상 (테이블 참조)이 있습니다. 비 크리켓은 흰색 번호를 보여줍니다, 또는 <c:55FFFF>aqua</c> 대상이 방패가있는 경우."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "그곳에서도 치명타 확률이 100%를 넘으면 더 높은 단계의 치명타가 발생합니다. 텐노는 피해 수치의 색에 따라 노란색, 주황색, 빨간색 치명타라고 부릅니다. 단순하지만 기억하기 쉽죠."
+        },
+        {
+          "type": "h",
+          "text": "더 보기"
+        },
+        {
+          "type": "list",
+          "items": [
+            "당신의 melee 공격의 앞에 스윙 완전히 충전 된 스케일은 책임에 의해 아래로 충돌 확률, 그래서 절반은 절반 기회를 의미. 손상은 더 열심히 떨어지고, 반 충전 스윙은 전체 충전 히트의 <w>about에 대한 다섯 번째</w> ([[reference/weapon_attr_damage]])를 참조합니다.",
+            "Crits는 <hl>physical part</hl>를 곱합니다; 성분 손상은 예정된 주름 승수를 무시합니다.",
+            "확률이 100 %를 초과하면 {lang:item.module.baseDamageWhenNotCriticalStrike}은 트리거 할 수 없습니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "mod:tacz",
+            "cfg:kuva_lich.enableDamageNumbers"
+          ],
+          "text": "TACZ 총알은 두 부분에서 손상을 거래 할 때, 주름은 의도하고, 상태 procs 및 실행이 각 부분에 대해 압연됩니다. 손상 번호가 표시된 방법을 위해 [[combat/damage_numbers]]을 참조하십시오."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "mod:tacz",
+            "!cfg:kuva_lich.enableDamageNumbers"
+          ],
+          "text": "TACZ 총알은 두 부분에서 손상을 거래 할 때, 주름은 의도하고, 상태 procs 및 실행이 각 부분에 대해 압연됩니다."
+        },
+        {
+          "type": "p",
+          "text": "예를 들어 더 자세한 내용은 [[combat/crit]]을 참조하십시오."
+        }
+      ]
+    },
+    {
+      "id": "weapon_attr_utility",
+      "title": "무기 · 실용",
+      "icon": "kuvalich:item_uncommon_module",
+      "summary": "속도, 범위, 화재율, 멀티샷, 상태",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "이 속성은 직접 손상을 추가하지 않습니다, 그래서 Ordis는 자신의 클래스에서 파일을. 그들은 당신이 빨리 공격, 멀리 도달, 한 번에 더 화살표를 불, 인근 생물을 명중, 또는 proc는 더 자주 상태를."
+        },
+        {
+          "type": "p",
+          "text": "A <hl>proc</hl>는 표적에 점화하거나 얼기와 같은 원소 상태를 두는 히트의 기회입니다. 모든 상태를 위해 [[combat/element_status]]을 참조하십시오."
+        },
+        {
+          "type": "table",
+          "header": [
+            "팟캐스트",
+            "(주)",
+            "어떻게 작동하나요?"
+          ],
+          "widths": [
+            3,
+            4,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:item.module.attackSpeed}",
+              "스윙 더 빠른",
+              "각 가득 차있는 10% → 공격 속도 +10%"
+            ],
+            [
+              "{lang:item.module.attackRange}",
+              "Melee는 farther에 도달하고, 청소는 더 넓은 것 얻습니다",
+              "각 전체 10% → 도달 +5%"
+            ],
+            [
+              "{lang:item.module.dashAttackRange}",
+              "Melee는 훨씬 멀리에 도달하면서 sprinting",
+              "sprinting 동안 공격 범위에 추가"
+            ],
+            [
+              "{lang:item.module.firing_rate}",
+              "활을 그리고 더 빨리 충전",
+              "<w>보와 crossbows</w>에 두 배; 수학은 끝에서 입니다"
+            ],
+            [
+              "{lang:item.module.multishot}",
+              "Bows 화재 여분의 화살",
+              "정수는 항상 여분을 불립니다; 분수는 더 많은 것을 위한 기회입니다"
+            ],
+            [
+              "{lang:item.module.triggerChance}",
+              "Proc 상태 더 자주",
+              "기본 상태 확률 × (1 + 값)"
+            ],
+            [
+              "{lang:item.module.dashTriggerChance}",
+              "Proc 더 자주 sprinting 동안",
+              "sprinting 동안 Status Chance에 추가됨"
+            ],
+            [
+              "{lang:item.module.triggerTime}",
+              "상태는 오래 지속됩니다",
+              "도트 진드기 × (1 + 값)의 기간 및 수"
+            ],
+            [
+              "{lang:item.module.bursting_radius}",
+              "주변 생물을 공격 (splash)",
+              "반경 = 1 + 값 × 2 블록; 각 스플라 이드 대상은 주요 대상의 최종 손상의 50 %를 차지"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "공격 속도와 공격 거리는 10% 단위로만 계산하고 나머지는 버립니다. 공격 속도가 음수일 때도 같은 단위로 느려집니다.",
+            "멀티샷은 활에서만 작동하며, 횡보가 아닙니다. 여분의 화살표는 ammo가 없으며 픽업 할 수 없습니다.",
+            "상태 이상 확률이 100%를 넘으면 정수 부분만큼은 반드시 발동하고, 나머지 확률로 한 번 더 발동합니다. 한 번 공격할 때 최대 <t>5</t>회 발동합니다(상한 500%)."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "스플래쉬는 측면을 선택하지 않습니다",
+          "text": "모든 생물을 제외한 반경과 주요 대상은 히트, 애완 동물 및 마을 포함."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "불 비율은 다음과 같이 작동합니다: 각 진드기 책임은 정수 부분과 동등한 여분 시간, 분수는 하나 더를 위한 기회이고, 활 및 crossbows 두 배.",
+            "연사력이 음수이면 충전이 느려지고 -100% 이하면 아예 시위를 당길 수 없습니다. 활과 쇠뇌에는 두 배로 적용되므로 -50%만 되어도 당길 수 없습니다.",
+            "오프 핸들에서 mods를 붙일 수 없는 아이템을 사용하여 (먹고, 마시고, 막기) 또한 메인 핸들의 Fire Rate를 따릅니다.",
+            "Negative Multishot은 샷을 취소 할 수 있습니다.",
+            "스프린트 공격 범위는 초당 한 번 검사되므로 시작하거나 스프린트를 중지 한 후 약 1 s를 잡습니다.",
+            "스프린트 상태 기회는 당신이 공격할 때도 범위있는 공격에 작동, 당신이 스프린트 때.",
+            "정보창에는 상태 이상 지속 시간이 기본 지속 시간 대비 백분율로 표시됩니다.",
+            "스플래쉬는 상태 procs 없이 손상을, 아무런 실행 및 무기 죽이는 더미도, 비록 Warframe는 아직도 조사를 죽이. 수 색깔은 주요 표적의 주름 색깔을 복사하고, 폭발 유형 손상은 다시 튀길 수 없습니다.",
+            "대부분의 <t>100</t> 상태 procs는  tick 당 일어나고, 모든 선수를 함께 계산합니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "mod:tacz",
+          "text": "총에, {lang:item.module.firing_rate} 샷 간격을 변경, {lang:item.module.multishot} 샷 당 펠 릿을 추가, 그리고 {lang:item.module.bursting_radius} 하나의 경우 총의 자신의 폭발을 확대 ([[tacz/tacz_multishot]])."
+        }
+      ]
+    },
+    {
+      "id": "weapon_attr_element",
+      "title": "무기 · 요소",
+      "icon": "minecraft:blaze_powder",
+      "summary": "열세 가지 원소와 조합",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Element 속성은 모든 히트에 대한 원소 손상을 추가합니다. 이 클래스는 파일에 가장 많은 일을했고 Ordis는 자랑스럽게 생각합니다! 그들은 또한 당신이 proc 할 때, 연소, 냉동 또는 독과 같은 상태를 결정합니다."
+        },
+        {
+          "type": "list",
+          "items": [
+            "<g>Adds damage</g>: 모든 히트는 모든 요소 속성의 총에 근거를 둔 원소 손상을 추가합니다; 주름은 그것에 영향을 미치지 않습니다.",
+            "<g>상태 선택</g>: 발동할 때 각 원소의 비중에 따라 상태 이상 하나가 무작위로 결정됩니다. 수치가 클수록 선택될 확률이 높습니다."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "요소 = 원료 손상 × 요소 총 × 패널 기본 손상 × 책임 × 금지 (크리치 없음)"
+        },
+        {
+          "type": "h",
+          "text": "기본 요소"
+        },
+        {
+          "type": "table",
+          "header": [
+            "팟캐스트",
+            "에 proc",
+            "메모"
+          ],
+          "widths": [
+            2,
+            5,
+            3
+          ],
+          "rows": [
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.item_attribute_type.fire}</c>",
+              "시간이 지남에 손상에 대상을 설정하고 점차적으로 스트립 장갑 (50%까지 아래로)",
+              "×1.5 대 arthropods, ×0.5 대 undead"
+            ],
+            [
+              "<c:6FD8F0>{lang:kuvaweapon.item_attribute_type.ice}</c>",
+              "이동 및 공격 속도, 최대 9 스택 (-50% → -90%)",
+              "상태 만, 추가 손상 없음"
+            ],
+            [
+              "<c:6BD96B>{lang:kuvaweapon.item_attribute_type.poison}</c>",
+              "시간이 지남에 따라 손상; <w>bypasses shields</w> 그리고 대상이 하나가 있다면 직접 건강에 보",
+              "×1.5 대 illagers, ×0.5 대 arthropods"
+            ],
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "cells": [
+                "<c:8296FF>{lang:kuvaweapon.item_attribute_type.electricity}</c>",
+                "0.5 s의 대상을 퍼레이드 한 충격, 거의 장소에 버려; 그것에 아크는 시각적으로 만",
+                "×1.5 대 undead; ×0.5 대상이 방패가있는 경우"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier==0",
+              "cells": [
+                "<c:8296FF>{lang:kuvaweapon.item_attribute_type.electricity}</c>",
+                "proc는 아무것도하지 않습니다 : 손상과 마비 없음",
+                "—"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "물리적 요소"
+        },
+        {
+          "type": "table",
+          "header": [
+            "팟캐스트",
+            "에 proc",
+            "메모"
+          ],
+          "widths": [
+            2,
+            5,
+            3
+          ],
+          "rows": [
+            [
+              "<c:D8DCE2>{lang:kuvaweapon.item_attribute_type.slash}</c>",
+              "출혈 : 직접 보인 시간 이상 손상, ignoring armor 및 방패",
+              "대상이 Viral이 있다면 더 많은 것을 습격"
+            ],
+            [
+              "<c:9AA2AE>{lang:kuvaweapon.item_attribute_type.puncture}</c>",
+              "대상이 <g>주는</g> 피해 -40%. 중첩당 -10%, 최대 4중첩(-70%)",
+              "그들의 멜리와 어떤 촬영에 대 한 조사; 그것의 눈에 띄지 않는"
+            ],
+            [
+              "<c:F0F0F0>{lang:kuvaweapon.item_attribute_type.impact}</c>",
+              "Knocks 대상 뒤와 위로",
+              "더 충격을 가진 더 강한"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "결합 요소"
+        },
+        {
+          "type": "p",
+          "text": "두 개의 기본 요소는 아래 그림과 같이 하나의 결합 요소로 결합합니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "의 특징",
+            "결과"
+          ],
+          "widths": [
+            3,
+            2
+          ],
+          "rows": [
+            [
+              "<c:FF7A4A>화염</c> + <c:6BD96B>독성</c>",
+              "<c:A8E86B>가스</c>"
+            ],
+            [
+              "<c:FF7A4A>Heat</c> + <c:8296FF>전기</c>",
+              "<c:F0E060>방사선</c>"
+            ],
+            [
+              "<c:6FD8F0>Cold</c> + <c:8296FF>전기</c>",
+              "<c:7A8CFF>자성</c>"
+            ],
+            [
+              "<c:6BD96B>Toxin</c> + <c:8296FF>전기</c>",
+              "<c:C4DB4A>부식</c>"
+            ],
+            [
+              "<c:FF7A4A>화염</c> + <c:6FD8F0>냉기</c>",
+              "<c:FF9B4A>폭발</c>"
+            ],
+            [
+              "<c:6FD8F0>냉기</c> + <c:6BD96B>독성</c>",
+              "<c:FF7AB0>바이러스</c>"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "팟캐스트",
+            "에 proc",
+            "메모"
+          ],
+          "widths": [
+            2,
+            5,
+            3
+          ],
+          "rows": [
+            [
+              "<c:A8E86B>{lang:kuvaweapon.item_attribute_type.gas}</c>",
+              "<w>except you</w> 내부의 모든 생물을 손상 히트 포인트에서 3 블록 독성 클라우드를 남겨",
+              "멀티플레이어는 히트 대상을 따릅니다 : ×1.5 대 arthropods, ×0.5 방패가있는 경우"
+            ],
+            [
+              "<c:F0E060>{lang:kuvaweapon.item_attribute_type.radiation}</c>",
+              "대상이 혼란에 빠져 주변의 같은 종을 공격하며, 이때 주는 피해 +100%. 최대 10중첩(최대 +550%)",
+              "24 블록 내에서 가장 가까운 종류의 선택, 또는 가장 가까운 생물 없음; 기본 기간 12 s"
+            ],
+            [
+              "<c:7A8CFF>{lang:kuvaweapon.item_attribute_type.magnetic}</c>",
+              "보호막이 있는 동안 대상이 받는 피해 +100%. 최대 10중첩(최대 +325%)",
+              "비차폐 대상에 영향을 미칩니다"
+            ],
+            [
+              "<c:C4DB4A>{lang:kuvaweapon.item_attribute_type.corrosion}</c>",
+              "26%까지, 10까지 더미에 의하여 지구 기갑 (최대 -80%)",
+              "기본적인 내구 8 s"
+            ],
+            [
+              "<c:FF9B4A>{lang:kuvaweapon.item_attribute_type.explosion}</c>",
+              "3 블록 <w>except you</w> 내에서 대상과 모든 생물에 폭발 손상",
+              "블록을 깰; ×1.5 대상이 방패가있는 경우, 그렇지 않으면 ×0.5"
+            ],
+            [
+              "<c:FF7AB0>{lang:kuvaweapon.item_attribute_type.virus}</c>",
+              "10의 더미에, 최대 건강 -50%; 또한 Slash bleed 더 많은 것을 상처를 입습니다",
+              "—"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "조합 순서"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "같은 원소는 먼저 하나로 합칩니다.",
+            "그들은 외관의 순서에서 선: [[start/glossary|쿠바 무기]]의 자신의 성분은 첫째로 옵니다, 그 후에 구멍 순서에 있는 형태.",
+            "각 기본 요소는 여전히 개폐되기 전에 첫 번째 기본 요소와 결합하여 쌍 할 수 있습니다.",
+            "세 가지 물리적 요소 (슬래시, 빵, 충격) 결코 결합하지 않습니다."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "그래서 동일한 세 요소는 다른 슬롯 순서에서 다르게 결합 할 수 있습니다."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "기록에 따르면 그곳에서도 마찬가지입니다. 화염, 냉기, 전기, 독성이 둘씩 짝을 이뤄 같은 여섯 가지 복합 원소가 되며, 무기에 모드를 장착한 순서에 따라 결과가 달라집니다."
+        },
+        {
+          "type": "h",
+          "text": "모든 상태에 대한 규칙"
+        },
+        {
+          "type": "list",
+          "items": [
+            "미끄러워하지 않은 상태는 지난 6 s, 그리고 6 진드기에 대한 두 번째 당 두 번 진드기를합니다. 둘 다 {lang:item.module.triggerTime}에 의해 확장됩니다.",
+            "같은 DoT는 하나의 대상에 겹쳐지지 않습니다. 새로운 proc는 더 높은 per-tick 손상을 유지하고 진드기를 다시 채웁니다.",
+            "Proc 손상은 <t>에 근거를 둡니다 히트의 물리적 손상</t>, 주름 및 금지."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "상태 손상 승수"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "<c:FF7A4A>화염</c>",
+              "{cfg:kuva_lich.elementFireDamageMultiplier|x}"
+            ],
+            [
+              "<c:6BD96B>독성</c>",
+              "{cfg:kuva_lich.elementPoisonDamageMultiplier|x}"
+            ],
+            [
+              "<c:D8DCE2>베기</c>",
+              "{cfg:kuva_lich.elementSlashDamageMultiplier|x}"
+            ],
+            [
+              "<c:A8E86B>가스</c>",
+              "{cfg:kuva_lich.elementGasDamageMultiplier|x}"
+            ],
+            [
+              "<c:8296FF>전기</c>",
+              "{cfg:kuva_lich.elementElectricityDamageMultiplier|x}"
+            ],
+            [
+              "<c:FF9B4A>폭발</c>",
+              "{cfg:kuva_lich.elementExplosionDamageMultiplier|x}"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "이 승수는 procs (DoT / 파열)에 의해 손상에 영향을 미칩니다. 모든 히트에 추가 된 원소 손상이 아닙니다."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "상태는 주요 무기 자체에 mods에서만 볼 수 있습니다.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "선택은 최대 수준의 값을 사용하여 mod가 완전히 순위가없는 경우에도."
+            },
+            "가스와 폭발 proc 손상은 두 개의 기본 요소 속성을 계산, 가스 = 열 + 토신과 폭발 = 열 + 냉, Kuva 무기의 자신의 요소를 포함하면 그들 중 하나입니다.",
+            "카드에 가스 또는 폭발 속성은 <w>not count</w>를 proc 손상으로, 그래서 그 proc는 손상을 입지 않습니다. 모든 히트에 추가 된 원소 손상은 비범합니다.",
+            "전기와 폭발은 바닐라에 의해 먹은 주요 목표에 타격을 얻고, 히트의 원료 손상의 부분이 얻고, 그래서 숫자는 종종 작거나 누락되어있다. 그것이 비범한 주위에 폭발에서 잡은 생물.",
+            "가스 클라우드는 히트 대상이 죽을 후 약 1 s를 습격합니다.",
+            "Bane은 <w>squared</w>를 상태 proc 손상에 적용합니다, 이는 예정됩니다.",
+            "[[start/glossary|리벤 모드]] 절대 롤 결합 요소; 고정 속성과 모드 만 그들이있다."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "모든 상태의 전체 번호에 대해 [[combat/element_status]]을 참조하십시오."
+        }
+      ]
+    },
+    {
+      "id": "weapon_attr_special",
+      "title": "무기 · 특수",
+      "icon": "kuvalich:reaper_prime",
+      "summary": "실행, 즉시 죽이기, buff 제거",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "이 속성은 건강이 낮거나 행운이 나타날 때 대상을 떨어질 수 있습니다. 또는 틈에 돌진하면 Ordis는 <x>strip it bare--- 모든 마지막 레이어---- KNEELS 및--</x>를 제거하십시오. 즉, 연산자."
+        },
+        {
+          "type": "table",
+          "header": [
+            "팟캐스트",
+            "(주)",
+            "어떻게 작동하나요?"
+          ],
+          "widths": [
+            3,
+            4,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:item.module.execute_threshold}",
+              "건강이 충분히 낮을 때 목표를 실행",
+              "건강 <w>before</w> hit ≤ 최대 건강 × 값"
+            ],
+            [
+              "{lang:item.module.execute_chance}",
+              "각 히트는 목표 수행 할 수있는 기회를 갖습니다",
+              "Chance = 값은 임계값이 트리거되지 않은 경우에만 구른다. 매우 작은 값은 세 소수점으로 나타낸다"
+            ],
+            [
+              "{lang:item.module.purge_buff}",
+              "대상에서 임의의의 유력한 효능을 제거하십시오. (무정치되지 않음)",
+              "Integer 부분 = 보장 된 제거; fraction = 한 번 더 제거 할 수있는 기회"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "예: {lang:item.module.purge_buff} 150% → 반드시 1을 제거하고, 50%의 확률로 다른 제거"
+        },
+        {
+          "type": "list",
+          "items": [
+            "실행은 충돌 후 <t>1</t> tick가 발생합니다. 실행 소리, 임계값 실행 및 확률이 동일한 것을 볼 수 있도록 표시된 빛의 얇은 streak.",
+            "<em>direct hits</em>에서만 mods를 붙들 수 있습니다. 각 Multishot 화살표 롤은 별도로, 스플래시 및 상태 DoTs는 결코 롤을하지 않습니다.",
+            "kill: +1 무기 [[reference/weapon_attr_killstack|킬 스택]] (그러나 Warframe 죽이는 스택)로 실행 수를 계산합니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "실행 속성은 보스가 면제되지 않습니다. 보스 [[start/glossary|쿠바 리치]] 그것은 다른 어떤 것과 동일한 outcome와 함께 흡입 타격으로 계산, [[enemies/kuva_master]]을 참조하십시오. 다른 mods의 보스는 건강 잠금 또는 revives를 떨어질 수 있습니다.",
+            "[[start/glossary|리벤 모드]]은 부정적인 속성으로이 세를 결코 롤하지 않습니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "mod:tacz",
+          "text": "{lang:item.module.true_bullet} 및 {lang:item.module.gun_loot_drop} 총알과 함께 작업 ([[tacz/tacz_gun_attributes]])."
+        }
+      ]
+    },
+    {
+      "id": "weapon_attr_killstack",
+      "title": "무기 · 킬 스택",
+      "icon": "kuvalich:item_prime_module",
+      "summary": "Kill stacks: 더 강한 모든 죽이기",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "연산자, 단어를 찾습니다 “살아있는 살인” 카드에. 그들을 운반하는 속성은 겹쳐 쌓입니다. mods가 +1 스택을 추가 할 수있는 무기와 죽이는 모든 대상, 더 많은 스택은 더 큰 보너스를 의미한다."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "(주)",
+              "스택당 가치 × 스택, 캡까지"
+            ],
+            [
+              "스택 타이머",
+              "{cfg:kuva_lich.weaponStackDecayTicks|sec}; 또 다른 죽이는 타이머를 재시작"
+            ],
+            [
+              "데카트론",
+              "타이머가 <t>1</t> 스택을 잃지 않고 실행되면 타이머가 다시 시작합니다."
+            ],
+            [
+              "초기화",
+              "당신이 로그 아웃 할 때 지우기; <g>not는 죽음에 명확하지</g>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "테이블에서 \"+value\"는 각 스택은 동일한 이름의 속성에 값을 추가합니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "팟캐스트",
+            "더미 당",
+            "최대 스택"
+          ],
+          "widths": [
+            3,
+            6,
+            2
+          ],
+          "rows": [
+            [
+              "{lang:item.module.killStackBaseDamage}",
+              "공격력 +value × 대상에 <w>harmful Potion effect</w>의 수; 손상 풀, melee 및 범위에 추가",
+              "{cfg:kuva_lich.maxStacksBaseDamage}"
+            ],
+            [
+              "{lang:item.module.killStackMultishot}",
+              "{lang:item.module.multishot} +가치",
+              "{cfg:kuva_lich.maxStacksMultishot}"
+            ],
+            [
+              "{lang:item.module.killStackMeleeCriticalMultiplier}",
+              "Melee crit 멀티 플라이어 × (1 + 값 × 스택), <w>separate 멀티 플라이어</w>",
+              "{cfg:kuva_lich.maxStacksMeleeCritMult}"
+            ],
+            [
+              "{lang:item.module.killStackTriggerChance}",
+              "{lang:item.module.triggerChance} × (1 + 값 × 스택), <w>separate 멀티 플라이어</w>",
+              "{cfg:kuva_lich.maxStacksTriggerChance}"
+            ],
+            [
+              "{lang:item.module.killStackAttackRange}",
+              "{lang:item.module.attackRange} +가치",
+              "{cfg:kuva_lich.maxStacksAttackRange}"
+            ],
+            [
+              "{lang:item.module.killStackAttackSpeed}",
+              "{lang:item.module.attackSpeed} +가치",
+              "{cfg:kuva_lich.maxStacksAttackSpeed}"
+            ],
+            [
+              "{lang:item.module.killStackBurstingRadius}",
+              "스플래시 반경 +value × 2 블록",
+              "{cfg:kuva_lich.maxStacksBurstingRadius}"
+            ],
+            [
+              "{lang:item.module.killStackFiringRate}",
+              "{lang:item.module.firing_rate} +value, 또한 활과 crossbows에 두배로 합니다",
+              "{cfg:kuva_lich.maxStacksFiringRate}"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "스택은 무기에없는 속성 유형 당 당신에 저장됩니다. 무기를 떼어내는 것은 유지하지만, 현재의 무기 패널이 그 속성을 가지고있는 동안 만 적용됩니다.",
+            "{lang:item.module.killStackBaseDamage}은 감속, 독감 및 위약과 같은 <w>potion-type</w> debuffs만 조사합니다. 성분 procs에서 상태는 포화 효력이 없고 조사하지 않습니다.",
+            "무기에 의해 죽일뿐만 아니라 자신의 수를 명중; 상태 DoTs 또는 스플래시에 의해 죽이지 마십시오. 죽일 때 계산을 실행합니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Ordis는 자체를 지불하는 arithmetic에 대한 부드러운 반점이 있습니다. 아연 도금 된 mods는이 방법을 정확하게 작동 : 동안 보너스를 부여하고 보너스는 여러 번 겹쳐 질 수 있습니다."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "깊은 intel",
+          "text": "사망한 적이 암소 전의 손상에 판결되었는지 여부, 그래서 지금 그리고 여전히 스택을 추가하는 데 실패한 히트."
+        },
+        {
+          "type": "p",
+          "text": "풀 킬 스택 기계에 대 한, [[combat/kill_stack]]을 참조; 패널에 현재 스택을 읽기 위해, [[weapons/weapon_panel]]를 참조하십시오."
+        }
+      ]
+    },
+    {
+      "id": "warframe_attr_survival",
+      "title": "전쟁 · 생존",
+      "icon": "kuvalich:warframe_rare_module",
+      "summary": "건강, 장갑 및 방패",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "[[start/glossary|워프레임 모드]] 자신의 몸에 이동, 연산자. 그들은 앉아 [[warframe/warframe_table]], 어느 것 <t>8</t> 슬롯, 이러한 속성은 당신의 건강, 장갑 및 방패를 커버합니다. 이 라인은 살아 숨을 수 있도록 Ordis 특정한 배려로 그들을 검사합니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "팟캐스트",
+            "(주)",
+            "어떻게 작동하나요?"
+          ],
+          "widths": [
+            3,
+            4,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.health}",
+              "높은 최대 건강",
+              "각 가득 차있는 10% → +10%; 부정적인 가치는 -90%에서 바닥"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.armor}",
+              "더 높은 기갑과 기갑 강인성",
+              "각 전체 10 % → + 10 %; 부정적인 값은 동일한 단계로 낮춥니 다"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shield}",
+                "먼저 보았는 방패를 제공합니다",
+                "방패 모자 = 최대 건강 × 가치 × {cfg:kuva_lich.shieldCapMultiplier}"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shield}",
+                "<b>Gives no yellow hearts</b>, 그리고 그것은 황금 사과와 같은 그들을 닦아",
+                "그들은 당신이 충돌 또는 땅을 가지고 후 대기 중 만 살아있다"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate}",
+                "방패는 빨리 재충전합니다",
+                "충전 차폐 캡 × 1 % × (1 + 값) 초당; mods의 첨가제"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay}",
+                "방패의 앞에 얼마나 오래 recharging",
+                "<w>mod</w> 당 멀티, 약 10 s × (1 + 첫 번째 mod의 값) × (1 + 두 번째 mod의 값); 부정적인 값 단축"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "충전 방법"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "<hl>보호막</hl> 원래 게임의 노란 하트인 흡수 체력으로, 일반 체력보다 먼저 소모됩니다. 재충전은 세 단계로 진행됩니다."
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "items": [
+            "너를 <w>히트 또는 땅을 가져</w>, 방패 재충전은 파악에 갑니다: 대략 10 s × 지연 승수 (전체 초에 걸쳐).",
+            "방패가 그 후 비어있는 경우, 대기는 <b>×3</b>입니다.",
+            "대기 후, 차폐는 초당 한 번 충전됩니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Warframe 속성은 모든 0.25 s에 대해 새로 고침합니다.",
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "황금 사과와 같은 노란색 심장은 방패 캡에 떨어 뜨립니다."
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<dim>아래 세 개의 \"Fixed\" 속성은 내장 된 모드 또는 [[start/glossary|리벤 모드]]; 그들은 modpack에 추가된 사용자 정의 mods에서만 옵니다.</dim>"
+        },
+        {
+          "type": "table",
+          "header": [
+            "고정 속성",
+            "(주)"
+          ],
+          "widths": [
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.fixedHealth}",
+              "최대 건강은 <w>의 의 은</w> 만큼 이 수치에 더해지며, 모드별로 합산됩니다. 체력 백분율은 더 이상 적용되지 않습니다"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.fixedArmor}",
+              "갑옷은이 숫자로 설정되며, mods를 추가하고, 착용한 기어와 퍼센트의 갑옷을 멈춘다"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.fixedShield}",
+              "방패 모자는 이 수에 놓이고, mods의 맞은편에 추가하고, 보호막은 작동을 멈추습니다"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "보호막에 대한 자세한 내용은 [[warframe/shield]]에서, 체력과 방어력이 10% 단위로만 계산되는 이유는 [[reference/attr_rules]]에서 확인하세요."
+        }
+      ]
+    },
+    {
+      "id": "warframe_attr_resist",
+      "title": "Warframe · 저항",
+      "icon": "kuvalich:warframe_uncommon_module",
+      "summary": "저항, 녹슬지 않는, 치유",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "이 [[start/glossary|워프레임]] 속성을 사용하면 손상의 한 종류가 적고, 더 적은, 또는 치유를 얻을 수 있습니다. 히트를 위해 Ordis는 연산자가 <x>less--- 더 적은 여전히--- LESS--</x> 램블링을 다시, 이것을 용서합니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "팟캐스트",
+            "(주)",
+            "어떻게 작동하나요?"
+          ],
+          "widths": [
+            3,
+            5,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.fireProtection}",
+              "연소, lava 및 fireballs와 같은 더 적은 불 손상",
+              "<w>mod</w> 당 Multiplies: 촬영된 손상 × (1 − 값)"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.electricProtection}",
+              "번개 파업과 전기 요소와 같은 덜 번개 손상",
+              "위와 같"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.homologousProtection}",
+              "다른 플레이어의 덜 손상 (PvP)",
+              "위와 같"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.fallProtection}",
+              "더 적은 손상",
+              "위와 같"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.knockbackResistance}",
+              "하드를 붓고",
+              "각 가득 차있는 10% → 녹이는 저항 +0.1; mods의 맞은편에 첨가물"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.responseRate}",
+              "자연 재생, 재생 및 즉시 건강과 같은 더 치유",
+              "치유 × (1 + 값); mods에 걸쳐 첨가제"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "예: 두 60% 내화성 mods → 손상 × 0.4 × 0.4 = 0.16, 아니 84% 감소 (not) 120%)"
+        },
+        {
+          "type": "list",
+          "items": [
+            "을 곱하면 줄이 줄어듭니다. 전체 면제는 단일 100 % mod (또는 킬 스택 버전은 값 × stacks = 100 %)를 가집니다.",
+            "100 %의 노크백 저항에서 모든에서 노크백을 가져 오지 않습니다.",
+            "부정적인 저항은 더 많은 손상을 입는다; 치유의 합계에서 -100% 또는 더 적은 당신은 전혀 치유 할 수 없습니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "저항은 단지 손상을 감소시킵니다 <w>당신의 방패를 통해 얻</w> 당신의 건강에; 방패가 감소되지 않는 무엇이든."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "깊은 intel",
+          "text": "다른 mods의 \"전기\" 손상은 반드시 번개로 계산하지 않습니다."
+        },
+        {
+          "type": "p",
+          "text": "저항의 살인 더미 버전을 위해, [[reference/warframe_attr_killstack]]를 보십시오."
+        }
+      ]
+    },
+    {
+      "id": "warframe_attr_mobility",
+      "title": "Warframe · 이동성 및 도구",
+      "icon": "kuvalich:warframe_common_module",
+      "summary": "속도, 점프, 광업 및 loot",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "계정이 너무 작지 않습니다. 이 [[start/glossary|워프레임]] 속성은 일상적인 능력을 다룹니다. 얼마나 빨리 실행, 얼마나 높은 점프, 얼마나 멀리 도달하고 얼마나 빨리 내."
+        },
+        {
+          "type": "table",
+          "header": [
+            "팟캐스트",
+            "(주)",
+            "어떻게 작동하나요?"
+          ],
+          "widths": [
+            3,
+            4,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.sprintSpeed}",
+              "빨리 이동하십시오; sprint에게 불린, 그러나 <w>walking는 너무</w>를 얻습니다",
+              "각 가득 차있는 10% → 운동 속도 +10%"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.jumpBoost}",
+              "더 높은 점프",
+              "고도는 대략 (1 + 가치) 시간 정상입니다"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.reachDistance}",
+              "도달 블록 farther (분, 배치, 상호 작용)",
+              "각 전체 10 % → + 10 %"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.diggingSpeed}",
+              "광산 빠른",
+              "광업 속도 × (1 + 값)"
+            ],
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}",
+                "kills에서 더 많은 방울",
+                "하락 × (1 + 가치 × {cfg:kuva_lich.itemDropEffectMultiplier|pctv})"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier"
+              ],
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.oreDropMultiplier}",
+                "ores에서 더 많은 방울",
+                "포춘 후, × (1 + 값 × {cfg:kuva_lich.oreDropEffectMultiplier|pctv}) 다시"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:kuvaweapon.warframe_attribute_type.reachDistance}은 당신이 모bs를 명중할 수있는 방법에 영향을 미치지 않습니다; 그것은 무기의 {lang:item.module.attackRange}에 따라 다릅니다.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier"
+              ],
+              "text": "{lang:kuvaweapon.warframe_attribute_type.oreDropMultiplier}은 나 자신 만에 작동하며 실크 터치는 결코 혜택을받지 않습니다 ([[world/ore_drop_multiplier]])."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+          "items": [
+            "당신이 계산에 신용을 죽일 만: melee, 화살표 및 총 모든 작품, 애완 동물은하지 않습니다.",
+            "동물과 \"monster\"-class mobs는 영향을받습니다.",
+            "기어, 무기 및 도구 (내부 내구성)는 결코 곱하지 않습니다.",
+            "기회로 가득 찬 품목의 분수; 0 이하의 총 승수에서, 모든 비 배는 사라집니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "mod:tacz",
+            "cfg:kuva_lich.itemDropEffectMultiplier"
+          ],
+          "text": "총 살인에, 당신의 총 {lang:item.module.gun_loot_drop} 이 속성에 추가됩니다 ([[tacz/tacz_gun_attributes]])."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "점프 수학: 점프 각측정속도 × √ (1 + 가치).",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "text": "슬림, magma 큐브, ghasts, 팬텀, shulkers, Ender 드래곤, 물고기, 스쿼드 및 돌고래와 같은 물 생물, 및 마을, 철 골렘과 눈 골렘은 바닐라에서 동물이나 몬스터가 아니라, 그래서 그들의 방울은 다 곱하지 않습니다. 사용자 정의 NPCs mod의 NPC는 예외이며 계산을 수행."
+            },
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "text": "드롭 멀티 플라이어에는 캡이 없습니다. 여러 더미로 스택 드롭에 아무것도."
+            },
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "text": "다른 mods의 드롭 보너스 팩에 적용된 첫 번째 및이 하나의 멀티플리스 마지막으로, 그래서 그들은 화합물."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warframe_attr_killstack",
+      "title": "Warframe · 킬 스택",
+      "icon": "kuvalich:warframe_prime_module",
+      "summary": "Kill stacks: 모든 죽이기 힘든",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "[[start/glossary|워프레임]]은 카드가 \"생각에 게인\" 스택을 말한다. 모든 대상은 +1 스택을 추가, 당신이 더 긴 싸움을 죽일. 완전히 겹쳐 쌓여, 당신은 배의 선체를 rival. 아니, Ordis는 그 비교를 철회; 그것은 선체."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "어떤 수를 죽이기",
+              "당신이 대상을 끝내는 손상: melee, 화살표 및 총 모든 수"
+            ],
+            [
+              "스택 타이머",
+              "{cfg:kuva_lich.warframeStackDecayTicks|sec}; 또 다른 죽이는 타이머를 재시작"
+            ],
+            [
+              "데카트론",
+              "타이머가 <t>1</t> 스택을 잃지 않고 실행되면 타이머가 다시 시작합니다."
+            ],
+            [
+              "초기화",
+              "당신이 로그 아웃 할 때 지우기; <g>not는 죽음에 명확하지</g>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "테이블에서 \"+value\"는 각 스택은 동일한 이름의 정상적인 속성에 값을 추가합니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Attribute (킬 스택 버전)",
+            "더미 당",
+            "최대 스택"
+          ],
+          "widths": [
+            3,
+            6,
+            2
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.health}",
+              "+수치(마찬가지로 10% 단위)",
+              "{cfg:kuva_lich.maxStacksHealth}"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shield}",
+                "+ 값",
+                "{cfg:kuva_lich.maxStacksShield}"
+              ]
+            },
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.armor}",
+              "+수치(마찬가지로 10% 단위)",
+              "{cfg:kuva_lich.maxStacksArmor}"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.sprintSpeed}",
+              "+수치(마찬가지로 10% 단위)",
+              "{cfg:kuva_lich.maxStacksSprintSpeed}"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate}",
+                "+ 값",
+                "{cfg:kuva_lich.maxStacksShieldRecoveryRate}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay}",
+                "방패 재충전 대기 × (1 + 가치 × 더미), 그것의 자신의 multiplier",
+                "{cfg:kuva_lich.maxStacksShieldRecoveryDelay}"
+              ]
+            },
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.fireProtection}",
+              "화재 손상 촬영 × (1 − 값 × 스택), 그것의 자신의 멀티 플라이어",
+              "{cfg:kuva_lich.maxStacksFireProtection}"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.electricProtection}",
+              "번개 손상 촬영 × (1 − 값 × 스택), 그것의 자신의 멀티 플라이어",
+              "{cfg:kuva_lich.maxStacksElectricProtection}"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.homologousProtection}",
+              "플레이어 손상 촬영 × (1 − 값 × 스택), 그것의 자신의 멀티 플라이어",
+              "{cfg:kuva_lich.maxStacksHomologousProtection}"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.responseRate}",
+              "+ 값",
+              "{cfg:kuva_lich.maxStacksResponseRate}"
+            ],
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}",
+                "+ 값",
+                "{cfg:kuva_lich.maxStacksItemDropMultiplier}"
+              ]
+            },
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.diggingSpeed}",
+              "+ 값",
+              "{cfg:kuva_lich.maxStacksDiggingSpeed}"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "애완 동물, 상태 DoTs 또는 실행 / 즉시 살인은 계산하지 않습니다; 무기 스플래시로.",
+            "스택은 당신에 저장됩니다. 그들은 당신이 mod를 제거 할 때 적용을 중지하고, 어떤 스택은 다시 그것을 다시 넣어 때 카운트 남아.",
+            "kill stack version은 정상적인 속성과 이름을 공유합니다. 그 카드는 “생각에 가해”라는 말은 겹쳐 쌓이는 버전입니다."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "kill stack mechanics를 위해, [[combat/kill_stack]]을 참조하십시오; 정상적인 버전을 위해, [[reference/warframe_attr_survival]]와 [[reference/warframe_attr_resist]]을 참조하십시오."
+        },
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "아카이브는 여기에 닫습니다, 연산자. 로터스는 도로를 앞두고, Ordis는 계정을 유지."
+        }
+      ]
+    }
+  ]
+}

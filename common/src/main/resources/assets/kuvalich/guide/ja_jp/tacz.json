@@ -1,0 +1,734 @@
+{
+  "id": "tacz",
+  "order": 80,
+  "title": "銃器との互換性",
+  "subtitle": "TACZ銃:改造、銃の統計量、アップグレード",
+  "icon": "minecraft:crossbow",
+  "if": "mod:tacz",
+  "entries": [
+    {
+      "id": "tacz_overview",
+      "title": "銃へのMOD装着",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "TACZ銃は8つの武器MODを取った",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "どんな距離でも、それはまだあなたのquarryです。"
+        },
+        {
+          "type": "p",
+          "text": "銃を最初に調節し、第二に改造する; 注文は変更しません。 TACZ(TimelessとClassics Zero)がインストールされているので、その銃はあらゆる種類のボーナスで<hl>weapon mods</hl>を取ることができます。"
+        },
+        {
+          "type": "h",
+          "text": "最初にいくつかの単語"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Weapon mod(ウェポン・モ)",
+              "武器にスロットをつけるボーナスカード。何もインストールしても、いつでも取り出すことができ、カードの各ラインは<t>stat</t>です。"
+            ],
+            [
+              "コンセプト",
+              "アイテムをランダムな<t>ベースパネル</t>を与えます。 唯一のコンセプトされたアイテムは、武器MODを取ることができます。"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "ワークベンチ。 左にアイテムを置き、中央に材料を置き、その結果自体で右に表示されます。 調整はここに起こります。 [[weapons/requiem_evolve]]を参照してください。"
+            ],
+            [
+              "{item:kuvalich:requiem_weapon_table}",
+              "堆肥化した武器にMODをインストールおよび削除するための作業台。"
+            ],
+            [
+              "暗号解読",
+              "基本の進め方です。レクイエムカード3枚の正しい順番を解き明かし、その順番で自分のリッチを狩りましょう。 Kuva Lich ボス; 参照 [[requiem/decryption]]."
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "成功した復号にのみ落とすまれな材料。上記のワークベンチは、そのレシピでそれを必要とします。"
+            ]
+          ]
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:riven_sliver",
+            "kuvalich:requiem_evolve",
+            "kuvalich:requiem_weapon_table",
+            "kuvalich:lich_reliquary"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<dim>[[start/glossary]].</dim>の他の非familiar用語を調べる"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "初めての復号化後に始まります",
+          "text": "どちらのワークベンチも{item:kuvalich:lich_reliquary}で作られていますので、最初の成功した復号化までは、銃を汚染したり、それを修正することはできません。 [[start/first_steps]]に従ってそこに取得してください。"
+        },
+        {
+          "type": "h",
+          "text": "ステップバイステップ"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>single</em> TACZ銃と1 {item:kuvalich:riven_sliver}を入手してください。 sliversがどこから来たのかについては、[[start/materials]]を参照してください。",
+            "{item:kuvalich:requiem_evolve}を開き、左スロットに銃を置き、真ん中にスライバを置きます。 <w>1スライバはすぐに</w>で使用され、切られた銃は右に表示されます。それを取ります。",
+            "コンセレーションは、<t>Damage</t>、<t>Critical Chance</t>、<t>Critical Damage</t>、<t>Status Chance</t>のガンのためのランダムなベースパネルをロールします。 気にしないと、Formaでそれをロールバックしてください。 [[weapons/forma]]を参照してください。",
+            "銃をガンに {item:kuvalich:requiem_weapon_table} mods をインストールし、 <t>8</t>; 参照 [[weapons/weapon_table]].",
+            "銃を手元と火で握り、モッドはすぐに適用します。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "節分なし、改造なし",
+          "text": "解禁銃<b>getsはmods</b>から何もありません。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "オリジンシステムでは、第一次兵器と二次兵器もそれぞれ8つの規則的な改造スロットを運びます。そのMODがそれらに入るのは、天王がビルドを呼び出すことです。 Ordisは<x>tiresを決してタイヤしません---Never-</x>はそれのタイヤをタイヤしません。そこで、最後は全フレーズです。"
+        },
+        {
+          "type": "h",
+          "text": "銃の一般的な統計量がどのものか"
+        },
+        {
+          "type": "p",
+          "text": "[[tacz/tacz_gun_attributes|銃専用の能力値]]の他にも、武器の改造に関するほとんどの他の統計は、テーブルが示すように、銃にも働きます。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "統計情報",
+            "銃の上に",
+            "備考"
+          ],
+          "widths": [
+            5,
+            2,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:item.module.remoteDamage}, {lang:item.module.projectileDamage}",
+              "<g>Yes</g>の特長",
+              "弾丸は飛び道具に含まれるため、両方の効果が加算されます"
+            ],
+            [
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}, {lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}",
+              "<g>Yes</g>の特長",
+              "[[combat/crit]]のルール"
+            ],
+            [
+              "[[combat/elements|属性]], {lang:item.module.triggerChance}, [[combat/bane|勢力特効]]",
+              "<g>Yes</g>の特長",
+              "ペレットあたりロール"
+            ],
+            [
+              "{lang:item.module.multishot}, {lang:item.module.firing_rate}, {lang:item.module.bursting_radius}",
+              "<g>Yes</g>の特長",
+              "弓と異なる計算; 見る [[tacz/tacz_multishot]]"
+            ],
+            [
+              "[[combat/kill_stack|キルスタック]]、{lang:item.module.execute_threshold}、その他の特殊効果",
+              "<g>Yes</g>の特長",
+              "どんな武器でも同じ"
+            ],
+            [
+              "{lang:item.module.arrowDamage}",
+              "<b>号</b>",
+              "バニラ矢印のみ"
+            ],
+            [
+              "{lang:item.module.meleeDamage}、{lang:item.module.attackSpeed}、{lang:item.module.attackRange}、その他のメリー統計",
+              "<b>撮影時にない</b>",
+              "TACZのmeleeキーカウントで在庫やバヨネットのみヒット"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "style": "good",
+          "title": "分裂のない強靭性",
+          "text": "別のルートは、まったくコンセスレーションを必要としません。銃を贈る <hl>リッチによる強化</hl> と に と で と は と あります {item:kuvalich:lich_reliquary} ダメージを永久に引き上げる [[tacz/tacz_enhance]]."
+        }
+      ]
+    },
+    {
+      "id": "tacz_enhance",
+      "title": "リッチによる強化",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "リグーチ・リークリーズで銃を永久にブースト",
+      "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Lichesから取られた力は、今あなたの使用するために。各増強物はLich Reliquaryを費やし、仕事台はそれらも、Tenno、従って各人が行くところ決定します。<hl>Lichの強化</hl>は恒久的にTACZ銃の損傷を上げます。それは<em>needsないconsecration</em>、従ってどのTACZ銃も高めることができます。"
+        },
+        {
+          "type": "p",
+          "text": "コストを削減 {item:kuvalich:lich_reliquary}、あなた自身のハントダウンするときだけに低下するまれな材料 Kuva Lich ボスとボス [[requiem/decryption|復号化]] 成功する。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:lich_reliquary",
+            "kuvalich:requiem_evolve"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "高める方法"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "開封する {item:kuvalich:requiem_evolve} 左のスロットと左のスロットに単一の銃を入れ、 {item:kuvalich:lich_reliquary} 途中で。",
+            "両方の瞬間が、<w>1 の冷蔵は、上</w> 使用され、強化された銃は右に表示されます。それを取る。",
+            "さらに強化するには左のスロットに銃を戻します。入れ直すたびに1レベル上がります。"
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "拡張機能",
+              "基礎損傷 <g>+{cfg:kuva_lich.taczGunEnhancePercent|round:4|pct}</g>"
+            ],
+            [
+              "スタッキング",
+              "線形、<em>not</em>の混合"
+            ],
+            [
+              "3つの機能強化後",
+              "ダメージ×<t>{cfg:kuva_lich.taczGunEnhancePercent|mul:3|add:1|round:4}</t>"
+            ],
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceMaxCount>0",
+              "cells": [
+                "強化キャップ",
+                "銃ごとの<t>{cfg:kuva_lich.taczGunEnhanceMaxCount}</t>;その後、何もしないでそれを置く"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.taczGunEnhanceMaxCount>0",
+              "cells": [
+                "強化キャップ",
+                "<g>なし</g>"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "銃のレベルをチェックする"
+        },
+        {
+          "type": "p",
+          "text": "銃およびそのツールチップ上のHoverは、余分なラインを示しています: <c:AA0000>Lichの強化</c><c:FF5555>×N</c><c:AA0000> (</c><c:FF5555>Damage +X%</c><c:AA0000>)</c>。 TACZの独自のツールチップの損傷番号は、既にそれが含まれています。"
+        },
+        {
+          "type": "p",
+          "text": "リッチエンハンスメントは、<hl>separateのマルチプライヤー</hl>で、他のすべてのボーナスで独自のダメージを与え、マルチプライシングに適用されます。 レベルは銃に保存されるので、誰かがそれを渡すとガンにとどまります。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "ライエーションのリリーク",
+          "text": "あなただけを得る <t>1</t> 成功する復号化; 参照 [[enemies/kuva_master]]. クラフト {item:kuvalich:requiem_evolve}, {item:kuvalich:requiem_weapon_table} とりあえず {item:kuvalich:requiem_warframe_table} それらをもとり、使用する銃にそれらを注ぎます。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ガンは、その強化カウントだけを格納します, ダメージ番号ではありません, そして、ボーナスは、上記の「パーエンハンスメント」値から常に機能しています.",
+            "アイテムのツールチップの数字が上にある「パーエンハンスメント」値に一致しない場合は、このガイドを信頼してください。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_gun_attributes",
+      "title": "銃専用の能力値",
+      "icon": "kuvalich:item_uncommon_module",
+      "summary": "TACZ銃でしか動作しない状態",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "いくつかの統計 <em>作業のみ TACZ ガンガンズ</em> 銃のダメージや、リロード、雑誌、リコイド、狙いなどの処理を覆います。負にするとガンが悪くなるので、取り付ける前にサインを調べます。 Tenno."
+        },
+        {
+          "type": "p",
+          "text": "同じステータスが複数のMODの場合、値が合計<t>x</t>に追加され、その後以下の式に行きます。 +30%は0.3としてカウントします。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "統計情報",
+            "ポジティブ x",
+            "ネガティブ x"
+          ],
+          "widths": [
+            3,
+            5,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:item.module.gun_damage}",
+              "ダメージ×(1+x) <hl>on独自の</hl>で、他のボーナスと乗算",
+              "<g>Ignored</g>、0として扱われる"
+            ],
+            [
+              "{lang:item.module.headshot_damage}",
+              "ガンのヘッドショットマルチプライヤー×1+x",
+              "ヘッドショットのマルチプライヤーを下げる, 最小 0"
+            ],
+            {
+              "if": "module:chambered",
+              "cells": [
+                "{lang:item.module.first_bullet_damage}",
+                "<t>full</t>の雑誌×(1+x)からのショットは、[[tacz/tacz_special_attrs]]を参照してください",
+                "無視される"
+              ]
+            },
+            [
+              "{lang:item.module.reload_speed}",
+              "リロードとボルトの時間 ÷(1 + x); アニメーションはあまりにも高速",
+              "<b>遅くなります</b>。-100%以下では完了しません"
+            ],
+            [
+              "{lang:item.module.magazine_size}",
+              "雑誌 ×(1+x), 丸め",
+              "<b>Smaller</b>、少なくとも1ラウンド"
+            ],
+            [
+              "{lang:item.module.projectile_speed}",
+              "弾丸速度×(1+x)なのでレンジも成長",
+              "<b>遅くなります</b>。-100%以下では弾が出ません"
+            ],
+            [
+              "{lang:item.module.recoil_reduction}",
+              "Recoil ×(1-x) なし 100%",
+              "<b>よりrecoil</b>"
+            ],
+            [
+              "{lang:item.module.aim_time}",
+              "目視時間 ÷(1+x)",
+              "<b>Slower</b>; で ≤ -100% 目的にすることはできません"
+            ],
+            [
+              "{lang:item.module.accuracy}",
+              "弾丸スプレッド ×(1-x) なし なし で ≥ 100%",
+              "<b>もっと普及</b>"
+            ],
+            [
+              "{lang:item.module.true_bullet}",
+              "実質の損傷の余計な衝突は、[[tacz/tacz_special_attrs]] を見ます",
+              "無視される"
+            ],
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "cells": [
+                "{lang:item.module.gun_loot_drop}",
+                "銃のキルからより多くのルート、見る [[tacz/tacz_special_attrs]]",
+                "<b>Less loot</b>の特長"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "どこで見つけられますか?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "TACZ がインストールされると、これらの stats の Mods のみが存在します。",
+            "統計がランダムである[[modules/riven_module|Riven MOD]]は、それらを転がすことができるが、範囲と普遍的な暴露だけ。",
+            "[[weapons/weapon_panel|武器パネル]]年、彼らは<t>{lang:kuvalich.panel.group.gun}</t>の下でグループ化されています。",
+            {
+              "if": "module:chambered",
+              "text": "{lang:item.module.first_bullet_damage} は例外です。 リベンはロールできません。また、パネルは <t>{lang:kuvalich.panel.group.damage}</t> の下にリストします。"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "たとえば、2×ヘッドショットのマルチプライヤーと+60% {lang:item.module.headshot_damage}が3.2×で終わる銃。",
+            "<t>4×</t>速度でアニメーションキャップをリロードします。さらに{lang:item.module.reload_speed}では、アニメーションが終了する前にリロードが行われます。期待通りです。",
+            "リベンのマイナス{lang:item.module.gun_damage}はほとんど無害です。 0として負の合計がカウントされるので、他のモットのプラス値にのみ食べられます。",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "オフハンドなど[[modules/multi_slot|その他スロット]]年にModsをカウントし、Xを縮小率でカウントします。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "{lang:item.module.aim_time}、{lang:item.module.accuracy}、{lang:item.module.headshot_damage} は、銃を引いたときに機能します。他のスロットでMODを変更した後、ガンに切り替えたり、数秒後に更新を待ちます。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "プチ {lang:item.module.magazine_size} に の に に 、 <em>銃自体</em>. 他のスロットからの雑誌のボーナスはあります <w>申し込みが保証されない</w>実際に入手するよりも、パネルがより大きな雑誌を見せるかもしれません。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_multishot",
+      "title": "マルチショット、発射速度、爆発",
+      "icon": "kuvalich:item_common_module",
+      "summary": "銃に適用される3つの共通能力値",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "{lang:item.module.multishot}、{lang:item.module.firing_rate}、{lang:item.module.bursting_radius} は弓で作業しますが、TACZ 銃では異なる計算をします。"
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.multishot}"
+        },
+        {
+          "type": "p",
+          "text": "ショットは、この式に従ってエキストラペレットを発射します。"
+        },
+        {
+          "type": "formula",
+          "text": "ショット当たりの余分なペレット = ベースペレットカウント × {lang:item.module.multishot}。小数部分の確率でもう1回追加されます"
+        },
+        {
+          "type": "table",
+          "header": [
+            "銃",
+            "{lang:item.module.multishot}",
+            "ショットごとの小冊子"
+          ],
+          "rows": [
+            [
+              "ライフル(1ペレット)",
+              "+50%",
+              "火災の50%チャンス2"
+            ],
+            [
+              "ライフル(1ペレット)",
+              "+250%",
+              "3、4thの50%チャンスで"
+            ],
+            [
+              "ショットガン (8 ペレット)",
+              "+50%",
+              "12"
+            ],
+            [
+              "ショットガン (8 ペレット)",
+              "+100%",
+              "16"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "余分餌は自由な損傷です",
+          "text": "銃の損傷はまだ<em>base</em>のペレットカウントによって分割されますので、余分なペレットは何も希釈し、+100%のマルチショットは、ショットあたりの合計ダメージを倍増します。すべてのペレットは、独自のクレットとステータスのプロックをロールしますので、あなたはあまりにもより多くのプロcsを取得します。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "記録によると、マルチショットも同じ仕組みです。整数を超えた小数部分がさらに1発発射される確率になり、追加の弾も通常どおりのダメージを与えます。 Ordis そのようなタイディな算術ではなく、喜ばせることを見つける。"
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.firing_rate}"
+        },
+        {
+          "type": "p",
+          "text": "ショット間の時間 ÷ ()1+x)、すべてのショットにダウン <t>50 ms</t>, です 20 毎秒ショット。弓とは異なり、銃は <em>ない</em> 二重火力率を得て下さい。"
+        },
+        {
+          "type": "h",
+          "text": "キルスタック"
+        },
+        {
+          "type": "p",
+          "text": "<hl>キルスタック</hl> キルティングを維持するために構築する一時的なボーナスです。 ルールは [[combat/kill_stack]]。この2つは銃にも有効で、スタック数が変わるとすぐに反映されます。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{lang:item.module.killStackMultishot}",
+              "最大<t>{cfg:kuva_lich.maxStacksMultishot}</t>スタック"
+            ],
+            [
+              "{lang:item.module.killStackFiringRate}",
+              "最大<t>{cfg:kuva_lich.maxStacksFiringRate}</t>スタック"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.bursting_radius}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "通常の弾丸で、他のクリーチャーは<t>1 + 2x</t>ブロック内のヒットの最終的な損傷の<t>50%</t>を取ります。 これは<t>splash</t>です。 それはダメージだけを扱い、決してprocs要素を扱いません。",
+            "銃の爆発は、グレナデスやロケットなどの爆発で、スプラッシュを手に入れません。銃の独自の爆発の半径は(1 + x)によって多岐に渡ります。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ネガティブ {lang:item.module.multishot} ペレットを取らない。トリガーの引きごとを引くと、 |x| ÷()1+|x| チャンス <b>完全に誤った火</b> 火の弾丸なし、について 23% で -30% とりあえず 33% で -50%; ≤で-100% 銃は火を発さない。",
+            "{lang:item.module.firing_rate}がマイナスだと連射速度が下がり、-100%以下では発射できません。",
+            "内蔵の爆発物を持つ銃は正{lang:item.module.bursting_radius}、<w>ignore</w>のみを使用し、キルスタックブラスト半径を使用します。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_special_attrs",
+      "title": "銃の特殊能力値",
+      "icon": "kuvalich:item_prime_module",
+      "summary": "真の損傷と他の特殊な銃の統計",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "銃を含まない統計は、珍しい方法で動作します。"
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.true_bullet}"
+        },
+        {
+          "type": "p",
+          "text": "各弾丸が当たると、 <hl>true ダメージ</hl> の余分なヒット数が <g>ignores 鎧、シールド、ダメージの軽減</g> で、直接健康を取り除きます。 殺すのに十分な場合、結果は他の致命的な打撃と同じです。"
+        },
+        {
+          "type": "formula",
+          "text": "真のダメージ=未クレットやエレメント×の弾丸のダメージ、すでに[[combat/bane|勢力特効]]が含まれている"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ヒット後、一瞬に渡ります。",
+            {
+              "if": "cfg:kuva_lich.enableDamageNumbers",
+              "text": "そのダメージ番号は、ダッガのアイコンを運び、<c:FF55FF>purple</c> で表示されている。"
+            },
+            "TACZ 弾丸のみがトリガーされます。"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "module:chambered",
+          "text": "{lang:item.module.first_bullet_damage}"
+        },
+        {
+          "type": "p",
+          "if": "module:chambered",
+          "text": "<t>full</t>雑誌で発射されたショットのみ、現在のアンモが雑誌のサイズ以上のもの、それを取得し、そのショットのメリットのすべてのペレット。 それは、火災オンステンリロードスニッキングに適しています。"
+        },
+        {
+          "type": "kv",
+          "if": "module:chambered",
+          "rows": [
+            [
+              "どこで入手すればいいですか?",
+              "[[modules/module_rarity|ゴールド]] mod <t>Chambered Prime</t> のみ、[[modules/riven_module|Riven MOD]] はロールできません。"
+            ],
+            [
+              "最高ランク",
+              "<t>+{cfg:kuva_lich.moduleAttributeMultiplier|mul:10|round:4|pct}</t>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "module:chambered",
+          "style": "wf",
+          "text": "チャンバープライムはプライムチャンバーがその上に行きます, それは、Void Trader Baro Ki'Teerによって販売されるスナイパーライフルモです, そしてその効果は、はるかに同じです: 各雑誌の最初のショットは、はるかに困難に当たる."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "{lang:item.module.gun_loot_drop}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "いつか TACZ 弾丸は土地を造る <em>吹くこと</em> 動物、モンスター、またはカスタムNPCのNPCでは、より多くのドロップを取得します。 xは、に追加されます <t>{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}</t> から まで まで から へ へ ? [[warframe/warframe_module|Warframe MOD]] 自分でインストールして、この式に行きます。"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "ドロップス ×(1 + (フレームボーナス + x) × {cfg:kuva_lich.itemDropEffectMultiplier|pctv})"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "items": [
+            "<em>gun自体</em>カウントのMODのみ。",
+            "装置、武器、工具は決して多用しません。",
+            "戦車統計は[[reference/warframe_attr_mobility]]年にカバーされています。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "殺害のブローが{lang:item.module.true_bullet}からのフォローアップヒットである場合、[[reference/weapon_attr_special|処刑の能力値]]からのスプラッシュまたは実行は、弾丸キルではないので、{lang:item.module.gun_loot_drop}は追加されません。 Warframeの統計はまだあります。"
+            },
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "{lang:item.module.true_bullet}と{lang:item.module.gun_loot_drop}は、[[modules/riven_module|Riven MOD]]の正のステータスとしてのみ表示されます。"
+            },
+            {
+              "if": "!cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "{lang:item.module.true_bullet}は[[modules/riven_module|Riven MOD]]の肯定的な統計としてだけ現れます。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_damage_chain",
+      "title": "弾丸のダメージ計算",
+      "icon": "minecraft:target",
+      "summary": "ベースガンダメージから最終ヒットまで",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "弾丸1発のダメージは2段階で計算します。 TACZ 火をつけて火を通る時に弾丸のダメージを計算し、打った時に [[combat/damage|一般的な損傷パイプライン]]."
+        },
+        {
+          "type": "h",
+          "text": "ステージ1:火をつけるとき"
+        },
+        {
+          "type": "formula",
+          "text": "ペレットによるダメージ = ガンベースダメージ ÷ ベースペレット数 × 下の要因"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "module:chambered",
+              "cells": [
+                "{lang:item.module.first_bullet_damage}",
+                "×(1 + x)、フル雑誌からのショットのみ、負の合計が0"
+              ]
+            },
+            [
+              "{lang:item.module.gun_damage}",
+              "×(1 + x); 負の合計が0としてカウント"
+            ],
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+              "cells": [
+                "リッチによる強化",
+                "× の多重化; 参照して下さい [[tacz/tacz_enhance]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "ガンベースダメージは、TACZ独自のガンダメージ、添付ファイルです。",
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+              "text": "TACZのツールチップ<w>alreadyに含まれるダメージは、</w> Lichエンハンスメントが含まれています。"
+            },
+            "TACZは、ヘッドショットなどの独自のルールを適用して、ターゲットにダメージを与えることができます。そのヘッドショットのマルチプライヤーは{lang:item.module.headshot_damage}を既に含んでいます。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ステージ2:ヒット"
+        },
+        {
+          "type": "p",
+          "text": "TACZは、各弾丸を<t>normal</t>部に分割し、<t>armor-piercing</t>部に分割します。銃の装甲貫通が正確に0%または100%である場合を除き、各部分は、その手順を実行します。"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "体部×1(+{lang:item.module.remoteDamage}+{lang:item.module.projectileDamage})×パネルダメージ;[[weapons/weapon_panel]]参照。",
+            "チャンス = パネルのクレットチャンス × (1 + {lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}); [[combat/crit]] のルールで、クレットのためのロール。",
+            "[[combat/bane|勢力特効]]年までにマルチプライし、クレットをしない要素ダメージを追加します。全注文は[[combat/damage]]です。",
+            "ステータスプロクをロールし、スプラッシュ、[[tacz/tacz_special_attrs|真の弾]]、実行属性、その他の追加を解決します。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "建物の損傷",
+          "text": "A <hl>多層グループ</hl> 一緒に追加するボーナスのセットであり、グループが互いに乗っ掛ける。 {lang:item.module.gun_damage}, {lang:item.module.multishot}、各フォームのダメージを範囲化し、グループをそれぞれクリッツする。 Tennoつまり、ただひとつだけ積み重ねるのではなく。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "オペレータは、Tenno はロードアウトを同じように構築します。 ダメージモッズ、マルチショットモッズ、クレットモッズの各カウントを別々に分割し、最後にのみ乗算します。 典型的なビルドには、それぞれが含まれている理由です。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "各部分は、独自のクレットと独自のステータスプロックをロールアウトします。平均ダメージは同じままになり、[[combat/element_status|状態異常]]を適用するチャンスが増えます。ただし、各々の預言者の要素的ダメージは、その部分のダメージでのみスケールアップします。",
+            {
+              "if": [
+                "cfg:kuva_lich.enableDamageNumbers",
+                "cfg:kuva_lich.mergeDamageNumbers",
+                "cfg:kuva_lich.mergeDamageWindowMs>0"
+              ],
+              "text": "2回分のダメージ数値は通常1つにまとまり、クリティカル段階の高い方の色で表示されます。参照： [[combat/damage_numbers]]."
+            },
+            "TACZは、火の爆発統計と別々に爆発の損傷を計算するなど、造られた爆発を持つ銃のために。 それは、ステージ1の要因によって乗算<w>not</w>ですが、それはまだステージ2を通過します。"
+          ]
+        }
+      ]
+    }
+  ]
+}

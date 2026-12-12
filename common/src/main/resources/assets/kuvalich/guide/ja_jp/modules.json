@@ -1,0 +1,1295 @@
+{
+  "id": "modules",
+  "order": 60,
+  "title": "MODシステム",
+  "subtitle": "武器や戦車にスロットモッド",
+  "icon": "kuvalich:item_prime_module",
+  "entries": [
+    {
+      "id": "module_overview",
+      "title": "MODの基礎と装着方法",
+      "icon": "kuvalich:item_common_module",
+      "summary": "Mod のタイプ、源、明らかにおよび取付けること",
+      "items": [
+        "kuvalich:item_common_module",
+        "kuvalich:item_uncommon_module",
+        "kuvalich:item_rare_module",
+        "kuvalich:item_prime_module"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "Cephalon OrdisはArsenalの保留者を任命しました。すべてのコーナーは完全な順序にあります。あなた自身、オペレータを助けて下さい。"
+        },
+        {
+          "type": "p",
+          "text": "ダメージと生存の両者をカードに乗せて、 Tenno。武器と自分自身には、それぞれ8つのMODスロットがあります。 <hl>MOD</hl> 武器や戦車にスロットアップカードをつけ、それぞれ数枚の持ち運び <t>統計情報</t> '+ のような120% {lang:kuvaweapon.item_attribute_type.meleeDamage}'. インストールは使用しません。, いつでもそれを引き出し、いつでも他の場所で移動することができます."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "オリジンシステムでは、ModはWarframeや武器にスロットされたアップグレードカードです。ここで同じことはMODと呼ばれます。各ギアには、部屋がいくつもあるので、そのキープと組み合わせる方法は、どんなビルドの心臓です。"
+        },
+        {
+          "type": "p",
+          "text": "<dim>Kuva、Requiem、Riven、同様の用語はWarframeから来ています。 あなたは[[start/glossary]].</dim>でわからないものを見る"
+        },
+        {
+          "type": "table",
+          "header": [
+            "仕様",
+            "インストール済み",
+            "作品のとき"
+          ],
+          "rows": [
+            [
+              "<t>武器 MOD</t>",
+              "聖別した武器、 <t>8</t> 各スロット; MOD は、その武器で旅行",
+              "主手で攻撃すると"
+            ],
+            [
+              "<t>Warframe MOD</t>",
+              "あなた自身、 <t>8</t> スロット",
+              "常に一度インストール"
+            ]
+          ],
+          "widths": [
+            2,
+            4,
+            3
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "'consecrated'の意味",
+          "text": "<hl>コンテンツ</hl> を使うとアイテムに武器の能力値パネルが付きます。パネルのないアイテムには武器MODを装着できません。 [[weapons/kuva_weapons|クバ武器]] は最初から聖別済みです。剣、弓、盾、防具などを聖別するには、次の場所に入れます： {item:kuvalich:requiem_evolve} 最初はそれらをコンセクトし、それらを {item:kuvalich:riven_sliver}; 参照 [[weapons/requiem_evolve]]."
+        },
+        {
+          "type": "h",
+          "text": "ステップ1:MODを入手する"
+        },
+        {
+          "type": "table",
+          "header": [
+            "元データ",
+            "ドロップス",
+            "生成確率"
+          ],
+          "rows": [
+            [
+              "[[world/requiem_ore|レクイエム鉱石]]がRequiemカードを落とすとき",
+              "明らかにされた青銅/銀/金モッズ",
+              "ゴールド {cfg:kuva_lich.rareModuleDropChance|pctv}、シルバー {cfg:kuva_lich.uncommonModuleDropChance|pctv}、ブロンズ {cfg:kuva_lich.commonModuleDropChance|pctv}"
+            ],
+            [
+              "[[enemies/kuva_slave|クバのしもべ]]年を自分で終わらせる",
+              "上記と同じ",
+              "上記と同じ"
+            ],
+            [
+              "成功した復号で[[enemies/kuva_master|クバ・リッチ]]を終了",
+              "必ず未開封のPrime MODまたは Riven MOD",
+              "プライム {cfg:kuva_lich.masterPrimeModuleChance|pctv}、それ以外のライヴ"
+            ],
+            [
+              "3枚を1枚に合成する場所： [[weapons/requiem_recast|レクイエム再鋳造台]]",
+              "未開封のMOD1枚",
+              "リンクを見る"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "落とした改造の<t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t>は武器MODです。残りはWarframeMODです。"
+        },
+        {
+          "type": "h",
+          "text": "ステップ2:明らかに"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<t>unrevealed</t>カード:その名前は、その統計は<dim>+??% ?????</dim>を読んで、まだインストールすることはできません。",
+            "<w>main hand</w> で保持し、右クリックします。 オフハンドは何もしません。",
+            "カードは、あなたの足で消え、明らかにされたMODが低下します。それを拾う。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ステップ3:インストール"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_weapon_table}の武器スロットにコンセプトされた武器を入れます。",
+            "mods を 8 個のmod スロットにドラッグするか、<t>Shift + click</t> を在庫でドラッグして、それを受け入れられるスロットに送ることができます。",
+            "武器を取り出して、MODがそれに書かれています。交換するには、カードを取り戻し、カードを引き出します。MODを削除しても費用はかかりません。"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Warframe mods は単純です: {item:kuvalich:requiem_warframe_table} を開き、スロットにまっすぐドロップします。[[warframe/warframe_module]] を参照してください。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "レベルを最初に確認する",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "新しく明らかにされたMODは通常、<t>1</t>をレベルアップし、そのフル効果の1/{cfg:kuva_lich.moduleMaxLevel}だけを与えるので、最初は少しやっているようです。 最初にレベルアップ; [[modules/module_level]]を参照してください。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "合わないとき",
+          "text": "多くの場合、原因は次の3つです。同じMODが2枚ある、 1 Riven mod, またはまだ明らかにされていないカード. 仲裁でMODを選び、スロットの時計 <b>パルス赤</b>; これらは競合です。完全なルールは [[modules/module_limits]]."
+        }
+      ]
+    },
+    {
+      "id": "module_limits",
+      "title": "MODのルールと制限",
+      "icon": "minecraft:barrier",
+      "summary": "スロット、競合、1つの Riven その他ルール",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "これらのルールは、武器や戦車が取り込むことができるかを決定します。 武器を置くことができないとき、リスト、天王を下ろします。 理由はそこにあります。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "武器や Warframe 正確に持っている <t>8</t> スロット、そのレベルが何であるか。",
+            "<b>同じMODは1枚まで</b>. 正常、プライムおよび [[modules/module_rarity|亜鉛めっき]] 版も同一のMODとして扱われるため、Fury、Fury Prime、Galvanized Furyのうち装着できるのは1枚だけです。",
+            "<b>同じ統計を後押しするモットも競合する可能性があります</b>. 真鋼とレトルコンボの両方が、メリーの重要なチャンスを追加します。, それらの一つだけは、フィット.",
+            "アイテムあたり最大<t>1</t> [[modules/riven_module|Riven MOD]]。",
+            "未読カードはインストールできませんので、最初にメインの右クリックで表示してください。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "赤い時計",
+          "text": "モードをヒアリングするとき、そのスロットがそれに対抗する <b>パルス赤</b>といつ Shift + クリックすると、競合スロットが数回点滅します。 赤い場合は、別のMODを選択します。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.disabledModuleTypes",
+          "text": "決して見えないモジュ"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.disabledModuleTypes",
+          "text": "カードを明らかにすると、これらのタイプは生成されません。 <b>{cfg:modules.disabledModuleTypes|list}</b><dim> (内部型名)</dim>"
+        },
+        {
+          "type": "list",
+          "if": "cfg:modules.disabledModuleTypes",
+          "items": [
+            "そのようなタイプのすべてのバージョンは、通常の、プライム、亜鉛メッキまたは実行者かどうかに含まれています。",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "既に所有している<g>Modsはunaffected</g>です;それらはまだ取付けられ、働き、水平になることできます。"
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "既に所有している<g>Modsはunaffected</g>です;それらはまだ取付けられ、働くことができます。"
+            },
+            {
+              "if": "!module:riven_weapon_module",
+              "text": "武器の暴露はそれらの中にあります。 明らかにできない兵器暴露、そしてすでに持っているもの <b>サイクルされない</b> (なし) Kuva とりあえず"
+            },
+            {
+              "if": "!module:riven_warframe_module",
+              "text": "Warframe 暴徒はそれらの中にあります。 明らかに Warframe 暴徒は明らかにできない、そしてすでに持っているもの <b>サイクルされない</b> (なし) Kuva とりあえず"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "カードごとの価値範囲"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "いくつかの統計は、'stat:min:max' と書かれているシングルカードで最小かつ最大を持っています: <t>{cfg:modules.attributeValueRanges|list}</t>"
+        },
+        {
+          "type": "list",
+          "if": "cfg:modules.attributeValueRanges",
+          "items": [
+            "境界線として範囲のカウントの外に値し、リストされていないステータスは制限されません。",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "範囲は、レベルスケーリングの前に、<em>max-level</em>値に適用されます。最大3(300%)で、最大+ 400%カードは+ 300%としてカウントし、半額で+150%としてカウントします。"
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "3枚(300%)の上限で+400%のカードは+300%としてカウントします。"
+            },
+            "カード自体は、元の番号を示しています。 ソースビューの武器パネルに<t>Ctrl</t>を保持し、範囲が適用された後に各カードの値が表示されます。"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.attributeTotalCaps",
+          "text": "スタットごとの合計の帽子"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeTotalCaps",
+          "text": "複数のカードが同じステータスを追加すると、合計が「stat:cap」と書かれています。<t>{cfg:modules.attributeTotalCaps|list}</t>"
+        },
+        {
+          "type": "list",
+          "if": "cfg:modules.attributeTotalCaps",
+          "items": [
+            "正当な合計のみが捕われます。負の合計は接触せず、未記載の統計も制限されていません。",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "キャップはレベルスケーリング後に値に適用されます。"
+            },
+            "キャップの後に[[combat/kill_stack|キルスタック]]ボーナスが追加されるので、過去に行くことができます。",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "キャップはアイテムごとにカウントされます。メインハンドの武器に8個のMODがまとめられています。そのため、8つのWarframeのMODです。オフハンドなどの追加のスロットのアイテムは、自分の上にキャップされ、そのレートで追加され、[[modules/multi_slot]]を参照してください。"
+            },
+            {
+              "if": [
+                "!cfg:kuva_lich.enableOffhandModule",
+                "!cfg:kuva_lich.enableHelmetModule",
+                "!cfg:kuva_lich.enableChestplateModule",
+                "!cfg:kuva_lich.enableLeggingsModule",
+                "!cfg:kuva_lich.enableBootsModule",
+                "!cfg:kuva_lich.enableCuriosModule||!mod:curios"
+              ],
+              "text": "キャップはアイテムごとにカウントされます。メインハンドの武器に8個のMODがまとめられていますので、あなたの8つのWarframeMODです。"
+            },
+            "火炎、電気的、均質および落下抵抗、盾の充電の遅れと共に、多重は加えるのではなく、従ってこの帽子はそれらに適用しません。",
+            "統計が切断されると、武器パネルのCtrlキーを押しながら、前後の値で追加のセクションが表示されます。"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "ルールのステータス名"
+        },
+        {
+          "type": "h",
+          "if": [
+            "!cfg:modules.attributeValueRanges",
+            "cfg:modules.attributeTotalCaps"
+          ],
+          "text": "ルールのステータス名"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "ルールの値は小数であるため、<t>1</t> は 100% と <t>-0.5</t> は、-50% を意味します。 固定健康、シールド、および装甲などの固定値の統計は、明白なポイントです。 一般的な統計名は以下に記載されており、残りの値は [[reference]] です。"
+        },
+        {
+          "type": "p",
+          "if": [
+            "!cfg:modules.attributeValueRanges",
+            "cfg:modules.attributeTotalCaps"
+          ],
+          "text": "ルールの値は小数であるため、<t>1</t> は 100% と <t>-0.5</t> は、-50% を意味します。 固定健康、シールド、および装甲などの固定値の統計は、明白なポイントです。 一般的な統計名は以下に記載されており、残りの値は [[reference]] です。"
+        },
+        {
+          "type": "table",
+          "if": "cfg:modules.attributeValueRanges",
+          "header": [
+            "ルールで書かれている",
+            "ゲーム内名"
+          ],
+          "rows": [
+            [
+              "meleeDamage",
+              "{lang:kuvaweapon.item_attribute_type.meleeDamage}"
+            ],
+            [
+              "remoteDamage",
+              "{lang:kuvaweapon.item_attribute_type.remoteDamage}"
+            ],
+            [
+              "マルチショット",
+              "{lang:kuvaweapon.item_attribute_type.multishot}"
+            ],
+            [
+              "attackSpeed",
+              "{lang:kuvaweapon.item_attribute_type.attackSpeed}"
+            ],
+            [
+              "triggerChance",
+              "{lang:kuvaweapon.item_attribute_type.triggerChance}"
+            ],
+            [
+              "meleeCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeProbability}"
+            ],
+            [
+              "meleeCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeMultiplier}"
+            ],
+            [
+              "remoteCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}"
+            ],
+            [
+              "remoteCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}"
+            ],
+            [
+              "体力",
+              "{lang:kuvaweapon.warframe_attribute_type.health}"
+            ],
+            [
+              "盾",
+              "{lang:kuvaweapon.warframe_attribute_type.shield}"
+            ],
+            [
+              "防具",
+              "{lang:kuvaweapon.warframe_attribute_type.armor}"
+            ]
+          ],
+          "widths": [
+            3,
+            2
+          ]
+        },
+        {
+          "type": "table",
+          "if": [
+            "!cfg:modules.attributeValueRanges",
+            "cfg:modules.attributeTotalCaps"
+          ],
+          "header": [
+            "ルールで書かれている",
+            "ゲーム内名"
+          ],
+          "rows": [
+            [
+              "meleeDamage",
+              "{lang:kuvaweapon.item_attribute_type.meleeDamage}"
+            ],
+            [
+              "remoteDamage",
+              "{lang:kuvaweapon.item_attribute_type.remoteDamage}"
+            ],
+            [
+              "マルチショット",
+              "{lang:kuvaweapon.item_attribute_type.multishot}"
+            ],
+            [
+              "attackSpeed",
+              "{lang:kuvaweapon.item_attribute_type.attackSpeed}"
+            ],
+            [
+              "triggerChance",
+              "{lang:kuvaweapon.item_attribute_type.triggerChance}"
+            ],
+            [
+              "meleeCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeProbability}"
+            ],
+            [
+              "meleeCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeMultiplier}"
+            ],
+            [
+              "remoteCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}"
+            ],
+            [
+              "remoteCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}"
+            ],
+            [
+              "体力",
+              "{lang:kuvaweapon.warframe_attribute_type.health}"
+            ],
+            [
+              "盾",
+              "{lang:kuvaweapon.warframe_attribute_type.shield}"
+            ],
+            [
+              "防具",
+              "{lang:kuvaweapon.warframe_attribute_type.armor}"
+            ]
+          ],
+          "widths": [
+            3,
+            2
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "text": "カード値の乗数"
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.moduleAttributeMultiplier==1",
+            "cfg:kuva_lich.keyAttributeMultiplier!=1"
+          ],
+          "text": "カード値の乗数"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "rows": [
+            [
+              "一般的なスタットマルチプライヤー",
+              "{cfg:kuva_lich.moduleAttributeMultiplier|x}"
+            ],
+            [
+              "主スタットの乗合器",
+              "{cfg:kuva_lich.keyAttributeMultiplier|x}"
+            ]
+          ]
+        },
+        {
+          "type": "kv",
+          "if": [
+            "cfg:kuva_lich.moduleAttributeMultiplier==1",
+            "cfg:kuva_lich.keyAttributeMultiplier!=1"
+          ],
+          "rows": [
+            [
+              "一般的なスタットマルチプライヤー",
+              "{cfg:kuva_lich.moduleAttributeMultiplier|x}"
+            ],
+            [
+              "主スタットの乗合器",
+              "{cfg:kuva_lich.keyAttributeMultiplier|x}"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "items": [
+            "カードが <em>created</em> の場合、または Riven サイクリングを明らかにするか、カードの番号が既に含まれています。",
+            "<em>Key stats</em> は、重大な損害、ステータスのチャンス、ステータスの期間、シールドのリチャージ率と遅延、ダッシュ攻撃における重要なチャンスやステータスのチャンスなどです。",
+            "meleeの重要な損傷、ステータスチャンス、シールドリチャージのキルスタックバージョンもキースタットです。他にすべてが<em>general stat</em>です。",
+            "リベン・モッズは、すべての統計のために一般的なマルチプライヤーのみを使用します。"
+          ]
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.moduleAttributeMultiplier==1",
+            "cfg:kuva_lich.keyAttributeMultiplier!=1"
+          ],
+          "items": [
+            "カードが <em>created</em> の場合、または Riven サイクリングを明らかにするか、カードの番号が既に含まれています。",
+            "<em>Key stats</em> は、重大な損害、ステータスのチャンス、ステータスの期間、シールドのリチャージ率と遅延、ダッシュ攻撃における重要なチャンスやステータスのチャンスなどです。",
+            "meleeの重要な損傷、ステータスチャンス、シールドリチャージのキルスタックバージョンもキースタットです。他にすべてが<em>general stat</em>です。",
+            "リベン・モッズは、すべての統計のために一般的なマルチプライヤーのみを使用します。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module_rarity",
+      "title": "MODのレア度",
+      "icon": "kuvalich:item_prime_module",
+      "summary": "5段階のレア度：色、入手方法、違い",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "MODのレア度は色で見分けられます。武器MODも Warframe MODも同じ5段階に分かれています。 <em>能力値の行の色</em> カードにその希少性色がカードに。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:item_common_module",
+            "kuvalich:item_uncommon_module",
+            "kuvalich:item_rare_module",
+            "kuvalich:item_prime_module",
+            "kuvalich:item_riven_module"
+          ],
+          "caption": "武器MODの5段階のレア度。 Warframe mods は異なるが、同じ層を使用する"
+        },
+        {
+          "type": "table",
+          "header": [
+            "レア度",
+            "元データ"
+          ],
+          "rows": [
+            [
+              "<c:CD7F32>ブロンズ</c>",
+              "[[world/requiem_ore|レクイエム鉱石]], [[enemies/kuva_slave|クバのしもべ]]"
+            ],
+            [
+              "<c:C0C0C0>シルバー</c>",
+              "上記と同じ"
+            ],
+            [
+              "<c:FFD700>ゴールド</c>",
+              "上記と同じ"
+            ],
+            [
+              "<c:55FFFF>プリム</c>",
+              "成功した復号で[[enemies/kuva_master|クバ・リッチ]]を終了"
+            ],
+            [
+              "<c:FF55FF>Riven</c>(代)",
+              "上記と同じ"
+            ]
+          ],
+          "widths": [
+            1,
+            3
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<c:FF55FF>Riven MOD</c> 完全にランダムな統計情報を持っている; 参照 [[modules/riven_module]]。余ったカードは取っておかず、3枚を1枚に合成しましょう。使用するのは [[weapons/requiem_recast|レクイエム再鋳造台]]."
+        },
+        {
+          "type": "h",
+          "text": "Primeに属する3つのシリーズ"
+        },
+        {
+          "type": "table",
+          "header": [
+            "シリーズ",
+            "それが何をするのか",
+            "事例紹介"
+          ],
+          "rows": [
+            [
+              "プライム",
+              "通常のMODの強化版。通常版との同時装着はできません",
+              "プレッシャーポイントプライム、バイタリティプライム"
+            ],
+            [
+              "<t>Galvanized</t> (武器)",
+              "牡馬 <hl>kill stack</hl> 統計とすべてのキルでより強く成長",
+              "電流を通された部屋、電流を通された鋼鉄"
+            ],
+            [
+              "<t>エクスカティナー</t>(ホイールフレーム)",
+              "キャリーはスタック統計を殺します。, ほとんど生存性, いくつかの速度と, lootと掘る",
+              "Executioner の死亡率、 Executioner の鋼鉄繊維"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "スタックのビルドとフォールオフの方法は、[[combat/kill_stack]]を参照してください。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "ブロンズ、シルバー、ゴールドの層も存在しています。 クリアな層は、タイの本のために作ります、オーディは見つかります。 プライムドモは、通常のもののより強力なバージョンで、プライムに短縮され、Modsはすべてのキルで彼らのボーナスを構築します。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "同じMODはシルバーの「Fury」やプライムの「Fury Prime」など、いくつかの層に存在することができます。名前があなたを愚かにさせないでください:彼らは<w>countと同じmod</w>と同じで、一緒にインストールすることはできません。"
+        }
+      ]
+    },
+    {
+      "id": "module_level",
+      "title": "MODレベルとEndo",
+      "icon": "kuvalich:endo",
+      "summary": "レベルスケーリング、アップグレードコスト、エンドソース",
+      "items": [
+        "kuvalich:endo"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Mods はレベルがありません。すべてのカードは、必要なアップグレードなしで、Tenno を手に入れるとすぐにフル強度で動作します。"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "どのくらいのカードが、レベルアップする距離に依存する価値があります。 Mods はレベル、最大 <t>{cfg:kuva_lich.moduleMaxLevel}</t>. 新しく明らかにされたMODは通常レベルです 1。1レベルずつ強化するには <hl>{item:kuvalich:endo}</hl>、mods を改良するためになされる材料。"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "実際の効果=最大レベル値×現在のレベル÷ {cfg:kuva_lich.moduleMaxLevel}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "<b>A レベル 1 MOD は 1/{cfg:kuva_lich.moduleMaxLevel} だけをフル値</b> に与えます。そのため、新しい mod は何もしないようです。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "カードの数字は既にそのレベルにスケールアップされています。 進行バーは<t>Lv.current/max</t>に従っており、最大レベルで消失します。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "廃棄物: Ordis の心の後の規則。 Mods が Endo でランクアップされていると、 Mods を解散することはもはやそれの一部を返す必要はありません。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Requiem Forgeでアップグレード"
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "items": [
+            "開封する {item:kuvalich:requiem_evolve} を開き、開封済みで最大レベルになっていないMODを左のスロットに1枚ずつ置きます。",
+            "マテリアルスロットに{item:kuvalich:endo}を入れます。カードは<t>Upgradeの費用を示します:N Endo</t>。",
+            "必要な素材がそろっていれば、右のスロットに1レベル高いMODが表示されます。 <g>Endo は取り出すときにのみ消費されます</g>.",
+            "各アップグレードは1レベルのみ追加します。 左側のスロットに新しいカードをバックに置きます。"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "どのくらいのEndoがかかるか"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "レベルが高まると、より低いレアリティコストが削減されます。 最後のプライムレベルだけで<t>{cfg:kuva_lich.endoLastLevelCost}</t>かかります。 あなたが実際に使用するカードにあなたのエンドをスペンドしてください。"
+        },
+        {
+          "type": "table",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.moduleMaxLevel==10",
+            "cfg:kuva_lich.endoLastLevelCost==64",
+            "cfg:kuva_lich.endoCostExponent==2"
+          ],
+          "header": [
+            "レア度",
+            "レベルごとのコスト(1→2〜9→10)",
+            "総合TOP"
+          ],
+          "rows": [
+            [
+              "<c:CD7F32>ブロンズ</c>",
+              "1, 1, 2, 4, 5, 7, 10, 13, 16",
+              "<em>59</em>"
+            ],
+            [
+              "<c:C0C0C0>シルバー</c>",
+              "1, 2, 4, 7, 10, 14, 20, 26, 32",
+              "<em>116</em>"
+            ],
+            [
+              "<c:FFD700>ゴールド</c>",
+              "1, 3, 6, 10, 15, 21, 30, 39, 48",
+              "<em>173</em>"
+            ],
+            [
+              "<c:55FFFF>Prime</c>/<c:FF55FF>Riven</c>",
+              "1, 3, 7, 13, 20, 28, 39, 51, 64",
+              "<em>226</em>"
+            ]
+          ],
+          "widths": [
+            2,
+            5,
+            1
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Endo がどこから来るか"
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "header": [
+            "元データ",
+            "株式について"
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.endoDropChance>0",
+              "cells": [
+                "敵のモンスターを倒し、あなたのメインハンドで隠されている武器を",
+                "{cfg:kuva_lich.endoDropChance|pctv} チャンス {cfg:kuva_lich.endoDropMinAmount}-{cfg:kuva_lich.endoDropMaxAmount}"
+              ]
+            },
+            [
+              "鉱山 [[world/experience_ore|経験値鉱石]]",
+              "1-2の50%のチャンス"
+            ],
+            [
+              "[[weapons/requiem_recast|レクイエム再鋳造台]]年版を解体",
+              "希少性とレベルに応じて、最大64"
+            ]
+          ],
+          "widths": [
+            3,
+            2
+          ]
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.enableMasteryOnReveal"
+          ],
+          "text": "Mastery: 平準化は決して無駄にしません"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.enableMasteryOnReveal"
+          ],
+          "text": "レベリング作業はあなたと一緒に滞在します。 Requiem Forge でいくつかのレベルにMODをレベルアップしたら、同じタイプのすべてのMODとrarity <t>reveal</t> の後にそのレベルに出てくる。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.enableMasteryOnReveal"
+          ],
+          "text": "Mastery は、あなたが唯一の瞬間に適用される <em>右クリックして、表示する</em>, とだけレキエムで得られるレベルをカウントします。 Forge. 既に明らかにされているモッズは、決して自分自身をレベルアップしません。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "レベル n → n+1 = {cfg:kuva_lich.endoLastLevelCost} × (n ÷ {cfg:kuva_lich.moduleMaxLevel|add:-1}) ^ {cfg:kuva_lich.endoCostExponent} × rarity 要因"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "レアリティ要因: <c:CD7F32>Bronze</c> 25%、<c:C0C0C0>Silver</c> 50%、<c:FFD700>Gold</c> 75%、<c:55FFFF>Prime</c>および<c:FF55FF>Riven</c> 100%。最初の部分は丸められ、次に、rarityの要因によって乗算され、円形にされた、最低1です。"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.endoDropChance>0",
+              "text": "キルから終了は敵対的なモンスターだけをカウントします。 スリム、ガスト、ファントムなどはカウントしません。"
+            },
+            "シルクタッチで鉱石体験が終了しません。",
+            "mod を解体すると、ブロンズ 1、シルバー 2、ゴールド 4、プライムまたはリベン 8、さらに 1 レベル以上 1、最大 64 となります。カードは使用済みです。",
+            "暴徒は、解体したときに余分を与えます, +1 これまでのサイクルで+ +2 / +4 / +8 / +16 処分で 2-5.",
+            {
+              "if": "cfg:kuva_lich.enableMasteryOnReveal",
+              "text": "熟練度は種類とレア度ごとに記録されます。Fury PrimeとGalvanized Furyのように種類もレア度も同じカードは、記録を共有します。武器用Rivenは近接用、遠距離用、汎用に分かれますが、 Warframe 用のRivenは記録を共有します。"
+            },
+            "ライヴ<g>keepsのレベル</g>をサイクリングするので、最初にそれをレベルアップし、後でサイクルすることができます。 [[modules/riven_module]]を参照してください。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module_codex",
+      "title": "MOD図鑑",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "プレスプレス Tab すべての商品を参照するアーセンシャルで",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "オペレーター、何百種類もの MOD を暗記する必要はありません。各アーセナルにはコーデックスがあります。「{lang:kuvalich.codex.title.weapon}」と「{lang:kuvalich.codex.title.warframe}」で MOD を探し、カードの詳細を確認できます。どちらも Ordis がきちんと整理しています！"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "開封する {item:kuvalich:requiem_weapon_table} または {item:kuvalich:requiem_warframe_table}.",
+            "<t>Tab</t>を押して、一致するコーデックスを開きます。",
+            "プレスプレス Tab 再び、アルセンシャルに戻ります。 Esc 最初に検索ボックスをクリアし、第二のプレスに戻します。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "コードx のコードに含まれるもの"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Mod はブロンズ、シルバー、ゴールド、プライムにグループ化され、各グループヘッダーは、ティアの発見と総数を示しています。",
+            "右上のバッジは、全コーデックスの<t>discovered / Total</t>を示しています。",
+            "モーバーを閉じて、カードをフル表示。",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "コードx の値は <em>max level</em> で表示されます。"
+            },
+            "上部の検索欄では、名前や能力値の名称、数値などカード内のすべての文字を検索できます。大文字と小文字は区別せず、入力全体を1つのキーワードとして扱います。",
+            "マウスホイールでスクロールするか、右側のスクロールバーをドラッグします。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "codex は、その統計がランダムであるため、<c:FF55FF>Riven mods</c> をリストしません。 Ordis には予測不可能な忍耐はほとんどありません。 それらがどのようにロールするかについては、[[modules/riven_module]] を参照してください。"
+        },
+        {
+          "type": "h",
+          "text": "発見した数のカウント"
+        },
+        {
+          "type": "list",
+          "items": [
+            "開封済みのMODを拾うか、インベントリに所持していると、発見済みとして登録されます。",
+            "ゲームに参加して5秒ごとに在庫がスキャンされます。",
+            "武器やWarframeにインストールした改造はスキャンされません。",
+            "同じmodの異なるレアリティは別々に記録されます。",
+            "未発見の細胞は、いくつかのスクランブルラインだけ、しかし、ホバーリングはまだ統計を示すアイコンを表示しません。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "クリエイティブモード"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "クリック",
+              "1枚をインベントリに追加します。満杯の場合は追加されず、マスが赤く点滅します"
+            ],
+            [
+              "Shift + クリック",
+              "現在の武器の最初の無料有効なスロットにインストールするか、またはWarframeの"
+            ],
+            [
+              "合わないとき",
+              "スロットがフリーでない場合、または武器が保持されていない場合、競合に再利用"
+            ],
+            [
+              "存続モード",
+              "見るだけ; クリックする 何もしない"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "riven_module",
+      "title": "Riven MOD",
+      "icon": "kuvalich:item_riven_module",
+      "summary": "ランダム統計、処分および循環",
+      "items": [
+        "kuvalich:item_riven_module",
+        "kuvalich:warframe_riven_module"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<c:FF55FF>Riven mods</c>は完全にランダムな統計、2-3の肯定的なもの、そしておそらく1つの否定的なものを持っています、そしてそれらは主に成功した復号で[[enemies/kuva_master|クバ・リッチ]]を終えるときドロップします。すべての転がりはあなたが決して戻らないKuvaを要します。あなたが始める前にあなたのものを数えなさい、Tenno;運は法案を払いません。"
+        },
+        {
+          "type": "p",
+          "text": "武器の暴露と戦車ライヴがあり、両方が最初に手元右クリックで明らかにする必要があります。各武器または戦車は<t>1</t>しか保持できません。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "武器の暴露モード",
+            "お名前が始まります",
+            "発表のチャンス",
+            "可能な統計情報"
+          ],
+          "rows": [
+            [
+              "近接",
+              "メリー・ライヴ",
+              "25%",
+              "メリーのステータス + 共有ステータス"
+            ],
+            [
+              "レンジ",
+              "リモート・ライヴ",
+              "25%",
+              "レンジされた統計 + 共有統計"
+            ],
+            [
+              "ユニバーサル",
+              "オムニリベン",
+              "50%",
+              "任意の武器スタット"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "モードは、カードを明らかにし、変更しない瞬間にロックされます。 Warframe Rivens にはモードはありません。その名前は Warframe で始まります。"
+        },
+        {
+          "type": "h",
+          "text": "{lang:kuvaweapon.item_type_riven_trend.tooltip} (●●●○○)"
+        },
+        {
+          "type": "p",
+          "text": "処分は1-5の満たされた点として示されます。それは明らかにおよび<w>neverの変更で、cycling</w>の時でさえ決定されます。より多くの点はより強い統計量を意味しますが、プリーカ周期。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "ディスポスメント",
+            "肯定的な要因",
+            "負の要因"
+          ],
+          "rows": [
+            [
+              "●○○○○",
+              "×0.6",
+              "×0.7"
+            ],
+            [
+              "●●○○○",
+              "×0.8",
+              "×0.9"
+            ],
+            [
+              "●●●○○",
+              "×1.0",
+              "×1.1"
+            ],
+            [
+              "●●●●○",
+              "×1.2",
+              "×1.3"
+            ],
+            [
+              "●●●●●",
+              "×1.4",
+              "×1.5"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "数字がロールされる方法"
+        },
+        {
+          "type": "table",
+          "header": [
+            "レイアウト(各25%)",
+            "肯定的な要因",
+            "負の要因"
+          ],
+          "rows": [
+            [
+              "2 プラス",
+              "×1.0",
+              "—"
+            ],
+            [
+              "2プラス+ 1ネガティブ",
+              "<g>×1.2</g>",
+              "×0.75"
+            ],
+            [
+              "3 プラス",
+              "<b>×0.75</b>",
+              "—"
+            ],
+            [
+              "3 正 + 1 負",
+              "×0.9",
+              "×1.125"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "各統計量 = 基本値 × レイアウト係数 × 変位因子 × ランダムロール"
+        },
+        {
+          "type": "p",
+          "text": "任意ロール: 0.9-1.1 正の統計情報のため、 0.8-1.2 ネガティブな人のために。"
+        },
+        {
+          "type": "p",
+          "text": "例えば、 {lang:kuvaweapon.item_attribute_type.meleeDamage} の性質に対する能力値 3 カードと 2 プラスと 1 負の統計は、ベースを持っています 165%なので、最大レベルで、それは約 165% × 1.2 × 1.0 × 0.9-1.1 = <t>178%-218%</t>."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "text": "上記のすべては、一般的な統計数の乗数で乗算されます, <t>{cfg:kuva_lich.moduleAttributeMultiplier|x}</t>; 見る [[modules/module_limits]]."
+        },
+        {
+          "type": "h",
+          "text": "サイクリング:クヴァと転がり"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_evolve}と{item:kuvalich:kuva}の左側のスロットに明らかにされたライヴを材料スロットに入れます。 Kuva:[[start/materials]]を入手する場所。",
+            "チャンバーの下には、<t>[−]×1[+]</t>(1-10、スクロールホイールも機能します)で一度にロールする数を設定し、<t>Cycle</t>を押します。 <w>これは、カードがロールされたら</w>を支払い、元のカードのサイクル数が同じ番号で上がるときです。",
+            "ロール1:新しいカードが右側に現れ、右側の列はすべてのスタットをリストし、それが上または下に行くかどうかをリストします。 あなたがそれを好きなら、<t>Equip</t>を押してテーブルに交換し、サイクリングを維持したり、単に正しいスロットからそれを取るか、元の消えます。 そうでない場合は、<t>Recycle</t>を押します:このカードは破棄され、再び支払います。",
+            "複数をロール:オプションは一つずつレイアウトされます。各点の点はそれぞれ <g>緑がかった</g> オリジナルのものよりも優れている <b>レッド</b> は性能低下またはマイナス、紫は元のMODにない能力値です。カーソルを合わせると右の列で比較できます。クリックで選択し、次のボタンを押してください： <t>テイク #N</t>; 残りは捨てられます。",
+            "どれも欲しいなら、<t>Keep old</t> を押して、左のスロットから元に戻り、画面を閉じるだけです。元の滞在、Kuva は既に支払われています。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Kuvaが支払われる方法",
+          "text": "Kuva 最初に、在庫から残り、そしてその後の材料スロットがあなたの在庫から追い出されるので、 Kuva もインベントリから使用でき、スタックごとに入れる必要はありません。まとめて抽選しても、1枚ずつ抽選しても合計コストは同じです。各カードのコストはその時点でのサイクル回数で決まります。新しいカードを採用するか元のカードを残すまでは、左のスロットと素材スロットがロックされます。プレビューが1枚でも表示されると、 Kuva 連絡しません。"
+        },
+        {
+          "type": "h",
+          "text": "サイクルコストの量"
+        },
+        {
+          "type": "formula",
+          "text": "武器 Riven: 分(これまでのサイクル) 8) + 2 × 異議 △ 1　|　Warframe Riven: 分(これまでのサイクル) 8）+ 性質²"
+        },
+        {
+          "type": "table",
+          "header": [
+            "ディスポスメント",
+            "ウェポン・ライヴ",
+            "Warframe用Riven"
+          ],
+          "rows": [
+            [
+              "1",
+              "1-9",
+              "1-9"
+            ],
+            [
+              "2",
+              "3-11",
+              "4-12"
+            ],
+            [
+              "3",
+              "5-13",
+              "9-17"
+            ],
+            [
+              "4",
+              "7-15",
+              "16-24"
+            ],
+            [
+              "5",
+              "9-17",
+              "25-33"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "各セルは、最初のサイクルからキャップまでのコストで実行されます。各サイクルは1回以上かかります。また、8サイクル後にコストが上昇しなくなります。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "サイクルカウントは、0で隠されている「{lang:kuvaweapon.item_type_riven_cycle.tooltip}」としてカードに表示されます。 Requiem Forgeスクリーンが開いている間、カードは<t>Cycleコストを示しています。 N Kuva</t>直接。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "オリジンシステム内のリベン・モッズは、チャレンジを補完することでもベールを解除し、それらをサイクリングすることは<x>Kuva--- Kuva----- KU---</x> hm。 再較正: サイクリングコストKuvaもそこにあります。 処分は武器から武器に異なり、それが高いほど、ライブンの統計量がより強くなります。"
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!module:riven_weapon_module",
+          "title": "武器の暴露は明らかにできません",
+          "text": "Kuva Lichesは、依然として回復した武器の暴露をドロップすることができますが、右クリックするとそれらを明らかにしません。 あなたが既にサイクルすることができていない武器の暴露:<t>Cycle</t>を押してクバを服用し、何も与えません。 解体は[[weapons/requiem_recast|レクイエム再鋳造台]]で不要なもの。"
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!module:riven_warframe_module",
+          "title": "ウォーフレームの暴露は明らかにできません",
+          "text": "Kuva Lichesは依然として残されたWarframe Rivensをドロップすることができますが、右クリックするとそれらを明らかにしません。 あなたが既にサイクルしていないWarframe Riavens:<t>Cycle</t>を押してKuvaを服用し、何も与えません。 [[weapons/requiem_recast|レクイエム再鋳造台]]で不要なものを解体します。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "明らかにオッズを分解: 5 点 2.5%, 4 点 約 4.9%, 1-3 点 約 30.9% 各.",
+            "Weaponは、ガス、放射線、磁気、腐食性、ブラスト、ウイルスである<b>neverロール[[combat/elements|合併要素]]</b>をロールします。 組み合わせられた要素は、主に金とプライムMODに表示されます。",
+            "負のスタットは、決してスタックスタットをキルしません。",
+            "武器用Rivenでは、次の4つの基本属性もマイナスの能力値にはなりません： {lang:kuvaweapon.item_attribute_type.true_bullet}, {lang:kuvaweapon.item_attribute_type.gun_loot_drop}, {lang:kuvaweapon.item_attribute_type.execute_threshold}, {lang:kuvaweapon.item_attribute_type.purge_buff} または {lang:kuvaweapon.item_attribute_type.execute_chance}.",
+            {
+              "if": "mod:tacz",
+              "text": "銃のみの統計, 複数のショットを含む, 火災速度と破裂半径, 範囲と普遍的な武器の暴復に表示することができます."
+            },
+            "Warframe Rivensは、固定健康、シールド、または鎧などの固定値のステータスをロールしません。",
+            "サイクルカードは、元のモードと異議を保ち、その名前は再ロールされます。",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "サイクリングもレベルも保たれているので、後からライヴをレベルアップしてサイクルを繰り返すことができます。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multi_slot",
+      "title": "複数スロットのボーナス",
+      "icon": "minecraft:shield",
+      "summary": "オフハンドと他のスロットのModは、ボーナスを追加します",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "メインハンドの武器に常に機能します。 下記のスロットのアイテムは、<hl>consecratedとmodded</hl>である限り、あなたの攻撃にMODボーナスを追加することもできます。 あなたのメインハンドを超えて、これらのスロットはあまりにもあなたの強さにカウントします。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "スロットスロット",
+            "効果率"
+          ],
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule",
+                "cfg:kuva_lich.offhandEffectMultiplier>0"
+              ],
+              "cells": [
+                "オフハンドル",
+                "{cfg:kuva_lich.offhandEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableHelmetModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "ヘルメット",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableChestplateModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "チェストプレート",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableLeggingsModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "レギンス",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableBootsModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "ブーツ",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "mod:curios",
+                "cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.curiosEffectMultiplier>0",
+                "cfg:kuva_lich.curiosModuleMaxSlots>=999"
+              ],
+              "cells": [
+                "Curiosスロット",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "mod:curios",
+                "cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.curiosEffectMultiplier>0",
+                "cfg:kuva_lich.curiosModuleMaxSlots<999"
+              ],
+              "cells": [
+                "Curiosスロット",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv}、最初の{cfg:kuva_lich.curiosModuleMaxSlots}スロットのみ"
+              ]
+            }
+          ],
+          "widths": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "余分なボーナス = そのアイテムのMODボーナス × スロットの効果率 × そのアイテムのパネルダメージマルチプライヤー"
+        },
+        {
+          "type": "p",
+          "text": "従ってこれらのスロットの高パネルの損傷のmultiplierと項目を置いて下さい。"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.enableOffhandModule",
+            "cfg:kuva_lich.offhandEffectMultiplier>0"
+          ],
+          "text": "たとえば、オフハンドシールドは最大レベル+100% {lang:kuvaweapon.item_attribute_type.meleeDamage}を運び、パネルの損傷マルチプライヤーは1.2で、オフハンドレートは{cfg:kuva_lich.offhandEffectMultiplier|pctv}なので、<t>+ {cfg:kuva_lich.offhandEffectMultiplier|mul:1.2|pctv}</t>を追加できます。"
+        },
+        {
+          "type": "h",
+          "text": "使い方"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_evolve} の項目を {item:kuvalich:riven_sliver} で連結して下さい。",
+            "{item:kuvalich:requiem_weapon_table}に置き、<em>weapon mods</em>を武器に置く。",
+            "上記のいずれかのスロットにセットします。",
+            "主手元に隠された武器で攻撃する。ボーナスはその後追加される。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "両方とも連結されなければならない",
+          "text": "1) これらのスロットの項目 <b>連結される必要があります</b>またはそのMODはカウントしません。 2) <b>主手は、禁忌の武器をあまりにも保持しなければなりません</b>. 通常のアイテムをメインハンドで、全MODシステムは、ダメージ計算、追加ボーナスが含まれています。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "これらのボーナスは、メインハンドの武器パネル([[weapons/weapon_panel]]参照)に統合され、それらは8スロットのいずれかを使用しないでください。"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeTotalCaps",
+          "text": "<dim>総キャップは、ここにアイテムごとにカウントされます。各アイテムは、メインハンドとは別に、その上にキャップされ、[[modules/module_limits]].</dim>を参照してください。"
+        }
+      ],
+      "if": [
+        "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+        "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+      ]
+    }
+  ]
+}

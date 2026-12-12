@@ -7,6 +7,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
@@ -233,7 +235,10 @@ public final class LarvlingDirector {
         if (!level.addFreshEntity(larvling)) {
             return null;
         }
-        larvling.setTarget(player);
+        double range = larvling.getAttributeValue(Attributes.FOLLOW_RANGE);
+        if (range > 0 && TargetingConditions.forCombat().range(range).ignoreLineOfSight().test(larvling, player)) {
+            larvling.setTarget(player);
+        }
         t.larvling = larvling;
         RequiemCard card = card(player);
         if (card != null) {

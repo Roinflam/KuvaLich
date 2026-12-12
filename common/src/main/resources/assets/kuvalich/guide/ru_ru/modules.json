@@ -1,0 +1,1295 @@
+{
+  "id": "modules",
+  "order": 60,
+  "title": "Система модов",
+  "subtitle": "Слот-моды в оружие и Warframes",
+  "icon": "kuvalich:item_prime_module",
+  "entries": [
+    {
+      "id": "module_overview",
+      "title": "Что такое модификации и как их устанавливать",
+      "icon": "kuvalich:item_common_module",
+      "summary": "Типы модов, источники, выявление и установка",
+      "items": [
+        "kuvalich:item_common_module",
+        "kuvalich:item_uncommon_module",
+        "kuvalich:item_rare_module",
+        "kuvalich:item_prime_module"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "Сефалон Ордис, назначенный хранителем Арсенала, каждый уголок в полном порядке."
+        },
+        {
+          "type": "p",
+          "text": "Ваше повреждение и выживание ездят на ваших картах, Тенно. Ваше оружие и ваше собственное тело имеют восемь слотов мод. <hl>Mods</hl> - это карты обновления, которые вы размещаете в оружии или Warframes, каждый из которых несет несколько <t>stats</t>, таких как «+120% {lang:kuvaweapon.item_attribute_type.meleeDamage}». Установка одного не использует его, и вы можете вытащить его и переместить его в другое место в любое время."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "В Системе Происхождения Мод - это карта обновления, вставленная в Warframe или оружие; здесь то же самое называется модом. Каждая часть снаряжения имеет место только для многих, поэтому решение о том, что хранить и как их комбинировать, является сердцем любой сборки."
+        },
+        {
+          "type": "p",
+          "text": "<dim>Kuva, Requiem, Riven и подобные термины происходят из Warframe; посмотрите на все, что вы не знаете в [[start/glossary]].</dim>."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Тип",
+            "установленный на",
+            "Когда это работает"
+          ],
+          "rows": [
+            [
+              "<t>Моды оружия</t>",
+              "Освященное оружие, <t>8</t> Каждый из них — это слоты; модифицированные машины путешествуют с этим оружием",
+              "Когда вы нападаете с ним в главной руке"
+            ],
+            [
+              "<t>Моды варфрейма</t>",
+              "Ты сам, <t>8</t> слоты",
+              "Всегда в один раз установлен"
+            ]
+          ],
+          "widths": [
+            2,
+            4,
+            3
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Что значит «освящен»",
+          "text": "<hl>Consecrating</hl> дает предмету статическую панель оружия; предмет без одного не принимает никаких модов оружия. [[weapons/kuva_weapons|Оружие Кувы]] приходят освященные. Для мечей, луков, щитов, доспехов и т.п. поместите их в {item:kuvalich:requiem_evolve} первыми и освятите их {item:kuvalich:riven_sliver}; см. [[weapons/requiem_evolve]]."
+        },
+        {
+          "type": "h",
+          "text": "Шаг 1: Получить мод"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Источник",
+            "Капли",
+            "Шанс"
+          ],
+          "rows": [
+            [
+              "Когда [[world/requiem_ore|Руда Реквиема]] опускает реквием-карту",
+              "Нераскрытый бронзовый / серебряный / золотой мод",
+              "Золото {cfg:kuva_lich.rareModuleDropChance|pctv}, серебро {cfg:kuva_lich.uncommonModuleDropChance|pctv}, бронза {cfg:kuva_lich.commonModuleDropChance|pctv}"
+            ],
+            [
+              "Вы сами снимаете [[enemies/kuva_slave|Раб Кувы]]",
+              "Как и выше",
+              "Как и выше"
+            ],
+            [
+              "Завершение [[enemies/kuva_master|Лич Кувы]] на успешном дешифровании",
+              "Всегда один нераскрытый мод Prime или Riven",
+              "Prime {cfg:kuva_lich.masterPrimeModuleChance|pctv}, в противном случае Riven"
+            ],
+            [
+              "Слияние трех в одно на [[weapons/requiem_recast|Перековка Реквиема]]",
+              "Один нераскрытый мод",
+              "Смотрите ссылку"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> сброшенных модов являются модами оружия; остальные - модами Warframe."
+        },
+        {
+          "type": "h",
+          "text": "Шаг 2: Показать"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Найдите карту <t>unrevealed</t>: ее название говорит об этом, ее статистика считывает <dim>+ ??% ???</dim>, и она еще не может быть установлена.",
+            "Держите его в <w>основной руке</w> и щелкните правой кнопкой мыши.",
+            "Карта исчезает, и у тебя под ногами падает откровенный мод."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Шаг 3: установка"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Положите освященное оружие в слот для оружия {item:kuvalich:requiem_weapon_table}.",
+            "Перетащите моды в слоты 8 модов или <t>Shift + щелкните</t> один в вашем инвентаре, чтобы отправить его в слот, который принимает его.",
+            "Вытащи оружие, и модификатор будет записан на него, чтобы поменяться, положить его обратно и вытащить карту; удаление модов ничего не стоит."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Моды Warframe проще: откройте {item:kuvalich:requiem_warframe_table} и выложите их прямо в слоты; см. [[warframe/warframe_module]]."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Сначала проверьте уровень",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Недавно обнаруженный мод обычно является уровнем <t>1</t> и только отдает 1/{cfg:kuva_lich.moduleMaxLevel} Вначале он кажется малоэффективным, сначала его нужно выровнять. [[modules/module_level]]."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Когда он не подойдет",
+          "text": "Обычно это одна из трех вещей: две копии одного и того же мода, более 1 мод Riven, или карта, которая еще не раскрыта. Возьмите мод в арсенале и следите за слотами, которые <b>pulse red</b>; это конфликты. Полные правила в [[modules/module_limits]]."
+        }
+      ]
+    },
+    {
+      "id": "module_limits",
+      "title": "Правила моды и ограничения",
+      "icon": "minecraft:barrier",
+      "summary": "Слоты, конфликты, один Ривен и другие правила",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Эти правила определяют, какие моды может взять оружие или Warframe. Когда арсенал не позволяет вам разместить мод, зайдите в список, Тенно; причина там."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Любое оружие или Warframe имеет точно <t>8</t> Слоты, независимо от их уровня.",
+            "<b>Одна копия каждого мод</b>.Обычные, прайм и [[modules/module_rarity|Закалённый]] версии считаются одним и тем же модом, поэтому в него может войти только один из Fury, Fury Prime и Galvanized Fury.",
+            "<b>Mods, которые повышают тот же уровень, также могут конфликтовать с</b>. True Steel и Lethal Combo добавляют ближний критический шанс, поэтому подходит только один из них.",
+            "Максимально <t>1</t> [[modules/riven_module|Мод Разлома]] на единицу.",
+            "Нераскрытые карты не могут быть установлены, поэтому сначала раскройте их правым кликом."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Следи за красным",
+          "text": "Когда вы берете мод в арсенале, слоты, которые конфликтуют с ним <b>pulse red</b>, и когда Shift + click терпит неудачу, конфликтующие слоты мигают несколько раз."
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.disabledModuleTypes",
+          "text": "Моды, которые никогда не выходят из откровений"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.disabledModuleTypes",
+          "text": "Эти типы никогда не производятся, когда вы показываете карту: <b>{cfg:modules.disabledModuleTypes|list}</b><dim>(внутренние имена типов)</dim>"
+        },
+        {
+          "type": "list",
+          "if": "cfg:modules.disabledModuleTypes",
+          "items": [
+            "Каждая версия такого типа включена, будь то обычная, прайм, оцинкованная или исполнительница.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "<g>Моды, которые у вас уже есть, не затронуты</g>; они все еще могут быть установлены, работать и повышать уровень."
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "<g>Моды, которые у вас уже есть, не затронуты</g>; они все еще могут быть установлены и работать."
+            },
+            {
+              "if": "!module:riven_weapon_module",
+              "text": "Оружейные вороны среди них. Нераскрытое оружие Ривены не могут быть раскрыты, а те, которые у вас уже есть <b>, не могут быть циклизированы</b> (кува не берется)."
+            },
+            {
+              "if": "!module:riven_warframe_module",
+              "text": "Нераскрытые Вороны Варфрейма не могут быть раскрыты, а те, которые у вас уже есть <b>, не могут быть циклизированы</b> (не взята Кува)."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "Диапазон значений на карту"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "Некоторые статистические данные имеют минимум и максимум на одной карте, написанной как «stat:min:max»: <t>{cfg:modules.attributeValueRanges|list}</t>."
+        },
+        {
+          "type": "list",
+          "if": "cfg:modules.attributeValueRanges",
+          "items": [
+            "Значения за пределами диапазона считаются границей, а неперечисленные статистические данные являются неограниченными.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "Диапазон применяется к значению <em>max-level</em>, перед масштабированием уровня. При максимуме 3 (300%) карта максимального уровня +400% считается как +300%, а как +150% на полууровне."
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "При максимуме 3 (300%) карта +400% считается +300%."
+            },
+            "Сама карта по-прежнему показывает исходный номер. Держите <t>Ctrl</t> на панели оружия для просмотра источника, который показывает значение каждой карты после применения диапазона."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.attributeTotalCaps",
+          "text": "Общий предел на статистический показатель"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeTotalCaps",
+          "text": "Когда несколько карт добавляют один и тот же стат, их общее количество ограничено, записано как «stat:cap»: <t>{cfg:modules.attributeTotalCaps|list}</t>."
+        },
+        {
+          "type": "list",
+          "if": "cfg:modules.attributeTotalCaps",
+          "items": [
+            "Только положительные итоговые значения ограничены; отрицательные итоговые значения нетронуты, а неперечисленные статистические данные также не ограничены.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "Крышка применяется к значениям после масштабирования уровня."
+            },
+            "После кепки добавляется [[combat/kill_stack|Накопление за убийство]] бонус, так что они могут пройти мимо него.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "8 модов на вашем основном оружии ограничены вместе, и так же ваши 8 модов Warframe; предметы в дополнительных слотах, таких как неручные, ограничены сами по себе, а затем добавлены по их курсу см. [[modules/multi_slot]]."
+            },
+            {
+              "if": [
+                "!cfg:kuva_lich.enableOffhandModule",
+                "!cfg:kuva_lich.enableHelmetModule",
+                "!cfg:kuva_lich.enableChestplateModule",
+                "!cfg:kuva_lich.enableLeggingsModule",
+                "!cfg:kuva_lich.enableBootsModule",
+                "!cfg:kuva_lich.enableCuriosModule||!mod:curios"
+              ],
+              "text": "8 модов на вашем главном оружии скреплены вместе, так же как и ваши 8 модов Warframe."
+            },
+            "Огонь, электрическое, гомологичное и сопротивление падения, а также задержка подзарядки щита, умножайте, а не добавляйте, поэтому этот колпачок не относится к ним.",
+            "Когда стат разрезается, удерживая Ctrl на панели оружия, отображается дополнительная секция со значениями до и после разреза."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "Названия штатов в правилах"
+        },
+        {
+          "type": "h",
+          "if": [
+            "!cfg:modules.attributeValueRanges",
+            "cfg:modules.attributeTotalCaps"
+          ],
+          "text": "Названия штатов в правилах"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "Значения в правилах являются десятичными, поэтому <t>1</t> средство 100% и <t>-0.5</t> означает -50%; фиксированные показатели, такие как фиксированное здоровье, щит и броня, являются простыми точками. Общие названия статистики перечислены ниже, а остальные находятся в [[reference]]."
+        },
+        {
+          "type": "p",
+          "if": [
+            "!cfg:modules.attributeValueRanges",
+            "cfg:modules.attributeTotalCaps"
+          ],
+          "text": "Значения в правилах являются десятичными, поэтому <t>1</t> средство 100% и <t>-0.5</t> означает -50%; фиксированные показатели, такие как фиксированное здоровье, щит и броня, являются простыми точками. Общие названия статистики перечислены ниже, а остальные находятся в [[reference]]."
+        },
+        {
+          "type": "table",
+          "if": "cfg:modules.attributeValueRanges",
+          "header": [
+            "Написано в правиле",
+            "Игровое имя"
+          ],
+          "rows": [
+            [
+              "meleeDamage",
+              "{lang:kuvaweapon.item_attribute_type.meleeDamage}"
+            ],
+            [
+              "remoteDamage",
+              "{lang:kuvaweapon.item_attribute_type.remoteDamage}"
+            ],
+            [
+              "Мультивыстрел",
+              "{lang:kuvaweapon.item_attribute_type.multishot}"
+            ],
+            [
+              "attackSpeed",
+              "{lang:kuvaweapon.item_attribute_type.attackSpeed}"
+            ],
+            [
+              "triggerChance",
+              "{lang:kuvaweapon.item_attribute_type.triggerChance}"
+            ],
+            [
+              "meleeCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeProbability}"
+            ],
+            [
+              "meleeCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeMultiplier}"
+            ],
+            [
+              "remoteCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}"
+            ],
+            [
+              "remoteCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}"
+            ],
+            [
+              "Здоровье",
+              "{lang:kuvaweapon.warframe_attribute_type.health}"
+            ],
+            [
+              "Щит",
+              "{lang:kuvaweapon.warframe_attribute_type.shield}"
+            ],
+            [
+              "Броня",
+              "{lang:kuvaweapon.warframe_attribute_type.armor}"
+            ]
+          ],
+          "widths": [
+            3,
+            2
+          ]
+        },
+        {
+          "type": "table",
+          "if": [
+            "!cfg:modules.attributeValueRanges",
+            "cfg:modules.attributeTotalCaps"
+          ],
+          "header": [
+            "Написано в правиле",
+            "Игровое имя"
+          ],
+          "rows": [
+            [
+              "meleeDamage",
+              "{lang:kuvaweapon.item_attribute_type.meleeDamage}"
+            ],
+            [
+              "remoteDamage",
+              "{lang:kuvaweapon.item_attribute_type.remoteDamage}"
+            ],
+            [
+              "Мультивыстрел",
+              "{lang:kuvaweapon.item_attribute_type.multishot}"
+            ],
+            [
+              "attackSpeed",
+              "{lang:kuvaweapon.item_attribute_type.attackSpeed}"
+            ],
+            [
+              "triggerChance",
+              "{lang:kuvaweapon.item_attribute_type.triggerChance}"
+            ],
+            [
+              "meleeCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeProbability}"
+            ],
+            [
+              "meleeCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeMultiplier}"
+            ],
+            [
+              "remoteCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}"
+            ],
+            [
+              "remoteCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}"
+            ],
+            [
+              "Здоровье",
+              "{lang:kuvaweapon.warframe_attribute_type.health}"
+            ],
+            [
+              "Щит",
+              "{lang:kuvaweapon.warframe_attribute_type.shield}"
+            ],
+            [
+              "Броня",
+              "{lang:kuvaweapon.warframe_attribute_type.armor}"
+            ]
+          ],
+          "widths": [
+            3,
+            2
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "text": "Мультипликаторы стоимости карт"
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.moduleAttributeMultiplier==1",
+            "cfg:kuva_lich.keyAttributeMultiplier!=1"
+          ],
+          "text": "Мультипликаторы стоимости карт"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "rows": [
+            [
+              "Умножитель общей статистики",
+              "{cfg:kuva_lich.moduleAttributeMultiplier|x}"
+            ],
+            [
+              "Умножитель состояния ключа",
+              "{cfg:kuva_lich.keyAttributeMultiplier|x}"
+            ]
+          ]
+        },
+        {
+          "type": "kv",
+          "if": [
+            "cfg:kuva_lich.moduleAttributeMultiplier==1",
+            "cfg:kuva_lich.keyAttributeMultiplier!=1"
+          ],
+          "rows": [
+            [
+              "Умножитель общей статистики",
+              "{cfg:kuva_lich.moduleAttributeMultiplier|x}"
+            ],
+            [
+              "Умножитель состояния ключа",
+              "{cfg:kuva_lich.keyAttributeMultiplier|x}"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "items": [
+            "Мультипликаторы применяются, когда карта <em>создана</em>, путем раскрытия или велоспорта Ривена, поэтому номера на карте уже включают их.",
+            "<em>Key stats</em> - критический шанс, критический урон, шанс статуса, продолжительность статуса и скорость перезарядки экрана и задержка, включая критический шанс и шанс статуса при тире-атаках.",
+            "Версии смертельного стека с критическим повреждением ближнего боя, возможностью статуса и перезарядкой щита также являются ключевыми статистическими данными; все остальное - <em>General stat</em>.",
+            "Моды Riven используют только общий множитель для всех своих статистических данных."
+          ]
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.moduleAttributeMultiplier==1",
+            "cfg:kuva_lich.keyAttributeMultiplier!=1"
+          ],
+          "items": [
+            "Мультипликаторы применяются, когда карта <em>создана</em>, путем раскрытия или велоспорта Ривена, поэтому номера на карте уже включают их.",
+            "<em>Key stats</em> - критический шанс, критический урон, шанс статуса, продолжительность статуса и скорость перезарядки экрана и задержка, включая критический шанс и шанс статуса при тире-атаках.",
+            "Версии смертельного стека с критическим повреждением ближнего боя, возможностью статуса и перезарядкой щита также являются ключевыми статистическими данными; все остальное - <em>General stat</em>.",
+            "Моды Riven используют только общий множитель для всех своих статистических данных."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module_rarity",
+      "title": "Редкость моды",
+      "icon": "kuvalich:item_prime_module",
+      "summary": "Пять раритетов: цвета, источники, различия",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Моды бывают пяти раритетов, а модификации оружия и Warframe имеют одни и те же пять ярусов; <em>цвет строк stat</em> на карте является его редким цветом."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:item_common_module",
+            "kuvalich:item_uncommon_module",
+            "kuvalich:item_rare_module",
+            "kuvalich:item_prime_module",
+            "kuvalich:item_riven_module"
+          ],
+          "caption": "Пять уровней мод оружия; Моды Warframe выглядят по-разному, но используют одни и те же уровни"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Редкость",
+            "Источник"
+          ],
+          "rows": [
+            [
+              "<c:CD7F32>Бронза</c>",
+              "[[world/requiem_ore|Руда Реквиема]], [[enemies/kuva_slave|Рабы Кувы]]"
+            ],
+            [
+              "<c:C0C0C0>Серебро</c>",
+              "Как и выше"
+            ],
+            [
+              "<c:FFD700>Золото</c>",
+              "Как и выше"
+            ],
+            [
+              "<c:55FFFF>Prime</c>",
+              "Завершение [[enemies/kuva_master|Лич Кувы]] на успешном дешифровании"
+            ],
+            [
+              "<c:FF55FF>Riven</c>",
+              "Как и выше"
+            ]
+          ],
+          "widths": [
+            1,
+            3
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<c:FF55FF>Riven mods</c> имеют полностью случайную статистику; см. [[modules/riven_module]]. Не позволяйте запасным картам сидеть без дела; объедините их три в одну на [[weapons/requiem_recast|Перековка Реквиема]]."
+        },
+        {
+          "type": "h",
+          "text": "Три серии в первом ярусе"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Серия",
+            "Что он делает",
+            "Примеры"
+          ],
+          "rows": [
+            [
+              "Премьер-министр",
+              "Более сильная версия обычного мода; только один из двух подходит",
+              "Давление Point Prime, Жизнеспособность Prime"
+            ],
+            [
+              "<t>Galvanized</t> (оружие)",
+              "Переносит <hl>kill stack</hl> и становится сильнее с каждым убийством",
+              "Оцинкованная камера, оцинкованная сталь"
+            ],
+            [
+              "<t>Executioner</t> (Варфрейм)",
+              "Перевозчики убивают статистику стека, в основном живучесть, а также некоторую скорость, добычу и копание",
+              "Исполнитель: Executioner Steel Fiber"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "О том, как накапливаются и отпадают стопки убийств, см. [[combat/kill_stack]]."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Бронзовый, серебряный и золотой ярусы существуют и там. Чистые ярусы делают для опрятных книг, находит Ордис. Примитивный мод - более сильная версия обычного, сокращенная здесь до Prime, а оцинкованные моди накапливают свой бонус с каждым убийством."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Один и тот же мод может существовать в нескольких ярусах, таких как Silver 'Fury' и Prime 'Fury Prime'. Не позволяйте именам вас обмануть: они <w>счета как тот же мод</w> и не могут быть установлены вместе."
+        }
+      ]
+    },
+    {
+      "id": "module_level",
+      "title": "Уровни модов и эндо",
+      "icon": "kuvalich:endo",
+      "summary": "Масштабирование уровней, затраты на модернизацию, источники Endo",
+      "items": [
+        "kuvalich:endo"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Все карты работают в полную силу, как только вы их получите, Тенно, без необходимости обновления."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Сколько стоит карта, зависит от того, насколько вы ее выровняете. Моды имеют уровни, до <t>{cfg:kuva_lich.moduleMaxLevel}</t>. Недавно обнаруженный мод обычно уровень 1, и вы поднимаете его на один уровень за раз с <hl>{item:kuvalich:endo}</hl>, материалом, предназначенным для модернизации модов."
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Фактический эффект = значение max × текущий уровень ÷ {cfg:kuva_lich.moduleMaxLevel}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Мод <b>A уровня 1 дает только 1/{cfg:kuva_lich.moduleMaxLevel} от его полного значения</b>, поэтому новый мод, кажется, ничего не делает."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Цифры на карте уже масштабированы до ее уровня. За строкой прогресса следует <t>Lv.current/max</t> и исчезает на уровне max."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Отходы нет: правило после собственного сердца Ордиса. Архивы говорят, что Моды приравниваются к Эндо, и что растворение Модов в Тенно больше не нуждается в возврате некоторых из них."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Обновление в Requiem Forge"
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "items": [
+            "Откройте {item:kuvalich:requiem_evolve} и поместите один открытый, еще не максимальный мод в левый слот, по одному за раз.",
+            "Поместите {item:kuvalich:endo} в слот для материалов. На карте теперь указана стоимость <t>Upgrade: N Endo</t>.",
+            "Если у вас есть достаточно, правильный слот показывает мод на один уровень выше. <g>Endo тратится только тогда, когда вы берете его</g>.",
+            "Каждое обновление добавляет только 1 уровень; поместите новую карту обратно в левый слот, чтобы продолжить работу."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Сколько нужно эндо"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Более высокие уровни стоят дороже, а более низкие раритеты стоят меньше. Последний уровень Prime занимает <t>{cfg:kuva_lich.endoLastLevelCost}</t>. Потратьте свой Эндо на карты, которые вы фактически будете использовать."
+        },
+        {
+          "type": "table",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.moduleMaxLevel==10",
+            "cfg:kuva_lich.endoLastLevelCost==64",
+            "cfg:kuva_lich.endoCostExponent==2"
+          ],
+          "header": [
+            "Редкость",
+            "Стоимость за уровень (1→2 до 9→10)",
+            "Всего"
+          ],
+          "rows": [
+            [
+              "<c:CD7F32>Бронза</c>",
+              "1, 1, 2, 4, 5, 7, 10, 13, 16",
+              "<em>59</em>"
+            ],
+            [
+              "<c:C0C0C0>Серебро</c>",
+              "1, 2, 4, 7, 10, 14, 20, 26, 32",
+              "<em>116</em>"
+            ],
+            [
+              "<c:FFD700>Золото</c>",
+              "1, 3, 6, 10, 15, 21, 30, 39, 48",
+              "<em>173</em>"
+            ],
+            [
+              "<c:55FFFF>Премьер-министр</c> / <c:FF55FF>Riven</c>",
+              "1, 3, 7, 13, 20, 28, 39, 51, 64",
+              "<em>226</em>"
+            ]
+          ],
+          "widths": [
+            2,
+            5,
+            1
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Откуда родом Эндо"
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "header": [
+            "Источник",
+            "Сумма"
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.endoDropChance>0",
+              "cells": [
+                "Убить враждебного монстра с освященным оружием в главной руке",
+                "{cfg:kuva_lich.endoDropChance|pctv} шанс для {cfg:kuva_lich.endoDropMinAmount}-{cfg:kuva_lich.endoDropMaxAmount}"
+              ]
+            },
+            [
+              "Добыча [[world/experience_ore|Руда опыта]]",
+              "50% шанс для 1-2"
+            ],
+            [
+              "Демонтаж мода на [[weapons/requiem_recast|Перековка Реквиема]]",
+              "Зависит от редкости и уровня, максимум 64"
+            ]
+          ],
+          "widths": [
+            3,
+            2
+          ]
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.enableMasteryOnReveal"
+          ],
+          "text": "Мастерство: выравнивание никогда не тратится впустую"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.enableMasteryOnReveal"
+          ],
+          "text": "После того, как вы выровняли мод на какой-то уровень в Requiem Forge, каждый мод того же типа и редкости, который вы <t>reveal</t>, позже выходит на этом уровне."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.enableMasteryOnReveal"
+          ],
+          "text": "Мастерство применяется только в тот момент, когда вы <em>Правое кликом, чтобы раскрыть</em>и только подсчитывает уровни, полученные в Реквиеме ForgeМоды, которые уже раскрыты, никогда не выравниваются."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Уровень n → n+1 = {cfg:kuva_lich.endoLastLevelCost} × (n ÷ {cfg:kuva_lich.moduleMaxLevel|add:-1}) ^ {cfg:kuva_lich.endoCostExponent} × коэффициент редкости"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Факторы редкости: <c:CD7F32>Bronze</c> 25%, <c:C0C0C0>Silver</c> 50%, <c:FFD700>Gold</c> 75%, <c:55FFFF>Prime</c> и <c:FF55FF>Riven</c> 100% Первая часть округлена, затем умножена на коэффициент редкости и округлена, минимум 1."
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.endoDropChance>0",
+              "text": "Эндо от убийств считает только враждебных монстров; слизи, призраки и тому подобное не считаются."
+            },
+            "Опыт добычи руды с помощью Silk Touch не дает эндо.",
+            "Демонтаж мода дает Бронзу 1, Серебряную 2, Золотую 4, Прайм или Ривен 8, плюс 1 на уровень выше 1, максимум 64.",
+            "Ривены дают дополнительно при демонтаже, +1 за цикл до сих пор, плюс +2/+4/+8/+16 при диспозиции 2-5.",
+            {
+              "if": "cfg:kuva_lich.enableMasteryOnReveal",
+              "text": "Мастерство отслеживается по типу и редкости, поэтому карты одного типа в одном ярусе делят одну запись, такие как Fury Prime и Galvanized Fury. Оружейные Rivens отслеживаются отдельно для ближнего боя, диапазонные и универсальные, а Warframe Rivens делят одну запись."
+            },
+            "Велосипед Riven <g>поддерживает свой уровень</g>, поэтому вы можете сначала выровнять его, а затем циклировать; см. [[modules/riven_module]]."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module_codex",
+      "title": "Кодекс модов",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "Нажмите Tab в арсенале, чтобы просмотреть все моды",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Оператор, модов сотни, и заучивать их все ни к чему. У каждого арсенала есть свой Кодекс. В разделах «{lang:kuvalich.codex.title.weapon}» и «{lang:kuvalich.codex.title.warframe}» можно найти мод и прочитать всю карточку. Ордис поддерживает в них идеальный порядок!"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Откройте {item:kuvalich:requiem_weapon_table} или {item:kuvalich:requiem_warframe_table}.",
+            "Нажмите <t>Tab</t>, чтобы открыть соответствующий кодекс.",
+            "Пресса Tab И снова вернуться в арсенал. Esc Сначала очистите окно поиска и вернитесь на второй пресс."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Что в кодексе"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Моды сгруппированы в бронзу, серебро, золото и прайм, и каждый заголовок группы показывает, что обнаруженный уровень и общее количество.",
+            "Значок в правом верхнем углу показывает <t>обнаруженный/всего</t> для всего кодекса.",
+            "Наведите мод, чтобы увидеть его полную карту.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "Значения в кодексе показаны на уровне <em>max</em>."
+            },
+            "В верхней строке поиска отображается имя или любой текст на карте, включая имена и номера статистики. Он игнорирует случай и рассматривает весь ввод как одно ключевое слово.",
+            "Прокрутите колесом мыши или перетащите полосу прокрутки справа."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "В кодексе нет списка модов <c:FF55FF>Riven</c>, потому что их статистика случайна. У Ордиса мало терпения к непредсказуемому. См. [[modules/riven_module]], как они катятся."
+        },
+        {
+          "type": "h",
+          "text": "Что считается обнаруженным"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Подбирая раскрытый мод, или имея один в вашем инвентаре, отмечает его как обнаруженный.",
+            "Ваш инвентарь сканируется, когда вы присоединяетесь к игре, и каждые 5 секунд после этого.",
+            "Моды, установленные на оружии или Warframe, не сканируются.",
+            "Различные раритеты одного и того же мода регистрируются отдельно.",
+            "Неоткрытые клетки не показывают иконки, только несколько скремблированных линий, но парение все еще показывает статистику."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Креативный режим"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "щелкнуть",
+              "Поместите его в свой инвентарь; если ваш инвентарь заполнен, он отклоняется, и ячейка мигает красным цветом."
+            ],
+            [
+              "Shift + клик",
+              "Установите его прямо в первый свободный действительный слот текущего оружия или вашего Warframe."
+            ],
+            [
+              "Когда он не подойдет",
+              "Отказ в конфликте, когда нет свободного места или когда Арсенал оружия не имеет оружия."
+            ],
+            [
+              "Режим выживания",
+              "Только просмотр; щелчок ничего не делает"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "riven_module",
+      "title": "Ривен Модс",
+      "icon": "kuvalich:item_riven_module",
+      "summary": "Случайная статистика, расположение и езда на велосипеде",
+      "items": [
+        "kuvalich:item_riven_module",
+        "kuvalich:warframe_riven_module"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<c:FF55FF>Riven mods</c> имеют полностью случайную статистику, 2-3 положительных и, возможно, 1 отрицательный, и они в основном падают, когда вы заканчиваете [[enemies/kuva_master|Лич Кувы]] на успешном дешифровании. Каждый повтор стоит Kuva, который вы никогда не вернете. Считай свой перед началом, Tenno; удача не оплатит счет."
+        },
+        {
+          "type": "p",
+          "text": "Есть оружие Rivens и Warframe Rivens, и оба должны быть раскрыты с правой кнопкой мыши.Каждое оружие или Warframe может вместить только <t>1</t>."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Оружейный режим Riven",
+            "Имя начинается с",
+            "Шанс раскрыть",
+            "Возможная статистика"
+          ],
+          "rows": [
+            [
+              "Ближний бой",
+              "Мели Ривн",
+              "25%",
+              "Мели Статистика + Общая Статистика"
+            ],
+            [
+              "в дальнем",
+              "удаленный рейв",
+              "25%",
+              "Рейтинговая статистика + Shared Stats"
+            ],
+            [
+              "универсальный",
+              "ОмниРивен",
+              "50%",
+              "Любое оружие"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Режим заблокирован в тот момент, когда вы раскрываете карту и никогда не меняетесь. У Warframe Rivens нет режима; их имена начинаются с Warframe."
+        },
+        {
+          "type": "h",
+          "text": "{lang:kuvaweapon.item_type_riven_trend.tooltip} (●●●○○)"
+        },
+        {
+          "type": "p",
+          "text": "Расположение показано как 1-5 заполненных точек. Оно решено раскрыть и <w>никогда не меняется, даже когда ездит на велосипеде</w>. Больше точек означает более сильную статистику, но более дорогие циклы."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Расположение",
+            "Положительный фактор",
+            "Отрицательный фактор"
+          ],
+          "rows": [
+            [
+              "●○○○○",
+              "×0.6",
+              "×0.7"
+            ],
+            [
+              "●●○○○",
+              "×0.8",
+              "×0.9"
+            ],
+            [
+              "●●●○○",
+              "×1.0",
+              "×1.1"
+            ],
+            [
+              "●●●●○",
+              "×1.2",
+              "×1.3"
+            ],
+            [
+              "●●●●●",
+              "×1.4",
+              "×1.5"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Как переворачиваются цифры"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Укладка (25% каждый)",
+            "Положительный фактор",
+            "Отрицательный фактор"
+          ],
+          "rows": [
+            [
+              "2 Положительные",
+              "×1.0",
+              "—"
+            ],
+            [
+              "2 положительных + 1 отрицательный",
+              "<g>×1.2</g>",
+              "×0.75"
+            ],
+            [
+              "3 Положительные",
+              "<b>×0.75</b>",
+              "—"
+            ],
+            [
+              "3 положительных + 1 отрицательный",
+              "×0.9",
+              "×1.125"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "Каждый stat = базовое значение × коэффициент компоновки × коэффициент расположения × случайный рулон"
+        },
+        {
+          "type": "p",
+          "text": "Случайный бросок: 0,9-1,1 для положительной статистики, 0,8-1.2 для отрицательной."
+        },
+        {
+          "type": "p",
+          "text": "Например, {lang:kuvaweapon.item_attribute_type.meleeDamage} стат на карте диспозиции 3 с 2 положительными и 1 отрицательными статами имеет основание 165%, поэтому на максимальном уровне он составляет около 165% × 1,2 × 1,0 × 0,9-1,1 = <t>178%-218%</t>."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "text": "Все вышеперечисленное затем умножается на общий множитель stat, <t>{cfg:kuva_lich.moduleAttributeMultiplier|x}</t>; см. [[modules/module_limits]]."
+        },
+        {
+          "type": "h",
+          "text": "Велосипед: перезапуск с Kuva"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Положите выявленного Ривена в левый слот {item:kuvalich:requiem_evolve} и {item:kuvalich:kuva} в материальный слот. Где достать Куву:[[start/materials]].",
+            "Под камерой установите, сколько нужно катиться одновременно с <t>[−] ×1 +</t> (1-10, колесо прокрутки тоже работает) и нажмите <t>Cycle</t>. <w>Это когда вы платите</w>: один раз за прокрученную карту, и количество циклов исходной карты увеличивается на то же число.",
+            "Роллинг 1: новая карта появляется справа, а правая колонка перечисляет каждый стат и то ли она пошла вверх, то ли вниз. Если вам нравится, нажмите <t>Equip</t>, чтобы поменять его на стол и продолжить езду на велосипеде, или просто вынимите его из нужного слота; оригинал исчезает. Если нет, нажмите на <t>Recycle</t>: эта карта отбрасывается и вы снова платите.",
+            "Переворачивайте несколько: опции выкладываются по одному. Точки под каждым из них <g>green</g> лучше оригинала, <b>red</b> хуже или отрицательно, а фиолетовый для статистики у оригинала нет. Наведите один, чтобы сравнить его в правильном столбце, нажмите, чтобы выбрать его, затем нажмите <t>Take #N</t>; остальные отбрасываются.",
+            "Если вы не хотите ни одного из них, нажмите <t>Keep old</t>, возьмите оригинал обратно из левого слота или просто закройте экран. Оригинал остается, а уже оплаченная Kuva не возвращается."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Как оплачивается Кува",
+          "text": "Кува сначала выходит из материального слота, остальное из вашего инвентаря, а затем материальный слот пополняется из вашего инвентаря. Таким образом, Кува в вашем инвентаре также учитывается, и вам не нужно кормить его стек за стеком. Прокат нескольких одновременно стоит столько же, сколько прокатка их один за другим: каждая карта оценивается по счету цикла в этот момент. Пока вы выбираете, левый слот и материальный слот заблокированы, пока вы не возьмете одну или не сохраните старую карту. Как только один предварительный просмотр включен, добавление или удаление Кувы не касается его."
+        },
+        {
+          "type": "h",
+          "text": "Сколько стоит кува-цикл"
+        },
+        {
+          "type": "formula",
+          "text": "Оружие Riven(пока что циклы, 8) + 2 × расположение − 1　|　Warframe Riven(пока что циклы, 8) + disposition²"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Расположение",
+            "Оружие Ривен",
+            "Мод Разлома для варфрейма"
+          ],
+          "rows": [
+            [
+              "1",
+              "1-9",
+              "1-9"
+            ],
+            [
+              "2",
+              "3-11",
+              "4-12"
+            ],
+            [
+              "3",
+              "5-13",
+              "9-17"
+            ],
+            [
+              "4",
+              "7-15",
+              "16-24"
+            ],
+            [
+              "5",
+              "9-17",
+              "25-33"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Каждая ячейка проходит от стоимости первого цикла до колпачка. Каждый цикл стоит на 1 больше, а стоимость перестает расти после 8 циклов."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Количество циклов отображается на карте как «{lang:kuvaweapon.item_type_riven_cycle.tooltip}», скрытое при 0. В то время как экран Requiem Forge открыт, карта показывает стоимость <t>Cycle: N Kuva</t> напрямую."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Оператор, Riven Mods в Системе Происхождения также должен быть представлен, выполнив задачу, и езда на велосипеде их стоит <x>Kuva-- Kuva-- KU-</x> hm. Перекалибровка: езда на мотоцикле стоит Kuva там же. Расположение варьируется от оружия к оружию; чем оно выше, тем сильнее статистика Riven."
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!module:riven_weapon_module",
+          "title": "Оружейные вороны не могут быть раскрыты",
+          "text": "Кувские личи все еще могут сбрасывать нераскрытое оружие Ривенов, но правый щелчок не покажет их. Оружие Ривенов, которое у вас уже есть, тоже нельзя зациклить: нажатие <t>Cycle</t> не принимает Куву и ничего не дает. Разобрать нежелательные на [[weapons/requiem_recast|Перековка Реквиема]]."
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!module:riven_warframe_module",
+          "title": "Warframe Rivens не может быть раскрыт",
+          "text": "Кувские Личи все еще могут сбрасывать нераскрытые Вороны Warframe, но щелчок правой кнопкой мыши не покажет их. Воронки Warframe, которые у вас уже есть, тоже нельзя циклировать: нажатие <t>Cycle</t> не принимает Куву и ничего не дает. Разобрать нежелательные на [[weapons/requiem_recast|Перековка Реквиема]]."
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Коэффициенты диспозиции показывают: 5 точек 2,5%, 4 точки около 4,9%, 1-3 точки около 30,9% каждая.",
+            "Оружейные воронки <b>никогда не катятся [[combat/elements|сочетание элементов]]</b>, которые представляют собой газ, излучение, магнитное, коррозионное, взрывное и вирусное; комбинированные элементы в основном появляются на модах Gold и Prime.",
+            "Отрицательный стат никогда не является статом стопки убийств.",
+            "На оружии Rivens отрицательный стат также никогда не является одним из четырех базовых элементов, {lang:kuvaweapon.item_attribute_type.true_bullet}, {lang:kuvaweapon.item_attribute_type.gun_loot_drop}, {lang:kuvaweapon.item_attribute_type.execute_threshold}, {lang:kuvaweapon.item_attribute_type.purge_buff} или {lang:kuvaweapon.item_attribute_type.execute_chance}.",
+            {
+              "if": "mod:tacz",
+              "text": "Статистика, основанная только на оружии, включая многократный выстрел, скорость стрельбы и радиус разрыва, также может появиться на дальнем и универсальном оружии Rivens."
+            },
+            "Warframe Rivens никогда не крутит фиксированную статистику, такую как фиксированное здоровье, щит или броня.",
+            "Велосипедная карта сохраняет режим и расположение оригинала; ее название перезакручено.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "Велосипед также поддерживает уровень, поэтому вы можете сначала выровнять Ривена, а затем цикл."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multi_slot",
+      "title": "Многослотные бонусы",
+      "icon": "minecraft:shield",
+      "summary": "Моды на слотах и других слотах добавляют бонусы",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Моды на вашем основном оружии всегда работают в полную силу. Элементы в слотах, перечисленных ниже, также могут добавлять свои бонусы за мод к вашим атакам со сниженной скоростью, если они <hl>освящены и изменены</hl>. Помимо вашей основной руки, эти слоты также учитывают вашу силу, Tenno."
+        },
+        {
+          "type": "table",
+          "header": [
+            "слот",
+            "Коэффициент эффективности"
+          ],
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule",
+                "cfg:kuva_lich.offhandEffectMultiplier>0"
+              ],
+              "cells": [
+                "сумасбродный",
+                "{cfg:kuva_lich.offhandEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableHelmetModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "шлем",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableChestplateModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "каскад",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableLeggingsModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "Поножи",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableBootsModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "сапог",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "mod:curios",
+                "cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.curiosEffectMultiplier>0",
+                "cfg:kuva_lich.curiosModuleMaxSlots>=999"
+              ],
+              "cells": [
+                "Слоты Curios",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "mod:curios",
+                "cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.curiosEffectMultiplier>0",
+                "cfg:kuva_lich.curiosModuleMaxSlots<999"
+              ],
+              "cells": [
+                "Слоты Curios",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv}, только первые {cfg:kuva_lich.curiosModuleMaxSlots} слота"
+              ]
+            }
+          ],
+          "widths": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "Дополнительный бонус = бонусы мод на этот элемент × скорость эффекта слота × мультипликатор повреждения панели этого элемента"
+        },
+        {
+          "type": "p",
+          "text": "Поэтому поместите предметы с множителем повреждений высокой панели в эти слоты."
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.enableOffhandModule",
+            "cfg:kuva_lich.offhandEffectMultiplier>0"
+          ],
+          "text": "Например, неручный щит имеет максимальный уровень +100% {lang:kuvaweapon.item_attribute_type.meleeDamage}, его множитель повреждений панели составляет 1,2, а частота нерукотворного экрана составляет {cfg:kuva_lich.offhandEffectMultiplier|pctv}, поэтому вы получаете дополнительный <t>+ {cfg:kuva_lich.offhandEffectMultiplier|mul:1.2|pctv}</t>."
+        },
+        {
+          "type": "h",
+          "text": "Как его использовать"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Освящайте предмет в {item:kuvalich:requiem_evolve} с помощью {item:kuvalich:riven_sliver}.",
+            "Положите его в {item:kuvalich:requiem_weapon_table} и установить <em>Моды оружия</em> На нем, как на оружии.",
+            "Поместите его в один из слотов, перечисленных выше.",
+            "Нападайте с освященным оружием в главной руке, затем добавляется бонус."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Оба должны быть освящены",
+          "text": "1) Элементы в этих слотах <b>должны быть освящены</b>, или их моды не считаются. 2) <b>Ваша главная рука должна держать освященное оружие слишком</b>.С обычным предметом в вашей основной руке вся система модов остается вне расчета повреждений, включая дополнительные бонусы."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Эти бонусы сливаются в панель вашего основного оружия (см. [[weapons/weapon_panel]]), и они не используют ни один из 8 слотов."
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeTotalCaps",
+          "text": "<dim>Общие колпачки засчитываются по каждому элементу здесь: каждый элемент ограничен самостоятельно, отдельно от основной руки, см. [[modules/module_limits]].</dim>"
+        }
+      ],
+      "if": [
+        "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+        "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+      ]
+    }
+  ]
+}

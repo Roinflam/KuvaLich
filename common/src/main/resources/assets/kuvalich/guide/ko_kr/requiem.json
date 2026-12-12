@@ -1,0 +1,1310 @@
+{
+  "id": "requiem",
+  "order": 20,
+  "title": "Requiem & 암호 해독",
+  "subtitle": "Clues, 카드 주문 및 Lich 사냥",
+  "icon": "kuvalich:requiem_gate",
+  "entries": [
+    {
+      "id": "hunt_overview",
+      "title": "헌트 작품",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "clues에서 보상으로 한 전체 라운드",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "당신이 당신의 Requiem 카드를 주문하는 방법 당신의 기적, 나의 작은 adversary입니다. 그래서 그것은 틀린 얻기의 가격입니다."
+        },
+        {
+          "type": "p",
+          "text": "이 장의 대상은 보스, {lang:entity.kuvalich.kuva_master}입니다. 아래로 누락하는 것은 충분하지 않습니다, Tenno. 먼저 혼자에 속한 <hl>answer</hl>에서 작동, 그 자리에 그 대답과 끝; 단지 그 후 사냥 성공."
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>당신의 nemesis</em>: 당신이 Lich가 없는 동안, {lang:entity.kuvalich.kuva_larvling}는 수시로 당신 가까이에 돌립니다. 아래로 돌고 {lang:key.kuvalich.mercy}로 그것을 실행하고, 당신의 {lang:entity.kuvalich.kuva_master}는 탄생하고, 무기를 아래로 나르는 것은 계시된, 수준 및 성분 포함했습니다. [[enemies/kuva_larvling|더 보기]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>당신의 nemesis</em>: 당신이 Lich가없는 동안, {lang:entity.kuvalich.kuva_larvling}은 모든 가까이에 회전 그래서 자주. 자신을 죽이고, 당신의 {lang:entity.kuvalich.kuva_master}는 태어났다, Larvling이 등장했을 때 무기를 운반. [[enemies/kuva_larvling|더 보기]]"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<em>의붓기</em>: 일단 Lich가 태어났을 때, 아래로 두드리십시오 {lang:entity.kuvalich.kuva_slave}너를 위해 와서 그와 함께 마무리 {lang:key.kuvalich.mercy} 을 얻 <t>해독 진행도</t>. 단계가 찰 때마다 정답 카드 한 장이 공개됩니다. [[requiem/decryption|더 보기]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<em>의붓기</em>: 일단 Lich가 태어났을 때 죽일다 {lang:entity.kuvalich.kuva_slave}당신을 위해 와서 자신 <t>해독 진행도</t>. 단계가 찰 때마다 정답 카드 한 장이 공개됩니다. [[requiem/decryption|더 보기]]"
+            },
+            "<em>Card</em> : <t>Requiem Cards</t>의 8 가지 종류가 있으며, 귀하의 대답은 3 개의 것입니다. 그래서 당신은 그 세 가지가 필요합니다. {item:kuvalich:requiem_ore}을 떨어 뜨리고 3 개의 카드를 교환 할 수 있습니다. 1 임의 새로운 것을 필요로하지 않습니다. [[requiem/requiem_cards|더 보기]]",
+            "<em>카드 설정</em>: 카드 세 장을 다음 위치에 넣으세요: {item:kuvalich:requiem_gate} 당신이 추측하는 순서에서. [[requiem/requiem_gate|더 보기]]",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>팟캐스트</em>: 일단 그 분은 가득, 너의 {lang:entity.kuvalich.kuva_master} 찾아옵니다. 체력은 세 구간이며 한 구간을 비울 때마다 쓰러집니다. 다음 키로 처형하세요: {lang:key.kuvalich.mercy}:: 의 1st 시간 체크 카드 1, , 의 2첫 번째 두 번째, 그리고 모든 세 오른쪽에 3rd는 그것을 종료합니다. [[enemies/kuva_master|더 보기]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Hunt</em>: 일단 그것의 rage가 가득 차면, 당신의 {lang:entity.kuvalich.kuva_master}는 당신에 옵니다. 당신이 죽을 때 닫으십시오; 대답은 순간을 그것 가을에 검사됩니다. [[enemies/kuva_master|더 보기]]"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>결과</em>: 세 장이 모두 맞으면 <g>암호 해독</g>; 그것은 좋은 끝, 그리고 일단 당신이 보상을 수집하면 새로운 라운드 시작. 하나의 잘못된 카드와 함께 무료 및 탈출 <b>Lich 등급 +1</b>; 그것은 뒤, 그래서 카드를 조정하고 다시 시도합니다. [[requiem/decrypt_failure|더 보기]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Result</em>: 올바른 추측은 <g>decryption success</g>이고, 일단 당신이 보상을 새로운 라운드 시작을 수집합니다. 잘못된 추측과 <b>Lich 등급으로 탈출 +1</b>; 그것은 다시, 그래서 카드를 조정하고 다시 시도합니다. [[requiem/decrypt_failure|더 보기]]"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "[[start/glossary]]에 대한 비범한 용어를 찾습니다."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Kuva Lich는 스타 차트에서 지구를 넘어갑니다. 그것의 영토에서 임무를 실행하고 당신이 얻을 수있는 모든 것을 공유합니다; 기록은 세금을 부과하고, Lich가 패배 한 번만 다시 얻을 수 있습니다. 연산자를 세금? Ordis는 <x>Ku-Kuva를 쫓아, DROP--</x> ahem에 의해 떨어지십시오. 선 간섭. 해고하십시오."
+        }
+      ]
+    },
+    {
+      "id": "decryption",
+      "title": "해독 진행",
+      "icon": "kuvalich:requiem_riddle",
+      "summary": "끝 떨어져 Kuva 적을 처치해 단서 세 개를 공개하세요",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "당신의 <hl>answer</hl> 혼자에 속한다, 덴노, 그리고 아무도 당신을 위해 그것을 추측 할 수 없습니다. 그것은 고정 주문에서 3 [[requiem/requiem_cards|레퀴엠 카드]]입니다. 그것은 숨겨져 시작, 한 번 당신의 Lich는 당신이 <t>decryption progress</t>에 대한 Kuva 적을 넣어하여 시간에 한 카드를 발견."
+        },
+        {
+          "type": "table",
+          "header": [
+            "원본",
+            "매번 진행"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:entity.kuvalich.kuva_slave} 실행",
+                "<t>{cfg:kuva_lich.minDecryptionProgress}~{cfg:kuva_lich.maxDecryptionProgress}</t> 포인트, 랜덤"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "cells": [
+                "{lang:entity.kuvalich.kuva_slave} 자신을 죽이기",
+                "<t>{cfg:kuva_lich.minDecryptionProgress}~{cfg:kuva_lich.maxDecryptionProgress}</t> 포인트, 랜덤"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "자신의 {lang:entity.kuvalich.kuva_master}, 실패한 해독에 (완전한 세트 조사에서)",
+                "스릴 범위 × <t>{cfg:kuva_lich.masterPotionMultiplier}</t>"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "당신의 자신의 {lang:entity.kuvalich.kuva_master}, 불완전한 세트 또는 잘못된 추측과 함께",
+                "스릴 범위 × <t>{cfg:kuva_lich.masterPotionMultiplier}</t>"
+              ]
+            },
+            [
+              "다른 사람의 Lich, 소유자 Lich, 다른 사람",
+              "<dim>없음</dim>"
+            ],
+            [
+              "모든 것에 아무것도, 당신은 Lich이 없다",
+              "<dim>없음</dim>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "!cfg:kuva_lich.thrallSquadEnabled",
+          "text": "{lang:entity.kuvalich.kuva_slave}s는 너 후에 오지 않을 것입니다, 그래서 해독 진도는 당신의 Lich에서 단지 옵니다; [[enemies/kuva_master]]를 보십시오."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "title": "만 실행 수",
+          "text": "아래로 스릴은 {lang:key.kuvalich.mercy}으로 마무리하면 진행 상황을 제공합니다. 그것을 떠나고 곧 퇴색하지 마십시오. 자신에게 붓고 애완 동물이 붓고, 불에 의해 끝나는 것 또는 라바가 발생하면 모든 것이 수행됩니다."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "title": "땅을 죽이는 타격 자신",
+          "text": "스릴은 <em>a 플레이어가 자신의 손으로 죽을 때 진행 상황을 제공합니다</em>. 애완 동물, 라바 또는 전기와 같은 보너스 요소 손상에 의해 죽일 수 없습니다. 그들 자신에게 완료, melee 또는 화살표."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+          "title": "함께하는 농장",
+          "text": "스릴이 떨어질 때, <t>{cfg:kuva_lich.thrallProgressShareRange}</t> 블록 내에서 Lich와 모든 플레이어는 동일한 해독 진행을 얻을 수 있으므로 마지막 히트를 뛰어 넘을 필요가 없습니다. 드롭과 Lich rage는 누구에게만 완료됩니다. Lich없이 플레이어는 아무런 진행이 없습니다."
+        },
+        {
+          "type": "h",
+          "text": "세 단계"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "스크루 1",
+              "도달 <t>{cfg:kuva_lich.firstStage}</t> 점"
+            ],
+            [
+              "Clue 2의",
+              "다른 <t>{cfg:kuva_lich.secondStage}</t> 포인트"
+            ],
+            [
+              "Clue 3의",
+              "다른 <t>{cfg:kuva_lich.thirdStage}</t> 포인트"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "한 단계를 채우면 정답 카드 한 장이 공개되고 진행도는 다시 처음부터 쌓입니다. <g>왼쪽 포인트는 다음 단계로 나뉩니다</g>.",
+            "<hl>현재 Clue 1이 나타나고, 전체 답은</hl>로 잠겨 있으며, 그 후 변경하지 않는 3 카드가 있습니다.",
+            "[[requiem/requiem_gate]] 및 [[requiem/lich_archive]]에서 카드가 표시됩니다. <w>Their 배열은 무작위이며 주문을 표시하지 않습니다.</w>",
+            "모든 세 큐가 밝혀지면 진행 상황을 추가하고 행동 바가 카드를 설정하는 것을 상기시킵니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "아카이브는이 진전 Murmurs, 오히려 우아한 이름을 호출합니다. 각 전체 단계는 하나의 Requiem mod를 밝혀, 그리고 모든 세가 가득 차면, 전체 대답은 열려 있습니다."
+        },
+        {
+          "type": "p",
+          "text": "Kuva 결정은 화면의 상단에 나타납니다. 그것의 개요 조명은 시계 방향으로 방향과 액체 내부 상승,이 단계의 진행을 보여주는 모두; 아래 그것은 \"{lang:kuvalich.hud.murmur.label}\"을 읽는다, 세 개의 작은 다이아몬드는 얼마나 많은 큐가 밝혀졌는지 보여줍니다, 그리고 당신은 Lich가 한 번, 그 이름은 바닥에 앉아. 그것은 약 <t>4</t> 초 후 퇴색, 액션 바는 얼마나 많은 포인트를보고."
+        },
+        {
+          "type": "p",
+          "text": "단서가 공개되면 수정이 해당 카드의 문양으로 바뀌고 아래에 이름이 나타납니다. 세 가지가 모두 공개되면 문양 세 개가 나란히 표시됩니다."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "당신을 가진 진보적인 체재",
+          "text": "진행, 큐 및 대답은 당신에 저장됩니다, 그래서 dying, 로깅 또는 변경 차원은 아무것도를 잃고, 모두가 자신의 유지; 혼자 당신의 Lich 답변. 만 <g>successful 암호 해독</g>는 그들을 삭제, 다음 라운드 롤 새로운 대답."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.confiscationChance",
+            "cfg:kuva_lich.maxConfiscatedItems"
+          ],
+          "text": "Lich가 태어난 순간부터, 당신이 픽업 할 수있는 모든 것은 그것에 의해 confiscated 될 수있다; [[requiem/confiscation]]을 참조하십시오."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Lich의 경우, 모두 스릴 범위의 끝은 다 곱하고 둥글게 되고, 진행은 그 사이에 임의 값입니다.",
+            "해독을 완료하는 성공은 아무 진행도 추가하지 않습니다; 라운드의 진행은 한 번에 명확하게됩니다.",
+            "두 단계를 채울 만큼 진행도를 얻더라도 한 번에 공개되는 카드는 최대 한 장입니다.",
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "아무도가 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 초 이내에 실행되지 않는 스릴을 중단했습니다. 따라서 아무도 다른 mob에 의해 녹여있는 것과 같이 실행할 수 없다는 것을 아무도 할 수 없습니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "스릴은 시간 동안 점화 또는 가스 손상과 같은 보너스 [[combat/elements|요소]] 손상에 의해 끝나거나 전기 또는 폭발에서 여분의 히트, <b>does는 all</b>에서 계산되지 않습니다. 당신은 아무 진행도 없으며 그 loot의 아무도를 얻을 수 없습니다. 애완 동물이나 라바에 의해 죽일 것입니다."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lich_archive",
+      "title": "리치 프로필",
+      "icon": "kuvalich:kuva",
+      "summary": "Lich가 누구인지, 그것의 rage, 당신의 시도",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Lich는 퀸스의 생물입니다. 그것은 당신의 awe가 자격이되지 않습니다. 여전히, 당신은 그것이 무엇인지 알고해야, 그것은 무엇을하고 어떻게 당신을 위해 오는, 그리고이 프로필에 있는 모든 것, Tenno. 그것은 단지에서 열립니다 {item:kuvalich:requiem_gate}: 클릭 “{lang:key.kuvalich.lich_archive}” 오른쪽에서, 또는 보도 <t>K</t> 게이트가 열립니다."
+        },
+        {
+          "type": "list",
+          "items": [
+            "<t>K</t> 기본 키이며 제어에서 변경 될 수 있습니다. 다시 눌러 또는 Esc 의 .",
+            "게임은 프로파일이 열리면서 실행을 유지; 그것은 일시 중지하지 않습니다.",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "실행 중에 열 수 없습니다."
+            },
+            "[[requiem/requiem_gate]] 화면의 하단 오른쪽 코너에 작은 텍스트에서 열 수 있습니다.",
+            "Lich가있을 때까지, 센터는 어두운 실루엣과 상태 선은 \"{lang:kuvalich.archive.status.unborn}\"과 \"{lang:kuvalich.archive.status.unborn.hint}\"을 읽습니다. 오른쪽 열은 여전히 현재 카드와 첫 번째 단계의 진행 상황을 보여줍니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "누구인가?"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "랭크 배지",
+              "왼쪽 상단의 다이아몬드 배지는 현재 <t>Lich 등급</t>를 보여줍니다. 다음 등급이 변경되는 것을 보려면 hover는 [[enemies/kuva_escalation]]을 참조하십시오."
+            ],
+            [
+              "이름",
+              "이름과 함께 태어났다; 아래 라인은 Liches의 그것과 그 성격의 말한다"
+            ],
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "능력",
+                "작은 아이콘의 행 : 적응, 전투 fury ([[enemies/battle_boost|배틀 부스트]]), 재생, 쿼드 및 수명; 세부 사항 및 정확한 숫자에 대한 hover"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "능력",
+                "작은 아이콘의 행 : 적응, 재생, 쿼드 및 수명; 세부 사항 및 정확한 숫자에 대한 호버"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "제품정보",
+                "각 능력 아이콘의 점은 강도를 보여줍니다 : 약한 두 평균, 세강; 빨간색 윤곽이있는 아이콘은 서명이며 [[enemies/lich_traits]]을 참조하십시오."
+              ]
+            },
+            [
+              "분노",
+              "rage 바와 그 현재 층, 낮은에서 높은: {lang:kuvalich.lich.rage.0}, {lang:kuvalich.lich.rage.1}, {lang:kuvalich.lich.rage.2}, {lang:kuvalich.lich.rage.3}, {lang:kuvalich.lich.rage.4}. Hover는 그것의 분비를 먹이는 것을 보는"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "이페메라",
+                "이 Lich가 Ephemera를 운반하면 \"Ephemera : style\"을 읽습니다. Lich를 마무리하면 [[warframe/ephemera]]을 참조하십시오."
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "스트레칭",
+                "건강과 장갑, 대략 얼마나 열심히 하나 타격은 당신이 (현재 어려움에, 전투 fury 없이 그것의 순위에서 여분 손상을 포함하여), 약점, 저항, 적응, 무기 그것 나르는 그 무기의 수준과 성분, 출생place, 전투 fury, 당신의 손상 및 그것의 손상을 당신에, 그리고 만남, 그것에게 적용하는 줄만 목록으로 만들기"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "스트레칭",
+                "건강과 장갑, 대략 얼마나 열심히 하나 타격은 당신이 (현재 어려움에, 그것의 순위에서 여분 손상을 포함하여), 약점, 저항, 적응, 무기는 그 무기의 수준과 성분, 출생지, 당신 손상 및 그것의 손상으로 나르고, 그리고 만남, 그것에게 적용하는 줄만 목록으로 만들기"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "cells": [
+                "에 의해 테이크 아웃",
+                "모든 confiscated 항목이 여기에 나열되어 있습니다. 그들은 모두 적합하지 않을 때, 전체 목록을 볼 마지막 슬롯을 클릭합니다. 참조 [[requiem/confiscation]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "그것은 무엇을하고"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "중심 모델",
+              "Lich 자체; 주위를 돌리기 위해 드래그합니다. 지금 그리고 그 다음 그것은 말한다"
+            ],
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "상태 선",
+                "모델의 선 : 스토킹, 철수, 당신을 위해 오는, 인근, downed. 그것의 분비가 가득하지만, 그것은 올 수 없습니다, 그것은 무엇을 기다리고 있는지 말한다"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "상태 선",
+                "모델의 선 : 스토킹, 철수, 당신을 위해 오는, 인근. 그것의 분비가 가득하지만, 그것은 올 수 없습니다, 그것은 무엇을 기다리고 있음을 말한다"
+              ]
+            },
+            [
+              "사용 중인 레퀴엠 카드",
+              "Requiem Gate의 세 카드와 얼마나 많은 사용은 각 왼쪽"
+            ],
+            [
+              "처형 기록",
+              "당신의 마지막 <t>5</t> 판단: 각 위치 빛 오른쪽, 잘못된 경우 빨간색 슬래시를 얻고, 결코 도달하지 않은 경우 흐리게 유지"
+            ],
+            [
+              "공개된 속삭임",
+              "Requiem Gate와 같은 세 가지 상징; <w>their 배열은 올바른 order</w>를 알려지지 않습니다."
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "모든 roster",
+                "변환 된 모든 Lich, 배포 또는 릴리스 준비가되어, [[enemies/lich_allies]]을 참조"
+              ]
+            },
+            [
+              "뚱 베어",
+              "\"Pending: N\"은 재고가 아직 추가되지 않은 항목에서 [[requiem/pending_items]]을 참조하십시오."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "분노"
+        },
+        {
+          "type": "p",
+          "text": "rage 바를보십시오. 일단 가득 차면 Lich가 당신을 찾을 수 있습니다. [[enemies/kuva_master]]에 도착하면 도착하는 방법."
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": [
+                "cfg:kuva_lich.lichRagePerThrallExecution>0",
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "스릴을 실행: +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.lichRagePerThrallExecution>0",
+                "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "자신에게 임의를 죽이기 : +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerProgressPoint>0",
+              "text": "해독 진행의 각 지점: +<t>{cfg:kuva_lich.lichRagePerProgressPoint|pct}</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerClueRevealed>0",
+              "text": "각 클루는 밝혀졌다: +<t>{cfg:kuva_lich.lichRagePerClueRevealed|pct}</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichRageOnlineMinutes>0",
+              "text": "시간: 혼자서 온라인 시간에서, 그것은 <t>{cfg:kuva_lich.lichRageOnlineMinutes}</t> 분에서 빈에서 채웁니다"
+            },
+            "리치가 오는 중이거나 이미 와 있을 때는 분노가 오르지 않습니다. 전투가 끝날 때마다 분노는 초기화됩니다",
+            "rage tier는 단지 어떻게 eager를 보여줍니다; 그것은 어떤 더 강한 Lich를 만들지 않습니다"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "requiem_cards",
+      "title": "레퀴엠 카드",
+      "icon": "kuvalich:khra",
+      "summary": "8개의 카드, 3개의 용도는, 성공에 단지 보냈다",
+      "items": [
+        "kuvalich:khra",
+        "kuvalich:jahu",
+        "kuvalich:fass",
+        "kuvalich:lohk",
+        "kuvalich:netra",
+        "kuvalich:vome",
+        "kuvalich:xata",
+        "kuvalich:ris",
+        "kuvalich:oull"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Requiem 카드는 [[requiem/requiem_gate]]으로 슬롯 할 수있는 열쇠입니다. 8 가지 종류가 있으며, 귀하의 대답은 고정 주문에서 <t>3 다른 카드</t>입니다. 야생 카드도 있습니다. 오울은 끝에서 덮여 있습니다."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:khra",
+            "kuvalich:jahu",
+            "kuvalich:fass",
+            "kuvalich:lohk",
+            "kuvalich:netra",
+            "kuvalich:vome",
+            "kuvalich:xata",
+            "kuvalich:ris"
+          ],
+          "caption": "모든 8 Requiem 카드"
+        },
+        {
+          "type": "p",
+          "text": "의 의 은 3 카드는 모두 다른, 허용 8 × 7 × 6 = <t>336</t> 가지 순서가 있으며, 관문에는 같은 카드 두 장을 넣을 수 없습니다."
+        },
+        {
+          "type": "h",
+          "text": "성공 비용의 내구성"
+        },
+        {
+          "type": "table",
+          "header": [
+            "이름 색깔",
+            "왼쪽 사용"
+          ],
+          "rows": [
+            [
+              "<c:FF55FF>보라색</c>",
+              "3 (새로운 카드)"
+            ],
+            [
+              "<c:55FFFF>의약</c>",
+              "2"
+            ],
+            [
+              "<c:FFFF55>노란색</c>",
+              "1, 다음 성공 후 사라"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "각 각 <g>성공적인 해독</g> 의 의 은 1 회씩 관문에 넣은 세 장의 사용 횟수가 줄어듭니다. 한 세트로 최대 <t>3</t> 성공 사례",
+            "<g>A는 해독 비용 내구성</g>를 실패했습니다. 삽입, 제거 또는 재주문 카드 비용은 아무 것도 없습니다, 그래서 테스트 주문은 자유롭습니다.",
+            "성공 후, 사용 왼쪽 카드 <g>Requiem Gate에 있는 그들의 구멍에 체재하십시오</g>, 다음을 위해 준비 [[enemies/kuva_master|리치]] 다시 설정하지 않고; 단순히 멸망을 실행 카드. 다음 대답은 새로운 압연, 그래서 카드가 더 이상 오른쪽이 될 수 없습니다; 새로운 큐에 의해 그들을 움직여.",
+            "Requiem 카드는 겹쳐지지 않습니다; 슬롯 당 하나."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "이 카드의 모든 8 이름은 원래 시스템의 <em>Requiem mods</em>에서 온다. 거기, 너무, 각 사용의 제한된 수를 가지고 그들은 실행 한 번 사라."
+        },
+        {
+          "type": "h",
+          "text": "그들을 얻는 방법"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "광업 {item:kuvalich:requiem_ore}",
+              "각 구획은 1개의 무작위 카드를 떨어뜨릴지도 모릅니다; [[world/requiem_ore]]에 있는 기회, 세부사항"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "어떤 3 카드는 1 임의 <g>new card</g>, 참조 [[weapons/requiem_recast]]"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "광업 공구",
+            "블록 당 카드 기회"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            [
+              "{lang:enchantment.kuvalich.requiem_destroyed}로",
+              "<t>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</t>"
+            ],
+            [
+              "그것 없이",
+              "<t>{cfg:kuva_lich.baseCardDropChance|pctv}</t>; <w>each 포춘 레벨은 {cfg:kuva_lich.fortuneReductionPerLevel|pctv}</w>, 아래로 <t>{cfg:kuva_lich.minCardDropChance|pctv}</t>로 낮춥니다"
+            ],
+            [
+              "실크 터치 또는 베어 손",
+              "<b>No 카드</b>, 꿰뚫거나 또는 아닙니다"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "재활용 카드",
+          "text": "다 쓴 카드를 버리지 마세요. 노란 카드 세 장을 넣으세요: 1 왼쪽으로 {item:kuvalich:requiem_recast} 을 얻 1 신선한 카드 3 사용. 새 카드는 동일하게 가능성이있다. 8 그리고 당신이 안으로 두는 것을 반복할지도 모릅니다."
+        },
+        {
+          "type": "h",
+          "text": "Oull, 와일드 카드"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:oull"
+          ],
+          "caption": "Wildcard Requiem 카드"
+        },
+        {
+          "type": "p",
+          "text": "{item:kuvalich:oull} 아홉 번째 레퀴엠 카드로, 여덟 가지 문양이 번갈아 나타납니다. <g>어떤 슬롯에서 올바른 계산</g>, 대답의 어떤 카드에 대 한 서."
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>한 번에 한 번만 장착 할 수 있습니다</b>: 다른 카드와 마찬가지로 게이트에 있는 종류만 한 개만 맞습니다. 일단 오울을 붙들고, 두 번째는 들어가지 않을 것입니다.",
+            "다른 사람처럼 <t>3</t> 사용, 성공적인 해독에만 보냈다.",
+            "그것은 채굴 할 수 없습니다, 갈 수 없습니다 {item:kuvalich:requiem_recast}. 세 장 합성으로는 획득할 수 없습니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.oullDropChance>0"
+          ],
+          "style": "good",
+          "title": "그것을 얻는 방법",
+          "text": "Lich <b>fails</b>의 실행을 실행할 때 첫 번째 안정은 맞았지만 Oull을 얻을 수있는 <t>{cfg:kuva_lich.oullDropChance|pctv}</t> 기회를 가지고 있습니다. 재고가 가득 차면 발에 떨어졌습니다. 첫 번째 안정의 실패는 아무도 제공하지 않습니다."
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.oullDropChance>0",
+          "style": "info",
+          "title": "그것을 얻는 방법",
+          "text": "현재 Oull을 얻는 방법이 없습니다."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Origin System에서 Oull은 다른 모든 것을 위해 서 있을 수 있는 wildcard Requiem mod와 비슷합니다."
+        }
+      ]
+    },
+    {
+      "id": "requiem_gate",
+      "title": "레퀴엠 관문",
+      "icon": "kuvalich:requiem_gate",
+      "summary": "설정 카드, 도전과 보상",
+      "items": [
+        "kuvalich:requiem_gate"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "이 문에 대한 판단을 위탁, Tenno, 그 후 가서 그것을 증명."
+        },
+        {
+          "type": "p",
+          "text": "의 의 은 {item:kuvalich:requiem_gate} 정답을 넣어 두는 블록입니다. 세 장을 넣으세요: [[requiem/requiem_cards|레퀴엠 카드]] 그것은 당신이 추측하는 순서에서; 순간이 당신의 것에 대하여 이동할 때 [[enemies/kuva_master|리치]], 그 세 카드는 outcome를 결정합니다. 당신이 파업하기 전에, 카드를 다시 확인하십시오."
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_gate"
+        },
+        {
+          "type": "h",
+          "text": "화면의"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "맨 위 줄 슬롯 세 개",
+              "당신의 대답, 위치 1, 2, 3 왼쪽에서 오른쪽; 각 슬롯의 세 빨간색 점은 얼마나 많은 카드를 왼쪽 사용"
+            ],
+            [
+              "중간에 세 개의 상징",
+              "각 공개 된 큐는 그 카드의 기호로 그려지고 각 Kuva 결정으로 하나가 비난됩니다. 해독되고, 윤곽 및 액체는이 단계의 진행을 보여줍니다; <w>they 스왑 장소 매 몇 초마다, 그들의 배열은 순서</w>로 할 수 없습니다"
+            ],
+            [
+              "작은 텍스트, 오른쪽 하단 (또는 <t>K</t>)",
+              "[[requiem/lich_archive]]을 엽니 다"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "카드는 당신에 살고, 블록에",
+          "text": "화면을 닫으면 카드가 자신의 데이터를 저장하므로 모든 Requiem Gate는 자신의 카드를 보여 주며 다른 사람들을 보여줍니다. 블록이 카드가 떨어지지 않도록하십시오."
+        },
+        {
+          "type": "h",
+          "text": "더 헌터"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "첫 번째 마무리 [[enemies/kuva_larvling|쿠바 라블링]] 그래서 당신의 Lich가 태어났습니다, 그때 clues를 밝혀 진전을 구축; 참조 [[requiem/decryption]].",
+            "레퀴엠 관문을 우클릭하고 슬롯 세 곳에 카드를 넣은 뒤 화면을 닫으면 저장됩니다.",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "채우기 위해 그것의 분노를 기다리고, 당신에 와서, 또는 {item:kuvalich:requiem_ultimatum}와 함께 당신에게 바로 전화; [[enemies/kuva_master]]를 참조하십시오."
+            },
+            {
+              "if": "!cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "채우기 위해 그것의 분노를 기다리고, 당신에 와서; [[enemies/kuva_master]]을 참조하십시오."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "체력 세 구간 중 하나를 비울 때마다 리치가 쓰러집니다. 다음 시간 안에 가까이 가세요: <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 초와 끝 그것으로 {lang:key.kuvalich.mercy}:: 의 1st 시간 체크 카드 1, , 의 2첫 번째 두 번째, 그리고 3번째에는 세 장을 모두 맞혀야 합니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "당신이 그것의 <t>64</t> 구획 안에 있는 동안 그것을 죽이십시오; 대답은 그것이 떨어지는 순간을 검사합니다."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "결과 확인. 모든 세 가지 올바른 낙하 보상; 잘못된 안정에, 채팅은 당신이 잘못되었는지 알려줍니다 (참고하십시오) [[requiem/decrypt_failure]])."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "결과 확인. 성공 방울 보상; 실패에, 채팅은 당신이 오른쪽 행에 얼마나 많은 위치를 알려, 첫 번째에서 계산 ([[requiem/decrypt_failure]])."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "문에 카드",
+            "결과"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3개 이상 카드",
+                "여전히 안정적으로 판단되고 빈 슬롯은 잘못으로 계산됩니다. 첫 번째 빈 슬롯에 도달하면 <b>decryption failure</b>, \"3 카드, 잘못된\"과 동일합니다."
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3개 이상 카드",
+                "판단: 그것은 녹고 잎, 당신은 단지 진전을 얻을, 그리고 나중에 다시 될 것입니다"
+              ]
+            },
+            [
+              "3개의 카드, 정확한 순서",
+              "<g>Decryption success</g>: 그것은 좋은 끝, 당신은 아래 보상을 얻을, 그리고 둥근 리셋"
+            ],
+            [
+              "3 카드, 잘못",
+              "<b>Decryption failure</b> : 무료 및 탈출, [[requiem/decrypt_failure|리치 랭크]] +1, 내구성이 손실되지 않으며 여전히 진행 상황을 얻을 수 있습니다."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "성공 보상"
+        },
+        {
+          "type": "table",
+          "header": [
+            "계정 정보",
+            "계정 정보"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "쿠바 무기",
+              "1, 매우 무기, 레벨과 요소가 Larvling이 등장했을 때 정착"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1, 보장되는"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "<t>{cfg:kuva_lich.masterKuvaMinAmount}~{cfg:kuva_lich.masterKuvaMaxAmount}</t>"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>{cfg:kuva_lich.masterRivenSliverMinAmount}~{cfg:kuva_lich.masterRivenSliverMaxAmount}</t>"
+            ],
+            [
+              "높은 층 모드",
+              "1, 전성기 또는 Riven"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> 기회에 대한 1"
+              ]
+            },
+            [
+              "Unspent Requiem 카드",
+              "다음에 대한 Requiem Gate에 머물기"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>Kuva 무기</em> 성공적인 Lich 사냥에서만 온다. 종류는 당신이 [[requiem/lich_archive]]에 미리 체크인 할 수있는 Lich가 태어 났으며, 그 수준은 <t>weapon 레벨 range</t> 내에서 압연됩니다; [[weapons/kuva_weapons]]을 참조하십시오.",
+            "새로운 캐릭터의 범위는 <t>{cfg:kuva_lich.baseMinimumLevel}~{cfg:kuva_lich.baseMaximumLevel}</t>이며, 첫 번째 Larvling의 무기 레벨이 내부에 압연됩니다. 이후의 성공은 캡을 보았을 때까지 범위를 인상합니다. [[weapons/weapon_level]]를 참조하십시오.",
+            "모드는 무기 또는 자신에 맞는 업그레이드 카드입니다. <em>높은 층 모드</em> 상위 두 품질 등급 중 하나가 나옵니다: <t>{cfg:kuva_lich.masterPrimeModuleChance|pctv}</t> 전성기 및 휴식 Riven; 참조 [[modules/module_rarity]].",
+            "<t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> 의 무기 모드와 나머지는 전쟁 모드입니다. 여기 \"Warframe\"은, 그래서 전쟁 모드는 자신을 이동합니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "보상은 당신의 재고로 이동",
+          "text": "마무리의 보상은 먼저 [[requiem/pending_items|뚱 베어]]으로 이동하고 재고에 추가됩니다. 땅에 떨어지지 마십시오."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "의 도시 <t>8</t> 화면이 열리고있는 동안 문의 블록.",
+            "<b>각종</b>의 카드는 포함될 수 있습니다, Oull; 과거에 두는 중복은 당신이 문을 열 때 당신의 재고로 돌려보내고, 충분히 당신의 발에 떨어지는.",
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "실패할 위험 없이 리치에게서 진행도만 얻으려면 먼저 관문에서 카드 한 장을 빼세요."
+            },
+            "성공적인 해독 후, unspent 카드는 게이트에 머물고 재고 공간이 없습니다.",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "실행은 시작될 때 게이트의 카드에 의해 판단됩니다; 교환하거나 카드 partway를 추가하면 계산되지 않고 빈 슬롯 수를 잘못합니다."
+            },
+            "각 성공 후, 무기 레벨의 최소 및 최대는 <em>에 의해 상승하는 동일한</em> 임의 금액, <t>{cfg:kuva_lich.minimumLevelCapIncrease}~{cfg:kuva_lich.maximumLevelCapIncrease}</t>, <t>{cfg:kuva_lich.minimumLevel}</t> 및 <t>{cfg:kuva_lich.maximumLevel}</t> 각각에 넣었습니다.",
+            "최솟값과 최댓값이 똑같이 오르므로 어느 한쪽이 상한에 도달하기 전까지 범위의 폭은 유지됩니다. 이번 처치로 획득한 무기는 범위가 오르기 전의 수치로 결정됩니다.",
+            "크리에이티브 모드에서는 Requiem Gate에서 <t>TAB</t>를 눌러 올바른 대답을 작성하십시오. 적어도 1 개의 큐가 공개되고 오래된 카드가 재고로 돌아갑니다."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decrypt_failure",
+      "title": "실패 및 주문 확인",
+      "icon": "kuvalich:jahu",
+      "summary": "잘못된 추측 비용 및 최대 승리",
+      "blocks": [
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "테스트 주문 방법론적으로, 잘못된 추측의 비용으로 인해 당신은 해독이 성공할 때까지. 잘못 주문으로 [[enemies/kuva_master|리치]]을 실행, 또는 빈 슬롯과 함께, <b>decryption failure</b>: 그것은 자유롭고 탈출, 당신은 좁은 것들에 힌트를 얻을, 그리고 비용은 <hl>Lich 순위</hl> +1."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "테스트 주문 방법론적으로, 잘못된 추측의 비용으로 인해 당신은 해독이 성공할 때까지. 당신의 후 이동 [[enemies/kuva_master|리치]] 모든 세 개의 슬롯이 채워진 하지만 잘못 <b>decryption failure</b>: 그것은 무료 및 탈출, 당신은 아래로 좁은 것들에 힌트를 얻을, 그리고 비용은 <hl>Lich 순위</hl> +1."
+        },
+        {
+          "type": "h",
+          "text": "실패에 힌트"
+        },
+        {
+          "type": "table",
+          "header": [
+            "채팅 메시지",
+            "은둔"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>첫 번째 안정에서 잘못된</w>",
+                "<b>Position 1 은 잘못되었습니다</b>; 다른 두 가지에 대해 아무것도"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>최초의 안정, 두 번째 잘못되었습니다</w>",
+                "위치 1 오른쪽 위치 2 잘못; 위치 3에 대한 아무것도"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>두 개의 안정, 세 번째는 잘못되었습니다</w>",
+                "위치 1 과 2 오른쪽; 단지 위치 3 잘못"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>{lang:message.kuvalich.firstCorrect}</w>",
+                "위치 1는 맞습니다"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "플러스 <w>{lang:message.kuvalich.secondCorrect}</w>",
+                "위치 1 과 2 오른쪽; 단지 위치 3 잘못"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "네이터 메시지",
+                "<b>Position 1 은 잘못되었습니다</b>; 다른 두 가지에 대해 아무것도"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "판단은 왼쪽과 위치만 실행 2 판정은 다음 위치가 맞을 때만 이루어집니다: 1 오른쪽; 그것은 첫 번째 잘못된 카드에 중지."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "실행 중, 세 개의 셀은 화면의 하단에 앉아. 각 정확한 안정 조명 하나; 그것을 통해 슬래시와 잘못된 한 광택, 그리고 어두운 유지 후 세포."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "첫 번째 두가 맞을 때",
+          "text": "세 카드가 모두 다르면 첫 번째 두는 오른쪽, 세 번째 카드는 전혀 응답하지 않습니다, 그래서 다른 하나에 스왑."
+        },
+        {
+          "type": "h",
+          "text": "카드 세 장을 모두 알아냈을 때"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "어떤 순서에 세 개의 카드를 넣고 첫 번째 시도를하십시오.",
+            "위치 1 오른쪽, 마지막 두를 스왑하고, 다음 시도 승리.",
+            "위치 1가 잘못되면 다른 두 개의 카드 중 하나를 위치 1로 이동하고 다시 시도하십시오.",
+            "위치 1는 여전히 잘못되면 나머지 카드가 있어야합니다. 장소에 넣어; 당신은 당신이 할 경우, 마지막 두를 교체하는 경우, 가장 한 번에 놓을 수 있습니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "이 방법은 대부분의 3 번에 실패, 그리고 <em>4 시도 항상 wins</em>. 손으로 {item:kuvalich:requiem_riddle}, 사용 하 고 당신은 한 번 놓치지 않을 것입니다. [[requiem/lich_archive]]의 실행 기록은 당신의 마지막 <t>5</t> 결과를 유지."
+        },
+        {
+          "type": "h",
+          "text": "실패의 비용: Lich 순위"
+        },
+        {
+          "type": "p",
+          "text": "각 실패는 당신의 것 <hl>리치 랭크</hl> 으로 1: “{lang:kuvalich.mercy.banner.rank_up}” 화면에 플래시, 채팅은 새로운 순위를보고, 보스 바의 순위 배지와 [[requiem/lich_archive]] 변경 사항이 있습니다. Lich는 순위에서 태어났습니다 1. 순위는 위에 저장됩니다 <em>뚱 베어</em>, 죽음과 로깅을 살아남고, <g>성공적인 해독만 명확하게</g>; 다음 Lich는 다시 시작 1."
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.increaseDamage",
+          "text": "공격 적을 공격하는 데 도움이 × (1 + (Lich 등급 − 1) × {cfg:kuva_lich.increaseDamage})"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.reducedDamage",
+          "text": "쿠바 적에게 적격 × (1 − (Lich 등급 − 1) × {cfg:kuva_lich.reducedDamage})로 적격하면 최대 99.9% 감소"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.increaseDamage||cfg:kuva_lich.reducedDamage",
+          "title": "쿠바 적에 대한 만",
+          "text": "당신의 덩굴은 당신과 쿠바 적 사이에 손상에만 영향을 미칩니다. 즉, 목과 덩굴을 의미합니다. 가을, 다른 덩굴이나 다른 사람과 관련된 손상은 의심되지 않습니다. 그래서 일상적인 탐험은 평소와 같이 간다."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": [
+            "!cfg:kuva_lich.increaseDamage",
+            "!cfg:kuva_lich.reducedDamage"
+          ],
+          "text": "Lich 등급은 손상을 변경하지 않습니다. 잘못된 추측은 1을 숫자로 추가합니다."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "원산지 시스템의 Lich는 잘못된 Requiem mods와 함께 장착 된 Parazon에 의해 안정화되어 떨어지지 않습니다. 그것은 대신 순위를 달고 더 강하게 성장합니다. distaste과 같은 파일."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "cfg:kuva_lich.battleBoost",
+          "title": "그것을 밖으로 드래그하지 마십시오",
+          "text": "쿠바 적이 대상이되면 손상은 <t>{cfg:kuva_lich.battleBoost|pct}</t>의 기본으로 성장합니다 ([[enemies/battle_boost]]). 사냥이 당신을 돌리면, 첫 번째로 돌아갑니다. 일단 목표가 잃고, 동일한 속도로 밀어줍니다. 나는 오히려 당신은 가을보다 늦게 승리 할 것입니다."
+        }
+      ]
+    },
+    {
+      "id": "confiscation",
+      "title": "분쟁 및 반환",
+      "icon": "minecraft:chest",
+      "summary": "Lich는 당신이 이길 때까지 픽업합니다",
+      "if": [
+        "cfg:kuva_lich.confiscationChance",
+        "cfg:kuva_lich.maxConfiscatedItems"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Lich가 어떤 일이 일어나고, 당신은 해독이 성공할 때만 다시 모든 것을 얻을, Tenno. 순간에서 당신의 Lich는 당신이 라운드를 이길 때까지 태어났습니다, 당신이 픽업 할 수있는 아무것도 한 번에 전체 스택 [[enemies/kuva_master|그것은]]에 의해 confiscated 될 수 있습니다."
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "그것은 도난, 친구가 아닙니다. 그것은 세금입니다. 당신은 그것에 사용될 것입니다."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "롤 때",
+              "떨어질 때 아이템을 터치하면"
+            ],
+            [
+              "확률",
+              "<t>{cfg:kuva_lich.confiscationChance|pctv}</t> 매번"
+            ],
+            [
+              "둥근 당 한계",
+              "<t>{cfg:kuva_lich.maxConfiscatedItems}</t> confiscations, 그때 그것은 중지"
+            ],
+            [
+              "....",
+              "Lich의 출생부터 성공적인 해독까지 Kuva Larvling을 피하십시오."
+            ],
+            [
+              "을 읽다",
+              "당신이 그것을 끝낼 때 한 번에 모든"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "그것은 전체적인 더미를 가지고 있습니다",
+          "text": "그것은 <w>전체 stack</w> 당신이 픽업 된, 그래서 떨어졌다 스택 64 다이아몬드는 모든 64 사라집니다. 한계는 confiscations, 하나 당 스택, 개별 항목."
+        },
+        {
+          "type": "list",
+          "items": [
+            "재고에 이미 항목이 찍지 않습니다.",
+            "뭔가가 자신감을 갖는 경우, 행동 바는 무슨 일이 있었는지, 그리고 지금 그리고 그 다음의 Lich sneers가 comm에.",
+            "불쾌한 품목은 당신에 기록됩니다; dying, 로깅하거나 차원을 바꾸는 것은 그(것)들을 잃지 않으며, [[requiem/lich_archive]]는 그(것)들의 명부를 붙입니다.",
+            "실패한 해독은 아무것도 반환하고 한계를 재설정하지 않습니다; 성공적 수만.",
+            "모든 더미를 위해 죽는 목록 후에 당신의 자신의 하락을 위로 줍기."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "전체 재고로, 방울을 떼어냅니다",
+          "text": "정상적인 픽업 롤 한 번,하지만 전체 재고가 항목을 선택에서 당신을 유지 할 때, 그것은 20 번 두 번째, 그래서 더 오래 당신이 서, likelier 당신은 그것을 잃게됩니다. 해독이 성공할 때까지, 몇 개의 슬롯을 자유롭게 유지."
+        },
+        {
+          "type": "h",
+          "text": "다시 얻기"
+        },
+        {
+          "type": "p",
+          "text": "성공적인 해독이 Lich를 종료 할 때, <g>every last</g> confiscated 항목은 다시 와서, 그리고 많은 반환 된 방법을 알려줍니다. 라운드는 그 다음, 그래서 그들은 다시 촬영 할 수 없습니다."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "반품 된 항목은 먼저 [[requiem/pending_items|뚱 베어]]로 이동하고 재고에 추가되어 결코 떨어졌습니다. 어떤 공간이 무료 한 번에 적합하지 않습니다."
+        }
+      ]
+    },
+    {
+      "id": "pending_items",
+      "title": "뚱 베어",
+      "icon": "minecraft:barrel",
+      "summary": "당신의 보상이 재고에 도달하는 방법",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Lich에서 승리하는 것은 땅에 결코 떨어지지 않습니다, Tenno. 그것은 <hl>Pending</hl> 처음에 가고 그 후에 당신의 재고목록에 자동적으로 추가됩니다."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Kuva 무기와 다른 모든 해독 보상",
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "text": "Ephemera는 Lich를 수행"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "text": "성공적인 해독에 반품 된 항목"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "마찬가지로, Requiem Gate, Requiem Recast, Requiem Forge 또는 Arsenal 오픈으로 오프라인으로 이동하면 보유 및 모든 화면이 Pending에 맞지 않는 재고로 반품되며 가입 한 다음 재고로 추가됩니다."
+        },
+        {
+          "type": "h",
+          "text": "상품이 추가될 때"
+        },
+        {
+          "type": "list",
+          "items": [
+            "공간이있는 경우, 항목은 초당 한 번 추가됩니다.",
+            "머물고 싶지 않고 한 번의 공간을 무료로 추가합니다. 아무것도 떨어 뜨립니다.",
+            "재고가 가득 차있을 때, 통지는 “완전한 발명품을 읽습니다. N 품목은 구부리고 한 번 공간은 자유롭습니다”, 한 번에 <t>60</t> 초마다.",
+            "아무 것도 가입 후 약 <t>10</t> 초에 추가되지 않습니다. 화면이 열리거나 죽은 때문에 그 시점에서 추가 할 수없는 경우, 통지는 \"N 항목이 종료되고 나중에 재고가 추가됩니다\"를 읽습니다.",
+            "가슴이나 공예품 테이블과 같은 용기가 열리면서도 추가되지 않습니다. 한 번 닫힙니다. 자신의 재고 화면이 계산되지 않습니다.",
+            "죽은 또는 Spectator 모드에서는 아무것도 추가됩니다.",
+            "구출 항목은 당신에 보관됩니다. 죽음, 로깅 및 변경 차원은 그들을 잃지 않으며, 많은 방법에 대한 제한이 없습니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "자주 묻는 질문"
+        },
+        {
+          "type": "list",
+          "items": [
+            "[[requiem/lich_archive]]의 바닥 오른쪽에있는 \"Pending : N\"은 많은 항목이 아직 추가되지 않은 방법을 보여줍니다.",
+            "유형 <t>/kuvalich inbox</t> 즉시 수집. 그것은 얼마나 많은 항목이 추가되었는지보고 얼마나 많은 여전히 보류."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.oullDropChance>0"
+          ],
+          "title": "Oull은 Pending을 통해 갈 수 없습니다",
+          "text": "실패한 실행에서 얻을 수 있습니다 Oull는 당신의 재고로 똑바로 이동하고, 충분히 당신의 발에 떨어질 수 있습니다."
+        }
+      ]
+    },
+    {
+      "id": "requiem_items",
+      "title": "Requiem 항목",
+      "icon": "kuvalich:requiem_ultimatum",
+      "summary": "젬, 리들, 울티마텀과 리쿼리",
+      "items": [
+        "kuvalich:requiem_gem",
+        "kuvalich:requiem_riddle",
+        "kuvalich:requiem_ultimatum",
+        "kuvalich:lich_reliquary"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "해독과 사냥에 쓰이는 아이템은 네 가지입니다. 블록을 제작하는 보석, 정답을 보여 주는 수수께끼, 다음 대상을 부르는 얼티메이텀과 [[enemies/kuva_master|리치]] 당신, 그리고 당신이 성공적인 사냥에서 얻을 수 있습니다."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:requiem_gem",
+            "kuvalich:requiem_riddle",
+            "kuvalich:requiem_ultimatum",
+            "kuvalich:lich_reliquary"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:requiem_gem}"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "text": "그것은에서 떨어지다 {lang:entity.kuvalich.kuva_slave}실행 s, 기본 기회에서 <t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t> 을 읽는다 <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t> 수준 당 <t>약탈</t> 실행의 순간에 당신의 주요 손 무기에."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "text": "그것은 당신이 자신을 죽일 {lang:entity.kuvalich.kuva_slave}s에서 방울, <t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t>의 기본 기회 플러스 <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t>의 수준 당 <t>Looting</t> 당신의 주요 무기."
+        },
+        {
+          "type": "table",
+          "header": [
+            "팟캐스트",
+            "팟캐스트",
+            "를 위해"
+          ],
+          "widths": [
+            3,
+            2,
+            4
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:requiem_gate}",
+              "5",
+              "당신의 대답을 설정"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "5",
+              "[[weapons/requiem_recast|카드와 모드 세 개를 하나로 합성]]"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "4",
+              "[[weapons/requiem_evolve|무기 업그레이드 스테이션]]"
+            ],
+            [
+              "{item:kuvalich:forma}",
+              "2개는, 3를 만듭니다",
+              "[[weapons/forma|비 재회Kuva 무기 통계]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:requiem_riddle}"
+        },
+        {
+          "type": "p",
+          "text": "마우스 오른쪽 버튼으로 클릭하고 채팅이 라운드를 알려줍니다. <hl>올바른 순서의 카드 세 장</hl>. 각 사용은 소모합니다 1."
+        },
+        {
+          "type": "list",
+          "items": [
+            "적어도 1 개의 큐가 먼저 밝혀졌다. 너무 일찍 사용, 그것은 소모되지 않습니다; 그것은 아직 답변이 아니고 <t>10</t>-second 재사용 대기 중입니다.",
+            "그것은 요리법이 없으며 결코 방울이 없습니다. Creative 탭에서만 찾을 수 있습니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:requiem_ultimatum}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichCommLeadTicks>0",
+          "text": "오른쪽 클릭으로 전화 <em>your own</em> {lang:entity.kuvalich.kuva_master} 그것의 rage에 대 한 기다리지 않고. 그것은 먼저, 그리고에 대해 <t>{cfg:kuva_lich.lichCommLeadTicks|sec}</t> 나중에 나타납니다 <t>5~9</t> 블록의 앞에 당신; 블록에 사용, 그것은 클릭 한 얼굴 밖에 공간을 선호. 각 사용은 크리에이티브를 제외하고 1을 소모."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.lichCommLeadTicks>0",
+          "text": "오른쪽 클릭으로 전화 <em>your own</em> {lang:entity.kuvalich.kuva_master} 그것의 rage를 기다리지 않고. 그것은 먼저 시작을 말하고, <t>5 ~ 9</t> 블록 앞에 당신을; 블록에 사용, 그것은 당신이 클릭 한 얼굴 밖에 공간을 선호. 각 사용은 창조적 인 제외하고 1을 사용합니다."
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "아직 Lich이 없다면, 이미 그 길이나 인근에 있다면, 또는 (그런 차원은 사냥되지 않습니다, 평화로운, 또는 당신은 중첩), Ultimatum는 사용되지 않으며 행동 바는 왜 당신에게 알려줍니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "아직 Lich이 없다면, 이미 그 길이나 인근에 있다면, 또는 (그런 차원은 사냥되지 않습니다, 또는 평화로운), Ultimatum은 사용되지 않으며 행동 바는 왜 당신에게 알려줍니다."
+            },
+            "Lich의 rage를 한 번에 채우고, 그냥 왼쪽과 여전히 멋진 다운에.",
+            "사용 후, Ultimatum에는 <t>2</t> 초 재사용 대기시간이 있으므로 스팸을 받지 않습니다.",
+            "너 앞에 서있는 곳이 없다면, 대신 눈에 띄게 나타납니다."
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.requiemUltimatumDropChance",
+          "text": "성공적인 해독에는 <t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> 기회가 있습니다."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.requiemUltimatumDropChance",
+          "text": "그것은 요리법이 없으며 결코 방울이 없습니다. Creative 탭에서만 찾을 수 있습니다."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "어떤 대답은 당신의 Lich 자체, 교련이 아닙니다. 카드를 설치하고 첫째로 기어오고, 그 후에 그것을 어딘가에 열고 안전한 사용하십시오."
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:lich_reliquary}"
+        },
+        {
+          "type": "p",
+          "text": "모든 성공적인 해독은 정확하게 떨어뜨립니다 1. 아래 블록 세 가지는 제작할 때 각각 한 개씩 필요하므로 <em>첫 번째 성공적인 사냥 전에 그들 모두를 만들 수 없습니다</em>."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "핵심 무기 향상 역"
+            ],
+            [
+              "{item:kuvalich:requiem_weapon_table}",
+              "무기에 적합 mods"
+            ],
+            [
+              "{item:kuvalich:requiem_warframe_table}",
+              "자신에게 맞는 Warframe mods"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": [
+            "mod:tacz",
+            "cfg:kuva_lich.taczGunEnhanceEnable"
+          ],
+          "text": "TACZ 총 모드가 설치되어 {item:kuvalich:requiem_evolve}의 총을 영구적으로 향상시킬 수 있으며 [[tacz/tacz_enhance]]을 참조하십시오."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "{item:kuvalich:kuva} 및 {item:kuvalich:riven_sliver}는 다른 주요 사냥 보상입니다. 그들의 용도에 대 한 [[start/materials]] 참조."
+        }
+      ]
+    }
+  ]
+}

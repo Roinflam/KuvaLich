@@ -1,0 +1,1310 @@
+{
+  "id": "requiem",
+  "order": 20,
+  "title": "Réquiem y descifrado",
+  "subtitle": "Pistas, orden de las cartas y cacería del liche",
+  "icon": "kuvalich:requiem_gate",
+  "entries": [
+    {
+      "id": "hunt_overview",
+      "title": "Cómo funciona la cacería",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "Una ronda completa, desde las pistas hasta las recompensas",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "Tú decides en qué orden colocar tus cartas de Réquiem, mi pequeño rival. Tú pagarás el precio si te equivocas."
+        },
+        {
+          "type": "p",
+          "text": "El objetivo de este capítulo es el jefe {lang:entity.kuvalich.kuva_master}. No basta con derribarlo, tenno. Primero tienes que descubrir tu propia <hl>combinación</hl>. La cacería solo tendrá éxito si acabas con él con esa combinación puesta."
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Despierta a tu némesis</em>. Mientras no tengas un liche, aparecerá cerca de ti una {lang:entity.kuvalich.kuva_larvling} de vez en cuando. Derríbala y ejecútala con {lang:key.kuvalich.mercy}. Así nacerá tu {lang:entity.kuvalich.kuva_master}, que llevará el arma que viste al derribar a la larva, con el mismo nivel y elemento. [[enemies/kuva_larvling|Más información]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Despierta a tu némesis</em>. Mientras no tengas un liche, aparecerá cerca de ti una {lang:entity.kuvalich.kuva_larvling} de vez en cuando. Mátala tú mismo para que nazca tu {lang:entity.kuvalich.kuva_master} con el arma que se eligió al aparecer la larva. [[enemies/kuva_larvling|Más información]]"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<em>Reúne pistas</em>. Cuando nazca tu liche, derriba a cada {lang:entity.kuvalich.kuva_slave} que venga a por ti y remátalo con {lang:key.kuvalich.mercy} para avanzar en el <t>descifrado</t>. Al completar cada etapa se revela una carta de la combinación. [[requiem/decryption|Más información]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<em>Reúne pistas</em>. Cuando nazca tu liche, mata tú mismo a cada {lang:entity.kuvalich.kuva_slave} que venga a por ti para avanzar en el <t>descifrado</t>. Al completar cada etapa se revela una carta de la combinación. [[requiem/decryption|Más información]]"
+            },
+            "<em>Consigue las cartas</em>. Hay 8 tipos de <t>cartas de Réquiem</t> y tu combinación consta de 3 de ellos. Necesitas esas tres cartas. Las obtendrás al picar {item:kuvalich:requiem_ore}. También puedes cambiar 3 cartas que no necesites por 1 nueva al azar. [[requiem/requiem_cards|Más información]]",
+            "<em>Coloca las cartas</em>. Pon las tres cartas en el {item:kuvalich:requiem_gate} en el orden que creas correcto. [[requiem/requiem_gate|Más información]]",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Sal de caza</em>. Cuando su furia llegue al máximo, tu {lang:entity.kuvalich.kuva_master} vendrá a por ti. Su barra de salud tiene tres tramos. Cada vez que se agote uno, caerá al suelo. Ejecútalo con {lang:key.kuvalich.mercy}. En el 1.er intento se comprueba la carta 1 y en el 2.º, las dos primeras. Para acabar con él, las tres deben estar en su sitio en el 3.er intento. [[enemies/kuva_master|Más información]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Sal de caza</em>. Cuando su furia llegue al máximo, tu {lang:entity.kuvalich.kuva_master} vendrá a por ti. Quédate cerca cuando lo mates. La combinación se comprueba en cuanto cae. [[enemies/kuva_master|Más información]]"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Resultado</em>. Si aciertas las tres cartas, <g>descifras la combinación</g> y acabas con tu liche para siempre. Al recoger las recompensas empieza otra ronda. Si fallas una carta, se libera y huye con <b>+1 al rango del liche</b>. Volverá, así que cambia el orden de las cartas y vuelve a intentarlo. [[requiem/decrypt_failure|Más información]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Resultado</em>. Si aciertas, <g>descifras la combinación</g> y al recoger las recompensas empieza otra ronda. Si fallas, huye con <b>+1 al rango del liche</b>. Volverá, así que cambia el orden de las cartas y vuelve a intentarlo. [[requiem/decrypt_failure|Más información]]"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Consulta los términos que no conozcas en [[start/glossary]]."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "En el Sistema Origen, los liches de Kuva se apoderan de planetas del mapa estelar. Si haces misiones en el territorio de un liche, se quedará con parte de lo que ganes. Los registros lo llaman impuesto y solo lo recuperarás al derrotarlo. ¿Cobrarle impuestos al operador? Ordis le exprimiría el <x>Ku… el Kuva, gota a gota hasta la ÚLTIMA…</x> Ejem. Interferencias en la línea. No haga caso."
+        }
+      ]
+    },
+    {
+      "id": "decryption",
+      "title": "Progreso del descifrado",
+      "icon": "kuvalich:requiem_riddle",
+      "summary": "Remata a los enemigos de Kuva para revelar tres pistas",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tu <hl>combinación</hl> es única, tenno, y nadie puede adivinarla por ti. Son 3 [[requiem/requiem_cards|cartas de Réquiem]] en un orden fijo. Al principio están ocultas. Una vez que nazca tu liche, abate enemigos de Kuva para avanzar en el <t>descifrado</t> y revelar las cartas una a una."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Fuente",
+            "Progreso por acción"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "Ejecutar a un {lang:entity.kuvalich.kuva_slave}",
+                "Entre <t>{cfg:kuva_lich.minDecryptionProgress} y {cfg:kuva_lich.maxDecryptionProgress}</t> puntos al azar"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "cells": [
+                "Matar tú mismo a un {lang:entity.kuvalich.kuva_slave}",
+                "Entre <t>{cfg:kuva_lich.minDecryptionProgress} y {cfg:kuva_lich.maxDecryptionProgress}</t> puntos al azar"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Tu {lang:entity.kuvalich.kuva_master} si falla el descifrado (también si faltan cartas)",
+                "El intervalo de puntos de un siervo × <t>{cfg:kuva_lich.masterPotionMultiplier}</t>"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Tu {lang:entity.kuvalich.kuva_master} si faltan cartas o si te equivocas",
+                "El intervalo de puntos de un siervo × <t>{cfg:kuva_lich.masterPotionMultiplier}</t>"
+              ]
+            },
+            [
+              "El liche de otro jugador, un liche sin dueño o cualquier otra criatura",
+              "<dim>Ninguno</dim>"
+            ],
+            [
+              "Cualquier acción mientras no tengas un liche",
+              "<dim>Ninguno</dim>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "!cfg:kuva_lich.thrallSquadEnabled",
+          "text": "Ningún {lang:entity.kuvalich.kuva_slave} vendrá a por ti, así que solo podrás avanzar en el descifrado con tu liche. Consulta [[enemies/kuva_master]]."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "title": "Solo cuentan las ejecuciones",
+          "text": "Un siervo derribado solo da progreso si lo rematas con {lang:key.kuvalich.mercy}. Si lo dejas, desaparecerá al poco tiempo sin dejar nada. Puedes ejecutar a los siervos que derribéis tú o tus mascotas y a los que caigan por el fuego o la lava que hayas provocado."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "title": "Da tú mismo el golpe de gracia",
+          "text": "Un siervo solo da progreso si <em>un jugador le da el golpe de gracia en persona</em>. Las muertes por mascotas, lava o daño elemental adicional, como quemaduras o electricidad, no cuentan. Remátalo tú mismo cuerpo a cuerpo o con flechas."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+          "title": "Caza en grupo",
+          "text": "Cuando cae un siervo, todos los jugadores que tengan un liche y estén en un radio de <t>{cfg:kuva_lich.thrallProgressShareRange}</t> bloques reciben el mismo progreso de descifrado. No hace falta disputarse el último golpe. Solo quien lo remata recibe el botín y aumenta la furia de su liche. Los jugadores sin liche no obtienen progreso."
+        },
+        {
+          "type": "h",
+          "text": "Tres etapas"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Pista 1",
+              "Alcanza <t>{cfg:kuva_lich.firstStage}</t> puntos"
+            ],
+            [
+              "Pista 2",
+              "Consigue otros <t>{cfg:kuva_lich.secondStage}</t> puntos"
+            ],
+            [
+              "Pista 3",
+              "Consigue otros <t>{cfg:kuva_lich.thirdStage}</t> puntos"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "Al completar una etapa se revela una carta de la combinación y el contador vuelve a empezar. <g>Los puntos sobrantes pasan a la siguiente etapa</g>.",
+            "<hl>En cuanto aparece la pista 1, se fija toda la combinación</hl>. A partir de entonces, ni las 3 cartas ni su orden cambian.",
+            "Las cartas reveladas aparecen en [[requiem/requiem_gate]] y [[requiem/lich_archive]]. <w>Se muestran al azar, sin indicar el orden correcto.</w>",
+            "Una vez reveladas las tres pistas, las bajas dejan de dar progreso y la barra de acción te recuerda que coloques las cartas."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "En los archivos, este progreso recibe el elegante nombre de «murmullos». Cada etapa completada revela un mod de Réquiem. Cuando completas las tres, conoces la combinación entera."
+        },
+        {
+          "type": "p",
+          "text": "Al obtener progreso, aparece un cristal de Kuva en la parte superior central de la pantalla. Su contorno se ilumina en el sentido de las agujas del reloj y el líquido del interior sube. Ambos indican el progreso de la etapa actual. Debajo se lee «{lang:kuvalich.hud.murmur.label}» y tres rombos pequeños indican cuántas pistas has revelado. Si ya tienes un liche, su nombre aparece al pie. El cristal desaparece al cabo de unos <t>4</t> segundos y la barra de acción indica cuántos puntos acabas de conseguir."
+        },
+        {
+          "type": "p",
+          "text": "Al revelarse una pista, el cristal se transforma en el símbolo de esa carta y su nombre aparece debajo. Cuando hayas revelado las tres, aparecerán los tres símbolos juntos."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Conservas tu progreso",
+          "text": "El progreso, las pistas y la combinación se guardan para cada jugador. No pierdes nada al morir, desconectarte o cambiar de dimensión. Tu liche solo acepta tu combinación. Los datos se borran únicamente cuando <g>aciertas la combinación</g>. Al empezar la siguiente ronda se elige una nueva al azar."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.confiscationChance",
+            "cfg:kuva_lich.maxConfiscatedItems"
+          ],
+          "text": "Desde el momento en que nace tu liche, puede confiscarte cualquier objeto que recojas. Consulta [[requiem/confiscation]]."
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Para un Lich, ambos extremos de la gama Thrall se multiplican y redondean, y el progreso es un valor aleatorio entre ellos.",
+            "El éxito que completa un descifrado no añade progreso; el progreso de la ronda se aclara inmediatamente.",
+            "Una ganancia revela en la mayoría de una tarjeta, incluso si los puntos cubrirían dos etapas.",
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "Un Trolo derribado que nadie ejecuta dentro de <t>{cfg:kuva_lich.mercyDownedSeconds}</t> segundos se desvanece sin progreso y sin botín. Así que hace uno que nadie tiene derecho a ejecutar, como uno derribado por otra multitud."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "Un Trolo terminado por el bono [[combat/elements|elemento]] daño, como el quema o el gas daño con el tiempo o el golpe extra de la electricidad o la explosión, <b>does no cuentan en el all</b>. Usted no consigue progreso y ninguno de sus botín. Lo mismo ocurre con los asesinatos de mascotas o lava."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lich_archive",
+      "title": "Perfil del liche",
+      "icon": "kuvalich:kuva",
+      "summary": "Quien es tu Lich, su ira, tus intentos",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tu Lich es una criatura de las Reinas. No merece tu asombro. Aún así, necesitas saber quién es, qué está haciendo y qué tan cerca está de venir para ti, y todo eso está en este perfil, Tenno. Se abre sólo desde el {item:kuvalich:requiem_gate}: haga clic en \"{lang:key.kuvalich.lich_archive}\" en su parte inferior derecha, o pulse <t>K</t> mientras la puerta está abierta."
+        },
+        {
+          "type": "list",
+          "items": [
+            "<t>K</t> es la clave predeterminada y se puede cambiar en Controles; presione de nuevo o Esc para cerrar.",
+            "El juego sigue funcionando mientras el perfil está abierto; no se detiene.",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "No puede abrirse durante una ejecución."
+            },
+            "También se puede abrir desde el pequeño texto en la esquina inferior derecha de la pantalla [[requiem/requiem_gate]].",
+            "Hasta que tengas un Lich, el centro muestra sólo una silueta oscura y la línea de estado lee “{lang:kuvalich.archive.status.unborn}” y “{lang:kuvalich.archive.status.unborn.hint}”; la columna derecha todavía muestra tus tarjetas actuales y el progreso de la primera etapa."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Quien es"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Insignia de Rank",
+              "La insignia de diamantes en la parte superior izquierda muestra su actual rango <t>Lich</t>; bufete para ver qué va a cambiar el próximo rango, vea [[enemies/kuva_escalation]]"
+            ],
+            [
+              "Nombre",
+              "El nombre con el que nació; la línea de abajo dice cuál de sus Liches es y su personalidad"
+            ],
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "Habilidades",
+                "Una hilera de pequeños iconos: adaptación, furia de batalla (el [[enemies/battle_boost|Batalla Boost]]), regeneración, terremoto y salvavidas; palanca para detalles y números exactos"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "Habilidades",
+                "Una hilera de pequeños iconos: adaptación, regeneración, terremoto y salvavidas; agitar para detalles y números exactos"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "Fuerza",
+                "Los puntos bajo cada icono de habilidad muestran su fuerza: uno débil, dos promedio, tres fuertes; el icono con un contorno rojo es su firma, véase [[enemies/lich_traits]]"
+              ]
+            },
+            [
+              "Furia",
+              "La barra de rabia y su nivel actual, de bajo a alto: {lang:kuvalich.lich.rage.0}, {lang:kuvalich.lich.rage.1}, {lang:kuvalich.lich.rage.2}, {lang:kuvalich.lich.rage.3}, {lang:kuvalich.lich.rage.4}."
+            ],
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "Ephemera",
+                "Si este Lich lleva una Efímera, lee “Esfera: estilo”; terminando el Lich te lo da, vea [[warframe/ephemera]]"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "Stats",
+                "Salud y armadura, aproximadamente lo duro que te golpea (en la dificultad actual, incluyendo el daño extra de su rango, sin furia de batalla), debilidades, resistencias, adaptación, el arma que lleva con el nivel y elemento de ese arma, lugar de nacimiento, furia de batalla, su daño a él y sus daños a usted, y encuentros, enumerando sólo las filas que se aplican a él"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "Stats",
+                "Salud y armadura, aproximadamente lo duro que te golpea un golpe (en la dificultad actual, incluyendo el daño extra de su rango), debilidades, resistencias, adaptación, el arma que lleva con el nivel y elemento de ese arma, lugar de nacimiento, su daño a él y sus daños a usted, y encuentros, enumerando sólo las filas que se aplican a él"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "cells": [
+                "Tomado por él",
+                "Cada artículo confiscado está lista aquí. Cuando no todos encajan, haga clic en la última ranura para ver la lista completa. [[requiem/confiscation]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Lo que está haciendo"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Modelo de centro",
+              "El Lich mismo; arrastrar para dar la vuelta. Ahora y luego habla"
+            ],
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Línea de estado",
+                "La línea bajo el modelo: acecho, retirada, viniendo por ti, cerca, bajada. Cuando su rabia está llena pero no puede venir, dice lo que está esperando"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Línea de estado",
+                "La línea bajo el modelo: acecho, retirada, viniendo por ti, cerca. Cuando su rabia está llena pero no puede venir, dice lo que está esperando para"
+              ]
+            },
+            [
+              "Cartas de Réquiem en uso",
+              "Las tres cartas en su Puerta del Requiem y cuántos usos cada uno ha dejado"
+            ],
+            [
+              "Historial de ejecuciones",
+              "Tus últimos <t>5</t> juicios: cada posición se ilumina si es correcto, consigue un corte rojo si es incorrecto, y permanece oscuro si nunca fue alcanzado"
+            ],
+            [
+              "Murmullos revelados",
+              "Los mismos tres símbolos que en la Puerta del Requiem; <w>su arreglo no le dice el orden correcto</w>"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "Ally roster",
+                "Cada Lich se ha convertido, listo para desplegar o soltar, ver [[enemies/lich_allies]]"
+              ]
+            },
+            [
+              "Pendiente",
+              "“Pendiente: N” en la parte inferior derecha cuenta los artículos que aún no se han añadido a su inventario, véase [[requiem/pending_items]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Furia"
+        },
+        {
+          "type": "p",
+          "text": "Mira la barra de rabia. Una vez que está lleno, tu Lich se pone a encontrarte; cómo llega está cubierto en [[enemies/kuva_master]]."
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": [
+                "cfg:kuva_lich.lichRagePerThrallExecution>0",
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "Ejecución de un Trolo: +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.lichRagePerThrallExecution>0",
+                "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "Matar un Trolo usted mismo: +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerProgressPoint>0",
+              "text": "Cada punto de progreso de descifrado: +<t>{cfg:kuva_lich.lichRagePerProgressPoint|pct}</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerClueRevealed>0",
+              "text": "Cada Clue reveló: +<t>{cfg:kuva_lich.lichRagePerClueRevealed|pct}</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichRageOnlineMinutes>0",
+              "text": "Tiempo: desde el tiempo en línea solo, se llena de vacío en <t>{cfg:kuva_lich.lichRageOnlineMinutes}</t> minutos"
+            },
+            "Rage no se levanta mientras está en su camino o presente, y cada encuentro termina con él de nuevo a cero",
+            "El tier de rabia sólo muestra lo ansioso que es; no hace que el Lich sea más fuerte"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "requiem_cards",
+      "title": "Cartas de Réquiem",
+      "icon": "kuvalich:khra",
+      "summary": "8 tarjetas, 3 usos, gastados sólo en el éxito",
+      "items": [
+        "kuvalich:khra",
+        "kuvalich:jahu",
+        "kuvalich:fass",
+        "kuvalich:lohk",
+        "kuvalich:netra",
+        "kuvalich:vome",
+        "kuvalich:xata",
+        "kuvalich:ris",
+        "kuvalich:oull"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Tarjetas de Requiem son las claves que traga en el [[requiem/requiem_gate]]. Hay 8 tipos, y su respuesta es <t>3 tarjetas diferentes</t> entre ellos, en un orden fijo. También hay un comodín, Oull, cubierto al final."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:khra",
+            "kuvalich:jahu",
+            "kuvalich:fass",
+            "kuvalich:lohk",
+            "kuvalich:netra",
+            "kuvalich:vome",
+            "kuvalich:xata",
+            "kuvalich:ris"
+          ],
+          "caption": "Todas las 8 Tarjetas de Requiem"
+        },
+        {
+          "type": "p",
+          "text": "Las 3 cartas son todas diferentes, lo que permite 8 × 7 × 6 = <t>336</t> secuencias, y la Puerta tampoco tomará dos copias de la misma tarjeta."
+        },
+        {
+          "type": "h",
+          "text": "Sólo un éxito cuesta durabilidad"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Nombre color",
+            "Usos a la izquierda"
+          ],
+          "rows": [
+            [
+              "<c:FF55FF>Morado</c>",
+              "3 (nueva tarjeta)"
+            ],
+            [
+              "<c:55FFFF>Aqua</c>",
+              "2"
+            ],
+            [
+              "<c:FFFF55>Amarillo</c>",
+              "1, ido después del próximo éxito"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "Cada <g>successful decryption</g> toma 1 uso de cada una de las tres tarjetas en la puerta. Un conjunto dura al máximo <t>3</t> éxitos.",
+            "<g>Un desciframiento fallido cuesta ninguna durabilidad</g>. La inserción, eliminación o reordenación de tarjetas tampoco cuesta nada, por lo que los pedidos de prueba son gratuitos.",
+            "Después de un éxito, las tarjetas con usos izquierda <g>stay en sus ranuras en el Requiem Gate</g>, listo para el próximo [[enemies/kuva_master|Liche]] sin configurarlas de nuevo; una tarjeta que se agota simplemente desaparece. La siguiente respuesta se enrolla de nuevo, por lo que las cartas que quedan allí pueden ya no ser correctas; reorganizarlas por las nuevas pistas.",
+            "Requiem Cards no apilan; uno por ranura."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Todos los 8 nombres de estas tarjetas provienen del <em>Requiem mods</em> del sistema de origen. Allí, también, cada uno tiene un número limitado de usos y se ha ido una vez que se agotan."
+        },
+        {
+          "type": "h",
+          "text": "Donde conseguirlos"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Minería {item:kuvalich:requiem_ore}",
+              "Cada bloque puede caer 1 tarjeta al azar; posibilidades a continuación, detalles en [[world/requiem_ore]]"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "Cualquier 3 tarjetas se convierte en 1 al azar <g>nueva tarjeta</g>, ver [[weapons/requiem_recast]]"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "Herramienta de minería",
+            "La posibilidad de la tarjeta por bloque"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            [
+              "Con {lang:enchantment.kuvalich.requiem_destroyed}",
+              "<t>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</t>"
+            ],
+            [
+              "Sin ella",
+              "<t>{cfg:kuva_lich.baseCardDropChance|pctv}</t>; el nivel de la Fortuna de <w>grados lo baja en {cfg:kuva_lich.fortuneReductionPerLevel|pctv}</w>, hasta <t>{cfg:kuva_lich.minCardDropChance|pctv}</t>"
+            ],
+            [
+              "Toque de seda o manos desnudas",
+              "<b>No tarjetas</b>, encantada o no"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Reciclar tarjetas gastadas",
+          "text": "No tire tarjetas gastadas. Ponga tres tarjetas amarillas con 1 uso dejado en el {item:kuvalich:requiem_recast} para volver 1 tarjeta fresca con 3 usos. La nueva tarjeta es igualmente probable que sea cualquiera de los 8 y puede repetir uno que usted puso."
+        },
+        {
+          "type": "h",
+          "text": "Oull, el comodín"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:oull"
+          ],
+          "caption": "Tarjeta Wildcard Requiem Card"
+        },
+        {
+          "type": "p",
+          "text": "{item:kuvalich:oull} es una novena Tarjeta de Requiem cuya cara se extiende a través de los ocho símbolos. <g>Cuenta como correcto en cualquier ranura</g>, de pie para cualquier tarjeta de la respuesta."
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>Sólo uno puede estar equipado en un tiempo</b>: como cualquier otra tarjeta, sólo una de las tipo cabe en la puerta, así que una vez que sostiene un Ull, una segunda no entrará.",
+            "Al igual que los otros que tiene <t>3</t> usos, gastados sólo en un descifrado exitoso.",
+            "No puede ser minada, no puede entrar en el {item:kuvalich:requiem_recast}, y el tres por uno nunca lo rinde."
+          ]
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.oullDropChance>0"
+          ],
+          "style": "good",
+          "title": "Cómo conseguirlo",
+          "text": "Cuando una ejecución de su Lich <b>fails</b> pero la primera puñalada estaba en lo correcto, usted tiene una oportunidad de <t>{cfg:kuva_lich.oullDropChance|pctv}</t> para obtener una onda; si su inventario está lleno, cae a sus pies. Un fracaso en la primera puñal no da ninguno."
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.oullDropChance>0",
+          "style": "info",
+          "title": "Cómo conseguirlo",
+          "text": "Actualmente no hay manera de conseguir un Oull."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "En el sistema de origen, Oull es igualmente un mod de Requiem de comodín que puede soportar por cualquier otro."
+        }
+      ]
+    },
+    {
+      "id": "requiem_gate",
+      "title": "Portal de Réquiem",
+      "icon": "kuvalich:requiem_gate",
+      "summary": "Fijar tarjetas, el desafío y las recompensas",
+      "items": [
+        "kuvalich:requiem_gate"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Encomienda su juicio a esta puerta, Tenno, luego ve y probúela."
+        },
+        {
+          "type": "p",
+          "text": "El {item:kuvalich:requiem_gate} es el bloque que sostiene su respuesta. Ponga tres [[requiem/requiem_cards|Cartas de Réquiem]] en él en el orden que usted adivina; cuando el momento viene para moverse contra su [[enemies/kuva_master|Liche]], esas tres cartas deciden el resultado. Antes de golpear, compruebe su pedido de tarjeta de nuevo."
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_gate"
+        },
+        {
+          "type": "h",
+          "text": "La pantalla"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Rema superior, tres ranuras",
+              "Su respuesta, posiciones 1, 2, 3 de izquierda a derecha; los tres puntos rojos debajo de cada ranura muestran cuántos usos que la tarjeta ha dejado"
+            ],
+            [
+              "Tres símbolos en el medio",
+              "Cada pista revelada se dibuja como el símbolo de esa tarjeta y cada uno no revelado como un cristal de Kuva; en el que está descifrado, el contorno y el líquido muestran el progreso de esta etapa; <w>ellos intercambian lugares cada pocos segundos, y su arreglo no tiene nada que ver con el orden</w>"
+            ],
+            [
+              "Texto pequeño, derecho inferior (o <t>K</t>)",
+              "Abre el [[requiem/lich_archive]]"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Las cartas viven sobre ti, no en la cuadra",
+          "text": "Cerrar la pantalla guarda las tarjetas a sus propios datos, por lo que cada Puerta de Requiem le muestra sus propias tarjetas y muestra a otros sus. Romper el bloque no deja tarjetas."
+        },
+        {
+          "type": "h",
+          "text": "La caza"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Primero termina un [[enemies/kuva_larvling|Larva de Kuva]] por lo que su Lich nace, luego construye el progreso para revelar pistas; vea [[requiem/decryption]].",
+            "Haga clic con el botón derecho en la Puerta del Requiem, rellene las tres ranuras con tarjetas y cierre la pantalla para guardar.",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "Espera a que su ira se llene y para que venga a ti, o llámalo directamente a ti con un {item:kuvalich:requiem_ultimatum}; vea [[enemies/kuva_master]]."
+            },
+            {
+              "if": "!cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "Espera que su ira se llene y que venga a ti; vea [[enemies/kuva_master]]."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Cae cada vez que agotas uno de sus tres tramos de salud. Acércate antes de que pasen <t>{cfg:kuva_lich.mercyDownedSeconds}</t> segundos y remátalo con {lang:key.kuvalich.mercy}. En el 1.er intento se comprueba la carta 1, en el 2.º las dos primeras y en el 3.º tienes que acertar las tres."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "Mátalo mientras estás dentro de <t>64</t> bloques de él; la respuesta se verifica en el momento en que cae."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Verifique el resultado. Las tres gotas correctas recompensa; en una nota equivocada, chat le dice qué apuñalaron mal (ver [[requiem/decrypt_failure]])."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "Revisa el resultado. Un éxito cae recompensas; en un fracaso, chat te dice cuántos puestos consecutivos tienes derecho, contando desde el primero (ver [[requiem/decrypt_failure]])."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "Tarjetas en la puerta",
+            "Resultado"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Menos de 3 tarjetas",
+                "Todavía juzgada apuñala por la apuñala, y una ranura vacía cuenta como incorrecta: llegar a la primera ranura vacía es un <b>decryption failure</b>, igual que \"3 tarjetas, mal\""
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Menos de 3 tarjetas",
+                "No es un juicio: se disuelve y sale, sólo consigues progreso, y volverá más tarde"
+              ]
+            },
+            [
+              "3 cartas, orden exacto",
+              "<g>Decryption success</g>: se termina para el bien, se obtienen las recompensas a continuación, y la ronda se reinicia"
+            ],
+            [
+              "3 cartas, equivocadas",
+              "<b>Fallo de cifrado</b>: se rompe gratis y escapa, [[requiem/decrypt_failure|Rango del liche]] +1, no se perdió durabilidad, y todavía se consigue progreso"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Recompensas de éxito"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Recompensa",
+            "Monto"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "Arma de Kuva",
+              "1, el mismo arma que lleva, con el nivel y el elemento establecido cuando apareció el Larvling"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1, garantizado"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "<t>{cfg:kuva_lich.masterKuvaMinAmount}~{cfg:kuva_lich.masterKuvaMaxAmount}</t>"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>{cfg:kuva_lich.masterRivenSliverMinAmount}~{cfg:kuva_lich.masterRivenSliverMaxAmount}</t>"
+            ],
+            [
+              "Más alto",
+              "1, Prime o Riven"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> probabilidad de 1"
+              ]
+            },
+            [
+              "Tarjetas de reembolso pendientes",
+              "Quédate en la Puerta del Requiem para el siguiente"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>Kuva weapons</em> vienen sólo de las cazas Lich exitosas. El tipo es el que su Lich nació llevando, que usted puede comprobar de antemano en el [[requiem/lich_archive]], y su nivel se rodó dentro de su rango de <t>armas</t>; véase [[weapons/kuva_weapons]].",
+            "El rango de un nuevo personaje es <t>{cfg:kuva_lich.baseMinimumLevel}~{cfg:kuva_lich.baseMaximumLevel}</t>, y el nivel de arma de la primera Larvling se rodó dentro de ella. Cada éxito posterior eleva la gama hasta que golpea su capucha; vea [[weapons/weapon_level]].",
+            "Mods son tarjetas de actualización que se ajustan a un arma o a ti mismo, y el <em>mod</em> de alto nivel aquí viene de los dos primeros niveles de calidad, <t>{cfg:kuva_lich.masterPrimeModuleChance|pctv}</t> Prime y el resto Riven; ver [[modules/module_rarity]].",
+            "<t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> de ellos son mods de arma y el resto son mods Warframe. Aquí el “Warframe” es usted, así que Warframe mods ir en usted mismo."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Las recompensas entran en su inventario",
+          "text": "Las recompensas de la meta van a [[requiem/pending_items|Pendiente]] primero y luego se añaden a su inventario. Nada cae en el suelo."
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Permanezcan dentro <t>8</t> bloques de la Puerta mientras que su pantalla está abierta.",
+            "<b>Sólo una tarjeta de cada tipo</b> puede entrar, incluido Oull; los duplicados colocados en el pasado son devueltos a su inventario cuando abre la puerta, cayendo a sus pies si está lleno.",
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "Para obtener progreso de su Lich sin arriesgar un fallo, tome una tarjeta fuera de la puerta primero."
+            },
+            "Después de un descifrado exitoso, las tarjetas no gastadas permanecen en la Puerta y no tienen espacio de inventario.",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Una ejecución es juzgada por las tarjetas en la puerta cuando comienza; el intercambio o la adición de tarjetas en parte no cuenta, y una ranura vacía cuenta como incorrecta."
+            },
+            "Después de cada éxito, el mínimo y máximo de su nivel de arma aumentan ambos por <em>el mismo</em> cantidad aleatoria, <t>{cfg:kuva_lich.minimumLevelCapIncrease}~{cfg:kuva_lich.maximumLevelCapIncrease}</t>, capped at <t>{cfg:kuva_lich.minimumLevel}</t> y <t>{cfg:kuva_lich.maximumLevel}</t> respectivamente.",
+            "Ambos extremos se levantan por la misma cantidad, por lo que el rango mantiene su anchura hasta que un extremo golpea su tapa. El arma de este asesino fue arreglado con el rango desde antes del aumento.",
+            "En el modo creativo, presione <t>TAB</t> en la Puerta del Requiem para llenar la respuesta correcta. Sólo funciona una vez que al menos 1 pista se revela, y sus tarjetas viejas vuelven a su inventario."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decrypt_failure",
+      "title": "Fallo: Adivina la orden",
+      "icon": "kuvalich:jahu",
+      "summary": "Lo que una adivina equivocada cuesta, y Max intenta",
+      "blocks": [
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "Pruebas ordena metódicamente, porque el costo de una adivinación errónea se queda en usted hasta que un desciframiento tenga éxito. Ejecutar su [[enemies/kuva_master|Liche]] con un orden incorrecto, o con una ranura vacía, es un fracaso <b>decryption</b>: se descompone y escapa, usted consigue una pista de estrechar las cosas, y el costo es <hl>Lich rango</hl> +1."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "Pruebas ordena metódicamente, porque el costo de una adivinación errónea permanece en usted hasta que un desciframiento sucede. Ir después de su [[enemies/kuva_master|Liche]] con las tres ranuras llenas pero mal es un fracaso <b>decryption</b>: se descompone y escapa, usted consigue un indicio de estrechar las cosas, y el costo es <hl>Lich rango</hl> +1."
+        },
+        {
+          "type": "h",
+          "text": "Hints on failure"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Mensaje de chat",
+            "Significado"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>Cerrada de la primera puñalada</w>",
+                "<b>Position 1 is wrong</b>; nada sobre los otros dos"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>Primera puñalada, segunda fue errónea</w>",
+                "La posición 1 es correcta y la posición 2 es incorrecta; nada sobre la posición 3"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>Dos puñaladas retenidas, el tercero fue incorrecto</w>",
+                "Las posiciones 1 y 2 son correctas; sólo la posición 3 está equivocada"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>{lang:message.kuvalich.firstCorrect}</w>",
+                "La posición 1 es correcta"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Además, <w>{lang:message.kuvalich.secondCorrect}</w>",
+                "Las posiciones 1 y 2 son correctas; sólo la posición 3 está equivocada"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Ni mensaje",
+                "<b>Position 1 is wrong</b>; nada sobre los otros dos"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "El fallo sólo funciona desde la izquierda, y la posición 2 se verifica sólo cuando la posición 1 es correcta; se detiene en la primera tarjeta incorrecta."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "Durante una ejecución, tres celdas se sientan en la parte inferior de la pantalla. Cada apuñalamiento correcto ilumina uno; el equivocado brilla rojo con un corte a través de ella, y las células después de permanecer oscuro."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Cuando los dos primeros tienen razón",
+          "text": "Si tus tres cartas son todas diferentes y las dos primeras tienen razón, la tercera tarjeta no está en la respuesta en absoluto, así que cambia en una diferente."
+        },
+        {
+          "type": "h",
+          "text": "Cuando conoces las tres cartas"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Pon las tres cartas en cualquier orden y haz tu primer intento en ello.",
+            "Si la posición 1 es correcta, cambia los dos últimos, y el siguiente intento gana.",
+            "Si la posición 1 es incorrecta, mueva una de las otras dos tarjetas en la posición 1 y vuelva a intentarlo.",
+            "Si la posición 1 sigue mal, debe ser la tarjeta restante. Ponla en su lugar; puedes perderte una vez más, y si lo haces, cambia los dos últimos."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "Así fallas al máximo 3 tiempos, y <em>el 4que siempre gana</em>Con un {item:kuvalich:requiem_riddle} en la mano, úsalo y no te perderás ni una sola vez. [[requiem/lich_archive]] mantienes tu último <t>5</t> resultados."
+        },
+        {
+          "type": "h",
+          "text": "El costo del fracaso: Lich rank"
+        },
+        {
+          "type": "p",
+          "text": "Cada fallo aumenta el <hl>rango del liche</hl> en 1. Aparece «{lang:kuvalich.mercy.banner.rank_up}», se anuncia el rango en el chat y cambia la insignia en la barra del jefe y en [[requiem/lich_archive]]. Cada liche nace con rango 1. Este valor se guarda en <em>tu personaje</em> y se conserva al morir o salir del juego. <g>Solo se reinicia al descifrar la combinación correcta</g>. El siguiente liche empieza de nuevo en 1."
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.increaseDamage",
+          "text": "Los enemigos de Kuva de daños tratan de usted × (1 + (clase Lich −1) × {cfg:kuva_lich.increaseDamage})"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.reducedDamage",
+          "text": "Daños a los enemigos de Kuva × (1 − (clase de Lich −1) × {cfg:kuva_lich.reducedDamage}), reducidos al más 99,9%"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.increaseDamage||cfg:kuva_lich.reducedDamage",
+          "title": "Sólo contra los enemigos de Kuva",
+          "text": "Su rango de Lich sólo afecta el daño entre usted y los enemigos de Kuva, lo que significa Thralls y Liches. Daños que implican caídas, otras mafias u otras personas no se ve afectada, por lo que la exploración cotidiana continúa como de costumbre."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": [
+            "!cfg:kuva_lich.increaseDamage",
+            "!cfg:kuva_lich.reducedDamage"
+          ],
+          "text": "Su rango de Lich no cambia el daño que usted trata o toma; una conjetura equivocada sólo añade 1 al número."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Un Lich of the Origin System, apuñalado por un Parazon equipado con los mods equivocados de Requiem, no cae. Se clasifica en su lugar y crece más fuerte. Archivos de Ordis tales cosas con desprecio."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "cfg:kuva_lich.battleBoost",
+          "title": "No lo arrastres",
+          "text": "Una vez que un enemigo de Kuva tiene un objetivo, su daño crece en <t>{cfg:kuva_lich.battleBoost|pct}</t> de su base cada segundo (ver [[enemies/battle_boost]]). Si la caza se vuelve contra usted, retroceda primero; una vez que pierde su objetivo, el impulso se drena a la misma velocidad. Preferiría que usted ganara tarde que caer aquí."
+        }
+      ]
+    },
+    {
+      "id": "confiscation",
+      "title": "Confiscation \" Return",
+      "icon": "minecraft:chest",
+      "summary": "El Lich toma pastillas hasta que ganas",
+      "if": [
+        "cfg:kuva_lich.confiscationChance",
+        "cfg:kuva_lich.maxConfiscatedItems"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Lo que sea que tu Lich tome, lo recuperas todo solo cuando el desciframiento tenga éxito, Tenno. Desde el momento en que tu Lich nace hasta que ganas la ronda, cualquier cosa que recojas puede ser confiscada por [[enemies/kuva_master|esto]], toda la pila a la vez."
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "No es robo, amigo, es un impuesto, te acostumbrarás."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Cuando se roda",
+              "Cuando toques un artículo caído para recogerlo"
+            ],
+            [
+              "Probabilidad",
+              "<t>{cfg:kuva_lich.confiscationChance|pctv}</t> cada vez"
+            ],
+            [
+              "Límite por ronda",
+              "<t>{cfg:kuva_lich.maxConfiscatedItems}</t> confiscaciones, entonces se detiene"
+            ],
+            [
+              "Activo",
+              "Desde el nacimiento de tu Lich (concluso un Kuva Larvling) hasta un desciframiento exitoso"
+            ],
+            [
+              "Regreso",
+              "Todo a la vez cuando lo terminas"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Se necesita toda la pila",
+          "text": "Se necesita <w>toda la pila</w> que estaba recogiendo, por lo que una pila de 64 diamantes caídos significa que los 64 se han ido. El límite cuenta confiscaciones, uno por pila, no elementos individuales."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Los artículos ya en su inventario nunca se toman.",
+            "Cuando algo es confiscado, la barra de acción dice quién tomó qué, y ahora y luego el Lich te roza por encima de la coma.",
+            "Los artículos confidenciales se registran en usted; la muerte, el registro o cambio de dimensiones no los pierde, y el [[requiem/lich_archive]] los enumera.",
+            "Un descifrado fallido no devuelve nada y no restablece el límite; sólo un éxito cuenta.",
+            "Recoger tus propias gotas después de morir rollos para cada pila también."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Con un inventario completo, salga de las gotas",
+          "text": "Un rollo normal de recogida una vez, pero cuando un inventario completo te impide recoger un artículo, se roda 20 veces por segundo, por lo que mientras más tiempo estés ahí, más parecido vas a perderlo. Hasta que la descifración tenga éxito, mantén algunas ranuras libres."
+        },
+        {
+          "type": "h",
+          "text": "Regresando"
+        },
+        {
+          "type": "p",
+          "text": "Cuando un descifrado exitoso termina su Lich, <g>todo el último</g> artículo confiscado vuelve, y un aviso dice cuántos fueron devueltos. La ronda se ha terminado para entonces, por lo que no pueden ser tomados de nuevo."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Los artículos devueltos van a [[requiem/pending_items|Pendiente]] primero y luego se añaden a su inventario, nunca se cayó. Lo que no cabe se añade una vez que el espacio se libera."
+        }
+      ]
+    },
+    {
+      "id": "pending_items",
+      "title": "Pendiente",
+      "icon": "minecraft:barrel",
+      "summary": "Cómo tus recompensas llegan a tu inventario",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Lo que ganas de un Lich nunca cae en el suelo, Tenno. Va a <hl>Pending</hl> primero y luego se añade a tu inventario automáticamente."
+        },
+        {
+          "type": "list",
+          "items": [
+            "El arma Kuva y cada otra recompensa de desciframiento",
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "text": "La Ephemera la Lich llevó"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "text": "Artículos confidenciales devueltos en un descifrado exitoso"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "De igual manera, si usted va fuera de línea con la Puerta del Requiem, Requiem Recast, Requiem Forge o bien Arsenal abierto, cualquier cosa que usted estaba sosteniendo y cualquier cosa que la pantalla regrese a su inventario que no cabe va a la Pending y se añade a su inventario la próxima vez que usted se une."
+        },
+        {
+          "type": "h",
+          "text": "Cuando se agregan los elementos"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Si bien hay espacio, los elementos se añaden una vez por segundo.",
+            "Lo que no cabe queda pendiente y se añade una vez que el espacio se libera. Nada se deja caer.",
+            "Cuando el inventario está lleno, un aviso dice “Inventario completo. N artículos están pendientes y se añadirán una vez que el espacio es libre”, al menos una vez cada <t>60</t> segundos.",
+            "No se añade nada durante unos <t>10</t> segundos después de unirse. Si no se puede añadir nada en ese punto porque una pantalla está abierta o está muerto, un aviso dice que “N los artículos están pendientes y se añadirán al inventario más adelante”.",
+            "Nada se añade mientras que un contenedor como un pecho o mesa de elaboración está abierto; se reanuda una vez cerrado. Su propia pantalla de inventario no cuenta.",
+            "Nada se añade mientras está muerto o en modo Spectator.",
+            "Los elementos pendientes se mantienen en usted. La muerte, la tala y la dimensión cambiante no los pierden, y no hay límite en cuantos."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Comprobación y recogida"
+        },
+        {
+          "type": "list",
+          "items": [
+            "“Pendiendo: N” en la parte inferior derecha del [[requiem/lich_archive]] muestra cuántos elementos no se han añadido todavía.",
+            "Tipo <t>/kuvalich inbox</t> para recoger de inmediato.Informe cuántos artículos se agregaron y cuántos todavía están pendientes."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.oullDropChance>0"
+          ],
+          "title": "Oull no pasa por el Pending",
+          "text": "Una onza que usted puede obtener de una ejecución fallida va directamente a su inventario, y gotas a sus pies si está lleno."
+        }
+      ]
+    },
+    {
+      "id": "requiem_items",
+      "title": "Requiem Items",
+      "icon": "kuvalich:requiem_ultimatum",
+      "summary": "Gem, Riddle, Ultimatum y Reliquary",
+      "items": [
+        "kuvalich:requiem_gem",
+        "kuvalich:requiem_riddle",
+        "kuvalich:requiem_ultimatum",
+        "kuvalich:lich_reliquary"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Para descifrar y cazar se usan cuatro objetos: una gema para fabricar bloques, un acertijo que revela la respuesta, un ultimátum que invoca a tu [[enemies/kuva_master|liche]] y un relicario que solo consigues al completar una cacería."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:requiem_gem",
+            "kuvalich:requiem_riddle",
+            "kuvalich:requiem_ultimatum",
+            "kuvalich:lich_reliquary"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:requiem_gem}"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "text": "Se cae de {lang:entity.kuvalich.kuva_slave}s que ejecuta, a una probabilidad base de <t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t> más <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t> por nivel de <t>Looting</t> en su arma principal en el momento de la ejecución."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "text": "Se cae de {lang:entity.kuvalich.kuva_slave}s que te matas a ti mismo, a una probabilidad base de <t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t> más <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t> por nivel de <t>Looting</t> en tu arma principal."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Artesanías",
+            "Gems",
+            "Usado para"
+          ],
+          "widths": [
+            3,
+            2,
+            4
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:requiem_gate}",
+              "5",
+              "Ajuste su respuesta"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "5",
+              "[[weapons/requiem_recast|Tres a uno para tarjetas y mods]]"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "4",
+              "[[weapons/requiem_evolve|La estación de actualización de armas]]"
+            ],
+            [
+              "{item:kuvalich:forma}",
+              "2, hace 3",
+              "[[weapons/forma|Rerolling non-Kuva armas]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:requiem_riddle}"
+        },
+        {
+          "type": "p",
+          "text": "Haga clic derecho y chat le dice esta ronda <hl>tres cartas en el orden correcto</hl>. Cada uso consume 1."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Necesitas al menos 1 pista revelada primero. Usada demasiado temprano, no se consume; sólo dice que no hay respuesta todavía y va en una refrigeración de <t>10</t> segundos.",
+            "No tiene receta ni gotas nunca; sólo se puede encontrar en la pestaña Creativa."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:requiem_ultimatum}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichCommLeadTicks>0",
+          "text": "Haga clic con el botón derecho para llamar a <em>su propio</em> {lang:entity.kuvalich.kuva_master} sin esperar su rabia. Habla primero sobre la coma, y cerca de <t>{cfg:kuva_lich.lichCommLeadTicks|sec}</t> más tarde aparece <t>5~9</t> bloques delante de usted; usado en un bloque, prefiere el espacio justo fuera de la cara que hizo clic. Cada uso consume 1, excepto en Creative."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.lichCommLeadTicks>0",
+          "text": "Haga clic con el botón derecho para llamar a <em>su propio</em> {lang:entity.kuvalich.kuva_master} sin esperar su rabia. Habla primero sobre la coma y aparece justo después, <t>5~9</t> bloques delante de usted; usado en un bloque, prefiere el espacio justo fuera de la cara que hizo clic. Cada uso consume 1, excepto en Creative."
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Si aún no tienes Lich, si ya está en camino o cerca, o si no puede llegar a ti (una dimensión que no caza, pacífica, o estás en ejecución media), el Ultimatum no se utiliza y la barra de acción te dice por qué."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "Si aún no tienes Lich, si ya está en camino o cerca, o si no puede alcanzarte (una dimensión que no caza, o pacífica), el Ultimatum no se utiliza y la barra de acción te dice por qué."
+            },
+            "Usarlo llena la rabia de Lich a la vez, incluso si se acaba de ir y sigue enfriando.",
+            "Después de su uso, el Ultimatum tiene una refrigeración de <t>2</t> segundos por lo que no puede ser spammed.",
+            "Si no hay lugar para estar frente a ti, aparece en algún lugar fuera de tu vista."
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.requiemUltimatumDropChance",
+          "text": "Un descifrado exitoso tiene una oportunidad de <t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> para soltar uno."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.requiemUltimatumDropChance",
+          "text": "No tiene receta ni gotas nunca; sólo se puede encontrar en la pestaña Creativa."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Lo que respuestas es su Lich en sí, no un simulacro. Establezca sus tarjetas y engrane primero, luego utilícelo en algún lugar abierto y seguro."
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:lich_reliquary}"
+        },
+        {
+          "type": "p",
+          "text": "Cada desciframiento exitoso gotea exactamente 1. Los tres bloques debajo de todos necesitan uno para elaborar, por lo que <em>no puede construir ninguno de ellos antes de su primera exitosa Hunt</em>."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "La estación central de actualización de armas"
+            ],
+            [
+              "{item:kuvalich:requiem_weapon_table}",
+              "Ajustes mods a las armas"
+            ],
+            [
+              "{item:kuvalich:requiem_warframe_table}",
+              "Fits Warframe mods para ti"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": [
+            "mod:tacz",
+            "cfg:kuva_lich.taczGunEnhanceEnable"
+          ],
+          "text": "Con el mod de arma TACZ instalado, también puede mejorar permanentemente las armas en el {item:kuvalich:requiem_evolve}, ver [[tacz/tacz_enhance]]."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "{item:kuvalich:kuva} y {item:kuvalich:riven_sliver} son las otras recompensas principales de la caza; véase [[start/materials]] para sus usos."
+        }
+      ]
+    }
+  ]
+}

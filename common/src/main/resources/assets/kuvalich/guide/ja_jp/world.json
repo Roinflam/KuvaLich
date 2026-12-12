@@ -1,0 +1,880 @@
+{
+  "id": "world",
+  "order": 90,
+  "title": "ワールドとエンチャント",
+  "subtitle": "鉱石、enchantmentsの低下のmultipliers",
+  "icon": "kuvalich:requiem_ore",
+  "entries": [
+    {
+      "id": "requiem_ore",
+      "title": "レクイエム鉱石",
+      "icon": "kuvalich:requiem_ore",
+      "summary": "Requiemカードの唯一のソース",
+      "items": [
+        "kuvalich:requiem_ore"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "ここまでショートカットはありません。あなたが必要とするものは、インチでロックインチから出ます。"
+        },
+        {
+          "type": "p",
+          "text": "<hl>レクイエムカード</hl> ボスをクラックするキーです, ボス {lang:entity.kuvalich.kuva_master}; 参照 [[requiem/requiem_cards]]。入手方法は次の1つだけです： {item:kuvalich:requiem_ore}. 鉱山はそれがピカシーの運送を取ります {lang:enchantment.kuvalich.requiem_destroyed}, Tenno設定する前に準備が整っているので、"
+        },
+        {
+          "type": "h",
+          "if": "cfg:ore_gen.requiemOreVeinCount",
+          "text": "どこから見ても"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:ore_gen.requiemOreVeinCount",
+          "rows": [
+            [
+              "高さ",
+              "Y <t>{cfg:ore_gen.requiemOreMinHeight}</t> へ <t>{cfg:ore_gen.requiemOreMaxHeight}</t>; 中間で最も一般的な、両端で最もまれ"
+            ],
+            [
+              "株式について",
+              "チャンクあたり<t>{cfg:ore_gen.requiemOreVeinCount}</t>の静脈、約<t>{cfg:ore_gen.requiemOreVeinSize}</t>ブロックそれぞれ"
+            ],
+            [
+              "ディメンション",
+              "内側の石と奥深く、オーバーワールドや石地下の他の寸法で、ネザールやエンドではなく"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "それを鉱山する方法"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{lang:enchantment.kuvalich.requiem_destroyed}でピサックスを入手してください。[[world/enchantments]]を参照してください。",
+            "ダイヤモンドまたはネザライトは最速です。鉄のピッカースまたは他の掘り下げ工具は、さらにゆっくりと低下します。",
+            "<b>Don'tはシルクタッチ</b>を使用していません。 フォーチュンは違いません",
+            "鉱石を見つけ、それを破り、どんな落下を拾う"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "それがドロップするもの"
+        },
+        {
+          "type": "p",
+          "text": "すべてのブロックは、すべてまたは何もありません。 それは<em>once</em>をロールスロイスします:テーブルの成功すべてで<g>together</g>をドロップします。 失敗すると、<b>nothing</b>が得られます。 鉱石ブロック自体は落ちません。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "ドロップ",
+            "数量/チャンス"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "Requiemカード(任意で8枚)",
+              "1"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "1"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "2-4"
+            ],
+            {
+              "if": "cfg:kuva_lich.commonModuleDropChance>0",
+              "cells": [
+                "ブロンズMOD",
+                "{cfg:kuva_lich.commonModuleDropChance|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.uncommonModuleDropChance>0",
+              "cells": [
+                "銀製モッド",
+                "{cfg:kuva_lich.uncommonModuleDropChance|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.rareModuleDropChance>0",
+              "cells": [
+                "ゴールドMOD",
+                "{cfg:kuva_lich.rareModuleDropChance|pctv}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "{item:kuvalich:kuva} と {item:kuvalich:riven_sliver} はアップグレード素材です。[[start/materials]] を参照してください。",
+            "Mods は、武器や自分でインストールしたカードをアップグレードし、武器の改造と Warframe MOD に分割します。 ティアは [[modules/module_rarity]] で説明されています。",
+            "Mods は <t>unrevealed</t> をドロップします: 右クリックして、その階層のランダムなMODに変わります。, 見る [[modules/module_overview]]",
+            "mod がドロップすると、当時の武器 mod {cfg:kuva_lich.moduleWeaponRatio|pctv} です。そうしないと Warframe mod"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<em>XP</em> 分離してロールを無視します。 ダイヤモンドのピサックスまたはより良いと各ブロックのドロップで鉱石を破る <t>50-100</t> XP、マルチプライド <g>{cfg:kuva_lich.expMultiplier|x}</g> とりあえず {lang:enchantment.kuvalich.requiem_destroyed}. 他の用具、か絹の接触は、XPを与えません。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:fass",
+            "kuvalich:jahu",
+            "kuvalich:khra",
+            "kuvalich:lohk",
+            "kuvalich:netra",
+            "kuvalich:ris",
+            "kuvalich:vome",
+            "kuvalich:xata"
+          ],
+          "caption": "8種類のレクイエムカードのうち1枚がランダムにドロップ"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "記録によると、この8種類は <t>レクイエム・モッズ</t> オリジンシステムでは、マイニングではなく、Requiem Relics のオープンから来ています。"
+        },
+        {
+          "type": "h",
+          "text": "成功チャンス"
+        },
+        {
+          "type": "table",
+          "header": [
+            "あなたの主手で",
+            "成功チャンス"
+          ],
+          "widths": [
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:enchantment.kuvalich.requiem_destroyed}のツール",
+              "<g>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</g>; フォーチュンは効果がありません"
+            ],
+            [
+              "他、Requiem Destroyed無し",
+              "{cfg:kuva_lich.baseCardDropChance|pctv} − フォーチュンレベル×{cfg:kuva_lich.fortuneReductionPerLevel|pctv}、最小{cfg:kuva_lich.minCardDropChance|pctv}"
+            ],
+            [
+              "シルクタッチのツール",
+              "<b>0</b>、Requiem の破壊者と、"
+            ],
+            [
+              "空の手",
+              "<b>0</b>"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "どのくらいの期間のブロックがかかるか"
+        },
+        {
+          "type": "table",
+          "header": [
+            "ツール",
+            "ラフリー"
+          ],
+          "widths": [
+            5,
+            2
+          ],
+          "rows": [
+            [
+              "Requiem Destroyed + ダイヤモンドのピッカースまたはよりよい",
+              "<g>0.5 s</g>"
+            ],
+            [
+              "Requiem Destroyed +鉄のピサックスまたは他の掘る用具",
+              "1.7 s"
+            ],
+            [
+              "ダイヤモンドのピッカシーかよりよい、Requiem の破壊される",
+              "<b>2.5 分</b>"
+            ],
+            [
+              "より低いピッカシー、他の項目かベール手は、Requiemの破壊しませんでした",
+              "<b>8 分</b>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "効率とハステは助けません",
+          "text": "何かを保持している限り、ここで採掘速度が固定されているので、効率とハステは何もしません。水中や空気中でも、あなたも遅くありません。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "1ブロックにつきドロップするMODのレア度は1種類までです。ゴールド、シルバー、ブロンズの順に判定し、3種類の合計が 100%、後続階層は、そのリストされたチャンスの不足を下回る",
+            "{item:kuvalich:requiem_gate}、{item:kuvalich:requiem_recast}、{item:kuvalich:requiem_evolve}は、上記の「どのくらいのブロックがかかるか」と同じマイニング速度ルールに従うマシンです。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "title": "機械にダイヤモンドのピッカスを使用",
+          "text": "この3つの装置、または {item:kuvalich:requiem_weapon_table} とりあえず {item:kuvalich:requiem_warframe_table}、必要性 <em>ダイヤモンドのピッカスエーカーかよりよい</em>; それ以外のブロックは消え、何もドロップしません。"
+        }
+      ]
+    },
+    {
+      "id": "experience_ore",
+      "title": "経験値鉱石",
+      "icon": "kuvalich:experience_ore",
+      "summary": "XP と Endo を付与するストーン・ピラックス・オーレ",
+      "items": [
+        "kuvalich:experience_ore"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "{item:kuvalich:experience_ore}は少し尋ねます: <t>ストーンのピaxe</t>でさえ、それを鉱山することができます。 壊れたときXPをドロップし、{item:kuvalich:endo}で50/50ショットを撮影します。 あなたがそれを見つけたところそれを鉱山。"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Endo MODをレベルアップするための材料であり、MODは武器や自分でインストールするアップグレードカードです。 参照 [[modules/module_level]] レベルアップの仕組みと [[world/loot]] その他 Endo ソース。"
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Mods、武器にインストールしたアップグレードカード、または自分でインストールしたアップグレードカードは、インストール済みで、レベルアップする必要はありませんので、Endoは使用していません。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:ore_gen.experienceOreVeinCount",
+          "text": "どこから見ても"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:ore_gen.experienceOreVeinCount",
+          "rows": [
+            [
+              "高さ",
+              "Y <t>{cfg:ore_gen.experienceOreMinHeight}</t>への<t>{cfg:ore_gen.experienceOreMaxHeight}</t>、均等にバンド全体に広がります"
+            ],
+            [
+              "株式について",
+              "チャンクあたり<t>{cfg:ore_gen.experienceOreVeinCount}</t>の静脈、約<t>{cfg:ore_gen.experienceOreVeinSize}</t>ブロックそれぞれ"
+            ],
+            [
+              "ディメンション",
+              "内側の石と奥深く、オーバーワールドや石地下の他の寸法で、ネザールやエンドではなく"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "それがドロップするもの"
+        },
+        {
+          "type": "table",
+          "header": [
+            "ドロップ",
+            "株式について",
+            "備考"
+          ],
+          "widths": [
+            2,
+            3,
+            3
+          ],
+          "rows": [
+            [
+              "XP",
+              "5-20 + フォーチュンレベル",
+              "フォーチュンは1つのレベルだけを追加します"
+            ],
+            [
+              "{item:kuvalich:endo}",
+              "<g>50%</g> 1-2のチャンス",
+              "フォーチュンの影響を受けない"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "title": "何もドロップするとき",
+          "text": "<b>woodenまたは金色のピサックス、手やピサックス</b>ではないもの、または<b>Silk Touch</b>ツールでそれを破棄し、鉱石ブロックだけでなく、まったく何もドロップしません。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "オペレータ, Endo はあちらのミッションで直接ドロップします。アヤタン像も貴重な入手源です。アヤタンスターをはめてMarooに渡すと、大量の Endo 戻る。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:enchantment.kuvalich.experience_collector} は <b>no 効果</b> に 経験の鉱石, 見る [[world/enchantments]]",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier>0"
+              ],
+              "text": "Warframe mods の {lang:item.module.oreDropMultiplier} の stat が Endo を増加させない、[[world/ore_drop_multiplier]] を参照してください。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enchantments",
+      "title": "固有エンチャント",
+      "icon": "minecraft:enchanted_book",
+      "summary": "全6種類の一覧。レクイエム破壊、経験値回収",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "そこは 6 ユニークなエンチャントメント。バニラのように、彼らは、魅惑的なテーブルとエンチャントされた本から来て、 <em>特別なレシピはありません</em>と と , {lang:enchantment.kuvalich.requiem_destroyed}, あなたはRequiem Oreのために必要と, それらの一つです. それはロールするのは難しいです, Tennoそこで、あなたが遭遇するのも、どんな本も残しておく。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "エンチャント",
+            "ゴイズオン",
+            "マックス",
+            "それが何をするのか"
+          ],
+          "widths": [
+            2,
+            3,
+            1,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:enchantment.kuvalich.requiem_destroyed}",
+              "ピカサックス、アクセ、シャベル、ホウ",
+              "1",
+              "Requiem Oreの必須項目"
+            ],
+            [
+              "{lang:enchantment.kuvalich.experience_collector}",
+              "ピカサックス、アクセ、シャベル、ホウ",
+              "5",
+              "XP をドロップするブロックから余分な XP"
+            ],
+            [
+              "{lang:enchantment.kuvalich.lethal}",
+              "剣, [[weapons/kuva_weapons|クバ武器]]",
+              "5",
+              "ターゲットの健康を下げるダメージが増える"
+            ],
+            [
+              "{lang:enchantment.kuvalich.first_strike}",
+              "剣, [[weapons/kuva_weapons|クバ武器]]",
+              "3",
+              "×2～×3 全身のターゲットにダメージを与え、プラスXP"
+            ],
+            [
+              "{lang:enchantment.kuvalich.escort}",
+              "防具",
+              "3",
+              "完全な健康でいる間より少ない損傷"
+            ],
+            [
+              "{lang:enchantment.kuvalich.death_resistance}",
+              "防具",
+              "3",
+              "致命的なヒットを生き残るためにXPを台無しに"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "4種類の戦闘用エンチャントの詳細は [[world/combat_enchantments]]."
+        },
+        {
+          "type": "h",
+          "text": "それらを取得する方法"
+        },
+        {
+          "type": "list",
+          "items": [
+            "魅惑的なテーブルはそれらを生成することができますが、それらはすべてレアで低滞在です。 {lang:enchantment.kuvalich.escort}と{lang:enchantment.kuvalich.death_resistance}はレベルIでのみ出ます、そして{lang:enchantment.kuvalich.lethal}と{lang:enchantment.kuvalich.experience_collector}はそこにトップレベルに達しません",
+            "刻印された本は、箱や司書の村人で回転する可能性があります。それらをツール、武器、または装甲部分にアンビルで適用します",
+            "高レベルのものは司書との取引や戦利品チェストから入手するか、同じレベルの本2冊を金床で合成してください"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.requiem_destroyed}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "マイニング {item:kuvalich:requiem_ore} と3つの装置 {item:kuvalich:requiem_gate}, {item:kuvalich:requiem_recast} とりあえず {item:kuvalich:requiem_evolve} は、 <g>固定および非常に速く</g>, について 0.5 ダイヤモンドのピサックスが付いているブロックごとのs",
+            "これがないと4種類のブロックを壊すのに非常に時間がかかります",
+            "Requiem Oreの成功チャンスは<g>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</g>となり、Fortuneは問題に止まります",
+            "Requiem Ore の XP は <g>{cfg:kuva_lich.expMultiplier|x}</g> (ダイヤモンドのピサックスが付いている XP だけまたはよりよく得て下さい) によって多彩です",
+            "<b>Neverはシルクタッチ</b>と同じツールにそれを置く; シルクタッチで、Requiem Oreは何もドロップしません"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "完全な低下のテーブルおよびタイミング:[[world/requiem_ore]]."
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.experience_collector}"
+        },
+        {
+          "type": "p",
+          "text": "ブロックを破ると <em>すでにXPをドロップ</em>、石炭、ダイヤモンド、lapis、赤石、エメラルドおよび水晶鉱石のような、または {item:kuvalich:requiem_ore}, それはいくつかの余分なXPをドロップします。. これは、シルクタッチと組み合わせることはできません。."
+        },
+        {
+          "type": "p",
+          "text": "ブロックごとの余分XP:レベル 1 <g>+2</g>, レベル 2 <g>+4</g>, レベル 3 <g>+5</g>, レベル 4 <g>+7</g>, レベル 5 <g>+8</g>."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "あります <b>効果なし</b> オン {item:kuvalich:experience_ore}ブロックが低下した場合 0 XP 今回は、何も、何も落ちなかった石炭、または間違ったピサックスで壊れたブロックなど、いずれかに追加されません。 また、持っているピサックス {lang:enchantment.kuvalich.requiem_destroyed}, 追加のXPからRequiem Oreは、残りの部分と一緒に多彩になります."
+        }
+      ]
+    },
+    {
+      "id": "combat_enchantments",
+      "title": "戦闘用エンチャント",
+      "icon": "minecraft:diamond_sword",
+      "summary": "致命的な、最初の殴打、護者、死の抵抗",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "4種類の戦闘用エンチャントのうち、2つは剣に付けて攻撃力を高め、2つは防具に付けて生存力を高めます。参照： [[world/enchantments]] どこからでも、自分の人生のためにXPを取引し、十分なXPなしでは何もしません。あなたがそれをカウントしている場合、 TennoXPを何も使用しないでください。"
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.lethal}"
+        },
+        {
+          "type": "p",
+          "text": "Lethal の仕上げを離れます。 ターゲットの健康を下げ、このヒットでボーナスを大きくします。 完全な健康目標に対するボーナスはありません。"
+        },
+        {
+          "type": "formula",
+          "text": "ボーナスダメージ = ターゲットの健康のダメージ×割合がすでに失った×15%×レベル"
+        },
+        {
+          "type": "p",
+          "text": "レベル5では、ハーフヘルスターゲットに対する<g>+ 37.5%</g>であり、ほぼ死者に対して約<g>+ 75%</g>です。"
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.first_strike}"
+        },
+        {
+          "type": "p",
+          "text": "最初のストライクはオープナです。 <em>full-health</em> ターゲットに対して、このヒットは多種のダメージを扱い、XP も与えます。 ターゲットが健康のスライバを失ったら、トリガーを停止します。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "レベル",
+            "ダメージを撃つ",
+            "トリガーで付与されたXP"
+          ],
+          "rows": [
+            [
+              "1",
+              "×2",
+              "元の損害の10%"
+            ],
+            [
+              "2",
+              "×2.5",
+              "元の損傷の22.5%"
+            ],
+            [
+              "3",
+              "×3",
+              "原発ダメージの40%"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "XPは、ターゲットの最大の健康と1000ポイントの33%で丸みを帯びておおわれたので、小さなモブはほとんど何も与えず、高健康のターゲットは多くを与えます。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "LethalとFirst Strike <b>は同じ武器</b>に行けません。 両方とも<em>direct meleeが</em>に当たるだけです。 矢印、銃弾、その他の投機はそれらをトリガーしません。"
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.escort}"
+        },
+        {
+          "type": "p",
+          "text": "<em>full Health</em>にいる間、あなたが取るダメージが軽減され、レベル1 <g>- 25%</g>、レベル2 <g>- 50%</g>、レベル3 <g>- 75%</g>。 あなたが痛むとすぐに止まるので、それは最初のヒットを鈍い、全体の戦いではありません。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "複数の装甲ピースがそれを持っている場合、最も高い数だけ; それらはスタックしません",
+            "イエローハートは、最初のヒットをとり、Warframe mods から [[warframe/shield|盾]] と黄金のリンゴの数のようなものから吸収します。Escort は、あなたの健康に何を得るかを削減します",
+            "黄色の心が抱えている間、あなたの健康は十分にとどまります、従って護衛は働き続けます"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.death_resistance}"
+        },
+        {
+          "type": "p",
+          "text": "単一のヒット<b>wouldがあなた</b>を殺すと、自動的にXPを消費し、<g>1 Health</g>(心半分)であなたを残し、黄金の六角形のシェルがあなたの周りに点滅します。"
+        },
+        {
+          "type": "formula",
+          "text": "XPポイントは、そのヒット×4÷エンチャントレベル(ラウンドアップ)のダメージ=ダメージ"
+        },
+        {
+          "type": "list",
+          "items": [
+            "例:レベル3で30ダメージヒットの40 XPポイント。フルレベル30 XPバーが1395ポイントを保有",
+            "XP が不足していない場合 <b>トリガーしない</b>;あなたはいつものように死ぬし、あなたのXPを保ちます",
+            "トリガーすると、ホットバーの上のメッセージは、それがどのくらいのXPコストを示しています",
+            "複数の装甲ピースがそれを持っている場合、最高レベルのカウント"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "死の抵抗は実際にあなたの健康に、装甲の後で、抵抗および黄色の中心達する損傷を使用します",
+            "死亡抵抗では /kill コマンドや奈落への落下による死亡を防げません。",
+            "死亡抵抗は、未死のトーテムの前にトリガーします。十分なXPでは、トーテムは使用されません"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ore_drop_multiplier",
+      "title": "鉱石ドロップ倍率",
+      "icon": "minecraft:raw_iron",
+      "summary": "戦車統計: 鉱石は、フォーチュン後に乗算する",
+      "if": [
+        "cfg:kuva_lich.enableOreDropMultiplier",
+        "cfg:kuva_lich.oreDropEffectMultiplier>0"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "{lang:item.module.oreDropMultiplier}は<hl>Warframe mods</hl>のスタットです。 そのようなMODがインストールされているので、オーレはより多くの材料をドロップします。 あなたが長いhaulのために鉱山なら、一を装備します。"
+        },
+        {
+          "type": "p",
+          "text": "Warframe mods は、インストールしたカードをアップグレードします [[warframe/warframe_table]]。常にあなたに効果があります。能力値とは、カードに記載された各行のことです。"
+        },
+        {
+          "type": "formula",
+          "text": "最終入金額 = 原点額 × 1 + 総計数 × {cfg:kuva_lich.oreDropEffectMultiplier|pctv}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "それはFortuneの後に<em>again</em>を乗じます",
+            "チャンスによってラウンドアップフラクション: 3 原料の鉄の× 1.3 = 3.9 プレゼント 4 10回に9回は 3 それ以外の場合",
+            "帽子無し;複数のパイルとして完全な積み重ねの低下上の何でも",
+            "負の合計は <g>not</g> 低下を減らします"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "鉱石として何のカウント"
+        },
+        {
+          "type": "p",
+          "text": "すべてのバニラオレス、プラスブロックの他のモジュは、鉱石として登録します。生鉱石、ダイヤモンド、赤石などの<em>材料</em>のみが多彩です。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.oreDropWhitelist",
+              "cells": [
+                "また、鉱石としてカウント",
+                "{cfg:kuva_lich.oreDropWhitelist}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.oreDropBlacklist",
+              "cells": [
+                "鉱石としてカウントされない",
+                "{cfg:kuva_lich.oreDropBlacklist}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "このスタットで変更"
+        },
+        {
+          "type": "table",
+          "header": [
+            "MOD",
+            "ティアー",
+            "鉱石ドロップ",
+            "その他のステータス"
+          ],
+          "widths": [
+            3,
+            2,
+            2,
+            4
+          ],
+          "rows": [
+            {
+              "if": "module:miner_instinct",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.miner_instinct}",
+                "ブロンズ",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:15|round:1|pctv}",
+                "ダイアグシング速度 −{cfg:kuva_lich.moduleAttributeMultiplier|mul:40|round:1|pctv}"
+              ]
+            },
+            {
+              "if": "module:vein_resonance",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.vein_resonance}",
+                "シルバー",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:22.5|round:1|pctv}",
+                "シールド −{cfg:kuva_lich.moduleAttributeMultiplier|mul:60|round:1|pctv}"
+              ]
+            },
+            {
+              "if": "module:vein_sense",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.vein_sense}",
+                "ゴールド",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:30|round:1|pctv}",
+                "なし"
+              ]
+            },
+            {
+              "if": "module:deep_delver",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.deep_delver}",
+                "ゴールド",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:45|round:1|pctv}",
+                "装甲-{cfg:kuva_lich.moduleAttributeMultiplier|mul:60|round:1|pctv}の掘削速度+{cfg:kuva_lich.moduleAttributeMultiplier|mul:30|round:1|pctv}"
+              ]
+            },
+            {
+              "if": "module:astral_drill_prime",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.astral_drill_prime}",
+                "プライム",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:45|round:1|pctv}",
+                "なし"
+              ]
+            },
+            [
+              "Riven MOD",
+              "Riven",
+              "ランダム",
+              "ランダム"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<dim>ブロンズ、シルバー、ゴールド、プライム、ライヴはモッドティアーズ、[[modules/module_rarity]].</dim>を参照してください"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "テーブル内の固定MOD <b>互いに対峙する</b>なので、一つだけインストールすることができます。 より高い行くには、 [[modules/riven_module|Riven MOD]] を持ちます。この特殊なMODは能力値がランダムで、同時に装着できるのは1枚だけです。"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "<dim>Values は最大レベルです。 mod の下の max レベルは、その一部だけを与える、を参照してください [[modules/module_level]].</dim>"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "船のログは、そこにも採掘しているオープンな世界を言う:鉱石や宝石をカットするために、輝く岩の堆積物で採掘ツールを向ける。 Ordisは、埃が誰にも入って来ることを尋ねる。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "シルクタッチからブロックを隠すと、それ自体が鉱石のブロックである低下は多岐に渡りませんので、それらを無限に配置し、再鉱山することはできません",
+            "ブロックはTNT、クリーパーおよび他の爆発によって吹かれますカウントしません",
+            "{item:kuvalich:requiem_ore}および{item:kuvalich:experience_ore}は別に低下を転がし、影響される<b>not</b>です",
+            "個々の統計値の制限:[[modules/module_limits]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loot",
+      "title": "その他の戦利品の入手方法",
+      "icon": "kuvalich:endo",
+      "summary": "キル、ルートドロップマルチプライヤー、マチェットからエンド",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "あなたが必要とするすべてが埋葬されていないわけではありません。 天王; これらは、より多くの腐敗を得るための他の方法です。 {lang:entity.kuvalich.kuva_slave}とその上司、{lang:entity.kuvalich.kuva_master}、[[enemies/kuva_slave]]、[[enemies/kuva_master]]に固有のドロップのために。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "{item:kuvalich:endo}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Endo は、MOD をレベルアップするための材料であり、MOD は、武器にインストールするアップグレードカードまたは自分でです。 [[world/experience_ore]] マイニングはそれを与えます。 使用していないMODを捨てないでください。どちらか: より多くの Endo のために [[weapons/requiem_recast]] でそれらを破壊します。"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.endoDropChance>0"
+          ],
+          "text": "モンスターもドロップします <em>モンスター</em> しばらくの間、 <t>連結</t> 主手に武器が入った <t>{cfg:kuva_lich.endoDropChance|pctv}</t> ドロップするチャンス <t>{cfg:kuva_lich.endoDropMinAmount}-{cfg:kuva_lich.endoDropMaxAmount}</t>."
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.endoDropChance>0"
+          ],
+          "items": [
+            "武器を調節すると、それはMODを保持することができます。 [[weapons/kuva_weapons|クバ武器]]は、汚染され、他の武器は最初にコンセプトされなければならない、[[weapons/requiem_evolve]]を参照してください",
+            "ゾンビ、スケルトン、クリーパー、クバの背骨など、モンスターのみがカウントされます。動物、ホグリンは含まれ、スリム、ガスト、幻影、ハルカーは含まれていません",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "このドロップは、以下のルートドロップマルチプライヤーの影響を受ける<b>not</b>です"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "これは、あなたがより多くのドロップを殺すモブを作る<hl>Warframe mods</hl>上の統計です。 Warframe modsは{item:kuvalich:requiem_warframe_table}にインストールされ、常にあなたの上でアクティブです。"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "ドロップ額×(1+合計スタット×{cfg:kuva_lich.itemDropEffectMultiplier|pctv})"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "items": [
+            "あなたは<em>animalまたはモンスター</em>を自分で殺すときに適用されます。 弓と銃はあまりにもカウントを殺します",
+            "それは通常、腐った肉、骨およびガンプウダーのようなドロップする何を多角的に",
+            "装甲、兵器、工具、耐久性のあるものは<t>never</t>の多岐に渡ります",
+            "帽子無し;複数のパイルとして完全な積み重ねの低下上の何でも",
+            "<b>A 否定的な合計は低下</b> を減らし、0 以下で、装置は低下しません",
+            "この能力値のキルスタック版は敵を倒すたびに1スタック増えます。上限は {cfg:kuva_lich.maxStacksItemDropMultiplier} スタック、参照 [[combat/kill_stack]]",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier>0"
+              ],
+              "text": "[[world/ore_drop_multiplier|鉱石ドロップ倍率]] から完全に分離。各自のマルチプライス"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "style": "wf",
+          "text": "起源システムで、 Tenno 落葉の農作業は、多くの場合、 Warframe Nekrosのアビリティ「Desecrate」は近くの死体を調べ、それぞれに再度戦利品が落ちるチャンスを与えます。2回分の報酬でも満足しないのは Ordis死んだ上りを下回るし、 <x>揺らせ――もっと揺らせ――揺らせ――</x> hm. 謝罪。 ボイスモジュールは過熱しました。"
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:machete}"
+        },
+        {
+          "type": "p",
+          "text": "{item:kuvalich:machete}は、特別な効果が余計な腐敗である[[weapons/kuva_weapons|クバ武器]]です。あなたの本物でそれと動物やモンスターを殺し、各ドロップパイルは、独自のランダム<g>1-3</g>によって多彩です。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "装甲、剣、ピックアックス、軸線、旋回し、蹄は決して乗らない",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "最初にMacheteが適用され、その結果にドロップ倍率を掛けるため、両方の効果が重なります"
+            },
+            "武器自体: [[weapons/weapon_list]]"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "スリム, マグマキューブ, ガスト, 幻影, シュルマー, イカ, 魚, 村人やゴルムは、動物やモンスターとしてカウント, ので、彼らは、ルートドロップマルチプライヤーを得る"
+            },
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "Kuva、Riven Slivers、Kuva Thralls、Kuva Lichesのmodsは、Loot Drop Multiplierの影響を受けている<b>not</b>です。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.itemDropEffectMultiplier>0",
+                "mod:customnpcs"
+              ],
+              "text": "customNPCs NPCs もカウントします。 それらを殺すと、Loot Drop のマルチプライヤーも取得します"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.itemDropEffectMultiplier>0",
+                "mod:tacz"
+              ],
+              "text": "TACZ銃で殺すと、ガンの{lang:item.module.gun_loot_drop}が合計に加算され、[[tacz/tacz_gun_attributes]]を参照してください。"
+            },
+            "ポータルを経由して移動できないボスは、エイダーのように、マチェットの影響を受けません"
+          ]
+        }
+      ]
+    }
+  ]
+}

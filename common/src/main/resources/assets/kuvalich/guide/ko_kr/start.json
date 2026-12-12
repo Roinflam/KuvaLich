@@ -1,0 +1,2686 @@
+{
+  "id": "start",
+  "order": 10,
+  "title": "시작하기",
+  "subtitle": "첫 광석부터 최종 단계까지",
+  "icon": "kuvalich:kuvalich_guide",
+  "entries": [
+    {
+      "id": "overview",
+      "title": "모드 개요",
+      "icon": "kuvalich:kuva",
+      "summary": "한 페이지로 보는 모드 개요",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "깨어났군요, 텐노. 이 땅에도 쿠바가 스며들었습니다. 움직이기 전에 이 보고서를 읽으세요."
+        },
+        {
+          "type": "p",
+          "text": "당신의 채석장은 보스 {lang:entity.kuvalich.kuva_master}입니다. 그것은 스트레이 짐승이 없습니다 : 각 사냥꾼은 이름과 자신의 순위와 함께, 다른 사람들이 그것을 싸울 수 있도록 도울 수 있지만, 그에 대한 대답 수 있습니다. 아래로 충돌하면 충분하지 않습니다, Tenno. 당신이 혼자 처음에 속한 퍼즐을 해결; 단지 성공 사냥. <hl>Kuva Lich</hl> 전투 및 진행 모드는 Warframe에 모델링됩니다. 당신은 농장과 무기에 대한 당신의 농장을 광산하고 강력한 무기를 가져다."
+        },
+        {
+          "type": "p",
+          "text": "이 업그레이드 카드는 <t>mods</t>라고하며, 그들은 따스하지 않습니다. 바닐라 칼과 활, 다른 mods의 무기, <em>any 무기</em> 그들을 취합니다."
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_master",
+          "height": 72
+        },
+        {
+          "type": "h",
+          "text": "라운드 놀이 방법"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>의 의 은</em>: 휴식 {item:kuvalich:requiem_ore} 으로 {lang:enchantment.kuvalich.requiem_destroyed} Requiem 카드 및 자료를 수집하는 Pickaxe.",
+            "<em>Nemesis</em> : Lich가없는 동안 {lang:entity.kuvalich.kuva_larvling}은 종종 당신을 가까이 켭니다. 그것을 끝내고 Lich가 탄생합니다. 그 분이 가득되면 자신에게 당신을 찾고 있습니다.",
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<em>의 의 붓</em>: 일단 Lich가 태어났습니다 {lang:entity.kuvalich.kuva_slave}s는 당신을 쪼록 쳐서 붓고 떼어내고 실행하라 <t>해독 진행도</t>. 총 세 단계이며, 각 단계를 채울 때마다 정답 카드 한 장이 공개됩니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<em>의 의 붓</em>: 일단 Lich가 태어났습니다 {lang:entity.kuvalich.kuva_slave}s는 너에게 맹세하여 죽는다 <t>해독 진행도</t>. 총 세 단계이며, 각 단계를 채울 때마다 정답 카드 한 장이 공개됩니다."
+            },
+            "<em>Set 카드</em> : 당신이 생각하고있는 순서에 {item:kuvalich:requiem_gate}에서 세 가지 Requiem 카드를 배치합니다.",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>의논하기</em>: 그 건강에는 세 가지 세그먼트가 있으며, 각 번의 구속이 진행되고, 단계는 안으로 실행하고 <t>{lang:key.kuvalich.mercy}</t>, , 의 1, , 의 2nd와 3rd 시간 검사 첫 번째 1, 2 의 의 3 카드. 모든 세 번의 수단 <g>해독 성공</g>; 잘못된 안정은 그것을 자유롭고 푹신하게 할 수 있습니다, 너의 <b>Lich 등급 상승 1</b>, 당신은 다른 순서를 시도합니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>의논하기</em>: 카드 주문은 당신이 죽을 때 자리에 체크됩니다 {lang:entity.kuvalich.kuva_master}. 올바른 순서는 의미합니다 <g>해독 성공</g>; 잘못된 한 인상을 <b>Lich 등급 1</b>, 당신은 다른 순서를 시도합니다."
+            },
+            "<em>Upgrade</em>: Kuva 무기, mods 및 재료를 사용하여 장치가 consecrate에 적립되며, 유틸리티 블록에서 mods 및 fuse 무기를 설치합니다.",
+            "<em>다음 라운드</em>: 성공 후 답변을 다시 압연, 당신의 다음 Lich는 당신이 다른 Kuva Larvling을 완료 할 때 태어난, 그리고 Kuva 무기 당신은 그 위에 더 높은 수준입니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "튜토리얼 경로"
+        },
+        {
+          "type": "p",
+          "text": "앞서 건너뛰지 마십시오. 다음 페이지에서,이 섹션은 전체 튜토리얼입니다. 각 페이지의 끝에서 \"다음\"을 누르고 당신이 연주에 만나는 순서에 모든 기능을 다룹니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "의 의 은",
+            "당신이 배우는 것"
+          ],
+          "widths": [
+            4,
+            5
+          ],
+          "rows": [
+            [
+              "[[start/glossary]]",
+              "여기 unfamiliar 용어 보기"
+            ],
+            [
+              "[[start/first_steps]]",
+              "산란, 광산 Requiem Ore"
+            ],
+            [
+              "[[start/tut_2_thralls]]",
+              "Farm Thralls, 해독 진행"
+            ],
+            [
+              "[[start/tut_3_lich]]",
+              "답을 설정, Lich를 건너"
+            ],
+            [
+              "[[start/tut_4_rewards]]",
+              "보상, 쿠바 무기, 유틸리티 블록"
+            ],
+            [
+              "[[start/tut_5_modules]]",
+              "mods 설치 및 레벨 업"
+            ],
+            [
+              "[[start/tut_6_consecrate]]",
+              "일반 무기가 mods를 취하자"
+            ],
+            [
+              "[[start/tut_7_warframe]]",
+              "직접 mods 설치"
+            ],
+            [
+              "[[start/tut_8_combat]]",
+              "Crits, 요소, 스택을 죽일, bane"
+            ],
+            {
+              "if": "mod:tacz",
+              "cells": [
+                "[[start/tut_guns]]",
+                "TACZ 총에 mods를 넣어"
+              ]
+            },
+            [
+              "[[start/tut_9_endgame]]",
+              "장기 목표, 둥근 후에 둥근"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "튜토리얼 다음에는 빠르게 찾아볼 수 있는 세 페이지가 이어집니다. [[start/materials]], [[start/faq]] 그리고 “그들은 글라스에서”. 다른 섹션은 전체 시스템에 각 시스템을 커버, 그리고 모든 장은 끝에서 그들에 링크."
+        },
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "운영자, 선박의 아카이브는 마지막 comma로 아래로 순서에 있습니다. Ordis는 대부분의 <x>hon-- IRRITATED--</x>는 봉사에 영광을 주었습니다."
+        }
+      ]
+    },
+    {
+      "id": "glossary",
+      "title": "용어집",
+      "icon": "minecraft:name_tag",
+      "summary": "Unfamiliar 용어? 여기를 확인",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "이 책의 많은 용어는 Warframe에서 와서, 당신은 그것을 연주 할 필요가 없습니다. 아래 표는 각 용어가 여기에서 의미하는 한 줄에 설명; 클릭 \"More\" 전체 페이지."
+        },
+        {
+          "type": "h",
+          "text": "Enemies & 암호 해독"
+        },
+        {
+          "type": "table",
+          "header": [
+            "의 의 은",
+            "여기에 무엇을 의미",
+            "이름 *"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "{lang:entity.kuvalich.kuva_master}",
+              "짧은 <t>Lich</t>라는 보스. 각 사냥꾼은 이름과 등급과 함께 자신의 것을 얻고; 큰 보상을 위해 올바른 카드 순서로 완료하십시오.",
+              "[[enemies/kuva_master|더 보기]]"
+            ],
+            [
+              "{lang:entity.kuvalich.kuva_larvling}",
+              "당신이 아무도가없는 동안 회전 unborn Lich; 끝내고 당신의 Lich는 태어났습니다",
+              "[[enemies/kuva_larvling|더 보기]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:entity.kuvalich.kuva_slave}",
+                "Lich가 태어난 한 번에 오른 쿠바 모브는 짧은 <t>Thrall</t>라고 불리며, 해독 진행을 위해 그것을 아래로 녹이고 실행합니다.",
+                "[[enemies/kuva_slave|더 보기]]"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "cells": [
+                "{lang:entity.kuvalich.kuva_slave}",
+                "Lich가 탄생 한 스쿠즈에서 오는 일반적인 쿠바 모브, 짧은 <t>Thrall</t>라고합니다. 해독 진행 상황을 위해 그것을 죽이십시오.",
+                "[[enemies/kuva_slave|더 보기]]"
+              ]
+            },
+            [
+              "쿠바 적",
+              "Larvlings, 스릴 및 리치 함께",
+              "[[enemies|더 보기]]"
+            ],
+            [
+              "레퀴엠 카드",
+              "8 카드의 종류; 고정 주문에서 세 가지는 당신이 찾을 필요가 대답을 만듭니다",
+              "[[requiem/requiem_cards|더 보기]]"
+            ],
+            [
+              "해독 진행",
+              "당신은 스릴에서 얻을 점수와 자신의 Lich에서; 각 전체 단계는 하나의 대답 카드를 밝혀",
+              "[[requiem/decryption|더 보기]]"
+            ],
+            [
+              "{item:kuvalich:requiem_gate}",
+              "정답 카드 세 장을 넣는 블록",
+              "[[requiem/requiem_gate|더 보기]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "해독 성공 / 실패",
+                "Lich를 실행할 때, 그것의 안정은 한 번에 카드 한 위치를 확인합니다; 모든 세 실행을 통해 오른쪽은 성공, 잘못된 안정은 실패",
+                "[[requiem/requiem_gate|더 보기]]"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "해독 성공 / 실패",
+                "카드 세 장을 넣고 리치를 처치하면 정답을 판정합니다. 세 장의 순서까지 모두 맞으면 성공하고 하나라도 틀리면 실패합니다",
+                "[[requiem/requiem_gate|더 보기]]"
+              ]
+            },
+            [
+              "리치 랭크",
+              "의 시작 1 그리고 상승으로 1 모든 실패로; 그것은 성공적인 해독 후에 시작",
+              "[[enemies/kuva_escalation|더 보기]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:key.kuvalich.mercy}",
+                "리치, 노예, 라블링은 바로 죽지 않고 쓰러집니다. 가까이 다가가 자비의 일격 키를 눌러 마무리하세요.",
+                "[[start/tut_3_lich|더 보기]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "!cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:key.kuvalich.mercy}",
+                "Liches와 Larvlings는 죽기 대신 내려갑니다. 단계에서 키를 눌러서 실행하십시오.",
+                "[[start/tut_3_lich|더 보기]]"
+              ]
+            },
+            [
+              "분노",
+              "당신의 Lich의 분노; 가득 차있을 때, Lich는 당신을 찾고 온다",
+              "[[start/tut_3_lich|더 보기]]"
+            ],
+            [
+              "{lang:key.kuvalich.lich_archive}",
+              "당신은 {lang:block.kuvalich.requiem_gate}에서 열립니다 : 당신의 Lich의 이름, 순위, rage 및 당신의 마지막 5 판단",
+              "[[requiem/lich_archive|더 보기]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "전향",
+                "끝에서 Lich를 스파링 : 무기 또는 보상이 없지만 ally roster에 가입하십시오.",
+                "[[enemies/lich_convert|더 보기]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "아군",
+                "당신이 말썽에 있을 때 도움이 되는 개조한 Lich",
+                "[[enemies/lich_allies|더 보기]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "!cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "아군",
+                "변환 된 Lich, 당신의 ally 로스터에 유지",
+                "[[enemies/lich_allies|더 보기]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "기어 & 모드"
+        },
+        {
+          "type": "table",
+          "header": [
+            "의 의 은",
+            "여기에 무엇을 의미",
+            "이름 *"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "쿠바 무기",
+              "독특한 무기, 13 종류의 모든, 그것은 성공적인 해독에 드롭. 각 내장 요소가 있고 즉시 mods를 걸립니다",
+              "[[weapons/kuva_weapons|더 보기]]"
+            ],
+            [
+              "무기 수준",
+              "Kuva 무기의 힘; 그것은 공격, 공격 속도 및 수동적인을 놓습니다",
+              "[[weapons/weapon_level|더 보기]]"
+            ],
+            [
+              "모드",
+              "몇 개의 보너스로 Swappable 업그레이드 카드. 설치 비용 아무것도 아무것도하지 않고 언제든지 제거 할 수 있습니다",
+              "[[modules/module_overview|더 보기]]"
+            ],
+            [
+              "스트레칭",
+              "mod에 한 보너스 “+120% {lang:kuvaweapon.item_attribute_type.meleeDamage}”과 같은",
+              "[[reference|더 보기]]"
+            ],
+            [
+              "미공개",
+              "갓 떨어졌다 mod no stats; 를 마우스 오른쪽 버튼으로 클릭하여 특정 mod로 설정",
+              "[[modules/module_overview|더 보기]]"
+            ],
+            [
+              "희귀도",
+              "모드는 다섯 등급으로 나뉩니다. 브론즈, 실버, 골드, 프라임, Riven",
+              "[[modules/module_rarity|더 보기]]"
+            ],
+            [
+              "프라임",
+              "네 번째 계층 : 일반 모드의 강한 버전, 성공적인 해독에만 떨어졌다",
+              "[[modules/module_rarity|더 보기]]"
+            ],
+            [
+              "리벤 모드",
+              "다섯 번째 계층. 당신이 Kuva로 다시 롤 할 수있는 완전히 무작위 통계",
+              "[[modules/riven_module|더 보기]]"
+            ],
+            [
+              "계정 관리",
+              "{item:kuvalich:riven_sliver}을 사용하여 일반 아이템을 통계 패널을 제공하므로 mods를 취할 수 있습니다.",
+              "[[weapons/requiem_evolve|더 보기]]"
+            ],
+            [
+              "의 특징",
+              "축성한 아이템의 기본 능력치 네 가지는 피해, 치명타 확률, 치명타 피해, 상태 이상 확률입니다",
+              "[[weapons/weapon_panel|더 보기]]"
+            ],
+            [
+              "{item:kuvalich:forma}",
+              "일반 무기의 패널을 재개",
+              "[[weapons/forma|더 보기]]"
+            ],
+            [
+              "제품정보",
+              "레벨을 올리고 요소를 변경하기 위해 한 개의 쿠바 무기를 Merge",
+              "[[weapons/requiem_evolve|더 보기]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "{item:kuvalich:endo}",
+                "mods를 수평하게 하기 위한 자료",
+                "[[modules/module_level|더 보기]]"
+              ]
+            },
+            [
+              "주요 특징",
+              "Mod workbenches : 무기를위한 무기 Arsenal, 자신을위한 전쟁",
+              "[[weapons/weapon_table|더 보기]]"
+            ],
+            [
+              "워프레임",
+              "당신은 자신; Warframe mods는 당신과 항상 활동에 설치됩니다",
+              "[[warframe/warframe_module|더 보기]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "보호막",
+                "Warframe mods의 노란색 심장; 조회는 먼저, 그들은 그들의 자신의에 다시 채울",
+                "[[warframe/shield|더 보기]]"
+              ]
+            },
+            [
+              "이페메라",
+              "Lich의 화장품 조명 효과, Ephemera 슬롯에 배치 한 번 표시; 통계 없음",
+              "[[warframe/ephemera|더 보기]]"
+            ],
+            [
+              "뚱 베어",
+              "재고에 추가되기 전에 보상이 기다립니다",
+              "[[requiem/pending_items|더 보기]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "전투"
+        },
+        {
+          "type": "table",
+          "header": [
+            "의 의 은",
+            "여기에 무엇을 의미",
+            "이름 *"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "원소",
+              "{lang:kuvaweapon.type.fire} 또는 {lang:kuvaweapon.type.ice}와 같은 공격에 추가 된 추가 손상",
+              "[[combat/elements|더 보기]]"
+            ],
+            [
+              "상태",
+              "대상에 요소의 상태 효과를 적용 할 수있는 기회",
+              "[[combat/element_status|더 보기]]"
+            ],
+            [
+              "퀵메뉴",
+              "곱한 손상을 처리 할 수있는 기회; 위의 100 % 기회, 주름은 층을 이동",
+              "[[combat/crit|더 보기]]"
+            ],
+            [
+              "Bane (신호)",
+              "언데드 등 특정 종류의 몹에게 주는 추가 피해",
+              "[[combat/bane|더 보기]]"
+            ],
+            [
+              "처치 중첩",
+              "죽당 한 스택에 의해 성장하는 임시 보너스",
+              "[[combat/kill_stack|더 보기]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "물자 & 구획"
+        },
+        {
+          "type": "table",
+          "header": [
+            "의 의 은",
+            "여기에 무엇을 의미",
+            "이름 *"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva}",
+              "Riven mods를 재회하기 위해 주로; 또한 무기 Arsenal을 공예",
+              "[[start/materials|더 보기]]"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "정결을 위한 물자; 또한 Warframe Arsenal를 기술합니다",
+              "[[start/materials|더 보기]]"
+            ],
+            [
+              "{item:kuvalich:requiem_gem}",
+              "Thralls에 의해서만 떨어지는; 실용 블록의 주요 성분",
+              "[[requiem/requiem_items|더 보기]]"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "성공적인 해독 당 1; 진보된 구획을 위해 요구되는",
+              "[[requiem/requiem_items|더 보기]]"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "세 개를 하나로 합성하는 블록: 3 카드로 1, 3 모듈 1; 그것은 또한 문체 mods",
+              "[[weapons/requiem_recast|더 보기]]"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "핵심 향상 구획: consecrating, fusion, Forma 및 Riven rerolls 모두는 여기에서 일어났습니다",
+              "[[weapons/requiem_evolve|더 보기]]"
+            ],
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.taczGunEnhanceEnable"
+              ],
+              "cells": [
+                "Lich 증진",
+                "영구적으로 Lich Reliquary와 TACZ 총의 손상을 제기",
+                "[[tacz/tacz_enhance|더 보기]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "\"Lich\"라는 단어는 죽음에서 돌아온 undead sorcerer를 의미합니다. Kuva Liches는 Origin System에서 동일한 방법을 반환합니다. Kuva Larvling, 연산자를 실행하고 혼자서 속한 nemesis로 다시 상승합니다. Ordis는 결코 실행되지 않는 것들을 위해 차가 없었다."
+        }
+      ]
+    },
+    {
+      "id": "first_steps",
+      "title": "Ch. 1 · 광업 Requiem Ore",
+      "icon": "kuvalich:requiem_ore",
+      "summary": "Pickaxe를 저장하고, 첫 번째 ore를 광산하십시오",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Lich는 기다릴 수 있습니다. 퍼즐을 해결하는 것은 Requiem 카드가 걸리고, 그 거짓말은 지하에 묻혔습니다."
+        },
+        {
+          "type": "p",
+          "text": "<em>Objective</em>: {lang:enchantment.kuvalich.requiem_destroyed}과 첫 번째 {item:kuvalich:requiem_ore}을 내딛는 픽업을 받으세요. 시간이 걸릴 것으로 예상됩니다. Tenno."
+        },
+        {
+          "type": "h",
+          "text": "주문하기"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>Enchantment</em> : 이것은 단단한 부분입니다. {lang:enchantment.kuvalich.requiem_destroyed}은 매우 희귀하고 만 장악 테이블의 상단 근처에 표시됩니다. 도서관 마을은 책을 판매 할뿐만 아니라; anvil에서 픽업에 적용합니다.",
+            "<em>Pick a pickaxe</em>: 다이아몬드 또는 네더라이트 광산은 빠르고 운은 차이를 만듭니다. <w>Don't use Silk Touch</w>; 그것으로 ore drops 아무것도.",
+            {
+              "if": "cfg:ore_gen.requiemOreVeinCount",
+              "text": "<em>plnd the ore</em>: Y <t>{cfg:ore_gen.requiemOreMinHeight}</t>와 <t>{cfg:ore_gen.requiemOreMaxHeight}</t> 사이 검색. {item:kuvalich:requiem_ore} 돌과 깊은 슬레이트에 앉아, 그 밴드의 중간에 두껍게, 그리고 Nether 또는 끝에서 절대."
+            },
+            "<em>Dig</em>: enchantment로, 구획은 대략 <t>0.5</t> s에 틈. 각 구획에는 밖으로 지불하는 <t>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</t> 기회가 있고, 한 번에 테이블에 있는 모든 것을 떨어뜨립니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "계정 정보"
+        },
+        {
+          "type": "table",
+          "header": [
+            "지불 당",
+            "계정 정보",
+            "나중에 사용됨"
+          ],
+          "widths": [
+            4,
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "Requiem 카드",
+              "1, 무작위로 8 중 하나",
+              "해독 답변 (Ch. 3)"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "1",
+              "동기화 (Ch. 6)"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "2-4",
+              "무기 Arsenal, Riven 재회"
+            ],
+            [
+              "모드",
+              "때때로 1",
+              "기어 업그레이드 (Ch. 5)"
+            ]
+          ]
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:khra",
+            "kuvalich:jahu",
+            "kuvalich:fass",
+            "kuvalich:lohk",
+            "kuvalich:netra",
+            "kuvalich:vome",
+            "kuvalich:xata",
+            "kuvalich:ris"
+          ],
+          "caption": "8개의 리퀴엠 카드"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:ore_gen.experienceOreVeinCount",
+            "cfg:kuva_lich.enableModuleLevelSystem"
+          ],
+          "text": "패스워드 {item:kuvalich:experience_ore}. 돌 pickaxe는 충분히; 그것은 경험 떨어지고 가지고 있습니다 50% 의 기회 {item:kuvalich:endo}, 이는 C에서 mods를 레벨 업 5."
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:ore_gen.experienceOreVeinCount",
+            "!cfg:kuva_lich.enableModuleLevelSystem"
+          ],
+          "text": "{item:kuvalich:experience_ore}을 통과하지 마십시오. 돌 Pickaxe는 충분히 이며 경험을 떨어 뜨립니다."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "두 개의 트랩",
+          "text": "① 마법 부여 없이도 광석을 캘 수 있지만 오래 걸립니다. 약 <t>2.5</t> 다이아몬드와 블록당 분, 단돈의 기회 <t>{cfg:kuva_lich.baseCardDropChance|pctv}</t>, 그리고 포춘은 그것을 밀어 <w>의 의</w>. ② 광석은 블록 자체로 드롭되지 않습니다. 카드와 재료는 보상 추첨으로만 지급됩니다. 경험치는 별도로 <t>50-100</t> 다이아몬드 핏사슬이나 더 나은 다이아몬드 핏사를 끊기 위해, 시대 <g>{cfg:kuva_lich.expMultiplier|x}</g> Requiem 파괴."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "더 많은 기록",
+          "text": "[[world/requiem_ore]] · [[world/enchantments]] · [[world/experience_ore]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_2_thralls",
+      "title": "Ch. 2 · 스릴 & 암호 해독",
+      "icon": "kuvalich:requiem_gem",
+      "summary": "Lich를 깨어, 다음 Thralls에서 카드를 밝혀",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Tenno, 모든 Lich Thrall 당신이 발견, 당신은 끝. 숨을 방을 남겨."
+        },
+        {
+          "type": "p",
+          "text": "<em>목표</em>: 첫 번째 마무리 {lang:entity.kuvalich.kuva_larvling} 그래서 당신의 Lich는 태어났습니다; 그 후에 건축 <t>해독 진행도</t> 의 의 은 {lang:entity.kuvalich.kuva_slave}당신을 위해 와서 대답 카드, 수집을 밝혀 {item:kuvalich:requiem_gem}s 에 a 방법 에 build a {item:kuvalich:requiem_gate}."
+        },
+        {
+          "type": "p",
+          "text": "대답은 혼자에 속한다, Tenno. 모두가 자신의 퍼즐을 가지고, 그것의 대답은 고정 주문에 3 Requiem 카드입니다. 당신이 빌드하는 더 진행, 당신이 볼 더 많은 대답 카드."
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_slave",
+          "height": 72
+        },
+        {
+          "type": "h",
+          "text": "주문하기"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Larvling을 기대합니다</em>: Lich, a를 가지고 있지 않는 동안 {lang:entity.kuvalich.kuva_larvling} 모든 것을 발견 <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> 온라인 분, 공지 사항 읽기 \"{lang:message.kuvalich.larvling.appeared}. 아래로 노크: 무기 그것은 공개, 레벨 및 요소 포함, 당신의 미래 Lich 수행 할 것입니다. 단계에 눌러 <t>{lang:key.kuvalich.mercy}</t> 실행하는 열쇠, 그리고 당신의 Lich는 태어났습니다. 일단 그것이 아무 것도 아프지 않을 수 있는, 그래서 <b>빠른 시작</b>: 타이머가 녹아서 실행될 때; 참조 [[enemies/kuva_larvling]]."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Wait 용 Larvling</em> : Lich가없는 동안 {lang:entity.kuvalich.kuva_larvling}은 온라인 <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> 분을 찾아 \"{lang:message.kuvalich.larvling.appeared}\"을 읽습니다. 자신을 죽이고 Lich가 탄생하고 무기를 운반 할 때 등장했습니다. [[enemies/kuva_larvling]]을 참조하십시오."
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadEnabled",
+              "text": "<em>Wait 용 Thralls</em> : 한 번 Lich가 태어났습니다. {lang:entity.kuvalich.kuva_slave}s의 작은 Squad는 각 <t>{cfg:kuva_lich.thrallSquadIntervalMinSeconds}-{cfg:kuva_lich.thrallSquadIntervalMaxSeconds}</t> s의 시력에서 당신을 청구합니다. 그래서 그들을 위해 사냥 할 필요가 없습니다."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<em>아래, 다음 실행</em>: 하자 할 타격은 스릴을 아래로 녹아, 그것은까지 기다립니다 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> s. 내기 <t>{cfg:kuva_lich.mercyReach}</t> 블록을보고 그것을 봐; 때 \"{lang:kuvalich.mercy.prompt.thrall}”는, 압박합니다 <t>{lang:key.kuvalich.mercy}</t> 키 (과태) <t>X</t>). 완성된 실행만 줍니다 <t>{cfg:kuva_lich.minDecryptionProgress}</t>-<t>{cfg:kuva_lich.maxDecryptionProgress}</t> 해독 진행 및 방울."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<em>Kill them yourself</em>: 각 사람은 <t>{cfg:kuva_lich.minDecryptionProgress}</t>-<t>{cfg:kuva_lich.maxDecryptionProgress}</t> 해독 진도를 줍니다. <w>The 마지막 타격은 yours</w>이어야 합니다; melee와 화살은 둘 다 조사를 둘 다."
+            },
+            "<em>Watch progress</em> : 각 시간이 진행되고, 화면 상단의 Kuva 크리스탈 조명; 그것의 개요와 액체 내부 상승 함께 얼마나 멀리이 단계가 오는지 보여줍니다. 그것은 \"{lang:kuvalich.hud.murmur.label}\"을 읽고, 많은 카드가 공개되는지 보여주는 옆에 세 개의 작은 다이아몬드. 정확한 점은 당신의 hotbar의 위 나타납니다.",
+            "<em>Requiem Gate</em> : {item:kuvalich:requiem_gem} × 5 및 Obsidian × 4, 아래의 조리법에서 제작하십시오. 진행 상황을 확인하고 공개 된 카드를 확인하려면 오른쪽 클릭하십시오.",
+            "<em>Fill 세 단계</em>: 도달 <t>{cfg:kuva_lich.firstStage}</t>, <t>{cfg:kuva_lich.secondStage}</t> 및 <t>{cfg:kuva_lich.thirdStage}</t> 회전의 포인트; 각 단계는 하나의 대답 카드를 나타냅니다."
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_gate"
+        },
+        {
+          "type": "h",
+          "text": "계정 정보"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>Answer 카드</em> : 공개 카드는 문의 중간에 삼각형의 상징으로 나타납니다, 그리고 지금 세 개의 무역 장소. <w>Which 자리 카드는 order</w>에 대해 아무것도 말한다.",
+            "<em>{item:kuvalich:requiem_gem}</em>: 오직 스릴 드롭 그것, 에 <t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t> 플러스 <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t> 의 수준 당 <t>Looting</t> 의 주요 무기. 블록 나중에 그들을 많이 가지고.",
+            "<em>Other drops</em> : {item:kuvalich:kuva}, {item:kuvalich:riven_sliver} 및 mods의 기회."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "한 개의 공개 된 카드는 시도하는 것이 충분합니다",
+          "text": "전체 답변은 첫 번째 대답 카드가 공개됩니다. 그 후, Lich가 당신을 위해 올 때마다 다음 장 쇼로 시도 할 수 있습니다. 더 많은 공개 된 카드는 더 쉽게 추측 할 수 있습니다."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "리치 프로필",
+          "text": "Lich가 태어났을 때, Thralls는 \"그 이름 + 스릴\"으로 머리 위에 이름을 붙입니다. Lich가 여전히 \"{lang:entity.kuvalich.kuva_slave}\"을 볼 수없는 사람은 누구나 볼 수 있습니다. {item:kuvalich:requiem_gate}을 열고 오른쪽 하단의 작은 텍스트를 클릭하거나 <t>K</t>를 눌러 {lang:key.kuvalich.lich_archive}에 도달하십시오. 그 이름, 등급, rage 및 지금이 모든 것을 수행하고 있습니다."
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "style": "warn",
+          "title": "두 개의 트랩",
+          "text": "① 쓰러진 노예는 쓰러뜨린 플레이어만 처형할 수 있습니다. 자신이나 자신의 반려동물이 치명타를 가해 쓰러뜨렸다면 자신에게, 다른 플레이어나 그 반려동물이 쓰러뜨렸다면 해당 플레이어에게 권한이 있습니다. 추락이나 다른 몹의 공격 등으로 쓰러져 마지막 공격자가 플레이어가 아닌 경우에만 다음 시간 안에 마지막으로 공격한 플레이어가 처형할 수 있습니다: <t>5</t> s 전에 그것은 떨어졌다. 아무도 그에 그것을 명중하지 않는다면 <t>5</t> s, nobody can running it; 그것 fades 언제 실행하고 제공 <b>진행 및 방울 없음</b>. 공허로 떨어지면 즉시 죽으며 아무것도 주지 않습니다. ② 레퀴엠 보석은 처형할 때 주로 쓰는 손에 든 무기의 약탈 마법만 적용받습니다. 행운은 적용되지 않습니다."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+          "title": "함께하는 농장",
+          "text": "친구가 지불하는 농장 : 스릴 가을이 될 때, <t>{cfg:kuva_lich.thrallProgressShareRange}</t> 블록 내에서 Lich와 모든 사람이 동일한 해독 진행을 얻을 수 있으므로 마지막 히트를 뛰어 넘을 필요가 없습니다. 방울과 rage는 누구에게만 완료됩니다."
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "style": "warn",
+          "title": "두 개의 트랩",
+          "text": "① 반려동물, 용암, 화상 또는 독성, 가스, 전기, 폭발과 같은 원소 피해로 노예가 죽으면 <b>진행 및 방울 없음</b>. ② 레퀴엠 보석은 주로 쓰는 손의 약탈 마법만 적용받습니다. 행운은 효과가 없으며 활로 처치하면 약탈 레벨은 0."
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.confiscationChance>0",
+            "cfg:kuva_lich.maxConfiscatedItems>0"
+          ],
+          "style": "warn",
+          "title": "Lich가 태어난되면, 당신이 픽업하는 것을보십시오",
+          "text": "그때부터, 당신이 땅에서 픽업 모든 스택은 <t>{cfg:kuva_lich.confiscationChance|pctv}</t> 가능성이 <b>confiscated whole</b> 으로, 당신은 단지 그것을 다시 한번 얻을. 참조 [[requiem/confiscation]]. 이 세금을 호출합니다. 나는 그것을 호출합니다."
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.thrallSquadEnabled",
+            "cfg:kuva_lich.mercyEnabled"
+          ],
+          "style": "info",
+          "text": "{lang:entity.kuvalich.kuva_slave}은 찾아오지 않습니다. 리치가 생긴 뒤에는 내 리치에게서만 해독 진행도를 얻을 수 있습니다. 해독에 실패할 때마다(카드를 세 장보다 적게 넣고 처형하는 경우 포함) 얻는 진행도는 <t>{cfg:kuva_lich.masterPotionMultiplier|x}</t> a 스릴의 진행."
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.thrallSquadEnabled",
+            "!cfg:kuva_lich.mercyEnabled"
+          ],
+          "style": "info",
+          "text": "{lang:entity.kuvalich.kuva_slave}은 찾아오지 않습니다. 리치가 생긴 뒤에는 내 리치에게서만 해독 진행도를 얻을 수 있습니다. 카드를 세 장보다 적게 넣고 쓰러뜨리거나 해독에 실패할 때마다 얻는 진행도는 <t>{cfg:kuva_lich.masterPotionMultiplier|x}</t> a 스릴의 진행."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "더 많은 기록",
+          "text": "[[requiem/decryption]] · [[enemies/kuva_slave]] · [[requiem/requiem_items]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_3_lich",
+      "title": "Ch. 3 · Lich의 전면",
+      "icon": "kuvalich:requiem_gate",
+      "summary": "답을 설정, 당신의 Lich를 종료",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "내 무릎에 나를 가져가 쉽고 친구입니다. 저를 아래로 유지하면 너를 넘어갑니다.",
+          "if": "cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "저를 끄는 것은 쉽습니다, 친구. 그것을 계산하는 것은 너를 넘어.",
+          "if": "!cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "p",
+          "text": "<em>목표</em>: 레퀴엠 카드 세 장을 다음 위치에 넣으세요: {item:kuvalich:requiem_gate} 당신이 추측하는 순서에서, 당신의 기대 {lang:entity.kuvalich.kuva_master} 당신을 위해 와서, 그 자리에 그 카드로 마무리. 오른쪽 순서는 의미 <g>해독 성공</g>. 이 시간 그것은 당신을 찾고, Tenno."
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_master",
+          "height": 80
+        },
+        {
+          "type": "h",
+          "text": "주문하기"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>카드 세 장 모으기</em>: 실제로 대답에서 세 가지 종류를 소유해야합니다. 그들은 광산에서 무작위로 떨어지거나 빌드 할 수 있습니다. {item:kuvalich:requiem_recast} 그리고 어떤 턴 3 카드로 1 임의의 카드. 건물 그것은 Requiem 문을 사용, 그래서 다른 후 나중에.",
+            "<em>카드 설정</em>: 관문을 열고 맨 위 슬롯 세 곳에 카드를 넣으세요. 각 위치는 1, 2 의 의 3 왼쪽에서 오른쪽으로. 화면을 닫으면 저장합니다.",
+            "<em>Wait for it</em>: 약 <t>{cfg:kuva_lich.lichArrivalDelayMinSeconds}</t>-<t>{cfg:kuva_lich.lichArrivalDelayMaxSeconds}</t> s 그것의 rage 채우기 후에, 그것은 전송을 첫째로 보냅니다, 그 후에 당신 시력의 가까이에 나타나고, 그 보스 막대기는 스크린의 정상에 보여줍니다.",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "<em>Don't want to wait</em>: {item:kuvalich:requiem_ultimatum}은 즉시 전화를, rage 및 Cooldown에 대한 필요 없음. 그것은 당신이 Lich가없는 동안 사용되지 않습니다, 당신의 것은 이미 그 방법이나 인근에, 또는 당신은 차원에 도달 할 수 없습니다 또는 평화로운. Ultimatums는 성공적인 암호 해독에만 떨어지지 않습니다, <t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> 기회."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Execute</em> : 흡입 타격은 죽지 않습니다. 대신 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> s에 내려갑니다. <t>{cfg:kuva_lich.mercyReach}</t> 블록 내에서 가져 오기 및 그것을보십시오; \"{lang:kuvalich.mercy.prompt.lich}\"가 나타나면 <t>{lang:key.kuvalich.mercy}</t> 키 (기본 <t>X</t>)를 누릅니다. 누구나 할 수 있습니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Kill it</em>: 카드는 순간이 죽을 수 있습니다. 누구나 최종 타격을 착륙 할 수 있지만 <t>64</t> 블록 내에 있어야합니다."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "어떻게 판단되는가"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "체력은 세 구간이며 각 구간이 빌 때마다 쓰러지므로 총 세 번 처형하게 됩니다. 1st 시간 이다 1 안정적 검사 위치 1, , 의 2nd는 2 첫 번째 두, 그리고 3rd는 3 번 찔러 정답 전체를 확인합니다. 화면 하단의 슬롯 세 개는 찌를 때마다 하나씩 켜지고, 틀리면 빨간색으로 바뀝니다. <b>빈 슬롯은 잘못으로 계산합니다</b>. 처음 두 장을 맞히면 리치가 풀려나 다음 체력 구간이 가득 찬 상태로 일어서서 계속 싸웁니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "의정부",
+            "결과"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3개 이상 카드",
+                "여전히 안정적으로 판단되고 빈 슬롯은 잘못으로 계산됩니다. 첫 번째 빈 슬롯에 도달하면 <b>decryption failure</b> (모든 카드와 함께, 매우 먼저 안정은 잘못됩니다), \"3 카드, 어떤 실수\"와 동일합니다."
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3개 이상 카드",
+                "시도하지; 당신은 단지 해독 진행을 얻을, 그리고 여전히 나중에 다시 올 것이다"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "3개의 카드, 적당한 순서",
+                "<g>암호가 성공</g> 그리고 라운드 리셋. 그런 다음 결정할지 [[enemies/lich_convert|변환 또는 vanquish]] 그것은: 다음 장에 설명된 보상을 위해 반퀴쉬, 그것을 만드는 변환"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.convertEnabled",
+              "cells": [
+                "3개의 카드, 적당한 순서",
+                "<g>Decryption은</g>을 성공합니다: 그것은 좋은 완료, 당신은 다음 장에 설명 된 보상을받을, 라운드 리셋"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3개의 카드, 어떤 실수",
+                "<b>Decryption faileds</b>: 잘못된 안정은 자유롭고 푹신하게 해준다; Lich 등급 +1, 카드는 내구성이 없어지고, 여전히 진행 상황을 얻을 수"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3개의 카드, 어떤 실수",
+                "<b>Decryption faileds</b>: Lich 등급 +1, 카드는 내구성을 잃지 않고 여전히 진행 상황을 얻을 수 있습니다. 나중에 다시 올 것입니다"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "수행되지 않음",
+                "후 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 세그먼트 보충을하고 그것은에 싸움을 의미; 단지 후 <t>3</t> 행에 불확실한 다운은 아무것도 포기하지 않습니다; 이것은 실패하지 않습니다"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.increaseDamage>0",
+              "cells": [
+                "각 Lich 등급 획득 : 쿠바 적에게 타격을 입은",
+                "<b>+{cfg:kuva_lich.increaseDamage|pct}</b>, 스릴과 처치에서만; 다른 손상은 부패되지 않습니다"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.reducedDamage>0",
+              "cells": [
+                "각 Lich 등급 획득 : 당신은 쿠바 적을 타격",
+                "<b>-{cfg:kuva_lich.reducedDamage|pct}</b>는, 99.9%에 모자를 씌웠습니다; 다른 표적은 비난됩니다"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "리지, 도착 및 출발"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.lichRageOnlineMinutes>0",
+              "cells": [
+                "시간 이상",
+                "혼자서 온라인 시간에서, rage는 빈에서 <t>{cfg:kuva_lich.lichRageOnlineMinutes}</t> 분 전체 간다"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls",
+                "cfg:kuva_lich.lichRagePerThrallExecution>0"
+              ],
+              "cells": [
+                "각 스릴 실행",
+                "임금 +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+              ]
+            },
+            {
+              "if": [
+                "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+                "cfg:kuva_lich.lichRagePerThrallExecution>0"
+              ],
+              "cells": [
+                "당신이 자신을 죽일 때마다",
+                "임금 +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerProgressPoint>0",
+              "cells": [
+                "해독 진행의 각 지점",
+                "임금 +<t>{cfg:kuva_lich.lichRagePerProgressPoint|pct}</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerClueRevealed>0",
+              "cells": [
+                "각 새로운 대답 카드는 계시했습니다",
+                "임금 +<t>{cfg:kuva_lich.lichRagePerClueRevealed|pct}</t>"
+              ]
+            },
+            [
+              "그것을 기다립니다",
+              "그것의 rage는 충분히, 그러나 당신은 평화로운, 또는 수면 또는 승마에 도달 할 수없는 차원에 있습니다"
+            ],
+            {
+              "if": "!cfg:kuva_lich.lichHuntCreative",
+              "cells": [
+                "크리에이티브 또는 Spectator 모드",
+                "그것은 오지 않습니다"
+              ]
+            },
+            [
+              "그 잎을 때",
+              "당신은 <t>{cfg:kuva_lich.lichLeashDistance}</t> 차단, 변경 차원, 로그 아웃 또는 다이"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichIdleDepartSeconds>0",
+              "cells": [
+                "잠시 동안 싸움 없음",
+                "당신이 가진 타격을 거래하고 아무도 <t>{cfg:kuva_lich.lichIdleDepartSeconds}</t> s를 위해 그것을 보았을 경우, 그것은 너무 나타"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichCooldownMinutes>0",
+              "cells": [
+                "전투가 끝날 때마다",
+                "분노가 초기화되며, 다시 나타나기까지 최소 <t>{cfg:kuva_lich.lichCooldownMinutes}</t> 소요시간"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichCooldownMinutes>0",
+              "cells": [
+                "전투가 끝날 때마다",
+                "분노가 초기화됩니다. 다시 가득 차면 찾아옵니다"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Guessed Wrong? 구제 방법"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "모든 실패는 인텔입니다. 잘못된 안정에, 채팅은 당신이 안정적으로 알려줍니다 : 첫 번째 안정은 위치 1 잘못; 오른쪽 처음에 잘못된 두 번째 방법 위치 1 오른쪽과 위치 2 잘못, 그래서. 당신의 마지막 5 결과는 {lang:key.kuvalich.lich_archive}의 시도 레코드에 보관됩니다."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "모든 실패는 인텔입니다. 실패에, 채팅은 이렇게 위치 1 오른쪽, 그리고 두 번째 줄을 추가하면 위치 1 과 2 오른쪽. <w>No 메시지는 위치 1 잘못된</w> 의미. 당신의 마지막 5 결과는 {lang:key.kuvalich.lich_archive}의 시도 기록에 보관됩니다."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "모든 세 카드가 공개되면 먼저 주문하십시오. 위치 1 오른쪽, 마지막 두를 교체; 잘못되면, 위치에 다른 카드를 이동 1. 이 방법 <em>가장 실패 3 시간, 그리고 4th는 항상 승리</em>. 그것은 웃음을하자, 당신의 대답까지 권리는 장소에 있습니다."
+        },
+        {
+          "type": "h",
+          "text": "싸움 그것"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>두세 가지 피해 유형 준비하기</em>: 근접 공격, 활, 주문을 번갈아 사용하세요. 한 가지 유형으로 계속 공격하면 해당 유형에 대한 저항이 높아집니다. 몸에 번쩍이는 육각형 방패가 빽빽할수록 더 잘 적응한 상태입니다.",
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "<em>Bows first</em>: 화살은 쿠바 적에게 ×1.25의 손상을 주고, 황금 균열의 별은 그들이 명중한 곳에 열립니다; 다른 투사물 및 spells는 ×0.75를 취급합니다."
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "<em>성격과 약점을 먼저 확인</em>: 각 Lich의 개성, 약점 및 저항이 태어났을 때 고정됩니다. {lang:key.kuvalich.lich_archive} 그리고 그 이름과 “의 성격을 읽는다.{lang:kuvalich.archive.attr.weakness}”와 “{lang:kuvalich.archive.attr.resistance}\"열 : 조 바이알 Lich는 fragile이지만 빠르게 성장하고, 그래서 빨리 끝납니다. 논리적인 하나는 단단하고 빨리 적응하므로 손상 유형을 계속하십시오. 약점은 ×1.25–1.40 손상, 그래서 그것을 두려워하는 것."
+            },
+            "<em>다음 애완 동물 뒤에</em>: 각 공격 Lich는 또한 포함되는 몇몇 구획, 애완 동물 및 teammates 내의 다른 생물을 보였습니다.",
+            "<em>Pick 안전한 arena</em>: <b>don't는 lava 또는 void</b>의 가까이에 완료하지 않습니다; 그것이 떨어지는 하락을 보상합니다.",
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "<em>Finish fast</em>: 그것의 손상은 <t>{cfg:kuva_lich.battleBoost|pct}</t>에 의해 매 초 성장합니다, 그래서 더 긴 싸움, 더 열심히 그것 보았고, 그것의 몸 놀기에 더 밝은 Kuva 정맥."
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "style": "info",
+          "title": "실행 키",
+          "text": "<t>{lang:key.kuvalich.mercy}</t> 키 기본값은 <t>X</t>, Warframe으로. X는 또한 바닐라 (Creative's “Load Hotbar Activator”) 및 많은 mods에서 다른 것들을 수행하므로 Controls는 빨간색으로 보여줍니다. 그러나 실행 프롬프트가 보여주는 동안 X는 Mercy로 계산합니다. 중증이 있으며 X에서 다른 것을 가리키지 않습니다. X의 나머지는 항상 재빈이 필요하지 않습니다."
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "style": "warn",
+          "title": "두 개의 트랩",
+          "text": "① 생성 알이나 다음 명령으로 소환한 리치: <t>/스모어</t> 너의 것: 그것은 결코 내려 간다, 그리고 그것을 죽이는 <b>은</b>. 판정도 없고 진행도도 오르지 않습니다. ② 처형할 때 빈 슬롯은 오답입니다. 카드를 뺀다고 판정을 피할 수는 없으며, 세 장을 채우지 않아도 해독 실패로 처리됩니다."
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "style": "warn",
+          "title": "두 개의 트랩",
+          "text": "① 생성 알이나 다음 명령으로 소환한 리치: <t>/스모어</t> 너의 것: 그것은 결코 내려 간다, 그리고 그것을 죽이는 <b>은</b>. 판정도 없고 진행도도 오르지 않습니다. ② 확실하지 않으면 먼저 카드 한 장을 빼세요. 빈 슬롯이 있으면 쓰러뜨려도 진행도만 오르고 실패로 처리되지 않습니다."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "더 많은 기록",
+          "text": "[[requiem/requiem_gate]] · [[requiem/decrypt_failure]] · [[enemies/kuva_master]] · [[enemies/lich_tactics]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_4_rewards",
+      "title": "Ch. 4 · 보상 및 블록",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "보상, 쿠바 무기, 새로운 블록",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "배달, 연산자! 모든 조각 Lich 뒤에 잎, Ordis는 <x>takes Lich 따라--에 PIECES--에 홀--</x> ahem, 로그 및 파일."
+        },
+        {
+          "type": "p",
+          "text": "<em>목표</em>: 해독 보상을 수집하고, 당신의 첫 번째를 알고 Kuva 무기, 다음 사용 {item:kuvalich:lich_reliquary} 을 구축 {item:kuvalich:requiem_evolve}. 한 번에 리치 성유물함은 하나만 획득합니다. Tenno; 당신이 그것을 지출하기 전에 어디 간다 결정."
+        },
+        {
+          "type": "h",
+          "text": "계정 정보"
+        },
+        {
+          "type": "table",
+          "header": [
+            "계정 정보",
+            "계정 정보"
+          ],
+          "widths": [
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "쿠바 무기",
+              "1, 아주 무기 Lich는 (의 하나) 13), 수준과 요소에 Larvling 밝혀"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "<t>{cfg:kuva_lich.masterKuvaMinAmount}-{cfg:kuva_lich.masterKuvaMaxAmount}</t>"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>{cfg:kuva_lich.masterRivenSliverMinAmount}-{cfg:kuva_lich.masterRivenSliverMaxAmount}</t>"
+            ],
+            [
+              "높은 층 모드",
+              "1; <t>{cfg:kuva_lich.masterPrimeModuleChance|pctv}</t> 전성기의 기회, 그렇지 않으면 매출"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> 기회에 대한 1; 유지, 그리고 한 번 당신의 다음 Lich는 태어났습니다, 그것을 요약 오른쪽 클릭"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "{item:kuvalich:ephemera}",
+                "1, Lich가 하나를 운반하는 경우. Warframe Arsenal의 Ephemera Slot에서 표시하십시오."
+              ]
+            },
+            [
+              "Unbroken Requiem 카드",
+              "Requiem Gate에 머무십시오. 각 카드는 3의 성공을 지속합니다"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance>0",
+                "cfg:kuva_lich.maxConfiscatedItems>0"
+              ],
+              "cells": [
+                "관련 상품",
+                "모든 반환, 아무것도 누락"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "보상은 땅에 결코 떨어지지 않습니다. 그들은 먼저 <hl>Pending</hl>로 가서 재고에 추가됩니다. 그것이 가득 차면, 방을보고 [[requiem/pending_items]]."
+        },
+        {
+          "type": "h",
+          "text": "수정 모드"
+        },
+        {
+          "type": "p",
+          "text": "떨어졌다 mods <t>미공개</t> 그리고 통계를 표시하지 않습니다. 오른쪽 클릭 한쪽으로 <em>주로 쓰는 손</em> 그리고 그것은 당신의 발에 특정한 형태로 켭니다; 그것을 위로 쑤십시오."
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.confiscationChance>0",
+            "cfg:kuva_lich.maxConfiscatedItems>0"
+          ],
+          "text": "지금 그들을 부활, 둥근 신선한 동안. 당신의 다음 Lich가 태어났을 때까지, 당신이 픽업 할 수없는 것은 confiscated 할 수 없습니다."
+        },
+        {
+          "type": "h",
+          "text": "쿠바 무기"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "무기 수준",
+              "항목 이름 아래 선의 끝에 수; 공격, 공격 속도 및 수동 강도 설정"
+            ],
+            [
+              "내장 요소",
+              "무작위로 7 중 하나; 요소 손상 = 무기 수준 %"
+            ],
+            [
+              "관련 기사",
+              "이미 consecrated 왔다, 그래서 그것은 단지 mods를"
+            ],
+            [
+              "의 특징",
+              "그것을 볼 수 Hover; SHIFT, CTRL 또는 ALT 다른 전망 보유"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "수평 상승, 그래서 오래 유지",
+          "text": "새로운 캐릭터의 무기 레벨 범위는 <t>{cfg:kuva_lich.baseMinimumLevel}-{cfg:kuva_lich.baseMaximumLevel}</t>이며, 첫 번째 쿠바 무기 롤이 있습니다. 나중에 성공은 그 캡을 보았을 때까지 범위를 인상합니다. 퓨전 물질 (Ch. 9)으로 오래된 무기를 유지합니다."
+        },
+        {
+          "type": "h",
+          "text": "유틸리티 블록 구축"
+        },
+        {
+          "type": "p",
+          "text": "기능 블록 다섯 개는 순서대로 이어집니다. {item:kuvalich:requiem_gate} 의 지도 {item:kuvalich:requiem_recast}, 다음으로 {item:kuvalich:requiem_evolve}, 그리고 둘 다 Arsenals는 Requiem에서 건축됩니다 Forge. 첫번째를 제외하고, 각 것 <w>블록을 소비합니다</w>. 마지막 세 개는 다음 재료도 필요합니다: {item:kuvalich:lich_reliquary}, 왜 당신은 지금만 구축 할 수 있습니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "블록",
+            "필요, 이전 블록 옆에",
+            "를 위해"
+          ],
+          "widths": [
+            4,
+            5,
+            4
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:requiem_gate}",
+              "{item:kuvalich:requiem_gem} ×5, 비동기 ×4",
+              "응답 카드 설정"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "{item:kuvalich:requiem_gem} ×5, 비동기 ×3",
+              "세인토원, 디맨틀링 mods"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "{item:kuvalich:requiem_gem} ×4, {item:kuvalich:lich_reliquary}, 오하이오 ×3",
+              ", fusion, Forma, riven의 재회"
+            ],
+            [
+              "{item:kuvalich:requiem_weapon_table}",
+              "{item:kuvalich:kuva} ×4, {item:kuvalich:lich_reliquary}, 오하이오 ×3",
+              "무기 mods 설치"
+            ],
+            [
+              "{item:kuvalich:requiem_warframe_table}",
+              "{item:kuvalich:riven_sliver} ×4, {item:kuvalich:lich_reliquary}, 오하이오 ×3",
+              "직접 mods 설치"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_evolve"
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Forge에서 첫 번째 종교를 구하십시오",
+          "text": "블록 다섯 개를 모두 제작하는 데 필요한 재료 <t>5</t> Lich Reliquaries, 그리고 각 성공은 단지 떨어뜨립니다 1. Requiem를 건설하십시오 Forge 첫째; 간결과 대부분의 업그레이드가 발생."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "두 개의 트랩",
+          "text": "① 각 단계에서 이전 단계의 블록을 소모합니다. 무기고를 만들면 기존 레퀴엠 블록이 소모됩니다: Forge, 그래서 둘 다를 지키기 위하여, 다른 짓 Forge. ② 기능 블록을 회수하려면 다음 도구를 사용하세요: <em>다이아몬드 Pickaxe 또는 더 나은</em>, 또는 그들은 멸망을 멸망한다."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "더 많은 기록",
+          "text": "[[weapons/kuva_weapons]] · [[weapons/weapon_level]] · [[weapons/weapon_panel]] · [[enemies/kuva_master]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_5_modules",
+      "title": "Ch. 5 · 설치 모드",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "Reveal, 설치 및 레벨 업 모드",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "하나의 카드는이 사냥을 운반, Tenno; 그들은 다른 하나를 완료해야합니다."
+        },
+        {
+          "type": "p",
+          "text": "<em>목표</em>: mods를 설치 Kuva 무기에 장착하고 레벨을 올리는 법과 남는 모드를 처리하는 법을 익혀 보세요. 여덟 개의 슬롯을 어떻게 채울지는 자유입니다."
+        },
+        {
+          "type": "p",
+          "text": "Mods는 스왑 가능한 업그레이드 카드, 각각 몇 가지 <t>stats</t> 같은 “+120% {lang:kuvaweapon.item_attribute_type.meleeDamage}”. 비용을 설치하지 않고 그들은 어떤 시간을 왔다; 빌드가 작동하지 않는 경우, 그것을 스왑."
+        },
+        {
+          "type": "h",
+          "text": "설치 방법"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>main hand</em>에서 수정되지 않은 모드를 마우스 오른쪽 버튼으로 클릭하여 첫 번째를 알 수 있습니다.",
+            "{item:kuvalich:requiem_weapon_table}을 열고 아래에서 무기 슬롯에 Kuva 무기를 넣어; 위 8 모드 슬롯은 쓸모가됩니다.",
+            "빈 슬롯에 mod를 넣어 설치하고 제거하기 위해 꺼내십시오. <g>nothing은 consumptiond</g>입니다. Shift +가 재고 장소에 있는 왼쪽 클릭을 자동으로 입력합니다.",
+            "무기를 꺼내서 mods는 그것을 저장하고, 당신이 그것을 가지고있는 작업."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "적합하지 않습니까?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "각 mod의 하나만; 정상과 주요한 버전은 동일한 형태로 조사합니다.",
+            "동일한 통계를 높이는 다른 모드는 충돌 할 수 있습니다. 모드를 선택하면 충돌 슬롯 플래시 빨간색.",
+            "대부분의 1개의 Riven mod에서 아이템당.",
+            "무기 mods 및 Warframe mods는 서로의 Arsenal에 적합하지 않습니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Rarity 및 소스"
+        },
+        {
+          "type": "table",
+          "header": [
+            "희귀도",
+            "내 계정"
+          ],
+          "widths": [
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "<c:CD7F32>Bronze</c>/<c:C0C0C0>은</c>/<c:FFD700>Gold</c>",
+              "무작위 방울 에서 Requiem Ore 과 Kuva Thralls"
+            ],
+            [
+              "<c:55FFFF>프라임</c> / <c:FF55FF>Riven</c>",
+              "모든 성공적인 해독에 보장되는 1"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.moduleWeaponRatio<100",
+          "text": "떨어뜨리는 mods의, <t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> 무기 모드와 나머지는 전쟁 형태 (Ch. 7)입니다."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "업 모드를 수평화"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "모드는 레벨이 있고, 효과 = 최대 레벨의 값 × 레벨 ÷ <t>{cfg:kuva_lich.moduleMaxLevel}</t>. 신선하게 공개 된 모드는 일반적으로 1, 1/{cfg:kuva_lich.moduleMaxLevel}의 전체 값입니다."
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "items": [
+            "{item:kuvalich:requiem_evolve}을 열고, 왼쪽 슬롯과 {item:kuvalich:endo} 중간 슬롯에 mod를 넣어.",
+            "오른쪽 슬롯에 레벨이 한 단계 오른 모드가 나타납니다. <g>의 의 은 Endo 당신이 그것을 가지고 갈 때만 보냈다</g>.",
+            "한 번에 한 레벨씩 올릴 수 있습니다. 계속하려면 새 모드를 왼쪽 슬롯에 다시 넣으세요."
+          ]
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.endoDropChance>0",
+              "cells": [
+                "축성한 무기로 처치",
+                "<t>{cfg:kuva_lich.endoDropChance|pctv}</t> 기회에 대한 {cfg:kuva_lich.endoDropMinAmount}-{cfg:kuva_lich.endoDropMaxAmount} Endo"
+              ]
+            },
+            {
+              "if": "cfg:ore_gen.experienceOreVeinCount",
+              "cells": [
+                "광업 경험 Ore",
+                "50% 의 기회 1-2"
+              ]
+            },
+            [
+              "Dismantling 모드",
+              "{item:kuvalich:requiem_recast}에서 단일 모드를 넣어"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "모드는 레벨이 없습니다. 모든 모드는 최대한 빨리 작동합니다."
+        },
+        {
+          "type": "h",
+          "text": "예비 모형"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>Three-into-one</em> : 3 청동, 실버 또는 골드 무기 모드를 넣어 {item:kuvalich:requiem_recast}에서 동일한 레이디의 1 비난 모드를 얻을 수 있습니다.",
+            {
+              "if": "cfg:kuva_lich.enableWarframeModuleRecast",
+              "text": "Warframe mods는 동일한 방법을 작동하지만 무기 모드와 혼합 할 수 없습니다."
+            },
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "<em>Dismantle</em>: {item:kuvalich:endo}로 변환하는 단일 모드에 넣어. 높은 강렬과 레벨은 더 많은 것을 제공합니다."
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "<t>Tab</t>를 눌러 Arsenal에서 최대 레벨에서 Rivens를 제외하고 모든 모드를 나열하는 mod Codex를 열 수 있습니다."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "정해진 항목이 메인 손에 있는 동안만 동작합니다. Kuva 무기가 정해진 상태입니다. 다른 무기를 혼란시키는 방법에 대해서는 다음 챕터를 참조하십시오."
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "style": "bad",
+          "title": "레벨 1 mods에서 채우지 마십시오",
+          "text": "A 수준 1 mod만 제공 1/{cfg:kuva_lich.moduleMaxLevel} 만큼만 적용됩니다. 슬롯 여덟 곳을 전부 다음 레벨의 모드로 채우지는 마세요: 1 mods; 지출 Endo 핵심 모드 두세 개의 레벨부터 올리세요."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "더 많은 기록",
+          "text": "[[modules/module_overview]] · [[modules/module_rarity]] · [[modules/module_level]] · [[weapons/requiem_recast]] · [[modules/module_codex]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_6_consecrate",
+      "title": "Ch. 6 · 간결 & 포마",
+      "icon": "kuvalich:forma",
+      "summary": "어떤 무기를 가져다 mods",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "근원은 잎 또는 활이 가는 방법 결정하지 않습니다. 그것을 붙드는 손."
+        },
+        {
+          "type": "p",
+          "text": "<em>Objective</em>: <t>consecrate</t> 바닐라 또는 modded 무기 그래서 그것은 mods를 너무 걸릴 수 있습니다, 그리고 당신이 그것을 좋아하지 않는 경우 {item:kuvalich:forma}와 패널을 다시 롤. 당신이 계속 의미 무기에 정착, 다음 시작."
+        },
+        {
+          "type": "h",
+          "text": "관련 기사"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_evolve}을 엽니 다. 왼쪽 슬롯의 <em>single</em> 칼, axe, 활, crossbow 또는 유사한 아이템 및 중간 슬롯의 {item:kuvalich:riven_sliver}를 넣어.",
+            "1개의 짜개진 조각은 한 번에 보전되고 정해진 품목은 무작위 통계 <t>panel</t>로 지금, 나타납니다.",
+            "{item:kuvalich:requiem_weapon_table}에 가져와 쿠바 무기와 같은 방법을 수정합니다."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "정보창에는 {lang:kuvalich.attr.short.damage}, {lang:kuvalich.attr.short.criticalStrikeProbability}, {lang:kuvalich.attr.short.criticalStrikeMultiplier}, {lang:kuvalich.attr.short.triggerChance}의 네 가지 능력치가 있습니다. {lang:kuvalich.attr.short.damage} 수치가 100% 미만이면 제곱하므로 80%는 실제로 64%입니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "설정 및 modded, 배치",
+            "그것의 mods의 공유는 당신의 주요 손에 lent"
+          ],
+          "widths": [
+            4,
+            4
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.enableOffhandModule",
+              "cells": [
+                "기타 제품",
+                "{cfg:kuva_lich.offhandEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableHelmetModule",
+              "cells": [
+                "릴륨",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableChestplateModule",
+              "cells": [
+                "화학제품",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableLeggingsModule",
+              "cells": [
+                "관련 상품",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableBootsModule",
+              "cells": [
+                "뚱 베어",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "mod:curios",
+                "cfg:kuva_lich.enableCuriosModule"
+              ],
+              "cells": [
+                "Trinket 구멍",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Forma: 패널을 재회"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Craft {item:kuvalich:forma}, 3 번에; 아래 조리법.",
+            "Requiem Forge에서 왼쪽 슬롯의 <em>non-Kuva</em> 무기와 중간 슬롯의 포마를 넣으십시오.",
+            "1 Forma는 한 번에 보냈고 재연 무기는 오른쪽 슬롯에 나타납니다. 설치 된 mods는 터치되지 않았습니다. 다시 다시 한번 다시 롤하십시오."
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:forma"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "style": "warn",
+          "title": "Rerolling는 무기를 잠글 수 있습니다",
+          "text": "당신이 시작하기 전에 중지 할 곳을 결정합니다. 각 재회는 <t>{cfg:kuva_lich.formaLockChance|pctv}</t> 기회를 <b>lock에 대한 무기를 Good</b>. 일반 포마는 더 이상 재회 할 수 없으며, 크리에이티브 재고에서 {item:kuvalich:shadow_forma} 만 할 수 없습니다."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "두 개의 트랩",
+          "text": "① A Kuva 무기의 패널은 조정됩니다; Forma와 Riven 조각은 효과가 없습니다. ② 한 아이템을 두 번 축성할 수는 없습니다. 능력치를 바꾸려면 포르마를 사용하세요."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Forma는 레코드에 따라 장비의 조각에 mod 슬롯의 극성을 변경합니다. 장비의 순위를 0으로 설정하고 그 위에 시작하면 다시 설정할 수 있습니다. 여기에서 이름이 패널을 다시 빌릴 수 있습니다."
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+            "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+          ],
+          "style": "info",
+          "title": "더 많은 기록",
+          "text": "[[weapons/requiem_evolve]] · [[weapons/forma]] · [[modules/multi_slot]]"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.enableOffhandModule",
+            "!cfg:kuva_lich.enableHelmetModule",
+            "!cfg:kuva_lich.enableChestplateModule",
+            "!cfg:kuva_lich.enableLeggingsModule",
+            "!cfg:kuva_lich.enableBootsModule",
+            "!cfg:kuva_lich.enableCuriosModule||!mod:curios"
+          ],
+          "style": "info",
+          "title": "더 많은 기록",
+          "text": "[[weapons/requiem_evolve]] · [[weapons/forma]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_7_warframe",
+      "title": "Ch. 7 · Warframe 모드",
+      "icon": "kuvalich:requiem_warframe_table",
+      "summary": "자신에 대한 모드, 항상 활성",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Tenno, 당신의 힘은 아무도에 응답하지만 당신은."
+        },
+        {
+          "type": "p",
+          "text": "<em>Objective</em>: {item:kuvalich:requiem_warframe_table} 빌드 및 <em>yourself</em>에 Warframe mods를 설치하십시오. 그들은 항상 능동적입니다. 당신은 아무것도 붙거나 장갑판을 착용 할 필요가 없습니다. 이 모드는 당신을 살며 죽음은 그들을 취할 수 없습니다."
+        },
+        {
+          "type": "p",
+          "text": "여기 \"Warframe\"은 너 자신입니다. Tenno. Warframe mods와 무기 mods는 서로의 Arsenal에 적합하지 않습니다. 그래서 당신이 그 전에 당신 앞에 어느 것이 있는지 확인하십시오."
+        },
+        {
+          "type": "h",
+          "text": "주문하기"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_evolve}, {item:kuvalich:riven_sliver} ×4, {item:kuvalich:lich_reliquary} 및 Obsidian ×3에서 Warframe Arsenal을 빌드하십시오. <w>Requiem Forge</w>를 사용합니다.",
+            "마우스 오른쪽 버튼; 8 개가 있는 위쪽 두 줄은 다음 슬롯입니다: Warframe mod 슬롯.",
+            "mod는 순간을 만들어내고, 그 순간을 멈추게 합니다."
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.moduleWeaponRatio<100",
+          "text": "Warframe mods는 무기 mods와 같은 장소에서 옵니다. mods의 떨어졌거나, 스릴과 Liches, <t>{cfg:kuva_lich.moduleWeaponRatio|mul:-1|add:100|pctv}</t>은 Warframe mods입니다."
+        },
+        {
+          "type": "h",
+          "text": "계정 정보"
+        },
+        {
+          "type": "list",
+          "items": [
+            "체력, 방어력, 이동 속도, 저항, 채굴 속도 등 상시 보너스가 적용됩니다. 여덟 모드에서 같은 능력치는 대부분 그대로 더해집니다.",
+            "mods는 당신에 저장됩니다: 어떤 Warframe Arsenal는 당신의 자신의 세트를 보여줍니다, 당신은 죽음에 그들을 잃지 않습니다.",
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "<em>Shields</em> : {lang:kuvaweapon.warframe_attribute_type.shield}을 겹쳐 쌓이는 것은 먼저 노랑 심장을 제공합니다. 손상을 입거나 처리 한 후 약 10 초 동안 다시 채우기 시작합니다."
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "두 개의 트랩",
+          "text": "① {lang:kuvaweapon.warframe_attribute_type.armor} 배율은 <em>이미 보유한</em> 방어력에 곱해집니다. 방어구를 입지 않았다면 몇 퍼센트여도 결과는 0입니다. ② {lang:kuvaweapon.warframe_attribute_type.health}, {lang:kuvaweapon.warframe_attribute_type.armor}, {lang:kuvaweapon.warframe_attribute_type.sprintSpeed} 등은 10% 단위로 내림하므로 +25%는 실제로 +20%입니다."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "원래 시스템에서 Warframe은 Tenno에 의해 제어 된 생물 기계 전투입니다. Ordis는 항상 오히려 솜씨를 감쌌습니다. Warframes와 무기는 각각 자신의 모드 슬롯을 가지고 있습니다. 여기, \"Warframe\"은 당신 자신, 연산자입니다."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "더 많은 기록",
+          "text": "[[warframe/warframe_table]] · [[warframe/warframe_module]] · [[warframe/shield]] · [[reference/warframe_attr_survival]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_8_combat",
+      "title": "Ch. 8 · 깊이에 전투",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "Crits, 요소, 스택을 죽일, bane",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "멈출 순간, 당신이 구축 된 시작은 멀리 배수."
+        },
+        {
+          "type": "p",
+          "text": "<em>Objective</em>: 가장 일반적인 종류의 mod stats를 이해, 이는 crits, 요소, 스택을 죽고 금지, 그래서 당신은 당신의 무기에 겹쳐 쌓이는 것을 알고. 당신이 그것에 그것을 쌓기 전에 각 종류의 계산하는 방법을 알아, Tenno."
+        },
+        {
+          "type": "p",
+          "text": "무기 모드 효과만 적용하는 동안 <t>consecrated</t> 무기는 당신의 주요 손에; 바닐라와 같은 무기 작업."
+        },
+        {
+          "type": "h",
+          "text": "퀵메뉴"
+        },
+        {
+          "type": "list",
+          "items": [
+            "치명타 확률이 100%를 초과해도 낭비되지 않습니다. 치명타 단계가 <em>올라갑니다</em>. <c:FFFF55>노란색</c> ×M → <c:FFAA00>주황색</c> ×2M → <c:FF5555>빨간색</c> ×3M 순이며 M은 치명타 배율입니다.",
+            "300%를 넘어, 더 많은 기회는 추가 혜택을 제공하지 않습니다.",
+            "뚱 베어 <em>의 의 은</em> 당신의 melee 그네. 충전되지 않은 스윙 스케일은 충전으로 아래로, 그리고 손상은 더 열심히 떨어지지 않습니다; 반 충전 스윙 거래 만 <w>약 오분의 일</w> 충전의 히트.",
+            "Crits는 단지 물리적 부분을 곱합니다; 성분 손상은 결코 주름을 잡습니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "원소"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Element stats는 모든 히트에 대한 원소 손상을 추가합니다. 그들은 <t>trigger</t> 때, 그들은 또한 대상에 요소의 상태 효과를 적용합니다.",
+            "두 가지 기본 요소는 {lang:kuvaweapon.type.fire} + {lang:kuvaweapon.type.poison} = {lang:kuvaweapon.type.gas}과 같은 화합물로 결합합니다. 어느 한 쌍은 mod 슬롯에서 주문에 따라 달라집니다.",
+            "Kuva 무기에는 내장 요소가 있습니다. 일반 무기는 요소 모드에 의존합니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "처치 중첩"
+        },
+        {
+          "type": "p",
+          "text": "통계는 \"살해에 가린\"으로 사망 당 1 개의 스택을 추가합니다. 새로운 살인없이 그들은 무기를 위해 한 번에 하나의 스택을 잃지 않고, 각 <t>{cfg:kuva_lich.weaponStackDecayTicks|sec}</t> 및 Warframe mods의 모든 <t>{cfg:kuva_lich.warframeStackDecayTicks|sec}</t>. Warframe mods에서 스택은 무기, 조인트 또는 아닙니다."
+        },
+        {
+          "type": "h",
+          "text": "종족 추가 피해"
+        },
+        {
+          "type": "p",
+          "text": "Bane 통계는 당신에게 mob harder의 한 유형을 명중하고 종종 \"진행\"이라고합니다. 스릴과 리치 모두 <t>룬드</t>; 그들에 대하여, 더미 {lang:item.module.bane_of_undead}."
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.enableDamageNumbers",
+          "style": "info",
+          "title": "손상 번호",
+          "text": "히트에 팝업하는 숫자는 실제로 잃어버린 건강 보여줍니다. 흰색은 주름이없고 <c:F8FA2E>옐로우</c>, <c:E8833A>orange</c> 및 <c:E6131E>red</c>은 세 개의 크레이프 계층입니다. [[combat/damage_numbers]]을 참조하십시오."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "두 개의 트랩",
+          "text": "① 무기에 원소가 전혀 없으면 상태 이상 확률이 아무리 높아도 발동하지 않습니다. ② 원소 지속 피해, 전기 또는 폭발로 죽은 몹은 내 처치로 집계되지 않으며 중첩도 쌓이지 않습니다."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "더 많은 기록",
+          "text": "[[combat/damage]] · [[combat/crit]] · [[combat/elements]] · [[combat/element_status]] · [[combat/kill_stack]] · [[combat/bane]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_guns",
+      "title": "추가 · TACZ 총",
+      "icon": "kuvalich:riven_sliver",
+      "summary": "TACZ 총에 mods를 넣어",
+      "if": "mod:tacz",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "Firearms aboard. Ordis는 장갑판 계정의 새로운 열을 열었습니다."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "text": "<em>Objective</em> : TACZ 총을 정하고 mods를 설치합니다. 예비 {item:kuvalich:lich_reliquary}을 사용하면 영구적으로 총을 업그레이드 할 수 있습니다. 총은 블레이드와 같은 규칙을 따르지 않습니다. 따라서 블레이드 습관을 남겨두십시오."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.taczGunEnhanceEnable",
+          "text": "<em>Objective</em> : TACZ 총을 정하고 mods를 설치합니다. 총은 블레이드와 같은 규칙을 따르지 않습니다. 따라서 블레이드 습관을 남겨두십시오."
+        },
+        {
+          "type": "h",
+          "text": "주문하기"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_evolve}에서 왼쪽 슬롯의 단일 총을 넣고 중간 슬롯의 {item:kuvalich:riven_sliver}는 혼동 총을 얻습니다.",
+            "{item:kuvalich:requiem_weapon_table}에 넣어 8 모드까지 설치.",
+            "당신의 주요 손에 총을 가진 불; mods는 곧 적용합니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "어떤 통계는 총에서 일한다"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<g>Work</g> : 범위 손상, 범위 된 주름, 요소, 상태, 금지, 스택, 총 전용 통계 세트.",
+            "<b>Don't work when shoot</b>: 신중한 통계, 의 총알이 melee가 아니기 때문에."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "text": "Lich 증진: 영원한 향상"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "items": [
+            "Forge의 왼쪽 슬롯과 {item:kuvalich:lich_reliquary} 중간에 총을 두십시오. 1은 보냈다. 총의 기본 손상은 <t>{cfg:kuva_lich.taczGunEnhancePercent|round:4|pct}</t>로 상승합니다.",
+            "아무 consecration 필요 없음; 어떤 TACZ 총은 격상될 수 있습니다. 다시 격상시키기 위하여 왼쪽 구멍에서 총을 다시 두십시오.",
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceMaxCount>0",
+              "text": "각 총은 대부분의 <t>{cfg:kuva_lich.taczGunEnhanceMaxCount}</t> 시간에 격상될 수 있습니다."
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "첫 번째, 그 후 화재. 불행한 총은 당신의 오프 또는 팔러에 mods에서 조차 모든 것에 mod 효과, 얻지 않습니다."
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "style": "info",
+          "title": "더 많은 기록",
+          "text": "[[tacz/tacz_overview]] · [[tacz/tacz_gun_attributes]] · [[tacz/tacz_enhance]]"
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.taczGunEnhanceEnable",
+          "style": "info",
+          "title": "더 많은 기록",
+          "text": "[[tacz/tacz_overview]] · [[tacz/tacz_gun_attributes]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_9_endgame",
+      "title": "Ch. 9 · 루프 & 엔드 게임",
+      "icon": "kuvalich:item_riven_module",
+      "summary": "모든 라운드를 성장: 레벨, 퓨전, 리벤",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "하나의 가을, 또 다른 다음과, 덴노. 퀸즈는 결코 우리에게 부족합니다."
+        },
+        {
+          "type": "p",
+          "text": "<em>Objective</em>: 높은 수준의 쿠바 무기, 무기 융합 및 좋은 통계와 같은 각 라운드 후 추적하는 것을 볼 수 있습니다. 오래된 무기 또는 오래된 카드, Tenno를 던지게하지 마십시오. 나중에 필요할 것입니다."
+        },
+        {
+          "type": "h",
+          "text": "각 라운드의 변화"
+        },
+        {
+          "type": "list",
+          "items": [
+            "성공은 좋은이 Lich를 종료하고 해독 진행을 재설정, 대답과 당신의 Lich 순위. 다음 라운드의 대답은 다시 압연, 그리고 새로운 Lich는 당신이 다음 {lang:entity.kuvalich.kuva_larvling}을 종료 할 때 태어났습니다.",
+            "동일한 임의 금액으로 무기 레벨 범위 상승의 두 끝 모두, <t>{cfg:kuva_lich.minimumLevelCapIncrease}</t>-<t>{cfg:kuva_lich.maximumLevelCapIncrease}</t> 수준, 그래서 나중에 Kuva 무기는 더 강합니다.",
+            "이 범위는 <t>{cfg:kuva_lich.minimumLevel}</t>에서 최소 납땜과 <t>{cfg:kuva_lich.maximumLevel}</t>에서 최대 모자를 가지고 있습니다. 그 외에도 퓨전이 도움이됩니다.",
+            "각 Requiem 카드는 3개의 성공을 지속합니다. 오래된 카드는 {item:kuvalich:requiem_recast}, 1개의 새로운 카드를 위한 3로 갑니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Fusing 쿠바 무기"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_evolve}에서 왼쪽 슬롯과 중간에 다른 쿠바 무기에 주요 무기를 넣어; 두 가지는 다른 종류의 수 있습니다.",
+            "오른쪽 슬롯에서 결과를 가져와 두 가지가 하나가됩니다."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "새로운 레벨 = 라운드 다운[ 두 레벨 × {cfg:kuva_lich.upgradeMultiplier|add:1} ], 최대 {cfg:kuva_lich.upgradeLimit}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "결과는 <em>left</em> 무기의 유형, 패널 및 형태를 지킵니다.",
+            "<w>Its 요소는 중간 무기의</w>가된다. 당신의 주요 무기를 새로운 요소에게 제공하기 위해, 중간에 그 요소와 무기를 넣어.",
+            "중간 무기는 mods와 함께 사라지므로 먼저 좋은 mods를 취합니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Riven Mods: 부활절 폭풍"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Forge의 왼쪽 슬롯에 공개 된 Riven 모드를 넣고 중간에 충분한 {item:kuvalich:kuva}. 카드는이 사이클 비용을 얼마나 보여줍니다.",
+            "새로운 통계가있는 카드는 한 번에 오른쪽 슬롯에 나타나며 <w>this는이 사이클</w>에 지불 할 때입니다. 모든 미리보기는 Kuva를 비용으로 변경하므로 중간 슬롯의 양을 다시 미리보기 및 다시 청구하십시오.",
+            "새로운 통계를 원하시거나 이전의 것을 유지하기 위해 원래의 돌아갑니다. Kuva는 이미 환불되지 않습니다. 그래서 모든 재시작은 가격을 가지고 있습니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "배의 아카이브는 Riven mods가 다시 Kuva와 함께 재회할 수 있는 완전히 무작위 통계를 나타낸다고 말합니다. 더 많은 분해는 무기를 가지고, 더 적은 대중적인 그것이고, 그것의 Riven stats를 더 강하게 합니다."
+        },
+        {
+          "type": "h",
+          "text": "Stronger를 얻는 다른 방법"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "키 모드를 최대 (Ch. 5)로 수평하십시오."
+            },
+            "유일한 enchantments, {lang:enchantment.kuvalich.lethal} 의 의 {lang:enchantment.kuvalich.first_strike} 칼을 위해, {lang:enchantment.kuvalich.escort} 의 의 {lang:enchantment.kuvalich.death_resistance} 팔로를 위해, {lang:enchantment.kuvalich.experience_collector} 도구.",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "Warframe stat “{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}”는 모bs에서 더 많은 하락을 줍니다."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier>0"
+              ],
+              "text": "Warframe stat “{lang:kuvaweapon.warframe_attribute_type.oreDropMultiplier}”는 더 많은 것을 ores에서 떨어뜨립니다."
+            },
+            "동물 또는 몬스터를 {item:kuvalich:machete} 당신의 주요 손에서와 각 드롭 스택 큰으로 1-3 배가됩니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "더 많은 기록",
+          "text": "[[weapons/weapon_level]] · [[weapons/requiem_evolve]] · [[modules/riven_module]] · [[world/enchantments]] · [[world/loot]] · [[reference]]"
+        },
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "쿠바를 운반하는 모든 것은 끝에서 손에 떨어졌다."
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "title": "물자 색인",
+      "icon": "kuvalich:requiem_gem",
+      "summary": "각 재료가 어디에서 왔는지, 그것이 무엇인지",
+      "items": [
+        "kuvalich:kuva",
+        "kuvalich:riven_sliver"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "재료의 손이 있지만, 그들의 용도는 섞는 것은 쉽습니다. Ordis는 각 사람이 어디에서 왔는지에 의해 테이블을 분류하고 그것이 무엇인지, <x>Ku--</x> Kuva 행은 검사되고 재검사되었습니다. 나머지 안심, 연산자. 세부 사항에 대한 링크를 따르십시오."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:kuva",
+            "kuvalich:riven_sliver",
+            "kuvalich:requiem_gem",
+            "kuvalich:lich_reliquary",
+            "kuvalich:forma",
+            "kuvalich:shadow_forma",
+            "kuvalich:requiem_riddle",
+            "kuvalich:requiem_ultimatum",
+            "kuvalich:khra"
+          ],
+          "caption": "각 아이템의 자체 툴팁을 위한 Hover"
+        },
+        {
+          "type": "table",
+          "header": [
+            "재료",
+            "내 계정",
+            "제품 정보"
+          ],
+          "widths": [
+            3,
+            5,
+            5
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva}",
+              "Requiem Ore (2-4 각 시간), 스릴, 성공적인 해독",
+              "리벤 모드를 재개하고 무기 무기를 제작합니다. 필드 가이드를 잃으면 책 + 쿠바 공예가 새로운 것을 잃습니다. [[modules/riven_module|더 보기]]"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "Requiem Ore (1 각 시간), 스릴, 성공적인 해독",
+              ", 각 시간 1 조; Warframe Arsenal을 제작. [[weapons/requiem_evolve|더 보기]]"
+            ],
+            [
+              "{item:kuvalich:requiem_gem}",
+              "<w>Thralls only</w>; Looting는 기회를 증가",
+              "Requiem Gate, Recast, Forge 및 Forma 제작"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "성공적인 해독 당 1",
+              "Requiem Forge와 Arsenals 모두 공예"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.enableModuleLevelSystem",
+                "cfg:kuva_lich.endoDropChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:endo}",
+                "Ore를 경험하고, 침식 무기와 죽이고, 멸종 모드",
+                "mods를 수평하게 하기. [[modules/module_level|더 보기]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableModuleLevelSystem",
+                "!cfg:kuva_lich.endoDropChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:endo}",
+                "Ore, 디맨틀링 모드 경험",
+                "mods를 수평하게 하기. [[modules/module_level|더 보기]]"
+              ]
+            },
+            [
+              "{item:kuvalich:forma}",
+              "공예, 3 시간 (아래 참조)",
+              "비구바 무기의 패널을 재개. [[weapons/forma|더 보기]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.formaLockEnabled",
+                "cfg:kuva_lich.formaLockChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:shadow_forma}",
+                "요리법 없음; Creative 재고 없음",
+                "자물쇠를 ignoring 패널을 재회하고 자물쇠를 제거합니다"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.formaLockEnabled||!cfg:kuva_lich.formaLockChance>0",
+              "cells": [
+                "{item:kuvalich:shadow_forma}",
+                "요리법 없음; Creative 재고 없음",
+                "Forma가 같은 방식으로 패널을 재개합니다"
+              ]
+            },
+            [
+              "{item:kuvalich:requiem_riddle}",
+              "절대 삭제; 창조적 인 재고 만",
+              "첫 번째 단계가 명확하게되면, 오른쪽 클릭은 세 개의 응답 카드와 주문에 대해"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> 성공적인 해독 기회",
+                "우클릭하면 분노가 차기를 기다리지 않고 내 리치를 소환합니다. 리치가 없으면 소모되지 않습니다"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "절대 삭제; 창조적 인 재고 만",
+                "우클릭하면 분노가 차기를 기다리지 않고 내 리치를 소환합니다. 리치가 없으면 소모되지 않습니다"
+              ]
+            },
+            [
+              "리퀴엠 카드 (8종)",
+              "Requiem Ore;의 3 으로 1 Requiem Recast에서",
+              "해독 답변; 각 지속 3 성공. [[requiem/requiem_cards|더 보기]]"
+            ],
+            [
+              "모드",
+              "ore 및 Thralls의 무작위 방울; 성공적인 해독 당 1 보장",
+              "임의로, 그 다음 Arsenal에 설치. [[modules/module_overview|더 보기]]"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "style": "warn",
+          "title": "Requiem Gems는 Thralls에서 만 올립니다",
+          "text": "{item:kuvalich:requiem_gem}을 채굴 할 수 없습니다. {lang:entity.kuvalich.kuva_slave}s만 실행할 때만 떨어뜨릴 수 있습니다. Ordis가 이렇게 말할 수 있다면 그러한 생물은 아카이브에서 장소를 단단히 차지할 수 있습니다. 블록 체인은 많은 보석을 먹고있어 더 많은 스릴을 실행할 수 있습니다. 드롭 보너스는 <em>Looting</em>를 메인 핸드 무기에서 사용합니다. Fortune는 아닙니다."
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "style": "warn",
+          "title": "Requiem Gems는 Thralls에서 만 올립니다",
+          "text": "당신은 {item:kuvalich:requiem_gem}을 내릴 수 없습니다; 만 {lang:entity.kuvalich.kuva_slave}s 그것을 떨어 뜨릴 수 있습니다. Ordis가 그렇게 말할 수 있다면, 그러한 생물은 아카이브에서 장소를 단단히 가치가 있습니다. 블록 체인은 많은 보석을 먹는다, 그래서 더 많은 스릴 당신 농장, 더 나은. 드롭 보너스 사용 <em>Looting</em> 당신의 주요 손 무기에, 행운이 아닙니다."
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:forma"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "mod:tacz",
+            "cfg:kuva_lich.taczGunEnhanceEnable"
+          ],
+          "style": "info",
+          "title": "Reliquaries 또한 향상 총",
+          "text": "TACZ 총을 넣고 {item:kuvalich:lich_reliquary}은 Requiem Forge로 총의 기본 손상을 <t>{cfg:kuva_lich.taczGunEnhancePercent|pct}</t>로 올리십시오. [[tacz/tacz_enhance]]을 참조하십시오."
+        },
+        {
+          "type": "p",
+          "text": "<dim>이 섹션의 마지막 페이지에 드롭 비율은, \"눈썹에 수\".</dim>"
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "일반 Pitfalls",
+      "icon": "kuvalich:requiem_riddle",
+      "summary": "실수 새로운 선수가 가장",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "이 어려운 방법을 배울 필요가 없습니다, Tenno. 각 항목 이름은 <b>mistake</b> 먼저, 그 다음 실제로 사실입니다."
+        },
+        {
+          "type": "h",
+          "text": "광업 및 블록"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>× 광업 Requiem Ore 없이 enchantment</b>: 다이아몬드 Pickaxe를 가진 구획 당 대략 <t>150</t> s, 단지 <t>{cfg:kuva_lich.baseCardDropChance|pctv}</t>의 지불금 기회, 그리고 운은 아직도 더 낮게 만듭니다. enchantment로, 그것은 <t>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</t>에 구획 당 0.5 s에 관하여 입니다.",
+            "<b>실크 터치로 × 광업 ores</b>: Requiem Ore 또는 Experience Ore는 블록 자체가 아니라 아무것도 방울하지 않습니다.",
+            "<b>× 철 Pickaxe와 유틸리티 블록을 파괴</b>: 다섯 블록 모두 다이아몬드 곡괭이 이상으로 캐지 않으면 사라집니다. 레퀴엠 관문, 재련대와 Forge Requiem Destroyed없이 광산에 매우 느립니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "해독과 Lich"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>× 게이트가 카드를 먹는 생각</b> : 카드는 당신에 등록되어 있으며 모든 Requiem 게이트에서 언제든지 찍을 수 있습니다. 성공적인 해독 비용은 각 카드 1 내구성 (3 총); 실패는 아무것도 없습니다.",
+            "<b>× 순서</b>로 큐 슬롯을 복용: 임의 위치에 표시된 대답 카드 땅, 그래서 당신은 순서를 시험해야 합니다. A {item:kuvalich:requiem_riddle}는 당신에게 직접 주문합니다.",
+            "<b>× Lich</b>에 대한 세계를 검색 : Liches는 야생에서 산란하지 않습니다. 당신은 {lang:entity.kuvalich.kuva_larvling}을 끝내고, 그 분비가 채우면, 당신을 찾고 있습니다. 시간이 지남에 따라 [[start/tut_3_lich]]를 참조하십시오.",
+            {
+              "if": "cfg:kuva_lich.lichWildAllowed",
+              "text": "<b>× 목장 Liches에서 스파네 달걀 또는 commands</b>: Lich는 아무도에 속하고, 그것을 죽이는 것은 아무것도: 카드 체크 없음, 진행 없음, 방울 없음."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× Lich 방울 때 싸움을 생각</b>: 그 건강은 세 가지 세그먼트를 가지고, 한 번만 가져가서, 당신은 산책하고 Mercy 키를 누릅니다 (과태) <t>X</t>) 실행하기 위해, 세 번 모두. 만 실행할 수 있지만, 다른 사람이 그것을 끊을 수 있습니다. 당신이 내에서 실행하지 않는 경우 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> s, 그것은 세그먼트를 보충하고 백업을 얻을; 단지 후 <t>3</t> 행에 놓인 다운은 탈출을 하지 않습니다. 아무것도를 주고 잘못한 추측으로 계산하지 않습니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× 생각 당신은 Lich</b>에 죽는 타격을 착륙해야합니다 : 누구든지 그것을 착륙, 결과는 카드에 대해 검사되지만, 당신은 같은 세계와 <t>64</t> 블록 내에서 있어야합니다; 어떤 멀리과 아무것도 카운트."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× 카드만 획득한 것을 생각</b>: 실행은 안정적으로 주문을 확인하고 빈 슬롯은 잘못으로 계산되며, 한 개의 잘못된 안정은 탈출을하고 Lich 등급을 올리는 것을 허용합니다. 1. 조사로 uncertain 순서를 대우하십시오: 실패에, 채팅은 당신에게 믿을 수 있는 잘못되었는지 말합니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× 카드로 Lich를 죽이고있어서</b>: 슬롯 세 곳이 모두 차 있으면 처치할 때마다 판정합니다. 틀리면 리치의 랭크가 다음만큼 올라갑니다: 1. 의심의 여지없이 한 카드를 꺼내서 죽일 뿐이니"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<b>× 아래로 스릴 카운트를 생각</b> : 지방 타격은 스릴을 너무 아래로 가져 와서, 단지 해독 진행과 방울을 제공합니다. 아무도 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> s 내에서 실행하지 않으면, 그것은 멀리 퇴치하고 아무것도하지 않습니다. 당신의 애완 동물 또는 스톰에 의해 내려 놓은 것은 실행됩니다; 다른 모브, 화재 또는 라바에 의해 한 것은 플레이어가 최근에 히트하지 않는 한 누군가에 의해 수행 할 수 없습니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<b>× 애완 동물을 먹이는 또는 대환은 위협 Thralls</b>를 맑게 합니다: 스릴은 진전을 떨어뜨리고 당신이 스스로를 죽이는 유일한 조사를 떨어뜨립니다; 당신은 조사를 쏘는 화살."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>×는 혼자서 Larvling을 떠나</b>: 한 번 {lang:entity.kuvalich.kuva_larvling}은 결코 아프릴 수 없다, 그리고 단지 Mercy는 그것을 완료; 아무도 <t>{cfg:kuva_lich.larvlingDownedSeconds}</t> s 내에서 실행하지 않는 경우, 그것은 아무것도를 포기, 다음 하나는 전체가 기다립니다. 일단 그것이 내려지면, 그것을 실행하십시오."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× X 키가 제어에서 빨간색을 표시하기 때문에 깨어 났습니다.</b>: 밴라 크리에이티브의 \"Load Hotbar Activator\"와 일부 mods도 사용중인 X에 대한 Mercy 기본값은 빨간색입니다. 여전히 작동 : X는 실행 프롬프트가 표시됩니다 동안 Mercy만큼 계산합니다. 항상 한 시간의 나머지는."
+            },
+            "<b>× 이 둥근 대답을 예상하는 것은 over</b>를 나르기 위하여: 각 성공은 진도를 닦고 응답을 뒀습니다 당신의 Lich는 1로 돌아갑니다; 다음 둥근은 당신을 위해 오는 새로운 Lich와 더불어 신선한 구르고, 입니다.",
+            "<b>× Lich에 대한 공격을 Spamming</b>: 동일한 손상 유형의 각 히트는 +를 제공합니다5% 저항, 까지 30%. 더 많은 것은 내립니다 2 초, 각이 적고, 아래로 40%, 그리고 위에 단 하나의 어떤 부분 15% 그것의 최대 건강은 크게 감소됩니다. 혼합 손상 유형; 보기 [[enemies/lich_resistance]]. Lich 단면도 열쇠 (과태 <t>K</t>) 그것의 약점 및 저항을 보여줍니다.",
+            {
+              "if": "cfg:kuva_lich.increaseDamage>0",
+              "text": "<b>× Lich 등급을 생각하는 것은 단지 숫자</b>: 각 순위는 위협과 Liches +<t>{cfg:kuva_lich.increaseDamage|pct}</t>에서 손상을, 그래서 각 실패는 더 열심히 만듭니다. 폭포, 정규적인 mobs 및 다른 손상은 비범성이고, 성공적인 해독에 재시동합니다."
+            },
+            {
+              "if": "cfg:kuva_lich.reducedDamage>0",
+              "text": "<b>× Lich 등급을 생각하지 않는 것은 손상</b>를 만지지 않습니다. 각 등급은 스릴과 리 체스에 손상을줍니다 -<t>{cfg:kuva_lich.reducedDamage|pct}</t>, 99.9 %에서 캡핑 된 다른 대상은 비범합니다. 성공적인 해독에 재설정됩니다."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance>0",
+                "cfg:kuva_lich.maxConfiscatedItems>0"
+              ],
+              "text": "<b>× 귀중품을 바닥에 놓기</b>: 일단 Lich가 태어난, 당신이 픽업하는 모든 스택이 <t>{cfg:kuva_lich.confiscationChance|pctv}</t> 전체를 confiscated 할 수있는 기회, 최대 {cfg:kuva_lich.maxConfiscatedItems} 스택, 그리고 그것은 단지 당신이 그것을 밴크시 때. 당신이 첫 발에 드롭을 밝혀, 그래서 그들은 너무 걸릴 수 있습니다."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "기어 및 모드"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>× consecrating 전에 mods 설치</b>: 일반 무기는 먼저 consecrated되어야한다. {item:kuvalich:riven_sliver} 의 의 은 {item:kuvalich:requiem_evolve}. Kuva 무기는 계속됩니다.",
+            "<b>× Kuva 무기에 Forma 사용</b>: {item:kuvalich:forma}은 <em>non-Kuva</em> 무기를 침식하는 것에만 작동합니다. Kuva 무기는 융해를 통해 더 강하게 얻습니다.",
+            "<b>× 두 개의 Rivens on one item</b>: 각 항목은 1개의 Riven을 가지고, 그래서 당신의 Warframe mod loadout; 동일한 유형의 형태, 또는 그 충돌의 하나, 함께 설치할 수 없습니다.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "<b>× offhand 또는 armor mods</b>에서 전체 값을 예상: 주요 손보다 다른 슬롯은 자신의 비율에 적용; [[modules/multi_slot]] 참조."
+            },
+            "<b>× 포춘</b>: 모브 방울 사용 <em>Looting</em> 당신의 주요 무기에, 그리고 단지 {item:kuvalich:requiem_gem}는 Looting 보너스를 가져옵니다.",
+            "<b>×는 일찍 저수준 쿠바 무기</b>를 던졌습니다: 그들은 좋은 융합 물자를 만듭니다, 그러나 융해 <w>takes 물자의 성분을 무기</w>, 그래서 중간 구멍에서 그것을 두기 전에 그것의 성분을 검사합니다.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "<b>× 레벨을 가진 무기를 채우기 1 모드</b>: 레벨 1 은 1/{cfg:kuva_lich.moduleMaxLevel} 전체 값의. 지출 {item:kuvalich:endo} 핵심 모드 두세 개의 레벨부터 올리세요."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "server_settings",
+      "title": "글에서 번호",
+      "icon": "minecraft:comparator",
+      "summary": "모든 현재 값은 한 페이지에 있습니다",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "이 페이지는 주제로 현재 값을 나열합니다. 각 하나의 재생 방법에 대한, 일치하는 튜토리얼 챕터 또는 섹션을 참조하십시오."
+        },
+        {
+          "type": "h",
+          "text": "해독과 Lich"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "실행된 Thrall 당 해독 진행",
+                "{cfg:kuva_lich.minDecryptionProgress}-{cfg:kuva_lich.maxDecryptionProgress} 포인트"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "cells": [
+                "Thrall의 해독 진행",
+                "{cfg:kuva_lich.minDecryptionProgress}-{cfg:kuva_lich.maxDecryptionProgress} 포인트"
+              ]
+            },
+            [
+              "Lich의 해독 진행",
+              "{cfg:kuva_lich.masterPotionMultiplier|x} 스릴의"
+            ],
+            [
+              "단계 당 요구되는 점",
+              "{cfg:kuva_lich.firstStage} / {cfg:kuva_lich.secondStage} / {cfg:kuva_lich.thirdStage}"
+            ],
+            [
+              "Kuva Larvling은 얼마나 자주 온다",
+              "모든 {cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes} 분 온라인"
+            ],
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "얼마나 아래로 Larvling 실행을 기다립니다",
+                "{cfg:kuva_lich.larvlingDownedSeconds} s"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadEnabled",
+              "cells": [
+                "자주 스릴 스쿼드가 오는 방법",
+                "매 {cfg:kuva_lich.thrallSquadIntervalMinSeconds}-{cfg:kuva_lich.thrallSquadIntervalMaxSeconds} s, {cfg:kuva_lich.thrallSquadSizeMin}-{cfg:kuva_lich.thrallSquadSizeMax}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadEnabled",
+              "cells": [
+                "당신 주위에 가장 큰 Thralls",
+                "{cfg:kuva_lich.thrallSquadMaxNearby} 내 계정 {cfg:kuva_lich.thrallSquadRadius} 블록"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+              "cells": [
+                "Thrall의 진행은 Lich 소유자와 공유됩니다",
+                "{cfg:kuva_lich.thrallProgressShareRange} 블록"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichShieldRatio>0",
+              "cells": [
+                "Lich 방패",
+                "최대 건강 × {cfg:kuva_lich.lichShieldRatio}; 초당 {cfg:kuva_lich.lichShieldDelaySeconds} s unhit, {cfg:kuva_lich.lichShieldRegenPercent|pctv} 후에 재충전하십시오"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "적의 적이 Mercy를 기다립니다",
+                "{cfg:kuva_lich.mercyDownedSeconds} s"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "당신은 어떻게 Mercy에 있어야",
+                "{cfg:kuva_lich.mercyReach} 구획 안에"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichRageOnlineMinutes>0",
+              "cells": [
+                "Lich rage filled 로 시간 혼자",
+                "{cfg:kuva_lich.lichRageOnlineMinutes} 분 온라인"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichCooldownMinutes>0",
+              "cells": [
+                "적어도 만나기 전에 다시 온다",
+                "{cfg:kuva_lich.lichCooldownMinutes} 분"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.increaseDamage>0",
+              "cells": [
+                "Lich 등급 당첨자 : Kuva 적에게 타격을 입은 적",
+                "+{cfg:kuva_lich.increaseDamage|pct}, 스릴과 체스에서만"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.reducedDamage>0",
+              "cells": [
+                "Lich 등급 당첨자 : 당신은 쿠바 적을 타격",
+                "-{cfg:kuva_lich.reducedDamage|pct}, 99.9 %에 캡핑"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "Kuva 적 손상의 성장",
+                "초당 +{cfg:kuva_lich.battleBoost|pct}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance>0",
+                "cfg:kuva_lich.maxConfiscatedItems>0"
+              ],
+              "cells": [
+                "픽업은 confiscated입니다 (당신은 Lich를 가지고)",
+                "{cfg:kuva_lich.confiscationChance|pctv}, 둥근 당 최대 {cfg:kuva_lich.maxConfiscatedItems} 더미에"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "새로운 Lich는 Ephemera를 운반합니다",
+                "{cfg:kuva_lich.lichEphemeraChance|pct}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "변환 또는 Vanquish를 선택하는 시간",
+                "{cfg:kuva_lich.convertChoiceSeconds} s"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "아군 명단 정원",
+                "{cfg:kuva_lich.allyRosterSize}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "아군 지원",
+                "{cfg:kuva_lich.allyTriggerHealthRatio|pct} 건강의 밑에, {cfg:kuva_lich.allyAssistChance|pct} 기회"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "가장 긴 ally stay",
+                "{cfg:kuva_lich.allyMaxStaySeconds} s"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled",
+                "cfg:kuva_lich.allyCooldownMinutes>0"
+              ],
+              "cells": [
+                "방문 후 Ally cooldown",
+                "{cfg:kuva_lich.allyCooldownMinutes} 분"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "해독 보상"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{item:kuvalich:kuva}",
+              "{cfg:kuva_lich.masterKuvaMinAmount}-{cfg:kuva_lich.masterKuvaMaxAmount}"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "{cfg:kuva_lich.masterRivenSliverMinAmount}-{cfg:kuva_lich.masterRivenSliverMaxAmount}"
+            ],
+            [
+              "고층 모드가 전적이다",
+              "{cfg:kuva_lich.masterPrimeModuleChance|pctv} (그렇게 찢어짐)"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum} 기회",
+                "{cfg:kuva_lich.requiemUltimatumDropChance|pctv}"
+              ]
+            },
+            [
+              "Kuva 무기 수준 범위",
+              "{cfg:kuva_lich.baseMinimumLevel}-{cfg:kuva_lich.baseMaximumLevel}에서 시작; 각 성공은 동일한 {cfg:kuva_lich.minimumLevelCapIncrease}-{cfg:kuva_lich.maximumLevelCapIncrease} 수준을 두 끝 모두에 추가합니다; {cfg:kuva_lich.minimumLevel}의 최소 모자, 최대 {cfg:kuva_lich.maximumLevel}"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "팟캐스트"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Requiem Ore payout 와 Requiem 파괴",
+              "{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}"
+            ],
+            [
+              "마법 부여가 없을 때의 보상",
+              "{cfg:kuva_lich.baseCardDropChance|pctv}, Fortune Level 당 -{cfg:kuva_lich.fortuneReductionPerLevel|pctv}, 적어도 {cfg:kuva_lich.minCardDropChance|pctv}"
+            ],
+            [
+              "Ore / Thralls (Bronze / Silver / Gold)에서 모드 드롭",
+              "{cfg:kuva_lich.commonModuleDropChance|pctv} / {cfg:kuva_lich.uncommonModuleDropChance|pctv} / {cfg:kuva_lich.rareModuleDropChance|pctv}"
+            ],
+            [
+              "떨어졌다 mod는 무기 mod이다",
+              "{cfg:kuva_lich.moduleWeaponRatio|pctv} ( 나머지는 Warframe mods입니다)"
+            ],
+            [
+              "{item:kuvalich:requiem_gem} 서 스",
+              "{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv} + {cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv} 로칭 레벨 당"
+            ],
+            [
+              "{item:kuvalich:kuva} 서 스",
+              "{cfg:kuva_lich.slaveKuvaDropChance|pctv}, {cfg:kuva_lich.slaveKuvaMinAmount}-{cfg:kuva_lich.slaveKuvaMaxAmount} 매번"
+            ],
+            [
+              "{item:kuvalich:riven_sliver} 서 스",
+              "{cfg:kuva_lich.slaveRivenSliverDropChance|pctv}, 1 각 시간"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.enableModuleLevelSystem",
+                "cfg:kuva_lich.endoDropChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:endo}은 무기로 죽는다",
+                "{cfg:kuva_lich.endoDropChance|pctv}, {cfg:kuva_lich.endoDropMinAmount}-{cfg:kuva_lich.endoDropMaxAmount} 매번"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "모드 및 기어"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Mod stat 멀티 플라이어 (일반 / 키)",
+              "{cfg:kuva_lich.moduleAttributeMultiplier|x} / {cfg:kuva_lich.keyAttributeMultiplier|x}"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "Mod 최대 레벨",
+                "{cfg:kuva_lich.moduleMaxLevel}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "마지막 레벨 업을위한 Endo",
+                "{cfg:kuva_lich.endoLastLevelCost} (프라임/리벤, 금/은/동반을 위해 할인되는 가격)"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "모드 레벨",
+                "아무도; 각 mod는 힘에 있습니다"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableOffhandModule",
+              "cells": [
+                "오프핸드의 모드",
+                "{cfg:kuva_lich.offhandEffectMultiplier|pctv} 주요 손에 lent"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableHelmetModule",
+              "cells": [
+                "헬멧에 대한 모드",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} 주요 손에 lent"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableChestplateModule",
+              "cells": [
+                "가슴 판에 모드",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} 주요 손에 lent"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableLeggingsModule",
+              "cells": [
+                "레깅스에 대한 모드",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} 주요 손에 lent"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableBootsModule",
+              "cells": [
+                "부츠에 모드",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} 주요 손에 lent"
+              ]
+            },
+            {
+              "if": [
+                "mod:curios",
+                "cfg:kuva_lich.enableCuriosModule"
+              ],
+              "cells": [
+                "trinket 슬롯의 모드",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv} 주요 손에 lent"
+              ]
+            },
+            [
+              "Kuva 무기 융합",
+              "수평 +{cfg:kuva_lich.upgradeMultiplier|pct} (둥근), 최대 레벨 {cfg:kuva_lich.upgradeLimit}"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.formaLockEnabled",
+                "cfg:kuva_lich.formaLockChance>0"
+              ],
+              "cells": [
+                "Forma 자물쇠 기회",
+                "reroll 당 {cfg:kuva_lich.formaLockChance|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:modules.disabledModuleTypes",
+              "cells": [
+                "Mod 유형 공개되지 않음",
+                "{cfg:modules.disabledModuleTypes|count}, 참조 [[modules/module_limits]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "기타"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "스택 당 스택 감퇴 (weapon / Warframe)",
+              "{cfg:kuva_lich.weaponStackDecayTicks|sec} / {cfg:kuva_lich.warframeStackDecayTicks|sec}"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "보호막 상한 배율",
+                "{cfg:kuva_lich.shieldCapMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:ore_gen.requiemOreVeinCount",
+              "cells": [
+                "{item:kuvalich:requiem_ore}",
+                "펑크 당 {cfg:ore_gen.requiemOreVeinCount}의 정맥, {cfg:ore_gen.requiemOreVeinSize}까지 구획 각각, Y {cfg:ore_gen.requiemOreMinHeight}에서 {cfg:ore_gen.requiemOreMaxHeight}"
+              ]
+            },
+            {
+              "if": "cfg:ore_gen.experienceOreVeinCount",
+              "cells": [
+                "{item:kuvalich:experience_ore}",
+                "펑크 당 {cfg:ore_gen.experienceOreVeinCount}의 정맥, {cfg:ore_gen.experienceOreVeinSize}까지 구획 각각, Y {cfg:ore_gen.experienceOreMinHeight}에서 {cfg:ore_gen.experienceOreMaxHeight}"
+              ]
+            },
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.taczGunEnhanceEnable"
+              ],
+              "cells": [
+                "향상 당 Lich 증진",
+                "기본 손상 +{cfg:kuva_lich.taczGunEnhancePercent|pct}"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
