@@ -1,0 +1,2686 @@
+{
+  "id": "start",
+  "order": 10,
+  "title": "Premiers pas",
+  "subtitle": "Du premier minerai à la fin du jeu",
+  "icon": "kuvalich:kuvalich_guide",
+  "entries": [
+    {
+      "id": "overview",
+      "title": "Présentation du mod",
+      "icon": "kuvalich:kuva",
+      "summary": "Le mod en un coup d’œil",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Vous voilà réveillé, Tenno. Le Kuva s’est infiltré dans ces terres. Lisez ce rapport avant de partir."
+        },
+        {
+          "type": "p",
+          "text": "Votre carrière est le patron {lang:entity.kuvalich.kuva_master}. Ce n'est pas une bête errante: chaque chasseur n'a qu'un seul, avec un nom et un rang propre, et tandis que d'autres peuvent vous aider à la combattre, seule votre réponse compte contre elle. La faire tomber n'est pas suffisant, Tenno. Résolvez le puzzle qui vous appartient en premier; seulement alors la chasse réussit. <hl>Kuva Lich</hl> est un mod de combat et de progression modelé sur Warframe. Vous la mine et fermez votre chemin vers la réponse, et une chasse réussie apporte des armes puissantes et des cartes de mise à niveau."
+        },
+        {
+          "type": "p",
+          "text": "Ces cartes de mise à niveau sont appelées <t>mods</t>, et ils ne sont pas difficiles: épées et arcs de vanille, armes d'autres mods, <em>toute arme</em> les prend."
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_master",
+          "height": 72
+        },
+        {
+          "type": "h",
+          "text": "Comment une ronde joue"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>Mine</em>: break {item:kuvalich:requiem_ore} avec une pioche {lang:enchantment.kuvalich.requiem_destroyed} pour collecter des cartes Requiem et des matériaux.",
+            "<em>Nemesis</em>: tandis que vous n'avez pas de Lich, un {lang:entity.kuvalich.kuva_larvling} se lève près de vous si souvent; terminez-le et votre Lich est né. Une fois sa rage est pleine, il vient à votre recherche sur son propre.",
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<em>Farm</em>: une fois que votre Lich est né, {lang:entity.kuvalich.kuva_slave}s viennent à vous dans les équipes; les abattre et les exécuter pour <t>decryption progrès</t>, qui vient en trois étapes; chaque étape complète révèle une carte de réponse."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<em>Farm</em>: une fois que votre Lich est né, {lang:entity.kuvalich.kuva_slave}s viennent à vous dans les équipes; tuez-les pour <t>decryption progrès</t>, qui vient en trois étapes; chaque étape complète révèle une carte de réponse."
+            },
+            "<em>Fixez les cartes</em>: placez trois cartes Requiem dans la {item:kuvalich:requiem_gate} dans l'ordre que vous pensez être juste.",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Confront</em>: sa santé a trois segments et elle descend chaque fois qu'un vide; entrer et l'exécuter avec <t>{lang:key.kuvalich.mercy}</t>, les 1ère, 2ème et 3ème fois en vérifiant les premières 1, 2 et 3 cartes. Droite toutes les trois fois signifie <g>décryptage réussit</g>; un mauvais poignard lui permet de se libérer et de fuir, votre <b>Lich grade monte à 1</b>, et vous essayez un autre ordre."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Confront</em>: votre commande de carte est cochée sur place lorsque vous tuez un {lang:entity.kuvalich.kuva_master}. Le bon ordre signifie <g>décryptage succède</g>; un mauvais élève votre <b>Lich rang par 1</b>, et vous essayez un autre ordre."
+            },
+            "<em>Upgrade</em> : utilisez les armes, les mods et les matériaux Kuva que vous gagnez pour consacrer des engins, installer des mods et fusionner des armes aux blocs utilitaires.",
+            "<em>Suivant round</em>: après un succès la réponse est roulée à nouveau, votre prochain Lich est né quand vous terminez un autre Kuva Larvling, et les armes Kuva que vous obtenez à partir de là sont de niveau plus élevé."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "La voie du Tutoriel"
+        },
+        {
+          "type": "p",
+          "text": "Ne sautez pas devant. A partir de la page suivante, cette section est un tutoriel complet. Appuyez sur -Suivant à la fin de chaque page et il couvre chaque fonctionnalité dans l'ordre où vous la rencontrez en jeu."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Page",
+            "Ce que tu apprends"
+          ],
+          "widths": [
+            4,
+            5
+          ],
+          "rows": [
+            [
+              "[[start/glossary]]",
+              "Cherche des termes inconnus ici"
+            ],
+            [
+              "[[start/first_steps]]",
+              "Enchantez un pioche, le mien Requiem Ore"
+            ],
+            [
+              "[[start/tut_2_thralls]]",
+              "Farm Thralls, construire des progrès de déchiffrement"
+            ],
+            [
+              "[[start/tut_3_lich]]",
+              "Définir la réponse, confronter le Lich"
+            ],
+            [
+              "[[start/tut_4_rewards]]",
+              "Récompenses, votre arme Kuva, blocs d'utilité"
+            ],
+            [
+              "[[start/tut_5_modules]]",
+              "Installer et mettre en niveau les mods"
+            ],
+            [
+              "[[start/tut_6_consecrate]]",
+              "Laisser les armes ordinaires prendre des mods"
+            ],
+            [
+              "[[start/tut_7_warframe]]",
+              "Installez des mods sur vous-même"
+            ],
+            [
+              "[[start/tut_8_combat]]",
+              "Critiques, éléments, cumuls par élimination et fléaux de faction"
+            ],
+            {
+              "if": "mod:tacz",
+              "cells": [
+                "[[start/tut_guns]]",
+                "Mettre des mods sur les pistolets TACZ"
+              ]
+            },
+            [
+              "[[start/tut_9_endgame]]",
+              "Objectifs à long terme, ronde après ronde"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Après le tutoriel sont venus trois pages de référence rapide, [[start/materials]], [[start/faq]] et les nombres à un coup d'oeil. Les autres sections couvrent chaque système dans son intégralité, et chaque chapitre les relie à la fin."
+        },
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "Opérateur, les archives du navire sont en ordre, jusqu'à la dernière virgule. Ordis est le plus <x>hon-- IRRITATED--</x> honoré de servir."
+        }
+      ]
+    },
+    {
+      "id": "glossary",
+      "title": "Glossaire",
+      "icon": "minecraft:name_tag",
+      "summary": "Terme inconnu? Vérifiez d'abord ici",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "De nombreux termes dans ce livre viennent de Warframe, et vous n'avez pas besoin d'avoir joué. Les tableaux ci-dessous expliquent en une ligne ce que chaque terme signifie ici; cliquez sur -Plus pour la page complète."
+        },
+        {
+          "type": "h",
+          "text": "Ennemis & Déchiffrement"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Durée",
+            "Ce que ça veut dire ici",
+            "Voir"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "{lang:entity.kuvalich.kuva_master}",
+              "Le patron, appelé le <t>Lich</t> pour court. Chaque chasseur obtient un de ses propres, avec un nom et un rang; terminer avec la bonne carte de commande pour une grande récompense",
+              "[[enemies/kuva_master|Plus]]"
+            ],
+            [
+              "{lang:entity.kuvalich.kuva_larvling}",
+              "Un Lich à naître qui se présente alors que vous n'en avez pas ; terminez-le et votre Lich naît",
+              "[[enemies/kuva_larvling|Plus]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:entity.kuvalich.kuva_slave}",
+                "Une foule Kuva commune qui vient sur vous dans les équipes une fois votre Lich est né, appelé le <t>Thrall</t> pour court; abattre et l'exécuter pour le déchiffrement de progrès",
+                "[[enemies/kuva_slave|Plus]]"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "cells": [
+                "{lang:entity.kuvalich.kuva_slave}",
+                "Une foule Kuva commune qui vient sur vous dans les équipes une fois votre Lich est né, appelé le <t>Thrall</t> pour court; tuer pour le déchiffrement progrès",
+                "[[enemies/kuva_slave|Plus]]"
+              ]
+            },
+            [
+              "Les ennemis de Kuva",
+              "Larvlings, Thralls et Liches ensemble",
+              "[[enemies|Plus]]"
+            ],
+            [
+              "Cartes de Requiem",
+              "8 sortes de cartes; trois d'entre elles dans un ordre fixe font la réponse que vous devez trouver",
+              "[[requiem/requiem_cards|Plus]]"
+            ],
+            [
+              "Progrès réalisés en matière de déchiffrement",
+              "Points que vous gagnez de Thralls et de votre propre Lich ; chaque étape complète révèle une carte de réponse",
+              "[[requiem/decryption|Plus]]"
+            ],
+            [
+              "{item:kuvalich:requiem_gate}",
+              "Le bloc où vous placez vos trois cartes réponses",
+              "[[requiem/requiem_gate|Plus]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Réussite/échec du déchiffrement",
+                "Lorsque vous exécutez un Lich, ses coups de couteau vérifient vos cartes une position à la fois; juste à travers les trois exécutions est un succès, un mauvais coup est un échec",
+                "[[requiem/requiem_gate|Plus]]"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Réussite/échec du déchiffrement",
+                "Lorsque vous tuez un Lich avec trois cartes, la réponse est cochée; les trois dans le bon ordre est un succès, tout le reste un échec",
+                "[[requiem/requiem_gate|Plus]]"
+              ]
+            },
+            [
+              "Lich grade",
+              "Commence à 1 et augmente de 1 avec chaque échec; il commence à nouveau après un déchiffrement réussi",
+              "[[enemies/kuva_escalation|Plus]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:key.kuvalich.mercy}",
+                "Les Liches, serviteurs et Larvlings tombent à terre avant de mourir. Approchez et appuyez sur la touche de Miséricorde pour les achever.",
+                "[[start/tut_3_lich|Plus]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "!cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:key.kuvalich.mercy}",
+                "Liches et Larvlings descendent au lieu de mourir; entrez et appuyez sur une clé pour les exécuter",
+                "[[start/tut_3_lich|Plus]]"
+              ]
+            },
+            [
+              "Rage",
+              "La rage de ton Lich ; quand il est plein, le Lich vient te chercher",
+              "[[start/tut_3_lich|Plus]]"
+            ],
+            [
+              "{lang:key.kuvalich.lich_archive}",
+              "Le panneau que vous ouvrez du {lang:block.kuvalich.requiem_gate}: le nom de votre Lich, le rang, la rage et vos 5 derniers jugements",
+              "[[requiem/lich_archive|Plus]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "Convertir",
+                "En laissant un Lich à la fin : pas d'arme ni de récompenses, mais il rejoint votre liste d'alliés",
+                "[[enemies/lich_convert|Plus]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "Alliés",
+                "Un Lich converti qui vient pour aider quand vous êtes en difficulté",
+                "[[enemies/lich_allies|Plus]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "!cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "Alliés",
+                "Un Lich converti, conservé dans votre liste d'alliés",
+                "[[enemies/lich_allies|Plus]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Équipement et mods"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Durée",
+            "Ce que ça veut dire ici",
+            "Voir"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "Armes Kuva",
+              "Armes uniques, 13 types en tout, qui tombent sur un déchiffrement réussi. Chacun a un élément intégré et prend des mods immédiatement",
+              "[[weapons/kuva_weapons|Plus]]"
+            ],
+            [
+              "Niveau d'armes",
+              "La force d'une arme de Kuva; elle déclenche l'attaque, la vitesse d'attaque et les passifs",
+              "[[weapons/weapon_level|Plus]]"
+            ],
+            [
+              "Mods",
+              "Cartes de mise à niveau swappable avec quelques bonus chacun. Installer ne coûte rien et vous pouvez les supprimer à tout moment",
+              "[[modules/module_overview|Plus]]"
+            ],
+            [
+              "Statistiques",
+              "Un bonus sur un mod, comme - -120% {lang:kuvaweapon.item_attribute_type.meleeDamage}”",
+              "[[reference|Plus]]"
+            ],
+            [
+              "Non révélé",
+              "Un mod fraîchement abandonné ne montre pas de statistiques ; faites un clic droit dans votre main principale pour le transformer en mod spécifique",
+              "[[modules/module_overview|Plus]]"
+            ],
+            [
+              "Rareté",
+              "Mods viennent en cinq niveaux: Bronze, Argent, Or, Prime, Riven",
+              "[[modules/module_rarity|Plus]]"
+            ],
+            [
+              "Première",
+              "Le quatrième niveau : versions plus fortes des mods ordinaires, a chuté seulement sur un déchiffrement réussi",
+              "[[modules/module_rarity|Plus]]"
+            ],
+            [
+              "Modalités éprouvées",
+              "Le cinquième niveau. Stats entièrement aléatoires que vous pouvez reroller avec Kuva",
+              "[[modules/riven_module|Plus]]"
+            ],
+            [
+              "Consacrez",
+              "Utilisez un {item:kuvalich:riven_sliver} pour donner à un élément ordinaire un panneau de statistiques, de sorte qu'il peut prendre mods",
+              "[[weapons/requiem_evolve|Plus]]"
+            ],
+            [
+              "Groupe",
+              "Les quatre statistiques de base d'un objet consacré: dommages, chance de crite, dommage de crite, chance de statut",
+              "[[weapons/weapon_panel|Plus]]"
+            ],
+            [
+              "{item:kuvalich:forma}",
+              "Reroule un panneau d'arme ordinaire",
+              "[[weapons/forma|Plus]]"
+            ],
+            [
+              "Fusion",
+              "Fusionner deux armes Kuva en une seule pour augmenter le niveau et changer l'élément",
+              "[[weapons/requiem_evolve|Plus]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "{item:kuvalich:endo}",
+                "Le matériau pour le nivellement des mods",
+                "[[modules/module_level|Plus]]"
+              ]
+            },
+            [
+              "Arsenal",
+              "Mod workbenches: l'Arsenal d'Arme pour les armes, l'Arsenel de Warframe pour vous-même",
+              "[[weapons/weapon_table|Plus]]"
+            ],
+            [
+              "Warframe",
+              "Vous-même ; les mods Warframe sont installés sur vous et toujours actifs",
+              "[[warframe/warframe_module|Plus]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "Bouclier",
+                "Des cœurs jaunes de Warframe mods; des coups les prennent en premier, et ils se rechargent sur leur propre",
+                "[[warframe/shield|Plus]]"
+              ]
+            },
+            [
+              "Ephemera",
+              "Un effet de lumière cosmétique d'un Lich, montré une fois dans la Fente Ephémère; pas de statistiques",
+              "[[warframe/ephemera|Plus]]"
+            ],
+            [
+              "En attente",
+              "Où les récompenses attendent avant d'être ajoutées à votre inventaire",
+              "[[requiem/pending_items|Plus]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Combat"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Durée",
+            "Ce que ça veut dire ici",
+            "Voir"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "Éléments",
+              "Dégâts supplémentaires ajoutés à vos attaques, tels que {lang:kuvaweapon.type.fire} ou {lang:kuvaweapon.type.ice}",
+              "[[combat/elements|Plus]]"
+            ],
+            [
+              "État",
+              "Une chance sur frappé d'appliquer l'effet de statut d'un élément à la cible",
+              "[[combat/element_status|Plus]]"
+            ],
+            [
+              "Critères",
+              "Une chance d'infliger des dégâts multipliés; au-delà de 100% de chance, les crites montent à un niveau",
+              "[[combat/crit|Plus]]"
+            ],
+            [
+              "Fléau de faction",
+              "Dégâts supplémentaires contre un type de foule, comme les morts-vivants",
+              "[[combat/bane|Plus]]"
+            ],
+            [
+              "Cumuls par élimination",
+              "Bonus temporaires qui grandissent d'une pile par tueur",
+              "[[combat/kill_stack|Plus]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Matériaux et blocs"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Durée",
+            "Ce que ça veut dire ici",
+            "Voir"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva}",
+              "Principalement pour le rerolling Riven mods; aussi l'artisanat de l'Arsenal d'arme",
+              "[[start/materials|Plus]]"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "Le matériel pour la consécration; aussi l'artisanat de l'Arsenal Warframe",
+              "[[start/materials|Plus]]"
+            ],
+            [
+              "{item:kuvalich:requiem_gem}",
+              "Droppé seulement par Thralls; l'ingrédient principal des blocs utilitaires",
+              "[[requiem/requiem_items|Plus]]"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1 par déchiffrement réussi; requis pour les blocs avancés",
+              "[[requiem/requiem_items|Plus]]"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "Trois en un bloc : 3 cartes dans 1, 3 mods dans 1; il démonte également les mods",
+              "[[weapons/requiem_recast|Plus]]"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "Le bloc de mise à niveau du noyau: consécration, fusion, Forma et Riven rerolles tous se produisent ici",
+              "[[weapons/requiem_evolve|Plus]]"
+            ],
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.taczGunEnhanceEnable"
+              ],
+              "cells": [
+                "Amélioration de lich",
+                "Relever définitivement les dégâts d'un pistolet TACZ avec un reliquaire Lich",
+                "[[tacz/tacz_enhance|Plus]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Le mot \"Lich\" signifie d'abord un sorcier mort-vivant qui revient de la mort. Kuva Liches dans le système d'origine retourne de la même manière: exécutez un Kuva Larvling, Opérateur, et il se lève à nouveau comme un némésis qui vous appartient seul. Ordis n'a jamais pris soin de choses qui refusent de rester exécutées."
+        }
+      ]
+    },
+    {
+      "id": "first_steps",
+      "title": "Ch. 1 · Requiem minier Ore",
+      "icon": "kuvalich:requiem_ore",
+      "summary": "Enchantez un pioche, mon premier minerai",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Le Lich peut attendre. Résoudre votre puzzle prend des cartes Requiem, et celles-ci sont enterrées sous terre."
+        },
+        {
+          "type": "p",
+          "text": "<em>Objectif</em>: prenez un pic avec {lang:enchantment.kuvalich.requiem_destroyed} et le mien votre premier {item:kuvalich:requiem_ore}. Attendez-vous à ce que cela prenne du temps, Tenno."
+        },
+        {
+          "type": "h",
+          "text": "Ordonnances"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>Obtenez l'enchantement</em>: c'est la partie dure. {lang:enchantment.kuvalich.requiem_destroyed} est très rare et se montre seulement près du haut de la table enchanteur. Bibliothécaires villageois peuvent vendre le livre ainsi; appliquer à votre pioche à une enclume.",
+            "<em>Choisir un pioche</em>: les mines de diamants ou de netherite sont les plus rapides, et Fortune ne fait aucune différence. <w>N'utilisez pas Silk Touch</w>; avec elle le minerai ne tombe rien.",
+            {
+              "if": "cfg:ore_gen.requiemOreVeinCount",
+              "text": "<em>Trouver le minerai</em>: recherche entre Y <t>{cfg:ore_gen.requiemOreMinHeight}</t> et <t>{cfg:ore_gen.requiemOreMaxHeight}</t>. {item:kuvalich:requiem_ore} est assis dans la pierre et l'ardoise, le plus épais au milieu de cette bande, et jamais dans la Nether ou la Fin."
+            },
+            "<em>Dig</em>: avec l'enchantement, un bloc se brise dans environ <t>0.5</t> s. Chaque bloc a une chance <t>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</t> de payer, et un paiement tombe tout dans le tableau ci-dessous à la fois."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Récompenses"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Par paiement",
+            "Montant",
+            "Plus tard utilisé pour"
+          ],
+          "widths": [
+            4,
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "Carte Requiem",
+              "1, l'un des 8 au hasard",
+              "Réponses au déchiffrement (Ch. 3)"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "1",
+              "Consécration (Ch. 6)"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "2-4",
+              "Arsenal d'armes, Rivés se reroule"
+            ],
+            [
+              "Mod",
+              "Parfois 1",
+              "Mise à niveau des engins (Ch. 5)"
+            ]
+          ]
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:khra",
+            "kuvalich:jahu",
+            "kuvalich:fass",
+            "kuvalich:lohk",
+            "kuvalich:netra",
+            "kuvalich:vome",
+            "kuvalich:xata",
+            "kuvalich:ris"
+          ],
+          "caption": "Les 8 cartes Requiem"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:ore_gen.experienceOreVeinCount",
+            "cfg:kuva_lich.enableModuleLevelSystem"
+          ],
+          "text": "Ne passez pas {item:kuvalich:experience_ore}. Un pioche de pierre est suffisant; il baisse l'expérience et a une chance de 50 % de {item:kuvalich:endo}, qui se situe en niveaux mods dans le Ch. 5."
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:ore_gen.experienceOreVeinCount",
+            "!cfg:kuva_lich.enableModuleLevelSystem"
+          ],
+          "text": "Ne laissez pas passer {item:kuvalich:experience_ore}. Un pioche de pierre est suffisant, et il laisse tomber l'expérience."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Deux pièges",
+          "text": "① Sans cet enchantement, le minage reste possible mais lent. Il faut environ <t>2.5</t> minutes par bloc avec diamant, une chance de paiement de seulement <t>{cfg:kuva_lich.baseCardDropChance|pctv}</t>Et Fortune le pousse <w>inférieur</w>. ② Le bloc de minerai lui-même ne tombe jamais. Seul le tirage de butin fournit des cartes et des matériaux. L’expérience est calculée séparément, <t>50-100</t> pour le casser avec un pioche diamant ou mieux, fois <g>{cfg:kuva_lich.expMultiplier|x}</g> avec Requiem Détruyed."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Autres comptes rendus",
+          "text": "[[world/requiem_ore]] · [[world/enchantments]] · [[world/experience_ore]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_2_thralls",
+      "title": "Ch. 2 · Thralls & Déchiffrement",
+      "icon": "kuvalich:requiem_gem",
+      "summary": "Réveillez votre Lich, puis révèlez des cartes de Thralls",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Tenno, chaque Lich Thrall que tu trouves, tu finis."
+        },
+        {
+          "type": "p",
+          "text": "<em>Objectif</em>: d'abord terminer un {lang:entity.kuvalich.kuva_larvling} donc votre Lich est né; puis construire <t>decryption progres</t> des {lang:entity.kuvalich.kuva_slave} qui viennent pour vous et révéler des cartes de réponse, recueillant {item:kuvalich:requiem_gem}s sur le chemin de la construction d'un {item:kuvalich:requiem_gate}."
+        },
+        {
+          "type": "p",
+          "text": "La réponse appartient à vous seul, Tenno. Tout le monde a un puzzle de leur propre, et sa réponse est 3 cartes Requiem dans un ordre fixe. Plus vous construisez de progrès, plus vous voyez de cartes réponses."
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_slave",
+          "height": 72
+        },
+        {
+          "type": "h",
+          "text": "Ordonnances"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Attendez pour un Larvling</em>: tandis que vous n'avez pas de Lich, un {lang:entity.kuvalich.kuva_larvling} vous trouve toutes les <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> minutes en ligne, avec un avis de lecture -{lang:message.kuvalich.larvling.appeared}. Cognez-le: l'arme qu'il révèle, niveau et élément inclus, est celui que votre futur Lich portera. Entrez et appuyez sur la touche <t>{lang:key.kuvalich.mercy}</t> pour l'exécuter, et votre Lich est né. Une fois qu'il est descendu rien ne peut lui faire de mal, alors <b>exécutez-le rapidement</b>: quand son minuteur s'épuise il se dissout; voir [[enemies/kuva_larvling]]."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Attendez pour un Larvling</em>: tandis que vous n'avez pas de Lich, un {lang:entity.kuvalich.kuva_larvling} vous trouve toutes les <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> minutes en ligne, avec un avis de lecture de {lang:message.kuvalich.larvling.appeared}. Tuez-le vous-même, et votre Lich est né, portant l'arme réglée quand il est apparu; voir [[enemies/kuva_larvling]]."
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadEnabled",
+              "text": "<em>Attendez pour Thralls</em>: une fois que votre Lich est né, une petite équipe de {lang:entity.kuvalich.kuva_slave}s vous charge de hors de vue tous les <t>{cfg:kuva_lich.thrallSquadIntervalMinSeconds}-{cfg:kuva_lich.thrallSquadIntervalMaxSeconds}</t> s, donc il n'y a pas besoin de les chasser."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<em>Vers le bas, puis exécuter</em>: un coup mortel frappe un Thrall, et il attend jusqu'à <t>{cfg:kuva_lich.mercyDownedSeconds}</t> S. Entrez <t>{cfg:kuva_lich.mercyReach}</t> bloc et regarde-le; quand{lang:kuvalich.mercy.prompt.thrall}» apparaît, appuyez sur <t>{lang:key.kuvalich.mercy}</t> clé (par défaut) <t>X</t>). Seule une exécution terminée donne <t>{cfg:kuva_lich.minDecryptionProgress}</t>-<t>{cfg:kuva_lich.maxDecryptionProgress}</t> déchiffrement des progrès et baisses."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<em>Taillez-les vous-même</em>: chacun donne <t>{cfg:kuva_lich.minDecryptionProgress}</t>-<t>{cfg:kuva_lich.maxDecryptionProgress}</t> déchiffrement progrès. <w>Le dernier coup doit être le vôtre</w>; melee et flèches comptent les deux."
+            },
+            "<em>Regardez le progrès</em>: chaque fois que vous progressez, un cristal Kuva s'allume près du haut de l'écran; son contour et le liquide se lèvent ensemble pour montrer jusqu'où cette étape est venue. Sous elle se lit {lang:kuvalich.hud.murmur.label}, et les trois petits diamants à côté de qui montrent combien de cartes sont révélées.",
+            "<em>Construisez un Requiem Gate</em>: créez-le à partir de {item:kuvalich:requiem_gem} ×5 et de la recette Obsidian ×4, ci-dessous. Faites un clic droit pour vérifier vos progrès et les cartes révélées.",
+            "<em>Tirer trois étapes</em>: atteindre <t>{cfg:kuva_lich.firstStage}</t>, <t>{cfg:kuva_lich.secondStage}</t> et <t>{cfg:kuva_lich.thirdStage}</t> points à tour de rôle; chaque étape révèle une carte de réponse."
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_gate"
+        },
+        {
+          "type": "h",
+          "text": "Récompenses"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>Cartes de réponse</em>: les cartes révélées apparaissent comme des symboles dans le triangle au milieu de la Porte, et les trois places de commerce de temps en temps. <w>Lequel des endroits où une carte est assise ne dit rien sur l'ordre</w>.",
+            "<em>{item:kuvalich:requiem_gem}</em>: seulement Thralls la dépose, à <t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t> plus <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t> par niveau de <t>Looting</t> sur votre arme main. Les blocs plus tard prendre beaucoup d'entre eux.",
+            "<em>Autres gouttes</em>: une chance de {item:kuvalich:kuva}, {item:kuvalich:riven_sliver} et mods."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Une carte révélée suffit pour essayer",
+          "text": "La réponse complète est fixée au moment où la première carte de réponse est révélée. Dès lors, chaque fois que votre Lich vient pour vous, vous pouvez essayer comme le montre le chapitre suivant; les cartes plus révélées ne font que faciliter l'estimation."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Profil de la Liche",
+          "text": "Une fois que votre Lich est né, Thralls porte son nom au-dessus de leur tête, comme son nom + Thrall; quiconque sans un Lich voit encore -{lang:entity.kuvalich.kuva_slave}. Ouvrez le {item:kuvalich:requiem_gate} et cliquez sur le petit texte dans son bas à droite ou appuyez sur <t>K</t> pour atteindre le {lang:key.kuvalich.lich_archive}: son nom, rang, rage et ce qu'il fait en ce moment sont tous là."
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "style": "warn",
+          "title": "Deux pièges",
+          "text": "① Seul le joueur qui a mis un serviteur à terre peut l’exécuter. Si le coup fatal vient d’un familier, ce droit revient à son maître. Si le serviteur tombe ou qu’une autre créature l’achève, le droit revient au dernier joueur à l’avoir frappé dans les <t>5</t> Si personne ne l'a frappé dans ces <t>5</t> s, personne ne peut l'exécuter; il s'estompe quand son temps s'épuise et donne <b>ni progression ni butin</b>. Un serviteur qui tombe dans le vide meurt sans rien laisser. ② Pour les gemmes de Requiem, seul Butin sur l’arme en main principale au moment de l’exécution compte. Fortune n’a aucun effet."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+          "title": "Fermez ensemble",
+          "text": "L'agriculture avec des amis paie: quand un Thrall tombe, tout le monde avec un Lich dans les <t>{cfg:kuva_lich.thrallProgressShareRange}</t> blocs obtient le même déchiffrement progrès, donc il n'y a pas besoin de se battre sur le dernier coup; gouttes et rage aller seulement à celui qui a terminé."
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "style": "warn",
+          "title": "Deux pièges",
+          "text": "① Si un familier, la lave, le feu ou des dégâts de toxine, de gaz, d’électricité ou d’explosion achèvent un serviteur, il ne donne <b>ni progression ni butin</b>. ② Pour les gemmes de Requiem, seul Butin en main principale compte. Fortune n’a aucun effet et, pour un tir à l’arc, le niveau de Butin vaut 0."
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.confiscationChance>0",
+            "cfg:kuva_lich.maxConfiscatedItems>0"
+          ],
+          "style": "warn",
+          "title": "Une fois que votre Lich est né, regardez ce que vous ramassez",
+          "text": "A partir de là, chaque pile que vous ramassez a une chance <t>{cfg:kuva_lich.confiscationChance|pctv}</t> d'être <b>consisté entier</b> par elle, et vous ne le récupérer une fois que vous l'avez fini. Voir [[requiem/confiscation]]. Il appelle cela une taxe. Je l'appelle le vol."
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.thrallSquadEnabled",
+            "cfg:kuva_lich.mercyEnabled"
+          ],
+          "style": "info",
+          "text": "{lang:entity.kuvalich.kuva_slave}s ne viendront pas pour vous. Une fois que vous avez un Lich, la progression du déchiffrement vient seulement de lui: chaque déchiffrement échoué (une exécution avec moins de trois cartes compte comme un) vaut <t>{cfg:kuva_lich.masterPotionMultiplier|x}</t> la progression d'un Thrall."
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.thrallSquadEnabled",
+            "!cfg:kuva_lich.mercyEnabled"
+          ],
+          "style": "info",
+          "text": "{lang:entity.kuvalich.kuva_slave}s ne viendra pas pour vous. Une fois que vous avez un Lich, le déchiffrement progresse seulement de lui: chaque fois que vous le descendez avec moins de trois cartes, ou un déchiffrement échoue, il vaut <t>{cfg:kuva_lich.masterPotionMultiplier|x}</t> le progrès d'un Thrall."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Autres comptes rendus",
+          "text": "[[requiem/decryption]] · [[enemies/kuva_slave]] · [[requiem/requiem_items]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_3_lich",
+      "title": "Ch. 3 · Confronter le Lich",
+      "icon": "kuvalich:requiem_gate",
+      "summary": "Répondez, finissez votre Lich",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "Me mettre à genoux, c'est facile, mon ami, me garder à terre est au-delà de toi.",
+          "if": "cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "Me mettre à terre est facile, faire compter est au-delà de toi.",
+          "if": "!cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "p",
+          "text": "<em>Objectif</em>: mettre trois cartes Requiem dans le {item:kuvalich:requiem_gate} dans l'ordre que vous devinez, attendre que votre {lang:entity.kuvalich.kuva_master} vienne pour vous, puis le terminer avec ces cartes en place. Le bon ordre signifie <g>décryptage réussit</g>. Cette fois il vient à votre recherche, Tenno."
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_master",
+          "height": 80
+        },
+        {
+          "type": "h",
+          "text": "Ordonnances"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>Obtenez les trois cartes</em>: vous devez posséder les trois types dans la réponse. Ils tombent au hasard de l'exploitation minière, ou vous pouvez construire un {item:kuvalich:requiem_recast} et transformer n'importe quelle 3 cartes en 1 carte aléatoire.",
+            "<em>Fixez les cartes</em> : ouvrez la porte et mettez les cartes dans les trois premières fentes, qui sont les positions 1, 2 et 3 de gauche à droite.",
+            "<em>Attendez pour lui</em>: environ <t>{cfg:kuva_lich.lichArrivalDelayMinSeconds}</t>-<t>{cfg:kuva_lich.lichArrivalDelayMaxSeconds}</t> s après sa rage se remplit, il envoie une transmission d'abord, puis apparaît quelque part près de vous hors de vue, et sa barre de patron apparaît en haut de l'écran.",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "<em>Ne voulez pas attendre</em>: un {item:kuvalich:requiem_ultimatum} l'appelle tout de suite, sans besoin de rage et sans égard pour le cooldown. Il n'est pas utilisé pendant que vous n'avez pas de Lich, tandis que le vôtre est déjà en route ou à proximité, ou pendant que vous êtes dans une dimension qu'il ne peut pas atteindre ou sur pacifique. Ultimatums ne baissent sur un déchiffrement réussi, avec une chance <t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t>."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Exécute</em>: un coup mortel ne le tue pas; il descend pour <t>{cfg:kuva_lich.mercyDownedSeconds}</t> s à la place. Obtenez dans les blocs <t>{cfg:kuva_lich.mercyReach}</t> et regardez-le; quand apparaît -{lang:kuvalich.mercy.prompt.lich}, appuyez sur la touche <t>{lang:key.kuvalich.mercy}</t> (par défaut <t>X</t>). N'importe qui peut atterrir le coup mortel, mais seulement vous pouvez l'exécuter."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Taille-le</em>: vos cartes sont vérifiées au moment où il meurt. N'importe qui peut poser le coup final, mais vous devez être dans les <t>64</t> blocs de celui-ci."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Comment il est jugé"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "Sa santé a trois segments et il descend chaque fois qu'un vide, donc vous l'exécutez trois fois: 1Le temps est 1 position de contrôle du poignard 1, le 2, n'est pas 2 il a poignardé en vérifiant les deux premiers, et le 3rd est 3 Les trois fentes au bas de l'écran s'allument poignard par poignard, et un mauvais devient rouge; <b>une fente vide compte comme mal</b>. Prenez les deux premiers droit et il se détache, debout avec son prochain segment plein pour se battre."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Situation actuelle",
+            "Résultat"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Moins de 3 cartes",
+                "Toujours jugé poignard par poignard, et une fente vide compte comme mal: atteindre la première fente vide est un <b>décryptage échec</b> (sans carte du tout, le premier poignard est faux), même que    φ3 cartes, n'importe quelle erreur"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Moins de 3 cartes",
+                "Pas une tentative; vous n'obtenez que des progrès de décryptage, et il reviendra encore plus tard"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "3 cartes, bon ordre",
+                "<g>Le décryptage succède à</g> et le tour se réinitialise. Vous décidez alors si à [[enemies/lich_convert|Conversion ou vaincement]] il: vain pour les récompenses décrites dans le chapitre suivant, convertissez-le pour en faire un allié"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.convertEnabled",
+              "cells": [
+                "3 cartes, bon ordre",
+                "<g>Le décryptage réussit</g>: il est terminé pour de bon, vous recevez les récompenses décrites dans le chapitre suivant, et le tour se réinitialise"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3 cartes, toute erreur",
+                "<b>Déchiffrement échoue</b>: le mauvais poignard lui permet de se libérer et de fuir; Lich rang +1, cartes perdent aucune durabilité, et vous obtenez toujours des progrès"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3 cartes, toute erreur",
+                "<b>Décryptage échoué</b>: Lich rang +1, les cartes ne perdent aucune durabilité, et vous obtenez toujours des progrès; il reviendra plus tard"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Abaissé, non exécuté",
+                "Après <t>{cfg:kuva_lich.mercyDownedSeconds}</t> s le segment se recharge et il se lève pour se battre; seulement après <t>3</t> non exécuté des descentes d'une rangée il fuit, ne donnant rien; ce n'est pas un échec"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.increaseDamage>0",
+              "cells": [
+                "Chaque rang de Lich a gagné: les ennemis de Kuva vous frappent",
+                "<b>+{cfg:kuva_lich.increaseDamage|pct}</b>, seulement de Thralls et Liches; les autres dommages ne sont pas affectés"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.reducedDamage>0",
+              "cells": [
+                "Chaque grade de Lich gagné: vous frappez les ennemis de Kuva",
+                "<b>-{cfg:kuva_lich.reducedDamage|pct}</b>, plafonné à 99,9 %; les autres objectifs ne sont pas affectés"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Rage, arrivée et départ"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.lichRageOnlineMinutes>0",
+              "cells": [
+                "Avec le temps",
+                "De temps en ligne seul, la rage va de vide à plein en <t>{cfg:kuva_lich.lichRageOnlineMinutes}</t> min"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls",
+                "cfg:kuva_lich.lichRagePerThrallExecution>0"
+              ],
+              "cells": [
+                "Chaque Thrall exécuté",
+                "Rage +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+              ]
+            },
+            {
+              "if": [
+                "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+                "cfg:kuva_lich.lichRagePerThrallExecution>0"
+              ],
+              "cells": [
+                "Chaque Thrall que vous vous tuez",
+                "Rage +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerProgressPoint>0",
+              "cells": [
+                "Chaque point de déchiffrement progresse",
+                "Rage +<t>{cfg:kuva_lich.lichRagePerProgressPoint|pct}</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerClueRevealed>0",
+              "cells": [
+                "Chaque nouvelle carte de réponse révélée",
+                "Rage +<t>{cfg:kuva_lich.lichRagePerClueRevealed|pct}</t>"
+              ]
+            },
+            [
+              "Quand il attend",
+              "Sa rage est pleine, mais vous êtes dans une dimension qu'il ne peut pas atteindre, sur la paix, ou dormir ou monter"
+            ],
+            {
+              "if": "!cfg:kuva_lich.lichHuntCreative",
+              "cells": [
+                "Mode Créatif ou Spectateur",
+                "Ça ne vient pas"
+              ]
+            },
+            [
+              "Quand il part",
+              "Vous déplacez plus de <t>{cfg:kuva_lich.lichLeashDistance}</t> pâtés de maisons, changez de dimension, déconnectez-vous ou mourez"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichIdleDepartSeconds>0",
+              "cells": [
+                "Pas de combat pour un moment",
+                "S'il n'échange pas de coups avec vous et que personne ne frappe pour <t>{cfg:kuva_lich.lichIdleDepartSeconds}</t> s, il laisse aussi"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichCooldownMinutes>0",
+              "cells": [
+                "Après chaque rencontre",
+                "Rage tombe à zéro, et il ne reviendra pas avant au moins <t>{cfg:kuva_lich.lichCooldownMinutes}</t> min"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichCooldownMinutes>0",
+              "cells": [
+                "Après chaque rencontre",
+                "Rage tombe à zéro; une fois qu'il est plein, il revient"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Devinez faux? Comment réessayer"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "Sur un mauvais coup de couteau, le chat vous dit quel coup il a été: mal sur le premier coup signifie position 1 est mal; droit sur le premier et faux sur le second signifie position 1 est bien et position 2 est mal, et ainsi de suite. Vos 5 derniers résultats sont conservés dans les enregistrements de tentative du {lang:key.kuvalich.lich_archive}."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "Chaque échec est intel. Sur un échec, le chat dit ainsi si la position 1 était droite, et ajoute une deuxième ligne si les positions 1 et 2 étaient les deux droite. <w>Aucun message signifie que la position 1 est mauvaise</w>. Vos 5 derniers résultats sont conservés dans les enregistrements de tentative de la {lang:key.kuvalich.lich_archive}."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "Une fois que les trois cartes sont révélées, essayez n'importe quel ordre d'abord. Si la position 1 est correcte, échangez les deux dernières; si elle est incorrecte, déplacez une autre carte en position 1. De cette façon, vous <em>fail au plus 3 fois, et la 4e essayer toujours gagne</em>. Laissez-le rire, jusqu'à ce que votre réponse soit en place."
+        },
+        {
+          "type": "h",
+          "text": "Lutter contre elle"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>Amenez deux ou trois sortes de dommages</em> : faites pivoter la mêlée, l'arc et les sorts. Continuez à frapper avec une seule espèce et elle résiste de plus en plus à cette espèce ; plus le bouclier hexagonal clignotant sur son corps est dense, plus il s'est adapté.",
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "<em>Bows first</em>: les flèches infligent des dommages ×1.25 aux ennemis de Kuva, et une étoile de fissures dorées éclate là où elles frappent; d'autres projectiles et sorts ne distribuent que ×0,75."
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "<em>Vérifiez sa personnalité et ses faiblesses d'abord</em> : chaque Lich est corrigé à sa naissance. Ouvrez le {lang:key.kuvalich.lich_archive} et lisez la personnalité sous son nom et les rangées de -----{lang:kuvalich.archive.attr.weakness} et --{lang:kuvalich.archive.attr.resistance}: un Lich jovial est fragile mais devient plus féroce rapidement, alors terminez-le rapidement; un logique est difficile et s'adapte rapidement, alors continuez à changer les types de dommages. Ses faiblesses prennent ×1.25–1.40 dommages, donc frappez-le avec ce qu'il craint."
+            },
+            "<em>Laisser les animaux derrière</em>: chaque attaque le Lich fait également frapper d'autres créatures dans quelques blocs, animaux et coéquipiers inclus.",
+            "<em>Pick une arène sûre</em>: <b>ne la termine pas près de la lave ou du vide</b>; les récompenses tombent là où il tombe.",
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "<em>Finish fast</em>: dans la lutte ses dégâts grandissent de <t>{cfg:kuva_lich.battleBoost|pct}</t> chaque seconde, donc plus le combat est long, plus il frappe, et plus les veines Kuva brillent sur son corps."
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "style": "info",
+          "title": "La clé d'exécution",
+          "text": "La clé <t>{lang:key.kuvalich.mercy}</t> est par défaut <t>X</t>, comme dans Warframe. X fait aussi d'autres choses en vanille (Load Hotbar Activator de Creative) et dans de nombreux mods, donc Controls le montre en rouge, mais ils ne se affrontent pas: X compte seulement comme Mercy pendant qu'une prompte d'exécution se montre ou que vous êtes mi-exécution, et que la presse ne déclenchera rien d'autre sur X. Le reste du temps X fait ce qu'il a toujours fait, donc il n'y a pas besoin de rebind."
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "style": "warn",
+          "title": "Deux pièges",
+          "text": "① Une Liche créée avec un œuf d’apparition ou <t>/résumé</t> Ce n'est pas à toi : ça ne descend jamais, et tuer ça donne <b>rien</b>, sans verdict ni progression. ② Lors d’une exécution, un emplacement vide compte comme une erreur. Retirer une carte n’évite pas le verdict et toute combinaison incomplète échoue."
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "style": "warn",
+          "title": "Deux pièges",
+          "text": "① Une Liche créée avec un œuf d’apparition ou <t>/résumé</t> Ce n'est pas à toi : ça ne descend jamais, et tuer ça donne <b>rien</b>, sans verdict ni progression. ② En cas de doute, retirez d’abord une carte. Avec un emplacement vide, vaincre la Liche fait progresser le déchiffrement sans jamais compter comme un échec."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Autres comptes rendus",
+          "text": "[[requiem/requiem_gate]] · [[requiem/decrypt_failure]] · [[enemies/kuva_master]] · [[enemies/lich_tactics]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_4_rewards",
+      "title": "Ch. 4 · Récompenses et blocs",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "Récompenses, votre arme Kuva, nouveaux blocs",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "Une livraison, Opérateur! Chaque pièce que le Lich laisse derrière lui, Ordis aurait <x>prendre le Lich le long-- dans PIECES-- dans la cale--</x> ahem, enregistrera et déposera."
+        },
+        {
+          "type": "p",
+          "text": "<em>Objectif</em>: recueillir vos récompenses de déchiffrement, apprendre à connaître votre première arme Kuva, puis utiliser le {item:kuvalich:lich_reliquary} pour construire un {item:kuvalich:requiem_evolve}. Un tour ne donne qu'un seul Lich Reliquary, Tenno; décider où il va avant de le dépenser."
+        },
+        {
+          "type": "h",
+          "text": "Récompenses"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Récompenses",
+            "Montant"
+          ],
+          "widths": [
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "Arme Kuva",
+              "1, l'arme même que le Lich portait (l'un des 13), au niveau et à l'élément révélé par le Larvling"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "<t>{cfg:kuva_lich.masterKuvaMinAmount}-{cfg:kuva_lich.masterKuvaMaxAmount}</t>"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>{cfg:kuva_lich.masterRivenSliverMinAmount}-{cfg:kuva_lich.masterRivenSliverMaxAmount}</t>"
+            ],
+            [
+              "Mod de haut niveau",
+              "1; <t>{cfg:kuva_lich.masterPrimeModuleChance|pctv}</t> chance de Premier, sinon Riven"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> chance pour 1; gardez-le, et une fois que votre prochain Lich est né, faites un clic droit pour l'invoquer"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "{item:kuvalich:ephemera}",
+                "1, si le Lich en porte un. Placez-le dans la Fente Ephémère de l'Arsenal Warframe pour le montrer"
+              ]
+            },
+            [
+              "Cartes Requiem ininterrompues",
+              "Rester à la Porte Requiem ; chaque carte dure 3 succès"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance>0",
+                "cfg:kuva_lich.maxConfiscatedItems>0"
+              ],
+              "cells": [
+                "Articles confisqués",
+                "Tout est revenu, rien ne manque"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Les récompenses ne tombent jamais sur le sol. Elles vont à <hl>Pending</hl> d'abord et sont ensuite ajoutées à votre inventaire. Si elle est pleine, faire de la place, voir [[requiem/pending_items]]."
+        },
+        {
+          "type": "h",
+          "text": "Révéler les modèles"
+        },
+        {
+          "type": "p",
+          "text": "Les mods déroulants sont <t>non révélés</t> et ne montrent aucune statistique. Faites un clic droit dans votre <em>main main</em> et il se transforme en un mod spécifique à vos pieds; décrochez-le."
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.confiscationChance>0",
+            "cfg:kuva_lich.maxConfiscatedItems>0"
+          ],
+          "text": "Révélez-les maintenant, pendant que la tournée est fraîche. Jusqu'à ce que votre prochain Lich soit né, rien que vous ne pouvez récupérer peut être confisqué."
+        },
+        {
+          "type": "h",
+          "text": "Votre arme Kuva"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Niveau d'armes",
+              "Le numéro à la fin de la ligne sous le nom de l'élément; il définit l'attaque, la vitesse d'attaque et la force passive"
+            ],
+            [
+              "Élément intégré",
+              "L'un des 7 au hasard; dommages à l'élément = niveau d'arme %"
+            ],
+            [
+              "Consécration",
+              "Vient déjà consacrée, donc il prend des mods tout de suite"
+            ],
+            [
+              "Groupe",
+              "Plongez pour le voir; tenez SHIFT, CTRL ou ALT pour différentes vues"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Les niveaux continuent de monter, alors gardez les anciens",
+          "text": "Une nouvelle gamme de niveau d'arme de personnage est <t>{cfg:kuva_lich.baseMinimumLevel}-{cfg:kuva_lich.baseMaximumLevel}</t>, et votre première arme Kuva roule quelque part là-dedans. Chaque succès ultérieur soulève la gamme jusqu'à ce qu'elle touche son chapeau. Gardez de vieilles armes comme matériau de fusion (Ch. 9)."
+        },
+        {
+          "type": "h",
+          "text": "Construire les blocs d'utilité"
+        },
+        {
+          "type": "p",
+          "text": "Les cinq blocs d'utilité forment une chaîne. {item:kuvalich:requiem_gate} mène à {item:kuvalich:requiem_recast}, puis à {item:kuvalich:requiem_evolve}, et les deux Arsenals sont construits à partir d'un Requiem Forge. Sauf pour le premier, chacun <w>consomme le bloc qu'il est construit à partir</w>. Les trois derniers ont également besoin d'un {item:kuvalich:lich_reliquary}C'est pourquoi vous ne pouvez les construire que maintenant."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Bloc",
+            "Besoins, outre le bloc précédent",
+            "Utilisé pour"
+          ],
+          "widths": [
+            4,
+            5,
+            4
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:requiem_gate}",
+              "{item:kuvalich:requiem_gem} ×5, Obsidien ×4",
+              "Définition des cartes de réponse"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "{item:kuvalich:requiem_gem} ×5, Obsidien ×3",
+              "Trois-en-un, démonter les mods"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "{item:kuvalich:requiem_gem} ×4, {item:kuvalich:lich_reliquary}, Obsidien ×3",
+              "Consécration, fusion, Forma, Riven rerolls"
+            ],
+            [
+              "{item:kuvalich:requiem_weapon_table}",
+              "{item:kuvalich:kuva} ×4, {item:kuvalich:lich_reliquary}, Obsidien ×3",
+              "Installation de mods d'armes"
+            ],
+            [
+              "{item:kuvalich:requiem_warframe_table}",
+              "{item:kuvalich:riven_sliver} ×4, {item:kuvalich:lich_reliquary}, Obsidien ×3",
+              "Installation de mods sur vous-même"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_evolve"
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Dépensez votre premier Reliquaire sur la Forge",
+          "text": "L'ensemble complet de cinq blocs nécessite <t>5</t> Lich Reliquaires, et chaque succès tombe seulement 1. Construire le Requiem Forge d'abord; la consécration et la plupart des mises à niveau se produisent là."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Deux pièges",
+          "text": "① Chaque palier consomme le précédent. Fabriquer un arsenal utilise la forge de Forge, pour garder les deux, construire une autre Forge. ② Pour récupérer ces blocs, utilisez une <em>pioche en diamant ou de qualité supérieure</em>Ou ils disparaissent."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Autres comptes rendus",
+          "text": "[[weapons/kuva_weapons]] · [[weapons/weapon_level]] · [[weapons/weapon_panel]] · [[enemies/kuva_master]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_5_modules",
+      "title": "Ch. 5 · Installation de mods",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "Révélez, installez et planifiez des mods",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Aucune carte ne porte cette chasse, Tenno; ils doivent se compléter les uns les autres."
+        },
+        {
+          "type": "p",
+          "text": "<em>Objectif</em>: installez des mods sur votre arme Kuva, et apprenez à les mettre à niveau et à gérer les pièces de rechange. Huit machines à sous mod, et ce qui y va est votre appel."
+        },
+        {
+          "type": "p",
+          "text": "Les mods sont des cartes de mise à niveau échangeables, chacune avec quelques <t>statistiques</t> comme - - 120% {lang:kuvaweapon.item_attribute_type.meleeDamage}. Installer ne coûte rien et ils sortent à tout moment; si une construction ne fonctionne pas, l'échanger."
+        },
+        {
+          "type": "h",
+          "text": "Comment installer"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Faites un clic droit sur les mods non révélés dans votre main <em>main</em> pour les révéler en premier.",
+            "Ouvrez le {item:kuvalich:requiem_weapon_table} et mettez votre arme Kuva dans la fente de l'arme au fond; les 8 fentes mod ci-dessus deviennent utilisables.",
+            "Mettre un mod dans une fente vide pour l'installer et le retirer; <g>rien n'est consommé</g>. Shift + cliquez sur le bouton gauche dans votre inventaire le place automatiquement.",
+            "Enlevez l'arme et les mods restent entreposés dessus, en travaillant où que vous l'emmeniez."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Ça ne va pas ?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Un seul de chaque mod; les versions normales et Prime comptent comme le même mod.",
+            "Différents mods qui boostent la même stat peuvent également être en conflit. Lorsque vous prenez un mod, les fentes conflictuelles flash rouge.",
+            "Au plus 1 Riven mod par article.",
+            "Les mods d'armes et les mods Warframe ne s'intègrent pas dans l'Arsenal de l'autre."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Rareté et sources"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Rareté",
+            "d'où"
+          ],
+          "widths": [
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "<c:CD7F32>Bronze</c> / <c:C0C0C0>Argent</c> / <c:FFD700>Or</c>",
+              "Des gouttes aléatoires de Requiem Ore et Kuva Thralls"
+            ],
+            [
+              "<c:55FFFF>Prime</c> / <c:FF55FF>Riveau</c>",
+              "1 garantie sur chaque déchiffrement réussi"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.moduleWeaponRatio<100",
+          "text": "Parmi les mods qui tombent, <t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> sont des mods d'armes et les autres sont des mods Warframe (Ch. 7)."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Nivelage des modes"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Les mods ont des niveaux, et effet = valeur de niveau max × niveau ÷ <t>{cfg:kuva_lich.moduleMaxLevel}</t>. Un mod récemment révélé est généralement le niveau 1, seulement 1/{cfg:kuva_lich.moduleMaxLevel} de sa pleine valeur."
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "items": [
+            "Ouvrez le {item:kuvalich:requiem_evolve}, mettez un mod dans la fente gauche et {item:kuvalich:endo} dans la fente centrale.",
+            "Le mod apparaît un niveau plus haut dans la fente droite; <g>l'Endo n'est dépensé que lorsque vous le prenez</g>.",
+            "Un niveau à la fois; remettre le nouveau mod dans la fente gauche pour continuer."
+          ]
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.endoDropChance>0",
+              "cells": [
+                "Tue avec une arme consacrée",
+                "<t>{cfg:kuva_lich.endoDropChance|pctv}</t> chance pour {cfg:kuva_lich.endoDropMinAmount}-{cfg:kuva_lich.endoDropMaxAmount} Endo"
+              ]
+            },
+            {
+              "if": "cfg:ore_gen.experienceOreVeinCount",
+              "cells": [
+                "Expérience minière Ore",
+                "50% de chance pour 1-2"
+              ]
+            },
+            [
+              "Démantèlement des mods",
+              "Mettez un seul mod dans le {item:kuvalich:requiem_recast}"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Les mods n'ont pas de niveaux; chaque mod fonctionne à pleine force dès que vous l'obtenez."
+        },
+        {
+          "type": "h",
+          "text": "Mods de rechange"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>Trois-en-un</em>: mettre 3 modèles d'armes de bronze, d'argent ou d'or de la même rareté dans le {item:kuvalich:requiem_recast} pour obtenir 1 mod non révélé de cette rareté.",
+            {
+              "if": "cfg:kuva_lich.enableWarframeModuleRecast",
+              "text": "Les mods de cadre de guerre fonctionnent de la même façon, mais ne peuvent pas être mélangés avec les mods d'armes."
+            },
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "<em>Dismantle</em>: mettre en un seul mod pour le transformer en {item:kuvalich:endo}. Plus de rareté et de niveau donnent plus."
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Appuyez sur <t>Tab</t> dans l'un ou l'autre Arsenal pour ouvrir le mod Codex, qui liste chaque mod sauf Rivens au niveau max."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Les mods ne fonctionnent que lorsqu'un objet consacré est dans votre main principale. Les armes Kuva viennent consacrées; pour la façon de consacrer d'autres armes, voir le chapitre suivant."
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "style": "bad",
+          "title": "Ne pas remplir sur les mods de niveau 1",
+          "text": "Un mod de niveau 1 ne donne que 1/{cfg:kuva_lich.moduleMaxLevel} de sa pleine valeur. Ne remplissez pas les huit emplacements avec des mods de niveau 1 ; dépensez Endo soulevant d'abord deux ou trois mods de clé."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Autres comptes rendus",
+          "text": "[[modules/module_overview]] · [[modules/module_rarity]] · [[modules/module_level]] · [[weapons/requiem_recast]] · [[modules/module_codex]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_6_consecrate",
+      "title": "Ch. 6 · Consécration et forma",
+      "icon": "kuvalich:forma",
+      "summary": "Laisser n'importe quelle arme prendre mods",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Les origines ne décident pas jusqu'où ira la lame ou l'arc. La main qui la tient."
+        },
+        {
+          "type": "p",
+          "text": "<em>Objectif</em>: <t>consacrer</t> une arme à la vanille ou à la motade afin qu'elle puisse prendre des mods aussi, et rerouler son panneau avec {item:kuvalich:forma} si vous n'aimez pas."
+        },
+        {
+          "type": "h",
+          "text": "Consécration"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Ouvrez le {item:kuvalich:requiem_evolve}. Mettez un <em>simple</em> épée, hache, arc, arbalète ou un article similaire dans la fente gauche et un {item:kuvalich:riven_sliver} dans la fente centrale.",
+            "1 L'objet consacré apparaît dans la bonne fente, maintenant avec une stat. aléatoire <t>panel</t>.",
+            "Emmenez-le au {item:kuvalich:requiem_weapon_table} et installez des mods de la même façon que sur une arme Kuva."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Le panel a quatre statistiques, {lang:kuvalich.attr.short.damage}, {lang:kuvalich.attr.short.criticalStrikeProbability}, {lang:kuvalich.attr.short.criticalStrikeMultiplier} et {lang:kuvalich.attr.short.triggerChance}. {lang:kuvalich.attr.short.damage} sous 100% compte au carré, donc 80% est vraiment 64%."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Consacrés et moulés, placés en",
+            "Part de ses mods prêtés à votre main principale"
+          ],
+          "widths": [
+            4,
+            4
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.enableOffhandModule",
+              "cells": [
+                "Hors-bord",
+                "{cfg:kuva_lich.offhandEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableHelmetModule",
+              "cells": [
+                "Casque",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableChestplateModule",
+              "cells": [
+                "Plaque de poitrine",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableLeggingsModule",
+              "cells": [
+                "Jambières",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableBootsModule",
+              "cells": [
+                "Bottes",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "mod:curios",
+                "cfg:kuva_lich.enableCuriosModule"
+              ],
+              "cells": [
+                "Slots de boissons",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Forma: Recyclage du panneau"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Craft {item:kuvalich:forma}, 3 à la fois; recette ci-dessous.",
+            "Dans la Forge Requiem, mettez une arme consacrée <em>non-Kuva</em> dans la fente gauche et une Forma dans la fente centrale.",
+            "1 Forma est dépensé à la fois et l'arme réacheminée apparaît dans la bonne fente, ses mods installés intacts. Reroulez encore si vous n'aimez pas."
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:forma"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "style": "warn",
+          "title": "Le reroulement peut verrouiller l'arme",
+          "text": "Décidez où vous vous arrêterez avant de commencer. Chaque reroll a une chance <t>{cfg:kuva_lich.formaLockChance|pctv}</t> à <b>verrouiller l'arme pour le bien</b>. Normal Forma ne peut plus le reroller, et seulement {item:kuvalich:shadow_forma} de l'inventaire Creative peut annuler cela."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Deux pièges",
+          "text": "① Une arme Kuva le panneau d'arme est fixé; Forma et Riven ne changent rien. ② Un objet ne peut être consacré deux fois. Pour modifier ses statistiques, utilisez une Forma."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Opérateur, selon les dossiers, Forma change la polarité d'un slot mod sur un équipement, au coût de la remise à zéro de cet équipement à 0 Et le début. Ici, le nom a été emprunté pour un reroll de panneau."
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+            "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+          ],
+          "style": "info",
+          "title": "Autres comptes rendus",
+          "text": "[[weapons/requiem_evolve]] · [[weapons/forma]] · [[modules/multi_slot]]"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.enableOffhandModule",
+            "!cfg:kuva_lich.enableHelmetModule",
+            "!cfg:kuva_lich.enableChestplateModule",
+            "!cfg:kuva_lich.enableLeggingsModule",
+            "!cfg:kuva_lich.enableBootsModule",
+            "!cfg:kuva_lich.enableCuriosModule||!mod:curios"
+          ],
+          "style": "info",
+          "title": "Autres comptes rendus",
+          "text": "[[weapons/requiem_evolve]] · [[weapons/forma]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_7_warframe",
+      "title": "Ch. 7 · Mods de Warframe",
+      "icon": "kuvalich:requiem_warframe_table",
+      "summary": "Mods sur vous-même, toujours actif",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Tenno, ta force ne répond qu'à toi."
+        },
+        {
+          "type": "p",
+          "text": "<em>Objectif</em>: construire un {item:kuvalich:requiem_warframe_table} et installer des mods Warframe sur <em>yourself</em>. Ils sont toujours actifs; vous n'avez pas besoin de tenir quoi que ce soit ou de porter une armure. Ces mods vivent sur vous, et la mort ne peut pas les prendre."
+        },
+        {
+          "type": "p",
+          "text": "Ici, le \"Warframe\" est vous-même, Tenno. Les mods Warframe et les mods d'armes ne s'intègrent pas dans l'Arsenal de l'autre, alors vérifiez lequel est devant vous avant de les placer."
+        },
+        {
+          "type": "h",
+          "text": "Ordonnances"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Construisez l'Arsenal Warframe à partir de {item:kuvalich:requiem_evolve}, {item:kuvalich:riven_sliver} ×4, {item:kuvalich:lich_reliquary} et Obsidian ×3. <w>Il utilise un Requiem Forge</w>.",
+            "Faites un clic droit sur le bouton; les 8 fentes dans les deux premières rangées sont vos fentes mod Warframe.",
+            "Un mod fonctionne au moment où vous le mettez en place et s'arrête au moment où vous l'enlevez."
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.moduleWeaponRatio<100",
+          "text": "Les mods de cadre de guerre viennent des mêmes endroits que les mods d'armes; des mods lâchés par le minerai, Thralls et Liches, <t>{cfg:kuva_lich.moduleWeaponRatio|mul:-1|add:100|pctv}</t> sont des mods de cadres de guerre."
+        },
+        {
+          "type": "h",
+          "text": "Récompenses"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Des bonus permanents tels que la santé, l'armure, la vitesse de mouvement, les résistances et la vitesse d'extraction.",
+            "Les mods sont stockés sur vous : n'importe quel Warframe Arsenal montre votre propre set, et vous ne les perdez pas à la mort.",
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "<em>Shields</em>: empiler {lang:kuvaweapon.warframe_attribute_type.shield} vous donne des coeurs jaunes qui prennent des coups en premier. Après avoir pris ou causé des dégâts, ils commencent à remplir dans environ 10 secondes, tant qu'ils ne sont pas vides."
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Deux pièges",
+          "text": "① {lang:kuvaweapon.warframe_attribute_type.armor} multiplie l'armure que tu as <em>déjà</em>, donc sans armure sur, aucun pourcentage donne encore 0. ② {lang:kuvaweapon.warframe_attribute_type.health}, {lang:kuvaweapon.warframe_attribute_type.armor}, {lang:kuvaweapon.warframe_attribute_type.sprintSpeed} et quelques autres se sont retrouvés 10% pas, donc +25% vraiment donne +20%."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Dans le système d'origine, un Warframe est une combinaison de combat biomécanique contrôlée par un Tenno. Ordis a toujours préféré admirer l'exécution. Les Warframes et les armes ont chacun leurs propres machines à sous mod. Ici, le Warframe est vous-même, Opérateur."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Autres comptes rendus",
+          "text": "[[warframe/warframe_table]] · [[warframe/warframe_module]] · [[warframe/shield]] · [[reference/warframe_attr_survival]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_8_combat",
+      "title": "Ch. 8 · Combat en profondeur",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "Critiques, éléments, cumuls par élimination et fléaux de faction",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Au moment où vous arrêtez, ce que vous avez construit commence à s'épuiser."
+        },
+        {
+          "type": "p",
+          "text": "<em>Objectif</em> : comprendre les critiques, les éléments, les cumuls par élimination et les fléaux de faction pour savoir quelles statistiques privilégier. Avant de les accumuler sur une arme, Tenno, apprenez comment elles se calculent."
+        },
+        {
+          "type": "p",
+          "text": "Les effets mod d'armes ne s'appliquent que lorsque l'arme <t>consacrée</t> est dans votre main principale; les armes non consacrées fonctionnent comme de la vanille."
+        },
+        {
+          "type": "h",
+          "text": "Critères"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Le risque de crit au-dessus de 100% n'est pas gaspillé. Il <em>upgrade</em> le niveau de crit de <c:FFFF55>jaune</c> ×M à <c:FFAA00>orange</c> ×2M à <c:FF5555>red</c> ×3M, où M est le multiplicateur de crit.",
+            "Au-delà de 300%, plus de chance ne donne aucun avantage supplémentaire.",
+            "Entièrement <em>charge</em> vos balançoires. Un swing sans charge balances crit chance à bas avec la charge, et les dommages baissent encore plus fort; un swing à moitié chargé ne traite que <w>environ un cinquième</w> d'un coup plein charge.",
+            "Les crites ne multiplient que la partie physique ; les dommages élémentaires ne font jamais de crites."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Éléments"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Les statistiques de l'élément ajoutent des dommages élémentaires à chaque coup; lorsqu'ils <t>trigger</t>, ils appliquent également l'effet de statut de cet élément à la cible.",
+            "Deux éléments de base se combinent en un composé, tel que {lang:kuvaweapon.type.fire} + {lang:kuvaweapon.type.poison} = {lang:kuvaweapon.type.gas}. Ceux-ci se jumelent en fonction de leur ordre dans les slots mod.",
+            "Les armes Kuva ont un élément intégré; les armes ordinaires dépendent des mods d'éléments."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Cumuls par élimination"
+        },
+        {
+          "type": "p",
+          "text": "Les statistiques marquées de \"Gained on kill\" ajoutent 1 pile par tueur. Sans nouveaux tueurs, ils perdent une pile à la fois, tous les <t>{cfg:kuva_lich.weaponStackDecayTicks|sec}</t> pour les armes et tous les <t>{cfg:kuva_lich.warframeStackDecayTicks|sec}</t> pour les mods Warframe. Les piles des mods Warframe fonctionnent avec n'importe quelle arme, consacrée ou non."
+        },
+        {
+          "type": "h",
+          "text": "Fléau de faction"
+        },
+        {
+          "type": "p",
+          "text": "Les statistiques de Bane vous font frapper un type de mafia plus dur, et sont souvent appelés discrimination. Thralls et Liches sont tous les deux <t>undead</t>; contre eux, empiler {lang:item.module.bane_of_undead}."
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.enableDamageNumbers",
+          "style": "info",
+          "title": "Nombres de dommages",
+          "text": "Les chiffres qui apparaissent sur un succès montrent la santé effectivement perdue. Blanc signifie pas de crite, et <c:F8FA2E>jaune</c>, <c:E8833A>orange</c> et <c:E6131E>rouge</c> sont les trois niveaux de crite. Voir [[combat/damage_numbers]]."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Deux pièges",
+          "text": "① Une arme dépourvue d’élément ne déclenche aucun effet de statut, quelle que soit sa chance de statut. ② Les ennemis achevés par des dégâts élémentaires périodiques, de l’électricité ou une explosion ne comptent pas pour vos éliminations et n’ajoutent aucun cumul."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Autres comptes rendus",
+          "text": "[[combat/damage]] · [[combat/crit]] · [[combat/elements]] · [[combat/element_status]] · [[combat/kill_stack]] · [[combat/bane]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_guns",
+      "title": "Extra · TACZ Armes à feu",
+      "icon": "kuvalich:riven_sliver",
+      "summary": "Mettre des mods sur les pistolets TACZ",
+      "if": "mod:tacz",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "Ordis a ouvert une nouvelle colonne dans les comptes d'armurerie, jusqu'à la qualité de l'huile de polissage."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "text": "<em>Objectif</em>: Consacrez les pistolets TACZ et installez des mods sur eux. Avec un rechange {item:kuvalich:lich_reliquary}, vous pouvez également mettre à niveau un pistolet de façon permanente. Les pistolets ne suivent pas les mêmes règles que les lames, alors laissez vos habitudes de lame derrière."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.taczGunEnhanceEnable",
+          "text": "<em>Objectif</em>: Consacrez les pistolets TACZ et installez des mods sur eux. Les pistolets ne suivent pas les mêmes règles que les lames, alors laissez vos habitudes de lames derrière."
+        },
+        {
+          "type": "h",
+          "text": "Ordonnances"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Dans le {item:kuvalich:requiem_evolve}, mettre un seul pistolet dans la fente gauche et un {item:kuvalich:riven_sliver} dans la fente centrale pour obtenir un pistolet consacré.",
+            "Mettez-le dans le {item:kuvalich:requiem_weapon_table} et installez jusqu'à 8 mods.",
+            "Feu avec le pistolet dans votre main principale; les mods s'appliquent immédiatement."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Les statistiques qui travaillent sur les armes à feu"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<g>Work</g> : dommages variables, crites variables, éléments, état, branle, piles à tuer, plus un ensemble de statistiques uniquement canon.",
+            "<b>Ne fonctionne pas en tirant</b>: les statistiques de melee, car un coup de balle n'est pas melee."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "text": "Amélioration de Lich: Améliorations permanentes"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "items": [
+            "Mettez le pistolet dans la fente gauche de la Forge et un {item:kuvalich:lich_reliquary} au milieu; 1 est dépensé, et les dommages de la base du pistolet augmente de <t>{cfg:kuva_lich.taczGunEnhancePercent|round:4|pct}</t> pour de bon.",
+            "Pas de consécration nécessaire; tout pistolet TACZ peut être mis à niveau. Remettre le pistolet dans la fente gauche pour le mettre à niveau à nouveau.",
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceMaxCount>0",
+              "text": "Chaque arme peut être mise à niveau au plus <t>{cfg:kuva_lich.taczGunEnhanceMaxCount}</t> fois."
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Consacrez d'abord, puis tirez. Un pistolet non consacré n'obtient aucun effet mod, même pas de mods sur votre hors-bord ou armure."
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "style": "info",
+          "title": "Autres comptes rendus",
+          "text": "[[tacz/tacz_overview]] · [[tacz/tacz_gun_attributes]] · [[tacz/tacz_enhance]]"
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.taczGunEnhanceEnable",
+          "style": "info",
+          "title": "Autres comptes rendus",
+          "text": "[[tacz/tacz_overview]] · [[tacz/tacz_gun_attributes]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_9_endgame",
+      "title": "Ch. 9 · Boucles et Endgame",
+      "icon": "kuvalich:item_riven_module",
+      "summary": "Grow chaque tour: niveaux, fusion, Rivens",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "Une chute, une autre qui suit, Tenno. Les reines ne nous manquent jamais."
+        },
+        {
+          "type": "p",
+          "text": "<em>Objectif</em>: voir ce qu'il faut chasser après chaque ronde, comme les armes Kuva de haut niveau, la fusion d'armes et les mods Riven avec de bonnes statistiques. Ne vous précipitez pas pour jeter de vieilles armes ou de vieilles cartes, Tenno; vous en aurez besoin plus tard."
+        },
+        {
+          "type": "h",
+          "text": "Ce qui change chaque cycle"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Un succès met fin à ce Lich pour de bon et réinitialise votre progression de décryptage, la réponse et votre rang Lich. La réponse du prochain tour est roulée à nouveau, et un nouveau Lich est né lorsque vous terminez le prochain {lang:entity.kuvalich.kuva_larvling}.",
+            "Les deux extrémités de votre gamme d'armes augmentent de la même quantité aléatoire, <t>{cfg:kuva_lich.minimumLevelCapIncrease}</t>-<t>{cfg:kuva_lich.maximumLevelCapIncrease}</t> niveaux, donc plus tard les armes Kuva sont plus fortes.",
+            "La gamme a des bouchons, avec le minimum de remplissage à <t>{cfg:kuva_lich.minimumLevel}</t> et le maximum à <t>{cfg:kuva_lich.maximumLevel}</t>; au-delà, seule la fusion aide.",
+            "Chaque carte Requiem dure 3 succès. Les anciennes cartes entrent dans la {item:kuvalich:requiem_recast}, 3 pour 1 nouvelle carte."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Fuser les armes Kuva"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Dans le {item:kuvalich:requiem_evolve}, mettez votre arme principale dans la fente gauche et une autre arme Kuva au milieu; les deux peuvent être différents types.",
+            "Prenez le résultat de la bonne fente, et les deux deviennent un."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "Nouveau niveau = arrondi[ plus haut des deux niveaux × {cfg:kuva_lich.upgradeMultiplier|add:1} ], max {cfg:kuva_lich.upgradeLimit}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Le résultat maintient le type d'arme <em>left</em>, le panneau et les mods.",
+            "<w>Son élément devient l'arme du milieu</w>. Pour donner à votre arme principale un nouvel élément, mettez une arme avec cet élément au milieu.",
+            "L'arme du milieu disparaît avec ses mods, alors retirez les bons mods d'abord."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Mods Riven: Statistiques de Rerolling"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Mettez un mod Riven révélé dans la fente gauche de la Forge et assez {item:kuvalich:kuva} au milieu. La carte montre combien ce cycle coûte.",
+            "Une carte avec de nouvelles statistiques apparaît dans la bonne fente à la fois, et <w>c'est quand vous payez pour ce cycle</w>. Chaque prévision coûte Kuva, donc changer le montant dans la fente du milieu prévoit de nouveau et charge à nouveau.",
+            "Prenez-le si vous voulez les nouvelles statistiques, ou prenez l'original pour garder les anciennes. Kuva déjà payé n'est pas remboursé, donc chaque reroll a un prix."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Les archives du navire disent que les mods Riven portent des statistiques totalement aléatoires, qui peuvent être rerollées, ou \"cycled\" avec Kuva encore et encore. Plus une arme dispose de points, moins elle est populaire, et plus ses statistiques Riven sont fortes."
+        },
+        {
+          "type": "h",
+          "text": "D'autres façons d'obtenir plus fort"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "Nivelez vos mods de touches jusqu'au maximum (Ch. 5)."
+            },
+            "Enchantements uniques, {lang:enchantment.kuvalich.lethal} et {lang:enchantment.kuvalich.first_strike} pour épées, {lang:enchantment.kuvalich.escort} et {lang:enchantment.kuvalich.death_resistance} pour armure, {lang:enchantment.kuvalich.experience_collector} pour outils.",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "Le stat Warframe {lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier} donne plus de gouttes de la mafia."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier>0"
+              ],
+              "text": "La stat Warframe --{lang:kuvaweapon.warframe_attribute_type.oreDropMultiplier}-- donne plus de gouttes de minerais."
+            },
+            "Tuer un animal ou un monstre avec {item:kuvalich:machete} dans votre main principale et chaque pile de gouttes devient 1-3 fois plus grande."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Autres comptes rendus",
+          "text": "[[weapons/weapon_level]] · [[weapons/requiem_evolve]] · [[modules/riven_module]] · [[world/enchantments]] · [[world/loot]] · [[reference]]"
+        },
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Tout ce qui porte le Kuva tombe à la fin."
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "title": "Indice des matériaux",
+      "icon": "kuvalich:requiem_gem",
+      "summary": "D'où vient chaque matière, ce qu'elle sert",
+      "items": [
+        "kuvalich:kuva",
+        "kuvalich:riven_sliver"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Il n'y a qu'une poignée de matériaux, mais leurs utilisations sont faciles à mélanger. Ordis a trié la table par l'endroit d'où chacun vient et ce qu'elle est pour, et la ligne <x>Ku--</x> Kuva a été vérifiée et revérifiée. Soyez assuré, Opérateur. Suivez les liens pour plus de détails."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:kuva",
+            "kuvalich:riven_sliver",
+            "kuvalich:requiem_gem",
+            "kuvalich:lich_reliquary",
+            "kuvalich:forma",
+            "kuvalich:shadow_forma",
+            "kuvalich:requiem_riddle",
+            "kuvalich:requiem_ultimatum",
+            "kuvalich:khra"
+          ],
+          "caption": "Plongez pour chaque tooltip de chaque article"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Matériau",
+            "d'où",
+            "Pourquoi"
+          ],
+          "widths": [
+            3,
+            5,
+            5
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva}",
+              "Requiem Ore (2-4 à chaque fois), Thralls, déchiffrements réussi",
+              "Rerolling Riven mods et la fabrication de l'Arsenal d'arme. Si vous perdez votre guide de terrain, un livre + Kuva artisanat un nouveau. [[modules/riven_module|Plus]]"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "Requiem Ore (1 fois), Thralls, déchiffrements réussis",
+              "Consécration, 1 à chaque fois; fabrication de l'Arsenal Warframe. [[weapons/requiem_evolve|Plus]]"
+            ],
+            [
+              "{item:kuvalich:requiem_gem}",
+              "<w>Thralls seulement</w>; le pillage augmente la chance",
+              "Artisanat de la Porte Requiem, Recast, Forge et Forma"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1 par déchiffrement réussi",
+              "Artisanat du Requiem Forge et des deux Arsenals"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.enableModuleLevelSystem",
+                "cfg:kuva_lich.endoDropChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:endo}",
+                "Expérience Or, tue avec une arme consacrée, démonte des mods",
+                "Mise à niveau des mods. [[modules/module_level|Plus]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableModuleLevelSystem",
+                "!cfg:kuva_lich.endoDropChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:endo}",
+                "Expérience Or, démontage des mods",
+                "Mise à niveau des mods. [[modules/module_level|Plus]]"
+              ]
+            },
+            [
+              "{item:kuvalich:forma}",
+              "Fabriqué, 3 à la fois (recette ci-dessous)",
+              "Reroulement du panneau d'une arme consacrée non-Kuva. [[weapons/forma|Plus]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.formaLockEnabled",
+                "cfg:kuva_lich.formaLockChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:shadow_forma}",
+                "Pas de recette; inventaire créatif seulement",
+                "Reroule le panneau en ignorant la serrure, et enlève la serrure"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.formaLockEnabled||!cfg:kuva_lich.formaLockChance>0",
+              "cells": [
+                "{item:kuvalich:shadow_forma}",
+                "Pas de recette; inventaire créatif seulement",
+                "Reroule le panneau de la même façon que Forma"
+              ]
+            },
+            [
+              "{item:kuvalich:requiem_riddle}",
+              "Ne jamais tomber; inventaire créatif seulement",
+              "Une fois la première étape franchie, faites un clic droit pour être informé des trois cartes réponses et de leur commande."
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> chance sur un déchiffrement réussi",
+                "Faites un clic droit pour convoquer votre propre Lich sans attendre sa rage ; pas épuisé alors que vous n'avez pas de Lich"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "Ne jamais tomber; inventaire créatif seulement",
+                "Faites un clic droit pour convoquer votre propre Lich sans attendre sa rage ; pas épuisé alors que vous n'avez pas de Lich"
+              ]
+            },
+            [
+              "Cartes Requiem (8 types)",
+              "Requiem Ore; 3 en 1 dans la refonte Requiem",
+              "Les réponses au déchiffrement; chacune dure 3 succès. [[requiem/requiem_cards|Plus]]"
+            ],
+            [
+              "Mods",
+              "Gouttes aléatoires de minerai et de Thralls; 1 garantie par déchiffrement réussi",
+              "Révèlez, puis installez-vous à un Arsenal. [[modules/module_overview|Plus]]"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "style": "warn",
+          "title": "Requiem Gems vient seulement de Thralls",
+          "text": "Tu ne peux pas le faire {item:kuvalich:requiem_gem}; seulement {lang:entity.kuvalich.kuva_slave}n’en laissent tomber qu’après une exécution. Si Ordis Peut-être le dire, de telles créatures ne méritent guère une place dans les archives. La chaîne de blocs mange beaucoup de pierres précieuses, donc plus Thralls que vous exécutez, le meilleur. <em>Pèlerinage</em> sur votre arme principale, pas Fortune."
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "style": "warn",
+          "title": "Requiem Gems vient seulement de Thralls",
+          "text": "Tu ne peux pas le faire {item:kuvalich:requiem_gem}; seulement {lang:entity.kuvalich.kuva_slave}en laissent tomber. Si Ordis Peut-être que ces créatures ne méritent pas une place dans les archives. La chaîne de blocs mange beaucoup de pierres précieuses, donc plus Thralls vous ferme, mieux. <em>Pèlerinage</em> sur votre arme principale, pas Fortune."
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:forma"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "mod:tacz",
+            "cfg:kuva_lich.taczGunEnhanceEnable"
+          ],
+          "style": "info",
+          "title": "Les reliquaires mettent également à niveau les canons",
+          "text": "Mettre un pistolet TACZ et un {item:kuvalich:lich_reliquary} dans le Requiem Forge pour soulever les dégâts de la base du canon par <t>{cfg:kuva_lich.taczGunEnhancePercent|pct}</t> pour de bon. Voir [[tacz/tacz_enhance]]."
+        },
+        {
+          "type": "p",
+          "text": "<dim>Les taux de chute exacts se trouvent à la dernière page de cette section, Nombres en un coup d'oeil.</dim>"
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "Pièges fréquents",
+      "icon": "kuvalich:requiem_riddle",
+      "summary": "Les erreurs des nouveaux joueurs font le plus",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Pas besoin de les apprendre à la manière dure, Tenno. Chaque entrée nomme la <b>mostake</b> d'abord, puis ce qui est réellement vrai."
+        },
+        {
+          "type": "h",
+          "text": "Mines et blocs"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>× Mining Requiem Ore sans enchantement</b>: environ <t>150</t> s par bloc avec une pioche de diamant, une chance de paiement de seulement <t>{cfg:kuva_lich.baseCardDropChance|pctv}</t>, et Fortune le rend immobile. Avec l'enchantement, il est d'environ 0,5 s par bloc à <t>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</t>.",
+            "<b>× Minage de minerais avec Silk Touch</b>: ni Requiem Ore ni Experience Ore ne dépose rien, pas même le bloc lui-même.",
+            "<b>× Découper des blocs d'utilité avec une pioche de fer</b>: tous les cinq ont besoin d'une pioche de diamant ou mieux, ou ils disparaissent. La Porte Requiem, Recast et Forge sont également très lents à la mienne sans Requiem Détruyed."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Le déchiffrement et le lich"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>× Penser à la Porte mange vos cartes</b>: les cartes ne sont enregistrées que pour vous et peuvent être récupérées à tout moment, de n'importe quelle Porte Requiem. Seul un déchiffrement réussi coûte chaque carte 1 durabilité (3 au total); les échecs ne coûtent rien.",
+            "<b>× Prendre les fentes d'indice comme l'ordre</b>: les cartes de réponse révélées atterrissent en positions aléatoires, vous devez donc tester l'ordre. Un {item:kuvalich:requiem_riddle} vous indique directement le bon ordre.",
+            "<b>× Recherche d'un Lich</b>: Les liches ne frayent pas dans la nature. Le vôtre est né quand vous avez terminé un {lang:entity.kuvalich.kuva_larvling}, et une fois sa rage se remplit, il vient vous chercher. Pour les moments où il ne viendra pas, voir [[start/tut_3_lich]].",
+            {
+              "if": "cfg:kuva_lich.lichWildAllowed",
+              "text": "<b>× Liches d'élevage des oeufs reproducteurs ou commandes</b>: un Lich fait de cette façon n'appartient à personne, et tuer il ne donne rien: pas de chèque de carte, pas de progrès, pas de gouttes."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× Penser au combat se termine quand le Lich tombe</b>: sa santé a trois segments, vider un seul ne le fait descendre, et vous devez marcher et appuyer sur la clé Mercy (par défaut <t>X</t>) pour l'exécuter, trois fois en tout. Seulement vous pouvez l'exécuter, bien que d'autres peuvent aider à l'abattre. Si vous ne l'exécutez pas dans les <t>{cfg:kuva_lich.mercyDownedSeconds}</t> s, il recharge ce segment et se relève; seulement après <t>3</t> ratés dans une rangée, il s'échappe, ce qui ne donne rien et ne compte pas comme une fausse supposition."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× Penser que vous devez poser le coup meurtrier sur le Lich</b>: Celui qui l'a posé, le résultat est vérifié contre vos cartes, mais vous devez être dans le même monde et dans les <t>64</t> blocs; plus loin et rien ne compte."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× Pensant que prendre une carte ne gagne que du progrès</b>: l'exécution vérifie votre ordre poignard par poignard, une fente vide compte comme mal, et un mauvais poignard laisse s'échapper, augmentant votre rang de Lich par 1. Traiter un ordre incertain comme une sonde: sur un échec, chat vous dit quel poignard avait tort."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× Tuer le Lich avec des cartes que vous n'êtes pas sûr de</b>: alors que les trois fentes sont pleines, chaque meurtre est vérifié, et une fausse supposition élève votre rang de Lich par 1."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<b>× Penser à un Thrall abattu compte</b>: un coup fatal fait tomber Thralls aussi, et seulement les exécuter donne le déchiffrement et des gouttes. Si personne ne l'exécute dans les <t>{cfg:kuva_lich.mercyDownedSeconds}</t> s, il s'efface et ne donne rien. Thralls abattus par vos animaux de compagnie ou les convocations sont à vous d'exécuter; l'un abattu par d'autres mafia, feu ou lave ne peut être exécuté par personne à moins qu'un joueur ne frappe récemment."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<b>× Laisser les animaux de compagnie ou les convocations clair Thralls</b>: Thrall progrès et gouttes compte seulement tue vous faire vous-même; flèches que vous tirez compte."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× Laisser un Larvling abattu seul</b>: une fois un {lang:entity.kuvalich.kuva_larvling} est descendu rien ne peut le blesser, et seule une Mercy le termine; si personne ne l'exécute dans les <t>{cfg:kuva_lich.larvlingDownedSeconds}</t> s, il se dissout sur place, ne donnant rien, et le suivant est une attente complète. Une fois qu'il est baissé, allez l'exécuter."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× La pensée de la clé X est cassée parce qu'elle montre le rouge dans Controls</b>: Mercy par défaut à X, que l'activateur de Creative de vanille et certains mods utilisent également, d'où le rouge. Il fonctionne toujours: X compte seulement comme Mercy alors qu'une invite d'exécution est montrée; le reste du temps il fait ce qu'il a toujours fait."
+            },
+            "<b>× En espérant que la réponse de ce tour soit au-dessus de</b>: chaque succès efface le progrès et la réponse et remet votre Lich rang à 1; le prochain tour est roulé frais, avec un nouveau Lich à venir pour vous.",
+            "<b>× Une attaque de spamming sur le Lich</b>: chaque coup du même type de dommage lui donne +5% résistance, jusqu'à 30%. Plus de succès dans 2 secondes, moins chacun fait, jusqu'à 40%, et toute partie d'une seule frappe ci-dessus 15% de sa santé maximale est fortement réduite. Mélanger les types de dommages; voir [[enemies/lich_resistance]]. La touche Lich Profile (par défaut <t>K</t>) montre ses faiblesses et ses résistances.",
+            {
+              "if": "cfg:kuva_lich.increaseDamage>0",
+              "text": "<b>× Penser le rang de Lich n'est qu'un nombre</b>: chaque rang il gagne fait des dommages de Thralls et Liches +<t>{cfg:kuva_lich.increaseDamage|pct}</t>, donc chaque échec les rend plus difficiles. Les chutes, les mafieux ordinaires et autres dommages ne sont pas affectés, et il se réinitialise sur un déchiffrement réussi."
+            },
+            {
+              "if": "cfg:kuva_lich.reducedDamage>0",
+              "text": "<b>× Penser le rang Lich ne touche pas vos dommages</b>: chaque rang qu'il gagne fait vos dommages à Thralls et Liches -<t>{cfg:kuva_lich.reducedDamage|pct}</t>, plafonné à 99,9%, et d'autres cibles sont inaltérées. Il se réinitialise sur un déchiffrement réussi."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance>0",
+                "cfg:kuva_lich.maxConfiscatedItems>0"
+              ],
+              "text": "<b>× Laisser des objets de valeur sur le terrain</b>: une fois votre Lich est né, chaque pile que vous ramassez a une <t>{cfg:kuva_lich.confiscationChance|pctv}</t> chance d'être confisqué entier, jusqu'à {cfg:kuva_lich.maxConfiscatedItems} piles, et il revient seulement quand vous l'écrasez. Mods vous révèlez goutte à vos pieds d'abord, afin qu'ils peuvent être pris aussi."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Équipement et modèles"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>× Installation de mods avant la consécration</b>: une arme ordinaire doit d'abord être consacrée avec un {item:kuvalich:riven_sliver} dans le {item:kuvalich:requiem_evolve}.",
+            "<b>× Utiliser Forma sur une arme Kuva</b>: {item:kuvalich:forma} ne fonctionne que sur des armes consacrées <em>non-Kuva</em>. Les armes Kuva deviennent plus fortes par fusion.",
+            "<b>× Deux Rivens sur un seul article</b>: chaque article ne prend que 1 Riven, et de même que votre loadout mod Warframe; des mods du même type, ou ceux qui sont en conflit, ne peuvent pas être installés ensemble non plus.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "<b>× S'attendre à la pleine valeur de l'armure ou de l'offhand mods</b>: les fentes autres que la main principale s'appliquent à leur propre pourcentage; voir [[modules/multi_slot]]."
+            },
+            "<b>× Farming Thralls avec Fortune</b>: les gouttes de mafieux utilisent <em>Looting</em> sur votre arme principale, et seulement le {item:kuvalich:requiem_gem} obtient un bonus de pillage.",
+            "<b>× Jetant tôt des armes Kuva de bas niveau</b>: ils font du bon matériau de fusion, mais la fusion <w>prend l'élément de l'arme matérielle</w>, donc vérifiez son élément avant de le mettre dans la fente centrale.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "<b>× Remplir une arme avec le niveau 1 Mods</b>: niveau 1 est seulement 1/{cfg:kuva_lich.moduleMaxLevel} de la valeur totale {item:kuvalich:endo} lever deux ou trois mods clés d'abord."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "server_settings",
+      "title": "Nombres en un coup d'oeil",
+      "icon": "minecraft:comparator",
+      "summary": "Toutes les valeurs actuelles sur une seule page",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Cette page énumère les valeurs actuelles par sujet. Pour voir comment chacune joue, voir le chapitre ou la section du tutoriel correspondant."
+        },
+        {
+          "type": "h",
+          "text": "Le déchiffrement et le lich"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "Progression du décryptage par Thrall exécuté",
+                "{cfg:kuva_lich.minDecryptionProgress}-{cfg:kuva_lich.maxDecryptionProgress} points"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "cells": [
+                "Progression du décryptage par Thrall",
+                "{cfg:kuva_lich.minDecryptionProgress}-{cfg:kuva_lich.maxDecryptionProgress} points"
+              ]
+            },
+            [
+              "Décryptage des progrès réalisés à partir du Lich",
+              "{cfg:kuva_lich.masterPotionMultiplier|x} un Thrall's"
+            ],
+            [
+              "Points nécessaires par étape",
+              "{cfg:kuva_lich.firstStage} / {cfg:kuva_lich.secondStage} / {cfg:kuva_lich.thirdStage}"
+            ],
+            [
+              "Combien de fois un Kuva Larvling arrive",
+              "Toutes les {cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes} minutes en ligne"
+            ],
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Combien de temps un Larvling abattu attend l'exécution",
+                "{cfg:kuva_lich.larvlingDownedSeconds} s"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadEnabled",
+              "cells": [
+                "Combien de fois une équipe de Thrall arrive",
+                "Tous les {cfg:kuva_lich.thrallSquadIntervalMinSeconds}-{cfg:kuva_lich.thrallSquadIntervalMaxSeconds} s, {cfg:kuva_lich.thrallSquadSizeMin}-{cfg:kuva_lich.thrallSquadSizeMax} par groupe"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadEnabled",
+              "cells": [
+                "La plupart des Thralls autour de vous",
+                "{cfg:kuva_lich.thrallSquadMaxNearby} à {cfg:kuva_lich.thrallSquadRadius} blocs"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+              "cells": [
+                "Les progrès d'un Thrall sont partagés avec les propriétaires de Lich",
+                "{cfg:kuva_lich.thrallProgressShareRange} blocs"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichShieldRatio>0",
+              "cells": [
+                "Lich bouclier",
+                "Max santé × {cfg:kuva_lich.lichShieldRatio}; recharge après {cfg:kuva_lich.lichShieldDelaySeconds} s sans arrêt, {cfg:kuva_lich.lichShieldRegenPercent|pctv} par seconde"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Combien de temps un ennemi abattu attend la miséricorde",
+                "{cfg:kuva_lich.mercyDownedSeconds} s"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Comme vous devez être proche de Mercy",
+                "Dans les {cfg:kuva_lich.mercyReach} blocs"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichRageOnlineMinutes>0",
+              "cells": [
+                "Lich rage remplie par le temps seul",
+                "{cfg:kuva_lich.lichRageOnlineMinutes} minutes en ligne"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichCooldownMinutes>0",
+              "cells": [
+                "Attendre au minimum avant qu'il ne revienne après une rencontre",
+                "{cfg:kuva_lich.lichCooldownMinutes} minutes"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.increaseDamage>0",
+              "cells": [
+                "Par Lich grade gagné: les ennemis Kuva vous frappent",
+                "+{cfg:kuva_lich.increaseDamage|pct}, seulement de Thralls et Liches"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.reducedDamage>0",
+              "cells": [
+                "Par Lich grade gagné: vous frappez les ennemis de Kuva",
+                "-{cfg:kuva_lich.reducedDamage|pct}, plafonné à 99,9%"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "Kuva ennemi dommages croissance dans le combat",
+                "+{cfg:kuva_lich.battleBoost|pct} par seconde"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance>0",
+                "cfg:kuva_lich.maxConfiscatedItems>0"
+              ],
+              "cells": [
+                "Chance qu'un ramassage soit confisqué (une fois que vous avez un Lich)",
+                "{cfg:kuva_lich.confiscationChance|pctv}, au plus {cfg:kuva_lich.maxConfiscatedItems} piles par rond"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "Chance un nouveau Lich porte une Ephémère",
+                "{cfg:kuva_lich.lichEphemeraChance|pct}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "Temps de choisir Convertir ou Vanquish",
+                "{cfg:kuva_lich.convertChoiceSeconds} s"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "Taille de la liste des alliés",
+                "{cfg:kuva_lich.allyRosterSize}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "Assistance aux alliés",
+                "En dessous de {cfg:kuva_lich.allyTriggerHealthRatio|pct} santé, {cfg:kuva_lich.allyAssistChance|pct} chance"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "Séjour du plus long allié",
+                "{cfg:kuva_lich.allyMaxStaySeconds} s"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled",
+                "cfg:kuva_lich.allyCooldownMinutes>0"
+              ],
+              "cells": [
+                "Ally cooldown après une visite",
+                "{cfg:kuva_lich.allyCooldownMinutes} min"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Récompenses de déchiffrement"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{item:kuvalich:kuva}",
+              "{cfg:kuva_lich.masterKuvaMinAmount}-{cfg:kuva_lich.masterKuvaMaxAmount}"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "{cfg:kuva_lich.masterRivenSliverMinAmount}-{cfg:kuva_lich.masterRivenSliverMaxAmount}"
+            ],
+            [
+              "La chance que le mod de haut niveau est Prime",
+              "{cfg:kuva_lich.masterPrimeModuleChance|pctv} (autrement Riven)"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum} chance",
+                "{cfg:kuva_lich.requiemUltimatumDropChance|pctv}"
+              ]
+            },
+            [
+              "Plage de niveaux d'armes de Kuva",
+              "Commence à {cfg:kuva_lich.baseMinimumLevel}-{cfg:kuva_lich.baseMaximumLevel}; chaque succès ajoute les mêmes niveaux {cfg:kuva_lich.minimumLevelCapIncrease}-{cfg:kuva_lich.maximumLevelCapIncrease} aux deux extrémités; les plafonds minimum à {cfg:kuva_lich.minimumLevel}, le maximum à {cfg:kuva_lich.maximumLevel}"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Gouttes"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Requiem Ore paiement avec Requiem détruit",
+              "{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}"
+            ],
+            [
+              "Paiement sans l'enchantement",
+              "{cfg:kuva_lich.baseCardDropChance|pctv}, -{cfg:kuva_lich.fortuneReductionPerLevel|pctv} par niveau Fortune, au moins {cfg:kuva_lich.minCardDropChance|pctv}"
+            ],
+            [
+              "Gouttes mod du minerai / Thralls (bronze / argent / or)",
+              "{cfg:kuva_lich.commonModuleDropChance|pctv} / {cfg:kuva_lich.uncommonModuleDropChance|pctv} / {cfg:kuva_lich.rareModuleDropChance|pctv}"
+            ],
+            [
+              "Chance qu'un mod abandonné est un mod d'arme",
+              "{cfg:kuva_lich.moduleWeaponRatio|pctv} (les autres sont des mods Warframe)"
+            ],
+            [
+              "{item:kuvalich:requiem_gem} de Thralls",
+              "{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv} + {cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv} par niveau de pillage"
+            ],
+            [
+              "{item:kuvalich:kuva} de Thralls",
+              "{cfg:kuva_lich.slaveKuvaDropChance|pctv}, {cfg:kuva_lich.slaveKuvaMinAmount}-{cfg:kuva_lich.slaveKuvaMaxAmount} chaque fois"
+            ],
+            [
+              "{item:kuvalich:riven_sliver} de Thralls",
+              "{cfg:kuva_lich.slaveRivenSliverDropChance|pctv}, 1 chaque fois"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.enableModuleLevelSystem",
+                "cfg:kuva_lich.endoDropChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:endo} de meurtres avec une arme consacrée",
+                "{cfg:kuva_lich.endoDropChance|pctv}, {cfg:kuva_lich.endoDropMinAmount}-{cfg:kuva_lich.endoDropMaxAmount} chaque fois"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Mods et engins"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Multiplicateur de statistiques mod (général / clé)",
+              "{cfg:kuva_lich.moduleAttributeMultiplier|x} / {cfg:kuva_lich.keyAttributeMultiplier|x}"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "Niveau max Mod",
+                "{cfg:kuva_lich.moduleMaxLevel}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "Endo pour le dernier niveau-up",
+                "{cfg:kuva_lich.endoLastLevelCost} (prix complet pour Prime / Riven, prix réduit pour Gold / Argent / Bronze)"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "Niveaux modaux",
+                "Aucun; chaque mod est à pleine résistance"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableOffhandModule",
+              "cells": [
+                "Mods dans le haut de la page",
+                "{cfg:kuva_lich.offhandEffectMultiplier|pctv} prêté à la main principale"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableHelmetModule",
+              "cells": [
+                "Mods sur le casque",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} prêté à la main principale"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableChestplateModule",
+              "cells": [
+                "Mods sur la poitrine",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} prêté à la main principale"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableLeggingsModule",
+              "cells": [
+                "Mods sur les leggings",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} prêté à la main principale"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableBootsModule",
+              "cells": [
+                "Mods sur les bottes",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} prêté à la main principale"
+              ]
+            },
+            {
+              "if": [
+                "mod:curios",
+                "cfg:kuva_lich.enableCuriosModule"
+              ],
+              "cells": [
+                "Mods dans les fentes de bipet",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv} prêté à la main principale"
+              ]
+            },
+            [
+              "Fusion d'armes de Kuva",
+              "Niveau +{cfg:kuva_lich.upgradeMultiplier|pct} (arrondi), jusqu'au niveau {cfg:kuva_lich.upgradeLimit}"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.formaLockEnabled",
+                "cfg:kuva_lich.formaLockChance>0"
+              ],
+              "cells": [
+                "Forme chance de verrouillage",
+                "{cfg:kuva_lich.formaLockChance|pctv} par reroll"
+              ]
+            },
+            {
+              "if": "cfg:modules.disabledModuleTypes",
+              "cells": [
+                "Mod types exclus lors de la révélation",
+                "{cfg:modules.disabledModuleTypes|count}, voir [[modules/module_limits]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Autre"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Tuer la décomposition de la pile par pile (arme / Warframe)",
+              "{cfg:kuva_lich.weaponStackDecayTicks|sec} / {cfg:kuva_lich.warframeStackDecayTicks|sec}"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "Multiplicateur de bouchon de bouclier",
+                "{cfg:kuva_lich.shieldCapMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:ore_gen.requiemOreVeinCount",
+              "cells": [
+                "{item:kuvalich:requiem_ore}",
+                "{cfg:ore_gen.requiemOreVeinCount} nervures par morceau, jusqu'à {cfg:ore_gen.requiemOreVeinSize} blocs chacune, Y {cfg:ore_gen.requiemOreMinHeight} à {cfg:ore_gen.requiemOreMaxHeight}"
+              ]
+            },
+            {
+              "if": "cfg:ore_gen.experienceOreVeinCount",
+              "cells": [
+                "{item:kuvalich:experience_ore}",
+                "{cfg:ore_gen.experienceOreVeinCount} nervures par morceau, jusqu'à {cfg:ore_gen.experienceOreVeinSize} blocs chacune, Y {cfg:ore_gen.experienceOreMinHeight} à {cfg:ore_gen.experienceOreMaxHeight}"
+              ]
+            },
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.taczGunEnhanceEnable"
+              ],
+              "cells": [
+                "Amélioration de Lich par mise à niveau",
+                "Dégâts de base +{cfg:kuva_lich.taczGunEnhancePercent|pct}"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

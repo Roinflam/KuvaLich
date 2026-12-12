@@ -1,0 +1,2160 @@
+{
+  "id": "enemies",
+  "order": 30,
+  "title": "Ennemis",
+  "subtitle": "Larvlings, Thralls, Léches : frai, butin",
+  "icon": "kuvalich:kuva_master_spawn_egg",
+  "entries": [
+    {
+      "id": "kuva_larvling",
+      "title": "Larvling Kuva",
+      "icon": "kuvalich:kuva_larvling_spawn_egg",
+      "summary": "Finissez-le, et votre Lich est né",
+      "items": [
+        "kuvalich:kuva_larvling_spawn_egg"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Tenno, baisse-la et ça te montrera l'arme de ton futur némésis."
+        },
+        {
+          "type": "p",
+          "text": "Le <hl>{lang:entity.kuvalich.kuva_larvling}</hl> est un Lich qui n'a pas encore grandi. Alors que vous n'avez pas de Lich, on se rapproche de vous si souvent. L'arme que votre futur Lich portera est réglée au moment où il apparaît: quelle arme, son niveau et son élément, tous révélés une fois que vous l'écrasez. Terminez-le, et votre propre {lang:entity.kuvalich.kuva_master} est né, venant pour vous seul à partir de là."
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_larvling",
+          "height": 88
+        },
+        {
+          "type": "h",
+          "text": "Quand ça vient"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Il vient seulement aux joueurs <em>sans un Lich</em>; une fois que vous en avez un, plus de Larvlings viennent pour vous",
+            "On vient toutes les <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> minutes que vous passez en ligne; le minuteur s'arrête pendant que vous êtes hors ligne et prend en charge lorsque vous retournez.",
+            "Il apparaît habituellement <t>16-28</t> à quelques pâtés de maisons, quelque part hors de votre vue, et les charges à vous, avec un avis de lecture -{lang:message.kuvalich.larvling.appeared}”",
+            "Il ne vient pas tant que vous êtes dans une dimension il ne va pas dans, sur pacifique, ou dans Creative ou Spectator, ni dans vos premières <t>30</t> secondes après avoir rejoint",
+            "Alors qu'il est encore sur ses pieds, si vous obtenez plus de <t>96</t> blocs loin, changer de dimension, déconnecter ou mourir, il se dissout, et un autre vient <t>2</t> minutes plus tard"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "Comment votre Lich est né"
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "Il a seulement <t>70</t> santé, plus facile qu'un Thrall. Un coup mortel ne le tue pas; il va <w>down</w> pour <t>{cfg:kuva_lich.larvlingDownedSeconds}</t> s",
+            "Vérifiez l'arme qu'elle révèle : une fois qu'elle est en bas, elle montre l'arme de votre futur Lich avec son niveau et son élément. C'est l'arme que votre Lich portera, et celle que vous gagnez quand vous la terminez enfin, le niveau et l'élément inchangés.",
+            "Obtenez dans les <t>{cfg:kuva_lich.mercyReach}</t> blocs et regardez-le; quand le -{lang:kuvalich.mercy.prompt.larvling} , appuyez sur la touche <t>{lang:key.kuvalich.mercy}</t> (par défaut <t>X</t>)",
+            "Quand l'exécution se termine, elle se dissout en Kuva, et votre {lang:entity.kuvalich.kuva_master} est né et vous parle pour la première fois"
+          ]
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "Tuez-le de vos propres mains et votre {lang:entity.kuvalich.kuva_master} est né, portant l'arme réglée quand il est apparu, niveau et élément inclus. Le coup de mort doit venir d'un joueur qui n'a pas encore Lich; l'un terminé par un animal de compagnie, une autre mafia ou lave ne donne rien."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "title": "Exécutez-le dans le temps",
+          "text": "Une fois qu'un Larvling est en panne, <b>rien ne peut lui faire du mal</b> : plus de coups de feu ou de coups ne font rien, et seule une Mercy le termine. Si personne ne l'exécute dans les <t>{cfg:kuva_lich.larvlingDownedSeconds}</t> secondes, il se dissout sur place. Un Larvling dissous ne donne rien, et la prochaine est <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> minutes."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "Qui peut l'exécuter ?"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "<b>Les joueurs qui ont déjà un Lich ne peuvent pas exécuter un Larvling</b>, et en frapper un pour quelqu'un d'autre ne le prend pas à eux",
+            "L'exécuteur est décidé au moment où il tombe : si le joueur qui l'a abattu (un animal compte comme son propriétaire) n'a pas encore de Lich, c'est à lui",
+            "Sinon, il appartient au joueur qu'il est venu pour, tant qu'ils sont en ligne, dans le même monde et toujours sans un Lich; si ni l'un ni l'autre ne convient, personne ne peut l'exécuter et il se dissout quand son minuteur s'épuise",
+            "Donc, si un ami sans Lich frappe votre Larvling, le Lich est né de leur côté; un ami qui a déjà un peut vous aider à le descendre et vous gardez la réclamation"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Dans le système d'origine, un Kuva Larvling apparaît en mi-mission et, une fois abattu, révèle son futur Lich'arme, élément bonus et Ephemera. Vous pouvez le Mercy pour en faire votre némésis, ou tout simplement le laisser être."
+        },
+        {
+          "type": "h",
+          "text": "Détails"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<t>70</t> santé, <t>5</t> attaque, <t>2</t> armure, <t>0.33</t> vitesse; les dommages utilisent la formule Thrall (attaque × facteur de difficulté × 0.85) et comme un Thrall il faut un appartement <t>×0.75</t> dommages et compte comme non-morts",
+            "Il ne laisse rien tomber et ne donne aucun progrès de déchiffrement",
+            "Il n'est jamais sauvé : quand le monde est fermé ou que son morceau se décharge avant d'être abattu, il part tout simplement, et un autre vient <t>2</t> minutes plus tard",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Une fois qu'un Larvling est descendu, mais qu'il se termine (un Lich né ou sorti), le prochain prend une attente complète"
+            },
+            "Les larvlings des oeufs reproducteurs travaillent aussi : terminez-en un pendant que vous n'avez pas de Lich et vous obtenez un Lich tout de même"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuva_slave",
+      "title": "Serviteur Kuva",
+      "icon": "kuvalich:kuva_slave_spawn_egg",
+      "summary": "Votre ennemi quotidien : progrès, matériaux, mods",
+      "items": [
+        "kuvalich:kuva_slave_spawn_egg"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "Mere Thralls, mourir à ma place, c'est tout ce pour quoi ils sont bons."
+        },
+        {
+          "type": "p",
+          "text": "La réponse qui finit par un Lich doit être creusée de ses Thralls, un à la fois, Tenno. Le <hl>{lang:entity.kuvalich.kuva_slave}</hl> est le soldat des pieds des ennemis Kuva et celui que vous rencontrez le plus. Chaque personne que vous posez vous rapproche un peu de la chasse à votre {lang:entity.kuvalich.kuva_master}, et il peut laisser des matériaux et des mods derrière."
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_slave",
+          "height": 88
+        },
+        {
+          "type": "p",
+          "text": "<dim>Les noms comme .Kuva, .Lich et .mod.  viennent de Warframe. S'ils sont nouveaux pour vous, voir le [[start/glossary|Glossaire]].</dim>"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.thrallSquadEnabled",
+          "text": "Quand ils viendront"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.thrallSquadEnabled",
+          "rows": [
+            [
+              "Qui",
+              "Seuls les joueurs qui <em>déjà un Lich</em>; sans un, première finition [[enemies/kuva_larvling|Larvling Kuva]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.thrallSquadResumeDelaySeconds!=0",
+              "cells": [
+                "Combien de fois",
+                "Une équipe tous les <t>{cfg:kuva_lich.thrallSquadIntervalMinSeconds}-{cfg:kuva_lich.thrallSquadIntervalMaxSeconds}</t> s, <t>{cfg:kuva_lich.thrallSquadSizeMin}-{cfg:kuva_lich.thrallSquadSizeMax}</t> Thralls chacun; le chronomètre commence à la naissance de votre Lich et quand vous vous connectez, se tient immobile pendant que vous êtes quelque part ils ne viennent pas, et vous donne au moins <t>{cfg:kuva_lich.thrallSquadResumeDelaySeconds}</t> s après votre retour"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadResumeDelaySeconds==0",
+              "cells": [
+                "Combien de fois",
+                "Une équipe tous les <t>{cfg:kuva_lich.thrallSquadIntervalMinSeconds}-{cfg:kuva_lich.thrallSquadIntervalMaxSeconds}</t> s, <t>{cfg:kuva_lich.thrallSquadSizeMin}-{cfg:kuva_lich.thrallSquadSizeMax}</t> Thralls chacun; le chronomètre commence à la naissance de votre Lich et quand vous vous connectez, se tient immobile pendant que vous êtes quelque part ils ne viennent pas, et reprend là où il est resté quand vous revenez"
+              ]
+            },
+            [
+              "où",
+              "<t>16-28</t> à quelques kilomètres de toi, hors de vue, près de toi, et ils te chargent dès qu'ils atterrissent"
+            ],
+            [
+              "Casquette",
+              "Pas d'escouade vient alors que <t>{cfg:kuva_lich.thrallSquadMaxNearby}</t> Thralls sont déjà dans les <t>{cfg:kuva_lich.thrallSquadRadius}</t> blocs de vous; près du chapeau, moins viennent"
+            ],
+            {
+              "if": "cfg:kuva_lich.thrallSquadMaxPerHour!=0",
+              "cells": [
+                "Par heure",
+                "Au plus <t>{cfg:kuva_lich.thrallSquadMaxPerHour}</t> Thralls à n'importe quelle heure; une fois atteint, la prochaine équipe attend jusqu'à ce que la plus ancienne ait une heure. Les joueurs debout ensemble partagent un rythme, et chaque équipe compte pour tous"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadSpawnSafeRadius!=0",
+              "cells": [
+                "Frayère proche",
+                "Aucun ne se trouve dans <t>{cfg:kuva_lich.thrallSquadSpawnSafeRadius}</t> blocs du monde frayer, et aucune terre là"
+              ]
+            },
+            [
+              "Quand ils ne le font pas",
+              "Pendant que vous êtes dans une dimension ils ne vont pas à, sur pacifique, dans Creative ou Spectator, ou au milieu d'une exécution"
+            ],
+            [
+              "Départ",
+              "Ils ne restent pas : ils s'éloignent et ils s'éparpillent comme des monstres ordinaires"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Comment il se bat"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Clics dur: Facile <t>6.8</t>, Normal <t>13.6</t>, dur <t>20.4</t> par coup",
+            "Un coup <w>vous lance</w>, tandis que le Thrall se presse après vous et guérit <t>0.8</t>",
+            "La moitié à nouveau aussi rapide qu'un zombie; il vient pour vous une fois qu'il vous voit dans <t>32</t> blocs",
+            "Régénère lentement, <t>1</t> santé par seconde, ou <t>0.5</t> sans cible",
+            "Picks se bat avec d'autres monstres à proximité, même neutres comme Endermen, et n'épargne que les Cris et autres ennemis de Kuva",
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "Plus le combat est long, plus il frappe, voir [[enemies/battle_boost]]"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Statistiques de base"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Santé",
+              "<t>100</t>"
+            ],
+            [
+              "Armure",
+              "<t>4</t>"
+            ],
+            [
+              "Résistance au choc arrière",
+              "<t>40%</t>"
+            ],
+            [
+              "Vitesse de mouvement",
+              "<t>0.35</t> <dim>(zombie: 0,23)</dim>"
+            ],
+            [
+              "Suivre la portée",
+              "<t>32</t> blocs"
+            ],
+            [
+              "Taille",
+              "<t>1,5</t> largeur × <t>2,9</t> hauteur"
+            ],
+            [
+              "Type de créature",
+              "<t>Undead</t>, mais il ne brûle pas dans la lumière du soleil comme les zombies"
+            ],
+            [
+              "Immune à",
+              "Dommages causés par les chutes"
+            ],
+            [
+              "Réduction intégrée",
+              "Tous les dommages pris <b>×0,75</b>, voir [[enemies/lich_resistance]]"
+            ],
+            [
+              "Plaque nominative",
+              "Montré dans les <t>16</t> blocs: une fois que vous avez un Lich, il lit le nom de votre Lich suivi de -Thrall; jusqu'alors, -{lang:entity.kuvalich.kuva_slave}. Juste le nom, pas de barre de santé"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Parce qu'il est mort, Smite et le {lang:item.module.bane_of_undead}- , la statistique sur les mods travaille contre elle, et la guérison et l'harming potions fonctionnent l'inverse."
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "text": "Abatté et exécuté"
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "items": [
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "Un coup mortel ne le tue pas; il va <w>down</w> à la place: pas de mouvement, pas d'attaque, pas de guérison, et sa bataille boost gele"
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "text": "Un coup mortel ne le tue pas; il va <w>down</w> au lieu de: pas de mouvement, pas d'attaque, pas de guérison"
+            },
+            "Seul celui qui l'a abattu peut l'exécuter: celui que vous avez abattu est à vous, un animal de compagnie ou une convocation abattue appartient à son propriétaire, et un fini par un feu ou lave que vous avez causé est à vous aussi",
+            "Rentre <t>{cfg:kuva_lich.mercyReach}</t> bloc et regarde-le; quand{lang:kuvalich.mercy.prompt.thrall}» apparaît, appuyez sur {lang:key.kuvalich.mercy} clé (par défaut) <t>X</t>; à ce moment X ne compte que comme Mercy et ne déclenchera rien d'autre lié à elle). <t>2.2</t> secondes",
+            "Vous ne pouvez pas être blessé lors d'une exécution et ne peut rien faire d'autre ; une fois qu'il se termine, vous pouvez passer directement à la suivante",
+            "Vous ne pouvez pas exécuter un Thrall quelqu'un d'autre abattu; en haut de près vous ne voyez que la carrière de quelqu'un.",
+            "Si personne ne l'exécute dans les <t>{cfg:kuva_lich.mercyDownedSeconds}</t> secondes, il s'estompe et ne laisse rien; de même que l'un abattu par une autre mafia, que personne n'est autorisé à exécuter",
+            "<em>Seulement exécutés Thralls donnent la progression du décryptage et baisses</em>"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Gouttes"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Baisse",
+            "Probabilité",
+            "Montant"
+          ],
+          "widths": [
+            3,
+            4,
+            2
+          ],
+          "rows": [
+            [
+              "Progrès réalisés en matière de déchiffrement",
+              "Toujours",
+              "<t>{cfg:kuva_lich.minDecryptionProgress}-{cfg:kuva_lich.maxDecryptionProgress}</t> points"
+            ],
+            {
+              "if": "cfg:kuva_lich.slaveKuvaDropChance>0",
+              "cells": [
+                "{item:kuvalich:kuva}",
+                "<t>{cfg:kuva_lich.slaveKuvaDropChance|pctv}</t>",
+                "<t>{cfg:kuva_lich.slaveKuvaMinAmount}-{cfg:kuva_lich.slaveKuvaMaxAmount}</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.slaveRivenSliverDropChance>0",
+              "cells": [
+                "{item:kuvalich:riven_sliver}",
+                "<t>{cfg:kuva_lich.slaveRivenSliverDropChance|pctv}</t>",
+                "1"
+              ]
+            },
+            [
+              "{item:kuvalich:requiem_gem}",
+              "<t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t> + <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t> par niveau de pillage",
+              "1"
+            ],
+            {
+              "if": "cfg:kuva_lich.commonModuleDropChance>0",
+              "cells": [
+                "<c:CD7F32>Bronze</c> mod",
+                "<t>{cfg:kuva_lich.commonModuleDropChance|pctv}</t>",
+                "1"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.uncommonModuleDropChance>0",
+              "cells": [
+                "<c:C0C0C0>Argent</c> mod",
+                "<t>{cfg:kuva_lich.uncommonModuleDropChance|pctv}</t>",
+                "1"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.rareModuleDropChance>0",
+              "cells": [
+                "<c:FFD700>Or</c> mod",
+                "<t>{cfg:kuva_lich.rareModuleDropChance|pctv}</t>",
+                "1"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "Assez <t>déchiffrement des progrès</t> révèle, une par une, les cartes Requiem que vous devez battre le Lich (voir [[requiem/decryption]]); une fois que les trois indices sont révélés, tue cesse d'ajouter des progrès",
+            {
+              "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+              "text": "<t>Progressance de chiffrement</t> n'est pas seulement pour celui qui la termine: quand il tombe, chaque joueur avec un Lich dans les <t>{cfg:kuva_lich.thrallProgressShareRange}</t> blocs obtient la même quantité; gouttes et rage Lich aller à l'arrivée seule"
+            },
+            "Les joueurs sans Lich n'obtiennent aucune progression de décryptage",
+            "<t>Mods</t> sont des cartes de mise à niveau que vous avez adaptées à une arme ou à vous-même (voir [[modules/module_overview]]). <t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> de mods largués sont des mods d'arme, et le reste sont des mods Warframe, qui vous vont sur",
+            "Les trois niveaux mod partagent un seul rouleau, donc au plus un mod tombe par kill; voir [[modules/module_rarity]] pour les niveaux",
+            "Kuva, Riven Slivers et Requiem Gems roulent chacun indépendamment; voir [[start/materials]] pour leurs usages"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "title": "Vous devez faire tomber le coup de mort",
+          "text": "Les armes, les flèches et les objets jetés comptent tous comme les vôtres. Un meurtre par un animal de compagnie, une autre mafia ou une lave ne compte pas, et ni ne brûle à mort, même de votre propre regard de feu ou Flèches de Flamme. Dans ces cas, vous obtenez <b>pas de progrès et pas de gouttes</b>."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Les Thralls sont des sous-vêtements de Lich, trouvés sur le territoire qu'il détient. Les finir révèle lentement les mods Requiem nécessaires pour vaincre leur maître ; ici, cela est devenu le progrès de déchiffrement."
+        },
+        {
+          "type": "h",
+          "text": "Intelle profonde"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Formule de dommages : 8 × facteur de difficulté × 0,85, où le facteur est 1 sur Easy, 2 sur Normal et 3 sur Hard. Quand il vous frappe, la vanille applique sa propre difficulté à l'échelle sur le dessus, et l'armure vient après cela",
+            "Résistance au choc: votre vitesse horizontale ×3, verticale ×2",
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "Les meurtres élémentaires ne comptent pas non plus; un coup de mort de {lang:kuvaweapon.type.fire} brûlure ou de {lang:kuvaweapon.type.poison}, {lang:kuvaweapon.type.gas}, {lang:kuvaweapon.type.electricity} ou {lang:kuvaweapon.type.explosion} dommages ne vous donne rien (voir [[combat/elements]])"
+            },
+            "Requiem Gems ne vérifier que <t>Looting</t> sur le point <em>dans votre main principale au moment où il paie</em>; Fortune ne fait rien, et un arc dans votre main principale compte comme Looting 0",
+            "Ces gouttes sont frayées directement là où il est tombé, de sorte que la statistique de -{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier} , sur les mods Warframe ne les stimule pas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuva_master",
+      "title": "Liche Kuva",
+      "icon": "kuvalich:kuva_master_spawn_egg",
+      "summary": "Le patron: comment le rencontrer et ce que la victoire vous donne",
+      "items": [
+        "kuvalich:kuva_master_spawn_egg"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Le <hl>{lang:entity.kuvalich.kuva_master}</hl> est le patron, attendant à la fin de la route de décryptage Requiem. Chaque joueur en a exactement un : il est né quand vous avez terminé un [[enemies/kuva_larvling|Larvling Kuva]], et à partir de là il vient pour vous seul. Le progrès que vous avez construit et l'ordre de carte que vous avez élaboré sont tous mis à l'épreuve sur cette créature des Queens, Tenno; ne fauchez pas ici."
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_master",
+          "height": 96
+        },
+        {
+          "type": "h",
+          "text": "La chasse, pas à pas"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Abattez un [[enemies/kuva_larvling|Larvling Kuva]] et exécutez-le; votre Lich est né, portant l'arme du Larvling abattu révélé, avec le même niveau et élément"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "Tuez-vous un [[enemies/kuva_larvling|Larvling Kuva]] ; votre Lich est né, portant l'arme réglée quand le Larvling est apparu"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "Exécuter Thralls pour construire [[requiem/decryption|Progression du décryptage]] et révéler l'indice de réponse par indice. Chaque <t>clue</t> est une carte <t>Requiem</t> de la réponse, et trois cartes dans le bon ordre sont le mot de passe qui bat le Lich"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "Kill Thralls pour construire [[requiem/decryption|Progression du décryptage]] et révéler l'indice de réponse par indice. Chaque <t>clue</t> est une carte <t>Requiem</t> de la réponse, et trois cartes dans le bon ordre sont le mot de passe qui bat le Lich"
+            },
+            "Mettez trois cartes, dans l'ordre que vous devinez, dans le [[requiem/requiem_gate|Porte de Requiem]], le bloc fait pour les tenir",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "Attendez que sa rage se remplisse et qu'elle vienne à vous, ou appelez-la avec un {item:kuvalich:requiem_ultimatum}"
+            },
+            {
+              "if": "!cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "Attendez que sa rage se remplisse et qu'elle vienne à vous"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Sa santé se divise en trois segments, et elle descend chaque fois qu'on vide. Exécutez-le avec {lang:key.kuvalich.mercy} : le 1Le temps est 1 carte de contrôle du poignard 1, le 2, n'est pas 2 il a vérifié les deux premiers, et seulement trois coups de couteau à droite sur le 3Tout mauvais coup de couteau et il casse libre et s'échappe, avec [[enemies/kuva_escalation|Lich grade]] +1"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "Tuez-le; la réponse est vérifiée au moment où il tombe. La bonne signifie des récompenses; la mauvaise et il s'échappe, avec [[enemies/kuva_escalation|Lich grade]] +1"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "La créature ci-dessus est ce que les enregistrements appellent un Kuva Lich, un némésis unique à chaque Tenno. Seulement en installant trois Requiem mods au Parazon et en le terminant avec eux dans le bon ordre est il fini pour de bon, et son arme Kuva pris."
+        },
+        {
+          "type": "h",
+          "text": "Comment il vous trouve"
+        },
+        {
+          "type": "p",
+          "text": "Vous n'allez pas la chercher, Tenno; il vient vous chercher. Une fois sa rage est pleine, il part après <t>{cfg:kuva_lich.lichArrivalDelayMinSeconds} ~ {cfg:kuva_lich.lichArrivalDelayMaxSeconds}</t> secondes; comment sa rage construit est couvert en [[requiem/lich_archive]]."
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.lichCommLeadTicks>0",
+              "text": "Il parle sur la communication d'abord et apparaît environ <t>{cfg:kuva_lich.lichCommLeadTicks|sec}</t> plus tard"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichCommLeadTicks>0",
+              "text": "Il parle sur la communication d'abord et apparaît juste après"
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "Il apparaît <t>{cfg:kuva_lich.lichSpawnMinDistance}~{cfg:kuva_lich.lichSpawnMaxDistance}</t> blocs loin, quelque part hors de votre vue, et sa barre de patron apparaît en haut de l'écran en même temps: nom, grade badge et santé, trois segments minces allumés pour les indices que vous avez révélés, et une rangée en dessous montrant ses piles d'adaptation et [[enemies/battle_boost|Boost de combat]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "text": "Il apparaît <t>{cfg:kuva_lich.lichSpawnMinDistance}~{cfg:kuva_lich.lichSpawnMaxDistance}</t> blocs loin, quelque part hors de votre vue, et sa barre de boss apparaît en haut de l'écran en même temps: nom, grade badge et santé, trois segments minces allumés pour les indices que vous avez révélés, et une rangée en dessous montrant ses piles d'adaptation"
+            },
+            "Il ne vise que vous et peut vous poursuivre dans les <t>96</t> blocs. Si quelqu'un d'autre le frappe, il tourne sur eux, mais après un certain temps il revient pour vous",
+            "Un seul vient pour vous à la fois; il n'utilise pas des portails et ne despions jamais comme une foule ordinaire",
+            "Sa plaque signalétique montre dans <t>32</t> blocs, et d'autres joueurs voient également dont il est",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "A {item:kuvalich:requiem_ultimatum} vous l'appelle tout droit; voir [[requiem/requiem_items]]"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichVariedTraits",
+          "text": "Comment il parle sur les communications, et comment il combat, tous deux viennent de la <t>personnalité</t> il est né avec. Un Lich jovial rit beaucoup et vous appelle \"ami\" ; il frappe fort, est fragile et devient plus féroce par la seconde. Un Lich logique est froid et terse et vous appelle \"opposant\" ; il est dur, fortement blindé et s'adapte rapidement. La personnalité est fixée à la naissance, et chaque Lich roule également ses propres faiblesses, résistances et forces de capacité, voir [[enemies/lich_traits]]."
+        },
+        {
+          "type": "p",
+          "text": "La façon dont il parle sur les communications dépend de la <t>personnalité</t> avec laquelle il est né. Certains sont joviaux: ils vous appellent ami et continuent à plaisanter comme ils perdent. D'autres sont froids et logiques: ils vous appellent adversaire et parlent comme s'ils réussissaient un verdict. La personnalité est fixée au moment où elle est née et ne change que ce qu'elle dit, pas à quel point elle est forte.",
+          "if": "!cfg:kuva_lich.lichVariedTraits"
+        },
+        {
+          "type": "h",
+          "text": "Quand il tient bon"
+        },
+        {
+          "type": "p",
+          "text": "Une barre de rage complète ne l'apporte pas toujours à la fois. Dans les cas ci-dessous, il attend et se met en place dès que la condition s'éclaircit; la ligne de statut dans le [[requiem/lich_archive]] dit ce qu'il attend."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Vous êtes dans une dimension il ne chasse pas dans (<t>{cfg:kuva_lich.lichHuntDimensions|list}</t>)",
+            "Difficultés pacifiques",
+            {
+              "if": "!cfg:kuva_lich.lichHuntCreative",
+              "text": "Vous êtes en mode Creative ou Spectator"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Vous dormez, vous roulez, vous exécutez ou vous êtes mort"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "Vous dormez, vous roulez ou vous êtes mort"
+            },
+            {
+              "if": "cfg:kuva_lich.lichLoginGraceSeconds>0",
+              "text": "Vous vous êtes connecté il y a moins de <t>{cfg:kuva_lich.lichLoginGraceSeconds}</t> secondes"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Quand il part"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichCooldownMinutes>0",
+          "text": "Chaque rencontre se termine avec sa rage de retour à zéro, et il attend au moins <t>{cfg:kuva_lich.lichCooldownMinutes}</t> minutes avant de revenir."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.lichCooldownMinutes>0",
+          "text": "Chaque rencontre se termine avec sa rage de retour à zéro."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Vous obtenez plus de <t>{cfg:kuva_lich.lichLeashDistance}</t> blocs de celui-ci, changer de dimensions ou de déconnecter",
+            "Tu meurs",
+            {
+              "if": "cfg:kuva_lich.lichIdleDepartSeconds>0",
+              "text": "Aucun coup ne passe entre vous pendant <t>{cfg:kuva_lich.lichIdleDepartSeconds}</t> secondes, et personne d'autre ne le frappe non plus"
+            },
+            "La difficulté est mise à la paix",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Un mauvais coup de couteau, et il casse libre et s'échappe"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "Un mauvais ordre de carte quand il est tué, et il casse libre et s'échappe"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Si vous ne l'exécutez pas dans les <t>{cfg:kuva_lich.mercyDownedSeconds}</t> secondes après qu'il soit descendu, il recharge ce segment et se remet en combat; seulement après <b>3 descentes dans une rangée</b> aller non exécuté ne s'échappe pas dans un brouillard Kuva, ne laissant rien"
+            },
+            "Ce qui laisse est le même Lich, et il sera de retour; le tour ne se termine que lorsque vous le terminez"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Statistiques de base"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "Santé",
+                "Au 2e rang, environ <t>170</t> pour un Lich jovial et <t>240</t> pour un Lich logique, variant un peu par Lich, voir [[enemies/lich_traits]]"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "Santé",
+                "<t>200</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "Armure",
+                "Au grade 2, <t>6</t> jovial, <t>11</t> logique"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "Armure",
+                "<t>8</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichShieldRatio>0",
+              "cells": [
+                "Bouclier",
+                "Max santé × <t>{cfg:kuva_lich.lichShieldRatio}</t>; dommages frappe le bouclier avant la santé. Il commence à recharger après <t>{cfg:kuva_lich.lichShieldDelaySeconds}</t> s sans être touché, à <t>{cfg:kuva_lich.lichShieldRegenPercent|pctv}</t> du chapeau par seconde; un coup qui vide il fait l'attente × <t>{cfg:kuva_lich.lichShieldBrokenDelayMultiplier}</t>. Il se recharge chaque fois que le Lich se détache d'une exécution et se tient. Pendant que le bouclier tient, le statut {lang:kuvaweapon.type.magnetic} fait prendre beaucoup plus de dommages; voir [[combat/element_status]]"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "Résistance au choc arrière",
+                "<t>50%</t> jovial, <t>80%</t> logique"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "Résistance au choc arrière",
+                "<t>65%</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "Vitesse de mouvement",
+                "<t>0.35</t>; les joviaux sont <t>8%</t> plus rapides, logiques <t>5%</t> plus lents"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "Vitesse de mouvement",
+                "<t>0.35</t>"
+              ]
+            },
+            [
+              "Suivre la portée",
+              "<t>64</t> blocs, <t>96</t> pendant qu'il vous chasse"
+            ],
+            [
+              "Taille",
+              "<t>1.75</t> large × <t>3.4</t> haut"
+            ],
+            [
+              "Type de créature",
+              "<t>Undead</t>, comme Thralls"
+            ],
+            [
+              "Immune à",
+              "<b>Fire</b> et tomber, donc brûler, lave et {lang:kuvaweapon.type.fire} brûlure élémentaire ne peut pas le blesser"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Comment il se bat"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "Il frappe plus fort : un coup = attaque × facteur de difficulté × 0.85, avec attaque <t>15.6</t> pour un Lich jovial et <t>11</t> pour une logique, donc <t>26.5</t> / <t>18.8</t> par coup sur Normal. \"Par coup\" dans le [[requiem/lich_archive]] montre exactement à quel point le vôtre vous frappe"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "Clics encore plus difficiles: Facile <t>11.05</t>, Normal <t>22.1</t>, dur <t>33.15</t> par coup"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "Un succès <w>vous envoie voler</w> et le guérit: <t>20%</t> de son attaque à la force moyenne, <t>10%</t> faible, <t>30%</t> fort, <t>45%</t> comme sa signature"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "Un succès <w>vous envoie en vol</w> et guérit le Lich <t>2.6</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "Il se régénère chaque seconde : <t>2</t> santé ou <t>2%</t> de santé manquante avec une cible, la plus grande étant retenue, et <t>1</t> ou <t>1%</t> sans une; sa résistance à la régénération multiplie celle de <t>0,5–2,2</t>"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "Il se régénère chaque seconde : avec une cible, <t>2</t> ou <t>2%</t> de santé manquante, si celle-ci est plus grande; sans un, <t>1</t> ou <t>1%</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "Plus le combat est long, plus il frappe, voir [[enemies/battle_boost]]"
+            },
+            "Vos dommages contre elle doivent passer par plusieurs couches de réduction d'abord, voir [[enemies/lich_resistance]]"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Il n'épargne personne",
+          "text": "Ses attaques sont <w>attaques de zone</w>: chaque balançoire inflige les mêmes dommages à toutes les autres créatures dans les <t>2.5-4.5</t> blocs de son corps (selon sa force de tremblement, montré dans les archives); seuls les ennemis Kuva sont épargnés. Il ne dit pas ami de l'ennemi, et chaque vie que vous apportez est à sa portée.",
+          "if": "cfg:kuva_lich.lichVariedTraits"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Il n'épargne personne",
+          "text": "Ses attaques sont <w>attaques de zone</w>: chaque balançoire inflige également les mêmes dommages à toutes les autres créatures dans les <t>3</t> blocs de son corps, et seuls les ennemis de Kuva sont épargnés. Il frappe sans égard pour l'ami ou l'ennemi, et tout ce que vous apportez est à sa portée.",
+          "if": "!cfg:kuva_lich.lichVariedTraits"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "Abatté et exécuté"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "Sa barre de santé a <t>trois segments</t>, et il va <w>down</w> à chaque fois qu'on se vide: pas de mouvement, pas d'attaque et aucun autre dommage, et sa barre de patron devient grise, tandis que ce segment se recharge lentement comme le minuteur coupé",
+            "Peu importe qui atterrit ce coup; les gens qui vous aident peuvent aussi l'abattre, mais <em>seulement vous pouvez l'exécuter</em>, et n'importe qui d'autre à proximité ne voit que la carrière de quelqu'un.",
+            "Obtenez dans les <t>{cfg:kuva_lich.mercyReach}</t> blocs et regardez-le; quand -{lang:kuvalich.mercy.prompt.lich} , appuyez sur la touche {lang:key.kuvalich.mercy} (par défaut <t>X</t>; à ce moment X compte seulement comme Mercy et ne déclenchera rien d'autre lié à elle)",
+            "Vous ne pouvez pas être blessé pendant l'exécution et ne peut rien faire d'autre. 1Prises de m down <t>1</t> carte de contrôle du poignard 1 seulement, 2et prend <t>2</t> de vérifier les deux premiers, et 3rd prend <t>3</t>; stabilise toujours vérifier depuis la position 1 et arrêtez-vous au premier mauvais",
+            "Si chaque coup de couteau est droit sur la 1ère ou 2ème exécution, il se casse et se tient avec le segment suivant plein, et le combat continue; seulement trois coups de couteau droit sur le 3ème bout",
+            {
+              "if": "cfg:kuva_lich.convertEnabled",
+              "text": "Lorsque les trois coups de couteau de la 3ème exécution ont raison, il s'arrête au moment final et vous décidez si à <hl>convert</hl> ou <hl>vanquish</hl> il, voir [[enemies/lich_convert]]"
+            },
+            "Si vous n'agissez pas dans les <t>{cfg:kuva_lich.mercyDownedSeconds}</t> secondes après qu'il soit descendu, le segment se recharge et il reste à se battre; après <t>3</t> des baisses non exécutées dans une rangée il s'échappe, ne laissant rien",
+            "Des dommages tels que <t>/kill</t> ou tomber dans le vide le tuent carrément sans le descendre; la rencontre est vide et ne donne rien"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyResumeFloorSeconds>0"
+          ],
+          "title": "Avant le premier coup",
+          "text": "Si l'exécution est interrompue avant que le premier coup ne débarque, elle est nulle et le Lich reste là où il était, avec au moins <t>{cfg:kuva_lich.mercyResumeFloorSeconds}</t> secondes à gauche; une fois le premier coup atterri, une interruption règle le résultat sur place."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "!cfg:kuva_lich.mercyResumeFloorSeconds>0"
+          ],
+          "title": "Avant le premier coup",
+          "text": "Si l'exécution est interrompue avant que le premier coup ne débarque, elle est nulle et le Lich reste là où il était, son minuteur abattu continue à courir; une fois le premier coup atterri, une interruption règle le résultat sur place."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "title": "Caméra et secouer",
+          "text": "Lorsque vous exécutez un Lich, chaque coup de couteau atterrit avec un bref coup d'arrêt et de l'appareil photo, et la caméra pousse dans les cercles. Vos propres paramètres clients peuvent désactiver l'arrêt de frappe, affaiblir ou désactiver l'appareil, et réduire le mouvement de l'appareil ou le verrouiller à des angles fixes. Cela ne vous affecte que."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "Exécutions de routine"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "Chaque exécution de Lich joue une des huit routines ci-dessous, dessinée au hasard, et le même joueur ne tire jamais la même routine deux fois de suite. Les 1ère et 2ème exécutions ne jouent que autant de coups qu'elles prennent, puis il se casse et se tient. Si un coup de couteau est faux, il déchire libre après ce coup de couteau et jette l'exécuteur."
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "header": [
+            "routinier",
+            "Déplacement"
+          ],
+          "widths": [
+            2,
+            7
+          ],
+          "rows": [
+            [
+              "Poussée tête sur tête",
+              "Les trois coups de couteau vont dans la poitrine. La troisième est relevée au-dessus et maintenue avant qu'elle ne descende."
+            ],
+            [
+              "Verrouillage du cou",
+              "Le premier coup va dans le bas du dos. Le second est muni d'un bras verrouillé autour du cou, et après un virage complet sur la place, une main sur l'épaule tend la troisième."
+            ],
+            [
+              "La hausse du niveau d'activité",
+              "Pressé de près, chaque poignard monte d'en bas, au rythme le plus rapide de tous. Après la troisième, un coup de pied de son corps se transforme en un revers."
+            ],
+            [
+              "Rouler autour",
+              "Les deux premiers poignardent la terre à partir de l'avant. Après la seconde, un demi-roulement autour de son corps se termine derrière, et une main sur son épaule tend la troisième."
+            ],
+            [
+              "Retour par défaut",
+              "Le premier coup de couteau va dans le bas du dos. Un faux avant atterrit sur son dos pour un coup de couteau vers le bas dans la nuque. Avant le troisième, l'exécuteur devient une stries de lumière rouge, réapparaît devant lui, se poignarde dans la poitrine et se met en marche dans un revers."
+            ],
+            [
+              "Aile brisée",
+              "Commence à l'avant à droite. Attrapant son poignet droit oscillant, l'exécuteur oscille sur ce bras vers le dos à droite et se poignarde à l'arrière du flanc droit. En couchant le bras force son visage au sol pour un coup de couteau vers le bas dans le dos. Un pas sur son dos inférieur lance un saut vers son côté droit, et le troisième coup de couteau monte sous le bras."
+            ],
+            [
+              "Brise-genre",
+              "Il se lève et claque une griffe. L'exécuteur glisse sur son côté droit et poignarde l'arrière de son genou de derrière à droite. Une main sur ses voûtes du bas du dos au-dessus de lui latéralement à l'arrière à gauche pour un poignard de niveau dans le dos. Un roulis avant sous son bras se termine à l'avant à droite, où il saisit la main de la lame."
+            ],
+            [
+              "Trois passes",
+              "Commence à l'avant gauche. Un écume bas sous sa griffe gauche se glisse dans le flanc gauche. Un saut sur son dos et un coup de pied dans un terrain de backflip derrière lui pour un coup de couteau vers le bas dans le dos. Un saut tournant sur sa tête se pose à l'avant droit pour le troisième coup dans le cœur."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "Les routines ci-dessous ont besoin de suffisamment de place autour et sont laissés hors du tirage où le sol ne leur permet pas. Thrust tête-à-tête, Neck Lock et Rising Stab travaillent n'importe où."
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "rows": [
+            [
+              "Rouler autour",
+              "Ouvrir l'espace sur au moins un côté pour se déplacer derrière lui"
+            ],
+            [
+              "Retour par défaut",
+              "<t>4</t> blocs de la tête au-dessus et de la base dans environ <t>3</t> blocs devant lui"
+            ],
+            [
+              "Aile brisée",
+              "Espace ouvert dans environ <t>3</t> blocs sur sa droite et <t>4</t> blocs de tête au-dessus"
+            ],
+            [
+              "Brise-genre",
+              "Espace ouvert dans les environs <t>2</t> blocs sur sa droite et derrière elle, et <t>4</t> blocs de la salle de tête au-dessus"
+            ],
+            [
+              "Trois passes",
+              "Espace ouvert dans les environs <t>2</t> blocs à gauche, derrière et à l'avant à droite, et <t>4</t> blocs de la salle de tête au-dessus"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "title": "mods de modèles de lecteur",
+          "text": "Avec un mod qui remplace le modèle de lecteur, tel que Yes Steve Model, l'exécuteur est affiché avec le modèle de lecteur standard pendant une exécution, de sorte que les mouvements, le Parazon et l'affichage du mouvement correctement. Le modèle original retourne une fois le contrôle remis. Ceci s'applique à chaque exécution, y compris ceux d'autres lecteurs. L'option <t>mercy_vanilla_model</t> dans la section [effets] du fichier de paramètres du client contrôle cela et est activé par défaut. Lorsqu'il est éteint, l'exécutateur conserve le modèle remplacé, qui n'affiche pas les mouvements d'exécution. L'option n'affecte que l'affichage sur ce client."
+        },
+        {
+          "type": "h",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "Juge sur le meurtre"
+        },
+        {
+          "type": "list",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "Quand il tombe, <em>votre</em> cartes sont jugées peu importe qui a atterri le dernier coup, donc les gens vous aidant ne jamais dépenser vos trois cartes pour vous",
+            "Vous devez être en ligne, dans le même monde et dans les <t>64</t> blocs de celui-ci; sinon il n'y a pas de jugement, vous n'obtenez rien, et il revient plus tard"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Le résultat"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Votre état",
+            "Résultat"
+          ],
+          "widths": [
+            2,
+            4
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Moins de 3 cartes à la Porte Requiem",
+                "Toujours jugé poignard par poignard; une fente vide parmi ceux vérifiés cette fois compte comme faux: un <b>décryptage échec</b>, même que -"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Moins de 3 cartes à la Porte Requiem",
+                "Pas de jugement: il se dissout et part, et vous obtenez le déchiffrement, <t>{cfg:kuva_lich.masterPotionMultiplier|x}</t> un Thrall's"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "3 cartes, <g>toutes dans le bon ordre</g>",
+                "<g>Le décryptage succède à</g> et un nouveau tour commence. Vous décidez si à [[enemies/lich_convert|Conversion ou vaincement]] il: vaincre de réclamer les récompenses ci-dessous, convertir pour en faire un allié"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.convertEnabled",
+              "cells": [
+                "3 cartes, <g>toutes dans le bon ordre</g>",
+                "<g>Le décryptage réussit</g>: il est terminé, vous obtenez les récompenses ci-dessous, et un nouveau tour commence"
+              ]
+            },
+            [
+              "3 cartes, <b>toute erreur</b>",
+              "<b>Déchiffrement échoue</b>: il casse libre et échappe, [[enemies/kuva_escalation|Lich grade]] +1, et vous gagnez encore du progrès"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "En cas de succès, les progrès et les indices sont effacés et la réponse de la prochaine manche est renouvelée; votre prochain Lich est né quand vous avez terminé [[enemies/kuva_larvling|Larvling Kuva]], et votre grade Lich commence à 1",
+            "En échec, chat vous indique où les cartes ont commencé à mal tourner; voir [[requiem/decrypt_failure]] pour la façon de tester les commandes"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Récompenses pour un déchiffrement réussi"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Récompenses",
+            "Montant / billets"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "[[weapons/kuva_weapons|Kuva Arme]]",
+              "1, l'arme même qu'elle porte, au niveau et à l'élément révélé par le Larvling quand il est descendu"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1; nécessaire pour construire trois postes de travail, voir [[requiem/requiem_items]]"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "<t>{cfg:kuva_lich.masterKuvaMinAmount}-{cfg:kuva_lich.masterKuvaMaxAmount}</t>"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>{cfg:kuva_lich.masterRivenSliverMinAmount}-{cfg:kuva_lich.masterRivenSliverMaxAmount}</t>"
+            ],
+            [
+              "Mod avancé",
+              "Toujours 1, <t>{cfg:kuva_lich.masterPrimeModuleChance|pctv}</t> <c:55FFFF>Prime</c> et autres <c:FF55FF>Riven</c>; <t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> d'entre eux sont des mods d'armes"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> chance de 1"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "{item:kuvalich:ephemera}",
+                "1, si ce Lich en porte un, voir [[warframe/ephemera]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "cells": [
+                "Articles confisqués",
+                "Tous retournés, voir [[requiem/confiscation]]"
+              ]
+            },
+            [
+              "Vos trois cartes",
+              "Chacun perd 1 durabilité et reste à la Porte Requiem pour le prochain Lich ; les cartes usagées disparaissent, voir [[requiem/requiem_cards]]"
+            ],
+            [
+              "Plage de niveaux d'armes",
+              "Minimum et maximum des deux montées, voir ci-dessous"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "<c:55FFFF>Prime</c> et <c:FF55FF>Riven</c> sont deux niveaux avancés mod; voir [[modules/module_rarity]] pour les différences entre les niveaux",
+            "Le minimum et le maximum de votre gamme de niveaux d'armes augmentent tous les deux de la même quantité aléatoire, <t>{cfg:kuva_lich.minimumLevelCapIncrease}-{cfg:kuva_lich.maximumLevelCapIncrease}</t>; les plafonds minimums à <t>{cfg:kuva_lich.minimumLevel}</t> et le maximum à <t>{cfg:kuva_lich.maximumLevel}</t> (voir [[weapons/weapon_level]])",
+            "L'arme Kuva de ce meurtre a été réglée de la gamme <em>avant</em> l'augmentation quand le Larvling est apparu; la nouvelle gamme s'applique de votre prochain Larvling"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Les récompenses n'ont jamais touché le sol",
+          "text": "Les récompenses de l'arrivée vont d'abord à [[requiem/pending_items|En attente]] et sont ensuite ajoutées à votre inventaire. Tout ce qui ne convient pas est ajouté une fois l'espace libre."
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": [
+            "cfg:kuva_lich.lichWildAllowed",
+            "cfg:kuva_lich.mercyEnabled"
+          ],
+          "title": "Les Liches sans propriétaire ne donnent rien",
+          "text": "Un Lich libéré d'un oeuf de frai ou par ordre n'a pas de propriétaire : aucune plaque nominative ou barre de patron, aucun état abattu, et tuer ne juge rien, ne donne aucun progrès et ne laisse rien tomber du tout."
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": [
+            "cfg:kuva_lich.lichWildAllowed",
+            "!cfg:kuva_lich.mercyEnabled"
+          ],
+          "title": "Les Liches sans propriétaire ne donnent rien",
+          "text": "Un Lich libéré d'un oeuf de frai ou par ordre n'a pas de propriétaire: aucune plaque nominative ou barre de patron, et le tuer ne juge rien, ne donne aucun progrès et ne laisse rien tomber du tout."
+        },
+        {
+          "type": "h",
+          "text": "Intelle profonde"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Sa formule de dommages est l'attaque × facteur de difficulté × 0,85, la même que Thralls",
+            "Résistance au choc: horizontale ×3.15, verticale ×2.15",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Les statistiques de la série \"{lang:item.module.execute_threshold}\" et \"{lang:item.module.execute_chance}\" ne l'abattent que lorsqu'ils déclenchent; il prend toujours votre exécution"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.lichRepositionSeconds>0",
+                "cfg:kuva_lich.lichRepositionMax>0"
+              ],
+              "text": "S'il ne peut pas vous atteindre pendant plus de <t>{cfg:kuva_lich.lichRepositionSeconds}</t> secondes, il passe par un brouillard Kuva à un endroit caché près de vous, au plus <t>{cfg:kuva_lich.lichRepositionMax}</t> fois par rencontre"
+            },
+            "Il n'est jamais sauvé : si son morceau se décharge ou que le monde se ferme, il part tout simplement et la rencontre se termine comme d'habitude",
+            "Les léchins ne frayent jamais naturellement, et les géniteurs ne peuvent pas les produire",
+            "Récompenses aller directement à En attente au lieu d'être abandonné, de sorte que la statistique de -{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}-Stat sur les mods Warframe ne les affecte pas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lich_convert",
+      "title": "Convertir ou Vanquish",
+      "icon": "minecraft:totem_of_undying",
+      "summary": "Le choix final et ce que chacun donne",
+      "if": [
+        "cfg:kuva_lich.mercyEnabled",
+        "cfg:kuva_lich.convertEnabled"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Épargnez-le ou détruisez-le. Le choix est le vôtre, Tenno. Une fois que les trois coups de la 3ème exécution terre vrai, l'exécution s'arrête au moment final et deux cartes apparaissent au milieu de l'écran: -{lang:gui.kuvalich.mercy_choice.convert} , à gauche et -{lang:gui.kuvalich.mercy_choice.vanquish} , à droite."
+        },
+        {
+          "type": "h",
+          "text": "Faire le choix"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Les trois coups de couteau de la 3ème exécution sont vrais. L'exécution s'arrête et les deux cartes apparaissent, avec une ligne fine au-dessus d'eux montrant le temps restant.",
+            "Maintenez la touche de gauche Strafe (par défaut <t>A</t>) ou le bouton gauche de la souris pour choisir -{lang:gui.kuvalich.mercy_choice.convert}. Maintenez la clé de droite Strafe (parfait <t>D</t>) ou le bouton droit de la souris pour sélectionner -{lang:gui.kuvalich.mercy_choice.vanquish}.",
+            "Le choix prend effet après avoir tenu pendant environ <t>0.6</t> secondes.",
+            "Si aucun choix n'est fait dans les <t>{cfg:kuva_lich.convertChoiceSeconds}</t> secondes, il compte comme -{lang:gui.kuvalich.mercy_choice.vanquish}. Une fois le temps épuisé, les cartes lisent -{lang:gui.kuvalich.mercy_choice.judging}."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Ce que chaque choix donne"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Objet",
+            "{lang:gui.kuvalich.mercy_choice.convert}",
+            "{lang:gui.kuvalich.mercy_choice.vanquish}"
+          ],
+          "widths": [
+            3,
+            4,
+            4
+          ],
+          "rows": [
+            [
+              "Arme de Kuva et récompenses",
+              "<b>Fondé</b>",
+              "<g>Tous les produits réclamés</g>, voir [[enemies/kuva_master]]"
+            ],
+            [
+              "Plage de niveaux d'armes",
+              "Sans changement",
+              "Élevé comme d'habitude"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "Ephemera",
+                "Réclamation",
+                "Réclamation"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "cells": [
+                "Articles confisqués",
+                "Tous retournés",
+                "Tous retournés"
+              ]
+            },
+            [
+              "Cartes de Requiem",
+              "1 durabilité chacun",
+              "1 durabilité chacun"
+            ],
+            [
+              "Le tour",
+              "Clues et progrès éclaircis, Lich rang de retour à 1, un nouveau tour commence",
+              "Clues et progrès éclaircis, Lich rang de retour à 1, un nouveau tour commence"
+            ],
+            {
+              "if": "cfg:kuva_lich.allyEnabled",
+              "cells": [
+                "Ce Lich",
+                "Adhére au <hl>ally list</hl> et vient à votre aide plus tard",
+                "Parti pour de bon"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.allyEnabled",
+              "cells": [
+                "Ce Lich",
+                "Adhére à la liste <hl>ally</hl>",
+                "Parti pour de bon"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Le choix ne décide que des récompenses",
+          "text": "Au moment où les cartes apparaissent, le tour a déjà été réglé et la durabilité de la carte dépensée. Logging out, mourir ou quitter le monde pendant le choix compte comme {lang:gui.kuvalich.mercy_choice.vanquish}, et les récompenses vont à [[requiem/pending_items|En attente]] comme d'habitude."
+        },
+        {
+          "type": "h",
+          "text": "Comment une conversion se termine"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Une fois la conversion choisie, l'exécuteur tire la lame de sa poitrine, saute en arrière et rétracte le Parazon à l'atterrissage.",
+            "L'exécuteur s'en détourne, s'en va, s'arrête et regarde en arrière.",
+            "Après que l'exécuteur atterrit, il fléchit la tête et presse son poing droit sur sa poitrine, puis se dissout dans la brume de Kuva.",
+            "Le contrôle retourne environ <t>5.1</t> secondes après le choix. L'exécuteur reste là où la marche s'est terminée et ne retourne pas au point d'exécution.",
+            "Le saut et la marche évitent les blocs et les gouttes, et ne terminent pas plus de <t>3,6</t> blocs de l'endroit d'exécution. Avec trop peu de place, la marche prend une autre direction ou moins de pas, et sans aucune place du tout l'exécuteur gaine la lame et tourne sur l'endroit.",
+            "La caméra coupe sur une vue latérale de la fois pendant le saut, tourne derrière elle lorsque l'exécuteur s'en va, et s'installe derrière et d'un côté pour le regard en arrière."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Après une conversion"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Il parle de sa ligne de conversion au lieu des derniers mots, et un avis dit qu'elle a été convertie et ajoutée à la liste des alliés.",
+            "Dans le [[requiem/lich_archive]], l'enregistrement de votre précédent Lich lit --Dernier : nom · Converti.",
+            "L'alignement peut contenir jusqu'à <t>{cfg:kuva_lich.allyRosterSize}</t> alliés. Quand il est plein, la carte de {lang:gui.kuvalich.mercy_choice.convert} , gagne une ligne nommant l'allié qui fera place.",
+            "Celui qui fait le chemin est le premier converti. L'allié déployé dure, seulement une fois qu'il est le seul choix restant.",
+            "Votre prochain Lich n'est né qu'après avoir fini [[enemies/kuva_larvling|Larvling Kuva]], comme d'habitude.",
+            "Comment les alliés se battent et comment les gérer : voir [[enemies/lich_allies]]."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Il n'y a pas d'annulation",
+          "text": "Un choix ne peut pas être repris une fois qu'il prend effet. Un allié libéré ne peut pas être récupéré non plus."
+        }
+      ]
+    },
+    {
+      "id": "lich_allies",
+      "title": "Alliés",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "Quand les alliés viennent aider, et l'alignement",
+      "if": [
+        "cfg:kuva_lich.mercyEnabled",
+        "cfg:kuva_lich.convertEnabled"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Chaque Lich que vous convertissez est entré dans votre <hl>ally list</hl>, Tenno. L'ancien némésis vous répond maintenant, avec les mêmes capacités qu'il avait quand il a été converti."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "Quand un allié vient à votre secours"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "Après qu'une créature non-joueur vous frappe, si votre santé est inférieure à <t>{cfg:kuva_lich.allyTriggerHealthRatio|pct}</t> de son maximum, un rouleau est fait à <t>{cfg:kuva_lich.allyAssistChance|pct}</t>.",
+            "Chaque chute sous le seuil permet un seul rouleau. Un autre rouleau est possible une fois que votre santé monte au-dessus de nouveau ou <t>30</t> secondes passent.",
+            "Après un roulement raté, le prochain a besoin d'au moins <t>{cfg:kuva_lich.allyRetrySeconds}</t> secondes et un autre coup.",
+            {
+              "if": "cfg:kuva_lich.allyCooldownMinutes>0",
+              "text": "Après qu'un allié soit venu, aucun ne revient pendant <t>{cfg:kuva_lich.allyCooldownMinutes}</t> minutes."
+            },
+            "L'allié qui vient est celui marqué comme déployé dans le fichier. Si aucun n'est déployé, le plus récent converti vient."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "Quand il n'y a pas d'allié"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "La liste est vide",
+            "Difficulté pacifique, ou mode Créatif ou Spectateur",
+            "Vous effectuez une exécution",
+            {
+              "if": "cfg:kuva_lich.allyCooldownMinutes>0",
+              "text": "La dernière visite est toujours en cours"
+            },
+            "Votre dimension est en dehors de la gamme Liches chasse dans",
+            "Un de vos alliés est déjà avec vous",
+            "Il y a déjà <t>2</t> alliés au sein de <t>48</t> des blocs, en comptant tous les joueurs",
+            {
+              "if": "cfg:kuva_lich.allyMaxActive>0",
+              "text": "<t>{cfg:kuva_lich.allyMaxActive}</t> des alliés sont déjà présents dans tous les joueurs"
+            },
+            "Moins de <t>60</t> secondes ont passé depuis que vous avez rejoint"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "Ce qu'il fait alors qu'il est"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "Il attaque d'abord tout ce qui vient de vous frapper, puis la cible que vous attaquez, puis toute créature hostile visible dans les <t>16</t> blocs. Il ne chasse pas les cibles plus de <t>24</t> blocs de vous.",
+            "Il n'attaque que des créatures hostiles. Il ne s'en prend jamais aux Creepers tout seul, et ne s'attaque jamais aux joueurs, aux animaux domestiques ou aux alliés d'autres joueurs.",
+            "Vos propres Liches Lich et sans propriétaire sont des cibles valides pour elle. Il laisse les Liches d'autres joueurs seuls.",
+            "Kuva Larvlings et Kuva Thralls il fait tomber le compte comme abattu par vous, donc le droit de les exécuter est à vous, la même règle que pour les animaux de compagnie.",
+            "Pendant que vous exécutez une exécution, elle se tient.",
+            "Les créatures hostiles l'attaquent comme d'habitude. Les attaques de vous, d'autres joueurs et les animaux domestiques ne peuvent pas le blesser.",
+            "Sa plaque signalétique le marque comme un allié, et d'autres joueurs peuvent également voir à qui il est.",
+            "Il parle dans la fenêtre de communication quand il arrive, défait un ennemi, est abattu et se retire. Un avis apparaît également à l'écran quand il s'agit de votre aide, se retire ou est abattu."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "Quand il se retire"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "Après <t>{cfg:kuva_lich.allyMaxStaySeconds}</t> secondes sur le terrain",
+            "Quand vous n'avez pas combattu pendant <t>15</t> secondes et qu'il n'a pas de cible",
+            "Quand les ennemis le descendent, être abattus ne fait que le retirer, et il reste sur la liste",
+            "Lorsque vous vous déconnectez, mourez, changez de dimension ou bougez plus que <t>48</t> à quelques blocs",
+            "Quand il est libéré ou quitte la liste"
+          ]
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "rows": [
+            [
+              "Santé",
+              "Ses statistiques du moment où il a été converti, multiplié par <t>{cfg:kuva_lich.allyHealthScale|x}</t>"
+            ],
+            [
+              "Dégâts",
+              "Ses statistiques du moment où il a été converti, multiplié par <t>{cfg:kuva_lich.allyDamageScale|x}</t>"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "L'équipe alliée"
+        },
+        {
+          "type": "p",
+          "text": "L'alignement vit dans le [[requiem/lich_archive]] et peut contenir jusqu'à <t>{cfg:kuva_lich.allyRosterSize}</t> alliés. Lorsque la colonne de gauche du profil a de la place, l'alignement apparaît là comme une carte de dossier. Sinon, la droite de la ligne de titre montre -Roster n/max. Cliquez dessus pour ouvrir le panneau de l'alignement."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Chaque ligne",
+              "Nom, N° N · Lv M., arme et élément"
+            ],
+            [
+              "Déploiement",
+              "Cliquez sur une ligne pour la marquer -{lang:kuvalich.archive.roster.active}”"
+            ],
+            {
+              "if": "cfg:kuva_lich.allyEnabled",
+              "cells": [
+                "Combattre maintenant",
+                "L'allié sur le champ est marqué -{lang:kuvalich.archive.roster.present}"
+              ]
+            },
+            [
+              "Libération",
+              "Cliquez sur le bouton de libération à la fin de la ligne, puis cliquez à nouveau dans les <t>3</t> secondes pour confirmer. Un allié libéré quitte la liste <b>pour le bien</b>"
+            ],
+            [
+              "Liste complète",
+              "La conversion d'un autre Lich fait le départ le plus tôt converti; l'allié déployé est le dernier à partir"
+            ],
+            [
+              "Aucun allié",
+              "La liste se lit comme suit :{lang:kuvalich.archive.roster.none}”"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuva_escalation",
+      "title": "Lich Rang",
+      "icon": "kuvalich:requiem_gate",
+      "summary": "Chaque fausse supposition ajoute un rang; seul le succès la réinitialise",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Toute fausse supposition reste sur votre disque jusqu'à ce que vous ayez raison. Votre <hl>Lich rang</hl> garde ce compte: votre Lich est né au rang 1 et gagne 1 avec chaque jugement échoué, chat montre le nouveau rang, et l'insigne de rang dans le [[requiem/lich_archive]] et sur sa barre de patron change avec elle."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Le rang est stocké sur <em>you</em> et appartient au Lich de ce round",
+            "<b>Dying ne le réinitialise pas</b>; seul un déchiffrement réussi l'éclaircit, et le prochain Lich recommence à 1",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Dans une exécution une fente vide compte comme une fausse supposition aussi, donc un ensemble incomplet augmente encore le rang"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "Aller après avec un ensemble incomplet n'est pas une fausse idée; vous obtenez seulement des progrès"
+            }
+          ]
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "Raté, Tenno. Je prends congé. Ha ! Ta lame est plus vive que ton esprit.",
+          "if": "cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "C'est intéressant, mon ami.",
+          "if": "!cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "h",
+          "text": "Ce que ça te fait"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.increaseDamage>0",
+          "text": "De rang 2 sur, chaque rang ajoute <t>{cfg:kuva_lich.increaseDamage|pct}</t> aux dommages que les ennemis de Kuva vous infligent, ce qui signifie Thralls et Liches."
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.increaseDamage>0",
+          "header": [
+            "Lich grade",
+            "Les ennemis de Kuva vous endommagent"
+          ],
+          "rows": [
+            [
+              "2",
+              "<t>{cfg:kuva_lich.increaseDamage|add:1|round:2|x}</t>"
+            ],
+            [
+              "3",
+              "<t>{cfg:kuva_lich.increaseDamage|mul:2|add:1|round:2|x}</t>"
+            ],
+            [
+              "4",
+              "<w>{cfg:kuva_lich.increaseDamage|mul:3|add:1|round:2|x}</w>"
+            ],
+            [
+              "6",
+              "<b>{cfg:kuva_lich.increaseDamage|mul:5|add:1|round:2|x}</b>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.reducedDamage>0",
+          "text": "De rang 2 sur, chaque rang coupe également vos dommages aux ennemis Kuva par <t>{cfg:kuva_lich.reducedDamage|pct}</t>, jusqu'à 99,9%; d'autres cibles ne sont pas affectées."
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.increaseDamage>0",
+            "!cfg:kuva_lich.reducedDamage>0"
+          ],
+          "style": "good",
+          "text": "Votre grade de Lich ne compte que de fausses hypothèses et ne vous affaiblit pas; une fausse hypothèse ne vous coûte qu'un succès."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.lichRankHealthStep>0",
+          "text": "Son effet sur le Lich"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichRankHealthStep>0",
+          "text": "Le Lich lui-même change aussi de grade : sa santé et son armure sont basées sur le grade 2 et gagnent <t>{cfg:kuva_lich.lichRankHealthStep|pct}</t> par grade, capté au grade <t>6</t>; un nouveau-né grade 1 Lich a cela beaucoup moins. Son attaque ne se développe pas avec grade."
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.lichRankHealthStep>0",
+          "header": [
+            "Lich grade",
+            "Santé et armure"
+          ],
+          "rows": [
+            [
+              "1",
+              "<t>{cfg:kuva_lich.lichRankHealthStep|mul:-1|add:1|round:2|x}</t>"
+            ],
+            [
+              "2",
+              "<t>1×</t>"
+            ],
+            [
+              "3",
+              "<t>{cfg:kuva_lich.lichRankHealthStep|add:1|round:2|x}</t>"
+            ],
+            [
+              "4",
+              "<w>{cfg:kuva_lich.lichRankHealthStep|mul:2|add:1|round:2|x}</w>"
+            ],
+            [
+              "6+",
+              "<b>{cfg:kuva_lich.lichRankHealthStep|mul:4|add:1|round:2|x}</b>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Échanger des cartes après une mauvaise estimation",
+          "text": "Une fausse hypothèse fait <em>not</em> prendre vos trois cartes; ils restent dans le [[requiem/requiem_gate|Porte de Requiem]] qui les tient. Laissez-les comme ils sont et le même mauvais ensemble échoue encore, pour un autre rang +1. Changez-les avant qu'il vienne pour vous, et ne laissez pas une erreur vous coûter deux fois."
+        },
+        {
+          "type": "p",
+          "text": "Pour trouver le bon ordre dans le moins d'essais possible, voir [[requiem/decrypt_failure]]; le dossier d'exécution dans le [[requiem/lich_archive]] conserve quelles positions étaient bonnes et erronées dans vos récents essais."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Opérateur, les archives disent que finir un Lich avec la mauvaise séquence Requiem échoue; il survit à la lame, se classe et se renforce. Ici, le rang est gardé sur vous. Un Lich qui glisse la lame un rang plus fort, Ordis serait <x>nourrir aux moteurs-- lentement-- GRIND à la poussière--</x> pardon."
+        }
+      ]
+    },
+    {
+      "id": "lich_traits",
+      "title": "Lich Personnalité et statistiques",
+      "icon": "kuvalich:kuva_master_spawn_egg",
+      "summary": "Jovial ou logique : faiblesses, résistances et forces de capacité différentes pour chaque Lich",
+      "if": "cfg:kuva_lich.lichVariedTraits",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Chaque Lich est né avec une personnalité <hl></hl>. Il décide non seulement comment le Lich parle sur les communications, mais aussi comment il se bat. Les nombres exacts sont dans la [[requiem/lich_archive]]: sa personnalité se trouve sous son nom, les statistiques listent sa santé, armure, comment dur un coup vous frappe, ses faiblesses et résistances, et les points sous les icônes de capacité montrent leur force."
+        },
+        {
+          "type": "table",
+          "header": [
+            "",
+            "Jovial",
+            "Logique"
+          ],
+          "widths": [
+            2,
+            4,
+            4
+          ],
+          "rows": [
+            [
+              "Santé (classe 2)",
+              "Environ <t>170</t>, ±8% par lich",
+              "Environ <t>240</t>, ±8% par lich"
+            ],
+            [
+              "Attaque",
+              "Environ <t>15.6</t>, ±8% par lich",
+              "À propos <t>11</t>, ±8% par Lich"
+            ],
+            [
+              "Armure (classe 2)",
+              "<t>6</t>",
+              "<t>11</t>"
+            ],
+            [
+              "Résistance au choc arrière",
+              "<t>50%</t>",
+              "<t>80%</t>"
+            ],
+            [
+              "Vitesse de mouvement",
+              "<t>8%</t> plus rapide",
+              "<t>5%</t> plus lentement"
+            ],
+            [
+              "Faiblesses",
+              "Deux types, <g>×1,25–1,40</g>",
+              "Un type, <g>×1,25–1,40</g>"
+            ],
+            [
+              "Résistances",
+              "Un type, <b>×0,75–0,85</b>",
+              "Deux types, <b>×0.60–0.75</b>"
+            ],
+            [
+              "Capacités plus fortes",
+              "Bataille furieuse, tremblement de terre, vol de vie",
+              "Adaptation, régénération"
+            ],
+            [
+              "Signature tirée",
+              "Quake, vol de vie, fureur de combat",
+              "Adaptation, régénération, tremblement"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "Les faiblesses et les résistances sont dessinées parmi la mêlée, les flèches, les autres projectiles et la magie ; les autres types restent inchangés. Une résistance à la mêlée ne va jamais en dessous de <b>×0.85</b>, donc une lame seule fonctionne encore",
+            "L'attaque ne grandit pas avec le grade; la santé et l'armure suivent le [[enemies/kuva_escalation|Lich grade]], et le tableau montre le grade 2"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Capacités"
+        },
+        {
+          "type": "p",
+          "text": "Chacune des cinq capacités est faible, moyenne ou forte. La moitié des capacités que sa personnalité favorise ressortent forts, et la moitié de celles qu'elle désapprouve sort faibles. Chaque Lich a également une capacité <hl>signature</hl>, plus forte encore, dont l'icône a un contour rouge dans l'archive."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Capacité",
+            "Faible",
+            "Moyen",
+            "Fort",
+            "Signature"
+          ],
+          "widths": [
+            2,
+            3,
+            3,
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "Adaptation",
+              "3% par pile, max 4, perdu après 3s",
+              "5% par pile, 6, 4s",
+              "6% par pile, 6, 5s",
+              "7% par pile, 6, 6s"
+            ],
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "Fureur guerrière",
+                "+{cfg:kuva_lich.battleBoost|mul:0.6|pct} par seconde",
+                "+{cfg:kuva_lich.battleBoost|pct} par seconde",
+                "+{cfg:kuva_lich.battleBoost|mul:1.35|pct} par seconde",
+                "+{cfg:kuva_lich.battleBoost|mul:1.6|pct} par seconde, souffle à moitié aussi vite sans cible"
+              ]
+            },
+            [
+              "Régénération",
+              "Guérison ×0,5",
+              "×1",
+              "×1.5",
+              "×2.2"
+            ],
+            [
+              "Séisme",
+              "Rayon 2,5 blocs, retour ×0,8",
+              "3 blocs, ×1",
+              "3,5 blocs, ×1,2",
+              "4,5 blocs, ×1,5"
+            ],
+            [
+              "Vols de sauvetage",
+              "10% de son attaque par coup",
+              "20%",
+              "30%",
+              "45%, plus une part pour tous ses coups lourds"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Comment faire face à cela",
+          "text": "Un Lich jovial est fragile, mais devient plus féroce : préparez-vous à ses faiblesses et <g>envoyez-le rapidement</g> avant ses constructions furieuses. Un Lich logique est difficile et s'adapte rapidement : <g>faire plusieurs types de dommages et continuer à tourner</g>. Plus en [[enemies/lich_tactics]]."
+        }
+      ]
+    },
+    {
+      "id": "battle_boost",
+      "title": "Coup de fouet",
+      "icon": "minecraft:clock",
+      "summary": "Plus un combat dure longtemps, plus ils frappent",
+      "if": "cfg:kuva_lich.battleBoost>0",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "Pas besoin de se précipiter, mon petit adversaire."
+        },
+        {
+          "type": "p",
+          "text": "Les ennemis de Kuva deviennent plus féroces qu'un combat. <hl>Plus le combat est long, plus ils infligent de dégâts</hl>, sans chapeau, alors terminez-les rapidement."
+        },
+        {
+          "type": "formula",
+          "text": "Dommages infligés par les ennemis Kuva × (1 + secondes de combat × {cfg:kuva_lich.battleBoost|pct})"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Longueur de combat",
+            "Multiplication des dommages"
+          ],
+          "rows": [
+            [
+              "10 s",
+              "<t>{cfg:kuva_lich.battleBoost|mul:10|add:1|round:2|x}</t>"
+            ],
+            [
+              "30 s",
+              "<t>{cfg:kuva_lich.battleBoost|mul:30|add:1|round:2|x}</t>"
+            ],
+            [
+              "60 s",
+              "<w>{cfg:kuva_lich.battleBoost|mul:60|add:1|round:2|x}</w>"
+            ],
+            [
+              "120 s",
+              "<b>{cfg:kuva_lich.battleBoost|mul:120|add:1|round:2|x}</b>"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Comment fonctionne le minuteur"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Chaque Thrall et Lich garde <em>ses propres</em> minuterie",
+            "Il commence <w>le moment où il se verrouille sur</w>, pas quand les coups sont échangés: un Thrall se verrouille sur quand il vous voit dans <t>32</t> blocs, votre propre Lich se verrouille sur vous le moment qu'il apparaît, et un Lich sans propriétaire se verrouille sur lorsqu'il vous voit dans <t>64</t>",
+            "Il ne cesse d'escalader tant qu'il a une cible, que ce soit vous, vos animaux de compagnie ou une foule il se bat",
+            "Sans cible, elle recule au même rythme, alors après 60 secondes de combat, il faut 60 secondes pour atteindre zéro.",
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "La vitesse de votre construction Lich dépend de sa force furieuse : <t>{cfg:kuva_lich.battleBoost|mul:0.6|pct}</t> à <t>{cfg:kuva_lich.battleBoost|mul:1.6|pct}</t> par seconde, comme le montre le [[requiem/lich_archive]] ; l'un avec la furie comme sa signature descend aussi la moitié aussi vite après avoir perdu sa cible"
+            },
+            "Le minuteur d'un Thrall est sauvé avec lui ; le déchargement et le rechargement du morceau ne l'éclaircit pas",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Alors qu'il est en baisse, le minuteur gèle, ni levant ni tombant"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Fureur que vous pouvez voir",
+          "text": "Plus un combat court, plus les veines de Kuva sont brillantes sur une lueur de Lich; faites-le glisser plus loin et les braises rouges continuent à se lever de son corps tandis qu'une brume rouge foncé s'échappe de ses pieds. Votre propre bar de patron de Lich montre la poussée actuelle sous elle. Thralls qui ont combattu pendant un certain temps donnent des motes rouges des sacs sur leur dos. Plus les veines sont brillantes et plus les braises sont épaisses, plus il frappe dur."
+        }
+      ]
+    },
+    {
+      "id": "lich_resistance",
+      "title": "Résistances au lich",
+      "icon": "minecraft:shield",
+      "summary": "Pourquoi vos dommages tombent : quatre couches, une par une",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Si vos dégâts sur un Lich continuent à rétrécir, vous ne l'imaginez pas, Tenno; ses défenses sont construites en couches. Chaque frappe vous atterrissez sur un ennemi Kuva passe par plusieurs couches de réduction d'abord; Thralls ont les deux premiers, le Lich a tous les quatre."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Calque",
+            "Effet",
+            "Qui"
+          ],
+          "widths": [
+            3,
+            6,
+            2
+          ],
+          "rows": [
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "1. Modificateur du type de dommage",
+                "Flèches <g>×1.25</g>; autres projectiles et magie <b>×0.75</b>",
+                "Les deux"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "1. Modificateur du type de dommage",
+                "Thralls et lichs sauvages: flèches <g>×1.25</g>, autres projectiles et magie <b>×0.75</b>. Votre Lich: deux faiblesses et une résistance si jovial, une faiblesse et deux résistances si logique, avec ses propres multiplicateurs",
+                "Les deux"
+              ]
+            },
+            [
+              "2. Réduction forfaitaire",
+              "Toujours <b>×0.75</b>",
+              "Serviteur"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "② Adaptation",
+                "Coups répétés d'un type de dommage, <b>-3% à -7%</b> par pile, jusqu'à <t>4–6</t> piles selon sa résistance à l'adaptation",
+                "Liche"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "2. Résistance adaptative",
+                "Nombre de coups répétés d'une pile de type <b>-5%</b> chacun, jusqu'à <b>-30%</b>",
+                "Liche"
+              ]
+            },
+            [
+              "3. Diminution de l ' éclatement",
+              "Le plus de résultats en 2 secondes, moins chacun fait, jusqu'à <b>40%</b>",
+              "Liche"
+            ],
+            [
+              "4. Bouchon de dommages doux",
+              "La partie supérieure à <t>15%</t> de la santé maximale est fortement comprimée",
+              "Liche"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Seuls les dommages bruts sont réduits",
+          "text": "Ces couches réduisent seulement les dégâts <t>raw</t> du coup, constitués de dommages d'attaque d'armes, d'enchantements et de sauts. Les stats mod, les crits mod et les multiplicateurs élémentaires sont appliqués <em>après</em> les couches, de sorte que <g>le bouchon souple ne les touche jamais</g>; voir [[combat/damage]]."
+        },
+        {
+          "type": "h",
+          "text": "1. Modificateur du type de dommage"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Type",
+            "Comprend",
+            "Modificateur"
+          ],
+          "widths": [
+            2,
+            6,
+            2
+          ],
+          "rows": [
+            [
+              "Flèche",
+              "Il a été frappé directement par une flèche, telle qu'une flèche d'arc, un boulon d'arborescence ou un trident lancé",
+              "<g>×1.25</g>"
+            ],
+            [
+              "Projectile",
+              "Tout autre dommage considéré comme un projectile, comme des boules de neige ou des projectiles provenant d'autres mods",
+              "<b>×0.75</b>"
+            ],
+            [
+              "Magie",
+              "Potions, Thorns et autres dommages magiques, ainsi que des sorts d'autres mods qui sont reconnus comme magiques",
+              "<b>×0.75</b>"
+            ],
+            [
+              "Corps à corps",
+              "Une créature vivante l'a frappé directement, qui couvre vos propres balançoires et les attaques des animaux de compagnie et des convocations",
+              "×1"
+            ],
+            [
+              "Autre",
+              "Tout ce qui n'est pas énuméré ci-dessus, comme les explosions, la foudre ou le feu",
+              "×1"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Les types sont vérifiés à partir de la ligne supérieure vers le bas, et le premier match gagne. Layer 2 garde des piles séparées pour ces mêmes cinq types."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.lichVariedTraits",
+          "title": "Chaque Lich est différent",
+          "text": "Quand votre Lich naît, il roule ses faiblesses et résistances parmi la mêlée, les flèches, les autres projectiles et la magie : un Lich jovial obtient deux faiblesses (<g>×1.25–1.40</g>) et une résistance (<b>×0.75–0.85</b>), une logique obtient une faiblesse (<g>×1.25–1.40</g>) et deux résistances (<b>×0.60–0.75</b>); les autres restent inchangés, et une résistance à la mêlée ne descend jamais en dessous <b>×0.85</b>. Le [[requiem/lich_archive]] liste ses faiblesses et résistances. Thralls et liches sauvages suivent le tableau ci-dessus."
+        },
+        {
+          "type": "h",
+          "text": "2. Résistance adaptative (Lich)"
+        },
+        {
+          "type": "p",
+          "text": "Le Lich s'adapte à la façon dont vous vous battez. Plus vous utilisez un type de dommages, plus ce type est difficile à couper."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Chacun des cinq types garde <em>ses propres</em> piles",
+            "Chaque frappe est d'abord réduite par les piles de courant de ce type, <t>5%</t> par pile, et puis ce type gagne encore un, donc le premier frappe passe en entier",
+            "Capuchon à <t>6</t>, soit <b>-30%</b> pour ce type",
+            "Un type qui n'a pas de succès pendant <t>4-5</t> secondes perd une pile, puis un de plus toutes les <t>5</t> secondes",
+            "Après plus de <t>10</t> secondes sans prendre aucun dommage, chaque type se remet à zéro",
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "Ce sont les nombres à la force moyenne. Votre Lich suit sa force d'adaptation: faible est <t>3%</t> par pile, au plus <t>4</t> piles, les perdant après <t>3</t> secondes; fort est <t>6%</t> par pile; comme sa signature il est <t>7%</t> par pile et garde chaque pile pendant <t>6</t> secondes, voir [[enemies/lich_traits]]"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "N'apprenez pas votre modèle. <g>Types de dommages de Rotate</g>. Utilisez melee pendant un certain temps, passez à l'arc, puis aux sorts, et laissez les types oisifs jeter leurs piles. <w>Une nouvelle arme n'est pas un nouveau type</w>; deux épées sont à la fois melee et partagent un seul compteur."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Les dossiers d'Ordis contiennent un mod Warframe appelé Adaptation: prendre des dommages d'un type construit la résistance à ce type. La résistance adaptative du Lich fonctionne sur la même idée, seulement cette fois c'est l'ennemi qui apprend."
+        },
+        {
+          "type": "h",
+          "text": "3. Diminution de l ' éclatement (Lich)"
+        },
+        {
+          "type": "p",
+          "text": "Plus il faut de coups en peu de temps, moins chacun fait mal."
+        },
+        {
+          "type": "formula",
+          "text": "multiplicateur de dommages = max(40%, 1 − résultats déjà obtenus dans les 2 dernières secondes × 5%)"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Coupé dans les 2 s",
+            "Multiplicateur"
+          ],
+          "rows": [
+            [
+              "1m",
+              "100%"
+            ],
+            [
+              "3e",
+              "90%"
+            ],
+            [
+              "5e",
+              "80%"
+            ],
+            [
+              "9e",
+              "60%"
+            ],
+            [
+              "13e en avant",
+              "<b>40%</b>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Ce qui compte, c'est un succès",
+          "text": "<w>Chaque frappe qui atterrit effectivement compte</w>, et chacun ajoute une pile: chaque tique de {lang:kuvaweapon.type.poison} ou {lang:kuvaweapon.type.gas} dommages au fil du temps, les dommages supplémentaires {lang:kuvaweapon.type.electricity} ou {lang:kuvaweapon.type.explosion}, Thorns, les attaques de vos animaux de compagnie, même des balançoires non chargées. Plus vous apportez de dégâts au fil du temps , plus vos coups principaux s'enfoncent."
+        },
+        {
+          "type": "h",
+          "text": "4. Bouchon de dommages doux (Lich)"
+        },
+        {
+          "type": "p",
+          "text": "Lorsqu'un seul coup est trop grand, l'excès est fortement comprimé, donc plus les dommages d'attaque de votre arme sont élevés, plus il devient difficile de s'écraser."
+        },
+        {
+          "type": "formula",
+          "text": "Seuil = santé maximale × 15 % (par défaut 200 × 15 % = 30); au-dessus: dommages = seuil + ln(1 + excès × 0,5) ÷ 0,5"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Frappe après les trois premières couches",
+            "Dommages subis (par défaut 200 santé)"
+          ],
+          "rows": [
+            [
+              "Jusqu'à 30",
+              "Sans changement"
+            ],
+            [
+              "40",
+              "≈ 33.6"
+            ],
+            [
+              "60",
+              "≈ 35.5"
+            ],
+            [
+              "100",
+              "≈ 37.2"
+            ],
+            [
+              "200",
+              "≈ 38.9"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "!cfg:kuva_lich.lichVariedTraits",
+          "title": "Ses défenses montrent",
+          "text": "Ces couches se montrent toutes. Un coup de flèche éclate une étoile de fissures dorées à travers son corps; la résistance adaptative soulève une plaque hexagonale sur le côté qui a été heurté, plus solide avec chaque pile; et quand éclate la diminution ou le bouchon mou coupe une grande part, une croix blanche de lumière et un vaporisateur d'étincelles éclatent du point de l'impact avec un clan terne. La barre patron de votre Lich montre quels types de dommages ont des piles, et combien, dans la rangée d'icônes sous elle."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.lichVariedTraits",
+          "title": "Ses défenses montrent",
+          "text": "Un coup avec sa faiblesse éclate une étoile de fissures dorées à travers son corps (pour Thralls et sans propriétaire Liches, la faiblesse est des flèches); une résistance adaptative soulève une plaque hexagonale sur le côté qui a été frappé, plus solide avec chaque pile; et quand l'éclatement diminue ou le bouchon mou coupe une grande part, une croix blanche de lumière et un jet d'étincelles éclatent du point d'impact avec un claquage terne. La barre patronale de votre Lich montre quels types de dommages ont des piles, et combien, dans la rangée d'icônes sous elle."
+        },
+        {
+          "type": "h",
+          "text": "Intelle profonde"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Les attaques complètement bloquées par invulnérabilité ne comptent pas comme un coup",
+            "{lang:kuvaweapon.type.slash} dommages élémentaires au fil du temps supprime la santé directement, sautant chaque couche, ajoutant aucune pile et ne prenant pas de fente d'éclatement",
+            {
+              "if": [
+                "cfg:kuva_lich.enableThirdPartyMagicRecognition",
+                "cfg:kuva_lich.magicDamageNamespaces"
+              ],
+              "text": "Tous les dommages de ces mods comptent comme magie: <t>{cfg:kuva_lich.magicDamageNamespaces|list}</t>"
+            },
+            "Pour les chemins autour de toutes ces couches, voir [[enemies/lich_tactics]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lich_tactics",
+      "title": "La chasse au Lich",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "Mise en place: préparer, infliger des dommages, terminer",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Le genou n'est pas capitulé, Tenno.",
+          "if": "cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Jusqu'à ce qu'il tombe pour de bon, n'enlève pas tes yeux, Tenno.",
+          "if": "!cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "p",
+          "text": "Des réductions et des boosts vous écrasent à la fois dans une chasse. Ce que je veux, c'est une finale propre : préparer avant le combat, contourner ses réductions pendant que vous infligez des dégâts, et fermer sans glissade."
+        },
+        {
+          "type": "h",
+          "text": "Avant le combat"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Vérifiez que les trois cartes dans le [[requiem/requiem_gate|Porte de Requiem]] sont l'ordre que vous voulez tester; un emplacement vide compte comme mauvais"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "Vérifiez que les trois cartes du [[requiem/requiem_gate|Porte de Requiem]] sont l'ordre que vous voulez tester; avec moins de trois, c'est seulement une progression"
+            },
+            "Apportez au moins deux ou trois types de dommages, comme une arme à melee, un arc ou arbalète et des sorts, et idéalement un [[weapons/kuva_weapons|Arme Kuva]] avec des multiplicateurs mod puissants",
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "Vérifiez sa personnalité, ses faiblesses et ses résistances dans le [[requiem/lich_archive]] premier et choisissez des armes à correspondre"
+            },
+            "Quand sa rage est presque pleine, attendez quelque part ouvert et plat, loin des animaux de compagnie et des villageois: son attaque de zone atteint plusieurs blocs autour (l'icône du tremblement dans l'archive dit jusqu'où loin), et le retour peut vous jeter d'une falaise",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "Pour choisir l'arène, appelez-le avec un {item:kuvalich:requiem_ultimatum}"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Dédommager"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "<g>Bows et arbalètes premier</g>, puisque Arrow est le seul type avec ×1,25 et il empile séparément de la melee"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "<g>Utilisez ses faiblesses en premier</g>: ce type prend ×1.25–1.40, et chaque type empile séparément"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "Combattez pour sa personnalité : un Lich jovial est fragile mais devient plus féroce rapidement, alors terminez-le avant ses constructions furieuses ; un logique est difficile et s'adapte rapidement, donc apportez plusieurs types de dommages et continuez à tourner"
+            },
+            "Rotation des types de dommages et de l'interrupteur après quelques coups, donc aucun type n'atteint les piles pleines",
+            "À partir de la 13ème frappe en 2 secondes, vous n'offrez que 40%, donc un seul frappe complètement chargée bat deux frappes demi-chargées",
+            "Garder chaque coup cru autour <t>15%</t> de sa santé maximale (30 au 200 (sante) est suffisant; presque tout au-delà de ce qui est mangé par le bouchon mou, donc investir dans les multiplicateurs de module à la place",
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "<w>Finish fast</w>; ses dégâts continuent de monter à chaque seconde de combat, +<t>{cfg:kuva_lich.battleBoost|pct}</t> par seconde (voir [[enemies/battle_boost]])"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Se déplacer autour des résistances"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Les statistiques de la série {lang:item.module.execute_threshold} et de la série {lang:item.module.execute_chance} l'abattent directement lorsqu'elles déclenchent (voir [[reference/weapon_attr_special]])"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "Les{lang:item.module.execute_threshold}» et «{lang:item.module.execute_chance}- Les statistiques tuent la cible dès qu'elles déclenchent, et cela fonctionne aussi sur le Lich (voir [[reference/weapon_attr_special]])"
+            },
+            "{lang:kuvaweapon.type.slash} dommages élémentaires au fil du temps et les effets de dommages-sur-temps d'environ [[weapons/weapon_list|Armes Kuva]] supprimer la santé directement, sauter chaque couche et ajouter aucune pile ou éclats"
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "mod:tacz",
+          "style": "info",
+          "title": "Avec des armes",
+          "text": "TACZ les balles se résolvent comme autres, à ×1. Chaque balle enregistre comme deux coups, même quand une partie traite 0 dommages, donc éclats de diminution et piles adaptatives grimpent deux fois plus vite.{lang:item.module.true_bullet}» retire directement de la santé et ignore les résistances."
+        },
+        {
+          "type": "h",
+          "text": "Finition"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "Déplacez dans le moment où il descend et terminez avec {lang:key.kuvalich.mercy} dans les <t>{cfg:kuva_lich.mercyDownedSeconds}</t> secondes; vous ne pouvez pas être blessé pendant l'exécution",
+            "Peu importe ce qui l'écrase, qu'il s'agisse de coéquipiers, d'animaux de compagnie ou de dommages élémentaires au fil du temps, mais seulement vous pouvez l'exécuter",
+            "Ne vous éloignez pas pendant qu'il est en bas; plus de <t>{cfg:kuva_lich.lichLeashDistance}</t> pâtés de maisons, un changement de dimension ou de déconnecter le fait encore partir"
+          ]
+        },
+        {
+          "type": "list",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "Restez dans les <t>64</t> blocs pour le meurtre; vos cartes sont jugées peu importe qui atterrit le dernier coup, et un meurtre par des dommages élémentaires au fil du temps compte aussi",
+            "S'il tombe alors que vous êtes trop loin ou hors ligne, il n'y a pas de jugement et rien n'est donné"
+          ]
+        }
+      ]
+    }
+  ]
+}

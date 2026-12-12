@@ -11,6 +11,8 @@ import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -60,6 +62,7 @@ public final class NemesisCoreTests {
 
     private static final String CORE = "kl_nemesis_core";
     private static final String ISO_ONE = "kl_nemesis_iso_onePerPlayer";
+    private static final String ISO_HUNT = "kl_nemesis_iso_ownerHunt";
     private static final String ISO_SPAWNER = "kl_nemesis_iso_noNaturalOrSpawner";
     private static final String ISO_ARRIVAL = "kl_nemesis_iso_rageTriggersArrival";
     private static final String ISO_COOLDOWN = "kl_nemesis_iso_cooldownFloor";
@@ -137,6 +140,53 @@ public final class NemesisCoreTests {
 
     @AfterBatch(batch = ISO_ONE)
     public static void afterOne(ServerLevel level) {
+        KuvaTestKit.afterBatch(level);
+    }
+
+    @GameTest(template = "empty", batch = ISO_HUNT, timeoutTicks = 140)
+    public static void ownerHuntRespectsVisibility(GameTestHelper h) {
+        ServerPlayer p = KuvaTestKit.player(h);
+        bornByProgress(p, card(p));
+        KuvaMasterEntity lich = summonFront(h, p);
+        // 空甲隐身的发现距离约 6.72 格，固定到 10 格以免随机落点影响结果。
+        lich.moveTo(p.getX(), p.getY(), p.getZ() + 10.0D, 0.0F, 0.0F);
+        p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 100));
+        // 显式同步隐身标记，让测试不依赖假玩家的药水更新时机。
+        p.setInvisible(true);
+        // 测试区块开始更新实体的时刻可能晚于测试起点，按玄骸完成显形的时刻计时。
+        long[] appeared = {-1};
+        h.onEachTick(() -> {
+            if (lich.isAppearing()) {
+                h.assertTrue(h.getTick() < 60, "玄骸显形超时，实际年龄 " + lich.tickCount);
+                return;
+            }
+            if (appeared[0] < 0) {
+                appeared[0] = h.getTick();
+            }
+            long elapsed = h.getTick() - appeared[0];
+            if (elapsed <= 3) {
+                h.assertTrue(p.isInvisible(), "玩家应处于隐身状态");
+                h.assertTrue(lich.getTarget() == null, "显形不能强行锁定远处的隐身玩家");
+                if (elapsed == 3) {
+                    p.removeEffect(MobEffects.INVISIBILITY);
+                    p.setInvisible(false);
+                }
+            } else if (elapsed == 15) {
+                h.assertTrue(lich.getTarget() == p, "隐身结束应当重新追击主人");
+                p.setGameMode(GameType.CREATIVE);
+            } else if (elapsed == 27) {
+                h.assertTrue(lich.getTarget() == null, "切创造后应当放下目标");
+                p.setGameMode(GameType.SURVIVAL);
+            } else if (elapsed == 51) {
+                h.assertTrue(lich.getTarget() == p, "回到生存应当恢复追击");
+                LichDirector.endEncounter(p, lich, EncounterEnd.ADMIN, false);
+                h.succeed();
+            }
+        });
+    }
+
+    @AfterBatch(batch = ISO_HUNT)
+    public static void afterOwnerHunt(ServerLevel level) {
         KuvaTestKit.afterBatch(level);
     }
 

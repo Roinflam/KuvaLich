@@ -1,0 +1,834 @@
+{
+  "id": "warframe",
+  "order": 70,
+  "title": "Warframe",
+  "subtitle": "常にオンのモッドスロットとシールド",
+  "icon": "kuvalich:requiem_warframe_table",
+  "entries": [
+    {
+      "id": "warframe_table",
+      "title": "Warframeアーセナル",
+      "icon": "kuvalich:requiem_warframe_table",
+      "summary": "Warframe が進む場所: レシピと使用",
+      "items": [
+        "kuvalich:requiem_warframe_table"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "このパワーを、天王。誰もあなたにそれを付与しません。"
+        },
+        {
+          "type": "p",
+          "text": "<hl>Warframe MOD</hl> 自分を行く Tenno。このアーセナルの作成には、少なくとも2回狩りに成功する必要があります。 {item:kuvalich:requiem_warframe_table} インストール先です。インストールされたmodsは <g>常にアクティブ</g>; 装甲を持たせたり、装甲を着用する必要はありません。"
+        },
+        {
+          "type": "p",
+          "text": "ここ、Warframe」はあなた自身を指します。「MOD」は能力値を追加するカードのことで、武器MODと Warframe mods. 他の非有人用語を調べる [[start/glossary|用語集]]."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "アルセナルという名前は、オルディスに精通しています。船上、Arsenalは、Warframesと武器が選ばれ、Modsがインストールされている場所です。戦車はTennoによって制御された生体操の戦闘スーツであり、各人が独自の外観と能力を持っています。"
+        },
+        {
+          "type": "h",
+          "text": "ビルド方法"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_warframe_table"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>×4</t>"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "<t>×1</t>"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "<t>×1</t>, <w>ブロック全体が消費される</w>; [[weapons/requiem_evolve|別のビルド]] まだ必要な場合"
+            ],
+            [
+              "{item:minecraft:obsidian}",
+              "<t>×3</t>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "初期ゲームビルドではなく",
+          "text": "A {item:kuvalich:lich_reliquary} 自分の手を掛けるときにだけドロップ [[enemies/kuva_master|クバ・リッチ]] 成功を収めた [[requiem/decryption|復号化]]、つまりレクイエムカード3枚とその順番がすべて正解ということです。 <t>1</t> 成功を収める。\\nとりあえず {item:kuvalich:requiem_evolve}、武器をアップグレードするための仕事台も <t>1</t> も素材に使うため、リッチに少なくとも2回勝つ必要があります。"
+        },
+        {
+          "type": "p",
+          "text": "<dim>各素材がから来ている間:[[start/materials]].</dim>"
+        },
+        {
+          "type": "h",
+          "text": "使い方"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "設置して右クリックします。上の2段には <t>8</t> スロットは合計で、あなたの Warframe mod スロット。",
+            "mod を空のスロットにドラッグするか、<t>Shift + left-click</t> を在庫でドラッグして、それを受け入れる最初のスロットに送信します。 Warframe mods だけがここに収まります。",
+            "モーメント <g>時が経つ瞬間に影響する</g> 画面を閉じずに、出てくる瞬間を止めます。",
+            "<t>Tab</t>を押して[[modules/module_codex|MOD図鑑]]のWarframe側を開きます。",
+            "画面には、Ephemera だけを保持する「{lang:kuvalich.warframe_table.ephemera_slot}」も、[[warframe/ephemera]] を参照してください。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "mod が行かないとき"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<w>はまだ明らかにされていません</w>. 統計が示すMOD?????は最初に明らかにする必要がありますので、あなたのメインの手と右クリックでそれを保持します。あなたの足で明らかにされたMODが低下します。",
+            "<w>同じ系列のMODは1枚まで</w>。Vitality、Vitality Prime、Executioner Vitalityは同系列なので、どれか1枚しか装着できません。",
+            "AthenaやRedirectionなど、無名のModsも家族と共有できます。",
+            "ほとんどの<t>1</t> [[modules/riven_module|Riven MOD]](statsが全てランダムであるMOD)がインストールできます。",
+            "<t>lootドロップmultiplier</t>を追加するModは互いに排除され、<t>oreドロップマルチプライヤー</t>を追加したmodsを行います。 暴露MODはこの規則から除外されます。",
+            "カーソルにmod を保持している間、<b>flash red</b> と競合するmod をインストールします。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Mods はブロックではなく、あなたに住んでいます",
+          "text": "8つのスロットには次のルールが適用されます： <em>あなたも</em>. 開いたArsenalはあなた自身の商品を示し、それを開けるだれかが自分自身を見る。\\n死、寸法を変え、終端から戻ります <g>それらをそのまま残し、彼らは決して落ちません</g>. ヒ素を破壊しても触れない。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "ダイヤモンドで採掘",
+          "text": "必要はあります <em>ダイヤモンドのピッカスエーカーかよりよい</em> でアーセナルを回収できます。他の道具では壊れて何も落としません。硬さは黒曜石の2倍なので、少し時間がかかります。"
+        }
+      ]
+    },
+    {
+      "id": "ephemera",
+      "title": "エフェメラ",
+      "icon": "kuvalich:ephemera",
+      "summary": "化粧品ライト効果はLichesから勝ちました",
+      "items": [
+        "kuvalich:ephemera"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<hl>Ephemera</hl>は、あなたを囲む光の層です。 それはあなたの外観だけを変え、統計に影響を与えません。 それはあなたが仕上げるリッチ、テンノ、そして一度装備されてから来る、あなたの周りの誰もがそれを見ることができます。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.lichEphemeraChance>0",
+          "text": "入手方法"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.lichEphemeraChance>0",
+          "items": [
+            "新しく誕生したLichには、出産時に決定したEphemeraを運ぶ<t>{cfg:kuva_lich.lichEphemeraChance|pct}</t>のチャンスがあります。",
+            {
+              "if": "cfg:kuva_lich.lichEphemeraBackfill",
+              "text": "Ephemera が存在していた前に生まれた Lich は、ゲームに参加したときに同じロールを一度取得します。"
+            },
+            "ひとつのショー「エフェメラ:スタイル」を運ぶリッチ [[requiem/lich_archive]]自分の体に身をつけて着用してください。",
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "text": "終了すると、[[enemies/lich_convert|転向]] か、それをバキッシュするかどうか、Ephemera を得ることができます。それは [[requiem/pending_items|受け取り待ち]] に最初に行き、それからあなたの目録に加えられます。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.convertEnabled",
+              "text": "終了すると、Ephemera が取得されます。最初に [[requiem/pending_items|受け取り待ち]] に行き、在庫に追加されます。"
+            },
+            "失敗した復号またはエスケープがエフェメラを収穫しません。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "十代のスタイル"
+        },
+        {
+          "type": "table",
+          "header": [
+            "スタイル",
+            "位置",
+            "外観"
+          ],
+          "widths": [
+            2,
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.ephemera.name.halo}",
+              "頭の後ろ",
+              "{lang:kuvalich.ephemera.desc.halo}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.placard}",
+              "頭の後ろ",
+              "{lang:kuvalich.ephemera.desc.placard}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.torque}",
+              "頭の後ろ",
+              "{lang:kuvalich.ephemera.desc.torque}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.horn}",
+              "肩と腕",
+              "{lang:kuvalich.ephemera.desc.horn}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.disc}",
+              "肩と腕",
+              "{lang:kuvalich.ephemera.desc.disc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.crystal}",
+              "肩と腕",
+              "{lang:kuvalich.ephemera.desc.crystal}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.plume}",
+              "戻る",
+              "{lang:kuvalich.ephemera.desc.plume}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.wing}",
+              "戻る",
+              "{lang:kuvalich.ephemera.desc.wing}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.screen}",
+              "戻る",
+              "{lang:kuvalich.ephemera.desc.screen}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.tails}",
+              "戻る",
+              "{lang:kuvalich.ephemera.desc.tails}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.hook}",
+              "戻る",
+              "{lang:kuvalich.ephemera.desc.hook}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.orbit}",
+              "体の周りに",
+              "{lang:kuvalich.ephemera.desc.orbit}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.coil}",
+              "体の周りに",
+              "{lang:kuvalich.ephemera.desc.coil}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.thorn}",
+              "体の周りに",
+              "{lang:kuvalich.ephemera.desc.thorn}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.helix}",
+              "体の周りに",
+              "{lang:kuvalich.ephemera.desc.helix}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.vine}",
+              "体の周りに",
+              "{lang:kuvalich.ephemera.desc.vine}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.surge}",
+              "アンダーフット",
+              "{lang:kuvalich.ephemera.desc.surge}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.vortex}",
+              "アンダーフット",
+              "{lang:kuvalich.ephemera.desc.vortex}"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "スタイルは基本の形を決めます。属性はリッチの武器属性を引き継ぎ、デフォルトの色と形態を決めます。同じスタイルでも7種類の属性でそれぞれ形態が変わります："
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:kuvaweapon.type.fire}: 炎の舌, ベースで広く、先端に尖った, 上昇の大使館.",
+            "{lang:kuvaweapon.type.ice}: 硬質結晶、より遅い動き、ゆっくりと氷の薄片を落下させる。",
+            "{lang:kuvaweapon.type.electricity}:フリッカーがオンとオフにし、火花を投げるジェイドアーク。",
+            "{lang:kuvaweapon.type.poison}:地面に落下滴とプールで終わるストランドを垂下します。",
+            "{lang:kuvaweapon.type.impact}: ビートと破片を流すライトバーとショックリング。",
+            "{lang:kuvaweapon.type.magnetic}: 内側に螺旋を螺線形にする微粒子が付いている閉鎖した分野のアーク。",
+            "{lang:kuvaweapon.type.radiation}: 地面に六角形のパッチで、薄暗いとフレアの不均等な長さの薄い光線。"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "あらゆるスタイルは、ランニング、ジャンプ、スイング、ヒットを繰り返すと、立ち止まり、展開しながらサブデュードを維持します。"
+        },
+        {
+          "type": "h",
+          "text": "装備し、取除いて下さい"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_warframe_table}を開き、「{lang:kuvalich.warframe_table.ephemera_slot}」を見つけてください。",
+            "Ephemera を装備して配置します。 スロットは他に何も受け入れません。",
+            "続行するには、スロットから取り出します。"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Warframe mods と同様に、スロットはブロックではなく、あなたに属します。 これは、死後、装甲を必要としません、[[warframe/warframe_table]]を参照してください。"
+        },
+        {
+          "type": "h",
+          "text": "外見の調整"
+        },
+        {
+          "type": "p",
+          "text": "スロットのエフェメラを使うと、その横にある「{lang:kuvalich.ephemera.tune.button}」ボタンをクリックしてカラーパネルを開きます。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{lang:kuvalich.ephemera.tune.color}",
+              "{lang:kuvalich.ephemera.tune.primary} と {lang:kuvalich.ephemera.tune.secondary} は、それぞれ hue、彩度、値のスライダで設定するか、六角コードとして入力します。"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.presets}",
+              "7種類の属性色と「{lang:kuvalich.ephemera.tune.preset.kuva}」。クリックした色を適用します"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient}",
+              "4つのモード。詳細は下記を参照"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.scale}",
+              "<t>0.5×</t>への<t>2×</t>"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.height}",
+              "<t>-0.5</t>への<t>+0.5</t>"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.reset}",
+              "Ephemera のデフォルト外観を復元する"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "{lang:kuvalich.ephemera.tune.gradient}",
+            "エフェクト"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.0}",
+              "{lang:kuvalich.ephemera.tune.gradient.0.desc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.1}",
+              "{lang:kuvalich.ephemera.tune.gradient.1.desc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.2}",
+              "{lang:kuvalich.ephemera.tune.gradient.2.desc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.3}",
+              "{lang:kuvalich.ephemera.tune.gradient.3.desc}"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "調整はアイテムにとどまります",
+          "text": "Ephemera自体に調節が保存されます。それを取り出し、それを逆にするか、他の人にそれを渡すと、一見を保ちます。調整されたEphemeraは、そのツールチップに余分な「{lang:item.kuvalich.ephemera.tuned}」ラインを示しています。"
+        },
+        {
+          "type": "h",
+          "text": "ディスプレイ"
+        },
+        {
+          "type": "list",
+          "items": [
+            "装備したら、周りのプレイヤーも見られます。",
+            "<t>24</t>ブロックを超えて、他のプレイヤーはバージョンを縮小するのを見る。",
+            "まず、身体の周りの部分や頭上が隠されているので、視界を遮断しない。",
+            "目に見えない間、縫い付け、隠されています。",
+            "独自のクライアント設定は、すべてのクライアントを表示し、すべてを減らすことができます。あなた自身のものだけを表示したり、それらをオフにしたり、数が示されているか、遠く離れた場所を制限することができます。これはあなただけに影響を与えます。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ツールチップ"
+        },
+        {
+          "type": "list",
+          "items": [
+            "スタイルと要素",
+            "そこから来たリッチ。クリエイティブインベントリーから受け取るものには、そのようなラインはありません",
+            "色：メインカラーとサブカラーの2つの色見本",
+            "調節されると余分「{lang:item.kuvalich.ephemera.tuned}」ライン",
+            "最後の行のスタイルの説明"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warframe_module",
+      "title": "Warframe MODの仕組み",
+      "icon": "kuvalich:warframe_rare_module",
+      "summary": "常に、各スタットが適用するときに、どのように値のスタック、",
+      "items": [
+        "kuvalich:warframe_common_module",
+        "kuvalich:warframe_uncommon_module",
+        "kuvalich:warframe_rare_module",
+        "kuvalich:warframe_prime_module"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "この8つのスロットは常に有効です。 Tenno. インストールされたmods [[warframe/warframe_table|Warframeアーセナル]] は、 <g>常にアクティブ</g>、あなたが戦い、鉱山か旅行、空の手つかず、装甲が要求されないかどうか。"
+        },
+        {
+          "type": "p",
+          "text": "Warframe mod の最後のツールチップラインは “{lang:kuvaweapon.warframe_type.tooltip}” を読み込み、武器のMOD は “{lang:kuvaweapon.item_type.tooltip}” を読み込みます。 どちらのスロットにも適しています。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:warframe_common_module",
+            "kuvalich:warframe_uncommon_module",
+            "kuvalich:warframe_rare_module",
+            "kuvalich:warframe_prime_module",
+            "kuvalich:warframe_riven_module"
+          ],
+          "caption": "五十音順 Warframe mod 層, または 希少性; 参照 [[modules/module_rarity]]"
+        },
+        {
+          "type": "h",
+          "text": "どこから来たのか、スペア"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.moduleWeaponRatio<100",
+              "text": "[[world/requiem_ore|レクイエム鉱石]]、[[enemies/kuva_slave|クバのしもべ]]、[[enemies/kuva_master|クバ・リッチ]]のボスからドロップすると、すべてのMODを含むことができます。 それらの<t>{cfg:kuva_lich.moduleWeaponRatio|mul:-1|add:100|pctv}</t>は、WarframeのMODであり、残りは武器MODです。"
+            },
+            {
+              "if": "!cfg:kuva_lich.moduleWeaponRatio<100",
+              "text": "[[world/requiem_ore|レクイエム鉱石]]、[[enemies/kuva_slave|クバのしもべ]]、[[enemies/kuva_master|クバ・リッチ]]のボスが落としたModは、すべての武器MODです。 Warframe modsはそれらから落ちることはありません。"
+            },
+            {
+              "if": "cfg:kuva_lich.enableWarframeModuleRecast",
+              "text": "余ったものを3つ入れます。対象は Warframe mods を [[weapons/requiem_recast|レクイエム再鋳造台]] で、1つに合成できます。"
+            },
+            "[[weapons/requiem_recast|レクイエム再鋳造台]]年に設置された単一のWarframeMODは{item:kuvalich:endo}に分解されます。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "オリジンシステム内のModsは、彼らが収まるものによって厳密にソートされています, ルールオーディは、かなり賞賛. 戦車モッドは、Warframe上でのみ行きます, そして、ライフル, ショットガン, ミーリーと他の武器モッドは、独自の種類の武器にのみ."
+        },
+        {
+          "type": "h",
+          "text": "値のスタック"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "各mod の実値=最大レベル値×現在のレベル ÷ <t>{cfg:kuva_lich.moduleMaxLevel}</t>。ツールチップは既に調整された数値を表示し、{item:kuvalich:endo} の使用をレベルアップする; [[modules/module_level]] を参照してください。"
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "Mods はレベルがないので、すべての mod はフル値で動作します。"
+            },
+            "装着中の8枚のMODにある同じ能力値は <em>アップアップ</em>負の値が正の値をキャンセルします。",
+            "例外: {lang:kuvaweapon.warframe_attribute_type.fireProtection}、{lang:kuvaweapon.warframe_attribute_type.electricProtection}、{lang:kuvaweapon.warframe_attribute_type.homologousProtection}、{lang:kuvaweapon.warframe_attribute_type.fallProtection}、{lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay} <em>multiply</em>、およびキルスタックからの抵抗は上の複数の層を乗じます。"
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "MODの60%の{lang:kuvaweapon.warframe_attribute_type.fireProtection}とスタックによる50%の軽減がある場合、受けるダメージは40% × 50% = 20%です（110%軽減にはなりません）"
+        },
+        {
+          "type": "h",
+          "text": "バニラの属性に反映される5つの能力値"
+        },
+        {
+          "type": "p",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.health}、{lang:kuvaweapon.warframe_attribute_type.armor}、{lang:kuvaweapon.warframe_attribute_type.sprintSpeed}、{lang:kuvaweapon.warframe_attribute_type.knockbackResistance}、{lang:kuvaweapon.warframe_attribute_type.reachDistance}はバニラ属性に変換され、<t>0.25</t>秒ごとに更新されます。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "リマインダーをドロップ",
+          "text": "この5項目は<t>10%</t>刻みで、端数は<w>切り捨て</w>です。+25%なら実際は+20%で、+10%未満では効果がありません。マイナスの値にも同じ刻みが適用されますが、{lang:kuvaweapon.warframe_attribute_type.health}は-90%を下回りません。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:kuvaweapon.warframe_attribute_type.armor} は装甲および装甲靭性を <em>already has</em> スケールします; 装甲無しおよび他の装甲源無しと、任意の比率は 0 です。",
+            "{lang:kuvaweapon.warframe_attribute_type.sprintSpeed}は実際に動きの速度を上げます、従って歩くことはより速くなります。",
+            "{lang:kuvaweapon.warframe_attribute_type.reachDistance} は、攻撃範囲ではなく、ブロックに到達できる限りの延長をします。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "その他のステータス"
+        },
+        {
+          "type": "p",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.fireProtection}、{lang:kuvaweapon.warframe_attribute_type.electricProtection}、{lang:kuvaweapon.warframe_attribute_type.homologousProtection}、{lang:kuvaweapon.warframe_attribute_type.fallProtection}は、<em>health</em>に到達する各ヒットの部分をパーセンテージでカットします。 「Homologous」とは、他のプレイヤーのダメージを意味します。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "統計情報",
+            "エフェクト"
+          ],
+          "widths": [
+            2,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.shield}, {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate}, {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay}",
+              "毎秒適用; [[warframe/shield]] を参照してください"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.responseRate}",
+              "オールヒーリング×(1 + 値; - の合計で100% または下がる <b>全く癒されない</b>"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.diggingSpeed}",
+              "マイニング速度×(1 +値)。 -100%以下で<b>cannotブロックを破棄</b>"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.jumpBoost}",
+              "ジャンプ速度×√(1 +値)"
+            ],
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}",
+                "動物やモンスター あなたはより多くのドロップを殺します, で <t>{cfg:kuva_lich.itemDropEffectMultiplier|pctv}</t> 有効性"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier"
+              ],
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.oreDropMultiplier}",
+                "鉱石は、より多くの低下をドロップします。 [[world/ore_drop_multiplier]]を参照してください"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "キルスタック統計"
+        },
+        {
+          "type": "p",
+          "text": "名前が「殺された」と述べたStatsは、<hl>kill stacks</hl>です。 あなたが殺すほど、ボーナスが大きくなり、キルを止めたら消えます。 見る [[combat/kill_stack]]. それらを保つために、殺害し続ける。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "それぞれのキルティングは、あなたが土地、メリー、または範囲を帯びた打撃を与え、あなたは<t>+ 1</t>スタックを持っているすべてのキルスタック、それ自身のキャップまで、キャップは[[reference/warframe_attr_killstack]]です。",
+            "ボーナス = スタック×現在のスタックごとの値。",
+            "最後のキルの後、<t>1</t> スタックを <t>{cfg:kuva_lich.warframeStackDecayTicks|sec}</t> に失います。 ログアウトしてクリアします。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "最終的な打撃が[[combat/elements|要素]]によって誘発される場合、燃焼、毒素またはスラッシュの損傷、または余分電気またはブラストの損傷、あなたはWarframeのスタックを獲得しません。",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "text": "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}は、耐久性のあるギアとツールを乗じることはありません, スリム, ガスト, 幻影などはモンスターとしてカウントしません, 彼らはボーナスを得ません."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "オフハンド、鎧スロット、および Curios スロット、MODを保持できるもの、貸し <em>武器 MOD</em> 主手へ。それは別のシステムからのものです Warframe mods; 参照 [[modules/multi_slot]]."
+            },
+            "mod 値の制限は Warframe も適用します。 [[modules/module_limits]] を参照してください。",
+            "統計情報については、[[reference/warframe_attr_survival]]、[[reference/warframe_attr_resist]]、[[reference/warframe_attr_mobility]]、[[reference/warframe_attr_killstack]]を参照してください。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shield",
+      "title": "シールド",
+      "icon": "kuvalich:warframe_uncommon_module",
+      "summary": "イエローハートシールド:キャップ、リチャージ、遅延、落とし穴",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "あなたの<hl>shield</hl>はバニラの<t>yellow心</t> (吸収)です。あなたが当たると、装甲は最初に損傷を減らし、それから黄色の心はそれを浸し、残っているものがあなたの健康に当たる。"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "限り、 [[warframe/warframe_module|Warframe MOD]] トータルに {lang:kuvaweapon.warframe_attribute_type.shield} 上記 0、あなたの黄色の心は、自分の帽子にゆっくりと補充します。 それらを乾かしないようにしてください、 Tenno。完全に尽きると、再充電までの待ち時間は通常の3倍です。"
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!cfg:kuva_lich.shieldCapMultiplier",
+          "title": "シールド容量バックファイヤー",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.shield} は、黄色の心臓を全く与えません。あなたがそれを持っている間、黄金のリンゴなどの他のソースからの黄色の心も拭きます。彼らはあなたがヒットしたり、何かをヒットした後にしばらくの間持続します。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "シールドキャップ"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "シールドキャップ=最大健康×{lang:kuvaweapon.warframe_attribute_type.shield}×{cfg:kuva_lich.shieldCapMultiplier}"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "rows": [
+            [
+              "20 健康、{lang:kuvaweapon.warframe_attribute_type.shield} +100%",
+              "キャップ <t>{cfg:kuva_lich.shieldCapMultiplier|mul:20|round:2}</t> ポイント = <t>{cfg:kuva_lich.shieldCapMultiplier|mul:10|round:2}</t> イエローハート"
+            ],
+            [
+              "同じ +100%、40 健康",
+              "キャップ <t>{cfg:kuva_lich.shieldCapMultiplier|mul:40|round:2}</t> ポイント"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "最大体力も計算に含まれるため、 {lang:kuvaweapon.warframe_attribute_type.health} シールドキャップも上昇します。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "再充電が始まるとき"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "シールドは毎回再充電しません。 <em>takeの損傷</em>または<em>hit何か</em>の後、開始前に待機があります。"
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "header": [
+            "投稿ナビゲーション",
+            "結果"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "ヒットしたり、何かをヒットしたり、黄色のハートを残しました",
+              "<t>10 s</t> の × の遅れの要因を待って下さい、そして再充電を始めて下さい"
+            ],
+            [
+              "黄色いハート<b>empty</b> その後、ヒット",
+              "待ち時間は<b>×3</b>(ベース<t>30 s</t>)"
+            ],
+            [
+              "待ち時間が過ぎると",
+              "各秒:帽子×<t>1%</t>の× (1 + {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate})"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "items": [
+            "{lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate}に補正がなければ、空の状態から全回復まで<t>100秒</t>かかります。+100%なら<t>50秒</t>です。",
+            "遅延係数 = 商品の商品 (1 + {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay}) あなたの商品 MOD; 負の値が待ち時間を短縮します。",
+            "キルスタックは、[[combat/kill_stack]]が説明するように、シールドにも供給することができます。 {lang:kuvaweapon.warframe_attribute_type.shield}は<t>{cfg:kuva_lich.maxStacksShield}</t>回、{lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate}は<t>{cfg:kuva_lich.maxStacksShieldRecoveryRate}</t>と{lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay}まで<t>{cfg:kuva_lich.maxStacksShieldRecoveryDelay}</t>を積み重ねます。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "title": "物事を打つことも、待ち時間をリセットします",
+          "text": "闘い続けると、止まった時にのみ戻ってくる間、シールドが大幅に再充電されます。\\nあなたの黄色の心が空になったら、あなたが取るか、または土地を再起動し、ベースで<t>30 s</t>。 彼らが乾いたとき、いくつかの距離を取得し、あなたが戦う前に戻ってそれらが戻ってきます。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "レコードは、そのレコードが示す Warframe そこに盾はまた、ヒットせずに短い時間後に健康の前に損傷を取り、自分自身に再充電します。 彼らは完全に枯れている場合、再充電する前に待つことになります。 何かが、オペレータの盾を排水し、 Ordis とりあえず <x>ボルトをボルトで割って--</x> アウトバーストを許します。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "シールドブロックは、最初と抵抗が適用されますので、{lang:kuvaweapon.warframe_attribute_type.fireProtection} と同様、あなたの健康に通る部分を減らすだけです。",
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "待ち時間は秒未満を切り捨てます。MODの数値にはわずかな端数があり、表示が-30%でも実際は-30.01%です。このため-30%の待ち時間は<t>6</t>秒で、7秒にはなりません。"
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "あなたは{lang:kuvaweapon.warframe_attribute_type.shield}を持っている間, キャップの上に黄色の心, 魅惑の黄金のリンゴのものなど, あなたは待つことができないとき、キャップにトリミングされています."
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "再発後、黄色の心が始まります 0。通常はとどめを受けた時点で3倍の待ち時間が始まっており、それが終わるまで再充電できません。死亡画面にいる時間はカウントされません。"
+            },
+            "{lang:kuvaweapon.warframe_attribute_type.fixedShield}は、追加のカスタムMODだけに組み込まれたMODのどれにも現れます。 現時点では、キャップは、{lang:kuvaweapon.warframe_attribute_type.shield}に基づいている代わりに多くの点が正確にあります。"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "誰があなたに当たっても、例えば別のプレイヤーは、MODを保持できる隠された武器を保持している場合、以下のように、いくつかの要素は黄色の心と異なって機能します。 [[combat/element_status]]の詳細は。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "エレメント",
+            "黄色の心に反する"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "<b>毒</b>",
+              "時間の経過とともに、健康に直進する"
+            ],
+            [
+              "<b>切断</b>",
+              "常に健康に直接当たる時間にダメージを与える"
+            ],
+            [
+              "<b>磁気</b>",
+              "磁気状態では、それらを持っている間より多くの損傷をとります"
+            ],
+            [
+              "<b>爆発</b>",
+              "お得な情報 <t>3</t> ターゲットをターゲットにしなくても、"
+            ],
+            [
+              "<g>電気</g>、<g>Gas</g>",
+              "ターゲットへのダメージの半分"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curios",
+      "title": "Curiosスロット",
+      "icon": "kuvalich:item_rare_module",
+      "summary": "固定されたツリンケットは、武器をメインハンドに貸します",
+      "if": [
+        "mod:curios",
+        "cfg:kuva_lich.enableCuriosModule",
+        "cfg:kuva_lich.curiosEffectMultiplier>0"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<em>consecrated item</em> は、mod を保持できるものを意味し、Curios スロットで着用すると、メインハンドの武器に<hl>weapon mods</hl>を貸すことができます。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Warframe mods と同じではありません",
+          "text": "Warframe mods は {item:kuvalich:requiem_warframe_table} でのみ、Curios スロットを必要としません。"
+        },
+        {
+          "type": "h",
+          "text": "オーダー"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Curiosスロットで着用できるアイテムを選択します。 Kuva Lich mod は、リング、ネックレス、または別のMODから同様のものを使用しないでください。",
+            "ひとつのアイテムとして、それを入れる {item:kuvalich:requiem_evolve} と に と で と は と あります {item:kuvalich:riven_sliver} に へ へ に に ? <hl>コンテンツ</hl> です。",
+            "{item:kuvalich:requiem_weapon_table}年に武器改造を取り付けます。",
+            "着用してください。その後、メインハンドが<em>consecrated武器</em>を保持するたびに、以下の式でそれらの統計が追加されます。"
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "トリノの統計 = その武器MODs'値×{cfg:kuva_lich.curiosEffectMultiplier|pctv} × トリノの独自の{lang:kuvalich.attr.short.damage}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "身に着けた全てのアイテムは、それぞれ別々に働きました。",
+            {
+              "if": "cfg:kuva_lich.curiosModuleMaxSlots<999",
+              "text": "最初の<t>{cfg:kuva_lich.curiosModuleMaxSlots}</t> Curiosスロットのみカウント; 後でスロットのツルは使用しません。"
+            },
+            "{lang:kuvalich.attr.short.damage}は、コンセクトレーションが要因であるときに転がされたトリノは、そのように150%は、×1.5と60%は60%のみ残されます。 気にしないと[[weapons/forma|フォーマ]]でそれを転がします。",
+            "<w>主手が隠されている武器でなければ、ツリンケットは何も与えません。</w>",
+            "あなたのメインハンドの武器パネルには、三枚のボーナスが含まれています。 <dim>パネルは正確に一致しないかもしれません。実際のダメージは、何のカウントです。</dim>"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "オフハンドとアーマースロットは、異なるレートで同じ規則に従う; 見る [[modules/multi_slot]]."
+        }
+      ]
+    }
+  ]
+}

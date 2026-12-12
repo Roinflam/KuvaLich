@@ -1,0 +1,880 @@
+{
+  "id": "world",
+  "order": 90,
+  "title": "Мир и чары",
+  "subtitle": "Руды, чары, множители капель",
+  "icon": "kuvalich:requiem_ore",
+  "entries": [
+    {
+      "id": "requiem_ore",
+      "title": "Руда Реквиема",
+      "icon": "kuvalich:requiem_ore",
+      "summary": "Единственный источник реквиемных карточек",
+      "items": [
+        "kuvalich:requiem_ore"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Здесь нет ярлыков. То, что вам нужно, выходит из скалы дюйм за дюймом."
+        },
+        {
+          "type": "p",
+          "text": "Карты <hl>Requiem Cards</hl> являются ключами к взлому босса, {lang:entity.kuvalich.kuva_master}; см. [[requiem/requiem_cards]]. У них есть ровно один источник: {item:kuvalich:requiem_ore}. Добыча его занимает пикакс, несущий {lang:enchantment.kuvalich.requiem_destroyed}, Tenno, так что будьте готовы, прежде чем отправиться."
+        },
+        {
+          "type": "h",
+          "if": "cfg:ore_gen.requiemOreVeinCount",
+          "text": "Где его найти"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:ore_gen.requiemOreVeinCount",
+          "rows": [
+            [
+              "Высота",
+              "Y <t>{cfg:ore_gen.requiemOreMinHeight}</t> - <t>{cfg:ore_gen.requiemOreMaxHeight}</t>; наиболее распространен в середине, наиболее редок на обоих концах"
+            ],
+            [
+              "Сумма",
+              "<t>{cfg:ore_gen.requiemOreVeinCount}</t> вены на кусок, до примерно <t>{cfg:ore_gen.requiemOreVeinSize}</t> блоков каждый"
+            ],
+            [
+              "Измерение",
+              "Внутри камня и глубокого сланца, в Загробном мире и других измерениях с камнем под землей, но не с Нидером или Концом."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Как его добывать"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Получите пикакс с {lang:enchantment.kuvalich.requiem_destroyed}; см. [[world/enchantments]], откуда он берется.",
+            "Бриллиант или нетерит быстрее; железный киркас или другой инструмент для копания все еще получает капли, только медленнее.",
+            "<b>Не используйте Silk Touch</b>; Фортуна не имеет значения",
+            "Найди руду, сломай ее и подбери все, что выпадет"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Что падает"
+        },
+        {
+          "type": "p",
+          "text": "Каждый блок - это все или ничего. Он катится <em>once</em>: на успехе все в таблице падает <g>together</g>; на неудачу вы получаете <b>nothing</b>. Сам рудоблок никогда не падает."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Бросить",
+            "Количество / Шанс"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "Requiem Card (один из 8 в случайном порядке)",
+              "1"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "1"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "2-4"
+            ],
+            {
+              "if": "cfg:kuva_lich.commonModuleDropChance>0",
+              "cells": [
+                "Бронзовый мод",
+                "{cfg:kuva_lich.commonModuleDropChance|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.uncommonModuleDropChance>0",
+              "cells": [
+                "Серебряный мод",
+                "{cfg:kuva_lich.uncommonModuleDropChance|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.rareModuleDropChance>0",
+              "cells": [
+                "Золотой мод",
+                "{cfg:kuva_lich.rareModuleDropChance|pctv}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "{item:kuvalich:kuva} и {item:kuvalich:riven_sliver} являются модернизированными материалами; см. [[start/materials]] для чего они предназначены.",
+            "Моды - это карты обновления, которые вы устанавливаете в оружие или на себя, разделенные на моды оружия и моды Warframe; уровни объясняются в [[modules/module_rarity]] году.",
+            "Моды выпадают <t>unrevealed</t>: щелкните правой кнопкой мыши в главной руке, и он превращается в случайный мод этого уровня, см. [[modules/module_overview]]",
+            "Когда мод падает, это мод оружия {cfg:kuva_lich.moduleWeaponRatio|pctv} того времени, иначе мод Warframe"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<em>XP</em> отделен и игнорирует этот рулон. Разбей руду алмазным киркой или лучше и каждый блок упадет <t>50-100</t> XP, умноженный на <g>{cfg:kuva_lich.expMultiplier|x}</g> с {lang:enchantment.kuvalich.requiem_destroyed}. Любой другой инструмент, или Silk Touch, не дает XP."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:fass",
+            "kuvalich:jahu",
+            "kuvalich:khra",
+            "kuvalich:lohk",
+            "kuvalich:netra",
+            "kuvalich:ris",
+            "kuvalich:vome",
+            "kuvalich:xata"
+          ],
+          "caption": "Восемь карт реквиема; одна падает наугад"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "По данным архива, эти восемь являются <t>Requiem Mods</t> в системе Origin, и они поступают от открытия Requiem Relics, а не от добычи."
+        },
+        {
+          "type": "h",
+          "text": "Шанс на успех"
+        },
+        {
+          "type": "table",
+          "header": [
+            "В твоей главной руке",
+            "Шанс на успех"
+          ],
+          "widths": [
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "Инструмент с {lang:enchantment.kuvalich.requiem_destroyed}",
+              "<g>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</g>; Фортуна не имеет эффекта"
+            ],
+            [
+              "Все остальное, никаких реквиемов уничтожено",
+              "{cfg:kuva_lich.baseCardDropChance|pctv} - Уровень Фортуны × {cfg:kuva_lich.fortuneReductionPerLevel|pctv}, минимум {cfg:kuva_lich.minCardDropChance|pctv}"
+            ],
+            [
+              "Инструмент с Silk Touch",
+              "<b>0</b>, даже с уничтоженным реквиемом"
+            ],
+            [
+              "Пустая рука",
+              "<b>0</b>"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Сколько времени занимает один блок"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Инструмент",
+            "грубо"
+          ],
+          "widths": [
+            5,
+            2
+          ],
+          "rows": [
+            [
+              "Requiem Destroyed + бриллиантовый киркас или лучше",
+              "<g>0.5 s</g>"
+            ],
+            [
+              "Requiem Destroyed + железный киркас или другой инструмент для копания",
+              "1.7 s"
+            ],
+            [
+              "Бриллиантовый киркас или лучше, без реквиема уничтожен",
+              "<b>2.5 Min</b>"
+            ],
+            [
+              "Нижняя кирка, другой предмет или голая рука, ни один реквием не уничтожен",
+              "<b>8 мин</b>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Поспешность и эффективность не помогают",
+          "text": "Пока вы держите что-то, скорость добычи здесь фиксирована, поэтому эффективность и спешка ничего не делают; находясь под водой или в воздухе, вы тоже не замедляетесь."
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Самое большее, один уровень моды падает на блок, проверенный Золото, затем Серебряный, затем Бронзовый; если три сложить более чем на 100%, более поздние уровни не соответствуют их указанному шансу.",
+            "{item:kuvalich:requiem_gate}, {item:kuvalich:requiem_recast} и {item:kuvalich:requiem_evolve} — это машины, которые следуют тем же правилам скорости майнинга, что и «Сколько времени занимает один блок»."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "title": "Используйте алмазный кирку на машинах",
+          "text": "Для того, чтобы подобрать эти три машины, или {item:kuvalich:requiem_weapon_table} и {item:kuvalich:requiem_warframe_table}, нужен <em>-алмазный киркас или лучше</em>; в противном случае блок не исчезает и не падает."
+        }
+      ]
+    },
+    {
+      "id": "experience_ore",
+      "title": "Руда опыта",
+      "icon": "kuvalich:experience_ore",
+      "summary": "Каменная пикаксовая руда, которая дает XP и Endo",
+      "items": [
+        "kuvalich:experience_ore"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "{item:kuvalich:experience_ore} просит немного: даже пикакс <t>stone</t> может его добывать. Он падает XP при разрыве, плюс выстрел 50/50 в {item:kuvalich:endo}. Добывайте его везде, где найдете."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Эндо — это материал для выравнивания модов, а моди — это карты обновления, которые вы устанавливаете в оружие или на себя.См. [[modules/module_level]] для того, как работает выравнивание, и [[world/loot]] для других источников Эндо."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Моды, карты обновления, которые вы устанавливаете в оружие или на себя, работают в полную силу, как только они установлены и никогда не нуждаются в выравнивании, поэтому Endo не имеет смысла."
+        },
+        {
+          "type": "h",
+          "if": "cfg:ore_gen.experienceOreVeinCount",
+          "text": "Где его найти"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:ore_gen.experienceOreVeinCount",
+          "rows": [
+            [
+              "Высота",
+              "Y <t>{cfg:ore_gen.experienceOreMinHeight}</t> - <t>{cfg:ore_gen.experienceOreMaxHeight}</t>, равномерно распределенный по всей полосе"
+            ],
+            [
+              "Сумма",
+              "<t>{cfg:ore_gen.experienceOreVeinCount}</t> вены на кусок, до примерно <t>{cfg:ore_gen.experienceOreVeinSize}</t> блоков каждый"
+            ],
+            [
+              "Измерение",
+              "Внутри камня и глубокого сланца, в Загробном мире и других измерениях с камнем под землей, но не с Нидером или Концом."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Что падает"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Бросить",
+            "Сумма",
+            "заметки"
+          ],
+          "widths": [
+            2,
+            3,
+            3
+          ],
+          "rows": [
+            [
+              "XP",
+              "5-20 + Фортуна",
+              "Фортуна добавляет только 1 на уровень"
+            ],
+            [
+              "{item:kuvalich:endo}",
+              "<g>50%</g> шанс 1-2",
+              "Не затронутый Fortune"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "title": "Когда ничего не падает",
+          "text": "Разбивая его с помощью <b>деревянного или золотого кирки, голых рук или чего-либо, что не является киркой</b>, или с помощью инструмента <b>Silk Touch</b>, ничего не падает вообще, даже рудоблок."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Оператор, Эндо падает прямо из миссий вон там, и Скульптуры Аятана - еще один большой источник; заполните один звездами Аятана, обменяйте его на Мару, и большая куча Эндо возвращается."
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:enchantment.kuvalich.experience_collector} имеет эффект <b>no</b> на опыт руды, см. [[world/enchantments]]",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier>0"
+              ],
+              "text": "{lang:item.module.oreDropMultiplier} на модах Warframe не увеличивает свой Endo, см. [[world/ore_drop_multiplier]]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enchantments",
+      "title": "Уникальные чары",
+      "icon": "minecraft:enchanted_book",
+      "summary": "Все шестеро с первого взгляда; Реквием уничтожен, Коллекционер опыта",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Есть 6 уникальных заклинаний. Как и ванильные, они приходят из завораживающего стола и зачарованных книг, с <em>no специальным рецептом</em>, и {lang:enchantment.kuvalich.requiem_destroyed}, который вам нужен для Реквием Оре, является одним из них. Его трудно прокатить, Тенно, так что держите любую книгу из него, с которой вы столкнетесь."
+        },
+        {
+          "type": "table",
+          "header": [
+            "очарование",
+            "Продолжай",
+            "Макс",
+            "Что он делает"
+          ],
+          "widths": [
+            2,
+            3,
+            1,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:enchantment.kuvalich.requiem_destroyed}",
+              "Пикакс, топор, лопата, мотыга",
+              "1",
+              "Оригинальное название: Requiem Ore"
+            ],
+            [
+              "{lang:enchantment.kuvalich.experience_collector}",
+              "Пикакс, топор, лопата, мотыга",
+              "5",
+              "Дополнительный XP из блоков, которые падают XP"
+            ],
+            [
+              "{lang:enchantment.kuvalich.lethal}",
+              "Мечи, [[weapons/kuva_weapons|Оружие Кувы]]",
+              "5",
+              "Чем больше вреда, тем ниже здоровье цели"
+            ],
+            [
+              "{lang:enchantment.kuvalich.first_strike}",
+              "Мечи, [[weapons/kuva_weapons|Оружие Кувы]]",
+              "3",
+              "×2 до ×3 повреждения на цели полного здоровья, плюс XP"
+            ],
+            [
+              "{lang:enchantment.kuvalich.escort}",
+              "Броня",
+              "3",
+              "Меньше вреда, пока вы в полном здравии"
+            ],
+            [
+              "{lang:enchantment.kuvalich.death_resistance}",
+              "Броня",
+              "3",
+              "Потратил XP, чтобы пережить смертельный удар"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Подробности о четырех боевых заклинаниях см. в [[world/combat_enchantments]]."
+        },
+        {
+          "type": "h",
+          "text": "Как их получить"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Завораживающий стол может производить их, но все они редки и остаются низкими; {lang:enchantment.kuvalich.escort} и {lang:enchantment.kuvalich.death_resistance} выходят только на уровне I, а {lang:enchantment.kuvalich.lethal} и {lang:enchantment.kuvalich.experience_collector} никогда не достигают там своего верхнего уровня.",
+            "Зачарованные книги могут появляться в сундуках для грабежа или у сельских библиотекарей; наносить их на инструмент, оружие или доспехи с наковальней.",
+            "Для высоких уровней, торговля с библиотекарями, поиск сундуков для добычи или объединение двух книг одного уровня на наковальне."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.requiem_destroyed}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Майнинг {item:kuvalich:requiem_ore} и три машины {item:kuvalich:requiem_gate}, {item:kuvalich:requiem_recast} и {item:kuvalich:requiem_evolve} становятся <g>фиксированными и очень быстрыми</g>, около 0,5 с на блок с алмазным киркой",
+            "Без него все четыре блока будут болезненно медленными",
+            "Вероятность успеха Requiem Ore становится <g>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</g>, и Fortune перестает иметь значение.",
+            "XP от Requiem Ore умножается на <g>{cfg:kuva_lich.expMultiplier|x}</g> (вы получаете XP только с бриллиантовым киркой или лучше)",
+            "<b>Никогда не кладите его на тот же инструмент, что и Silk Touch</b>; с Silk Touch Requiem Ore ничего не бросает."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Полная таблица и сроки: [[world/requiem_ore]]."
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.experience_collector}"
+        },
+        {
+          "type": "p",
+          "text": "Когда вы разбиваете блок, который <em>уже роняет XP</em>, такой как уголь, алмаз, лапис, краснокаменная, изумрудная и нижняя кварцевая руда или {item:kuvalich:requiem_ore}, он роняет некоторые дополнительные XP."
+        },
+        {
+          "type": "p",
+          "text": "Дополнительный XP на блок: уровень 1 <g>+2</g>уровень 2 <g>+4</g>уровень 3 <g>+5</g>уровень 4 <g>+7</g>уровень 5 <g>+8</g>."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Он имеет эффект <b>no</b> на {item:kuvalich:experience_ore}, и если блок падает 0 XP на этот раз, ничего не добавляется, например, уголь, который случайно не упал, или блок, сломанный с неправильным киркой. На кирке, которая также имеет {lang:enchantment.kuvalich.requiem_destroyed}, дополнительный XP из Requiem Ore умножается вместе с остальными."
+        }
+      ]
+    },
+    {
+      "id": "combat_enchantments",
+      "title": "Боевые заклинания",
+      "icon": "minecraft:diamond_sword",
+      "summary": "Смертельный, первый удар, эскорт, сопротивление смерти",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Из четырех боевых заклинаний два идут на мечи для большего ущерба и два идут на броню, чтобы сохранить вам жизнь; см. [[world/enchantments]], где их достать. Сопротивление смерти обменивает XP на вашу жизнь, и без достаточного XP это ничего не делает. Если вы рассчитываете на это, Тенно, не тратьте свой XP на ничто."
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.lethal}"
+        },
+        {
+          "type": "p",
+          "text": "Чем ниже здоровье цели, тем больше бонус от этого удара; нет бонуса против цели полного здоровья."
+        },
+        {
+          "type": "formula",
+          "text": "Бонусное повреждение = ударный урон × часть здоровья цели уже потеряна × 15% × уровень"
+        },
+        {
+          "type": "p",
+          "text": "На уровне 5 это <g>+ 37,5%</g> против цели полуздоровья и около <g>+ 75%</g> против почти мертвого."
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.first_strike}"
+        },
+        {
+          "type": "p",
+          "text": "Первый удар - это открыватель. Против цели <em>full-health</em> этот удар наносит умноженный ущерб и дает вам немного XP. Как только цель потеряла кусочек здоровья, он перестает срабатывать."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Уровень",
+            "Урон за удар",
+            "XP выдается на триггер"
+          ],
+          "rows": [
+            [
+              "1",
+              "×2",
+              "10% от первоначального ущерба"
+            ],
+            [
+              "2",
+              "×2.5",
+              "22,5% от первоначального ущерба"
+            ],
+            [
+              "3",
+              "×3",
+              "40% от первоначального ущерба"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "XP округляется и ограничивается 33% максимального здоровья цели и 1000 точками, поэтому небольшие толпы почти ничего не дают, и только цели высокого здоровья дают много."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Смертельный и первый удар <b>не может идти на одном и том же оружии</b>. Оба считают только <em>прямых попаданий ближнего боя</em>; стрелы, пули и другие снаряды их не запускают."
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.escort}"
+        },
+        {
+          "type": "p",
+          "text": "Пока вы на <em>full health</em>, урон, который вы принимаете, снижается, уровень 1 <g>−25%</g>, уровень 2 <g>−50%</g>, уровень 3 <g>−75%</g>. Он останавливается, как только вы ранены, поэтому он притупляет первый удар, а не весь бой."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Если несколько единиц брони имеют его, только самое высокое количество; они не складываются",
+            "Желтые сердца принимают удар первыми, и как [[warframe/shield|Щит]] от модов Warframe, так и поглощение от таких вещей, как золотые яблоки. Эскорт только уменьшает то, что попадает к вашему здоровью",
+            "Пока желтые сердца держатся, ваше здоровье остается полным, поэтому Escort продолжает работать"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.death_resistance}"
+        },
+        {
+          "type": "p",
+          "text": "Когда один удар <b>убьет вас</b>, он автоматически тратит XP, чтобы оставить вас в <g>1 Health</g> (половина сердца), и вокруг вас вспыхивает золотая шестиугольная оболочка."
+        },
+        {
+          "type": "formula",
+          "text": "XP точки потрачены = повреждение, что удар × 4 ÷ уровень очарования (округлено)"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Пример: на уровне 3 30-ударный удар стоит 40 точек XP; полная планка уровня 30 XP содержит около 1395 пунктов.",
+            "Если у вас недостаточно XP, <b>не срабатывает</b>; вы умираете, как обычно, и сохраняете свой XP.",
+            "Когда он запускается, сообщение над горячей панелью показывает, сколько XP это стоит",
+            "Если у вас есть несколько единиц брони, самый высокий уровень"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Сопротивление смерти использует повреждения, которые на самом деле достигают вашего здоровья, после брони, сопротивления и желтых сердец.",
+            "Сопротивление смерти не спасает от команды /kill и падения в пустоту.",
+            "Сопротивление смерти запускается перед Тотемом Бессмертия: при достаточном количестве XP тотем не используется."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ore_drop_multiplier",
+      "title": "Множитель выпадения руды",
+      "icon": "minecraft:raw_iron",
+      "summary": "Warframe stat: рудные капли умножаются после Fortune",
+      "if": [
+        "cfg:kuva_lich.enableOreDropMultiplier",
+        "cfg:kuva_lich.oreDropEffectMultiplier>0"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "{lang:item.module.oreDropMultiplier} - это стат на <hl>Warframe mods</hl>. При таком моде устанавливается руда, вы сами себе ломаете капли больше материалов. Если вы добываете на дальние расстояния, оборудуйте один."
+        },
+        {
+          "type": "p",
+          "text": "Моды Warframe - это карты обновления, которые вы устанавливаете в [[warframe/warframe_table]], и они всегда активны на вас. Статистика - одна из строк, написанных на карте."
+        },
+        {
+          "type": "formula",
+          "text": "Окончательное значение = исходное значение × (1 + общее значение × {cfg:kuva_lich.oreDropEffectMultiplier|pctv})"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Он умножается на <em>again</em> после Fortune",
+            "Фракции округляются случайно: 3 необработанных железа × 1,3 = 3,9 дает 4 девять раз из десяти и 3 иначе",
+            "Без крышки; что-либо над полным стеком падает как несколько свай",
+            "Отрицательное общее количество уменьшает <g>not</g> капли"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Что считается рудой"
+        },
+        {
+          "type": "p",
+          "text": "Все ванильные руды, плюс блоки других модов регистрируются как руды. Только <em>материал</em> как сырая руда, бриллианты и краснокаменные умножаются."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.oreDropWhitelist",
+              "cells": [
+                "Также считается рудой",
+                "{cfg:kuva_lich.oreDropWhitelist}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.oreDropBlacklist",
+              "cells": [
+                "Не считается рудой",
+                "{cfg:kuva_lich.oreDropBlacklist}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Моды с этим стат"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Мод",
+            "уровень",
+            "Добыча руды",
+            "Другие статистические данные"
+          ],
+          "widths": [
+            3,
+            2,
+            2,
+            4
+          ],
+          "rows": [
+            {
+              "if": "module:miner_instinct",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.miner_instinct}",
+                "Бронза",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:15|round:1|pctv}",
+                "Скорость копания −{cfg:kuva_lich.moduleAttributeMultiplier|mul:40|round:1|pctv}"
+              ]
+            },
+            {
+              "if": "module:vein_resonance",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.vein_resonance}",
+                "Серебро",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:22.5|round:1|pctv}",
+                "Щит −{cfg:kuva_lich.moduleAttributeMultiplier|mul:60|round:1|pctv}"
+              ]
+            },
+            {
+              "if": "module:vein_sense",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.vein_sense}",
+                "золото",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:30|round:1|pctv}",
+                "Нет"
+              ]
+            },
+            {
+              "if": "module:deep_delver",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.deep_delver}",
+                "золото",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:45|round:1|pctv}",
+                "Броня −{cfg:kuva_lich.moduleAttributeMultiplier|mul:60|round:1|pctv}, скорость копания +{cfg:kuva_lich.moduleAttributeMultiplier|mul:30|round:1|pctv}"
+              ]
+            },
+            {
+              "if": "module:astral_drill_prime",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.astral_drill_prime}",
+                "Премьер-министр",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:45|round:1|pctv}",
+                "Нет"
+              ]
+            },
+            [
+              "Мод Разлома",
+              "Riven",
+              "Случайность",
+              "Случайность"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<dim>Бронза, серебро, золото, прайм и рифен являются мод-уровней, см. [[modules/module_rarity]].</dim>"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Фиксированные моды в таблице <b>конфликтуют друг с другом</b>, поэтому можно установить только один. Чтобы подняться выше, добавьте [[modules/riven_module|Мод Разлома]] с этим стат, специальный мод со случайной статистикой, которая также ограничена одной."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "<dim>Показанные значения находятся на максимальном уровне; мод ниже максимального уровня дает только часть его, см. [[modules/module_level]].</dim>"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "В судовых журналах говорится, что в открытых мирах тоже есть добыча: нацельте горный инструмент на пылающее месторождение породы, чтобы вырезать руды и драгоценные камни. Ордис просит, чтобы на борту не было пыли."
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Рудные блоки от Silk Touch и капли, которые сами по себе являются рудными блоками, не умножаются, поэтому вы не можете размещать и повторно добывать их бесконечно.",
+            "Блоки, взорванные ТНТ, криперами и другими взрывами, не считаются",
+            "{item:kuvalich:requiem_ore} и {item:kuvalich:experience_ore} сворачивают капли отдельно и подвержены воздействию <b>not</b>.",
+            "Пределы для индивидуальных значений статистики: [[modules/module_limits]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loot",
+      "title": "Другие источники лута",
+      "icon": "kuvalich:endo",
+      "summary": "Эндо из Kills, Loot Drop Multiplier, Machete",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Не все, что вам нужно, похоронено, Тенно; это другие способы получить больше добычи. Для капель, специфичных для {lang:entity.kuvalich.kuva_slave} и его босса, {lang:entity.kuvalich.kuva_master}, см. [[enemies/kuva_slave]] и [[enemies/kuva_master]]."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "{item:kuvalich:endo}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Эндо - это материал для выравнивания модов, а моди - это карты обновления, которые вы устанавливаете в оружие или на себя. Майнинг [[world/experience_ore]] дает его. Не выбрасывайте моди, которые вам не нужны: разбейте их в [[weapons/requiem_recast]] для большего Эндо."
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.endoDropChance>0"
+          ],
+          "text": "Убивая <em>monster</em>, держа в руках оружие <t>consecrated</t>, вы получаете шанс <t>{cfg:kuva_lich.endoDropChance|pctv}</t> сбросить <t>{cfg:kuva_lich.endoDropMinAmount}-{cfg:kuva_lich.endoDropMaxAmount}</t>."
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.endoDropChance>0"
+          ],
+          "items": [
+            "Освящение оружия позволяет ему удерживать моды. [[weapons/kuva_weapons|Оружие Кувы]] освящается; другие виды оружия должны быть освящены первыми, см. [[weapons/requiem_evolve]].",
+            "Счисляются только монстры, такие как зомби, скелеты, криперы и кува-траллы. Животные, включая гоглинов, и слизняки, призраки и шулеры не",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "Это падение составляет <b>not</b>, на которое влияет множитель Loot Drop"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "Это стат на модах <hl>Warframe</hl>, который делает больше модов, которые вы убиваете. Моды Warframe установлены в {item:kuvalich:requiem_warframe_table} и всегда активны на вас."
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "Количество капель × (1 + общая величина × {cfg:kuva_lich.itemDropEffectMultiplier|pctv})"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "items": [
+            "Применяется, когда вы сами убиваете <em>животное или монстра</em>; лук и пистолет тоже убивают счет",
+            "Умножает то, что обычно падает, как гнилая плоть, кости и порох.",
+            "Броня, оружие, инструменты и все, что имеет долговечность, умножены на <t>never</t>.",
+            "Без крышки; что-либо над полным стеком падает как несколько свай",
+            "<b>A отрицательное общее уменьшает падение</b>, а при 0 или ниже ничего, кроме оборудования, не падает.",
+            "Версия Kill-Stack этой статистики получает один стек за убийство, до {cfg:kuva_lich.maxStacksItemDropMultiplier} стека, см. [[combat/kill_stack]].",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier>0"
+              ],
+              "text": "Полностью отделенный от [[world/ore_drop_multiplier|Множитель выпадения руды]], каждый умножается сам по себе."
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "style": "wf",
+          "text": "В Системе Происхождения, Тенно выращивание капель часто приносит Варфрейм Некрос, чья Осквернительная способность ищет близлежащие трупы, давая каждому шанс снова бросить свою добычу. Две выплаты вряд ли удовлетворят Ордиса, который перевернет мертвых вверх дном и <x>встряхнуть--- встряхнуть -- Шейк---</x> мм. Извините. Голосовой модуль перегрелся."
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:machete}"
+        },
+        {
+          "type": "p",
+          "text": "{item:kuvalich:machete} — это [[weapons/kuva_weapons|Оружие Кува]], чей особый эффект — лишняя добыча. Убей животное или монстра с ним в главной руке, и каждая капельная куча умножается на собственную случайную <g>1-3</g>."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Броня, мечи, кирки, топоры, лопаты и мотыги никогда не умножаются",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "Мачете сначала применяет, затем множитель Loot Drop умножает его результат, так что два стека"
+            },
+            "Само оружие: [[weapons/weapon_list]]"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "Слизи, кубики магмы, призраки, шулеры, кальмары, рыбы, деревенские жители и големы не считаются ни животными, ни монстрами, поэтому они не получают мультипликатора падения добычи."
+            },
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "Дополнительные модели Kuva, Riven Slivers и Kuva Thralls и Kuva Liches имеют <b>not</b>."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.itemDropEffectMultiplier>0",
+                "mod:customnpcs"
+              ],
+              "text": "NPC также считаются; их убийство также получает множитель падения добычи."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.itemDropEffectMultiplier>0",
+                "mod:tacz"
+              ],
+              "text": "Когда вы убиваете из пистолета TACZ, {lang:item.module.gun_loot_drop} пистолета добавляется к общей сумме, см. [[tacz/tacz_gun_attributes]]."
+            },
+            "Боссы, которые не могут путешествовать через порталы, такие как Уизер, не подвержены влиянию Мачете."
+          ]
+        }
+      ]
+    }
+  ]
+}

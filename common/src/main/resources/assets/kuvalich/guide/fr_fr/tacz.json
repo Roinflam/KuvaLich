@@ -1,0 +1,734 @@
+{
+  "id": "tacz",
+  "order": 80,
+  "title": "Compatibilité des armes à feu",
+  "subtitle": "Pistolets TACZ : mods, statistiques sur les armes, mises à niveau",
+  "icon": "minecraft:crossbow",
+  "if": "mod:tacz",
+  "entries": [
+    {
+      "id": "tacz_overview",
+      "title": "Mettre des mods sur les armes",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "Les armes TACZ consacrées prennent 8 mods d'armes",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "À n'importe quelle distance, c'est toujours votre carrière."
+        },
+        {
+          "type": "p",
+          "text": "Consacrez une arme d'abord et mod it second; l'ordre ne change jamais. Avec TACZ (Timeless et Classics Zero) installé, ses armes peuvent prendre <hl>armes mods</hl> pour toutes sortes de bonus."
+        },
+        {
+          "type": "h",
+          "text": "Quelques mots d'abord"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Modèle d'arme",
+              "Une carte bonus que vous entrez dans une arme. L'installation ne coûte rien, vous pouvez l'enlever à tout moment, et chaque ligne sur une carte est un <t>stat</t>."
+            ],
+            [
+              "Consacrez",
+              "Donne à un élément un tableau de base aléatoire <t></t>. Seuls les objets consacrés peuvent prendre des mods d'armes."
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "Un banc de travail. Placez l'élément à gauche et le matériel au milieu, et le résultat apparaît à droite par lui-même. La consécration se produit ici; voir [[weapons/requiem_evolve]]."
+            ],
+            [
+              "{item:kuvalich:requiem_weapon_table}",
+              "L'atelier pour installer et enlever les mods sur les armes consacrées."
+            ],
+            [
+              "Décryptage",
+              "La boucle principale. Travaillez sur le bon ordre de trois cartes Requiem, puis utilisez cet ordre pour traquer votre propre patron Kuva Lich; voir [[requiem/decryption]]."
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "Un matériau rare qui ne tombe que sur un déchiffrement réussi. Les deux workbenches ci-dessus en ont besoin dans leurs recettes."
+            ]
+          ]
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:riven_sliver",
+            "kuvalich:requiem_evolve",
+            "kuvalich:requiem_weapon_table",
+            "kuvalich:lich_reliquary"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<dim>Rechercher d'autres termes inconnus dans [[start/glossary]].</dim>"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Commence après votre premier décryptage",
+          "text": "Les deux bancs de travail sont fabriqués avec un {item:kuvalich:lich_reliquary}, donc jusqu'à ce que votre premier déchiffrement réussi vous ne pouvez pas consacrer un pistolet ou mod it. Suivez [[start/first_steps]] pour y arriver."
+        },
+        {
+          "type": "h",
+          "text": "Étape par étape"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Obtenez un canon TACZ <em>simple</em> et 1 {item:kuvalich:riven_sliver}. Pour d'où proviennent les éclats, voir [[start/materials]].",
+            "Ouvrez le {item:kuvalich:requiem_evolve} et mettez l'arme dans la fente gauche et l'éclat au milieu. <w>1 sliver est utilisé immédiatement</w> et l'arme consacrée apparaît sur la droite; prenez-le.",
+            "La consécration roule un panneau de base aléatoire pour l'arme, avec <t>Damage</t>, <t>Chance critique</t>, <t>Dégâts critiques</t> et <t>Chance critique</t>. Si vous n'aimez pas, rerollez-le avec Forma; voir [[weapons/forma]].",
+            "Mets ton arme dans le {item:kuvalich:requiem_weapon_table} et installer des mods, jusqu'à <t>8</t>; voir [[weapons/weapon_table]].",
+            "Maintenez l'arme dans votre main principale et tirez; les mods s'appliquent immédiatement."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Pas de consécration, pas de mods",
+          "text": "Une arme non consacrée <b>ne produit rien des mods</b>."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Dans le système d'origine, les armes primaires et secondaires portent également 8 fentes mod régulières chacune. Peser quels mods entrent dans eux est ce que le Tenno appelle une construction. Ordis jamais <x>tires-- jamais pneus-- JAMAIS--</x> jamais pneus de celui-ci. Là, toute la phrase enfin."
+        },
+        {
+          "type": "h",
+          "text": "Les statistiques générales sur les armes à feu"
+        },
+        {
+          "type": "p",
+          "text": "Outre les [[tacz/tacz_gun_attributes|Statistiques exclusives pour arme]], la plupart des autres statistiques sur les mods d'armes fonctionnent aussi sur les armes, comme le montre le tableau."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Attribut",
+            "Sur les armes",
+            "Notes"
+          ],
+          "widths": [
+            5,
+            2,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:item.module.remoteDamage}, {lang:item.module.projectileDamage}",
+              "<g>Oui</g>",
+              "Les balles sont des projectiles; les deux additionnent"
+            ],
+            [
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}, {lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}",
+              "<g>Oui</g>",
+              "Règles en [[combat/crit]]"
+            ],
+            [
+              "[[combat/elements|Éléments]], {lang:item.module.triggerChance}, [[combat/bane|Fléau de faction]]",
+              "<g>Oui</g>",
+              "Laminées par pellet"
+            ],
+            [
+              "{lang:item.module.multishot}, {lang:item.module.firing_rate}, {lang:item.module.bursting_radius}",
+              "<g>Oui</g>",
+              "Calculé différemment des arcs; voir [[tacz/tacz_multishot]]"
+            ],
+            [
+              "[[combat/kill_stack|Cumuls par élimination]], {lang:item.module.execute_threshold} et autres effets spéciaux",
+              "<g>Oui</g>",
+              "Comme sur toute arme"
+            ],
+            [
+              "{lang:item.module.arrowDamage}",
+              "<b>No</b>",
+              "Flèches de vanille seulement"
+            ],
+            [
+              "{lang:item.module.meleeDamage}, {lang:item.module.attackSpeed}, {lang:item.module.attackRange} et autres statistiques relatives à la merlue",
+              "<b>Pas lors de la fusillade</b>",
+              "Seuls les hits en stock ou baïonnette avec le compte de clés de melee de TACZ"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "style": "good",
+          "title": "Plus fort sans consécration",
+          "text": "Une autre route n'a pas besoin du tout de consécration. Donnez au canon <hl>Lich Enhancement</hl> avec un {item:kuvalich:lich_reliquary} pour soulever ses dégâts de façon permanente; voir [[tacz/tacz_enhance]]."
+        }
+      ]
+    },
+    {
+      "id": "tacz_enhance",
+      "title": "Amélioration de lich",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "Soulevez de façon permanente un pistolet avec Lich Reliquiarys",
+      "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Chaque amélioration dépense un reliquaire de Lich, et les ateliers en ont aussi besoin, Tenno, alors décidez où chacun va. <hl>Lich Enhancement</hl> soulève en permanence les dommages d'un pistolet TACZ. Il n'a <em>pas besoin de consécration</em>, donc tout pistolet TACZ peut être amélioré."
+        },
+        {
+          "type": "p",
+          "text": "Il coûte un {item:kuvalich:lich_reliquary}, un matériau rare qui tombe seulement quand vous traquez votre propre patron Kuva Lich et le [[requiem/decryption|Décryptage]] réussit."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:lich_reliquary",
+            "kuvalich:requiem_evolve"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Comment améliorer"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Ouvrez le {item:kuvalich:requiem_evolve} et mettez un seul pistolet dans la fente gauche et un {item:kuvalich:lich_reliquary} au milieu.",
+            "Le moment où les deux sont en, <w>1 Reliquary est utilisé jusqu'à</w> et le canon renforcé apparaît sur la droite; prendre.",
+            "Pour améliorer à nouveau, remettre le pistolet dans la fente gauche; chaque emplacement ajoute un niveau."
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Par amélioration",
+              "dommages à la base <g>+{cfg:kuva_lich.taczGunEnhancePercent|round:4|pct}</g>"
+            ],
+            [
+              "C'est bon",
+              "Linéaire, <em>not</em> composé"
+            ],
+            [
+              "Après 3 améliorations",
+              "dommages × <t>{cfg:kuva_lich.taczGunEnhancePercent|mul:3|add:1|round:4}</t>"
+            ],
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceMaxCount>0",
+              "cells": [
+                "Plafond d'amélioration",
+                "<t>{cfg:kuva_lich.taczGunEnhanceMaxCount}</t> par arme; après cela, le placer dans ne fait rien"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.taczGunEnhanceMaxCount>0",
+              "cells": [
+                "Plafond d'amélioration",
+                "<g>Aucun</g>"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Vérifier le niveau d'une arme"
+        },
+        {
+          "type": "p",
+          "text": "Survolez le pistolet et son bout d'outils montre une ligne supplémentaire: <c:AA0000>Lich Enhancement</c><c:FF5555>× N</c><c:AA0000> (</c><c:FF5555>Damage +X%</c><c:AA0000>)</c>. Le numéro de dégâts dans le propre bout d'outils de TACZ l'inclut déjà."
+        },
+        {
+          "type": "p",
+          "text": "Lich Enhancement est un multiplicateur <hl>séparé</hl>, appliqué à des dommages sur son propre et se multipliant avec tous les autres bonus. Le niveau est stocké sur le pistolet, de sorte qu'il reste avec le pistolet si vous le donnez à quelqu'un."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Rationnez vos Reliquiaires",
+          "text": "Vous n'obtenez que <t>1</t> par déchiffrement réussi; voir [[enemies/kuva_master]]. L'artisanat des {item:kuvalich:requiem_evolve}, {item:kuvalich:requiem_weapon_table} et {item:kuvalich:requiem_warframe_table} les prend aussi, alors versez-les dans le seul pistolet que vous utilisez le plus."
+        },
+        {
+          "type": "h",
+          "text": "Intelle profonde"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Le canon ne stocke que son nombre d'améliorations, pas un nombre de dommages, et le bonus est toujours élaboré à partir de la valeur -.",
+            "Si les nombres dans les tooltips d'élément ne correspondent pas à la valeur de la mise en valeur de l'élément ."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_gun_attributes",
+      "title": "Stats d ' exclusivité pour armes à feu",
+      "icon": "kuvalich:item_uncommon_module",
+      "summary": "Statistiques qui ne travaillent que sur les armes TACZ",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Certaines statistiques <em>ne fonctionnent que sur les canons TACZ</em> et ne font rien sur aucune autre arme. Elles couvrent les dommages et la manipulation de l'arme, tels que recharge, magazine, recul et visée. La plupart d'entre eux font empirer l'arme une fois qu'ils deviennent négatifs, alors vérifiez le panneau avant que vous installez un, Tenno."
+        },
+        {
+          "type": "p",
+          "text": "Lorsque la même statistique est sur plusieurs mods, les valeurs s'additionnent à un total de <t>x</t>, qui va ensuite dans les formules ci-dessous; +30% compte comme 0,3."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Attribut",
+            "Positif x",
+            "Négatif x"
+          ],
+          "widths": [
+            3,
+            5,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:item.module.gun_damage}",
+              "Dommages ×(1+x) <hl>sur son propre</hl>, en multipliant par d'autres bonus",
+              "<g>Ignoré</g>, traité comme 0"
+            ],
+            [
+              "{lang:item.module.headshot_damage}",
+              "Le multiplicateur de tir de l'arme ×(1+x)",
+              "Multiplicateur de la tête inférieure, minimum 0"
+            ],
+            {
+              "if": "module:chambered",
+              "cells": [
+                "{lang:item.module.first_bullet_damage}",
+                "La prise de vue d'un magazine <t>full</t> ×(1+x), voir [[tacz/tacz_special_attrs]]",
+                "Ignorées"
+              ]
+            },
+            [
+              "{lang:item.module.reload_speed}",
+              "Temps de recharge et de boulonnage ÷(1+x); l'animation accélère aussi",
+              "<b>Slower</b>; à ≤ -100% il ne finit jamais"
+            ],
+            [
+              "{lang:item.module.magazine_size}",
+              "Magazine ×(1+x), arrondi en bas",
+              "<b>Smaller</b>, au moins 1 tour"
+            ],
+            [
+              "{lang:item.module.projectile_speed}",
+              "Vitesse de la balle ×(1+x), donc la plage augmente trop",
+              "<b>Slower</b>; à ≤ -100 % de balles ne quittent pas le baril"
+            ],
+            [
+              "{lang:item.module.recoil_reduction}",
+              "Récolte ×(1−x); aucun à ≥ 100 %",
+              "<b>Plus de recul</b>"
+            ],
+            [
+              "{lang:item.module.aim_time}",
+              "Temps d'objectif vers le bas ÷(1+x)",
+              "<b>Slower</b>; à ≤ -100% vous ne pouvez pas viser"
+            ],
+            [
+              "{lang:item.module.accuracy}",
+              "Épaisseur de la balle ×(1−x); aucune à ≥ 100 %",
+              "<b>Plus de spread</b>"
+            ],
+            [
+              "{lang:item.module.true_bullet}",
+              "Un coup supplémentaire de vrais dégâts, voir [[tacz/tacz_special_attrs]]",
+              "Ignorées"
+            ],
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "cells": [
+                "{lang:item.module.gun_loot_drop}",
+                "Plus de pillages d'armes à feu, voir [[tacz/tacz_special_attrs]]",
+                "<b>Moins de pillage</b>"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Où les trouver"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Les mods avec ces statistiques n'existent que lorsque TACZ est installé.",
+            "[[modules/riven_module|Modalités éprouvées]], dont les statistiques sont aléatoires, peut les rouler aussi, mais seulement varié et universel Rivens.",
+            "Sur le [[weapons/weapon_panel|panneau d'arme]] ils sont regroupés sous <t>{lang:kuvalich.panel.group.gun}</t>.",
+            {
+              "if": "module:chambered",
+              "text": "{lang:item.module.first_bullet_damage} est l'exception. Rivens ne peut pas rouler, et le panneau l'énumère sous <t>{lang:kuvalich.panel.group.damage}</t>."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Intelle profonde"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Par exemple, un pistolet avec un multiplicateur de tir de 2× et +60% {lang:item.module.headshot_damage} se retrouve à 3.2×.",
+            "Le rechargement des capsules d'animation à la vitesse <t>4/</t>. Avec encore plus de {lang:item.module.reload_speed}, le rechargement se fait avant la fin de l'animation, c'est attendu.",
+            "Un négatif {lang:item.module.gun_damage} sur un Riven est principalement inoffensif. Un négatif total compte comme 0, donc il ne mange que dans les valeurs positives d'autres mods.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "Mods en [[modules/multi_slot|Autres emplacements]], comme votre offhand, comptent aussi vers x à un taux réduit."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "{lang:item.module.aim_time}, {lang:item.module.accuracy} et {lang:item.module.headshot_damage} sont travaillés lorsque vous tirez le pistolet. Après avoir changé de mods dans d'autres fentes, passer à l'arme une fois ou attendre quelques secondes pour les mettre à jour."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:curios"
+              ],
+              "text": "Mettez {lang:item.module.magazine_size} sur le <em>gun elle-même</em>. Les bonus de magazines d'autres fentes sont <w>non garantis pour appliquer</w>, et le panneau peut montrer un magazine plus grand que vous obtenez réellement."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_multishot",
+      "title": "Multishot, taux d'incendie, blast",
+      "icon": "kuvalich:item_common_module",
+      "summary": "Comment trois statistiques générales fonctionnent sur les armes à feu",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "{lang:item.module.multishot}, {lang:item.module.firing_rate} et {lang:item.module.bursting_radius} travaillent aussi sur les arcs, mais sur les canons TACZ, ils sont calculés différemment."
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.multishot}"
+        },
+        {
+          "type": "p",
+          "text": "Chaque tir tire des boulettes supplémentaires selon cette formule."
+        },
+        {
+          "type": "formula",
+          "text": "Granulés supplémentaires par grenaille = nombre de granulés de base × {lang:item.module.multishot}, avec la fraction comme chance pour une autre"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Arme à feu",
+            "{lang:item.module.multishot}",
+            "Pellets par coup"
+          ],
+          "rows": [
+            [
+              "Fumée (1 boulette)",
+              "+50%",
+              "50 % de chances de tirer 2"
+            ],
+            [
+              "Fumée (1 boulette)",
+              "+250%",
+              "3, avec une chance de 50% d'un 4ème"
+            ],
+            [
+              "Fusil (8 pastilles)",
+              "+50%",
+              "12"
+            ],
+            [
+              "Fusil (8 pastilles)",
+              "+100%",
+              "16"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Les granulés supplémentaires sont des dommages gratuits",
+          "text": "Les dégâts de l'arme sont encore divisés par le nombre de pastilles <em>base</em>, donc les pastilles supplémentaires ne diluent rien, et +100% multishot double à peu près le total des dégâts par coup. Chaque pastille roule son propre crit et statut procs, donc vous obtenez plus de procs aussi."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Les enregistrements montrent multishot fonctionnant de la même manière. La fraction au-dessus d'un nombre entier est une chance pour un projectile de plus, et les projectiles supplémentaires infligent des dommages complets. Ordis trouve cette arithmétique rangée plutôt agréable."
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.firing_rate}"
+        },
+        {
+          "type": "p",
+          "text": "Temps entre les tirs ÷ (1+x), jusqu'à un tir tous les <t>50 ms</t>, soit 20 tirs par seconde. Contrairement aux arcs, les canons font <em>not</em> obtenir double taux de tir."
+        },
+        {
+          "type": "h",
+          "text": "Cumuls par élimination"
+        },
+        {
+          "type": "p",
+          "text": "<hl>Les piles à piles</hl> sont des bonus temporaires qui s'accumulent lorsque vous continuez à tuer; les règles sont en [[combat/kill_stack]]. Ces deux travaux sur les armes ainsi et appliquer le moment où le nombre de piles change."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{lang:item.module.killStackMultishot}",
+              "Jusqu'à <t>{cfg:kuva_lich.maxStacksMultishot}</t> piles"
+            ],
+            [
+              "{lang:item.module.killStackFiringRate}",
+              "Jusqu'à <t>{cfg:kuva_lich.maxStacksFiringRate}</t> piles"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.bursting_radius}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Avec des balles régulières, d'autres créatures dans les <t>1 + 2x</t> blocs de la cible prennent <t>50%</t> des dommages finals du coup. Ceci est <t>splash</t>; il inflige des dommages seulement et jamais des éléments procs.",
+            "Les pistolets à explosions intégrées, comme les grenades et les fusées, n'ont pas d'éclaboussures; au lieu de cela, le rayon d'explosion du pistolet est multiplié par (1+x)."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Intelle profonde"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Négatif {lang:item.module.multishot} ne retire pas les boulettes. Au lieu de chaque poussée de déclenchement a a ÷x ÷ (1+ ,x ,) la chance de <b>Erreurs de feu</b> et ne tirez pas de balles, 23% à -30% et 33% à -50%; à ≤ -100% l'arme ne tire jamais.",
+            "Négatif {lang:item.module.firing_rate} ralentit le canon; à ≤ -100% il ne peut pas tirer.",
+            "Les armes à feu à explosion intégrée n'utilisent que {lang:item.module.bursting_radius} positif, et <w>ignore</w> le rayon d'explosion de la cheminée."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_special_attrs",
+      "title": "Statistiques spéciales des armes à feu",
+      "icon": "kuvalich:item_prime_module",
+      "summary": "Vrais dommages et autres statistiques spéciales sur les armes à feu",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Quelques statistiques exclusives par arme fonctionnent de manière inhabituelle."
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.true_bullet}"
+        },
+        {
+          "type": "p",
+          "text": "Après chaque coup de balle, il inflige un coup supplémentaire de <hl>vrai dommage</hl> que <g>ignore armure, boucliers et réduction des dommages</g> et enlève la santé directement. Si cela suffit à tuer, le résultat est le même que tout autre coup mortel."
+        },
+        {
+          "type": "formula",
+          "text": "Dégâts réels = dommages de la balle sans crites ni éléments × x, avec [[combat/bane|Fléau de faction]] déjà inclus"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Il atterrit un moment après le coup.",
+            {
+              "if": "cfg:kuva_lich.enableDamageNumbers",
+              "text": "Son numéro de dommage porte une icône de dague et est <c:FF55FF>purple</c> lorsqu'il est montré sur son propre."
+            },
+            "Seul les coups de balle de TACZ le déclenchent."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "module:chambered",
+          "text": "{lang:item.module.first_bullet_damage}"
+        },
+        {
+          "type": "p",
+          "if": "module:chambered",
+          "text": "Seul le tir tiré d'un magazine <t>full</t>, avec des munitions actuelles de taille ou plus, l'obtient, et chaque boulette de ce tir en profite."
+        },
+        {
+          "type": "kv",
+          "if": "module:chambered",
+          "rows": [
+            [
+              "Où l'obtenir ?",
+              "Seule la [[modules/module_rarity|Or]] mod <t>Chambered Prime</t> l'a, et [[modules/riven_module|Modalités éprouvées]] ne peut pas rouler"
+            ],
+            [
+              "Au rang maximum",
+              "<t>+{cfg:kuva_lich.moduleAttributeMultiplier|mul:10|round:4|pct}</t>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "module:chambered",
+          "style": "wf",
+          "text": "Chambered Prime passe par Primed Chamber là-bas, où il s'agit d'un fusil à sniper vendu par le Void Trader Baro Ki'Teer, et son effet est beaucoup plus fort : le premier coup de chaque magazine frappe beaucoup plus fort."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "{lang:item.module.gun_loot_drop}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "Quand une balle TACZ atterrit le <em>coup de souffle</em> sur un animal, un monstre ou un CNP CustomNPC, vous obtenez plus de gouttes. x est ajouté au <t>{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}</t> du [[warframe/warframe_module|Mods de Warframe]] installé sur vous-même, puis entre dans cette formule."
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "Drops ×(1 + (Bonus Warframe + x) × {cfg:kuva_lich.itemDropEffectMultiplier|pctv})"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "items": [
+            "Seulement mods sur le <em>gun lui-même</em> compte.",
+            "L'équipement, les armes et les outils ne sont jamais multipliés.",
+            "La statistique Warframe est couverte par [[reference/warframe_attr_mobility]]."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Intelle profonde"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "Si le coup de mort est le coup de suivi de {lang:item.module.true_bullet}, éclaboussure ou une exécution d'un [[reference/weapon_attr_special|Attribut d'exécution]], ce n'est pas un coup de balle, donc {lang:item.module.gun_loot_drop} n'est pas ajouté; la stat Warframe l'est toujours."
+            },
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "{lang:item.module.true_bullet} et {lang:item.module.gun_loot_drop} n'apparaissent jamais comme des statistiques positives sur [[modules/riven_module|Modalités éprouvées]]."
+            },
+            {
+              "if": "!cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "{lang:item.module.true_bullet} n'apparaît jamais comme une statistique positive sur [[modules/riven_module|Modalités éprouvées]]."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_damage_chain",
+      "title": "Comment une balle fait des dommages",
+      "icon": "minecraft:target",
+      "summary": "Du coup de canon à la base jusqu'au dernier coup",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Les dégâts d'une balle se font en deux étapes. TACZ calcule les dégâts de la balle quand vous tirez, et sur le coup il passe par le [[combat/damage|pipeline de dommages généraux]]."
+        },
+        {
+          "type": "h",
+          "text": "Étape 1: quand vous tirez"
+        },
+        {
+          "type": "formula",
+          "text": "Dommages par granulé = dommages à la base du canon ÷ nombre de granulés de base × les facteurs ci-dessous"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "module:chambered",
+              "cells": [
+                "{lang:item.module.first_bullet_damage}",
+                "× (1 + x), seulement pour la prise de vue d'un magazine complet; un total négatif compte comme 0"
+              ]
+            },
+            [
+              "{lang:item.module.gun_damage}",
+              "× (1 + x); un total négatif compte comme 0"
+            ],
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+              "cells": [
+                "Amélioration de lich",
+                "× son multiplicateur; voir [[tacz/tacz_enhance]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "Les dommages à la base de l'arme sont les propres dommages à l'arme de TACZ, y compris les pièces jointes.",
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+              "text": "Les dommages indiqués dans l'outil <w>de TACZ comprennent déjà</w> Lich Enhancement."
+            },
+            "TACZ applique ensuite ses propres règles telles que les coups de tête pour obtenir les dommages infligés à la cible. Son multiplicateur de tir de tête comprend déjà {lang:item.module.headshot_damage}."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Étape 2 : en cas de succès"
+        },
+        {
+          "type": "p",
+          "text": "TACZ divise chaque balle en une partie <t>normal</t> et une partie <t>armor-piercing</t>. Sauf si la pénétration de l'armure du canon est exactement 0% ou 100%, chaque partie exécute les étapes ci-dessous sur son propre."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Partie physique × (1 + {lang:item.module.remoteDamage} + {lang:item.module.projectileDamage}) × dommages du panneau; voir [[weapons/weapon_panel]].",
+            "Roulement pour crite, avec chance = chance de crite de panneau × (1 + {lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}); règles en [[combat/crit]].",
+            "Multipliez par [[combat/bane|Fléau de faction]], puis ajoutez les dommages élémentaires, qui ne crite pas; l'ordre complet est en [[combat/damage]].",
+            "Rouler les procs d'état, puis résoudre les éclaboussures, [[tacz/tacz_special_attrs|Balle vraie]], les attributs d'exécution et autres extras."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Dommages aux bâtiments",
+          "text": "Un groupe <hl>multiplicateur</hl> est un ensemble de bonus qui s'additionnent, et différents groupes se multiplient. {lang:item.module.gun_damage}, {lang:item.module.multishot}, les dommages variés et les crites forment chacun leur propre groupe. Mettre quelque chose dans chacun d'eux, Tenno, plutôt que de n'empiler qu'un seul."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Opérateur, le Tenno construit leurs charges de la même façon. Dommage mods, mods multishot et mods crit chaque compte séparément et ne se multiplient qu'à la fin, c'est pourquoi une construction typique comprend une partie de chaque."
+        },
+        {
+          "type": "h",
+          "text": "Intelle profonde"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Chaque partie roule son propre crit et son propre procs de statut. Les dommages moyens restent les mêmes et vous obtenez plus de chances d'appliquer [[combat/element_status|effets de statut]], mais les dommages élémentaires de chaque proc seulement balance avec les dommages de cette partie.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableDamageNumbers",
+                "cfg:kuva_lich.mergeDamageNumbers",
+                "cfg:kuva_lich.mergeDamageWindowMs>0"
+              ],
+              "text": "Les numéros de dommages des deux parties sont généralement fusionnés en un seul, colorés par le niveau supérieur du crite; voir [[combat/damage_numbers]]."
+            },
+            "Pour les canons à explosions intégrées, comme les grenades et les fusées, TACZ calcule les dommages de l'explosion séparément des statistiques d'explosion de l'arme. Il est <w>not</w> multiplié par les facteurs de l'étape 1, mais il passe toujours par l'étape 2."
+          ]
+        }
+      ]
+    }
+  ]
+}

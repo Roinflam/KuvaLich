@@ -1,0 +1,880 @@
+{
+  "id": "world",
+  "order": 90,
+  "title": "Mundo e encantamentos",
+  "subtitle": "Minérios, encantamentos, multiplicadores",
+  "icon": "kuvalich:requiem_ore",
+  "entries": [
+    {
+      "id": "requiem_ore",
+      "title": "Minério de Réquiem",
+      "icon": "kuvalich:requiem_ore",
+      "summary": "A única fonte de Requiem Cards",
+      "items": [
+        "kuvalich:requiem_ore"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Não há atalhos aqui, o que você precisa sai da rocha polegada por polegada."
+        },
+        {
+          "type": "p",
+          "text": "<hl>Requiem Cards</hl> são as chaves para quebrar o chefe, o {lang:entity.kuvalich.kuva_master}, ver [[requiem/requiem_cards]], eles têm exatamente uma fonte: {item:kuvalich:requiem_ore}, mineração é preciso uma picareta carregando {lang:enchantment.kuvalich.requiem_destroyed}, Tenno, então tenha uma pronta antes de partir."
+        },
+        {
+          "type": "h",
+          "if": "cfg:ore_gen.requiemOreVeinCount",
+          "text": "Onde encontrá-lo?"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:ore_gen.requiemOreVeinCount",
+          "rows": [
+            [
+              "Altura",
+              "Y <t>{cfg:ore_gen.requiemOreMinHeight}</t> a <t>{cfg:ore_gen.requiemOreMaxHeight}</t>; mais comum no meio, mais raro em ambas as extremidades."
+            ],
+            [
+              "Quantidade",
+              "<t>{cfg:ore_gen.requiemOreVeinCount}</t> veias por pedaço, até cerca de <t>{cfg:ore_gen.requiemOreVeinSize}</t> blocos cada"
+            ],
+            [
+              "Dimensão",
+              "Dentro de pedra e profundos, no Overworld e outras dimensões com pedra subterrânea, mas não o Nether ou o Fim."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Como minar"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Pegue uma picareta com {lang:enchantment.kuvalich.requiem_destroyed}; veja [[world/enchantments]] de onde vem.",
+            "Diamante ou netherite é mais rápido, uma picareta de ferro ou outra ferramenta de escavação ainda recebe as gotas, só que mais lentamente",
+            "<b>Não use Silk Touch</b>, a fortuna não faz diferença",
+            "Encontre o minério, quebre-o e pegue o que cair"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "O que ele cai"
+        },
+        {
+          "type": "p",
+          "text": "Cada bloco é tudo ou nada, ele rola <em>uma vez</em>, sobre o sucesso tudo na mesa cai <g>juntos</g>, sobre o fracasso você ganha <b>nada</b>."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Solte",
+            "Quantidade / chance"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "Requiem Card (um de 8 ao acaso)",
+              "1"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "1"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "2-4"
+            ],
+            {
+              "if": "cfg:kuva_lich.commonModuleDropChance>0",
+              "cells": [
+                "Mod de bronze",
+                "{cfg:kuva_lich.commonModuleDropChance|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.uncommonModuleDropChance>0",
+              "cells": [
+                "Mod de prata",
+                "{cfg:kuva_lich.uncommonModuleDropChance|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.rareModuleDropChance>0",
+              "cells": [
+                "Mod de ouro",
+                "{cfg:kuva_lich.rareModuleDropChance|pctv}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "{item:kuvalich:kuva} e {item:kuvalich:riven_sliver} são materiais de atualização. Veja [[start/materials]] para o que servem.",
+            "Mods são cartões de atualização que você instala em uma arma ou em si mesmo, divididos em mods de armas e warframe mods; níveis são explicados em [[modules/module_rarity]]",
+            "Mods drop <t>não revelado</t>: clique com o botão direito na sua mão principal e ele se transforma em um mod aleatório dessa camada, veja [[modules/module_overview]]",
+            "Quando um mod cai, é uma arma mod {cfg:kuva_lich.moduleWeaponRatio|pctv} do tempo, caso contrário, um Warframe mod"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<em>XP</em> é separado e ignora esse rolo, quebra o minério com uma picareta de diamante ou melhor e cada bloco cai <t>50-100</t> XP, multiplicado por <g>{cfg:kuva_lich.expMultiplier|x}</g> com {lang:enchantment.kuvalich.requiem_destroyed}."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:fass",
+            "kuvalich:jahu",
+            "kuvalich:khra",
+            "kuvalich:lohk",
+            "kuvalich:netra",
+            "kuvalich:ris",
+            "kuvalich:vome",
+            "kuvalich:xata"
+          ],
+          "caption": "As oito cartas Requiem, uma cai ao acaso"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Pela conta do arquivo, estes oito são <t>Requiem Mods</t> no Sistema de Origem, e eles vêm da abertura Requiem Relics, não da mineração."
+        },
+        {
+          "type": "h",
+          "text": "Possibilidade de sucesso"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Na sua mão principal",
+            "Possibilidade de sucesso"
+          ],
+          "widths": [
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "Uma ferramenta com {lang:enchantment.kuvalich.requiem_destroyed}",
+              "<g>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</g>; Fortune não tem efeito."
+            ],
+            [
+              "Qualquer outra coisa, nenhum Requiem destruído",
+              "{cfg:kuva_lich.baseCardDropChance|pctv} − nível de Fortuna × {cfg:kuva_lich.fortuneReductionPerLevel|pctv}, mínimo {cfg:kuva_lich.minCardDropChance|pctv}"
+            ],
+            [
+              "Uma ferramenta com toque de seda",
+              "<b>0</b>, mesmo com Requiem destruído"
+            ],
+            [
+              "Mão vazia",
+              "<b>0</b>"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Quanto tempo leva um bloco?"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Ferramenta",
+            "Aproximadamente"
+          ],
+          "widths": [
+            5,
+            2
+          ],
+          "rows": [
+            [
+              "Requiem Destruído + picareta de diamante ou melhor",
+              "<g>0.5 s</g>"
+            ],
+            [
+              "Requiem Destruído + picareta de ferro ou outra ferramenta de escavação",
+              "1.7 s"
+            ],
+            [
+              "Picareta de diamante ou melhor, nenhum Requiem destruído",
+              "<b>2.5 min</b>"
+            ],
+            [
+              "Picareta inferior, outro item ou mão nua, nenhum Requiem destruído",
+              "<b>8 min</b>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Eficiência e pressa não ajudam",
+          "text": "Enquanto você estiver segurando algo, a velocidade da mineração aqui é fixa, então Eficiência e pressa não fazem nada, estar debaixo d'água ou no ar também não te atrasa."
+        },
+        {
+          "type": "h",
+          "text": "Informações profundas"
+        },
+        {
+          "type": "list",
+          "items": [
+            "No máximo uma camada de mod cai por bloco, verificou Gold, então Silver, em seguida, Bronze; se os três somam mais de 100%, os níveis posteriores ficam aquém de sua chance listada",
+            "Os {item:kuvalich:requiem_gate}, {item:kuvalich:requiem_recast} e {item:kuvalich:requiem_evolve} são máquinas que seguem as mesmas regras de velocidade de mineração como \"Quanto tempo leva um bloco\" acima"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "title": "Use uma picareta de diamante em máquinas",
+          "text": "Pegando essas três máquinas, ou as {item:kuvalich:requiem_weapon_table} e {item:kuvalich:requiem_warframe_table}, precisa de uma picareta <em>diamond ou melhor</em>; caso contrário, o bloco desaparece e não deixa cair nada."
+        }
+      ]
+    },
+    {
+      "id": "experience_ore",
+      "title": "Minério de experiência",
+      "icon": "kuvalich:experience_ore",
+      "summary": "Minério de pedra que dá XP e Endo",
+      "items": [
+        "kuvalich:experience_ore"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "{item:kuvalich:experience_ore} pede pouco, até uma picareta de <t>pedra</t> pode extraí-la, solta XP quando quebrada, mais uma chance 50/50 em {item:kuvalich:endo}."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Endo É o material para nivelar mods, e mods são cartões de atualização que você instala em uma arma ou em si mesmo. [[modules/module_level]] para como o nivelamento funciona e [[world/loot]] para outros Endo Fontes."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Mods, os cartões de atualização que você instala em uma arma ou em si mesmo, trabalham com força total assim que são instalados e nunca precisam de nivelamento, então Endo não tem uso."
+        },
+        {
+          "type": "h",
+          "if": "cfg:ore_gen.experienceOreVeinCount",
+          "text": "Onde encontrá-lo?"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:ore_gen.experienceOreVeinCount",
+          "rows": [
+            [
+              "Altura",
+              "Y <t>{cfg:ore_gen.experienceOreMinHeight}</t> a <t>{cfg:ore_gen.experienceOreMaxHeight}</t>, uniformemente espalhado sobre toda a banda"
+            ],
+            [
+              "Quantidade",
+              "<t>{cfg:ore_gen.experienceOreVeinCount}</t> veias por pedaço, até cerca de <t>{cfg:ore_gen.experienceOreVeinSize}</t> blocos cada"
+            ],
+            [
+              "Dimensão",
+              "Dentro de pedra e profundos, no Overworld e outras dimensões com pedra subterrânea, mas não o Nether ou o Fim."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "O que ele cai"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Solte",
+            "Quantidade",
+            "Notas"
+          ],
+          "widths": [
+            2,
+            3,
+            3
+          ],
+          "rows": [
+            [
+              "XP",
+              "5-20 + Nível da sorte",
+              "A fortuna adiciona apenas 1 por nível"
+            ],
+            [
+              "{item:kuvalich:endo}",
+              "<g>50%</g> chance de 1-2",
+              "Não afetado pela Fortune"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "title": "Quando não deixa cair nada",
+          "text": "Quebrando-o com um <b>wooden ou picareta dourada, mãos nuas ou qualquer coisa que não é uma picareta</b>, ou com uma ferramenta <b>Silk Touch</b>, não deixa cair nada, nem mesmo o bloco de minério."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Telefonista, Endo cai direto de missões por lá, e Esculturas Ayatan são outra grande fonte, encher uma com Estrelas Ayatan, trocá-la para Maroo, e uma grande pilha de Endo volta."
+        },
+        {
+          "type": "h",
+          "text": "Informações profundas"
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:enchantment.kuvalich.experience_collector} tem <b>no efeito</b> em Experience Ore, veja [[world/enchantments]]",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier>0"
+              ],
+              "text": "O {lang:item.module.oreDropMultiplier} em Warframe mods não aumenta seu Endo, veja [[world/ore_drop_multiplier]]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enchantments",
+      "title": "Encantos Únicos",
+      "icon": "minecraft:enchanted_book",
+      "summary": "Todos os seis de relance, Requiem Destruído, Colecionador de Experiências",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Há 6 encantamentos únicos, como os de baunilha, que vêm da mesa encantadora e livros encantados, com <em>no receita especial</em>, e {lang:enchantment.kuvalich.requiem_destroyed}, que você precisa para Requiem Ore, é um deles."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Encantamento",
+            "Vai em frente",
+            "MÁX.",
+            "O que ele faz?"
+          ],
+          "widths": [
+            2,
+            3,
+            1,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:enchantment.kuvalich.requiem_destroyed}",
+              "Pickaxe, machado, pá, enxada",
+              "1",
+              "Essencial para Requiem Ore"
+            ],
+            [
+              "{lang:enchantment.kuvalich.experience_collector}",
+              "Pickaxe, machado, pá, enxada",
+              "5",
+              "XP extra de blocos que caem XP"
+            ],
+            [
+              "{lang:enchantment.kuvalich.lethal}",
+              "Espadas, [[weapons/kuva_weapons|Armas de Kuva]]",
+              "5",
+              "Mais danos quanto menor a saúde do alvo"
+            ],
+            [
+              "{lang:enchantment.kuvalich.first_strike}",
+              "Espadas, [[weapons/kuva_weapons|Armas de Kuva]]",
+              "3",
+              "Dano de 2 a 3 em alvos de saúde total, mais XP"
+            ],
+            [
+              "{lang:enchantment.kuvalich.escort}",
+              "Armadura",
+              "3",
+              "Menos danos enquanto você está em plena saúde"
+            ],
+            [
+              "{lang:enchantment.kuvalich.death_resistance}",
+              "Armadura",
+              "3",
+              "Gasta XP para sobreviver a um golpe letal"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Para detalhes sobre os quatro encantamentos de combate, veja [[world/combat_enchantments]]."
+        },
+        {
+          "type": "h",
+          "text": "Como pegá-los?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A mesa encantadora pode produzi-los, mas eles são todos raros e manter-se baixo; {lang:enchantment.kuvalich.escort} e {lang:enchantment.kuvalich.death_resistance} só saem no nível I, e {lang:enchantment.kuvalich.lethal} e {lang:enchantment.kuvalich.experience_collector} nunca alcançar o seu nível superior lá",
+            "Livros encantados podem aparecer em baús de saques ou com aldeões bibliotecários; aplique-os em uma ferramenta, arma ou peça de armadura com uma bigorna.",
+            "Para altos níveis, negociar com bibliotecários, procurar por baús de saque, ou combinar dois livros do mesmo nível em uma bigorna."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.requiem_destroyed}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Mineração {item:kuvalich:requiem_ore} e as três máquinas {item:kuvalich:requiem_gate}, {item:kuvalich:requiem_recast} e {item:kuvalich:requiem_evolve} tornam-se <g>fixas e muito rápidas</g>, cerca de 0,5 s por bloco com uma picareta de diamante",
+            "Sem ele, todos os quatro quarteirões são dolorosamente lentos",
+            "A chance de sucesso do Requiem Ore se torna <g>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</g>, e Fortune deixa de importar.",
+            "XP de Requiem Ore é multiplicado por <g>{cfg:kuva_lich.expMultiplier|x}</g> (você só tem XP com uma picareta de diamante ou melhor)",
+            "<b>Nunca coloque na mesma ferramenta que Silk Touch</b>, com Silk Touch, Requiem Ore não deixa cair nada."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Mesa de lançamento completa e horários: [[world/requiem_ore]]."
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.experience_collector}"
+        },
+        {
+          "type": "p",
+          "text": "Quando você quebra um bloco que <em>já cai XP</em>, como carvão, diamante, lápis, pedra vermelha, esmeralda e minerais de quartzo inferior ou {item:kuvalich:requiem_ore}, ele deixa cair algum XP extra."
+        },
+        {
+          "type": "p",
+          "text": "Extra XP por bloco: nível 1 <g>+2</g>, nivelar 2 <g>+4</g>, nivelar 3 <g>+5</g>, nivelar 4 <g>+7</g>, nivelar 5 <g>+8</g>."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Tem, sim <b>Sem efeito</b> \"Continue\" {item:kuvalich:experience_ore}E se um bloco cair 0 XP desta vez, nada é adicionado, como carvão que aconteceu para não cair nenhum, ou um bloco quebrado com a picareta errada. {lang:enchantment.kuvalich.requiem_destroyed}O XP extra de Requiem Ore se multiplica junto com o resto."
+        }
+      ]
+    },
+    {
+      "id": "combat_enchantments",
+      "title": "Encantos de Combate",
+      "icon": "minecraft:diamond_sword",
+      "summary": "Letal, Primeiro Ataque, Escolta, Resistência à Morte",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Dos quatro feitiços de combate, dois vão em espadas por mais danos e dois vão em armadura para mantê-lo vivo, veja [[world/enchantments]] para onde pegá-los, a Resistência da Morte troca XP por sua vida, e sem XP suficiente não faz nada, se você está contando com isso, Tenno, não gaste seu XP em nada."
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.lethal}"
+        },
+        {
+          "type": "p",
+          "text": "Quanto menor a saúde do alvo, maior o bônus, não há bônus contra um alvo de saúde."
+        },
+        {
+          "type": "formula",
+          "text": "Dano bônus = dano atingido × fração da saúde do alvo já perdeu × 15% × nível"
+        },
+        {
+          "type": "p",
+          "text": "No nível 5 isso é <g>+37,5%</g> contra um alvo meio-saúde e cerca de <g>+75%</g> contra um quase morto."
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.first_strike}"
+        },
+        {
+          "type": "p",
+          "text": "Primeiro ataque é um abridor, contra um alvo <em>de saúde total</em>, este golpe causa danos multiplicados e dá-lhe algum XP também, uma vez que o alvo perdeu um pedaço de saúde, ele pára de disparar."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Nível",
+            "Dano do golpe",
+            "XP concedido no gatilho"
+          ],
+          "rows": [
+            [
+              "1",
+              "×2",
+              "10% do dano original"
+            ],
+            [
+              "2",
+              "×2.5",
+              "22.5% do dano original"
+            ],
+            [
+              "3",
+              "×3",
+              "40% do dano original"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "O XP é arredondado e limitado em 33% da saúde máxima do alvo e em 1000 pontos, então pequenas multidões não dão quase nada e apenas alvos de alta saúde dão muito."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Letal e Primeiro Ataque <b>Não pode ir com a mesma arma</b>Ambos só contam <em>-Diretamente, melee hits</em>flechas, balas de arma e outros projéteis não os acionam."
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.escort}"
+        },
+        {
+          "type": "p",
+          "text": "Enquanto você está em <em>saúde total</em>, danos que você toma é reduzido, nível 1 <g>a 25%</g>, nível 2 <g>a 50%</g>, nível 3 <g>a 75%</g>."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Se várias peças de armadura têm, apenas as mais altas contam; eles não empilham",
+            "Os corações amarelos pegam o golpe primeiro, e os [[warframe/shield|Escudo]] dos mods de Warframe e absorção de coisas como a contagem de maçãs douradas.",
+            "Enquanto corações amarelos seguram, sua saúde permanece cheia, então o Escort continua trabalhando"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{lang:enchantment.kuvalich.death_resistance}"
+        },
+        {
+          "type": "p",
+          "text": "Quando um único golpe <b>te mataria</b>, ele automaticamente gasta XP para te deixar em <g>1 saúde</g> (meio coração), e uma concha hexagonal dourada brilha em torno de você."
+        },
+        {
+          "type": "formula",
+          "text": "XP pontos gastos = dano do golpe × 4 .. nível encantamento (redondo)"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Exemplo: no nível 3, um ataque de 30 danos custa 40 pontos XP; uma barra de nível 30 XP completa tem cerca de 1395 pontos",
+            "Se você não tem XP suficiente <b>não dispara</b>, você morre como de costume e mantém o seu XP",
+            "Quando ele dispara, uma mensagem acima da barra quente mostra quanto XP custa",
+            "Se várias peças de armadura têm, o mais alto nível conta"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Informações profundas"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A Resistência da Morte usa os danos que realmente atingem sua saúde, após armadura, resistência e corações amarelos.",
+            "Resistência à morte não protege contra /kill nem contra uma queda no vazio.",
+            "Resistência à morte dispara antes de um Totem de Undying: com XP suficiente, o totem não é usado"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ore_drop_multiplier",
+      "title": "Multiplicador de saque de minérios",
+      "icon": "minecraft:raw_iron",
+      "summary": "Warframe: gotas de minério multiplicadas após Fortune",
+      "if": [
+        "cfg:kuva_lich.enableOreDropMultiplier",
+        "cfg:kuva_lich.oreDropEffectMultiplier>0"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "{lang:item.module.oreDropMultiplier} é uma estatística de <hl>Warframe mods</hl> com tal mod instalado, ou você se quebra mais materiais."
+        },
+        {
+          "type": "p",
+          "text": "Os mods de Warframe são cartões de atualização que você instala no [[warframe/warframe_table]], e eles estão sempre ativos em você."
+        },
+        {
+          "type": "formula",
+          "text": "Quantidade final = quantidade de queda original × (1 + stat total × {cfg:kuva_lich.oreDropEffectMultiplier|pctv})"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Ele multiplica <em>novamente</em> após Fortune",
+            "Frações se reúnem por acaso: 3 Ferro cru × 1.3 = 3.9 Dá 4 nove em cada dez vezes e 3 Caso contrário,",
+            "Sem tampa, nada sobre uma pilha inteira cai como várias pilhas",
+            "Um total negativo faz <g>not</g> reduzir gotas"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "O que conta como minério"
+        },
+        {
+          "type": "p",
+          "text": "Apenas <em>materiais</em> como minério cru, diamantes e pedra vermelha são multiplicados."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.oreDropWhitelist",
+              "cells": [
+                "Também contado como minério",
+                "{cfg:kuva_lich.oreDropWhitelist}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.oreDropBlacklist",
+              "cells": [
+                "Não contado como minério",
+                "{cfg:kuva_lich.oreDropBlacklist}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Modificações com esta estatística"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Mod",
+            "Tier",
+            "Saque de minérios",
+            "Outras estatísticas"
+          ],
+          "widths": [
+            3,
+            2,
+            2,
+            4
+          ],
+          "rows": [
+            {
+              "if": "module:miner_instinct",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.miner_instinct}",
+                "Bronze",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:15|round:1|pctv}",
+                "Velocidade de escavação -{cfg:kuva_lich.moduleAttributeMultiplier|mul:40|round:1|pctv}"
+              ]
+            },
+            {
+              "if": "module:vein_resonance",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.vein_resonance}",
+                "Prata",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:22.5|round:1|pctv}",
+                "Escudo -{cfg:kuva_lich.moduleAttributeMultiplier|mul:60|round:1|pctv}"
+              ]
+            },
+            {
+              "if": "module:vein_sense",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.vein_sense}",
+                "Ouro",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:30|round:1|pctv}",
+                "Nenhum"
+              ]
+            },
+            {
+              "if": "module:deep_delver",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.deep_delver}",
+                "Ouro",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:45|round:1|pctv}",
+                "Armadura -{cfg:kuva_lich.moduleAttributeMultiplier|mul:60|round:1|pctv}, velocidade de escavação +{cfg:kuva_lich.moduleAttributeMultiplier|mul:30|round:1|pctv}"
+              ]
+            },
+            {
+              "if": "module:astral_drill_prime",
+              "cells": [
+                "{lang:kuvaweapon.warframe_module.astral_drill_prime}",
+                "Prime",
+                "+{cfg:kuva_lich.moduleAttributeMultiplier|mul:45|round:1|pctv}",
+                "Nenhum"
+              ]
+            },
+            [
+              "Mod Riven",
+              "Riven",
+              "Aleatório",
+              "Aleatório"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<dim>Bronze, Silver, Gold, Prime e Riven são níveis mod, ver [[modules/module_rarity]].</dim>"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Os mods fixos na mesa <b>Conflitando entre si</b>Para ir mais alto, adicione um [[modules/riven_module|Mod Riven]] com esta estatística, um mod especial com estatísticas aleatórias que também é limitado a uma."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "<dim>Valores mostrados estão no nível máximo, um mod abaixo do nível máximo só dá parte dele, veja [[modules/module_level]].</dim>"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Os diários da nave dizem que mundos abertos lá também têm mineração, apontar uma ferramenta de mineração para um depósito brilhante de pedras para cortar minérios e pedras preciosas, Ordis pede que nenhuma poeira venha a bordo."
+        },
+        {
+          "type": "h",
+          "text": "Informações profundas"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Ore blocos de Silk Touch, e gotas que são eles mesmos blocos de minério, não são multiplicados, então você não pode colocá-los e re-mine-los infinitamente",
+            "Blocos explodidos por TNT, rastejantes e outras explosões não contam",
+            "{item:kuvalich:requiem_ore} e {item:kuvalich:experience_ore} rolam suas gotas separadamente e são <b>not</b> afetadas.",
+            "Limites nos valores de estatísticas individuais: [[modules/module_limits]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loot",
+      "title": "Outras Fontes Loot",
+      "icon": "kuvalich:endo",
+      "summary": "Endo das mortes, Loot Drop Multiplier, Machete",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Nem tudo o que precisa está enterrado, Tenno, essas são outras maneiras de conseguir mais dinheiro, para quedas específicas para o {lang:entity.kuvalich.kuva_slave} e seu chefe, o {lang:entity.kuvalich.kuva_master}, veja [[enemies/kuva_slave]] e [[enemies/kuva_master]]."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "{item:kuvalich:endo}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Endo É o material para nivelar mods, e mods são cartões de atualização que você instala em uma arma ou em si mesmo. [[world/experience_ore]] Não jogue fora mods que você não precisa, também: derrotá-los no [[weapons/requiem_recast]] para mais Endo."
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.endoDropChance>0"
+          ],
+          "text": "Matar um <em>monster</em> enquanto segurava uma arma <t>consagrada</t> na sua mão principal tem uma chance <t>{cfg:kuva_lich.endoDropChance|pctv}</t> de cair <t>{cfg:kuva_lich.endoDropMinAmount}-{cfg:kuva_lich.endoDropMaxAmount}</t>."
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.endoDropChance>0"
+          ],
+          "items": [
+            "Consagrando uma arma, deixa-a conter mods. [[weapons/kuva_weapons|Armas de Kuva]] vem consagrado, outras armas têm que ser consagradas primeiro, veja [[weapons/requiem_evolve]]",
+            "Apenas monstros contam, como zumbis, esqueletos, rastejantes e Kuva Thralls.",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "Esta queda é <b>not</b> afetada pelo multiplicador Loot Drop abaixo"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "É um atributo de <hl>Warframe Mods</hl> Isso faz com que as multidões que você mata caiam mais. Warframe Mods estão instalados no {item:kuvalich:requiem_warframe_table} E sempre estão ativos em você."
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "Quantidade de gota × (1 + stat total × {cfg:kuva_lich.itemDropEffectMultiplier|pctv})"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "items": [
+            "Aplica-se quando você matar um <em>animal ou monstro</em> você mesmo; arco e arma mata contar também",
+            "Multiplica o que normalmente cairia, como carne podre, ossos e pólvora.",
+            "Armadura, armas, ferramentas e qualquer coisa com durabilidade são <t>nunca</t> multiplicados",
+            "Sem tampa, nada sobre uma pilha inteira cai como várias pilhas",
+            "<b>A negativo total reduz gotas</b>, e em 0 ou menos, nada além de equipamentos cai.",
+            "A versão da pilha de morte ganha uma pilha por cada, até {cfg:kuva_lich.maxStacksItemDropMultiplier} pilhas, ver [[combat/kill_stack]].",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier>0"
+              ],
+              "text": "Completamente separado do [[world/ore_drop_multiplier|Multiplicador de saque de minérios]], cada um multiplica por si mesmo."
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "style": "wf",
+          "text": "No Sistema de Origem, Tenno A agricultura para gotas muitas vezes traz Warframe Nekros, cuja habilidade profana procura cadáveres próximos, dando a cada um a chance de largar seu saque novamente. Ordis, quem iria virar os mortos de cabeça para baixo e <x>treme... treme... TREME...</x> Desculpe, o módulo de voz está superaquecido."
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:machete}"
+        },
+        {
+          "type": "p",
+          "text": "O {item:kuvalich:machete} é um [[weapons/kuva_weapons|Arma de Kuva]] cujo efeito especial é o saque extra, mate um animal ou monstro com ele em sua mão principal e cada pilha de gota é multiplicada por seu próprio aleatório <g>1-3</g>."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Armaduras, espadas, picaretas, machados, pás e enxadas nunca se multiplicam",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "O Machete se aplica primeiro, então o multiplicador Loot Drop multiplica seu resultado, então a pilha dois"
+            },
+            "A arma em si: [[weapons/weapon_list]]"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Informações profundas"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "Slimes, cubos de magma, medonhas, fantasmas, shulkers, lulas, peixes, aldeões e gólems não contam como nem animal nem monstro, então eles não recebem Loot Drop Multiplier"
+            },
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "Os Kuva extras, Riven Slivers e mods de Kuva Thralls e Kuva Liches são <b>not</b> afetados pelo multiplicador Loot Drop"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.itemDropEffectMultiplier>0",
+                "mod:customnpcs"
+              ],
+              "text": "Os NPCs da CustomNPCs também contam, e matá-los também recebe o multiplicador Loot Drop."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.itemDropEffectMultiplier>0",
+                "mod:tacz"
+              ],
+              "text": "Quando você mata com uma arma TACZ, a arma {lang:item.module.gun_loot_drop} é adicionada ao total, veja [[tacz/tacz_gun_attributes]]"
+            },
+            "Chefes que não podem viajar através de portais, como o Wither, não são afetados pelo Machete."
+          ]
+        }
+      ]
+    }
+  ]
+}

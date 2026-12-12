@@ -1,0 +1,1310 @@
+{
+  "id": "requiem",
+  "order": 20,
+  "title": "レクイエムと解読",
+  "subtitle": "キュール、カードオーダー、リッチハンツ",
+  "icon": "kuvalich:requiem_gate",
+  "entries": [
+    {
+      "id": "hunt_overview",
+      "title": "狩りの流れ",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "クロースから報酬まで、一ラウンド一本",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "Requiemカードを注文する方法は、あなたの親しいです, 私の小さな広告. だから、それが間違って取得する価格です."
+        },
+        {
+          "type": "p",
+          "text": "このチャプターのターゲットは、上司、{lang:entity.kuvalich.kuva_master}です。それをノックダウンすることは十分ではありません、天王。まず、あなただけに属している<hl>answer</hl>を調べ、その後、その答えを所定の位置に終わらせます。ハントは成功します。"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Wake your nemesis</em>: Lich がない場合、{lang:entity.kuvalich.kuva_larvling} は頻繁にあなたのそばに立ち上がります。それをノックダウンして {lang:key.kuvalich.mercy} で実行し、{lang:entity.kuvalich.kuva_master} が生まれ、ダウンしたラヴリングが明らかにされた、レベルと要素を装備しています。 [[enemies/kuva_larvling|その他]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Wake your nemesis</em>: あなたはLichを持っていない間、, {lang:entity.kuvalich.kuva_larvling}は、そう頻繁にあなたの近くに立ち上がります. 自分自身を殺す, そして、あなたの{lang:entity.kuvalich.kuva_master}が生まれます, ラーブリングが現れたときに解決された武器を運ぶ. [[enemies/kuva_larvling|その他]]"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<em>ギャザーの手掛かり</em>: 一度あなたの Lich が生まれて、ノックダウン {lang:entity.kuvalich.kuva_slave}あなたのために来るsは、それらをあなたに仕上げます {lang:key.kuvalich.mercy} ビルドする <t>解読の進捗</t>。各段階のゲージが満タンになるたびに、正解のカードが1枚判明します。 [[requiem/decryption|その他]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<em>ギャザーの手掛かり</em>: 一度あなたの Lich が生まれれば、殺します {lang:entity.kuvalich.kuva_slave}自分のためにつくる s <t>解読の進捗</t>。各段階のゲージが満タンになるたびに、正解のカードが1枚判明します。 [[requiem/decryption|その他]]"
+            },
+            "<em>カードを入手</em>: あります 8 種類: <t>レクイエムカード</t>。あなたの答えは 3 必要なので、3枚とも手元にそろえてください。採掘するのは {item:kuvalich:requiem_ore} それらをドロップし、取引することができます 3 必要ないカード 1 ランダムな新しいもの。 [[requiem/requiem_cards|その他]]",
+            "<em>カードを設定する</em>：カードを3枚セットする場所は {item:kuvalich:requiem_gate} 注文で推測します。 [[requiem/requiem_gate|その他]]",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>叔母</em>: 一度その怒りがいっぱいになると、あなたの {lang:entity.kuvalich.kuva_master} が現れます。体力ゲージは3本あり、1本なくなるたびにダウンします。マーシーを実行するには {lang:key.kuvalich.mercy}: は、 1st 時刻チェックカード 1、 2回目は最初の2枚を判定します。3枚とも正解する必要があるのは 3RD はそれを終わらせます。 [[enemies/kuva_master|その他]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Hunt</em>:その怒りがいっぱいになると、あなたの{lang:entity.kuvalich.kuva_master}があなたに来ます。 あなたがそれを殺したときに閉じる滞在。 答えはそれが落ちる瞬間をチェックされます。 [[enemies/kuva_master|その他]]"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>結果</em>：3枚すべて正解すると <g>復号化の成功</g>。これで決着がつき、報酬を受け取ると次の周回が始まります。1枚でも間違えると、リッチは振りほどいて逃走し、 <b>ランク+1</b>;それは戻ってきます、従ってあなたのカードを調節し、再度試みます。 [[requiem/decrypt_failure|その他]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Result</em>: 正しい推測は<g>の復号化成功</g>であり、新しいラウンドが始まる報酬を収集したら。 間違った推測し、それは<b>Lichランク+1</b>でエスケープします。 それは戻ってきます、あなたのカードを調節し、再び試みます。 [[requiem/decrypt_failure|その他]]"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "[[start/glossary]]年、比類のない用語を調べる。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "オリジンシステムでは、クヴァ・リッヒはスターチャート上の惑星を引き継ぎます。その領土でミッションを実行し、獲得したすべての共有をスキムします。レコードは税金を呼び、リッハが破棄されるとのみ戻ります。オペレーターに課税しますか? Ordisは<x>Ku-- Kuvaをその領域で取り、DROP--</x>のアヘムでドロップします。ライン干渉を解除してください。"
+        }
+      ]
+    },
+    {
+      "id": "decryption",
+      "title": "解読の進捗",
+      "icon": "kuvalich:requiem_riddle",
+      "summary": "終わり オフ Kuva の敵を倒して3つの手掛かりを解明しましょう",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "あなたも <hl>回答:</hl> あなただけに所属する、 Tenno、誰もあなたにそれを推測することはできません。 それは 3 [[requiem/requiem_cards|レクイエムカード]] が決まった順番で並んでいます。最初は隠されていますが、自分のリッチの誕生後、次の相手を倒すことで1枚ずつ判明します： Kuva 敵のための敵 <t>解読の進捗</t>."
+        },
+        {
+          "type": "table",
+          "header": [
+            "元データ",
+            "毎回進捗状況"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:entity.kuvalich.kuva_slave} を実行",
+                "<t>{cfg:kuva_lich.minDecryptionProgress}~{cfg:kuva_lich.maxDecryptionProgress}</t> ポイント, ランダム"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "cells": [
+                "{lang:entity.kuvalich.kuva_slave} 自分を殺す",
+                "<t>{cfg:kuva_lich.minDecryptionProgress}~{cfg:kuva_lich.maxDecryptionProgress}</t> ポイント, ランダム"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "自分の{lang:entity.kuvalich.kuva_master}、失敗した復号化(不完全なセットカウント)",
+                "背位範囲 × <t>{cfg:kuva_lich.masterPotionMultiplier}</t>"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "不完全なセットまたは間違った推測であなた自身の{lang:entity.kuvalich.kuva_master}、",
+                "背位範囲 × <t>{cfg:kuva_lich.masterPotionMultiplier}</t>"
+              ]
+            },
+            [
+              "オーナーレス・リッチ、その他",
+              "<dim>なし</dim>"
+            ],
+            [
+              "何もないうちに、リッチがない",
+              "<dim>なし</dim>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "!cfg:kuva_lich.thrallSquadEnabled",
+          "text": "{lang:entity.kuvalich.kuva_slave}sは、あなたの後に来ることはありませんので、復号化の進行は、あなたのLichからのみ来ます。 参照してください [[enemies/kuva_master]]."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "title": "実行回数のみ",
+          "text": "ダウンしたスラは、あなたがそれを仕上げた場合だけ進捗を付与します {lang:key.kuvalich.mercy}; それを去り、すぐに消え、何も残しません。 あなたが自分自身をノックダウンし、あなたのペットがノックダウンして、あなたが原因した火や溶岩によって終わるものはすべて実行するあなたのものです。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "title": "殺しの爆発を自分自身に上陸させる",
+          "text": "<em>aプレーヤーが自分の手で殺害の打撃を上陸させるとき、唯一の背骨は進行を与えます</em>. ペットによって殺到します, 溶岩, または燃焼や電力などのボーナス要素の損傷はカウントしません. 彼ら自身を離れて終了します, メリーや矢印で."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+          "title": "一緒に農場",
+          "text": "Thrallが落ちるとき、<t>{cfg:kuva_lich.thrallProgressShareRange}</t>ブロック内のLichを持つすべてのプレーヤーは同じ復号化の進行を得るので、最後のヒットを乗り越える必要はありません。 ドロップとLichの怒りは誰にも終わって行くだけです。 Lichのないプレイヤーは進行しません。"
+        },
+        {
+          "type": "h",
+          "text": "3段階"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "キュー 1",
+              "リーチ <t>{cfg:kuva_lich.firstStage}</t> ポイント"
+            ],
+            [
+              "キュー 2",
+              "別の <t>{cfg:kuva_lich.secondStage}</t> ポイント"
+            ],
+            [
+              "キュー 3",
+              "別の <t>{cfg:kuva_lich.thirdStage}</t> ポイント"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "各段階のゲージが満タンになると正解のカードが1枚判明し、進捗がリセットされます。 <g>左上点は次のステージに持ち込まれます</g>.",
+            "<hl>Clue 1が現れた瞬間、全回答はin</hl>でロックされ、3枚のカードがその後変更されることはありません。",
+            "[[requiem/requiem_gate]]と[[requiem/lich_archive]]にカードが現れます。 <w>Theirのアレンジはランダムで、注文を表示しません。</w>",
+            "3つの手掛かりがすべて判明すると、敵を倒しても解読は進まなくなり、アクションバーにカードをセットするよう表示されます。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "記録ではこの解読の進捗を「ささやき」と呼んでいます。なかなか風情のある名前ですね。各段階のゲージが満タンになるたびにレクイエムMODが1枚判明し、3段階すべてを終えると答えがそろいます。"
+        },
+        {
+          "type": "p",
+          "text": "進行状況を把握するたびに、 Kuva 画面の中央にクリスタルが現れます。その輪郭は時計回りと液体が上昇し、このステージの進行状況を示すものの両方を点灯します。それの下にある「{lang:kuvalich.hud.murmur.label}」に小さなひし形が3つ並び、判明した手掛かりの数を示します。リッチがいる場合は下部に名前も表示されます。表示が消えるまで約 <t>4</t> 秒数とアクションバーが、自分がどれだけ多くのポイントを獲得したかを報告します。"
+        },
+        {
+          "type": "p",
+          "text": "手掛かりを解明すると、結晶が対応するカードのシンボルに変わり、その下にカード名が表示されます。3つとも解明すると、シンボルが横一列に並びます。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "進歩はあなたと滞在します",
+          "text": "進歩、手掛かり、そして答えはあなたに保存されます。そのため、死ぬ、ログアウト、または寸法の変更は何も失われ、誰もが自分自身を維持します。あなたのリッハは、あなたの一人に答えます。<g>成功の復号</g>だけがそれらをクリアし、次のラウンドロールは新しい答えをロールします。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.confiscationChance",
+            "cfg:kuva_lich.maxConfiscatedItems"
+          ],
+          "text": "あなたのリッチが生まれた瞬間から、あなたが拾うものはそれによって禁忌であるかもしれません。 見る [[requiem/confiscation]]."
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "リッチでは、スラール範囲の両端が多岐に渡り丸められ、その進捗はそれらの間にランダムな値です。",
+            "復号化が完了した成功は進行しません。ラウンドの進捗は一度に消去されます。",
+            "2段階分のポイントを一度に獲得しても、新しく判明するカードは最大1枚です。",
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "誰も内部で実行しないダウンされたスラ <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒は進行せず、ループを一切使わずに消えます。だから、誰も実行できないようなものも、別のモブでノックダウンします。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "ボーナスで終わる背が高い [[combat/elements|エレメント]] 燃焼やガスによるダメージや、電気や爆発による攻撃など、 <b>全くカウントしません</b>. あなたは進行状況とそのルートのどれも得ません。 同じことはペットやラバによって殺します。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lich_archive",
+      "title": "リッチのプロフィール",
+      "icon": "kuvalich:kuva",
+      "summary": "あなたのリッチが、その怒り、あなたの試みである人",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "あなたのリッチはクイーンズの生き物です。それはあなたの畏敬の念に値しません。それでも、誰であるか、それが何をしているのか、そしてそれがあなたのために来ているかを閉じる必要があります、そしてそのすべてがこのプロフィールにあるTenoです。それは{item:kuvalich:requiem_gate}からのみ開きます:右下の「{lang:key.kuvalich.lich_archive}」をクリックするか、またはゲートが開いている間<t>K</t>を押します。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<t>K</t> はデフォルトのキーで、Controls で変更できます。もう一度押すか、Esc を閉じます。",
+            "プロフィールが開いている間、ゲームは実行を続けます。それは一時停止しません。",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "実行中は開かない場合は開封できません。"
+            },
+            "[[requiem/requiem_gate]]画面の右下隅にある小さなテキストから開くこともできます。",
+            "リッハを持っているまで、センターは暗色のシルエットとステータスラインのみが「{lang:kuvalich.archive.status.unborn}」と「{lang:kuvalich.archive.status.unborn.hint}」を読み取ります。右側の列は現在のカードと最初のステージの進行を示しています。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "誰が"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "ランクバッジ",
+              "左上のダイヤモンドバッジは、現在の<t>Lichのランク</t>を示しています。次のランクが変更されるかを見るために、[[enemies/kuva_escalation]]を参照してください"
+            ],
+            [
+              "名前",
+              "と生まれた名前。下の行は、それがあなたの嘘とその性格のどれであるかを言います"
+            ],
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "アビリティ",
+                "小さなアイコンの列: 適応、戦いの怒り([[enemies/battle_boost|戦闘中のダメージ補正]])、再生、クォークと救命; 細部と正確な数字のためのホバー"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "アビリティ",
+                "小さなアイコンの列:適応、再生、クォーク、およびライフステラル;詳細と正確な数字のホバー"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "強み",
+                "各アビリティのアイコンの下には強さを示す点があります。1つなら弱、2つなら中、3つなら強です。赤い枠のアイコンは得意技です。参照： [[enemies/lich_traits]]"
+              ]
+            },
+            [
+              "怒り",
+              "レイジバーとその現在の層、低から高まで:{lang:kuvalich.lich.rage.0}、{lang:kuvalich.lich.rage.1}、{lang:kuvalich.lich.rage.2}、{lang:kuvalich.lich.rage.3}、{lang:kuvalich.lich.rage.4}。 ルージを給餌しているものを見るために"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "エフェメラ",
+                "このリッチがエフェメラを運ぶと、「エフェメラ:スタイル」が読み込まれます。リッハを仕上げると、[[warframe/ephemera]]"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "統計情報",
+                "健康と装甲、大まかにハードワンの打撃があなたに当たる(現在の困難では、戦いの詐欺なしで、そのランクからの余分な損傷を含む)、弱さ、抵抗、適応、武器は、その武器のレベルと要素、出生場所、戦いの怒り、それにあなたのダメージ、そして遭遇、それに適用される行だけをリストする、"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "統計情報",
+                "体力、装甲値、現在の難易度とランク補正を含む1回の被ダメージの目安、弱点、耐性、適応、所持武器とそのレベル・属性、誕生した場所、互いに与えたダメージ、遭遇記録のうち、該当する項目だけを表示します"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "cells": [
+                "それを取った",
+                "関連するアイテムはここにリストされています。 それらはすべて適合しない場合は、最後のスロットをクリックして完全なリストを表示します。 [[requiem/confiscation]]を参照してください。"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "それが何をしているか"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "センターモデル",
+              "リッチ自体; ドラッグして周りを回します。 そして、それは話す"
+            ],
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "ステータスライン",
+                "モデルの下の行: 話したり、引き落としたり、お持ちの人、近くで、下がった。その怒りがいっぱいだが、来られないと、それが待っていると言います"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "ステータスライン",
+                "モデルの下の行: 話したり、引き落としたり、近所で来場します。その怒りがいっぱいですが、来られないと、それが待っていると言います"
+              ]
+            },
+            [
+              "使用中のレクイエムカード",
+              "レクイエムゲートにセットしたカード3枚と各カードの残り使用回数"
+            ],
+            [
+              "マーシー履歴",
+              "あなたの最後の<t>5</t>の判断:各位置は右の場合には、赤く点滅し、それが決して達しなかったら薄暗いとどまりますつけます"
+            ],
+            [
+              "判明したささやき",
+              "レクイエムゲートと同じ3つのシンボル。 <w>彼らの配置は正しい順序を告げません</w>"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "アリー・ロスター",
+                "変換したすべてのLich、デプロイまたはリリースの準備、[[enemies/lich_allies]]を参照してください。"
+              ]
+            },
+            [
+              "受け取り待ち",
+              "右下にある「Pending:N」は、まだ在庫に追加されていないアイテムをカウントし、[[requiem/pending_items]]を参照してください。"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "怒り"
+        },
+        {
+          "type": "p",
+          "text": "レイジバーを見る。それがいっぱいになると、あなたのリッチはあなたを見つけるために設定します。それが[[enemies/kuva_master]]で覆われているどのように到着します。"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": [
+                "cfg:kuva_lich.lichRagePerThrallExecution>0",
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "ボールを実行する: +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.lichRagePerThrallExecution>0",
+                "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "自分自身を背負う: +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerProgressPoint>0",
+              "text": "復号化の進行の各ポイント:+<t>{cfg:kuva_lich.lichRagePerProgressPoint|pct}</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerClueRevealed>0",
+              "text": "それぞれのClueが明らかにした: +<t>{cfg:kuva_lich.lichRagePerClueRevealed|pct}</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichRageOnlineMinutes>0",
+              "text": "時間:オンライン時間だけから、それは<t>{cfg:kuva_lich.lichRageOnlineMinutes}</t>分で空から満たします"
+            },
+            "道中や現在中、レイジは上昇しません。また、すべての出会いはゼロで戻ります。",
+            "怒りの層は、それがどのように熱望しているかだけを示しています。それは、リッチをより強くしない"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "requiem_cards",
+      "title": "レクイエムカード",
+      "icon": "kuvalich:khra",
+      "summary": "8枚のカード、3枚のカードは成功だけに費やしました",
+      "items": [
+        "kuvalich:khra",
+        "kuvalich:jahu",
+        "kuvalich:fass",
+        "kuvalich:lohk",
+        "kuvalich:netra",
+        "kuvalich:vome",
+        "kuvalich:xata",
+        "kuvalich:ris",
+        "kuvalich:oull"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Requiem Cards は、[[requiem/requiem_gate]] にスロットするキーです。 8 種類があり、あなたの答えは <t>3 の異なるカード</t> それらの間で、固定順序で。 ワイルドカード、Oull、最後に覆われています。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:khra",
+            "kuvalich:jahu",
+            "kuvalich:fass",
+            "kuvalich:lohk",
+            "kuvalich:netra",
+            "kuvalich:vome",
+            "kuvalich:xata",
+            "kuvalich:ris"
+          ],
+          "caption": "全 8 個のカード"
+        },
+        {
+          "type": "p",
+          "text": "とりあえず 3 カードは、すべての異なる、それが許可 8 × 7 × 6 = <t>336</t> 通りです。ゲートにも同じカードを2枚セットすることはできません。"
+        },
+        {
+          "type": "h",
+          "text": "成功コストの耐久性だけ"
+        },
+        {
+          "type": "table",
+          "header": [
+            "名称 カラー",
+            "左に使う"
+          ],
+          "rows": [
+            [
+              "<c:FF55FF>紫</c>",
+              "3(新カード)"
+            ],
+            [
+              "<c:55FFFF>アクア</c>",
+              "2"
+            ],
+            [
+              "<c:FFFF55>黄</c>",
+              "1、次の成功の後に消えます"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "とりあえず <g>成功した復号化</g> 参加方法 1 回ずつゲート内のカード3枚の使用回数が減ります。1組で使えるのは最大 <t>3</t> 成功。",
+            "<g>A は、復号化が失敗し、耐久性</g> を要しません。カードの侵入、削除、または再注文は何も費用もかかりませんので、テストの注文は無料です。",
+            "成功後、左に使ったカード <g>エクイエムゲートのスロットに滞在</g>, 準備が整いました [[enemies/kuva_master|リッチ]] 再び設定せずに、単に消えるカード。次の答えは新しく転がり、カードが残っていると、もはや正しいことではないかもしれない。新しい手掛かりでそれらを並べ替える。",
+            "レクイエムカードは重ねられません。1スロットに1枚ずつ入ります。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "これらのカードの8名は、オリジンシステム<em>Requiem mods</em>から来ています。 そこに、それぞれに限られた数の使用があり、実行すると消えます。"
+        },
+        {
+          "type": "h",
+          "text": "どこで入手するか"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "鉱山 {item:kuvalich:requiem_ore}",
+              "各ブロックは1つのランダムカードをドロップすることができます。 以下、[[world/requiem_ore]]の詳細は"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "3枚のカードが1枚のランダム<g>newカード</g>になる、[[weapons/requiem_recast]]参照"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "マイニングツール",
+            "ブロックごとのカードチャンス"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            [
+              "{lang:enchantment.kuvalich.requiem_destroyed} を使って",
+              "<t>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</t>"
+            ],
+            [
+              "なし",
+              "<t>{cfg:kuva_lich.baseCardDropChance|pctv}</t>;<w>each Fortuneレベルは{cfg:kuva_lich.fortuneReductionPerLevel|pctv}</w>によって、<t>{cfg:kuva_lich.minCardDropChance|pctv}</t>に下げます"
+            ],
+            [
+              "絹の接触かつま先の手",
+              "<b>カードなし</b>、エンチャントまたはない"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "着用したカードをリサイクル",
+          "text": "使い古したカードも捨てないでください。黄色のカードを3枚用意し、 1 左から左へ {item:kuvalich:requiem_recast} 戻る 1 新鮮なカードと 3 用途。新しいカードは、任意のものであることが等しく、 8 入れたものを繰り返してもいい。"
+        },
+        {
+          "type": "h",
+          "text": "オウル、ワイルドカード"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:oull"
+          ],
+          "caption": "ワイルドカードのRequiemカード"
+        },
+        {
+          "type": "p",
+          "text": "{item:kuvalich:oull} は9枚目のレクイエムカードです。カードの表面には8種類のシンボルが順に表示されます。 <g>どのスロットでも正しいようにカウントします</g>回答のカードに立って、"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>同時に装着できるのは1枚だけ</b>：他のカードと同様、ゲートにセットできるのは各種類1枚までです。Oullを1枚セットすると2枚目は入りません。",
+            "他の人のように、それは<t>3</t>使用しています, 成功した復号にのみ費やしました.",
+            "マイナスはできません {item:kuvalich:requiem_recast}。3枚を1枚に合成しても入手できません。"
+          ]
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.oullDropChance>0"
+          ],
+          "style": "good",
+          "title": "それを入手する方法",
+          "text": "あなたのLich <b>fails</b>の実行が、最初のスタブが正しいとき、あなたはオウルを取得する<t>{cfg:kuva_lich.oullDropChance|pctv}</t>チャンスを持っています。 あなたの在庫がいっぱいであれば、それはあなたの足で落ちます。 非常に最初のスタブに失敗は誰にも与えません。"
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.oullDropChance>0",
+          "style": "info",
+          "title": "それを入手する方法",
+          "text": "Oullを取得する方法はありません。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "オリジンシステムでは、Oullは同様にワイルドカードのRequiemMODで、他のどの様にスタンドすることができます。"
+        }
+      ]
+    },
+    {
+      "id": "requiem_gate",
+      "title": "レクイエムゲート",
+      "icon": "kuvalich:requiem_gate",
+      "summary": "カード、チャレンジ、リワードの設定",
+      "items": [
+        "kuvalich:requiem_gate"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "この門、天王にあなたの判断を信頼し、それを行くと証明します。"
+        },
+        {
+          "type": "p",
+          "text": "とりあえず {item:kuvalich:requiem_gate} は答えをセットするブロックです。3枚の [[requiem/requiem_cards|レクイエムカード]] それを注文すると、あなたは推測します。瞬間があなたの反対に移動することになるとき [[enemies/kuva_master|リッチ]]、その3枚のカードで結果が決まります。攻撃する前にもう一度順番を確認しましょう。"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_gate"
+        },
+        {
+          "type": "h",
+          "text": "スクリーン"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "上段の3つのスロット",
+              "あなたの答えの位置： 1, 2, 3 は左から右へ。各スロット下の3つの赤い点は、そのカードの残り使用回数です"
+            ],
+            [
+              "中央の3つのシンボル",
+              "各明らかにされた手がカードのシンボルとして描画され、それぞれがKuvaクリスタルとして明らかにされます。 解読されると、輪郭と液体は、このステージの進捗状況を示します。 <w>theyスワップは数秒ごとに配置され、その配置は注文</w>で行うことは何もありません"
+            ],
+            [
+              "小さなテキスト、右下(または<t>K</t>)",
+              "[[requiem/lich_archive]]年オープン"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "カードはブロックにない、あなたに住んでいます",
+          "text": "画面を閉じると、カードを自分のデータに保存します。そのため、Requiem Gate は、自分のカードを表示し、他の人に表示します。ブロックを破棄しても、カードを落としません。"
+        },
+        {
+          "type": "h",
+          "text": "叔母"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "最初に[[enemies/kuva_larvling|クバ・ラルブリング]]をクリアすると、あなたのLichが生まれ、その後、手がかりを明らかにする進捗をビルドします。 [[requiem/decryption]]を参照してください。",
+            "レクイエムゲートを右クリックし、3つのスロットすべてにカードをセットして画面を閉じると保存されます。",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "満たすために、その怒りを待って、そしてそれのためにあなたに来るか、または{item:kuvalich:requiem_ultimatum}であなたにそれを直接呼び出してください。 [[enemies/kuva_master]]を参照してください。"
+            },
+            {
+              "if": "!cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "満たすためにその怒りを待って、それのために来てください。 [[enemies/kuva_master]]を参照してください。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "3本の体力ゲージを1本削り切るたびにダウンします。近づける時間は <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒数で完了し、 {lang:key.kuvalich.mercy}: は、 1st 時刻チェックカード 1、 2回目は最初の2枚を、 3回目は3枚すべて正解する必要があります。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<t>64</t>ブロックの中にいる間、あなたはそれを殺します。 答えは、それが落ちる瞬間をチェックしています。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "判定結果を確認します。3枚とも正解なら報酬がドロップし、間違えた場合はチャットに何回目で失敗したか表示されます（参照： [[requiem/decrypt_failure]])."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "結果を確認してください。 成功は報酬を落とします。 失敗すると、チャットは、最初のからカウントする、あなたが正しい行で何の位置を伝えます([[requiem/decrypt_failure]]参照)。"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "ゲート内のカード",
+            "結果"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3枚のカードよりも偽造",
+                "スタブでスタブを判断し、空のスロットが誤ってカウントされます。最初の空のスロットに達すると、<b>decryption failure</b>、同じ「3枚のカード、間違った」です。"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3枚のカードよりも偽造",
+                "判断しない: 溶け、葉を出す、進行だけ、後戻ります"
+              ]
+            },
+            [
+              "3枚のカード、厳密な順序",
+              "<g>Decryptionの成功</g>:それは良いために終了します、あなたは下記の報酬を得る、およびラウンドリセット"
+            ],
+            [
+              "3枚のカード、間違った",
+              "<b>Decryption failure</b>: それは自由でエスケープを破壊します, [[requiem/decrypt_failure|リッチのランク]] +1, 耐久性は失われません, そして、あなたはまだ進行状況を取得します"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "成功報酬"
+        },
+        {
+          "type": "table",
+          "header": [
+            "リワード",
+            "株式について"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "クバ武器",
+              "1、それが運ぶ非常に武器、レベルと要素がラヴリングが現れたときに解決しました"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "保証される1、"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "<t>{cfg:kuva_lich.masterKuvaMinAmount}~{cfg:kuva_lich.masterKuvaMaxAmount}</t>"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>{cfg:kuva_lich.masterRivenSliverMinAmount}~{cfg:kuva_lich.masterRivenSliverMaxAmount}</t>"
+            ],
+            [
+              "ハイティアモッド",
+              "1、プライムまたはライヴ"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> チャンス 1"
+              ]
+            },
+            [
+              "不当なRequiemカード",
+              "次回のリキエムゲートに滞在"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>Kuva 武器</em> 成功裏に来る リッチハンツ. 種類は、あなたのリッハが運ぶ生まれている, あなたが事前に確認することができます [[requiem/lich_archive]]、およびあなたのレベルはあなたの中転がります <t>武器レベル範囲</t>; 参照 [[weapons/kuva_weapons]].",
+            "新しいキャラクターのレンジは<t>{cfg:kuva_lich.baseMinimumLevel}〜{cfg:kuva_lich.baseMaximumLevel}</t>で、最初のラヴリングの武器レベルは内部に転がされます。 その後、各成功は、そのキャップに当たるまでの範囲を上げます。 [[weapons/weapon_level]]を参照してください。",
+            "Mods は、武器や自分に合ったアップグレードカードです。 <em>高精度なMOD</em> ここで手に入るものは品質の上位2段階、 <t>{cfg:kuva_lich.masterPrimeModuleChance|pctv}</t> プライムと残り Riven; 参照 [[modules/module_rarity]].",
+            "<t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t>は武器の改造であり、残りはWarframeのMODです。 ここでは「Warframe」があなたです、したがって、Warframeのmodsは自分で行きます。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "リワードがあなたの在庫に行きます",
+          "text": "フィニッシュからの報酬は、最初に[[requiem/pending_items|受け取り待ち]]に行き、在庫に追加されます。地面に落ちるものはありません。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "宿泊約款 <t>8</t> 画面が開きますと、ゲートのブロック。",
+            "<b>各種類のカードは1枚まで</b> 入ることが出来ます。Oullは含まれています。Gateを開くと、足を踏み入れるときに、過去に置いた重複が、あなたの在庫に戻ります。",
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "失敗のリスクを負わずにリッチから解読ポイントを得るには、あらかじめゲートからカードを1枚外してください。"
+            },
+            "成功した復号化後、未完のカードはゲートにとどまり、在庫スペースを取らない。",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "実行は、開始時にゲート内のカードによって判断されます。カードを交換したり、カードの片道を追加したりしてもカウントされず、空のスロットは誤ってカウントされます。"
+            },
+            "各成功の後、<em>theの同じ</em>のランダムな量、<t>{cfg:kuva_lich.minimumLevelCapIncrease}~{cfg:kuva_lich.maximumLevelCapIncrease}</t>、それぞれ<t>{cfg:kuva_lich.minimumLevel}</t>および<t>{cfg:kuva_lich.maximumLevel}</t>でおおわれたあなたの兵器レベルの範囲の最低そして最高。",
+            "範囲の下限と上限は同じ量だけ上がるため、片方が上限に達するまでは幅が変わりません。今回入手する武器には、上昇前の範囲が使われています。",
+            "クリエイティブモードでは、プレス <t>TAB</t> 正しい答えを記入するためにRequiem Gateで。 それは少なくとも一度だけ働かせます 1 クロースが明らかにされ、古いカードが在庫に戻ります。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decrypt_failure",
+      "title": "解読失敗と順番の推理",
+      "icon": "kuvalich:jahu",
+      "summary": "間違った推測コストと最大トライ",
+      "blocks": [
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "誤った推測のコストが復号化が成功するまでにあなたの上にとどまるので、命令をテストします。あなたの[[enemies/kuva_master|リッチ]]を間違った順序で実行するか、または空のスロットで、<b>復号化障害</b>です:それは自由でエスケープを破り、あなたは狭いものへのヒントを得、そして費用は<hl>Lichのランク</hl> +1です。"
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "誤った推測の費用が復号化が成功するまでに、注文を適法にテストします。 あなたの後に行く [[enemies/kuva_master|リッチ]] は3つのスロットが埋まっていて判定に失敗した場合、 <b>復号化の失敗</b>: 自由でエスケープを遮断し、狭いものへのヒントを受け取り、コストがかかる <hl>リッチのランク</hl> +1."
+        },
+        {
+          "type": "h",
+          "text": "失敗のヒント"
+        },
+        {
+          "type": "table",
+          "header": [
+            "チャットメッセージ",
+            "意味する"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>最初のstb</w>から間違った",
+                "<b>位置 1 間違っている</b>。残り2枚については分かりません"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>最初に開催されたスタブは、第二は間違っていた</w>",
+                "位置1は右と位置2が間違っています。 位置3について何もありません"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>2回目まで正解、3回目で失敗</w>",
+                "位置 1 と 2 が正しい; 位置 3 だけ間違っている"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "<w>{lang:message.kuvalich.firstCorrect}</w>",
+                "位置1は右"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "プラス <w>{lang:message.kuvalich.secondCorrect}</w>",
+                "位置 1 と 2 が正しい; 位置 3 だけ間違っている"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "ネザーメッセージ",
+                "<b>位置 1 間違っている</b>。残り2枚については分かりません"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "審査は左からのみ実行され、ポジション2は1が正しい場合にのみチェックされます。最初の誤ったカードで停止します。"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "マーシー中は画面下部に3つのマスが表示されます。正解するたびに1つ点灯し、不正解のマスには赤い斜線が入ります。それ以降のマスは暗いままです。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "最初の2枚が正解のとき",
+          "text": "3枚がすべて異なり、最初の2枚が正解なら、3枚目は答えに含まれていません。別のカードに交換しましょう。"
+        },
+        {
+          "type": "h",
+          "text": "3枚すべてが判明したら"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "まずは3枚を好きな順番に並べて挑戦しましょう。",
+            "ポジションの場合 1 が正解なら、残りの2枚を入れ替えれば次は成功です。",
+            "ポジションの場合 1 が不正解なら、残りの2枚のどちらかを次の位置に移します： 1 もう一度試してみる。",
+            "ポジションの場合 1 がまだ不正解なら、残った1枚が正解です。その位置にセットすれば、次に間違える可能性はあと1回だけです。その場合は残りの2枚を入れ替えましょう。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "ほとんどの3回で失敗するこの方法は、<em>の4回目の試みはいつもwins</em>になります。 {item:kuvalich:requiem_riddle}の手で、それを使用し、一度も見逃しません。 [[requiem/lich_archive]]の実行記録は、最後の<t>5</t>結果を保持します。"
+        },
+        {
+          "type": "h",
+          "text": "失敗のコスト: リッチランク"
+        },
+        {
+          "type": "p",
+          "text": "各障害は、あなたの<hl>Lichのランク</hl>を上げます 1: “{lang:kuvalich.mercy.banner.rank_up}” 画面上のフラッシュ, チャットは、新しいランクを報告します, そして、上司バーにランクバッジと、その[[requiem/lich_archive]]での変更. ランク1でLichが生まれています. ランクは<em>you</em>に保存されています, 死とログアウトを生き残ります, そして <g>唯一の成功した復号クリアIT</g>; 次のLichは再び始まります 1."
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.increaseDamage",
+          "text": "クバの敵に対抗するダメージ×1(リッチランク1×{cfg:kuva_lich.increaseDamage})"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.reducedDamage",
+          "text": "お客様がお取引をした際に、 Kuva 敵×()1 ライチランク − 1) × {cfg:kuva_lich.reducedDamage})、最も減りました 99.9%"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.increaseDamage||cfg:kuva_lich.reducedDamage",
+          "title": "Kuvaの敵にのみ対する",
+          "text": "あなたのライチランクは、あなたとクバの敵との間のダメージにのみ影響します。これは、背骨とリッチを意味します。 関与するフォールドの損傷、他のモブまたは他の人が影響を受けていないので、毎日探検はいつも通りに行きます。"
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": [
+            "!cfg:kuva_lich.increaseDamage",
+            "!cfg:kuva_lich.reducedDamage"
+          ],
+          "text": "あなたのリッチのランクは、あなたが対処したり、取るダメージを変更しません。 誤った推測は、1を数字に追加するだけです。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Requiem mods にマッチした Parazon によって固定される Origin System の Lich は落ちません。 代わりにランクアップし、より強く成長します。 そのようなものをdistaste で区切ってください。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "cfg:kuva_lich.battleBoost",
+          "title": "それをドラッグしないでください",
+          "text": "Kuvaの敵がターゲットを持っていると、そのダメージは毎秒<t>{cfg:kuva_lich.battleBoost|pct}</t>によって成長します([[enemies/battle_boost]])。 狩りがあなたに対して回ったら、最初に戻ります。 それがターゲットを失うと、ブーストドレインが同じレートで増加します。 私はむしろ、ここに落ちるよりも遅く勝つでしょう。"
+        }
+      ]
+    },
+    {
+      "id": "confiscation",
+      "title": "没収と返還",
+      "icon": "minecraft:chest",
+      "summary": "リッチは、あなたが勝つまでピックアップをとります",
+      "if": [
+        "cfg:kuva_lich.confiscationChance",
+        "cfg:kuva_lich.maxConfiscatedItems"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "あなたのリッチが何であれ、復号が成功したときだけ、あなたはそのすべてを取り戻す。あなたのリッチがラウンドを獲得するまで生まれている瞬間から、あなたが拾うものはすべて[[enemies/kuva_master|それは]]、一度にスタック全体に没収される可能性があります。"
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "盗難や友人ではありません。税金です。慣れるでしょう。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "転がるとき",
+              "ドロップしたアイテムに触れると、"
+            ],
+            [
+              "生成確率",
+              "毎回<t>{cfg:kuva_lich.confiscationChance|pctv}</t>"
+            ],
+            [
+              "ラウンドごとの制限",
+              "<t>{cfg:kuva_lich.maxConfiscatedItems}</t> の矛盾、それからそれは停止します"
+            ],
+            [
+              "アクティブ",
+              "あなたのリッチの出生(クヴァ・ラヴリングを仕上げる)から、成功した復号化まで"
+            ],
+            [
+              "返品について",
+              "終了したら、一度にすべて"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "スタック全体を取る",
+          "text": "要する <w>スタック全体</w> ピックアップして、降ろしのスタックを 64 ダイヤモンドは、すべての 64 制限は、個別の項目ではなく、スタックごとにコンフィケーションをカウントします。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "既に在庫を取らないアイテム。",
+            "何かが禁じられているとき、アクションバーは誰が何を取ったのか、そして次に、コムの上にあなたのリッハスナイアーを言います。",
+            "告白されたアイテムは、あなたに保存されます。 死ぬ、ログアウト、または寸法の変更は、それらを失いません、そして[[requiem/lich_archive]]はそれらをリストします。",
+            "失敗した復号は何も返らず、制限をリセットしません。成功数だけ。",
+            "すべてのスタックのロールを死ぬと、自分のドロップをピックアップします。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "完全な在庫を使って、低下を止めて下さい",
+          "text": "通常のピックアップは一度にロールされますが、完全な在庫がアイテムを拾うからあなたを維持するとき、それは20回秒ロールしますので、あなたがそこに立っている長い、あなたがそれを失うためにあるサプライヤー。 復号が成功するまで、いくつかのスロットを無料で保ちます。"
+        },
+        {
+          "type": "h",
+          "text": "戻る"
+        },
+        {
+          "type": "p",
+          "text": "成功した復号があなたのリッハを終了すると、<g>every last</g> の禁忌アイテムが返され、通知は、何を返すかを言います。 ラウンドはそれ以上なので、再び撮影することはできません。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "返されたアイテムは、最初に[[requiem/pending_items|受け取り待ち]]に行き、在庫に追加されず、落としません。スペースが解放されると、収まることはありません。"
+        }
+      ]
+    },
+    {
+      "id": "pending_items",
+      "title": "受け取り待ち",
+      "icon": "minecraft:barrel",
+      "summary": "あなたの報酬があなたの在庫に到達する方法",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "地面に落とさないリッチから勝つもの, テンノ. それは<hl>Pending</hl>に最初に行き、あなたの在庫に自動的に追加されます."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Kuvaの武器と他のすべての復号報酬",
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "text": "エフェメラ・リッハが運ばれる"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "text": "成功した復号で返された禁止項目"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "同様に、Requiem Gate、Requiem Recast、Requiem Forge、またはArsenal openのいずれかでオフラインに行けば、保持していたものや、Pendingに合わない画面があなたの在庫に戻り、参加する次回の在庫に追加されます。"
+        },
+        {
+          "type": "h",
+          "text": "アイテム追加時"
+        },
+        {
+          "type": "list",
+          "items": [
+            "スペースがある間、項目は秒単位で加えられます。",
+            "スペースを解放すれば、どんなにフィットしないし、そして加えられます。何も落としません。",
+            "在庫がいっぱいになると、通知は「在庫がいっぱいです。 N項目は保留され、スペースが空きがあれば追加されます」と読みます。 <t>60</t> 秒数。",
+            "参加後、約<t>10</t>秒間は何も追加されません。画面が開いているか、死んだので、その時点で何も追加できない場合は、「N項目が保留され、後で在庫に追加されます」という通知が読み込まれます。",
+            "胸やクラフトテーブルなどのコンテナが開いている間に、何も追加されません。閉じると再開します。あなた自身の在庫画面はカウントされません。",
+            "デッドモードやスペクターモードでは、何も追加されません。",
+            "末尾のアイテムはあなたに保存されます。死、ログアウト、寸法変更はそれらを失いません、そして何の制限はありません。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "チェック・収集"
+        },
+        {
+          "type": "list",
+          "items": [
+            "[[requiem/lich_archive]]の右下にある「Pending:N」は、まだいくつものアイテムが追加されていないかを示しています。",
+            "<t>/kuvalich inbox</t>をタイプし、すぐに収集します。 アイテムがいくつ追加され、どれくらいの期間が終了しているかを報告します。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.oullDropChance>0"
+          ],
+          "title": "OullはPendingを通過しません",
+          "text": "失敗した実行から得られる Oull は、在庫に直進し、足元がいっぱいであればドロップします。"
+        }
+      ]
+    },
+    {
+      "id": "requiem_items",
+      "title": "レクイエム関連アイテム",
+      "icon": "kuvalich:requiem_ultimatum",
+      "summary": "宝石、リドル、ウリタム、リラクア",
+      "items": [
+        "kuvalich:requiem_gem",
+        "kuvalich:requiem_riddle",
+        "kuvalich:requiem_ultimatum",
+        "kuvalich:lich_reliquary"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "解読と狩りに使うアイテムは4つです。ブロックのクラフトに使う宝石、正解を示す謎、そして自分のリッチを呼び出すアルティメイタムと、 [[enemies/kuva_master|リッチ]] あなた、そしてあなたが成功した狩りからだけ得る残業。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:requiem_gem",
+            "kuvalich:requiem_riddle",
+            "kuvalich:requiem_ultimatum",
+            "kuvalich:lich_reliquary"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:requiem_gem}"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "text": "実行する{lang:entity.kuvalich.kuva_slave}sからドロップします。, のベースチャンスで <t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t> と <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t> 実行時に、あなたの主手兵器に<t>Looting</t>のレベルあたり."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "text": "{lang:entity.kuvalich.kuva_slave}年代から、あなたは自分自身を殺します。, のベースチャンスで <t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t> プラス <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t> レベル<t>Looting</t> あなたのメインハンド武器に."
+        },
+        {
+          "type": "table",
+          "header": [
+            "クラフト",
+            "宝石",
+            "のために使用される"
+          ],
+          "widths": [
+            3,
+            2,
+            4
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:requiem_gate}",
+              "5",
+              "回答を設定する"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "5",
+              "[[weapons/requiem_recast|カードとMODを3枚から1枚に合成]]"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "4",
+              "[[weapons/requiem_evolve|武器アップグレードステーション]]"
+            ],
+            [
+              "{item:kuvalich:forma}",
+              "2 は 3 を作ります",
+              "[[weapons/forma|転がりない-Kuva 武器の統計]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:requiem_riddle}"
+        },
+        {
+          "type": "p",
+          "text": "右クリックしてチャットでこのラウンドを伝えます <hl>正しい順に並べた3枚のカード</hl>. 各使用は消費します 1."
+        },
+        {
+          "type": "list",
+          "items": [
+            "少なくとも1つの手が最初に明らかにした必要があります。 あまりにも初期に使用されて、それは消費されません。 それはまだ答えがないと言うだけで、<t>10</t>秒のクールダウンに行きます。",
+            "レシピがなく、決して落としません。クリエイティブタブでしか見つかりません。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:requiem_ultimatum}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichCommLeadTicks>0",
+          "text": "右クリックして、その怒りを待つことなく<em>your独自の</em> {lang:entity.kuvalich.kuva_master}を呼び出す。 これは、最初にcommの上に話し、約<t>{cfg:kuva_lich.lichCommLeadTicks|sec}</t>後、それはあなたの目の前に<t>5〜9</t>ブロックが表示されます。 ブロックで使用し、クリックした顔の外側にスペースを好む。 各使用は、クリエイティブを除く1を消費します。"
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.lichCommLeadTicks>0",
+          "text": "右クリックして、その怒りを待つことなく<em>your独自の</em> {lang:entity.kuvalich.kuva_master}を呼び出します。 これは、最初にcommの上に話して、目の前に<t>5〜9</t>ブロックが表示されます。 ブロックで使用し、クリックした顔の外側にスペースを好む。 各使用は、クリエイティブ以外に1を消費します。"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "もしまだLichがない場合、その方法や近傍に既にある場合、またはあなたが到達できない場合(次元では、それは、中絶的、または中帰的ではありません)、Ultimatumが使用されていないと、アクションバーが理由を教えてくれます。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "もしまだLichがない場合、その方法や近辺に既にある場合、またはあなたが到達できない場合(次元が欠落しない、または平和的)、Ultimatumが使用されていないと、アクションバーが理由を教えてくれます。"
+            },
+            "リッチの怒りを一度に満たせば、そのまま残してクールダウンしてもらってください。",
+            "使用後、Ultimatumは<t>2</t>秒のクールダウンを持っているので、スパムを解除することはできません。",
+            "目の前に立つ場所がない場合、代わりに視界の外に現れます。"
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.requiemUltimatumDropChance",
+          "text": "成功した復号化には、 <t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> ドロップするチャンス"
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.requiemUltimatumDropChance",
+          "text": "レシピがなく、決して落としません。クリエイティブタブでしか見つかりません。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "どのような回答は、ドリルではなく、あなたのリッチ自体です。 あなたのカードを設定し、最初にギアを上げて、それはどこか開いて安全です。"
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:lich_reliquary}"
+        },
+        {
+          "type": "p",
+          "text": "あらゆる成功した復号ドロップを正確に 1。以下の3つのブロックのクラフトには、それぞれ1つずつ必要です。 <em>成功のハントの前に、それらを構築することはできません</em>."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "核兵器アップグレードステーション"
+            ],
+            [
+              "{item:kuvalich:requiem_weapon_table}",
+              "武器に改造"
+            ],
+            [
+              "{item:kuvalich:requiem_warframe_table}",
+              "戦車改造を自分に合わせる"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": [
+            "mod:tacz",
+            "cfg:kuva_lich.taczGunEnhanceEnable"
+          ],
+          "text": "TACZ銃MODがインストールされているので、{item:kuvalich:requiem_evolve}年に銃を永久に増強することもできます。[[tacz/tacz_enhance]]を参照してください。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "{item:kuvalich:kuva} と {item:kuvalich:riven_sliver} は他の主要なハントの報酬です。, 参照してください。 [[start/materials]] 自分の使用のために."
+        }
+      ]
+    }
+  ]
+}
