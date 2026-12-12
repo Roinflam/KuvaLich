@@ -1,0 +1,1538 @@
+{
+  "id": "weapons",
+  "order": 40,
+  "title": "クバ武器",
+  "subtitle": "13 クバ兵器とその工作台",
+  "icon": "kuvalich:kuva_shildeg",
+  "entries": [
+    {
+      "id": "kuva_weapons",
+      "title": "クバ武器の概要",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "彼らがどこから来たのか、彼らが持っているもの、どのように成長するか",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "それぞれは、推測の別のラウンドの価値があります。"
+        },
+        {
+          "type": "p",
+          "text": "これらの 13 <hl>Kuva 兵器</hl> は {lang:entity.kuvalich.kuva_master} ボスで成功した狩りからのみ来ます。 彼らは特別なメリー兵器、テノ、それぞれ独自のパッシブであり、各ロールはランダム <t>weapon level</t> と <t>innate 要素</t> です。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:kuva_shildeg",
+            "kuvalich:paracesis",
+            "kuvalich:arca_titron",
+            "kuvalich:vitrica",
+            "kuvalich:gram_prime",
+            "kuvalich:sancti_magistar",
+            "kuvalich:prisma_veritux",
+            "kuvalich:pennant",
+            "kuvalich:guandao_prime",
+            "kuvalich:reaper_prime",
+            "kuvalich:destreza_prime",
+            "kuvalich:machete",
+            "kuvalich:caustacyst"
+          ],
+          "caption": "全13件中[[weapons/weapon_list]]件見つかります"
+        },
+        {
+          "type": "h",
+          "text": "入手方法"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "終わり オフ {lang:entity.kuvalich.kuva_larvling} と、 {lang:entity.kuvalich.kuva_master} 生まれ、解読の進行を解読する {lang:entity.kuvalich.kuva_slave}を倒すと、正解のレクイエムカードが3枚判明します。参照： [[requiem/decryption]]",
+            "カード3枚を正しい順にセットする場所は {item:kuvalich:requiem_gate}; 参照 [[requiem/requiem_gate]]",
+            "あなたの{lang:entity.kuvalich.kuva_master}をハントダウン. 完全正しいカード注文は成功としてカウントし、成功は、その手でKuvaの武器をドロップします, とともに {item:kuvalich:lich_reliquary} そして、他の報酬",
+            "武器の種類、レベル、要素はすべてラヴリングが現れたときに解決されます。 13 でん <em>等しいオッズ</em>。レベルは現在の個人レベル範囲内、属性は次の中から1つです： 7. ダウンしたラヴリングはそれらを明らかにし、あなたのリッハが生まれたら [[requiem/lich_archive|リッチのプロフィール]] それらも示します。範囲は低下の後でだけ上昇します; 見る [[weapons/weapon_level]]"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<dim>[[start/glossary|用語集]].</dim> の 背骨、復号化、および Requiem カードを拾う"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "太陽系のリッチは1体につき1つずつ、 <x>赤 - それらの赤 -</x> の武器を携えています。オペレーター、リッチを倒せばその武器はあなたのものです。実に公平ですね。各武器には追加の属性ダメージボーナスもあります。"
+        },
+        {
+          "type": "h",
+          "text": "みんなが持っている"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "攻撃 / スピード / 動き",
+              "武器ごとに異なります。武器レベルの変化"
+            ],
+            [
+              "衝突/衝突の損傷/状態",
+              "兵器ごとに固定;レベルで変化しない"
+            ],
+            [
+              "{lang:kuvalich.attr.short.damage}",
+              "事実上 100% オン 95% 武器の、それ以外の場合、 80% とりあえず 120%"
+            ],
+            [
+              "インテート要素",
+              "次のうちの1つ： 7 ランダム: {lang:kuvaweapon.type.fire}, {lang:kuvaweapon.type.poison}, {lang:kuvaweapon.type.ice}, {lang:kuvaweapon.type.electricity}, {lang:kuvaweapon.type.impact}, {lang:kuvaweapon.type.magnetic}, {lang:kuvaweapon.type.radiation}"
+            ],
+            [
+              "インテート要素の損傷",
+              "武器レベルにパーセンテージとして等しいので、40 が +40% になる。[[combat/elements]] を参照してください。"
+            ],
+            [
+              "耐久性",
+              "23333;材料と修理することはできません"
+            ],
+            [
+              "メンテナンス性",
+              "50"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "彼らがより強くなる方法"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "<em>レベルを上げます</em>: レベルが高いほど、武器が強くなります。 重複し続ける Kuva 武器は2つ融合するとレベルが上がります。参照： [[weapons/weapon_level]]",
+            "<em>Install mods</em>: ここで <t>mod</t> は、Minecraft MODではなく、統計を追加するための武器にスロットするカードです。 Kuva の武器は <g>pre-consecrated</g> になり、すぐにMOD を取ります。 見る [[weapons/weapon_table]]",
+            "<em>Swap 要素</em>: 融合は、他の武器と要素を交換することができます。 [[weapons/requiem_evolve]] を参照してください。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "他の兵器は{item:kuvalich:riven_sliver}を最初に隠す必要があります、そして{item:kuvalich:forma}でベースパネルを転がすことができます。 Kuva武器のベースパネルは固定されているので、<b>neitherはそれを何でもします</b>。"
+        },
+        {
+          "type": "h",
+          "text": "3つの作業台を順番に作る"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_recast}: から作り出す {item:kuvalich:requiem_gate}。レクイエムカード3枚またはMOD3枚を新しい1枚に交換し、余ったMODを分解することもできます。参照： [[weapons/requiem_recast]]",
+            "{item:kuvalich:requiem_evolve}:そのレシピには、Requiem Recastと{item:kuvalich:lich_reliquary}が含まれています。 それは武器をヒューズし、それらを連結し、パネルを転がします。 見る [[weapons/requiem_evolve]]",
+            "{item:kuvalich:requiem_weapon_table}:そのレシピには、Requiem Forge、Lich Reliquary、および4 {item:kuvalich:kuva}が含まれています。 modsをインストールし、削除します。 [[weapons/weapon_table]]を参照してください"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "p",
+          "text": "{lang:kuvalich.attr.short.damage} 未満の 100% 正方形にカウントします。, そう 80% 本当に意味します。 ×0.64; 見る [[combat/damage]]."
+        }
+      ]
+    },
+    {
+      "id": "weapon_list",
+      "title": "武器一覧",
+      "icon": "kuvalich:gram_prime",
+      "summary": "全13の受動とステータス",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "とりあえず 13 Kuva 武器は2種類あります。 7 <t>ヘビーデューティー</t> 握りながら、ゆっくりと揺れ、ゆっくり下ろして、 6 <t>照明</t> より柔らかく、スイングを速くし、スピードを上げます。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "武器",
+            "仕様",
+            "パッシブ効果の概要"
+          ],
+          "widths": [
+            3,
+            1,
+            5
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva_shildeg}",
+              "ヘビーデューティー",
+              "0鎧のターゲットに対するボーナスダメージ"
+            ],
+            [
+              "{item:kuvalich:paracesis}",
+              "ヘビーデューティー",
+              "重大ヒットのチャンス。ほとんどのダメージは5秒のDotになります"
+            ],
+            [
+              "{item:kuvalich:arca_titron}",
+              "ヘビーデューティー",
+              "ジャンプの危機をパワーするキルビルドチャージ"
+            ],
+            [
+              "{item:kuvalich:vitrica}",
+              "ヘビーデューティー",
+              "ヒットは、弱くなってしまうデバフを積み重ね、より多くのダメージを処理"
+            ],
+            [
+              "{item:kuvalich:gram_prime}",
+              "ヘビーデューティー",
+              "近くの生き物に衝突する攻撃"
+            ],
+            [
+              "{item:kuvalich:sancti_magistar}",
+              "ヘビーデューティー",
+              "ヒット時にグループを癒す。保持中の環境のダメージが少ない"
+            ],
+            [
+              "{item:kuvalich:prisma_veritux}",
+              "ヘビーデューティー",
+              "0 腕のターゲットに対するボーナスの損傷; 長い範囲"
+            ],
+            [
+              "{item:kuvalich:pennant}",
+              "照明",
+              "重いヒットのチャンス; 周りのすべてを破棄する右クリックダッシュを請求"
+            ],
+            [
+              "{item:kuvalich:guandao_prime}",
+              "照明",
+              "攻撃速度を上げ、DOTTを追加"
+            ],
+            [
+              "{item:kuvalich:reaper_prime}",
+              "照明",
+              "ヒット時にLifesteal; 右クリックダッシュを請求"
+            ],
+            [
+              "{item:kuvalich:destreza_prime}",
+              "照明",
+              "すべてのスイングは、最初に余分なヒットを上陸させます"
+            ],
+            [
+              "{item:kuvalich:machete}",
+              "照明",
+              "動物とモンスターが1〜3をドロップ"
+            ],
+            [
+              "{item:kuvalich:caustacyst}",
+              "照明",
+              "毒素の要素を持つフルバイラル。他の要素は実際に損傷を失います"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "{item:kuvalich:kuva_shildeg}、{item:kuvalich:arca_titron}、{item:kuvalich:sancti_magistar}、{item:kuvalich:prisma_veritux}、<t>の遮蔽シールド</t>。 上げられたシールドをノックアウトすると、軸が引き起こします。"
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "片方を選ぶ",
+          "text": "単一の武器は、すべてではありません。 群衆のために、{item:kuvalich:gram_prime}または{item:kuvalich:pennant}の有料スキルを使用しています。 高健康目標、{item:kuvalich:guandao_prime}および{item:kuvalich:pennant}。 持続のために、{item:kuvalich:sancti_magistar}または{item:kuvalich:reaper_prime}を服用し、農業のために、{item:kuvalich:machete}。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Ordisはプライム名を視覚的に知っています。レコードでは、プライムの名前の歯車は、既存のアイテムのOrokin-eraバージョンで、通常はより良い統計と金トリムです。"
+        },
+        {
+          "type": "h",
+          "text": "攻撃、スピード、動き"
+        },
+        {
+          "type": "p",
+          "text": "表は、正確に<t>benchmark level</t>、レベル{cfg:kuva_lich.benchmarkLevel}、およびより高いレベルで各武器を示しています。 [[weapons/weapon_level]]を参照してください。 動きは、あなたのベース速度の割合です。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "武器",
+            "攻撃",
+            "スピード",
+            "移動"
+          ],
+          "widths": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva_shildeg}",
+              "{cfg:kuva_weapon.attackDamageKuvaShildeg}",
+              "{cfg:kuva_weapon.attackSpeedKuvaShildeg}",
+              "{cfg:kuva_weapon.movementSpeedKuvaShildeg|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:paracesis}",
+              "{cfg:kuva_weapon.attackDamageParacesis}",
+              "{cfg:kuva_weapon.attackSpeedParacesis}",
+              "{cfg:kuva_weapon.movementSpeedParacesis|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:arca_titron}",
+              "{cfg:kuva_weapon.attackDamageArcaTitron}",
+              "{cfg:kuva_weapon.attackSpeedArcaTitron}",
+              "{cfg:kuva_weapon.movementSpeedArcaTitron|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:vitrica}",
+              "{cfg:kuva_weapon.attackDamageVitrica}",
+              "{cfg:kuva_weapon.attackSpeedVitrica}",
+              "{cfg:kuva_weapon.movementSpeedVitrica|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:gram_prime}",
+              "{cfg:kuva_weapon.attackDamageGramPrime}",
+              "{cfg:kuva_weapon.attackSpeedGramPrime}",
+              "{cfg:kuva_weapon.movementSpeedGramPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:sancti_magistar}",
+              "{cfg:kuva_weapon.attackDamageSanctiMagistar}",
+              "{cfg:kuva_weapon.attackSpeedSanctiMagistar}",
+              "{cfg:kuva_weapon.movementSpeedSanctiMagistar|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:prisma_veritux}",
+              "{cfg:kuva_weapon.attackDamagePrismaVeritux}",
+              "{cfg:kuva_weapon.attackSpeedPrismaVeritux}",
+              "{cfg:kuva_weapon.movementSpeedPrismaVeritux|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:pennant}",
+              "{cfg:kuva_weapon.attackDamagePennant}",
+              "{cfg:kuva_weapon.attackSpeedPennant}",
+              "{cfg:kuva_weapon.movementSpeedPennant|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:guandao_prime}",
+              "{cfg:kuva_weapon.attackDamageGuandaoPrime}",
+              "{cfg:kuva_weapon.attackSpeedGuandaoPrime}",
+              "{cfg:kuva_weapon.movementSpeedGuandaoPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:reaper_prime}",
+              "{cfg:kuva_weapon.attackDamageReaperPrime}",
+              "{cfg:kuva_weapon.attackSpeedReaperPrime}",
+              "{cfg:kuva_weapon.movementSpeedReaperPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:destreza_prime}",
+              "{cfg:kuva_weapon.attackDamageDestrezaPrime}",
+              "{cfg:kuva_weapon.attackSpeedDestrezaPrime}",
+              "{cfg:kuva_weapon.movementSpeedDestrezaPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:machete}",
+              "{cfg:kuva_weapon.attackDamageMachete}",
+              "{cfg:kuva_weapon.attackSpeedMachete}",
+              "{cfg:kuva_weapon.movementSpeedMachete|mul:10|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:caustacyst}",
+              "{cfg:kuva_weapon.attackDamageCaustacyst}",
+              "{cfg:kuva_weapon.attackSpeedCaustacyst}",
+              "{cfg:kuva_weapon.movementSpeedCaustacyst|sign|pct}"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "信用とステータス"
+        },
+        {
+          "type": "p",
+          "text": "この3項目は武器自体が持つ能力で、 <em>レベルを変更しない</em>; [[start/glossary|MOD]] 武器の土台である、武器の土台にパーセンテージを追加します。 Tenno; 後で追加するすべてのボーナスは、それらの上に構築されます。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeProbability}",
+              "重要なヒットを上陸させるチャンス; 見る [[combat/crit]]"
+            ],
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeMultiplier}",
+              "クリットが物理的なダメージをどれだけ増大させるか"
+            ],
+            [
+              "{lang:kuvalich.attr.short.triggerChance}",
+              "要素効果をトリガーするヒットのチャンス; 見る [[combat/element_status]]"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "武器",
+            "{lang:kuvalich.attr.short.criticalStrikeProbability}",
+            "{lang:kuvalich.attr.short.criticalStrikeMultiplier}",
+            "{lang:kuvalich.attr.short.triggerChance}"
+          ],
+          "widths": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva_shildeg}",
+              "31%",
+              "2.7×",
+              "27%"
+            ],
+            [
+              "{item:kuvalich:paracesis}",
+              "31%",
+              "2.6×",
+              "22%"
+            ],
+            [
+              "{item:kuvalich:arca_titron}",
+              "24%",
+              "2.0×",
+              "38%"
+            ],
+            [
+              "{item:kuvalich:vitrica}",
+              "23%",
+              "2.3×",
+              "33%"
+            ],
+            [
+              "{item:kuvalich:gram_prime}",
+              "32%",
+              "2.6×",
+              "32%"
+            ],
+            [
+              "{item:kuvalich:sancti_magistar}",
+              "30%",
+              "2.0×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:prisma_veritux}",
+              "30%",
+              "2.0×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:pennant}",
+              "32%",
+              "2.4×",
+              "10%"
+            ],
+            [
+              "{item:kuvalich:guandao_prime}",
+              "32%",
+              "2.4×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:reaper_prime}",
+              "35%",
+              "2.5×",
+              "25%"
+            ],
+            [
+              "{item:kuvalich:destreza_prime}",
+              "32%",
+              "3.0×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:machete}",
+              "10%",
+              "1.5×",
+              "15%"
+            ],
+            [
+              "{item:kuvalich:caustacyst}",
+              "9%",
+              "2.0×",
+              "37%"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "すべての武器の完全受動番号は[[weapons/heavy_weapons]]と[[weapons/light_weapons]]です。"
+        }
+      ]
+    },
+    {
+      "id": "weapon_level",
+      "title": "武器レベルと上限",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "レベルによる性能の変化と上げ方",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Kuvaの兵器がほぼ完全にその<hl>weapon Level</hl>にどれだけ強くなるか、そしてすべての人がそれを持っています。 レベルは、ツールチップの名前の右下にある「{lang:kuvaweapon.type}要素レベル」ラインの最後に数字です。"
+        },
+        {
+          "type": "h",
+          "text": "レベルが価値あるもの"
+        },
+        {
+          "type": "p",
+          "text": "<t>benchmark Level</t> {cfg:kuva_lich.benchmarkLevel}は、分岐ラインです。 上記の各レベルは、攻撃ダメージなどのステータスに{cfg:kuva_weapon.attributeMultiplier|pctv}値を追加し、各レベルは同じ量を奪います。"
+        },
+        {
+          "type": "formula",
+          "text": "レベル係数L = (武器レベル- {cfg:kuva_lich.benchmarkLevel})÷ 100×{cfg:kuva_weapon.attributeMultiplier}"
+        },
+        {
+          "type": "table",
+          "header": [
+            "統計情報",
+            "スケールの仕組み"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "攻撃ダメージ",
+              "×(1+L); {item:kuvalich:guandao_prime} は半分、× (1+L/2) だけ得ます"
+            ],
+            [
+              "攻撃速度",
+              "ほとんどの ×(1+L/2); {item:kuvalich:caustacyst}、{item:kuvalich:destreza_prime}、{item:kuvalich:guandao_prime}、{item:kuvalich:prisma_veritux} の使用 ×(1+L)"
+            ],
+            [
+              "活動内容",
+              "重い武器は、レベルが上昇すると遅くなりますが、スピードを上げることはありません。 軽兵器はあなたをスピードアップしますが、あなたを遅くしないでください"
+            ],
+            [
+              "パッシブ",
+              "ほとんどのマルチプライヤー、半径および持続期間は(1 + L)またはその一部によって多岐にわたります。 [[weapons/heavy_weapons]]と[[weapons/light_weapons]]を参照してください。"
+            ],
+            [
+              "インテート要素の損傷",
+              "ベンチマークに関係なく、武器レベルに相当する; 見る [[combat/elements]]"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "レベル {cfg:kuva_lich.benchmarkLevel} の下、L は負なので、攻撃、スピード、パッシブはすべて割引され、「ダメージ×1.25」がダメージを軽減できるというパッシブはダメージを減らすことができます。レベルが低いと、悪くなる。あなたの主要な武器を選ぶ前にレベルをチェックしてください。"
+        },
+        {
+          "type": "h",
+          "text": "レベルカラー"
+        },
+        {
+          "type": "table",
+          "header": [
+            "色",
+            "武器レベル"
+          ],
+          "widths": [
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "<c:8A93A3>グレー・弱</c>",
+              "以下 {cfg:kuva_lich.benchmarkLevel|mul:0.77777|round:1}"
+            ],
+            [
+              "<c:6FD8E8>シアン・ベンチマーク付近</c>",
+              "以下 {cfg:kuva_lich.benchmarkLevel}"
+            ],
+            [
+              "<c:C896F0>Purple · に par</c>",
+              "以下 {cfg:kuva_lich.benchmarkLevel|mul:1.22222|round:1}"
+            ],
+            [
+              "<c:FFC861>ゴールド・強</c>",
+              "以下 {cfg:kuva_lich.benchmarkLevel|mul:1.33333|round:1}"
+            ],
+            [
+              "<c:FF6A3D>オレンジレッド・トップ</c>",
+              "より高く、"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "あなたのレベル範囲"
+        },
+        {
+          "type": "p",
+          "text": "あなたのリッヒドロップの武器は、あなたの個人的な<t>floorと天井</t>の間に転がり、ラヴリングが現れ、ダウンされたラヴリングがそれを示しています。 範囲は、あなたのキャラクターに属し、死を生き延ばします。 新しい文字は<t>{cfg:kuva_lich.baseMinimumLevel}-{cfg:kuva_lich.baseMaximumLevel}</t>から始まります。"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "あなたの{lang:entity.kuvalich.kuva_master}で成功したハントの後、ドロップのレベルがあなたの<em>current</em>の範囲から最初に転がります",
+            "それから{cfg:kuva_lich.minimumLevelCapIncrease}-{cfg:kuva_lich.maximumLevelCapIncrease}からの番号は床<em>and</em>の天井に一度に転がり、加えられます;チャットは新しい価値を告げます",
+            "床は{cfg:kuva_lich.minimumLevel}年および{cfg:kuva_lich.maximumLevel}の天井で止まります; 一度はそれらをもはや上がりません"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "なので、最初の成功したハントはレベルの間に武器をドロップします <t>{cfg:kuva_lich.baseMinimumLevel}</t> とりあえず <t>{cfg:kuva_lich.baseMaximumLevel}</t>。その後は下限と上限が同じ量だけ上がるので、範囲全体が上に移動します。片方が上限に達すると、もう片方だけが上がり続けます。"
+        },
+        {
+          "type": "p",
+          "text": "[[weapons/requiem_evolve|融合]]年は、{cfg:kuva_lich.maximumLevel}年を過ぎた兵器を、最大{cfg:kuva_lich.upgradeLimit}年まで服用するだけです。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "p",
+          "text": "クリエイティブ・インベントリのKuva兵器は、現在の個人範囲ではなく、新しいキャラクターの開始範囲からレベルを転がします。"
+        }
+      ]
+    },
+    {
+      "id": "requiem_recast",
+      "title": "レクイエム再鋳造台",
+      "icon": "kuvalich:requiem_recast",
+      "summary": "3-in-1 取引; エンドウに改造を破る",
+      "items": [
+        "kuvalich:requiem_recast"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "この作業台での交換には確認画面がありません。3枚目を入れた瞬間に3枚とも消費されます。よく確認してから入れましょう。 Tenno. . の {item:kuvalich:requiem_recast} は3つの作業台のうち最初に作るものです。レクイエムカード3枚または [[start/glossary|MOD]] 新しいもののために、スペア・モッズを下に分割し、 {item:kuvalich:endo}."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Endo は mods をアップグレードするための材料です。 [[modules/module_level]] を参照してください。"
+        },
+        {
+          "type": "p",
+          "text": "あります 3 底の入力スロットおよび 1 が上部の出力スロットです。3つすべてを埋めるか、MODを1枚だけ入れると、自動で結果が表示されます。ボタン操作は不要です。"
+        },
+        {
+          "type": "h",
+          "text": "カード 3-in-1"
+        },
+        {
+          "type": "p",
+          "text": "3枚のカードを交換し、着用したカードは、全耐久性で1枚のランダムな新しいカードを作り、それぞれ8種類が均等に。カードの使い方については、[[requiem/requiem_cards]]をご覧ください。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "3枚目を入れた瞬間に3枚とも消費され、出力スロットに新しいカードが現れます。"
+        },
+        {
+          "type": "h",
+          "text": "MOD 3サインイン1"
+        },
+        {
+          "type": "p",
+          "text": "3 mods は作ります 1 <t>未回収改造</t>。同じレア度の3枚なら、結果も同じレア度です。メインハンドに持って右クリックすると開封できます。こちらも3枚目を入れた瞬間にすべてが消費されます。武器用と Warframe mods は混在できません。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ブロンズ、シルバー、またはゴールドの3つの武器MOD",
+            {
+              "if": "cfg:kuva_lich.enableCrossTierRecast",
+              "text": "ブロンズ、シルバー、ゴールドの武器MODは混合することができますが、プライムとライヴははできません。 出力層は、あなたが入れた比率で転がり、したがって、2ゴールド+ 1ブロンズは、時間とブロンズ1/3の約2/3の金を与えます"
+            },
+            {
+              "if": "cfg:kuva_lich.enablePrimeModuleRecast",
+              "text": "3 武器 {item:kuvalich:item_prime_module}s"
+            },
+            {
+              "if": "cfg:kuva_lich.enableRivenModuleRecast",
+              "text": "3 武器 {item:kuvalich:item_riven_module}s"
+            },
+            {
+              "if": "cfg:kuva_lich.enableWarframeModuleRecast",
+              "text": "ブロンズ、シルバー、ゴールドのいずれかの層の3つのホイールフレームMOD。 [[warframe/warframe_module]]を参照してください。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableWarframeModuleRecast",
+                "cfg:kuva_lich.enableWarframeCrossTierRecast"
+              ],
+              "text": "ブロンズ、シルバー、ゴールドのウォーフレームのMODは混合することができますが、プライムとライヴはできません。 出力層は同じ方法で回転します"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableWarframeModuleRecast",
+                "cfg:kuva_lich.enableWarframePrimeModuleRecast"
+              ],
+              "text": "Warframe 用の {item:kuvalich:warframe_prime_module} を3枚"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableWarframeModuleRecast",
+                "cfg:kuva_lich.enableWarframeRivenModuleRecast"
+              ],
+              "text": "Warframe 用の {item:kuvalich:warframe_riven_module} を3枚"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Endo に mods を破る"
+        },
+        {
+          "type": "p",
+          "text": "でんぷん <em>シングル</em> 武器または Warframe mod と出力スロットのプレビュー {item:kuvalich:endo} 価値があります。 mod は、あなたが取るときだけ消費されます Endo アウト。あなたの心を変更した場合、MODを取り戻します。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "元データ",
+            "Endo"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "レアリティベース",
+              "ブロンズ1・シルバー2・ゴールド4・プライム/ライヴ8"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "Mod レベル",
+                "得たレベルごとの +1; 見る [[modules/module_level]]"
+              ]
+            },
+            [
+              "リベンサイクル",
+              "+1 サイクルごとに完了; 明らかにされた暴露数として 0"
+            ],
+            [
+              "暴露処分",
+              "処分 2/3/4/5は+2/+4/+8/+16を与えます;[[modules/riven_module]]を見て下さい"
+            ],
+            [
+              "総帽子",
+              "64"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "<em>any</em> の出力スロットの終了量を mod down を破ってカウントします。"
+        },
+        {
+          "type": "h",
+          "text": "クラフト加工"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_recast"
+        },
+        {
+          "type": "p",
+          "text": "{item:kuvalich:requiem_gate}年を上回る加工と、ダイヤモンドのピサックスを採掘する。"
+        }
+      ]
+    },
+    {
+      "id": "requiem_evolve",
+      "title": "レクイエム・フォージ",
+      "icon": "kuvalich:requiem_evolve",
+      "summary": "ヒューズの武器、連結、転写パネル",
+      "items": [
+        "kuvalich:requiem_evolve"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "左兵器が残っていると中央の人が消えているので、それらを交換しないでください。 {item:kuvalich:requiem_evolve} は武器強化の中心となる作業台です。2つの Kuva 武器、普通の武器を隠して改造をとり、Formaでパネルを転がすことができるので、ここに起こる。"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "右クリックして開きます。 <t>left slot</t> は、あなたが作業しているものと <t>middle slot</t> の材料を取ります",
+            "適切な組み合わせにより、結果は<t>right slot</t>に現れ、必要なボタンはありません。 Rivenのサイクリングのみが、部屋の下の<t>Cycle</t>ボタンを待ちます",
+            "正しいスロットから結果を取り出し、完了します"
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "左 + 中央",
+            "エフェクト",
+            "使用される材料"
+          ],
+          "widths": [
+            3,
+            3,
+            2
+          ],
+          "rows": [
+            [
+              "クバ武器+クバ武器",
+              "レベルを上げ、要素を交換できる融合",
+              "結果を取るとき"
+            ],
+            [
+              "単品+{item:kuvalich:riven_sliver}の解禁",
+              "修正後、mods を取ることができます",
+              "すぐに過ごした1"
+            ],
+            [
+              "非Kuva兵器+ {item:kuvalich:forma}/{item:kuvalich:shadow_forma}を連結",
+              "ベースパネルを転がす; 見る [[weapons/forma]]",
+              "すぐに過ごした1"
+            ],
+            [
+              "リベンドモッド + {item:kuvalich:kuva}",
+              "リベンの統計を転がす; 見る [[modules/riven_module]]",
+              "<w>周期を、カード</w>ごとの一度押すとき"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "最高レベル+ {item:kuvalich:endo}の下のRevealedモ",
+                "Mod のアップグレード; [[modules/module_level]] を参照してください",
+                "結果を取るとき"
+              ]
+            },
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.taczGunEnhanceEnable"
+              ],
+              "cells": [
+                "TACZ銃 + {item:kuvalich:lich_reliquary}",
+                "銃の損傷を永久に増加させる; 見る [[tacz/tacz_enhance]]",
+                "すぐに過ごした1"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "サイクルを押すと、カードがロールされると、リベンのサイクルカウントが同じ番号で上がると、リベンサイクリングが支払われます。プレビュー後のマテリアルスロットに触れると再びロールされません。画面を閉じたり、元のアウトを装備せずに取り出すと、すでに支払ったクバは返金されません。"
+        },
+        {
+          "type": "h",
+          "text": "武器融合"
+        },
+        {
+          "type": "formula",
+          "text": "新レベル＝切り捨て［2つのうち高い方のレベル × {cfg:kuva_lich.upgradeMultiplier|add:1} ]、最高 {cfg:kuva_lich.upgradeLimit}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "結果は、その武器の種類、ベースパネル、インストールされたMODを保持する<em>the左武器</em>です。",
+            "<w>中兵器の</w>にエレメントを交換",
+            "中間兵器は、すべてのMODと一緒に消えるので、[[weapons/weapon_table]]で最初に良い改造を取り除きます",
+            "2つは異なる種類でも可 Kuva 武器",
+            "結果を取らずに画面を閉じ、両方の武器が戻ってきます"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "メインの武器は必ず左に置きます。属性を変えるには、欲しい属性を持つ武器を中央に置いてください。レベルだけ上げたい場合は、2つのうち高い方を基準に計算するため、どちらのレベルが高くても構いません。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "船の記録にはバレンス・フュージョンという技術が残っています。同じ種類の Kuva 武器2つを1つに融合します。属性ボーナスは高い方の値を引き継ぎ、さらに 10%まで 60%上昇します。どちらの属性を残すかは自分で選べます。"
+        },
+        {
+          "type": "h",
+          "text": "コンセスレーション"
+        },
+        {
+          "type": "p",
+          "text": "どんなものでも <em>シングル</em> 剣、軸、弓、十字架、または左と左の類似項目 {item:kuvalich:riven_sliver} 中間に、項目は即座に任意ベース パネルを転がします;それの後でそれは商品を取ることができます。"
+        },
+        {
+          "type": "p",
+          "text": "各項目は一度だけ連結することができます。パネルが気に入らない場合は、Forma でリロールしてください。[[weapons/forma]] を参照してください。"
+        },
+        {
+          "type": "h",
+          "text": "クラフト加工"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_evolve"
+        },
+        {
+          "type": "p",
+          "text": "{item:kuvalich:requiem_recast}と{item:kuvalich:lich_reliquary}が必要ですので、最初に成功したハントが必要です。 非常に困難で、それを採掘すると、ダイヤモンドのピサックスが取り戻されます。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "p",
+          "text": "フュージョンはフラクションを低下させます。そのため、レベル×{cfg:kuva_lich.upgradeMultiplier|pct}が1未満である非常に低レベルでは、すべてのレベルが加算されませんが、要素を交換します。"
+        }
+      ]
+    },
+    {
+      "id": "weapon_table",
+      "title": "武器アーセナル",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "武器のMODをインストールして削除",
+      "items": [
+        "kuvalich:requiem_weapon_table"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "{item:kuvalich:requiem_weapon_table}は<hl>mods</hl>をインストールし、削除します。 MODは、統計を追加するための武器にスロットカードであり、すべての武器は8スロットを持っています。"
+        },
+        {
+          "type": "p",
+          "text": "Mods は、武器で旅行します。それらは保存されているので、どこにいても作業を一度インストールし、ワークベンチは何も保存しません。"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "右クリックして開くと、下部の武器スロットに<t>consecrated</t>武器を置きます。 汚染された武器のみが改造されます。 Kuva武器は事前調整され、他の武器は最初に[[weapons/requiem_evolve]]年に汚染されます",
+            "上記の8つのMODスロットが使用可能になり、すでにMODを武器に表示します",
+            "mod を空のスロットにドロップしてインストールし、それを削除するためにそれを取り出します。 <g>nothing は消費されます</g>",
+            "武器を外したり、画面を閉じたりして、そのMODであなたの在庫に戻ります。 あなたの在庫がいっぱいであれば、それはあなたの足でドロップします"
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "リクエスト",
+              "兵器改造;戦車MODは[[warframe/warframe_table]]年に行く"
+            ],
+            [
+              "Riven MOD",
+              "兵器1個のうち、[[modules/riven_module]]年を参照してください"
+            ],
+            [
+              "重複と競合",
+              "同じMODを2枚、または競合するMODを同時に装着することはできません"
+            ],
+            [
+              "シフト + クリック",
+              "Mods は、それらを受け入れる最初のスロットにジャンプします。 隠されていた武器は、武器スロットにジャンプします"
+            ],
+            [
+              "TAB",
+              "武器MODのCodexを開きます。 [[modules/module_codex]]を参照してください"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "名前が「未開封」で始まるMODはまだ開封されていません。先にメインハンドに持って右クリックしてから装着してください。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "ここでArsenalはTennoの船にロードアウトステーションから名前をとり、Warframeや武器の改造が入出ます。 Ordisは、その駅を無用に保ちます。"
+        },
+        {
+          "type": "p",
+          "text": "Mod rarity と stacking ルールは [[modules/module_overview]] にあり、[[modules/module_limits]] の mods に制限されます。"
+        },
+        {
+          "type": "h",
+          "text": "クラフト加工"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_weapon_table"
+        },
+        {
+          "type": "p",
+          "text": "加工は4 {item:kuvalich:kuva}、1 {item:kuvalich:lich_reliquary}、{item:kuvalich:requiem_evolve}を要するので、最初に成功したハントが必要です。 それを採掘すると、ダイヤモンドのピサックスが取り戻されます。"
+        }
+      ]
+    },
+    {
+      "id": "weapon_panel",
+      "title": "武器パネルの見方",
+      "icon": "kuvalich:riven_sliver",
+      "summary": "ツールチップグループと各キーが示したもの",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "パネルを最初に読むことを学びます。 <t>consecrated</t>アイテムを上回る、MODを取ることができる種類、その<hl>weaponパネル</hl>、武器の現在の統計のリストを参照してください。 Kuva武器は、あらかじめ調整されています。"
+        },
+        {
+          "type": "p",
+          "text": "Kuvaの武器パネルは、余分なトップライン「{lang:kuvaweapon.type}要素レベル」を持っています。 要素名は、その要素の色であり、レベル番号は[[weapons/weapon_level|レベルカラー]]を使用します。"
+        },
+        {
+          "type": "h",
+          "text": "mods がインストールされていない"
+        },
+        {
+          "type": "p",
+          "text": "表示される基本能力値は4つだけです。 {lang:kuvalich.attr.short.damage}, {lang:kuvalich.attr.short.criticalStrikeProbability}, {lang:kuvalich.attr.short.criticalStrikeMultiplier} とりあえず {lang:kuvalich.attr.short.triggerChance}. のために Kuva 武器、参照 [[weapons/weapon_list]]; 他の武器は、隠蔽時にそれらをロールアップします。 [[weapons/forma]]."
+        },
+        {
+          "type": "h",
+          "text": "mods を使って"
+        },
+        {
+          "type": "table",
+          "header": [
+            "グループ会社",
+            "目次"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.panel.group.panel}",
+              "mods で最終パネルを適用する; Crit Chance と Crit Damage は \"melee / ranged\" として表示されます。"
+            ],
+            [
+              "{lang:kuvalich.panel.group.stack}",
+              "各キルスタックのスタック、現在のボーナスと状態; 見る [[combat/kill_stack]]"
+            ],
+            [
+              "{lang:kuvalich.panel.group.element}",
+              "各要素のステータスシェアと総要素ダメージ; [[combat/elements]] 参照"
+            ],
+            [
+              "{lang:kuvalich.panel.group.damage} / {lang:kuvalich.panel.group.gun} / {lang:kuvalich.panel.group.rare}",
+              "他のすべての属性、デフォルトで melee 武器に隠されている firearm 属性で; 見る [[reference/weapon_attr_damage]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "cells": [
+                "{lang:kuvalich.panel.group.extra}",
+                "他のギアに改造されたボーナスは、メインハンドの武器だけのために示されているあなたのメインハンドの武器を与えます。 [[modules/multi_slot]]を参照してください。"
+              ]
+            },
+            [
+              "{lang:kuvalich.panel.group.modules}",
+              "インストールされたMODは、ヘッダの「8」で、"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<c:6FD8E8>cyan</c> の値は、現在、キルスタックによって引き起こされ、<c:FF7B7B>red</c> は負です。"
+        },
+        {
+          "type": "h",
+          "text": "鍵を握って下さい"
+        },
+        {
+          "type": "table",
+          "header": [
+            "ホールド",
+            "あなたが見るもの"
+          ],
+          "widths": [
+            1,
+            4
+          ],
+          "rows": [
+            [
+              "コメントはありません",
+              "デフォルトビュー; 値 <em>include</em> 現在のキルスタック"
+            ],
+            [
+              "SHIFT",
+              "同じレイアウトですが、<em>exclude</em> スタックを値します。デフォルトビューと比較すると、スタックがプロッピングされているかを確認します。"
+            ],
+            {
+              "if": "cfg:modules.attributeTotalCaps",
+              "cells": [
+                "CTRL",
+                "属性ソース、各MODが何を追加するかをカバーします。 ギアボーナスは、キャップによって切断された属性から、どこの属性が切断されたか。 [[modules/module_limits]]を参照してください。"
+              ]
+            },
+            {
+              "if": "!cfg:modules.attributeTotalCaps",
+              "cells": [
+                "CTRL",
+                "属性ソース、各MODが何を追加し、ギアボーナスがどこから来るかをカバー"
+              ]
+            },
+            [
+              "ALT",
+              "現在の状態：キルによる各スタックの1段階あたりのボーナス、属性の組み合わせ、状態異常確率の計算方法"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "複数のキーが保持されると、SHIFT が勝つと、CTRL で ALT が起動します。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "text": "パネルの上部にある「{lang:item.kuvalich.forma_locked}」は、この武器のベースパネルがロックされていることを意味し、[[weapons/forma]]を参照してください。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ALTビューでは、ステータスのチャンス=ベース×(1 + MOD)×(1 +スタック)、ヒット当たり500%で捕捉される; 上記は「{lang:kuvalich.panel.trigger.capped}」とマークされている",
+            "パネルの位置、幅、密度、グループが表示できる値は、クライアントの設定ですべて変更され、あなただけに影響を与えます"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forma",
+      "title": "フォーマ",
+      "icon": "kuvalich:forma",
+      "summary": "非Kuva武器のベースパネルを転がす",
+      "items": [
+        "kuvalich:forma",
+        "kuvalich:shadow_forma"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "新しいパネルは、私のリーチを超えて、純粋なチャンスであることが判明し、悪いロールは別のFormaを費やし、再び試みることを意味します。 {item:kuvalich:forma} <hl>rerollsベースパネル</hl>、武器のベースダメージ、クロットチャンス、クロットダメージ、ステータスチャンスを再び転がします。 それは<t>consecrated非Kuva武器</t>でのみ動作します。 連結は[[weapons/requiem_evolve]]で覆われています。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:forma",
+            "kuvalich:shadow_forma"
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_evolve}年オープン",
+            "左のスロットに武器を1つずつ置き、 {item:kuvalich:forma} 途中で",
+            "ワン・フォーマはすぐに費やされ、再編された武器は右に現れ、そのインストールされたMODは無接触です",
+            "気にしないと、左に戻り、再びロール"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "フォマは、武器のモッドスロットの極性を変える、オリジンシステムから来ています。 価格はゼロに低下する武器のランクなので、武器は何度もレベルアップしなければなりません。"
+        },
+        {
+          "type": "h",
+          "text": "新しいパネルが転がる方法"
+        },
+        {
+          "type": "p",
+          "text": "コンセスレーションはパネルを同じように転がします。ほぼすべてのロールはノーマルです。ジャックポットとデュドはそれぞれ1000で約1です。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "",
+            "<c:FFC861>ジャックポット</c> 0.1%",
+            "<c:8A93A3>Dud</c> -0.1%の",
+            "ノーマル・レスト"
+          ],
+          "widths": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.attr.short.damage}",
+              "150%–200%",
+              "50%–80%",
+              "80%–120%"
+            ],
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeProbability}",
+              "40%–60%",
+              "5%–10%",
+              "10%–25%"
+            ],
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeMultiplier}",
+              "3.0–4.0×",
+              "1.2–1.5×",
+              "1.8–2.5×"
+            ],
+            [
+              "{lang:kuvalich.attr.short.triggerChance}",
+              "30%–40%",
+              "5%–10%",
+              "5%–20%"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "通常品質では、60%の確率で基礎ダメージがちょうど100%になります。また、30%の確率でクリティカル率が25%～40%になります。最後にクリティカル率の高さに応じてもう一度補正が入ります。詳しくは末尾の詳細情報をご覧ください。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "100%未満のベースダメージは正方形にカウントされるため、80%パネルは64%とDud's 50%のみ25%を占めています。 [[combat/damage]]を参照してください。"
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "text": "パネル ロック"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "text": "通常のFormaですべてのリロールは{cfg:kuva_lich.formaLockChance|pctv}のチャンスを<b>permanentlyロック</b>に武器を持っています。 ロックされた武器は、そのパネルの上部に「{lang:item.kuvalich.forma_locked}」を示し、通常のFormaはもはやそれに触れることができません。"
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:shadow_forma}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Forma のように丁度使用される",
+            {
+              "if": [
+                "cfg:kuva_lich.formaLockEnabled",
+                "cfg:kuva_lich.formaLockChance>0"
+              ],
+              "text": "<em>ロック</em>を無視し、転がした後に削除します。 ロックチャンス自体をロールしません"
+            },
+            "レシピなし、落しなし。それはクリエイティブな在庫にのみ存在します"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "クラフト加工"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:forma"
+        },
+        {
+          "type": "p",
+          "text": "Crafts 3 を時折、16 にスタックします。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "table",
+          "header": [
+            "ノーマル",
+            "余分調節"
+          ],
+          "widths": [
+            1,
+            4
+          ],
+          "rows": [
+            [
+              "クリット ≥30%",
+              "衝突ダメージが2.5～3.0×となり、ダメージが80%～90%に下がります。30%以上は1%～5%に下がる確率も60%です。"
+            ],
+            [
+              "クリット ≤15%",
+              "基準ダメージ2.5〜3.0×の60%の確率で110%〜120%;基準ダメージ3.0〜3.5×約4%の確率で70%〜80%"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heavy_weapons",
+      "title": "ヘビー武器の詳細",
+      "icon": "kuvalich:arca_titron",
+      "summary": "受動者数と7重兵の数字",
+      "items": [
+        "kuvalich:kuva_shildeg",
+        "kuvalich:paracesis",
+        "kuvalich:arca_titron",
+        "kuvalich:vitrica",
+        "kuvalich:gram_prime",
+        "kuvalich:sancti_magistar",
+        "kuvalich:prisma_veritux"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "まずは以下の記法を学び、天王。7重の兵器受容体が書かれています。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "完全な充満",
+              "攻撃クールダウンバーがいっぱいになったら、スイングだけ。そうでなければ、パッシブは完全に満たされた攻撃を必要とします"
+            ],
+            [
+              "L",
+              "レベル要因、ベンチマークレベル以上の正性および下陰性; 見る [[weapons/weapon_level]]"
+            ],
+            [
+              "×(1ツイート",
+              "レベルと完全にスケール"
+            ],
+            [
+              "×(1ツイート2)",
+              "レベルスケーリングの半分だけをゲット"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:kuva_shildeg}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<t>0 armor</t>、ダメージ×1.25×(1+L)でターゲットを繰り返します。 鎧の単点はボーナスをキャンセルします。",
+            "盾を破る"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:paracesis}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "このヒットした31%のチャンス×2.6",
+            "プレイヤーに対するダメージが2倍増",
+            "命中時に与えるダメージは<w>30%</w>のみです。残りの70%に（1+L）を掛けた分が、5秒間の継続ダメージになります"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:arca_titron}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "保持中の各キルは、1チャージ、10、最大20×(1 + L)sを追加します。すべてのキルはタイマーをリフレッシュし、キルは完全な充電を必要としません",
+            "充電はバニラ <em>jump crits</em> を、ひだの乗数 ×(1 + stacks×5%×1 + L) とのみ機能します。 ベンチマークレベルでは、10 スタックは 1.5 を 2.25 に回します",
+            "これは、パネル上のCritチャンスとは別です。 地上攻撃は、充電から何も得ません",
+            "盾を破る"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:vitrica}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "各ヒットは、ターゲットにデバフをスタックします。, まで 8 スタック, 10×(1 + L) s を持続し、すべてのヒット時にリフレッシュ",
+            "各スタックはターゲットを与えます <g>−7.5%</g> 攻撃ダメージ、攻撃速度、鎧、武装力、動き速度、-60% でん 8 スタック",
+            "ダメージが解決される前に、このヒットしたお得物×1.25×(1+L/2)。デバフは適用されますので、最初のヒット特典でも"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:gram_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ターゲットの約4×(1+L/6)ブロック内の他の生き物をスプラッシュに≥75%のチャージで攻撃",
+            "攻撃ダメージ×66%×チャージ、シャープネスタイプのエンチャントメントボーナスをそれぞれ獲得",
+            "スプラッシュは、あなたのメリー攻撃としてカウントし、通常のように武器パネルを通過するので、モッド、クレット、要素はすべて適用します",
+            "<b>ザ・スプラッシュは、横</b>をピックしません。 近隣のペットや村人たちがあまりにも当たるので、PvPが許可されると他のプレイヤーをします"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:sancti_magistar}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ヒット後、<em>youと他のすべてのプレイヤーを2.5秒で15ブロック</em>以内に回復し、それぞれこのヒットしたダメージの合計が×5%×(1+2L)",
+            "<w>Lが0.5以下または</w>、1+2Lの≤ 0に低下し、誰も全く癒されないと、非常に低レベルの武器で",
+            "開催中、 <t>ソース無しで損傷</t> 減衰量を削減 50%×(1ツイート2):落下、燃える、溶岩、ドラフト、窒息、毒および枯れ効果等",
+            "盾を破る"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:prisma_veritux}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "0の装甲、損傷の×1.25× (1+L)が付いているターゲットをgainst",
+            "開催中は、ブロックリーチと攻撃がそれぞれ+1×(1+L/2)ブロックに達する",
+            "攻撃速度と動きのスケールはレベルと完全に、他の重い武器は半分だけを得ます",
+            "盾を破る"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "{item:kuvalich:paracesis} DoTは0.25秒後に始まり、すべてのゲームティックをダニで止め、ターゲットの健康をまっすぐにします。",
+            "{item:kuvalich:arca_titron}のジャンプクレットは、落下中にスイングを意味し、90%以上充電され、スプリントされていない",
+            "{item:kuvalich:vitrica}は、ターゲットがデバフのどれもを持っているときだけ、取引を打つ ×0.75"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light_weapons",
+      "title": "ライト武器の詳細",
+      "icon": "kuvalich:pennant",
+      "summary": "6つの軽兵器の受動そして数",
+      "items": [
+        "kuvalich:pennant",
+        "kuvalich:guandao_prime",
+        "kuvalich:reaper_prime",
+        "kuvalich:destreza_prime",
+        "kuvalich:machete",
+        "kuvalich:caustacyst"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "6つのライト武器パッシブは同じ表記、L、×1+L、残りを使用し、[[weapons/heavy_weapons]]年に説明しました。 記載されていない限り、パッシブは<em>十分に攻撃</em>を必要としていますので、スイングする前に攻撃クールダウンバーを埋めましょう。"
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:pennant}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "32% のチャンスがこの取引に ×2.4",
+            "<hl>Charged right-click</hl>: 少なくとも1秒間右クリックを保持し、あなたが探しているダッシュに解放します。 より速い動きはより長いダッシュを意味します",
+            "リリースでは、すべての生き物が内部に 12×(1ツイート4) 瞬時に、装甲を無視する魔法の損傷のヒットを瞬時に受けます。 <em>20% （対象の現在の体力に対する割合）</em>",
+            "攻撃としてカウントし、通常通り武器パネルを通過し、上回る32%の重ヒットをロールバックできるため、通常は20%以上を上回ります。",
+            "すべてがヒットし、その<em>missing Health</em>に基づいて5秒間健康を失うことを維持し、それが行くようにより重い成長",
+            "10秒のクールダウン。それは<b>hits友人とfoe alike</b>とあなただけをスペアリングします。他のプレイヤーは、PvPが許可したときにのみダメージを受けます"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:guandao_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "命中時に攻撃速度+11%。効果中に再度命中すると+16%になります。持続時間は5×（1+L）秒です",
+            "また、対象者の健康をまっすぐに5秒超20ダニのDOT、合計(このヒットのダメージ+ターゲットの最大健康の2.5%)×(1+L)も適用します。",
+            "攻撃ダメージは、レベルスケーリング(1 + L / 2)の半分だけになる。 攻撃速度と動きは、すべてを取得する(1 + L)"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:reaper_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ヒット時のライフステアル、このヒットダメージ×10%×(1+L)を癒す",
+            "ここに使用されるダメージは、武器パネルとMODが適用される値<em>before</em>なので、ダメージモッドを積み重ねることは治癒を上げません。",
+            "<hl>Right-click dash</hl>: 少なくとも0.25 s を右クリックし、あなたが見ているダッシュにリリースします。 あなたが保持する長い、0.5×から1.5×まで、フル1秒でダッシュがより強い",
+            "移動速度と(1+L/3)で間隔もスケールアップします。Cooldownは1.5〜4.5秒で、より強いダッシュは、ダッシュ自体はダメージを受けません。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:destreza_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "すべての攻撃で≥66%のチャージは、毎回余分なヒットを、チャンスロール無しに上陸させます",
+            "攻撃ダメージ×33.3%×チャージ、シャープネスタイプのエンチャントボーナスをカウントする追加ヒット。通常どおり武器パネルを通過する",
+            "攻撃速度と動きのスケールを十分にレベルと"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:machete}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<t>animal または Monster</t> を持たずに、各ドロップスタックをランダム ×1、×2、または ×3 で複数個増やします。",
+            "装甲、剣、ピックアックス、軸線、旋削、ホエは多岐に渡りません",
+            "{lang:entity.kuvalich.kuva_slave}と{lang:entity.kuvalich.kuva_master}の特別ドロップ、クヴァ、ライヴ・スライバー、モッドなど、個別にスプーンされず、決してマルチプライドされていない"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:caustacyst}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "とりあえず {lang:kuvaweapon.type.poison} 属性を負うと、ヒットはフルを適用します 10 スタックの {lang:kuvaweapon.type.virus}、最高の健康 <g>−50%</g>, のために 7.5×(1+L) s; 損傷は変更されません",
+            "他の要素と、このヒットは<b>×0.75×(1+L)</b>を取引し、1バイラルスタックだけを適用します",
+            "攻撃速度と動きのスケールを十分にレベルと",
+            "毒素に切り替えるには、溶融の中間スロットに毒素のKuva武器を置きます([[weapons/requiem_evolve]])。ウイルスの影響については、[[combat/element_status]]を参照してください"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "とりあえず {item:kuvalich:pennant}'フォローアップダメージは、すべてのチェックをします 0.25 s, 各ティックについて 0.46% 健康を第一に、そして最長で欠損する 2.1% 後、×(後)1ツイート",
+            "{item:kuvalich:destreza_prime}の余計なヒットの後、ターゲットのヒット免疫ウィンドウが短くなり、通常の攻撃はまだ接続します。",
+            "{item:kuvalich:machete} は、Slimes、Magma Cubes、Ghasts、Phantoms、Squid、Villagers、および Iron Golems から <b>not multiply</b> をドロップします。これは、ゲームコードで動物やモンスターとしてもカウントされます。",
+            "{item:kuvalich:machete}は、イパーやエンドアドラゴンなどの寸法を変更できない上司をスキップします"
+          ]
+        }
+      ]
+    }
+  ]
+}

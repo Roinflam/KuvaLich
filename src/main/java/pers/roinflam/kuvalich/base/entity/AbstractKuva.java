@@ -39,6 +39,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 import pers.roinflam.kuvalich.nemesis.LichTraits;
 import pers.roinflam.kuvalich.fx.FxId;
@@ -588,8 +589,11 @@ public abstract class AbstractKuva extends EntityMob implements GeoEntity {
 
         GoalSelectors.addGoal(this.targetTasks, 0, new HurtByTargetGoal(this));
         GoalSelectors.addGoal(this.targetTasks, 1, new NearestAttackableTargetGoal<>(this, EntityPlayer.class, true));
-        GoalSelectors.addGoal(this.targetTasks, 2, new NearestAttackableTargetGoal<>(this, EntityMob.class, 16, true, true,
-                entity -> !(entity instanceof EntityCreeper) && !(entity instanceof AbstractKuva)));
+        // 幼体可以还击，但不能在找玩家的间隙主动转去追路过的怪。
+        if (!(this instanceof KuvaLarvlingEntity)) {
+            GoalSelectors.addGoal(this.targetTasks, 2, new NearestAttackableTargetGoal<>(this, EntityMob.class, 16, true, true,
+                    entity -> !(entity instanceof EntityCreeper) && !(entity instanceof AbstractKuva)));
+        }
     }
 
     // ==================== 在场名单（自然生成密度限制用） ====================
@@ -621,14 +625,15 @@ public abstract class AbstractKuva extends EntityMob implements GeoEntity {
     public void setAttackTarget(EntityLivingBase target) {
         EntityLivingBase previous = getAttackTarget();
         boolean hadTarget = previous != null && previous.isEntityAlive();
-        boolean hasTarget = target != null && target.isEntityAlive();
-        this.dataManager.set(HAS_TARGET, hasTarget);
         super.setAttackTarget(target);
+        // 选敌事件可以被取消或改写，警示和动作只跟实际接受的目标走。
+        EntityLivingBase current = getAttackTarget();
+        this.dataManager.set(HAS_TARGET, current != null && current.isEntityAlive());
 
         // 登场警示：每只一辈子只发一次——第一次以 64 格内的玩家为目标时。
         // 召唤、到场演出生成的实体在生成时就 markAlerted() 了，不会再发
-        if (!this.world.isRemote && !arrivalShown && !hadTarget && target instanceof EntityPlayer
-                && target.getDistanceSq(this) <= ALERT_RANGE * ALERT_RANGE) {
+        if (!this.world.isRemote && !arrivalShown && !hadTarget && current instanceof EntityPlayer
+                && current.getDistanceSq(this) <= ALERT_RANGE * ALERT_RANGE) {
             arrivalShown = true;
             this.world.setEntityState(this, EV_ALERT);
         }

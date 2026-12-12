@@ -25,7 +25,7 @@ import pers.roinflam.kuvalich.mc112.entity.GoalSelectors;
 import pers.roinflam.kuvalich.mc112.entity.HurtByTargetGoal;
 import pers.roinflam.kuvalich.mc112.entity.RandomStrollGoal;
 import pers.roinflam.kuvalich.mc112.entity.SyncedData;
-import pers.roinflam.kuvalich.mc112.entity.TargetGoal;
+import pers.roinflam.kuvalich.mc112.entity.Goal;
 import pers.roinflam.kuvalich.mc112.entity.TargetingConditions;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.monster.EntityMob;
@@ -198,6 +198,7 @@ public class KuvaMasterEntity extends AbstractKuva {
     private static final int RETARGET_OWNER_AFTER = 200;
     /** 追主人的最远距离（格），和追踪距离加成后的 FOLLOW_RANGE 一致 */
     private static final double OWNER_HUNT_RANGE = 96.0D;
+    private static final TargetingConditions OWNER_COMBAT = TargetingConditions.forCombat().ignoreLineOfSight();
     /** 没开怜悯之击时主人离它多远以内才按主人的卡判定（格） */
     private static final double RESOLVE_RANGE = 64.0D;
     /** 离场包的 a：无主玄骸被原版自然消失截下来演的离场 */
@@ -231,6 +232,8 @@ public class KuvaMasterEntity extends AbstractKuva {
 
     /** 显形剩余 tick，0 = 不在显形。只在内存里：有主玄骸不存盘 */
     private int appearGraceTicks;
+    /** 选敌被拒绝时，至多每秒重新尝试一次。 */
+    private int ownerRetryAt;
     /** 离场剩余 tick，-1 = 没在离场 */
     private int departTicks = -1;
     /** 这一次遭遇已经按什么原因结算过；结算过的不再重复结算 */
@@ -1733,8 +1736,7 @@ public class KuvaMasterEntity extends AbstractKuva {
         }
         this.setNoAI(false);
         EntityPlayerMP owner = getOwnerPlayer();
-        if (owner != null && canHuntOwner(owner)) {
-            this.setAttackTarget(owner);
+        if (owner != null && canHuntOwner(owner) && targetOwner(owner)) {
             this.getNavigator().tryMoveToEntityLiving(owner, 1.2D);
         }
     }
@@ -1767,13 +1769,40 @@ public class KuvaMasterEntity extends AbstractKuva {
                 && this.ticksExisted - this.getRevengeTimer() <= RETARGET_OWNER_AFTER) {
             return;
         }
-        this.setAttackTarget(owner);
+        targetOwner(owner);
     }
 
-    /** 主人在同一个世界、活着、能被当成敌人（不是创造 / 旁观）、在 96 格内 */
+    private boolean targetOwner(EntityPlayerMP owner) {
+        if (this.getAttackTarget() != owner) {
+            this.setAttackTarget(owner);
+        }
+        if (this.getAttackTarget() == owner) {
+            return true;
+        }
+        this.ownerRetryAt = this.ticksExisted + 20;
+        return false;
+    }
+
+    /** 显形、追击和转回主人都要遵守同一套隐身、阵营和游戏模式判定。 */
     private boolean canHuntOwner(EntityPlayerMP owner) {
-        return owner.world == this.world && owner.isEntityAlive() && TargetingConditions.canBeSeenAsEnemy(owner)
-                && owner.getDistanceSq(this) <= OWNER_HUNT_RANGE * OWNER_HUNT_RANGE;
+        if (this.ticksExisted < this.ownerRetryAt || getMercyState() != MercyState.NONE || owner.world != this.world) {
+            return false;
+        }
+        double range = Math.min(OWNER_HUNT_RANGE, this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).getAttributeValue());
+        double distanceSq = owner.getDistanceSq(this);
+        if (range <= 0 || distanceSq > range * range || !OWNER_COMBAT.test(this, owner)) {
+            return false;
+        }
+        double visibility = TargetingConditions.visibilityPercent(owner, this);
+        if (visibility <= 0.0D) {
+            return false;
+        }
+        // 发现时按原版折算，追上以后蹲下不会立刻脱战。隐身仍按折减后的距离判定。
+        if (this.getAttackTarget() == owner && !owner.isInvisible()) {
+            return true;
+        }
+        double detection = Math.max(2.0D, range * visibility);
+        return distanceSq <= detection * detection;
     }
 
     @Override
@@ -1835,34 +1864,45 @@ public class KuvaMasterEntity extends AbstractKuva {
     }
 
     /** 追主人：主人在 96 格内、能被当成敌人就盯上他；被别人打的时候让给优先级更高的「回头砍」 */
-    private static final class OwnerHuntGoal extends TargetGoal {
+    private static final class OwnerHuntGoal extends Goal {
         private final KuvaMasterEntity lich;
-        private final TargetingConditions conditions;
+        private EntityPlayerMP owner;
 
         OwnerHuntGoal(KuvaMasterEntity lich) {
-            super(lich, false);
             this.lich = lich;
-            this.conditions = TargetingConditions.forCombat().range(OWNER_HUNT_RANGE).ignoreLineOfSight();
             this.setFlags(EnumSet.of(Flag.TARGET));
         }
 
         @Override
         public boolean canUse() {
-            EntityPlayerMP owner = lich.getOwnerPlayer();
-            if (owner == null || lich.getAttackTarget() == owner || !lich.canHuntOwner(owner)) {
-                return false;
-            }
-            if (!conditions.test(lich, owner)) {
-                return false;
-            }
-            this.targetMob = owner;
-            return true;
+            owner = lich.getOwnerPlayer();
+            return owner != null && lich.canHuntOwner(owner);
         }
 
         @Override
         public void start() {
-            this.mob.setAttackTarget(this.targetMob);
-            super.start();
+            lich.targetOwner(owner);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (!lich.canHuntOwner(owner)) {
+                return false;
+            }
+            // 只检查仍在追谁，不像原版 TargetGoal 那样把已被清掉的目标写回去。
+            if (lich.getAttackTarget() != owner) {
+                lich.ownerRetryAt = lich.ticksExisted + 20;
+                return false;
+            }
+            return true;
+        }
+
+        @Override
+        public void stop() {
+            if (lich.getAttackTarget() == owner) {
+                lich.setAttackTarget(null);
+            }
+            owner = null;
         }
     }
 }

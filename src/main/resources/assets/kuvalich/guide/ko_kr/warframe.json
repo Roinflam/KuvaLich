@@ -1,0 +1,834 @@
+{
+  "id": "warframe",
+  "order": 70,
+  "title": "워프레임",
+  "subtitle": "항상 적용되는 모드 슬롯 여덟 개와 보호막",
+  "icon": "kuvalich:requiem_warframe_table",
+  "entries": [
+    {
+      "id": "warframe_table",
+      "title": "Warframe 아르센탈",
+      "icon": "kuvalich:requiem_warframe_table",
+      "summary": "Warframe mods가 어디로 갈지: 조리법과 사용",
+      "items": [
+        "kuvalich:requiem_warframe_table"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "이 힘을 얻고 Tenno. 당신에게 부여되지 않습니다."
+        },
+        {
+          "type": "p",
+          "text": "<hl>Warframe mods</hl>는 자신, Tenno에 가서이 Arsenal을 구축하는 것은 적어도 두 가지 성공적인 사냥을 가지고 있습니다. {item:kuvalich:requiem_warframe_table}은 당신이 그들을 설치하는 곳입니다. 설치된 mods는 <g>always active</g>입니다; 당신은 아무것도 붙거나 장갑을 착용 할 필요가 없습니다."
+        },
+        {
+          "type": "p",
+          "text": "여기, \"Warframe\"은 너 자신을 의미합니다. \"Mods\"는 통계를 추가하는 카드이며, 그들은 두 가지 종류, 무기 모드 및 Warframe mods에 옵니다. [[start/glossary|용어집]]의 다른 무해한 용어를 찾으십시오."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Arsenal 이름은 Ordis에 익숙한 것입니다. 배에 Arsenal은 Warframes와 무기가 선택되고 Mods가 설치되는 곳입니다. Warframe은 Tenno에 의해 제어되는 생물 기계 전투 소송이며, 각 사람은 자신의 모습과 능력을 가지고 있습니다."
+        },
+        {
+          "type": "h",
+          "text": "그것을 만드는 방법"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_warframe_table"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>×4</t>"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "<t>×1</t>"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "<t>×1</t>, <w>전체 블록은 소모됩니다</w>; [[weapons/requiem_evolve|다른 것]] 아직 하나가 필요하다면"
+            ],
+            [
+              "{item:minecraft:obsidian}",
+              "<t>×3</t>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "초기 게임 빌드",
+          "text": "A {item:kuvalich:lich_reliquary} 당신의 자신을 사냥 할 때만 떨어뜨릴 [[enemies/kuva_master|쿠바 리치]] 성공으로 [[requiem/decryption|해독]], 이는 모든 세 가지 Requiem 카드와 그들의 순서가 오른쪽입니다. <t>1</t> 성공 당.\\n의 의 은 {item:kuvalich:requiem_evolve}, 격상 무기를 위한 작업대는 또한, 가지고 갑니다 <t>1</t> 자체 요리법에서 적어도 두 개의 Lich victories가 필요합니다."
+        },
+        {
+          "type": "p",
+          "text": "<dim>각 재료는 다음과 같습니다 : [[start/materials]].</dim>"
+        },
+        {
+          "type": "h",
+          "text": "그것을 사용하는 방법"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "오른쪽 클릭으로 두 개의 상단 행을 배치합니다 <t>8</t> 총 슬롯은, 당신의 Warframe mod 슬롯.",
+            "빈 슬롯으로 모드를 드래그, 또는 <t>Shift + left-click</t> 그것은 당신의 재고에서 그것을 허용하는 첫 번째 슬롯에 전송합니다. 만 Warframe mods 여기에 맞는.",
+            "mod <g>takes는 순간이 in</g>로 진행되며, 화면을 닫지 않고, 현재는 중지합니다.",
+            "<t>Tab</t>를 눌러 [[modules/module_codex|모드 코드크스]]의 Warframe 측면을 엽니 다.",
+            "또한 화면은 Ephemera 만 보유하는 \"{lang:kuvalich.warframe_table.ephemera_slot}\"을 가지고 [[warframe/ephemera]]을 참조하십시오."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "mod가 켜지지 않을 때"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<w>NOt는 아직</w>을 공개했습니다. 통계가 표시된 mod ???는 먼저 공개되어야하므로 메인 핸드와 오른쪽 클릭으로 유지하십시오. 공개 된 모드는 발에 떨어졌습니다.",
+            "<w>가족 당 하나의 모드만</w>. 활력, 활력 프라임 및 실행 Vitality는 하나의 가족의 버전이므로 그들 중 하나가 갈 수 있습니다.",
+            "관련 이름을 가진 형태는 Athena와 Redirection와 같은 가족을 너무 공유할 수 있습니다.",
+            "대부분의 <t>1</t> [[modules/riven_module|리벤 모드]] (모든 임의의의 통계가) 설치 될 수있는 mod.",
+            "<t>loot 드롭 multiplier</t> 을 추가하는 모드는 서로를 제외한다. 따라서 <t>ore 드롭 multiplier</t>를 추가하는 모드를 사용합니다. Riven mods는이 규칙에서 면제됩니다.",
+            "커서에 mod를 붙 잡는 동안, <b>flash red</b>와 충돌하는 mods를 설치했습니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "당신을 살고, 블록에 없습니다",
+          "text": "여덟 개의 슬롯에는 다음 규칙이 적용됩니다: <em>뚱 베어</em>. 어떤 Arsenal 당신은 당신의 자신의 형태를 보여, 그리고 그것을 열거하는 누군가가 그들의 자신의 모습을 보여줍니다.\\n죽음, 변화 차원 및 끝에서 반환 모두 <g>그들을 멸망하고, 그들은 결코 떨어뜨리지 말라</g>. Arsenal을 끊는 것은 그들을 만지지 않습니다."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "다이아몬드로",
+          "text": "당신은 <em>diamond Pickaxe 또는 better</em>가 Arsenal 백을 얻을 필요가있다. 다른 도구는 드롭없이 파괴합니다. 그것은 obsidian만큼 두 배이므로 잠시 걸립니다."
+        }
+      ]
+    },
+    {
+      "id": "ephemera",
+      "title": "이페메라",
+      "icon": "kuvalich:ephemera",
+      "summary": "Liches에서 화장품 조명 효과",
+      "items": [
+        "kuvalich:ephemera"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<hl>Ephemera</hl>는 당신을 둘러싼 빛의 층입니다. 그것은 당신의 외관만 변화하고 통계에 영향을 미칩니다. 그것은 당신이 완료한 Liches에서 옵니다, Tenno, 그리고 당신이 그것을 볼 수 있는 모두를 한 번 갖춰집니다."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.lichEphemeraChance>0",
+          "text": "어떻게 하나요"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.lichEphemeraChance>0",
+          "items": [
+            "각 새로 태어난 Lich는 <t>{cfg:kuva_lich.lichEphemeraChance|pct}</t> Ephemera를 수행 할 수있는 기회를 가지고, 출생에서 결정.",
+            {
+              "if": "cfg:kuva_lich.lichEphemeraBackfill",
+              "text": "Ephemera가 존재하기 전에 태어난 Lich는 게임에 가입 할 때 동일한 롤을 한 번 가져옵니다."
+            },
+            "Lich 나르는 것은 [[requiem/lich_archive]]에서 “Ephemera: 작풍”를 보여줍니다, 그리고 그것의 자신의 몸에 그것을 착용합니다.",
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "text": "당신이 그것을 끝내면, 당신은 당신의 [[enemies/lich_convert|전향]] 또는 밴퀴쉬 그것인지 Ephemera를 얻습니다. 그것은 [[requiem/pending_items|뚱 베어]]에 첫째로 가고 그 때 당신의 재고목록에 추가됩니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.convertEnabled",
+              "text": "완료하면 Ephemera를 얻을 수 있습니다. 그것은 [[requiem/pending_items|뚱 베어]]에 먼저 이동하고 재고에 추가됩니다."
+            },
+            "실패한 해독 또는 탈출은 Ephemera가 아닙니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "열여덟 가지 양식"
+        },
+        {
+          "type": "table",
+          "header": [
+            "의 의",
+            "위치",
+            "외관"
+          ],
+          "widths": [
+            2,
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.ephemera.name.halo}",
+              "머리 뒤에",
+              "{lang:kuvalich.ephemera.desc.halo}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.placard}",
+              "머리 뒤에",
+              "{lang:kuvalich.ephemera.desc.placard}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.torque}",
+              "머리 뒤에",
+              "{lang:kuvalich.ephemera.desc.torque}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.horn}",
+              "어깨와 팔",
+              "{lang:kuvalich.ephemera.desc.horn}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.disc}",
+              "어깨와 팔",
+              "{lang:kuvalich.ephemera.desc.disc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.crystal}",
+              "어깨와 팔",
+              "{lang:kuvalich.ephemera.desc.crystal}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.plume}",
+              "뒤로",
+              "{lang:kuvalich.ephemera.desc.plume}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.wing}",
+              "뒤로",
+              "{lang:kuvalich.ephemera.desc.wing}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.screen}",
+              "뒤로",
+              "{lang:kuvalich.ephemera.desc.screen}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.tails}",
+              "뒤로",
+              "{lang:kuvalich.ephemera.desc.tails}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.hook}",
+              "뒤로",
+              "{lang:kuvalich.ephemera.desc.hook}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.orbit}",
+              "몸의 주위에",
+              "{lang:kuvalich.ephemera.desc.orbit}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.coil}",
+              "몸의 주위에",
+              "{lang:kuvalich.ephemera.desc.coil}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.thorn}",
+              "몸의 주위에",
+              "{lang:kuvalich.ephemera.desc.thorn}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.helix}",
+              "몸의 주위에",
+              "{lang:kuvalich.ephemera.desc.helix}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.vine}",
+              "몸의 주위에",
+              "{lang:kuvalich.ephemera.desc.vine}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.surge}",
+              "맨 위로",
+              "{lang:kuvalich.ephemera.desc.surge}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.vortex}",
+              "맨 위로",
+              "{lang:kuvalich.ephemera.desc.vortex}"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "양식에 따라 모양이 달라집니다. 원소는 리치 무기의 원소를 따르며 기본 색상과 형태를 결정합니다. 같은 양식도 일곱 가지 원소에 따라 다르게 나타납니다:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:kuvaweapon.type.fire}: 불꽃의 혀, 기초에 넓게 및 상승 embers와 더불어 끝에서 지적했습니다.",
+            "{lang:kuvaweapon.type.ice}: 단단한 가장자리 결정, 더 느린 동의 및 천천히 얼음 조각을 떨어지십시오.",
+            "{lang:kuvaweapon.type.electricity}: 흔들림을 끄고 불이 켜져 불꽃을 던지는 지그 아크.",
+            "{lang:kuvaweapon.type.poison}: 하락에서 끝나는 물가 및 배경에 수영장.",
+            "{lang:kuvaweapon.type.impact}: 빛 막대 및 충격 반지는 그 맥박이 뛰고 파편을 헛간합니다.",
+            "{lang:kuvaweapon.type.magnetic}: 정밀한 입자 나선형을 가진 닫히는 분야 아크.",
+            "{lang:kuvaweapon.type.radiation}: 길이가 제각각인 가느다란 광선이 밝아졌다 흐려지고 바닥에는 육각형 무늬가 나타납니다."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "모든 스타일은 실행, 점프, 스윙 및 촬영과 함께 서와 펼쳐집니다."
+        },
+        {
+          "type": "h",
+          "text": "Equipping 및 제거"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_warframe_table}을 열고 \"{lang:kuvalich.warframe_table.ephemera_slot}\"를 찾으십시오.",
+            "Ephemera를 장착 할 수 있습니다. 슬롯은 다른 것을 허용합니다.",
+            "그것을 unequip에, 구멍에서 가지고 가십시오."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Warframe mods처럼, 슬롯은 블록보다 오히려 당신에게 속합니다. 그것은 팔러가 필요 없으며 사망 후 유지, [[warframe/warframe_table]]을 참조하십시오."
+        },
+        {
+          "type": "h",
+          "text": "외형 조정"
+        },
+        {
+          "type": "p",
+          "text": "슬롯의 Ephemera를 사용하면 색상 패널을 열려면 \"{lang:kuvalich.ephemera.tune.button}\"버튼을 클릭하십시오."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{lang:kuvalich.ephemera.tune.color}",
+              "{lang:kuvalich.ephemera.tune.primary} 및 {lang:kuvalich.ephemera.tune.secondary}, hue, 포화 및 가치 슬라이더와 함께 각 세트 또는 hex 코드로 입력"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.presets}",
+              "일곱 요소 색상 플러스 “{lang:kuvalich.ephemera.tune.preset.kuva}”. 하나를 클릭해 적용하세요"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient}",
+              "네 가지 모드. 아래 참고"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.scale}",
+              "<t>0.5×</t>에서 <t>2×</t>"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.height}",
+              "<t>-0.5</t> 으로 <t>+0.5</t>"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.reset}",
+              "Ephemera의 기본 보기 복원"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "{lang:kuvalich.ephemera.tune.gradient}",
+            "(주)"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.0}",
+              "{lang:kuvalich.ephemera.tune.gradient.0.desc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.1}",
+              "{lang:kuvalich.ephemera.tune.gradient.1.desc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.2}",
+              "{lang:kuvalich.ephemera.tune.gradient.2.desc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.3}",
+              "{lang:kuvalich.ephemera.tune.gradient.3.desc}"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Adjustments는 품목에 체재합니다",
+          "text": "조정은 Ephemera 자체에 저장됩니다. 그것을 밖으로 가지고 가서 다시 넣고, 또는 다른 사람에게 손을 잡고, 봅니다. 조정 된 Ephemera는 도구 팁에 추가 \"{lang:item.kuvalich.ephemera.tuned}\"라인을 보여줍니다."
+        },
+        {
+          "type": "h",
+          "text": "제품정보"
+        },
+        {
+          "type": "list",
+          "items": [
+            "일단 갖춰, 당신 및 선수는 주변에 그것을 볼 수 있습니다.",
+            "<t>24</t> 블록을 넘어 다른 플레이어는 감소 된 버전을 볼 수 있습니다.",
+            "처음에는 몸의 주위에 부분과 머리 위는 숨겨져있어보기를 막지 않습니다.",
+            "그것은 운동하고 보이지 않는 동안 숨겨져있다.",
+            "당신의 자신의 클라이언트 설정은 그들 모두를 보여줄 수 있습니다, 그들 모두를 감소, 자신의 표시 또는 꺼짐, 그리고 얼마나 많은 표시와 얼마나 멀리 떨어져 제한 할 수 있습니다. 이것은 단지 당신에 영향을줍니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "도구 팁"
+        },
+        {
+          "type": "list",
+          "items": [
+            "스타일 및 요소",
+            "어느 Lich에서 온. 창조적인 재고에서 가지고 가는 사람은 그런 선이 없습니다",
+            "색상: 기본 색상과 보조 색상을 정하는 두 칸",
+            "한 번 조정 한 번 추가 \"{lang:item.kuvalich.ephemera.tuned}\"라인",
+            "마지막 선으로 작풍의 묘사"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warframe_module",
+      "title": "Warframe Mods 작업 방법",
+      "icon": "kuvalich:warframe_rare_module",
+      "summary": "항상, 각 통계가 적용될 때의 값 스택이 어떻게 작용합니다",
+      "items": [
+        "kuvalich:warframe_common_module",
+        "kuvalich:warframe_uncommon_module",
+        "kuvalich:warframe_rare_module",
+        "kuvalich:warframe_prime_module"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "이 여덟 슬롯은 항상 활성화되어 있습니다. Tenno. mods 설치 [[warframe/warframe_table|Warframe 의 특징]] 은 <g>항상 활성화</g>, 당신이 싸움인지 여부, 광업 또는 여행, 심지어 빈손으로, 그리고 팔러가 필요하지 않습니다."
+        },
+        {
+          "type": "p",
+          "text": "Warframe mod의 마지막 툴팁 라인은 \"{lang:kuvaweapon.warframe_type.tooltip}\"을 읽습니다. 무기 모드는 \"{lang:kuvaweapon.item_type.tooltip}\"를 읽습니다. Neither 종류는 다른 슬롯에 적합합니다."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:warframe_common_module",
+            "kuvalich:warframe_uncommon_module",
+            "kuvalich:warframe_rare_module",
+            "kuvalich:warframe_prime_module",
+            "kuvalich:warframe_riven_module"
+          ],
+          "caption": "다섯 개의 Warframe mod 계층, 또는 rarities; 참조 [[modules/module_rarity]]"
+        },
+        {
+          "type": "h",
+          "text": "그들은 어디에서 왔는가, 그리고 여분"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.moduleWeaponRatio<100",
+              "text": "[[world/requiem_ore|레퀴엠 광석]], [[enemies/kuva_slave|쿠바 노예]] 및 [[enemies/kuva_master|쿠바 리치]] 보스의 드롭은 모든 모드를 포함 할 수 있습니다. <t>{cfg:kuva_lich.moduleWeaponRatio|mul:-1|add:100|pctv}</t>은 전쟁 모드이며 나머지는 무기 모드입니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.moduleWeaponRatio<100",
+              "text": "[[world/requiem_ore|레퀴엠 광석]], [[enemies/kuva_slave|쿠바 노예]] 및 [[enemies/kuva_master|쿠바 리치]] 보스에 의해 떨어졌다 모든 무기 mods; Warframe mods 결코 그들에서 떨어지지 않습니다."
+            },
+            {
+              "if": "cfg:kuva_lich.enableWarframeModuleRecast",
+              "text": "세 개의 예비 전단 모드를 [[weapons/requiem_recast|레퀴엠 재련대]]으로 두어 하나에 결합합니다."
+            },
+            "자체에 [[weapons/requiem_recast|레퀴엠 재련대]]에 배치 한 단일 Warframe 모드는 {item:kuvalich:endo}로 끊어졌습니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "원래 시스템의 모드는 그들이 적합 한, 규칙 Ordis 오히려 감탄에 의해 엄격히 분류됩니다. 전쟁 모드는 Warframes에서만 이동, 그리고 rifle, 샷건, melee 및 다른 무기는 무기의 자신의 종류에만 모입니다."
+        },
+        {
+          "type": "h",
+          "text": "값 스택"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "각 mod의 실제 값 = 최대 수준의 값 × 현재 레벨 ÷ <t>{cfg:kuva_lich.moduleMaxLevel}</t>. 도구 끝은 이미 조정 된 번호를 보여, 수평하게 사용 {item:kuvalich:endo}; [[modules/module_level]]를 참조하십시오."
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "mods에는 레벨이 없습니다. 그래서 모든 mod는 전체 값에서 동작합니다."
+            },
+            "여덟 모드에 있는 같은 능력치는 <em>의 의 을 얻</em>, 그리고 부정적인 값은 긍정적인 것을 취소합니다.",
+            "예외: {lang:kuvaweapon.warframe_attribute_type.fireProtection}, {lang:kuvaweapon.warframe_attribute_type.electricProtection}, {lang:kuvaweapon.warframe_attribute_type.homologousProtection}, {lang:kuvaweapon.warframe_attribute_type.fallProtection} 및 {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay} <em>multiply</em>, 및 손실 더미에서 저항은 정상에 multiplies를 겹쳐 쌓입니다."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "모드의 60% {lang:kuvaweapon.warframe_attribute_type.fireProtection} + 중첩으로 얻은 50% → 받는 피해는 40% × 50% = 20%입니다(110% 면역이 아닙니다)."
+        },
+        {
+          "type": "h",
+          "text": "바닐라 속성이 된 다섯 개의 통계"
+        },
+        {
+          "type": "p",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.health}, {lang:kuvaweapon.warframe_attribute_type.armor}, {lang:kuvaweapon.warframe_attribute_type.sprintSpeed}, {lang:kuvaweapon.warframe_attribute_type.knockbackResistance} 의 의 {lang:kuvaweapon.warframe_attribute_type.reachDistance} vanilla 속성으로 변환, 각을 새로 고침 <t>0.25</t> ₢ 킹"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Remainders는 떨어졌습니다",
+          "text": "이 다섯 가지는 <t>10%</t> 단위로 <w>내림</w>합니다. +25%는 실제로 +20%이며, +10% 미만은 효과가 없습니다. 음수도 같은 단위로 계산하며 {lang:kuvaweapon.warframe_attribute_type.health} 수치는 -90% 아래로 내려가지 않습니다."
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:kuvaweapon.warframe_attribute_type.armor}는 기갑과 기갑 강인성 당신 <em>already have</em>를 확장합니다; 다른 기갑 근원 없음과 더불어, 어떤 비율은 아직도 0입니다.",
+            "{lang:kuvaweapon.warframe_attribute_type.sprintSpeed} 실제로 운동 속도를 올리기 때문에 걷는 것은 더 빠릅니다.",
+            "{lang:kuvaweapon.warframe_attribute_type.reachDistance}은 블록에 도달 할 수있는 방법을 확장하고 공격이 도달하지 않습니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "기타 통계"
+        },
+        {
+          "type": "p",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.fireProtection}, {lang:kuvaweapon.warframe_attribute_type.electricProtection}, {lang:kuvaweapon.warframe_attribute_type.homologousProtection} 및 {lang:kuvaweapon.warframe_attribute_type.fallProtection}는 비율로 <em>health</em>에 도달하는 각 히트의 일부를 잘라. \"Homologous\"는 다른 플레이어에서 손상을 의미합니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "스트릿",
+            "(주)"
+          ],
+          "widths": [
+            2,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.shield}, {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate}, {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay}",
+              "각 초 적용; [[warframe/shield]]를 보십시오"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.responseRate}",
+              "모든 치유 × (1 + 값); -100%의 합계 또는 <b>cannot 치유를 all</b>에서 낮추십시오."
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.diggingSpeed}",
+              "광업 속도 × (1 + 값); -100%의 합계에 또는 당신이 <b>cannot 어떤 block</b>를 깰 수 없습니다"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.jumpBoost}",
+              "점프 각측정속도 × √ (1 + 값)"
+            ],
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}",
+                "동물과 몬스터는 더 많은 것을 죽일, <t>{cfg:kuva_lich.itemDropEffectMultiplier|pctv}</t> 효과"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier"
+              ],
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.oreDropMultiplier}",
+                "Ores 당신 내 드롭 더; 참조 [[world/ore_drop_multiplier]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Kill-stack 통계"
+        },
+        {
+          "type": "p",
+          "text": "그 이름은 \"살해\"라고 말한 통계는 <hl>kill stacks</hl>입니다. 당신이 죽이고, 더 큰 보너스를하고, 당신이 죽을 때 퇴색합니다. [[combat/kill_stack]]을 참조하십시오. 그들을 유지하려면, 죽이십시오."
+        },
+        {
+          "type": "list",
+          "items": [
+            "각 죽는 것은 당신을 땅, melee 또는 배열해, 당신에게 <t>+1</t> 더미가, 그것의 자신의 모자까지 가지고 있는 각 kill-stack 통계를 줍니다; 모자는 [[reference/warframe_attr_killstack]]에 있습니다.",
+            "보너스 = stack × 현재 스택 당 값.",
+            "마지막으로 <t>1</t> 스택을 잃어버린 후 <t>{cfg:kuva_lich.warframeStackDecayTicks|sec}</t>; 로깅을 삭제."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "최종 타격이 [[combat/elements|요소]]에 의해 트리거 된 경우, 불타는, Toxin 또는 슬래시 손상 시간, 또는 여분의 전기 또는 폭발 손상, 당신은 Warframe 스택을 얻을 수 없습니다.",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "text": "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}는 내구성, 슬림, ghasts, 팬텀과 같은 기어 및 도구를 다루지 않습니다. 몬스터로 계산하지 않기 때문에 보너스를받지 않습니다."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "오프핸드, 암머 슬롯 및 배블 슬롯의 항목, mods, lend <em>weapon mods</em>를 메인 핸드에 붙일 수있는 것들. 그것은 Warframe mods에서 분리 된 시스템입니다. [[modules/multi_slot]]을 참조하십시오."
+            },
+            "mod 값에 제한은 Warframe mods에 적용한다. [[modules/module_limits]]을 참조하십시오.",
+            "통계에 대한 자세한 내용은 [[reference/warframe_attr_survival]], [[reference/warframe_attr_resist]], [[reference/warframe_attr_mobility]] 및 [[reference/warframe_attr_killstack]]를 참조하십시오."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shield",
+      "title": "보호막",
+      "icon": "kuvalich:warframe_uncommon_module",
+      "summary": "노란색 - 하트 방패 : 캡, 재충전, 지연, pitfalls",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "당신의 <hl>shield</hl>는 바닐라의 <t>yellow hearts</t> (흡입)입니다. 당신이 명중할 때, 기갑은 손상을 첫째로 감소시키고, 그 후에 노란 심장은 그것을 적시고, 단지 당신의 건강을 좌우하는 무슨입니다."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "당신의 것 [[warframe/warframe_module|워프레임 모드]] 을 얻 {lang:kuvaweapon.warframe_attribute_type.shield} 의 위 0, 당신의 노란 심장은 천천히 그들의 자신의 모자에 보충합니다. 그(것)들을 말리게 하지 마십시오, Tenno. 완전히 소모되면 재충전이 시작되기까지 세 배 더 오래 기다려야 합니다."
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!cfg:kuva_lich.shieldCapMultiplier",
+          "title": "방패 수용량 backfires",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.shield}은 노란색 심장을 전혀 제공하지 않습니다. 당신이 그것을 가지고 있지만, 황금 사과와 같은 다른 소스에서 노란색 심장은 너무 닦아 냅니다. 그들은 당신이 히트하거나 무언가를 명중 한 동안 지속됩니다."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "방패 모자"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "방패 모자 = 최대 건강 × {lang:kuvaweapon.warframe_attribute_type.shield} × {cfg:kuva_lich.shieldCapMultiplier}"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "rows": [
+            [
+              "20 건강, {lang:kuvaweapon.warframe_attribute_type.shield} +100%",
+              "모자 <t>{cfg:kuva_lich.shieldCapMultiplier|mul:20|round:2}</t> 점 = <t>{cfg:kuva_lich.shieldCapMultiplier|mul:10|round:2}</t> 노란 심장"
+            ],
+            [
+              "동일한 +100%, 40의 건강",
+              "모자 <t>{cfg:kuva_lich.shieldCapMultiplier|mul:40|round:2}</t> 점"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "최대 건강은 요인 중 하나입니다, 그래서 {lang:kuvaweapon.warframe_attribute_type.health}을 겹쳐 쌓이는 것은 당신의 방패 모자를 뿐입니다."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "재 충전 시작"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "방패는 모든 시간을 재충전하지 않습니다. 당신이 <em>take damage</em> 또는 <em>hit something</em> 후에, 그들이 시작하기 전에 기다리는 있습니다."
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "header": [
+            "의정부",
+            "결과"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "당신은 히트하거나 뭔가를 명중, 노란색 하트 왼쪽",
+              "대기 <t>10 s</t> × 지연 요인, 다음 다시 충전 시작"
+            ],
+            [
+              "노란 심장 <b>empty</b> 그 후 충돌",
+              "대기는 <b>×3</b> (기초 <t>30 s</t>)"
+            ],
+            [
+              "대기가 끝나면",
+              "각 초: 모자 × <t>1%</t> × (1 + {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate})"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "items": [
+            "{lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate} 보너스가 없으면 빈 보호막을 가득 채우는 데 <t>100초</t>가 걸리고, +100%이면 <t>50초</t>가 걸립니다.",
+            "지연 인자 = 당신의 mods에 (1 + {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay})의 제품; 부정적인 값은 대기를 단축.",
+            "버팀대는 [[combat/kill_stack]] 설명으로 방패를 너무 먹이를 줄 수 있습니다. {lang:kuvaweapon.warframe_attribute_type.shield}는 최대 <t>{cfg:kuva_lich.maxStacksShield}</t> 시간, {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate} 까지 <t>{cfg:kuva_lich.maxStacksShieldRecoveryRate}</t> 및 {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay} 까지 <t>{cfg:kuva_lich.maxStacksShieldRecoveryDelay}</t> 겹쳐 쌓입니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "title": "앉아있는 것들도 대기를 재설정",
+          "text": "보호막은 당신이 싸움을 유지하고 단지 당신이 중지 한 번 다시 온다.\\n노란색 심장이 비어지면, 당신이 걸릴 때마다 또는 착륙은 트리플 대기를 다시 시작합니다. <t>30 s</t> 기본. 그들은 건조를 실행할 때, 몇 가지 거리를 얻을하고 당신이 싸움하기 전에 다시 온다."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "기록에 따르면 Warframe 또한 보호는 건강과 재충전 전에 손상을 입지 않고 짧은 시간 후 자신의에; 완전히 depleted 경우에, 충전하기 전에 대기는 더 길다. 아무것도 dares 배수 연산자의 방패, Ordis 의 의 <x>하나씩 분해해 주마-- 나사 하나까지--</x> 의외를 용서하십시오."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "방패는 첫째로 막고 저항은 후에, 그래서 {lang:kuvaweapon.warframe_attribute_type.fireProtection} 및 같이 당신의 건강에 얻은 부분을 감소시킵니다.",
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "대기 시간은 초 단위로 내림합니다. 모드 수치에는 표시되지 않는 소수점 이하 값이 있습니다(설명에 표시된 -30%는 실제로 -30.01%). 따라서 -30%이면 대기 시간은 <t>6</t>초가 되며 7초가 아닙니다."
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "{lang:kuvaweapon.warframe_attribute_type.shield}이 있는 동안, 모자의 위 노란 심장은 enchanted 황금 사과에서 그들과 같은, 당신이 기다리지 않을 때마다 모자에 손질됩니다."
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "respawning 후에, 노란 심장은 시작에서 시작합니다 0. 죽는 타격은 보통 이미 트리플 대기를 시작, 그들은 충전하기 전에 실행해야; 죽음의 화면에 시간은 계산되지 않습니다."
+            },
+            "{lang:kuvaweapon.warframe_attribute_type.fixedShield}은 내장 모드의 아무도에 나타납니다, 여분의 사용자 정의 모드에만. 현재, 캡은 {lang:kuvaweapon.warframe_attribute_type.shield}에 근거를 둔 대신 많은 포인트가 정확히."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "예를 들어, 다른 플레이어는 mods를 붙들 수 있는 consecrated 무기를 보유하고 있습니다. 일부 요소는 아래에 나열된 노란색 심장에 대해 다르게 행동합니다. [[combat/element_status]]의 세부 사항."
+        },
+        {
+          "type": "table",
+          "header": [
+            "(주)",
+            "황색 심장에 대하여"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "<b>독성</b>",
+              "시간이 지남에 따라 달라집니다"
+            ],
+            [
+              "<b>베기</b>",
+              "시간이 지남에 따라 항상 건강이 직접 보였습니다"
+            ],
+            [
+              "<b>자성</b>",
+              "자기 상태에서, 당신은 그들을 가지고있는 동안 더 많은 손상을 가지고"
+            ],
+            [
+              "<b>폭발</b>",
+              "거래 <t>3</t> 시대만큼 대상과 그들과 함께 하나없이"
+            ],
+            [
+              "<g>전기</g>, <g>Gas</g>",
+              "그들을 가진 표적에 반 손상"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curios",
+      "title": "Baubles 슬롯",
+      "icon": "kuvalich:item_rare_module",
+      "summary": "을 설정 trinkets lend 무기 mods 에 당신의 주요 손",
+      "if": [
+        "mod:baubles",
+        "cfg:kuva_lich.enableCuriosModule",
+        "cfg:kuva_lich.curiosEffectMultiplier>0"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A <em>consecrated item</em>, mods를 보유할 수 있는 의미는 <hl>weapon mods</hl>를 Baubles 슬롯에 착용할 때 감소된 속도로 주요 무기로 분배합니다."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Warframe mods와 동일하지 않음",
+          "text": "Warframe mods는 {item:kuvalich:requiem_warframe_table}에 불과하며 배플 슬롯이 필요하지 않습니다."
+        },
+        {
+          "type": "h",
+          "text": "주문하기"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Baubles 슬롯에서 착용 할 수있는 아이템을 선택합니다. Kuva Lich mod는 자체의 트리크켓을 추가하므로 다른 mod과의 링, 목걸이 또는 유사하게 사용하십시오.",
+            "{item:kuvalich:requiem_evolve}에 {item:kuvalich:riven_sliver}에 <hl>consecrate</hl>를 가진 단 하나 품목으로 그것을, 뒀습니다.",
+            "{item:kuvalich:requiem_weapon_table}에서 무기 모드를 설치하십시오.",
+            "그것을 착용하십시오. 그 때, 당신의 주요 손이 <em>consecrated 무기</em>를 붙들 때마다, 그 통계는 아래에 공식에 의해 추가됩니다."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "트리니케에서 스테이트 = 그 무기 mods의 값 × {cfg:kuva_lich.curiosEffectMultiplier|pctv} × trinket의 자신의 {lang:kuvalich.attr.short.damage}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "각 정해진 아이템을 착용하면 각각 별도로 일했습니다.",
+            {
+              "if": "cfg:kuva_lich.curiosModuleMaxSlots<999",
+              "text": "첫 번째 <t>{cfg:kuva_lich.curiosModuleMaxSlots}</t> 배플 슬롯 수만; 나중에 슬롯의 트리클렛은하지 않습니다."
+            },
+            "{lang:kuvalich.attr.short.damage}는 동정될 때 구른 trinket는 요인 너무, 그래서 ×1.5로 150% 조사와 60%는 단지 60%를 나타냅니다. 당신이 그것을 좋아하지 않는 경우에 [[weapons/forma|포르마]]로 그것을 재기하십시오.",
+            "<w>주요가 정해진 무기가 아닌 경우, 트리클렛은 아무것도 제공하지 않습니다.</w>",
+            "당신의 주요 손 무기의 패널은 trinket 보너스를 포함합니다. <dim>The 패널은 정확하게 일치하지 않을지도 모릅니다; 실제적인 손상은 무슨 counts.</dim>입니다"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "offhand 및 armor 슬롯은 다른 속도에서 동일한 규칙을 따릅니다. [[modules/multi_slot]]을 참조하십시오."
+        }
+      ]
+    }
+  ]
+}

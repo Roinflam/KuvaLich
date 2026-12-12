@@ -1,0 +1,2160 @@
+{
+  "id": "enemies",
+  "order": 30,
+  "title": "敵",
+  "subtitle": "ラーブリンス, 背骨, リッチ: スパン, loot",
+  "icon": "kuvalich:kuva_master_spawn_egg",
+  "entries": [
+    {
+      "id": "kuva_larvling",
+      "title": "クバ・ラルブリング",
+      "icon": "kuvalich:kuva_larvling_spawn_egg",
+      "summary": "終わり、あなたのLichは生まれます",
+      "items": [
+        "kuvalich:kuva_larvling_spawn_egg"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "テンノ、それを降りて、あなたの将来のネミシスの武器が表示されます。それを終了し、リッチは目を覚ます。"
+        },
+        {
+          "type": "p",
+          "text": "とりあえず <hl>{lang:entity.kuvalich.kuva_larvling}</hl> はリッチになる前の姿です。自分のリッチがいない間、ときどき近くに出現します。将来リッチが持つ武器の種類、レベル、属性は出現時に決まり、ダウンさせると確認できます。とどめを刺すと、自分専用の {lang:entity.kuvalich.kuva_master} 生まれ、あなただけのためにそれからから来ています。"
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_larvling",
+          "height": 88
+        },
+        {
+          "type": "h",
+          "text": "それが来るとき"
+        },
+        {
+          "type": "list",
+          "items": [
+            "プレイヤーのみが来場 <em>リッチなし</em>。自分のリッチがいる間は、新たなラルブリングは出現しません",
+            "一つは、すべて来る <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> 分です。オフラインの間は時間が止まり、ログインすると再開します。同時に出現するのは1体だけです",
+            "普段は現れます <t>16-28</t> ブロックを離れ、視界のどこかに、お荷物を預けて、お荷物をお預けください。{lang:message.kuvalich.larvling.appeared}”",
+            "ピースフル、クリエイティブ、スペクター、または最初の<t>30</t>秒で行くのではなく、次元にいる間には来ません",
+            "それでも足元にいる間、以上取得すれば <t>96</t> ブロックを離れて、次元を変えて下さい、または死にます、それは分解し、別の来ます <t>2</t> 後日"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "あなたのLichが誕生する方法"
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "ノックダウン: それだけを持っています <t>70</t> 体力、より簡単に背骨。 致命的な打撃はそれを殺さない。 それは行く <w>下</w> のための <t>{cfg:kuva_lich.larvlingDownedSeconds}</t> s",
+            "ダウンさせると、将来のリッチが持つ武器とそのレベル、属性が表示されます。決着をつけると、表示された武器を同じレベル、同じ属性のまま入手できます。気に入らなければ見送って、次の個体を待ちましょう",
+            "<t>{cfg:kuva_lich.mercyReach}</t>ブロック内で取得し、それを見てください。 「{lang:kuvalich.mercy.prompt.larvling}」が表示されたら、<t>{lang:key.kuvalich.mercy}</t>キーを押します(デフォルト<t>X</t>)",
+            "実行がKuvaに分解されると、{lang:entity.kuvalich.kuva_master}が生まれて初めてあなたに話します"
+          ]
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "自分の手でそれを殺し、あなたの{lang:entity.kuvalich.kuva_master}が生まれ、それが現れたときに解決された武器を運ぶ、レベルと要素が含まれている。 殺害のブローは、まだLichがないプレーヤーから来なければならない。 ペット、別のモブまたはラバによって終了したものは何もありません。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "title": "時間内に実行する",
+          "text": "ラップリングがダウンしたら、 <b>何も傷つけることができません</b>: ガンファイアやブローは何もしないし、マーシーだけがそれを終える。もし誰もそれを内部に実行しなかったら <t>{cfg:kuva_lich.larvlingDownedSeconds}</t> 秒経つとその場で消滅します。消滅したラルブリングからは何も得られず、次の出現までは <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> その周辺にあるTais とSais は、その近くにあります。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "誰が実行できるか"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "<b>すでにLichをお持ちのプレイヤーは、Larvlingを実行できません</b>。他のプレイヤーのためにダウンさせても、その人から横取りすることにはなりません",
+            "執行者は、それがダウンする瞬間を決めます:それをダウンしたプレーヤー(ペットが所有者としてカウント)はまだリッチを持っていない場合、それは彼らのものです",
+            "それ以外の場合、それが来たプレーヤーに属します。オンライン、同じ世界で、そしてまだLichなしで。 どちらもフィットしない場合、誰もそれを実行することができず、タイマーが実行したときにそれを溶解します。",
+            "自分のリッチがいない仲間があなたのラルブリングをダウンさせると、その仲間の側にリッチが誕生します。既に自分のリッチがいる仲間なら、ダウンさせるのを手伝ってもらっても権利はあなたに残ります"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "オリジンシステムでは、クヴァ・ラヴリングが中絶を示し、一旦下がり、今後のライチの武器、ボーナス要素、エフェメラを明らかにします。 あなたはそれをあなたのネマシスを作るためにそれを慈悲することができます、または単にそれを残すことができます。"
+        },
+        {
+          "type": "h",
+          "text": "インフォメーション"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<t>70</t> 健康、<t>5</t> 攻撃、<t>2</t> 装甲、<t>0.33</t> 速度; 損傷は、背骨の公式(攻撃×難易度因子× 0.85)を使用し、背骨のように、それは平らな<t>×0.75</t> ダメージをとり、アンデッドとしてカウントします",
+            "それは何もドロップし、復号化の進行を与えません",
+            "保存されることはありません。世界が閉じられたり、下りる前にチャンクアンロードされたりすると、単に葉が残り、もう一方は<t>2</t>分後に来ます。",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "ラルブリングを一度ダウンさせると、リッチの誕生と時間切れのどちらで終わっても、次の出現まで最初から待ち直しです"
+            },
+            "スポーンエッグで出現したラルブリングも対象です。自分のリッチがいない状態でとどめを刺せば、通常どおりリッチが誕生します"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuva_slave",
+      "title": "クバのしもべ",
+      "icon": "kuvalich:kuva_slave_spawn_egg",
+      "summary": "あなたの毎日の玄関ひさし:進行、材料、MODs",
+      "items": [
+        "kuvalich:kuva_slave_spawn_egg"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "悲しみを抱き立たせます。私の場所で死ぬことは、彼らが良いことです。"
+        },
+        {
+          "type": "p",
+          "text": "リッチが終わる答えは、その背骨から一瞬に掘らなければならない。 Tenno. . の <hl>{lang:entity.kuvalich.kuva_slave}</hl> フット兵士の足元 Kuva 敵と最も会う人。あなたが降りるすべての人は、あなたの狩猟に一歩近づく {lang:entity.kuvalich.kuva_master}素材や商品が残っている場合があります。"
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_slave",
+          "height": 88
+        },
+        {
+          "type": "p",
+          "text": "<dim>「Kuva」、「Lich」や「mod」などの名称は、Warframeから来ています。 もし新しい名前が来たら、[[start/glossary|用語集]].</dim>を参照してください。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.thrallSquadEnabled",
+          "text": "いつ頃から来たか"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.thrallSquadEnabled",
+          "rows": [
+            [
+              "スタッフ",
+              "<em>alreadyがLich</em>を持っているプレーヤーだけ; 一つなし, 最初は[[enemies/kuva_larvling|クバ・ラルブリング]]オフを終了します"
+            ],
+            {
+              "if": "cfg:kuva_lich.thrallSquadResumeDelaySeconds!=0",
+              "cells": [
+                "どのくらいの頻度で",
+                "すべての<t>{cfg:kuva_lich.thrallSquadIntervalMinSeconds}-{cfg:kuva_lich.thrallSquadIntervalMaxSeconds}</t> s、<t>{cfg:kuva_lich.thrallSquadSizeMin}-{cfg:kuva_lich.thrallSquadSizeMax}</t> それぞれをつなぎます。タイマーは、あなたのLichが生まれ、ログインしたときに始まり、あなたがどこにいても、あなたは戻って来る後に少なくとも<t>{cfg:kuva_lich.thrallSquadResumeDelaySeconds}</t> sを渡すと、"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadResumeDelaySeconds==0",
+              "cells": [
+                "どのくらいの頻度で",
+                "<t>{cfg:kuva_lich.thrallSquadIntervalMinSeconds}-{cfg:kuva_lich.thrallSquadIntervalMaxSeconds}</t> s、<t>{cfg:kuva_lich.thrallSquadSizeMin}-{cfg:kuva_lich.thrallSquadSizeMax}</t> それぞれに分けられた。タイマーは、あなたのLichが生まれ、あなたがログインしたときに始まり、あなたがどこにいても、彼らは来て、あなたが戻って来るとき、それがどこに残っているかを拾う"
+              ]
+            },
+            [
+              "どこまでも",
+              "<t>16-28</t> あなたからブロック、視界から、一緒に閉じ、彼らは彼らが上陸するとすぐにあなたに充電します"
+            ],
+            [
+              "キャップ",
+              "<t>{cfg:kuva_lich.thrallSquadMaxNearby}</t> Thrallsがすでに<t>{cfg:kuva_lich.thrallSquadRadius}</t>ブロック以内に、キャップの近くで、少数の人が来ている"
+            ],
+            {
+              "if": "cfg:kuva_lich.thrallSquadMaxPerHour!=0",
+              "cells": [
+                "1時間あたり",
+                "一番多い <t>{cfg:kuva_lich.thrallSquadMaxPerHour}</t> 体のしもべが上限です。上限に達すると、最も早く出現したしもべから1時間が経つまで次の部隊は出現しません。近くにいるプレイヤーは出現のタイミングを共有し、部隊の人数は全員の上限に加算されます"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadSpawnSafeRadius!=0",
+              "cells": [
+                "近くのスプーン",
+                "どれも世界中が飛び出す<t>{cfg:kuva_lich.thrallSquadSpawnSafeRadius}</t>のブロックの中に入らず、そこには土地がなかった。"
+              ]
+            },
+            [
+              "彼らがしないとき",
+              "あなたが次元にいる間、彼らは、平和、創造的または分光器、または実行の途中で行くことはありません"
+            ],
+            [
+              "リーブ",
+              "彼らは滞在しません: 遠くまで歩いて、彼らは普通のモンスターのように消えます"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "それが戦う方法"
+        },
+        {
+          "type": "list",
+          "items": [
+            "難しいヒット: 簡単 <t>6.8</t>, ノーマル <t>13.6</t>, 硬い <t>20.4</t> ヒット数",
+            "ヒット <w>リリース</w>、あなたの後ろとヒースが背が高いと、 <t>0.8</t>",
+            "ゾンビとして再び半分; それは<t>32</t>ブロック内のあなたを見ると、それはあなたのために来る",
+            "ゆっくりと再生し、 <t>1</t> の体力を毎秒回復、または <t>0.5</t> ターゲット無し",
+            "近くの他のモンスターと戦うピック、エンターメンなどの中立的なものでさえ、クレッパーや他のクバの敵だけをスペア",
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "長い戦い、それがヒットするより硬い、見る [[enemies/battle_boost]]"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "基本能力値"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "体力",
+              "<t>100</t>"
+            ],
+            [
+              "防具",
+              "<t>4</t>"
+            ],
+            [
+              "ノックバック抵抗",
+              "<t>40%</t>"
+            ],
+            [
+              "移動速度",
+              "<t>0.35</t> <dim>(ゾンビ:0.23)</dim>"
+            ],
+            [
+              "範囲をフォロー",
+              "<t>32</t>ブロック"
+            ],
+            [
+              "サイズ",
+              "<t>1.5</t> ワイド×<t>2.9</t> 高身長"
+            ],
+            [
+              "クリーチャータイプ",
+              "<t>Undead</t>が、ゾンビのように日光で焼けない"
+            ],
+            [
+              "免疫 へ",
+              "落下ダメージ"
+            ],
+            [
+              "ビルトイン削減",
+              "<b>×0.75</b>の全てのダメージは、[[enemies/lich_resistance]]を参照してください"
+            ],
+            [
+              "名前プレート",
+              "ショーン <t>16</t> ブロック: リッチを持っていると、Lichの名前を「Thrall」で読みます。{lang:entity.kuvalich.kuva_slave}。 名前、健康棒無しちょうど"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "未だなので、モットのSmiteと「{lang:item.module.bane_of_undead}」のスタットはそれに対して機能し、ヒーリングとハーミングのポションは、他の方法で丸みを働かせます。"
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "text": "ダウン・実行"
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "items": [
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "致命的なヒットは、それを殺しません。それは代わりに<w>down</w>に行きます:動いず、攻撃し、治癒しず、その戦いは凍結します"
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "text": "致命的なヒットは、それを殺さない。それは代わりに<w>down</w>に行きます:動いず、攻撃しず、治癒しません"
+            },
+            "ノックダウンした人だけが実行できます。ダウンした人は、あなたのペットまたは召喚が所有者に属し、火災やあなたが引き起こしたラバによって完了した人だけがあなたの人です",
+            "<t>{cfg:kuva_lich.mercyReach}</t>ブロック内で取得し、それを見てください。 「{lang:kuvalich.mercy.prompt.thrall}」が現れた場合、{lang:key.kuvalich.mercy}キーを押します(デフォルト<t>X</t>。 その瞬間Xはマーシーとしてカウントし、他のバインドをトリガーしません)。 実行は約<t>2.2</t>秒",
+            "実行中は痛くならず、他ではできない。終了したら次の操作に直進できます。",
+            "他の人がダウンしたのを背負って実行することはできません。 閉じる あなただけを参照してください。 “誰かの量”",
+            "誰もそれを内部で実行しないならば <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒で何も残さず消えます。他のモブにダウンさせられた場合も、誰もマーシーを実行できず、そのまま消えます",
+            "<em>Only 実行された Thralls は復号化の進行および drops</em> を与えます"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ドロップス"
+        },
+        {
+          "type": "table",
+          "header": [
+            "ドロップ",
+            "生成確率",
+            "株式について"
+          ],
+          "widths": [
+            3,
+            4,
+            2
+          ],
+          "rows": [
+            [
+              "解読の進捗",
+              "常に表示",
+              "<t>{cfg:kuva_lich.minDecryptionProgress}-{cfg:kuva_lich.maxDecryptionProgress}</t> ポイント"
+            ],
+            {
+              "if": "cfg:kuva_lich.slaveKuvaDropChance>0",
+              "cells": [
+                "{item:kuvalich:kuva}",
+                "<t>{cfg:kuva_lich.slaveKuvaDropChance|pctv}</t>",
+                "<t>{cfg:kuva_lich.slaveKuvaMinAmount}-{cfg:kuva_lich.slaveKuvaMaxAmount}</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.slaveRivenSliverDropChance>0",
+              "cells": [
+                "{item:kuvalich:riven_sliver}",
+                "<t>{cfg:kuva_lich.slaveRivenSliverDropChance|pctv}</t>",
+                "1"
+              ]
+            },
+            [
+              "{item:kuvalich:requiem_gem}",
+              "<t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t> + <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t> ロット単位",
+              "1"
+            ],
+            {
+              "if": "cfg:kuva_lich.commonModuleDropChance>0",
+              "cells": [
+                "<c:CD7F32>Bronze</c> 改造",
+                "<t>{cfg:kuva_lich.commonModuleDropChance|pctv}</t>",
+                "1"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.uncommonModuleDropChance>0",
+              "cells": [
+                "<c:C0C0C0>シルバー</c> MOD",
+                "<t>{cfg:kuva_lich.uncommonModuleDropChance|pctv}</t>",
+                "1"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.rareModuleDropChance>0",
+              "cells": [
+                "<c:FFD700>Gold</c> 改造",
+                "<t>{cfg:kuva_lich.rareModuleDropChance|pctv}</t>",
+                "1"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "ふるまい <t>解読の進捗</t> 明らかに、一つずつ、リッハを打つ必要があるRequiemカード(参照) [[requiem/decryption]]）。3つの手掛かりがすべて判明した後は、倒しても解読は進みません",
+            {
+              "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+              "text": "<t>Decryption Progress</t> は、誰がそれを終えるのにのみではありません: 落ちるとき、<t>{cfg:kuva_lich.thrallProgressShareRange}</t> ブロック内の Lich を持つすべてのプレイヤーは同じ量を取得します。 ドロップと Lich の怒りはフィニッシャーだけに行く"
+            },
+            "Lichのないプレーヤーは復号化の進行をしません",
+            "<t>Mods</t>は、武器や自分に合うアップグレードカードです([[modules/module_overview]])。 ドロップされたMODの<t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t>は、武器MODであり、残りはWarframeMODです。",
+            "3段階のMODはまとめて1回だけ抽選するため、1体からドロップするMODは最大1枚です。参照： [[modules/module_rarity]] チアーズの",
+            "Kuva、Riven Slivers、Requiem Gemsはロールを独立して使用しています。 自分の使用のために[[start/materials]]を参照してください"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "title": "殺害の打撃を上陸させる必要があります",
+          "text": "武器、矢印、投げたアイテムは、あなたのようにすべてのカウントをカウントします。ペットによるキル、別のモブまたはラバはカウントされません。また、あなた自身の火のアスペクトや炎の矢印からでも、死に燃えません。これらのケースでは、あなたは<b>noの進行とno drops</b>を得ます。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "スロットルは、それが保持する領域全体に見られるリッチのアンダーリングです。 それらを終了すると、マスターを倒すために必要なリキエムモッドをゆっくりと明らかにします。 ここでは、復号化の進行になりました。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ダメージ式:8×難易度係数×0.85、要因が1オン簡単、ノーマルと3オンハードの2。 あなたに当たると、バニラは上をスケーリングする独自の難しさを適用し、鎧はその後来ます",
+            "ノックバックの強さ:あなたの横の速度×3の縦×2",
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "元素キルはどちらかをカウントしません。 {lang:kuvaweapon.type.fire}バーンまたは{lang:kuvaweapon.type.poison}、{lang:kuvaweapon.type.gas}、{lang:kuvaweapon.type.electricity}、{lang:kuvaweapon.type.explosion}ダメージから殺害ブローがあなたに何も与えません([[combat/elements]])"
+            },
+            "宝石だけチェック <t>Looting</t> アイテム <em>瞬間にあなたのメインの手で、それはout</em>を支払います。 フォーチュンは何もありません、そしてあなたの主要な手の弓は、ルーティング 0 としてカウントします",
+            "これらのドロップは、それが落ちた場所を直接出現するので、Warframe modsの「{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}」のスタットはそれらを後押ししません"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuva_master",
+      "title": "クバ・リッチ",
+      "icon": "kuvalich:kuva_master_spawn_egg",
+      "summary": "上司:それを満たし、勝ちがあなたに与える方法",
+      "items": [
+        "kuvalich:kuva_master_spawn_egg"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "とりあえず <hl>{lang:entity.kuvalich.kuva_master}</hl> はレクイエムの解読の先に待つボスです。各プレイヤーにつき1体だけ存在し、次の相手にとどめを刺すと誕生します： [[enemies/kuva_larvling|クバ・ラルブリング]]それからそれからあなただけのために来ます。あなたが造られた進捗と、あなたが働いたカードの注文は、すべてがクイーンのこの生き物にテストに置かれているすべてです、 Tenno; ここには偽りをしないでください。 右の推測、 Kuva 持ち運びする武器は、あなたのものです。"
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_master",
+          "height": 96
+        },
+        {
+          "type": "h",
+          "text": "叔母, ステップバイステップ"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "[[enemies/kuva_larvling|クバ・ラルブリング]]をノックダウンし、それを実行します。あなたのリッチは、ダウンされたラヴリングが明らかにした武器を運ぶ、同じレベルと要素で生まれます"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "[[enemies/kuva_larvling|クバ・ラルブリング]]自分自身を殺します。あなたのリッチは生まれ、ラヴリングが現れたときに解決された武器を運ぶ"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "Thralls を実行してビルドする [[requiem/decryption|解読の進捗]] 答えは、手がかりで明らかにします。それぞれ <t>キュー</t> は、 <t>レクイエムカード</t> が判明します。正しい順で並べた3枚のカードが、リッチを倒すための暗号になります"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "ビルドするSoulallをキル [[requiem/decryption|解読の進捗]] 答えは、手がかりで明らかにします。それぞれ <t>キュー</t> は、 <t>レクイエムカード</t> が判明します。正しい順で並べた3枚のカードが、リッチを倒すための暗号になります"
+            },
+            "推測した順にカードを3枚セットする場所： [[requiem/requiem_gate|レクイエムゲート]]、それらを保持するためになされるブロック",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "満たすために、その怒りを待って、そしてそれのためにあなたに来るか、または{item:kuvalich:requiem_ultimatum}でそれを呼び出します"
+            },
+            {
+              "if": "!cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "満たすためにその怒りを待って、それをあなたに来るために"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "体力ゲージは3本あり、1本なくなるたびにダウンします。マーシーを実行するには {lang:key.kuvalich.mercy}: は、 1st の時間はあります 1 チェックカードのスタブ 1、 2nd は 2 回の攻撃で最初の2枚を判定します。3回すべて正しく刺す必要があるのは 3rd はそれを終えます。 どの間違った stab も、それは自由で、エスケープを、と壊します [[enemies/kuva_escalation|リッチのランク]] +1"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "それを殺して下さい;答えは落ちる瞬間を点検されます。右の報酬を意味します;間違いおよびそれは[[enemies/kuva_escalation|リッチのランク]] +1と、脱出します"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "上記はレコードが呼び出すもの Kuva Lich、各々に固有のネモシス Tenno。レクイエムMODを3枚装着する必要があります。装着先： Parazon 正しい順序でそれを仕上げることは、それが良いために終わって、そしてそれ Kuva 武器を取った。"
+        },
+        {
+          "type": "h",
+          "text": "あなたを見つける方法"
+        },
+        {
+          "type": "p",
+          "text": "あなたはそれを探していない, テンノ; それはあなたを探しています. その怒りがいっぱいになると, それは後に設定します <t>{cfg:kuva_lich.lichArrivalDelayMinSeconds}~{cfg:kuva_lich.lichArrivalDelayMaxSeconds}</t>秒; その怒りのビルドは[[requiem/lich_archive]]で覆われています."
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.lichCommLeadTicks>0",
+              "text": "最初はコムの上に話して、後ほど<t>{cfg:kuva_lich.lichCommLeadTicks|sec}</t>が表示されます"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichCommLeadTicks>0",
+              "text": "最初はコムの上に話して、直後に現れます"
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "とりあえず <t>{cfg:kuva_lich.lichSpawnMinDistance}~{cfg:kuva_lich.lichSpawnMaxDistance}</t> ブロック離れた視界の外に出現し、同時に画面上部にボスバーが表示されます。名前、ランク章、体力と、判明した手掛かりに応じて点灯する3本の細いゲージが並びます。その下には適応のスタック数と [[enemies/battle_boost|戦闘中のダメージ補正]]"
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "text": "とりあえず <t>{cfg:kuva_lich.lichSpawnMinDistance}~{cfg:kuva_lich.lichSpawnMaxDistance}</t> ブロック離れた視界の外に出現し、同時に画面上部にボスバーが表示されます。名前、ランク章、体力と、判明した手掛かりに応じて点灯する3本の細いゲージが並び、その下に適応のスタック数が表示されます"
+            },
+            "それはあなただけをターゲットにし、<t>96</t>ブロック内であなたを追いかけることができます。 他の人がそれをヒットした場合、それはそれらに変わりますが、しばらくすると、それはあなたのために戻ってきます",
+            "一度にあなただけのために来る; それはポータルを使用しないし、通常のモブのように脱落しません",
+            "そのネームプレートは<t>32</t>ブロック内のショー、そして他のプレイヤーもそのリッキがそのリッキを見る",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "{item:kuvalich:requiem_ultimatum}はあなたにそれを直接呼び出します。 [[requiem/requiem_items]]を参照してください。"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichVariedTraits",
+          "text": "コムスを語る方法、そしてそれがどのように戦うか、両方ともから来ています <t>人格の人</t> それは生まれました。 jovial Lichは多くの笑い、あなたに「友人」と呼びます。 それは硬くなり、壊れやすくなり、第二にファイアーサーを育てます。 論理的なLichは風邪であり、そしてテルスであり、あなたに「支持者」と呼び、それは強く、重く装甲され、速い適応します。 個性は出生時に固定され、各Lichはそれぞれ独自の弱さ、抵抗および能力の強さをロールアップし、参照してください [[enemies/lich_traits]]."
+        },
+        {
+          "type": "p",
+          "text": "コムスを語る方法は、それが生まれていた<t>personality</t>に依存します。 いくつかはjovialです:彼らはあなたを「友人」と呼んで、失うと同時に冗談を保ちます。 他の人は風邪と論理的です:彼らはあなたに「議論」と評論を渡すかどうかを呼び出します。 性格は、それが生まれている瞬間を固定し、それが言うものだけを変えます、それがどのように強烈ではありません。",
+          "if": "!cfg:kuva_lich.lichVariedTraits"
+        },
+        {
+          "type": "h",
+          "text": "休止する時"
+        },
+        {
+          "type": "p",
+          "text": "フルレイジバーは常に一度に持ち込まないでください。 下のケースでは、条件がクリアされるとすぐに待機して設定します。 [[requiem/lich_archive]]のステータスラインは、それが待っていると言います。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "あなたは、それがでハントしない次元にある (<t>{cfg:kuva_lich.lichHuntDimensions|list}</t>)",
+            "平和な難しさ",
+            {
+              "if": "!cfg:kuva_lich.lichHuntCreative",
+              "text": "クリエイティブモードまたはスペクターモード"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "睡眠、乗馬、実行、または死んだ"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "睡眠、乗馬、または死んでいる"
+            },
+            {
+              "if": "cfg:kuva_lich.lichLoginGraceSeconds>0",
+              "text": "あなたは、より少しで記録されています <t>{cfg:kuva_lich.lichLoginGraceSeconds}</t> 秒 前"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "葉が残っているとき"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichCooldownMinutes>0",
+          "text": "すべての遭遇は、その怒りがゼロに戻り、再び来る前に少なくとも<t>{cfg:kuva_lich.lichCooldownMinutes}</t>分待っています。 これらのいずれかは、それが残されます。"
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.lichCooldownMinutes>0",
+          "text": "すべての遭遇は、その怒りをゼロに戻します。 これらは、それが残されます。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "あなたは、それから<t>{cfg:kuva_lich.lichLeashDistance}</t>ブロック以上を取得、寸法を変更またはログアウト",
+            "死ぬ",
+            {
+              "if": "cfg:kuva_lich.lichIdleDepartSeconds>0",
+              "text": "<t>{cfg:kuva_lich.lichIdleDepartSeconds}</t>秒間、誰もヒットしません"
+            },
+            "ピースフルの難しさは、",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "間違ったスタブで、フリーでエスケープを解除"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "それが殺されたとき間違ったカードの順序は、そしてそれは自由および脱出を壊します"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "マーシーの制限時間は <t>{cfg:kuva_lich.mercyDownedSeconds}</t> ダウンする秒, それはセグメントを埋め、戦いにバックアップを取得します; 後だけ <b>3 行のダウン</b> 実行されていないままにすると、エスケープが Kuva 霧, 何も残さない"
+            },
+            "どの葉が同じリッハで、それが戻ります。 あなたがそれを終わらせるときのラウンドのみ終了"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "基本能力値"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "体力",
+                "順位をつけて下さい 2, について <t>170</t> jovial Lich および <t>240</t> 論理的なもののために、Lichごとに少し変化する、参照してください [[enemies/lich_traits]]"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "体力",
+                "<t>200</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "防具",
+                "ランク 2, <t>6</t> バイアル, <t>11</t> 論理"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "防具",
+                "<t>8</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichShieldRatio>0",
+              "cells": [
+                "盾",
+                "最高の健康× <t>{cfg:kuva_lich.lichShieldRatio}</t>; ダメージは、健康の前にシールドを打つ。 後に再充電を開始します <t>{cfg:kuva_lich.lichShieldDelaySeconds}</t> s は、ヒットしないで、 <t>{cfg:kuva_lich.lichShieldRegenPercent|pctv}</t> ずつ毎秒回復します。シールドが一撃で尽きると待ち時間の倍率は <t>{cfg:kuva_lich.lichShieldBrokenDelayMultiplier}</t>. 実行とスタンドからLichが緩みを崩すたびに補充されます。シールドが保持される間、 {lang:kuvaweapon.type.magnetic} ステータスにより、ダメージがはるかに多くなります。 参照 [[combat/element_status]]"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "ノックバック抵抗",
+                "<t>50%</t> jovial、<t>80%</t> 論理"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "ノックバック抵抗",
+                "<t>65%</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "移動速度",
+                "<t>0.35</t>; jovial のものはあります <t>8%</t> より速く、論理的なもの <t>5%</t> スローアー"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "移動速度",
+                "<t>0.35</t>"
+              ]
+            },
+            [
+              "範囲をフォロー",
+              "<t>64</t> ブロック、<t>96</t> 一方、それはあなたを狩猟している"
+            ],
+            [
+              "サイズ",
+              "<t>1.75</t> ワイド × <t>3.4</t> 高身長"
+            ],
+            [
+              "クリーチャータイプ",
+              "<t>Undead</t>, のような Thralls"
+            ],
+            [
+              "免疫 へ",
+              "<b>Fire</b> と 落下, そう燃焼, 溶岩と {lang:kuvaweapon.type.fire} 要素火傷はそれを傷つけることができません"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "それが戦う方法"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "攻撃も強くなります。1回のダメージ＝攻撃力 × 難易度補正 × 0.85、攻撃とについて <t>15.6</t> jovial Lich および <t>11</t> 論理的なもののため、 <t>26.5</t> / <t>18.8</t> 吹くごと ノーマル。 \"Per blow\" で [[requiem/lich_archive]] あなた達があなたにヒットしたか正確に示します"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "より硬くヒット: 簡単 <t>11.05</t>, ノーマル <t>22.1</t>, 硬い <t>33.15</t>/ヒット"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "ヒット <w>sends あなた Fly</w> とそれを癒します: <t>20%</t> 平均強度での攻撃の、 <t>10%</t> 弱い、 <t>30%</t> 強力、 <t>45%</t> その署名として"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "ヒット <w>sends あなた Fly</w> そして、Lich <t>2.6</t>を癒します"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "それは毎秒再生します。: <t>2</t> 健康または <t>2%</t> ターゲットで欠損した健康の, 誰が大きい, と <t>1</t> または <t>1%</t> 一つなし; 再生強度は、<t>0.5-2.2</t> 年までにそれの多重性"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "それは毎秒再生します: ターゲットと, <t>2</t> または <t>2%</t> 欠損健康, 誰が大きい; なし, <t>1</t> または <t>1%</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "長い戦い、それがヒットするより硬い、見る [[enemies/battle_boost]]"
+            },
+            "ダメージは、最初の数の減少層を通過し、[[enemies/lich_resistance]] を参照してください。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "誰も見逃さない",
+          "text": "その攻撃は<w>area攻撃</w>です:すべてのスイングは、その体の<t>2.5〜4.5</t>ブロック内の他のすべての生き物に同じ損傷を扱います(アーカイブで示されているクワの強さに依存しています)。クバの敵だけがスペアリングされます。それはフォアから友人に伝えず、あなたが連れて来るすべての生活は、その範囲内であります。",
+          "if": "cfg:kuva_lich.lichVariedTraits"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "誰も見逃さない",
+          "text": "その攻撃は<w>area攻撃</w>です:すべてのスイングは、その体の<t>3</t>ブロック内の他のすべての生き物に同じ損傷を扱い、そして唯一のクバの敵はスペアリングされます。それは友人や敵に関しても、あなたが持って来るすべてがその到達の範囲内にある。",
+          "if": "!cfg:kuva_lich.lichVariedTraits"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "ダウン・実行"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "健康バーが持つ <t>3本のゲージ</t>と、それが行く <w>下</w> 体力ゲージが1本なくなるたびにダウンします。移動も攻撃もできず、追加ダメージも受けません。ボスバーが灰色になり、ダウン中はそのゲージが徐々に回復します",
+            "誰が当たるのかは関係ありません。また、あなたもノックダウンできるのを助けてくれる人もいますが、<em>のみあなたはそれ</em>を実行できますし、もう一方は誰にも近づくのは「何かの象」のみです。",
+            "<t>{cfg:kuva_lich.mercyReach}</t>ブロック内で取得し、それを見てください。 「{lang:kuvalich.mercy.prompt.lich}」が現れた場合、{lang:key.kuvalich.mercy}キーを押します(デフォルト<t>X</t>; その瞬間Xは、マーシーとしてのみカウントし、他のバインドをトリガーしません)",
+            "実行中に傷がつかず、他のことをやらない。 1st ダウン の s の t の の st の ダウン は <t>1</t> チェックカードのスタブ 1 と、 2nd のり <t>2</t> 回で最初の2枚を判定し、 3RD のり <t>3</t>; は、常に位置からチェックをスタブ 1 の順に判定し、最初の不正解で止まります",
+            "スタブが右手にある場合 1st または 2回目のマーシーではリッチが振りほどいて立ち上がり、次の体力ゲージが満タンの状態で戦闘を再開します。3回すべて正しく刺す必要があるのは 3RD はそれを終えます",
+            {
+              "if": "cfg:kuva_lich.convertEnabled",
+              "text": "3回すべて正しく刺すと、 3rd の実行は正しいです。最終瞬間にハットし、 <hl>転向</hl> または <hl>抹殺</hl> 見てみる [[enemies/lich_convert]]"
+            },
+            "あなたはそれがダウンする<t>{cfg:kuva_lich.mercyDownedSeconds}</t>秒以内に行動しない場合, セグメントの補充とそれは上で戦うために立っています; 後に <t>3</t> 行で実行されていないダウンが逃げる, 何も残さない",
+            "<t>/kill</t>のような損傷や、それをダウンすることなく、空隙に落ちる; 遭遇は無効であり、何も与えません"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyResumeFloorSeconds>0"
+          ],
+          "title": "最初のスタブの前に",
+          "text": "最初のスタブの土地の前に実行が中断された場合、それは無効であり、Lichは、少なくとも<t>{cfg:kuva_lich.mercyResumeFloorSeconds}</t>秒を残して、それがどこにいたかを、残します。最初のスタブが上陸したら、中断はスポットの結果を解決します。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "!cfg:kuva_lich.mercyResumeFloorSeconds>0"
+          ],
+          "title": "最初のスタブの前に",
+          "text": "最初のスタブランズの前に実行が中断された場合、それは無効であり、Lichはそれがどこにいたか、そのダウンされたタイマーはまだ実行されます。最初のスタブが上陸したら、中断はスポットに結果を解決します。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "title": "カメラとシェイク",
+          "text": "Lich を実行すると、すべてのスタブランズが短いヒットストップとカメラの揺れで実行し、カメラが入ると円を押します。独自のクライアント設定は、ヒットストップをオフにしたり、揺れを弱めたり、カメラの動きを減らしたり、固定角度にロックしたりすることができます。これはあなただけに影響を与えます。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "執行のルーチン"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "リッチへのマーシーでは、以下の8種類から演出がランダムに選ばれます。同じプレイヤーに同じ演出が2回続くことはありません。 1st と 2nd の実行は、彼らが取ると多くのストタブだけを再生します。, それは緩みを破り、立っています. スタブが間違っている場合, それはそのスタブ後に放涙し、外事者を投げます."
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "header": [
+            "ルーチン",
+            "移動する"
+          ],
+          "widths": [
+            2,
+            7
+          ],
+          "rows": [
+            [
+              "ヘッドオンスラスト",
+              "正面で向かい合い、3回とも胸を突く。最後の一撃は頭上に振り上げ、一拍置いてから振り下ろす。"
+            ],
+            [
+              "ネックロック",
+              "背後から腰を突く。首に腕を回して2撃目を放ち、その場で一回転。肩に手を添えて3撃目を繰り出す。"
+            ],
+            [
+              "ライジングスタブ",
+              "密着したまま、すべての攻撃を下から突き上げる最速の演出。3撃目の後、相手を蹴って後方に宙返りする。"
+            ],
+            [
+              "周りのロール",
+              "正面から2回突いた後、転がりながら背後に回り込み、肩に手を添えて3撃目を放つ。"
+            ],
+            [
+              "バックボルト",
+              "背後から腰を突き、前方に宙返りして身をかがめた相手の背に乗り、うなじに一撃。3撃目の直前に赤い光の筋となって正面に現れ、胸を突いて後方に宙返りする。"
+            ],
+            [
+              "壊れた翼",
+              "右斜め前から相手の右手首をつかみ、腕の勢いを利用して右後ろに回り、右脇腹を背後から突く。腕をひねって相手をうつ伏せにし、腰へ一撃。腰を踏み台にして右側に跳び、脇の下から3撃目を突き上げる。"
+            ],
+            [
+              "クネブレーカー",
+              "相手が起き上がって爪を振り下ろす。右側を滑り抜け、右後ろから膝の裏を突く。腰に手をついて左後ろへ側転し、背中を水平に突く。腕の下を前転して右前に出ると、刃を持つ手をつかまれる。爪を押し下げ、胸へ3撃目を放つ。"
+            ],
+            [
+              "三連撃",
+              "左斜め前から相手の左の爪をくぐり、左脇腹を突く。背に跳び乗り、蹴って後方宙返りで背後に着地し、背中に一撃。頭上を回転しながら跳び越えて右前に着地し、心臓に3撃目を放つ。"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "下のルーチンは、周りの十分な部屋を必要とし、地面がそれらを許可しないドローから残っています。 ヘッドオンスラスト、ネックロック、ライジングスタブのどこでも動作します。"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "rows": [
+            [
+              "周りのロール",
+              "背後に回り込めるよう、左右どちらかに空間が必要"
+            ],
+            [
+              "バックボルト",
+              "<t>4</t> は、上にあるヘッドルームのブロックと、その前にある<t>3</t>ブロックの範囲内で移動します。"
+            ],
+            [
+              "壊れた翼",
+              "約<t>3</t>ブロック内のオープンスペースと、それを超えるヘッドルームの<t>4</t>ブロック"
+            ],
+            [
+              "クネブレーカー",
+              "約<t>2</t>ブロック内のスペースを右と後ろに、上にある<t>4</t>ブロックのスペースで開く"
+            ],
+            [
+              "三連撃",
+              "左に約<t>2</t>ブロックのスペースをオープンし、その正面の後ろに、上にある<t>4</t>ブロック"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "title": "プレーヤーモデルMOD",
+          "text": "プレイヤーモデルを交換するMOD で、 Yes Steve Model など、実行中に標準のプレーヤーモデルで executor が示されているので、移動、 Parazon と、正しく動作表示します。元のモデルは、一度の制御が手渡されます。これは、他のプレイヤーを含むすべての実行に適用されます。 <t>mercy_vanilla_model</t> クライアント設定ファイルの [effects] セクションでこのコマンドを制御し、デフォルトでオンになります。 オフにすると、実行が動かない置換モデルが実行されます。 このオプションは、このクライアントの表示のみに影響します。"
+        },
+        {
+          "type": "h",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "キルに判断された"
+        },
+        {
+          "type": "list",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "落ちるとき、 <em>あなたも</em> 最後に攻撃したのが誰でも判定されるのはあなたのカードです。手伝った人が勝手にあなたのカードを3枚消費することはありません",
+            "あなたは、同じ世界と<t>64</t>ブロック以内で、オンラインででなければなりません。 そうでなければ、判断はありません、あなたは何も取得し、それは後で戻ってきます"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "結果発表"
+        },
+        {
+          "type": "table",
+          "header": [
+            "あなたの状態",
+            "アウトコンペ"
+          ],
+          "widths": [
+            2,
+            4
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Requiem Gate の 3 枚のカードよりもフィーダー",
+                "スタブでスタブをまだ判断しました。この時間帯にチェックされたスロットは間違っています。<b>decryptionの失敗</b>は、以下の「問題なし」と同じです。"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Requiem Gate の 3 枚のカードよりもフィーダー",
+                "判断なし: 溶解し、葉, あなたは復号化の進行を得る, <t>{cfg:kuva_lich.masterPotionMultiplier|x}</t> 魂の"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "3枚のカード、<g>all 右注文</g>",
+                "<g>Decryptionは</g>を成功させ、新しいラウンドが始まります。 あなたは[[enemies/lich_convert|転向か抹殺か]]にそれを決めます:以下の報酬を主張するバキッシュ、それを同盟にするために変換します"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.convertEnabled",
+              "cells": [
+                "3枚のカード、<g>all 右注文</g>",
+                "<g>Decryption は</g> を成功させる: 終了して、報酬を下手にし、新しいラウンドが始まります"
+              ]
+            },
+            [
+              "3枚のカード、<b>any 間違った</b>",
+              "<b>Decryptionは</b>に失敗します:それは自由でエスケープを破壊し、[[enemies/kuva_escalation|リッチのランク]] +1、そしてあなたはまだ進歩を得ます"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "成功すると、進捗と手が全てクリアされ、次のラウンドの回答が更新されます。次のLichは別の[[enemies/kuva_larvling|クバ・ラルブリング]]を終了すると生まれ、あなたのLichのランクは1で始まります",
+            "失敗すると、チャットはカードが間違って行く場所を教えてくれます。 注文をテストする方法については、[[requiem/decrypt_failure]]を参照してください"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "成功した復号のための報酬"
+        },
+        {
+          "type": "table",
+          "header": [
+            "リワード",
+            "数量/メモ"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "[[weapons/kuva_weapons|クバ武器]]",
+              "1、それが運ぶ非常に武器、レベルと要素で、それがダウンしたときに明らかにしたラヴリング"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1。3種類の作業台をクラフトするのに必要です。参照： [[requiem/requiem_items]]"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "<t>{cfg:kuva_lich.masterKuvaMinAmount}-{cfg:kuva_lich.masterKuvaMaxAmount}</t>"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>{cfg:kuva_lich.masterRivenSliverMinAmount}-{cfg:kuva_lich.masterRivenSliverMaxAmount}</t>"
+            ],
+            [
+              "高度なMOD",
+              "常に 1, <t>{cfg:kuva_lich.masterPrimeModuleChance|pctv}</t> <c:55FFFF>Prime</c> と その他 <c:FF55FF>Riven</c>; <t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> それらは、武器MODです"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> チャンス 1"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "{item:kuvalich:ephemera}",
+                "1、このリッチが所持している場合のみ。参照： [[warframe/ephemera]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "cells": [
+                "機密アイテム",
+                "返されたものはすべて [[requiem/confiscation]] を参照してください"
+              ]
+            },
+            [
+              "あなたのカード3枚",
+              "それぞれが1つの耐久性を失い、次のLichのRequiemゲートに滞在します。 使用可能なカードは消え、[[requiem/requiem_cards]]を参照してください"
+            ],
+            [
+              "武器レベル範囲",
+              "最小値と最大値の上昇、下参照"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "<c:55FFFF>プライム</c> とりあえず <c:FF55FF>Riven</c> は上位2段階のMODです。参照： [[modules/module_rarity]] 彼らがどのように異なるか",
+            "あなたの武器レベルの範囲の最小と最大は、同じランダムな量、<t>{cfg:kuva_lich.minimumLevelCapIncrease}-{cfg:kuva_lich.maximumLevelCapIncrease}</t>によって上昇します。 <t>{cfg:kuva_lich.minimumLevel}</t>で最小キャップと<t>{cfg:kuva_lich.maximumLevel}</t>で最大([[weapons/weapon_level]]参照)",
+            "このキルのクバ兵器は、ラヴリングが現れたときに増加する範囲<em>before</em>から解決されました。 新しい範囲は、次のラヴリングから適用されます"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "リワードが地面に当たることはありません",
+          "text": "フィニッシュから報酬が[[requiem/pending_items|受け取り待ち]]に最初に行き、在庫に追加されます。スペースが解放されると、収まることはありません。"
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": [
+            "cfg:kuva_lich.lichWildAllowed",
+            "cfg:kuva_lich.mercyEnabled"
+          ],
+          "title": "オーナーレス・リッチは何も与えません",
+          "text": "エビ卵から解放されたリッハやコマンドによって、所有者はいません。ネームプレートや上司バー、ダウン状態なし、そしてそれを殺すことは何も判断し、進行状況を与えず、まったく何もドロップしません。"
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": [
+            "cfg:kuva_lich.lichWildAllowed",
+            "!cfg:kuva_lich.mercyEnabled"
+          ],
+          "title": "オーナーレス・リッチは何も与えません",
+          "text": "エビ卵から解放されたリッハやコマンドによって所有者がいない:ネームプレートや上司バーがなく、何も判断してしまうと、進行状況がなく、まったく何もドロップしません。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ダメージ式は攻撃×難易度×0.85で、スラールと同じ",
+            "ノックバック強度:水平×3.15、垂直×2.15",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "「{lang:item.module.execute_threshold}」と「{lang:item.module.execute_chance}」のステータスは、トリガー時にのみノックダウンします。 終了すると、実行がまだ行われます。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.lichRepositionSeconds>0",
+                "cfg:kuva_lich.lichRepositionMax>0"
+              ],
+              "text": "以上で到達できない <t>{cfg:kuva_lich.lichRepositionSeconds}</t> 秒、それはそれを移動します Kuva あなたの近くに隠れたスポットにミスト、 <t>{cfg:kuva_lich.lichRepositionMax}</t> 出会いあたりの時間"
+            },
+            "決して保存されません。チャンクアンロードや世界が閉じていると、それは単に葉と出会いの端がいつも通りに",
+            "決して自然に飛び出さないし、スポーナーはそれらを作り出すことができません",
+            "リワードは、ドロップされるのではなく、Pending に直進するので、Warframe mods の「{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}」のステータスはそれらに影響を与えません。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lich_convert",
+      "title": "転向か抹殺か",
+      "icon": "minecraft:totem_of_undying",
+      "summary": "最終的な選択と各収量",
+      "if": [
+        "cfg:kuva_lich.mercyEnabled",
+        "cfg:kuva_lich.convertEnabled"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "それを予備するか、またはそれを破壊して下さい。選択はあなたのです、 Tenno。3回とも正しく刺すと、 3回目のマーシーの最後で動きが止まり、画面中央に2枚のカードが表示されます。「{lang:gui.kuvalich.mercy_choice.convert}左と左の「」{lang:gui.kuvalich.mercy_choice.vanquish}右上の「」。"
+        },
+        {
+          "type": "h",
+          "text": "選択を作る"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "3回とも正しく刺すと、 3回目のマーシーが停止し、2枚のカードが現れます。その上の細い線が残り時間を表します。",
+            "Strafeの左キー(デフォルト<t>A</t>)または左マウスボタンを押し、「{lang:gui.kuvalich.mercy_choice.convert}」を選択します。 Strafe右キー(デフォルト<t>D</t>)または右マウスボタンを押したまま、「{lang:gui.kuvalich.mercy_choice.vanquish}」を選択します。 カードは、現在のキーバインディングを表示します。",
+            "選択は、約<t>0.6</t>秒の保持後に効果をとります。 一度に両側を挟んでカウントしません。",
+            "<t>{cfg:kuva_lich.convertChoiceSeconds}</t>秒以内に選択肢がない場合は、「{lang:gui.kuvalich.mercy_choice.vanquish}」とカウントします。 時間がなくなったら、カードは「{lang:gui.kuvalich.mercy_choice.judging}」を読みます。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "各選択の利回りは何ですか"
+        },
+        {
+          "type": "table",
+          "header": [
+            "アイテム",
+            "{lang:gui.kuvalich.mercy_choice.convert}",
+            "{lang:gui.kuvalich.mercy_choice.vanquish}"
+          ],
+          "widths": [
+            3,
+            4,
+            4
+          ],
+          "rows": [
+            [
+              "クバ兵器と報酬",
+              "<b>外国人</b>",
+              "<g>Allは</g>を要求しました、見る [[enemies/kuva_master]]"
+            ],
+            [
+              "武器レベル範囲",
+              "変更なし",
+              "いつものようにレイズ"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "エフェメラ",
+                "クレーム",
+                "クレーム"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "cells": [
+                "機密アイテム",
+                "返されるすべての",
+                "返されるすべての"
+              ]
+            },
+            [
+              "レクイエムカード",
+              "1 耐久性 各",
+              "1 耐久性 各"
+            ],
+            [
+              "ラウンド",
+              "衝突と進行がクリアされ、Lich は 1 にランク付けされ、新しいラウンドが始まります",
+              "衝突と進行がクリアされ、Lich は 1 にランク付けされ、新しいラウンドが始まります"
+            ],
+            {
+              "if": "cfg:kuva_lich.allyEnabled",
+              "cells": [
+                "このページのトップへ",
+                "<hl>ally roster</hl> に参加して、後であなたの助けに来ます",
+                "よいのための骨"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.allyEnabled",
+              "cells": [
+                "このページのトップへ",
+                "<hl>ally roster</hl> に参加",
+                "よいのための骨"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "選択は報酬だけを決めます",
+          "text": "カードが出現すると、ラウンドは既に決済され、カードの耐久性が保たれています。 選択中に世界を「{lang:gui.kuvalich.mercy_choice.vanquish}」とカウントし、報酬は[[requiem/pending_items|受け取り待ち]]に通常通り行きます。"
+        },
+        {
+          "type": "h",
+          "text": "変換の終了方法"
+        },
+        {
+          "type": "list",
+          "items": [
+            "変換が選択されると、エクセプターは、その胸からブレードを引っ張り、バックを除去し、着陸時にパラゾンを引き込みます。",
+            "その後、外科医はそれから消え、降り、止まり、戻って見返す。",
+            "後続の土地, それは頭を弓し、その胸に正しい拳を押します, その後、クバミストに溶解します.",
+            "選択後、約<t>5.1</t>秒を返します。 実行場所に戻りません。 実行者は、終了した場所を滞在します。",
+            "leapと散歩はブロックを避け、ドロップし、実行場所から<t>3.6</t>ブロックを終わらせます。 あまりにも小さな部屋では、散歩は別の方向または少ないステップをとり、すべての執行者で部屋がブレードを覆い、スポットをオンにします。",
+            "カメラは、飛躍の間に両サイドビューに切り込み、その背後にある円を抜くと、後ろと後ろに並べて、後ろに落ち着いて、後ろに横に並べて見えます。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "変換後"
+        },
+        {
+          "type": "list",
+          "items": [
+            "最後の単語の代わりにコンバージョンラインを話します。通知は、それが変換され、同盟者に追加されたと言います。",
+            "[[requiem/lich_archive]]年、以前のLichのレコードは「Last: name・ Converted」を読みます。",
+            "ルースターは<t>{cfg:kuva_lich.allyRosterSize}</t>の味方まで保持します。それがいっぱいになると、「{lang:gui.kuvalich.mercy_choice.convert}」カードは、途中に名前を付けるラインを獲得します。",
+            "方法を作るのは、最も早い変換です。デプロイされた同盟国は、唯一の残りの選択肢である一度だけ、最後に行きます。",
+            "次のLichは、通常どおり別の[[enemies/kuva_larvling|クバ・ラルブリング]]を終了した後にのみ生まれます。",
+            "同盟国がどのように戦い、それらを管理する方法: 見る [[enemies/lich_allies]]."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "いえんどん",
+          "text": "効果をとったら、選択を取り戻すことはできません。 解放されたallyはどちらかを回復することはできません。"
+        }
+      ]
+    },
+    {
+      "id": "lich_allies",
+      "title": "味方",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "味方が助けに来るとき、そして牡蠣",
+      "if": [
+        "cfg:kuva_lich.mercyEnabled",
+        "cfg:kuva_lich.convertEnabled"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "変換するすべてのリッチは、<hl>ally roster</hl>、Tenno に入力されます。 古いネモシスは、変換されたときと同じ能力で、今あなたに答えます。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "味方があなたの援助に来るとき"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "未再生の生き物があなたを襲った後、あなたの健康が最大<t>{cfg:kuva_lich.allyTriggerHealthRatio|pct}</t>の下にあるならば、ロールは<t>{cfg:kuva_lich.allyAssistChance|pct}</t>で作られています。",
+            "体力がしきい値を下回るたびに抽選は1回だけです。体力がしきい値を上回るまで回復するか、次の時間が経つと再抽選できます： <t>30</t> 秒パス。",
+            "抽選に失敗した場合、再抽選までの最短時間は <t>{cfg:kuva_lich.allyRetrySeconds}</t> 秒単位で、別のヒット。",
+            {
+              "if": "cfg:kuva_lich.allyCooldownMinutes>0",
+              "text": "ally が来られた後、<t>{cfg:kuva_lich.allyCooldownMinutes}</t> 分はもうありません。 ログアウトはこれをリセットしません。"
+            },
+            "同盟は、ロスターに展開されるとマークされているものです。 もしもデプロイされていない場合、最近変換されたのは、ほとんどです。"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "味方がない場合"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "ロスターは空です",
+            "平和な難しさ、または創造的または分光器モード",
+            "実行を実行している",
+            {
+              "if": "cfg:kuva_lich.allyCooldownMinutes>0",
+              "text": "最後の訪問からのクールダウンは、まだ実行されています"
+            },
+            "あなたの次元は範囲の外です 溝のハント in",
+            "あなたの同盟国の一つは、すでにあなたと",
+            "既に存在している <t>2</t> 内の同盟国 <t>48</t> ブロック、プレイヤーの全てのプレイヤーのカウント",
+            {
+              "if": "cfg:kuva_lich.allyMaxActive>0",
+              "text": "<t>{cfg:kuva_lich.allyMaxActive}</t>の同盟国は、すべてのプレーヤーに既に存在しています"
+            },
+            "より少しより <t>60</t> 入社してから秒が経過しました"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "現時点では何をするのか"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "攻撃しているターゲットが、<t>16</t> ブロック内の任意の可視性敵対的なクリーチャーを攻撃するのは、あなただけに当たって、攻撃しているターゲットを攻撃します。 ターゲットをあなたから <t>24</t> ブロックを追いかけません。",
+            "敵対的な生き物だけを攻撃します。それは自分自身でクレッパーの後に行くことはありません、そしてプレーヤー、ペット、または他のプレイヤーの同盟を攻撃しません。",
+            "自分の Lich と ownerless Liches は有効なターゲットです。他のプレイヤーの Liches を単独で残します。",
+            "Kuva LarvlingsとKuva Thrallsは、あなたによってノックダウン数をノックダウンし、それらを実行する権利は、ペットと同じ規則であるあなたのものです。",
+            "実行中、それは立ちます。",
+            "敵のクリーチャーは、いつも通り攻撃します。 あなた、他のプレイヤー、ペットから攻撃しても、それを傷つけることができません。",
+            "その名板は、それが同盟国としてマークし、他のプレイヤーもその同盟国が誰であるかを見ることができます。",
+            "到着時にコムウィンドウで話します。, 敵を倒します。, ダウンし、撤退します。. それはあなたの援助に来るとき、通知も画面に表示されます, 撤退またはダウンされます."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "撤退したとき"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "フィールドに<t>{cfg:kuva_lich.allyMaxStaySeconds}</t>秒後に",
+            "<t>15</t>秒間買われなかったとき、ターゲットがないとき",
+            "敵を倒した時。ダウンした時のみが引き出され、ロスターにとどまる",
+            "ログアウト、ダイ、寸法変更、または複数の移動をするとき <t>48</t> ブロックを解除",
+            "解放されるか、またはロスターを去るとき"
+          ]
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "rows": [
+            [
+              "体力",
+              "変換された瞬間からその統計量、<t>{cfg:kuva_lich.allyHealthScale|x}</t>"
+            ],
+            [
+              "ダメージ",
+              "変換された瞬間からその統計量、<t>{cfg:kuva_lich.allyDamageScale|x}</t>"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "同盟のロスター"
+        },
+        {
+          "type": "p",
+          "text": "ルースターは[[requiem/lich_archive]]に住んでおり、最大<t>{cfg:kuva_lich.allyRosterSize}</t>の同盟国を保持します。 プロファイルの左の列が部屋を持っているとき、ロスターはドシエカードとしてそこに表示されます。 それ以外の場合は、タイトル行の右端は「ロスターn /マックス」を示しています。 クリックして、ロースターパネルを開きます。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "各行",
+              "名称、N・Lv M、武器、要素"
+            ],
+            [
+              "導入事例",
+              "行をクリックすると「{lang:kuvalich.archive.roster.active}」がマークされます"
+            ],
+            {
+              "if": "cfg:kuva_lich.allyEnabled",
+              "cells": [
+                "今戦う",
+                "フィールドのallyは「{lang:kuvalich.archive.roster.present}」マークされています"
+              ]
+            },
+            [
+              "リリース",
+              "行末のリリースボタンをクリックし、<t>3</t>秒以内にもう一度クリックして確認します。 解放されたallyは、ロスター<b>for good</b>を残します"
+            ],
+            [
+              "ロスターフル",
+              "別の Lich を変換すると、最も初期の変換が ally のままになります。 デプロイされた ally は、最後に行っている"
+            ],
+            [
+              "同盟国なし",
+              "ロスターは「{lang:kuvalich.archive.roster.none}」を読みました"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuva_escalation",
+      "title": "リッチのランク",
+      "icon": "kuvalich:requiem_gate",
+      "summary": "各間違った推測はランクを追加します。 成功だけがリセットされます",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "間違いは、あなたのレコードに留まらないと判断します。あなたの<hl>Lichのランク</hl>は、そのカウントを保持します。あなたのLichはランク1で生まれ、すべての失敗した判断で1を獲得し、チャットは新しいランクを示しています、そして[[requiem/lich_archive]]のランクバッジと、その上司バーがそれと変更します。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "順位は<em>you</em>に貯えられ、このラウンドのLichに属します",
+            "<b>Dyingはそれをリセットしません</b>;成功した復号だけがそれをクリアし、次のLichは1で再び始まります",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "実行では、空のスロットは間違った推測としてカウントされますので、不完全なセットは引き続きランクを上げます"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "不完全なセットでそれ以降に行くことは、間違った推測ではありません。 あなただけ進歩を得る"
+            }
+          ]
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "マーク、テンノ、そして私は私の休暇を奪います。 葉。 あなたの刃はあなたの杖よりも速くなります。",
+          "if": "cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "面白い動き、友人。",
+          "if": "!cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "h",
+          "text": "あなたにとって何ができるか"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.increaseDamage>0",
+          "text": "ランク2から、各ランクは<t>{cfg:kuva_lich.increaseDamage|pct}</t>を、クバの敵があなたに対処し、スロットルとリッチを意味します。他のモブ、落下、および溶岩からのダメージは影響を受けません。"
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.increaseDamage>0",
+          "header": [
+            "リッチのランク",
+            "Kuvaの敵を傷つける"
+          ],
+          "rows": [
+            [
+              "2",
+              "<t>{cfg:kuva_lich.increaseDamage|add:1|round:2|x}</t>"
+            ],
+            [
+              "3",
+              "<t>{cfg:kuva_lich.increaseDamage|mul:2|add:1|round:2|x}</t>"
+            ],
+            [
+              "4",
+              "<w>{cfg:kuva_lich.increaseDamage|mul:3|add:1|round:2|x}</w>"
+            ],
+            [
+              "6",
+              "<b>{cfg:kuva_lich.increaseDamage|mul:5|add:1|round:2|x}</b>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.reducedDamage>0",
+          "text": "ランク2から、各ランクは、<t>{cfg:kuva_lich.reducedDamage|pct}</t>によってKuvaの敵にダメージをカットし、最大99.9%です。他のターゲットは影響を受けません。"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.increaseDamage>0",
+            "!cfg:kuva_lich.reducedDamage>0"
+          ],
+          "style": "good",
+          "text": "あなたのリッチのランクは、間違った推測だけをカウントし、あなたを弱めません。 間違ったことは、あなたが成功を費やすだけを推測します。"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.lichRankHealthStep>0",
+          "text": "リッチに効果がある"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichRankHealthStep>0",
+          "text": "リッチ自体もランクで変化します。:その健康と鎧はランク2に基づいており、<t>{cfg:kuva_lich.lichRankHealthStep|pct}</t> /ランクを獲得し、<t>6</t>でキャップ。 新生のランク1リッチはそれほど少ないです。 その攻撃はランクで成長しません。"
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.lichRankHealthStep>0",
+          "header": [
+            "リッチのランク",
+            "健康と鎧"
+          ],
+          "rows": [
+            [
+              "1",
+              "<t>{cfg:kuva_lich.lichRankHealthStep|mul:-1|add:1|round:2|x}</t>"
+            ],
+            [
+              "2",
+              "<t>1×</t>"
+            ],
+            [
+              "3",
+              "<t>{cfg:kuva_lich.lichRankHealthStep|add:1|round:2|x}</t>"
+            ],
+            [
+              "4",
+              "<w>{cfg:kuva_lich.lichRankHealthStep|mul:2|add:1|round:2|x}</w>"
+            ],
+            [
+              "6+",
+              "<b>{cfg:kuva_lich.lichRankHealthStep|mul:4|add:1|round:2|x}</b>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "誤った後、スワップカードは推測します",
+          "text": "順番を間違えてもカード3枚は<em>消費されません</em>。[[requiem/requiem_gate|レクイエムゲート]]に残りますが、次も同じ順で挑めば再び失敗し、リッチのランクがさらに+1されます。次に襲われる前に並べ替えましょう。"
+        },
+        {
+          "type": "p",
+          "text": "できるだけ少数のトリスで正しい注文を見つけるには、[[requiem/decrypt_failure]]を参照してください。 [[requiem/lich_archive]] の実行レコードは、最近のトリスでどのポジションが適切で間違っていたかを保持します。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "オペレータは、アーカイブは、誤ったRequiemシーケンスでLichを仕上げていると言います。それはブレードを存続させ、ランクを上げて成長させます。ここでは、ランクがあなたに保存されます。ブレードをランクが強く滑り、Ordisは<x>feedエンジンに--ゆっくりと-- GRINDをほこり-</x>パルドンに。その半分はファイルする必要はありません。"
+        }
+      ]
+    },
+    {
+      "id": "lich_traits",
+      "title": "リッチの性格と能力値",
+      "icon": "kuvalich:kuva_master_spawn_egg",
+      "summary": "ヨバイアルまたは論理: 弱さ、抵抗および能力の強さはすべてのリッチのために異なっています",
+      "if": "cfg:kuva_lich.lichVariedTraits",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "すべてのリッチは<hl>personality</hl>で生まれます。それは、リッチがコムスを語るだけでなく、それがどのように戦うかだけを決定します。その性格は[[requiem/lich_archive]]にあります:その性格は、その名前の下に座っています、統計は、その健康、鎧、どのようにハードワンがあなたに当たる、その弱さと抵抗、そして能力アイコンの下にある点は、その強さを示しています。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "",
+            "陽気",
+            "論理的"
+          ],
+          "widths": [
+            2,
+            4,
+            4
+          ],
+          "rows": [
+            [
+              "健康 (ランク 2)",
+              "約<t>170</t>、リッチごとの±8%",
+              "約<t>240</t>、リッチごとの±8%"
+            ],
+            [
+              "攻撃",
+              "約<t>15.6</t>、リッチごとの±8%",
+              "約<t>11</t>、リッチごとの±8%"
+            ],
+            [
+              "鎧 (ランク 2)",
+              "<t>6</t>",
+              "<t>11</t>"
+            ],
+            [
+              "ノックバック抵抗",
+              "<t>50%</t>",
+              "<t>80%</t>"
+            ],
+            [
+              "移動速度",
+              "<t>8%</t> より速く",
+              "<t>5%</t> 遅く"
+            ],
+            [
+              "ワクワクネス",
+              "2種類、 <g>×1.25–1.40</g>",
+              "ワンタイプ、<g>×1.25–1.40</g>"
+            ],
+            [
+              "抵抗の抵抗",
+              "ワンタイプ、<b>×0.75–0.85</b>",
+              "2種類、 <b>×0.60–0.75</b>"
+            ],
+            [
+              "強靭な能力",
+              "戦いの風船、クワク、救命",
+              "適応と再生"
+            ],
+            [
+              "から引かれるシグネチャー",
+              "掛かり、ライフステアル、戦いのfury",
+              "適応、再生、クワク"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "弱みや抵抗は、メリー、矢印、その他の投影剤、魔法の間で描画されます。残りのタイプは変更されません。 めまいの抵抗は<b>×0.85</b>以下に行かないので、ブレードだけでも機能します",
+            "攻撃はランクで成長しません。健康と装甲は[[enemies/kuva_escalation|リッチのランク]]に従っており、テーブルはランク2を示しています。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "能力の強さ"
+        },
+        {
+          "type": "p",
+          "text": "5つの能力にはそれぞれ弱、中、強の3段階があります。性格に合った能力は半分の確率で強く、苦手な能力は半分の確率で弱くなります。さらに、リッチはそれぞれ1つずつ <hl>得意技</hl> 機能、強力な静止画、アイコンはアーカイブの赤の輪郭を持っています。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "能力・能力",
+            "弱",
+            "中",
+            "強",
+            "得意技"
+          ],
+          "widths": [
+            2,
+            3,
+            3,
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "適応",
+              "スタック毎3%、最大4、3秒後に失われた",
+              "積み重ねごとの5%、6、4s",
+              "スタック当たり6%、6、5秒",
+              "スタック当たり7%、6、6秒"
+            ],
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "戦闘中の激怒",
+                "+{cfg:kuva_lich.battleBoost|mul:0.6|pct} 秒単位",
+                "+{cfg:kuva_lich.battleBoost|pct} 秒単位",
+                "+{cfg:kuva_lich.battleBoost|mul:1.35|pct} 秒単位",
+                "+{cfg:kuva_lich.battleBoost|mul:1.6|pct}/秒, ターゲットなしで半分高速風"
+              ]
+            },
+            [
+              "再生回数",
+              "ヒーリング×0.5",
+              "×1",
+              "×1.5",
+              "×2.2"
+            ],
+            [
+              "キューク",
+              "半径 2.5ブロック、ノックバック×0.8",
+              "3ブロック×1",
+              "3.5 ブロック、×1.2",
+              "4.5 ブロック、×1.5"
+            ],
+            [
+              "ライフステラル",
+              "ブロー当たりの攻撃の10%",
+              "20%",
+              "30%",
+              "45%、そしてすべての人の重い打撃の掃除人のための共有"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "対処法",
+          "text": "黄道帯の口蓋は壊れやすいが、より早く発火性を増大させる:その弱さのために準備し、 <g>すぐに終了</g> 理論的なものは厳しいものであり、高速に適応します。 <g>ダメージタイプをいくつか持ち、回転し続ける</g>. より多くの [[enemies/lich_tactics]]."
+        }
+      ]
+    },
+    {
+      "id": "battle_boost",
+      "title": "戦闘中のダメージ補正",
+      "icon": "minecraft:clock",
+      "summary": "長い戦いが続く, 彼らがヒットするより硬い",
+      "if": "cfg:kuva_lich.battleBoost>0",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "急ぐことはないぞ、小さな敵よ。私の支配域では、私にはいくらでも待つ余裕がある……お前にはないかもしれないがな。"
+        },
+        {
+          "type": "p",
+          "text": "Kuvaの敵は、戦闘ドラッグとしてファイアサーを取得します。 <hl>戦い、彼らが対処するより多くのダメージ</hl>、帽子なしで、ので、それらを高速に仕上げます。"
+        },
+        {
+          "type": "formula",
+          "text": "クバの敵によるダメージ×(戦闘×{cfg:kuva_lich.battleBoost|pct}の1 +秒)"
+        },
+        {
+          "type": "table",
+          "header": [
+            "戦いの長さ",
+            "ダメージマルチプライヤー"
+          ],
+          "rows": [
+            [
+              "10 s",
+              "<t>{cfg:kuva_lich.battleBoost|mul:10|add:1|round:2|x}</t>"
+            ],
+            [
+              "30 s",
+              "<t>{cfg:kuva_lich.battleBoost|mul:30|add:1|round:2|x}</t>"
+            ],
+            [
+              "60 s",
+              "<w>{cfg:kuva_lich.battleBoost|mul:60|add:1|round:2|x}</w>"
+            ],
+            [
+              "120 s",
+              "<b>{cfg:kuva_lich.battleBoost|mul:120|add:1|round:2|x}</b>"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "タイマーの仕組み"
+        },
+        {
+          "type": "list",
+          "items": [
+            "あらゆるストールとリッチは<em>its自身の</em>タイマーを維持します",
+            "スタート <w>時がロックされている</w>、 吹くとき交換されていない: 内側に表示したときに、背の高いロック <t>32</t> ブロック、自分の Lich ロックは、表示される瞬間に、そして、その中にあなたを見るときに所有者レス Lich ロックをロックします <t>64</t>",
+            "ターゲットを持っている限り登り続ける, あなたかどうか, あなたのペットやそれが戦うモブ",
+            "ターゲットがなければ、同じ速度でカウントダウンし、60秒後に戦闘から60秒を奪い、ゼロに到達します",
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "あなたのLichが構築する速度は、そのfuryの強さに依存する方法: <t>{cfg:kuva_lich.battleBoost|mul:0.6|pct}</t> に へ へ に に ? <t>{cfg:kuva_lich.battleBoost|mul:1.6|pct}</t> 秒単位、示されるように [[requiem/lich_archive]]。激怒が得意な個体は、標的を見失った後に怒りが収まる速さも半分です"
+            },
+            "スロットルのタイマーは保存されます。チャンクをアンロードしてリロードすることは、それをクリアしません",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "ダウンしている間、タイマーは凍結し、上昇も落下もしません"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "ふるい 見える",
+          "text": "より長い戦いが実行します。, 明るいクバの静脈は、Lichの輝きを放ちます。; それをドラッグアウトし、赤のエンバーは、その足から暗い赤のヘイズの苗目を間、体を上回っています。. 自分のリッハのボスバーは、それの下に現在のブーストを示しています. しばらくの間買った背骨は、彼らの背中にサックから赤の表を与えます. 明るい静脈と濃厚なエンバーは、それを打ちます."
+        }
+      ]
+    },
+    {
+      "id": "lich_resistance",
+      "title": "リッチの耐性",
+      "icon": "minecraft:shield",
+      "summary": "ダメージが減る理由：4段階の軽減",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "リッチにダメージが縮まると、想像しておらず、 Tenno;その防衛は、レイヤーで構築されています。 すべてがあなたの土地に当たる Kuva の敵に与えるダメージには複数の軽減が掛かります。しもべは最初の2段階、リッチは4段階すべてが対象です。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "レイヤー",
+            "エフェクト",
+            "スタッフ"
+          ],
+          "widths": [
+            3,
+            6,
+            2
+          ],
+          "rows": [
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "1. 損傷のタイプ修飾子",
+                "矢 <g>×1.25</g>; 他の投影剤および魔法 <b>×0.75</b>",
+                "両方とも"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "1. 損傷のタイプ修飾子",
+                "背骨と野生の掛け軸:矢印 <g>×1.25</g>、他のプロファイヤと魔法 <b>×0.75</b>。自分のリッチの場合、陽気な性格なら弱点2つと耐性1つ、論理的な性格なら弱点1つと耐性2つです。倍率は個体ごとに異なります",
+                "両方とも"
+              ]
+            },
+            [
+              "2. 平らな減少",
+              "常に<b>×0.75</b>",
+              "しもべ"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "② 適応",
+                "同じダメージタイプで繰り返し攻撃すると、 <b>-3% に -7%</b> 積み重ねごと、まで <t>4–6</t> 適応強度に応じてスタック",
+                "リッチ"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "2. 適応性抵抗",
+                "同じダメージタイプで繰り返し攻撃すると蓄積するもの： <b>-5%</b> それぞれ、まで <b>-30%</b>",
+                "リッチ"
+              ]
+            },
+            [
+              "3. バーストの減少",
+              "2秒以内にヒット数が増え、それぞれが少ないのは<b>40%</b>",
+              "リッチ"
+            ],
+            [
+              "4. 柔らかい損傷の帽子",
+              "最大健康の<t>15%</t>上の部分は、大幅に圧縮されます",
+              "リッチ"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "生のダメージを抑えるだけ",
+          "text": "これらのレイヤーは、武器攻撃の損傷から構成された、<t>rawの損傷</t>を減少させ、エンチャントメントとジャンプのクレット。 Mod stats、mod crits、および要素のマルチプライヤーは<em>after</em>レイヤーに適用され、<g>theソフトキャップはそれらに触れない</g>; [[combat/damage]]を参照してください。"
+        },
+        {
+          "type": "h",
+          "text": "1. 損傷のタイプ修飾子"
+        },
+        {
+          "type": "table",
+          "header": [
+            "仕様",
+            "含まれるもの",
+            "改質器"
+          ],
+          "widths": [
+            2,
+            6,
+            2
+          ],
+          "rows": [
+            [
+              "ツイート",
+              "弓矢、クロスボウボルト、投げたトライデントなど、矢印で直接ヒット",
+              "<g>×1.25</g>"
+            ],
+            [
+              "プロジェクター",
+              "雪玉や他のMODの飛び道具など、飛び道具として扱われるその他のダメージ",
+              "<b>×0.75</b>"
+            ],
+            [
+              "魔法",
+              "玉ねぎ、ソーンなどの魔法のダメージ、魔法のように認識されている他のMODから呪文",
+              "<b>×0.75</b>"
+            ],
+            [
+              "近接",
+              "自分のスイングやペットや召喚の攻撃を覆う生き物が直接ヒット",
+              "×1"
+            ],
+            [
+              "その他",
+              "爆発、落雷、燃えるなど、上記に記載されていないもの",
+              "×1"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "上位行からタイプがチェックされ、最初のマッチが勝ちます。レイヤー 2 もこの5種類について、種類ごとに別々のスタックを記録します。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.lichVariedTraits",
+          "title": "すべてのリッチは異なる",
+          "text": "リッチの誕生時、近接、矢、その他の飛び道具、魔法の中から弱点と耐性が決まります。陽気なリッチは弱点が2つ（<g>×1.25–1.40</g>）と耐性が1つ（<b>×0.75–0.85</b>）、論理的なリッチは弱点が1つ（<g>×1.25–1.40</g>）と耐性が2つ（<b>×0.60–0.75</b>;残りは変更されず、およびmeleeの抵抗は次に決して行きますとどまります <b>×0.85</b>. . の [[requiem/lich_archive]] 弱点と抵抗をリストします。 背骨と野生の腰は、上のテーブルに従います。"
+        },
+        {
+          "type": "h",
+          "text": "2. 適応抵抗(リッチ)"
+        },
+        {
+          "type": "p",
+          "text": "リッチはあなたの戦い方に適応します。同じ種類のダメージを与えるほど、その種類のダメージが軽減されます。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "それぞれが<em>its自身の</em>の積み重ねを保ちます",
+            "それぞれのヒットは、そのタイプの現在のスタックによって最初に減少します。 <t>5%</t> ずつ軽減し、その後に同じ種類のスタックが1つ増えます。つまり最初の一撃は軽減されません",
+            "スタックキャップ <t>6</t>, です <b>-30%</b> そのためには",
+            "ヒットした土地が見えないタイプ <t>4-5</t> 秒は、スタックを失います <t>5</t> 秒数",
+            "<t>10</t>秒以上経ってもダメージを受けず、全てのタイプがゼロにリセット",
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "それらは平均強度の数字です。あなたのLichは適応力に従います:弱いです <t>3%</t> 積み重ねごと、最も <t>4</t> スタック、後退してそれらを失います <t>3</t> 秒; 強いです <t>6%</t> スタックごとに、その署名として <t>7%</t> スタックごとに各スタックを保持 <t>6</t> 秒, 参照 [[enemies/lich_traits]]"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "パターンを学習させないでください。 <g>ダメージタイプを回転</g>. しばらくの間、melee を使用して、弓に切り替えて、それから呪文にし、アイドル型がスタックを小屋にしましょう。 <w>新規の武器は新しいタイプではありません</w>。剣を2本持ち替えても、どちらも近接なので同じカウンターを使います。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Ordis's レコードは、 Warframe には「Adaptation」というMODがあります。ある種類のダメージを受けると、その種類への耐性が上がります。リッチの適応耐性も同じ仕組みですが、今度は敵の方が学習します。"
+        },
+        {
+          "type": "h",
+          "text": "3.バーストの減少(リッチ)"
+        },
+        {
+          "type": "p",
+          "text": "ヒット数が短い時間で、それぞれが痛い。"
+        },
+        {
+          "type": "formula",
+          "text": "ダメージマルチプライヤー = max(40%、1 − は、最後の2秒×5%で既に取られたヒット)"
+        },
+        {
+          "type": "table",
+          "header": [
+            "2秒以内にヒット",
+            "マルチプライヤー"
+          ],
+          "rows": [
+            [
+              "1スタッフ",
+              "100%"
+            ],
+            [
+              "3ドローム",
+              "90%"
+            ],
+            [
+              "5日 時",
+              "80%"
+            ],
+            [
+              "9日 時",
+              "60%"
+            ],
+            [
+              "第13回 以降",
+              "<b>40%</b>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "命中として数える条件",
+          "text": "<w>実際に土地がカウントするヒットしたすべてのヒット</w>と、すべての人がスタックを追加します。各ティックの {lang:kuvaweapon.type.poison} または {lang:kuvaweapon.type.gas} 時間の経過とともに、余分 {lang:kuvaweapon.type.electricity} または {lang:kuvaweapon.type.explosion} ダメージ、トーン、ペットの攻撃、さらにはチャージされていないスイング。 持ち歩く時間にダメージが増えると、あなたのメインヒットは沈没します。"
+        },
+        {
+          "type": "h",
+          "text": "4. 柔らかい損傷の帽子(リッチ)"
+        },
+        {
+          "type": "p",
+          "text": "ヒットが大きすぎると、過剰が圧迫されるので、武器の攻撃ダメージが高まり、攻撃が激しくなります。"
+        },
+        {
+          "type": "formula",
+          "text": "閾値 = 最大健康 × 15% (デフォルト 200 × 15% = 30); 上記: ダメージ = しきい値 + ln(1 + 超過 × 0.5) ÷ 0.5"
+        },
+        {
+          "type": "table",
+          "header": [
+            "最初の3段階の軽減を受けた後のダメージ",
+            "ダメージ処理(既定の200健康)"
+          ],
+          "rows": [
+            [
+              "まで 30",
+              "変更なし"
+            ],
+            [
+              "40",
+              "≈ 33.6"
+            ],
+            [
+              "60",
+              "≈ 35.5"
+            ],
+            [
+              "100",
+              "≈ 37.2"
+            ],
+            [
+              "200",
+              "≈ 38.9"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "!cfg:kuva_lich.lichVariedTraits",
+          "title": "その防衛ショー",
+          "text": "これらのレイヤーはすべて自身を示しています。 矢印は、その体を渡る黄金の亀裂の星を破ります。 適応抵抗は、スタックされた側面の六角板を上げ、すべてのスタックでより固執します。 そして、バーストが減少したり、柔らかいキャップが大きなシェアをカットするとき、白の十字架と、鈍いクランとの衝撃の点からスパークのスプレーをカットします。 独自のLichの上司バーは、損傷タイプがスタックを持っていることを示しています。 そして、そのアイコンの列に、そのアイコンが何であるかを示しています。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.lichVariedTraits",
+          "title": "その防衛ショー",
+          "text": "これらのレイヤーはすべて自身を示しています。 弱点でヒットすると、その体の黄金の亀裂の星を破棄します(背骨と所有者レス・リッチのために、弱点は矢印です)。 適応抵抗は、スタックされた側面に六角形のプレートを上げ、すべてのスタックでより固執します。 そして、バースト・ディミニシングまたはソフトキャップが大きなシェアをカットするとき、白の光と鈍いクランボとの衝撃の点からスパークのスプレーをカットします。 あなたのライチは、それがどのように多くの足を踏み入れているか、その棒の種類を示しています。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "攻撃は、侵入不能によって完全にブロックされ、ヒットとしてカウントしません",
+            "時間の経過とともに{lang:kuvaweapon.type.slash}要素の損傷は健康を直接取除きます、すべての層をスキッピングし、積み重ねを加え、破烈スロットを取らないため",
+            {
+              "if": [
+                "cfg:kuva_lich.enableThirdPartyMagicRecognition",
+                "cfg:kuva_lich.magicDamageNamespaces"
+              ],
+              "text": "これらのMODからのすべての損傷は魔法としてカウントします: <t>{cfg:kuva_lich.magicDamageNamespaces|list}</t>"
+            },
+            "これらのすべてのレイヤーの周りの方法は、[[enemies/lich_tactics]]を参照してください"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lich_tactics",
+      "title": "リッチを狩る",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "一緒にそれを置きます:準備して下さい、損傷を、終わりを対処して下さい",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "ノルネリングは降伏していません。天王。待ってはしないでください。",
+          "if": "cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "よく落ちるまでは、目を離さない、天王。",
+          "if": "!cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "p",
+          "text": "削減とブーストは、ハントで一度にあなたの上にすべてのクマをダウンします。 私はきれいな仕上がりです: 戦いの前に準備し、損傷に対処する間、その減少を回避し、スリップなしでそれを閉じます。"
+        },
+        {
+          "type": "h",
+          "text": "戦いの前に"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "次の場所にカードが3枚ともセットされているか確認してください： [[requiem/requiem_gate|レクイエムゲート]] テストしたい順序です。空のスロットは間違いとしてカウントします"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "次の場所にカードが3枚ともセットされているか確認してください： [[requiem/requiem_gate|レクイエムゲート]] が試したい順番になっているか確認します。3枚に満たない場合は解読を進めるだけです"
+            },
+            "近接武器、弓やクロスボウ、魔法など、少なくとも2～3種類の攻撃手段を用意しましょう。できれば [[weapons/kuva_weapons|クバ武器]] 強いモジュラ付き",
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "[[requiem/lich_archive]]年にその個性、弱み、抵抗を確かめ、武器を選定してマッチする"
+            },
+            "その怒りがほぼ満たしているとき、ペットや村人から離れて、どこか開閉して待ちます。その領域攻撃は、その周りのいくつかのブロックに達します(アーカイブのクォークアイコンは、距離を言う)、ノックバックは崖を捨てることができます",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "アリーナを選択するには、{item:kuvalich:requiem_ultimatum} でそれを呼び出す"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ダメージの軽減"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "<g>Bows と crossbows first</g> は、Arrow は x1.25 の唯一のタイプであり、melee とは別にスタックするからです。"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "<g>は、その弱点を第一に使用します。</g>: そのタイプは x1.25–1.40 をとり、各タイプは別々に積み重ねます"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "性格に合わせて戦いましょう。陽気なリッチは打たれ弱いもののすぐに激怒するので、怒りがたまる前に決着を。論理的なリッチは頑丈で適応も速いため、複数のダメージタイプを交互に使いましょう"
+            },
+            "ダメージタイプを回転させ、数回のヒット後に切り替えるので、全スタックにタイプが到達しません。",
+            "パッシングは速度を打ちます。13秒以内にヒットすると40%しか対処できないため、フル充電されたヒットは2回半充電されたヒットを記録します",
+            "各生が最大健康の<t>15%</t>周りにヒットし続ける(200健康で30)十分です。 ほぼすべてがソフトキャップによって食べられているので、代わりにモジュールの乗数に投資",
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "<w>Finish fast</w>; ダメージは、毎秒 +<t>{cfg:kuva_lich.battleBoost|pct}</t> で上昇し続けます([[enemies/battle_boost]])"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "耐性への対処"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "「{lang:item.module.execute_threshold}」と「{lang:item.module.execute_chance}」のステータスは、トリガーしたときに直進してノックダウンします([[reference/weapon_attr_special]])"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "「{lang:item.module.execute_threshold}」と「{lang:item.module.execute_chance}」のステータスは、ターゲットをトリガーしたときに外立して殺します。また、Lich上でも動作する([[reference/weapon_attr_special]])"
+            },
+            "{lang:kuvaweapon.type.slash} 要素のダメージは、時間とともに、[[weapons/weapon_list|クバ武器]] のダメージオーバータイム効果は、健康を直接削除し、すべてのレイヤーをスキップし、スタックやバーストがヒットしません。"
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "mod:tacz",
+          "style": "info",
+          "title": "銃を使って",
+          "text": "TACZ × で他のように、箇条書きが解決する1。弾丸1発が2回の命中として記録されます。片方のダメージが 0 でも、連続攻撃の減衰と適応スタックは2倍の速さで進みます。「{lang:item.module.true_bullet}” のstatは抵抗をバイパスする健康を直接取除きます。"
+        },
+        {
+          "type": "h",
+          "text": "仕上げ加工"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "ダウンして仕上げる瞬間に動かします {lang:key.kuvalich.mercy} のりょう <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 秒; 実行中に傷つけることはできません",
+            "チームメイト、ペット、または要素的なダメージが時間をかけても、ノックダウンしても問題ありませんが、実行できるだけ",
+            "ダウンしている間、捨てないでください。 <t>{cfg:kuva_lich.lichLeashDistance}</t>ブロック以上、寸法変更またはログアウトしても残っている"
+          ]
+        },
+        {
+          "type": "list",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "キルのために<t>64</t>ブロック以内に滞在してください。あなたのカードは、最後のヒットを上陸させ、時間の経過とともに要素的な損傷によって殺される問題なしで判断されます",
+            "遠く離れたりオフラインになったり落ちたりすると、判断はなく、何も与えられません。"
+          ]
+        }
+      ]
+    }
+  ]
+}

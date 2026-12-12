@@ -1,0 +1,2686 @@
+{
+  "id": "start",
+  "order": 10,
+  "title": "はじめに",
+  "subtitle": "最初の鉱石から終盤まで",
+  "icon": "kuvalich:kuvalich_guide",
+  "entries": [
+    {
+      "id": "overview",
+      "title": "MODの概要",
+      "icon": "kuvalich:kuva",
+      "summary": "この MOD の概要を 1 ページで紹介",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "目を覚ましましたね、テンノ。この地にもクバが浸透しています。行動を開始する前に、この報告に目を通してください。"
+        },
+        {
+          "type": "p",
+          "text": "あなたのquarryは上司{lang:entity.kuvalich.kuva_master}です。それは、ストレイの獣ではありません。各ハンターは、名前と自分自身のランクで、そして他の人がそれを戦うのを助けることができる間、それに対してあなたの答えはカウントします。それをノックダウンすることは十分ではありません、Tenno。あなただけに所属するパズルを解決します。ハントは成功します。 <hl>Kuva Lich</hl>は、Warframeにモデル化された戦闘進行中の改造です。あなたは、あなたの農場や農場のカードをアップグレードし、あなたの農場に成功させます。"
+        },
+        {
+          "type": "p",
+          "text": "これらのアップグレードカードは<t>mods</t>と呼ばれ、それらはピギーではありません。バニラ剣と弓、他の改造の武器、<em>any武器</em>はそれらを取ります。"
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_master",
+          "height": 72
+        },
+        {
+          "type": "h",
+          "text": "ラウンドプレイの使い方"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>鉱山鉱山</em>: 休憩 {item:kuvalich:requiem_ore} と に と で と は と あります {lang:enchantment.kuvalich.requiem_destroyed} レクイエムカードと素材を収集するピカシー",
+            "<em>Nemesis</em>:あなたがリチを持っていない間、{lang:entity.kuvalich.kuva_larvling}は、あなたの近くで回ります。 それを終えると、あなたのリチが生まれます。 怒りがいっぱいになると、それは自分自身であなたを探します。",
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<em>ファーム</em>: 一度あなたの Lich が生まれれば、 {lang:entity.kuvalich.kuva_slave}s は、スクワッドであなたを来ています。それらをノックダウンして、それらを実行します <t>解読の進捗</t>は3段階に分かれ、各段階を完了するたびに正解のカードが1枚判明します。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<em>ファーム</em>: 一度あなたの Lich が生まれれば、 {lang:entity.kuvalich.kuva_slave}s は、スクワッドであなたを来ています。それらを殺します <t>解読の進捗</t>は3段階に分かれ、各段階を完了するたびに正解のカードが1枚判明します。"
+            },
+            "<em>カードを設定する</em>：レクイエムカードを3枚セットする場所は {item:kuvalich:requiem_gate} 正しいと思う順番で。",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>カンファレンス</em>：体力ゲージは3本あり、1本なくなるたびにダウンします。近づいてマーシーを実行するには <t>{lang:key.kuvalich.mercy}</t>、 1スタッフ 2と nd と d と t の 3第一回を調べる 1, 2 とりあえず 3 枚のカードを判定します。3回とも正解すると <g>復号化が成功</g>; 間違ったスタブは、それが自由とフリーを破壊することができます, あなたの <b>ランク上昇によるリッチランク上昇 1</b>別の注文を試みる。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>カンファレンス</em>: 終了時にカードの注文がチェックされます {lang:entity.kuvalich.kuva_master}. 正しい順序は意味します <g>復号化が成功</g>。間違えると、あなたのリッチのランクが上がります。 <b>ランク別ランキング 1</b>別の注文を試みる。"
+            },
+            "<em>Upgrade</em>: Kuva武器、MOD、材料を使用して、ギアを汚染し、MODやヒューズの武器をユーティリティブロックにインストールします。",
+            "<em>Next round</em>: 成功すると、答えが再びロールされていきます。次のLichは、別のKuva Larvlingを終了すると生まれ、その後から得られるKuva武器はより高いレベルです。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "チュートリアルパス"
+        },
+        {
+          "type": "p",
+          "text": "次のページから、このセクションは完全なチュートリアルです。各ページの最後に「次へ」を押して、プレイ中にそれを満たしている順番ですべての機能をカバーします。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "ページの先頭へ",
+            "学びます"
+          ],
+          "widths": [
+            4,
+            5
+          ],
+          "rows": [
+            [
+              "[[start/glossary]]",
+              "ここに不慣れな言葉を調べる"
+            ],
+            [
+              "[[start/first_steps]]",
+              "ピックアックス、鉱山Requiem Oreをエンチャント"
+            ],
+            [
+              "[[start/tut_2_thralls]]",
+              "ファーム・スロールズ、復号化の進行を構築する"
+            ],
+            [
+              "[[start/tut_3_lich]]",
+              "答えを設定し、Lichに対向する"
+            ],
+            [
+              "[[start/tut_4_rewards]]",
+              "報酬、Kuvaの武器、ユーティリティブロック"
+            ],
+            [
+              "[[start/tut_5_modules]]",
+              "modsをインストールしてレベルアップする"
+            ],
+            [
+              "[[start/tut_6_consecrate]]",
+              "普通の兵器が改造を取ろう"
+            ],
+            [
+              "[[start/tut_7_warframe]]",
+              "自分でMODをインストール"
+            ],
+            [
+              "[[start/tut_8_combat]]",
+              "Crits、要素、スタックをキル化、バネ"
+            ],
+            {
+              "if": "mod:tacz",
+              "cells": [
+                "[[start/tut_guns]]",
+                "TACZ銃にMODを入れる"
+              ]
+            },
+            [
+              "[[start/tut_9_endgame]]",
+              "長期目標、ラウンド後のラウンド"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "チュートリアルの後には早見表が3ページあります。 [[start/materials]], [[start/faq]] と “Glanceの数値” 。他のセクションでは、各システムがフルにカバーされ、すべての章は最後にリンクします。"
+        },
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "船のアーカイブは、最後のコンマまで順調です。 Ordisは、最も<x>hon--- 定格-</x>が機能するように評価されています。"
+        }
+      ]
+    },
+    {
+      "id": "glossary",
+      "title": "用語集",
+      "icon": "minecraft:name_tag",
+      "summary": "不慣れな言葉? ここを最初にチェック",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "この本に多くの条件がここから来る Warframeをプレイしたことがなくても大丈夫です。以下の表では、このMODでの用語の意味を1行ずつ説明します。「詳細」をクリックすると各項目のページを開けます。"
+        },
+        {
+          "type": "h",
+          "text": "敵と復号化"
+        },
+        {
+          "type": "table",
+          "header": [
+            "用語集",
+            "ここの意味",
+            "おすすめ"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "{lang:entity.kuvalich.kuva_master}",
+              "ボスの名前は <t>リッチ</t> と略します。ハンターごとに専用の個体がおり、それぞれ名前とランクがあります。正しい順でカードを使って決着をつけると、豪華な報酬を獲得できます",
+              "[[enemies/kuva_master|その他]]"
+            ],
+            [
+              "{lang:entity.kuvalich.kuva_larvling}",
+              "あなたが誰を持っている間に立ち上がる生まれていないリッチ。 それを終えるとあなたのリッチが生まれます",
+              "[[enemies/kuva_larvling|その他]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:entity.kuvalich.kuva_slave}",
+                "あなたのLichが誕生したら、スクワッドで来る一般的なKuvaモブは、<t>Thrall</t>を短く呼びます。 それをダウンして復号化の進行のためにそれを実行します",
+                "[[enemies/kuva_slave|その他]]"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "cells": [
+                "{lang:entity.kuvalich.kuva_slave}",
+                "あなたのLichが誕生したら、スクワッドで来る一般的なKuvaモブは、<t>Thrall</t>を短く呼びます。 復号化の進行のためにそれを殺します",
+                "[[enemies/kuva_slave|その他]]"
+              ]
+            },
+            [
+              "クバの敵",
+              "ラーブリンス、スラールス、リッチモンドを一緒に",
+              "[[enemies|その他]]"
+            ],
+            [
+              "レクイエムカード",
+              "8 種類のカードのうち、3枚を決められた順で並べるのが解読の答えです",
+              "[[requiem/requiem_cards|その他]]"
+            ],
+            [
+              "解読の進捗",
+              "しもべや自分のリッチから獲得するポイントです。各段階のゲージが満タンになると正解のカードが1枚判明します",
+              "[[requiem/decryption|その他]]"
+            ],
+            [
+              "{item:kuvalich:requiem_gate}",
+              "正解だと思う3枚のカードをセットするブロック",
+              "[[requiem/requiem_gate|その他]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "復号化の成功/失敗",
+                "リッチへのマーシーで、攻撃のたびにカードを順番に判定します。3回のマーシーをすべて正解すれば成功、1回でも間違えると失敗です",
+                "[[requiem/requiem_gate|その他]]"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "復号化の成功/失敗",
+                "カードを3枚セットしてリッチを倒すと判定されます。3枚とも正しい順なら成功、それ以外は失敗です",
+                "[[requiem/requiem_gate|その他]]"
+              ]
+            },
+            [
+              "リッチのランク",
+              "1で始まり、すべての失敗で1ずつ上昇します。 成功した復号の後に始まります",
+              "[[enemies/kuva_escalation|その他]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:key.kuvalich.mercy}",
+                "リッチ、しもべ、ラルブリングは死亡せずにダウンします。近づいてマーシーのキーを押すととどめを刺せます。",
+                "[[start/tut_3_lich|その他]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "!cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "{lang:key.kuvalich.mercy}",
+                "リッチとラヴリングは、死ぬのではなく下に移動します。 それらを実行するためにキーを押します",
+                "[[start/tut_3_lich|その他]]"
+              ]
+            },
+            [
+              "怒り",
+              "あなたのライチの怒り。それがいっぱいになると、リッチはあなたを探しています",
+              "[[start/tut_3_lich|その他]]"
+            ],
+            [
+              "{lang:key.kuvalich.lich_archive}",
+              "{lang:block.kuvalich.requiem_gate}から開くパネル:あなたのリッチの名前、ランク、怒り、最後の5つの判断",
+              "[[requiem/lich_archive|その他]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "転向",
+                "最後はリッハを散らす:武器や報酬はありませんが、味方のロスターに参加しましょう。",
+                "[[enemies/lich_convert|その他]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "アリ",
+                "トラブル時に助けてくれる変換されたリッチ",
+                "[[enemies/lich_allies|その他]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "!cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "アリ",
+                "変換されたリッチは、あなたの同盟国に保管されます",
+                "[[enemies/lich_allies|その他]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ギア&モッズ"
+        },
+        {
+          "type": "table",
+          "header": [
+            "用語集",
+            "ここの意味",
+            "おすすめ"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "クバ武器",
+              "ユニークな武器、13種類、それは成功した復号にドロップします。それぞれが組み込まれた要素を持ち、すぐにMODを取ります",
+              "[[weapons/kuva_weapons|その他]]"
+            ],
+            [
+              "武器レベル",
+              "Kuvaの武器の強さ;攻撃、攻撃速度、パッシブを設定します",
+              "[[weapons/weapon_level|その他]]"
+            ],
+            [
+              "MOD",
+              "いくつかのボーナスでスワッピング可能なアップグレードカード。 コストを何もインストールし、いつでもそれらを削除することができます",
+              "[[modules/module_overview|その他]]"
+            ],
+            [
+              "統計情報",
+              "MODが持つ個別のボーナス。例：「+120% {lang:kuvaweapon.item_attribute_type.meleeDamage}”",
+              "[[reference|その他]]"
+            ],
+            [
+              "未判明",
+              "新しく削除されたMODは、ステータスを表示しません。 右クリックして、特定のMODに変換します。",
+              "[[modules/module_overview|その他]]"
+            ],
+            [
+              "レア度",
+              "MODはブロンズ、シルバー、ゴールド、Prime、 Riven",
+              "[[modules/module_rarity|その他]]"
+            ],
+            [
+              "プライム",
+              "第4段階。通常MODの強化版で、解読成功時にのみドロップします",
+              "[[modules/module_rarity|その他]]"
+            ],
+            [
+              "Riven MOD",
+              "第5段階。能力値は完全にランダムで、再抽選に使うのは Kuva",
+              "[[modules/riven_module|その他]]"
+            ],
+            [
+              "コンセプト",
+              "通常のアイテムを統計パネルに与えるために{item:kuvalich:riven_sliver}を使用してください。",
+              "[[weapons/requiem_evolve|その他]]"
+            ],
+            [
+              "パーパス",
+              "聖別したアイテムの基本能力値4つ。ダメージ、クリティカル率、クリティカルダメージ、状態異常確率",
+              "[[weapons/weapon_panel|その他]]"
+            ],
+            [
+              "{item:kuvalich:forma}",
+              "普通の武器のパネルを転がす",
+              "[[weapons/forma|その他]]"
+            ],
+            [
+              "フュージョン",
+              "2つの Kuva 武器を1つに融合し、レベルを上げて属性を変更します",
+              "[[weapons/requiem_evolve|その他]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "{item:kuvalich:endo}",
+                "MODを水平にするための材料",
+                "[[modules/module_level|その他]]"
+              ]
+            },
+            [
+              "ヒアセンシャル",
+              "Mod のワークベンチ:武器、自分自身のための Warframe の武器のための武器の武器",
+              "[[weapons/weapon_table|その他]]"
+            ],
+            [
+              "Warframe",
+              "あなた自身; Warframe mods がインストールされ、常にアクティブ",
+              "[[warframe/warframe_module|その他]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "盾",
+                "Warframe mods の黄色いハート。ヒットはそれらを最初に取り、彼ら自身で補充します",
+                "[[warframe/shield|その他]]"
+              ]
+            },
+            [
+              "エフェメラ",
+              "エフェムラスロットに一度置かれると示されるリッチからの化粧品ライト効果; 統計なし",
+              "[[warframe/ephemera|その他]]"
+            ],
+            [
+              "受け取り待ち",
+              "在庫に追加される前に報酬が待ち受ける場所",
+              "[[requiem/pending_items|その他]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "戦闘"
+        },
+        {
+          "type": "table",
+          "header": [
+            "用語集",
+            "ここの意味",
+            "おすすめ"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "属性",
+              "{lang:kuvaweapon.type.fire}や{lang:kuvaweapon.type.ice}などの攻撃に余分なダメージが追加されました。",
+              "[[combat/elements|その他]]"
+            ],
+            [
+              "ステータス",
+              "要素のステータス効果をターゲットに適用するチャンス",
+              "[[combat/element_status|その他]]"
+            ],
+            [
+              "クリッツ",
+              "多額のダメージを解決するチャンス。100%以上のチャンスで、ツルツはツルを上回る",
+              "[[combat/crit|その他]]"
+            ],
+            [
+              "バン(差別)",
+              "アンデッドなど、特定の種類のモブに対する追加ダメージ",
+              "[[combat/bane|その他]]"
+            ],
+            [
+              "キルスタック",
+              "敵を倒すたびに1スタックずつ増える一時的なボーナス",
+              "[[combat/kill_stack|その他]]"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "素材・ブロック"
+        },
+        {
+          "type": "table",
+          "header": [
+            "用語集",
+            "ここの意味",
+            "おすすめ"
+          ],
+          "widths": [
+            3,
+            7,
+            2
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva}",
+              "主にライヴ・モッズを転がすために、また武器のArsenalを造ります",
+              "[[start/materials|その他]]"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "連結用材料; また、戦車アーセナルを工芸品",
+              "[[start/materials|その他]]"
+            ],
+            [
+              "{item:kuvalich:requiem_gem}",
+              "Thrallsだけをドロップ。ユーティリティブロックの主な成分",
+              "[[requiem/requiem_items|その他]]"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1 成功の復号化; 高度なブロックに必要な",
+              "[[requiem/requiem_items|その他]]"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "3つを1つに合成するブロック： 3 カードに 1, 3 mods に 1;それはまた、mods を分解します",
+              "[[weapons/requiem_recast|その他]]"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "コアアップグレードブロック: 連結、フュージョン、フォーマ、リベン・リロールがすべてここに起こる",
+              "[[weapons/requiem_evolve|その他]]"
+            ],
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.taczGunEnhanceEnable"
+              ],
+              "cells": [
+                "リッチによる強化",
+                "TACZガンのダメージを、リッチリキュールで永久に引き上げる",
+                "[[tacz/tacz_enhance|その他]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "「リッチ」という言葉は、死から戻った未デッドソルサーを最初に意味しました。 オリジンシステム内のクヴァ・リッチは、クヴァ・ラヴリング、オペレーターを実行し、あなただけに属するネモシスとして再び上昇します。 オルディスは、実行される滞在を拒否する物事のために決して対処していません。"
+        }
+      ]
+    },
+    {
+      "id": "first_steps",
+      "title": "第1章・レクイエム鉱石の採掘",
+      "icon": "kuvalich:requiem_ore",
+      "summary": "ピックアックスをエンチャントし、あなたの最初の鉱石を鉱山",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "リッハは待ちます。パズルを解くと、リキエムカードをとり、地下に埋もれているのです。"
+        },
+        {
+          "type": "p",
+          "text": "<em>Objective</em>:{lang:enchantment.kuvalich.requiem_destroyed}でピサックスを受け取り、最初の{item:kuvalich:requiem_ore}を採掘します。これを期待して、時間、Tennoを服用してください。"
+        },
+        {
+          "type": "h",
+          "text": "オーダー"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>エンチャント</em>を入手:これは硬い部分です。 {lang:enchantment.kuvalich.requiem_destroyed}は非常にまれであり、エンチャントテーブルの上部の近くでのみ表示されます。 司書の村人は、書籍を売ることもできます。 アンビルであなたのピサックスにそれを適用してください。",
+            "<em>Pick a pickaxe</em>: ダイヤモンドまたはネザライト鉱山最速で、Fortuneは違いません。 <w>Donはシルクタッチ</w>を使用しないでください。それで、鉱石は何もドロップしません。",
+            {
+              "if": "cfg:ore_gen.requiemOreVeinCount",
+              "text": "<em>Find the ore</em>: Y <t>{cfg:ore_gen.requiemOreMinHeight}</t>と<t>{cfg:ore_gen.requiemOreMaxHeight}</t>の間の検索。 {item:kuvalich:requiem_ore}は、そのバンドの真ん中に最も厚い石に座り、NetherまたはEndに決してありません。"
+            },
+            "<em>ダイグ</em>: 囲いと、ブロックは、 <t>0.5</t> s. 各ブロックに <t>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</t> 支払いのチャンスと、ペイアウトは、以下の表のすべてを一度にドロップします。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "リワード"
+        },
+        {
+          "type": "table",
+          "header": [
+            "ペイアウトごと",
+            "株式について",
+            "後で使用しました"
+          ],
+          "widths": [
+            4,
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "カードを要求して下さい",
+              "1のうち1つ 8 ランダム",
+              "復号化反応(Ch.3)"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "1",
+              "連結(Ch.6)"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "2-4",
+              "Weapon Arsenal, リベン・リロール"
+            ],
+            [
+              "MOD",
+              "時々 1",
+              "ギアアップグレード(Ch. 5)"
+            ]
+          ]
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:khra",
+            "kuvalich:jahu",
+            "kuvalich:fass",
+            "kuvalich:lohk",
+            "kuvalich:netra",
+            "kuvalich:vome",
+            "kuvalich:xata",
+            "kuvalich:ris"
+          ],
+          "caption": "8枚のリキエムカード"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:ore_gen.experienceOreVeinCount",
+            "cfg:kuva_lich.enableModuleLevelSystem"
+          ],
+          "text": "通過しないでください {item:kuvalich:experience_ore}. 石のピッカーは十分です; それは経験を落とし、持っています 50% チャンス {item:kuvalich:endo}, どのレベルアップモッド に Ch. 5."
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:ore_gen.experienceOreVeinCount",
+            "!cfg:kuva_lich.enableModuleLevelSystem"
+          ],
+          "text": "{item:kuvalich:experience_ore}を通過しないでください。石のピックアックスは十分で、経験を低下させます。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "二つのトラップ",
+          "text": "① エンチャントがなくても鉱石は壊せますが、時間がかかります。目安は約 <t>2.5</t> ダイヤモンドとブロック当たりの分、ペイアウトのみ <t>{cfg:kuva_lich.baseCardDropChance|pctv}</t>と フォーチュン それをプッシュ <w>ダウンロー</w>。② 鉱石自体はブロックとしてドロップしません。カードと素材は報酬の抽選でのみ得られます。経験値は別で、 <t>50-100</t> ダイヤモンドのピッカスまたはよりよい、時折とそれを壊すことのため <g>{cfg:kuva_lich.expMultiplier|x}</g> 液体の破壊されるを使って。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "さらなる記録",
+          "text": "[[world/requiem_ore]] · [[world/enchantments]] · [[world/experience_ore]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_2_thralls",
+      "title": "第2章・しもべと解読",
+      "icon": "kuvalich:requiem_gem",
+      "summary": "リッハを覚醒し、カードをスラールから明らかにする",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "テンノ、あなたが見つけたすべてのリッチの背骨、あなたは終わります。呼吸する部屋を離れないでください。"
+        },
+        {
+          "type": "p",
+          "text": "<em>オブジェクト</em>: まずは終了 {lang:entity.kuvalich.kuva_larvling} そのため、あなたのLichが生まれます。その後、ビルドします <t>解読の進捗</t> から まで まで から へ へ ? {lang:entity.kuvalich.kuva_slave}あなたのために来るsと、収集する回答カードを明らかに {item:kuvalich:requiem_gem}s をビルドする方法 {item:kuvalich:requiem_gate}."
+        },
+        {
+          "type": "p",
+          "text": "答えはあなただけのテンノに属しています。誰もが自分のパズルを持っており、その答えは3 Requiemカードを固定注文しています。 あなたが構築するより多くの進捗、あなたが見るより多くの回答カード。"
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_slave",
+          "height": 72
+        },
+        {
+          "type": "h",
+          "text": "オーダー"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>ラーブリング待ち</em>: リッチがなくても、 {lang:entity.kuvalich.kuva_larvling} みんなが見つけよう <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> オンラインで数分、気づく「{lang:message.kuvalich.larvling.appeared}」。ダウンさせると、将来リッチが持つ武器とそのレベル、属性が表示されます。近づいて次のキーを押してください： <t>{lang:key.kuvalich.mercy}</t> 実行するキーと、あなたのリッチが生まれます。それがダウンしたら何も傷つけませんので、 <b>すぐに実行</b>: タイマーがそれを分解するとき; 参照して下さい [[enemies/kuva_larvling]]."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Larvling</em>の待ち時間:あなたがリッチを持っていない間、{lang:entity.kuvalich.kuva_larvling}は、すべての<t>{cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t>分をオンラインで見つけます、そして「{lang:message.kuvalich.larvling.appeared}」を読んで気付いた。 自分自身を殺し、あなたのリッハが生まれ、それが現れたときに解決された武器を運ぶ。 見る [[enemies/kuva_larvling]]."
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadEnabled",
+              "text": "<em>Wet for Thralls</em>:あなたのLichが誕生したら、{lang:entity.kuvalich.kuva_slave}sの小さなスクワットは、すべての<t>{cfg:kuva_lich.thrallSquadIntervalMinSeconds}-{cfg:kuva_lich.thrallSquadIntervalMaxSeconds}</t>秒からあなたを請求します。そのため、それらを捜す必要はありません。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<em>Down、それからrun</em>:致命的な打撃は背骨を下ろし、それは<t>{cfg:kuva_lich.mercyDownedSeconds}</t> sまで待ちます。<t>{cfg:kuva_lich.mercyReach}</t>のブロック内で得、それを見て下さい;「{lang:kuvalich.mercy.prompt.thrall}」が現れたとき、<t>{lang:key.kuvalich.mercy}</t>のキーを押して下さい(デフォルト<t>X</t>)。終了する実行だけは<t>{cfg:kuva_lich.minDecryptionProgress}</t>-<t>{cfg:kuva_lich.maxDecryptionProgress}</t>の復号の進歩および低下を与えます。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<em>自分を殺す</em>: それぞれが与えます <t>{cfg:kuva_lich.minDecryptionProgress}</t>-<t>{cfg:kuva_lich.maxDecryptionProgress}</t> 復号化の進行。 <w>最後の打撃はあなたのものでなければなりません</w>; ミーリーと矢印の両方のカウント."
+            },
+            "<em>進行状況を見る</em>: 進行時間ごとに、 Kuva 画面上部の周りに結晶が点灯します。その輪郭と液体が一緒に上昇して、このステージがどれだけ遠くかを示すために。それの下では「{lang:kuvalich.hud.murmur.label}」。横の小さなひし形3つは、判明したカードの枚数です。正確なポイントはホットバーの上に表示されます。",
+            "<em>Requiem Gate</em>をビルド:{item:kuvalich:requiem_gem} × 5とObsidian × 4のレシピから作ります。 右クリックして進行状況とカードを明らかにします。",
+            "<em>3段階すべてのゲージを満たす</em>: リーチ <t>{cfg:kuva_lich.firstStage}</t>, <t>{cfg:kuva_lich.secondStage}</t> とりあえず <t>{cfg:kuva_lich.thirdStage}</t> ポイントが順に必要です。各段階で正解のカードが1枚判明します。"
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_gate"
+        },
+        {
+          "type": "h",
+          "text": "リワード"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>回答カード</em>：判明したカードはゲート中央の三角形の中にシンボルで表示され、3つの位置はときどき入れ替わります。 <w>どのスポットカードが注文について何も言う</w>.",
+            "<em>{item:kuvalich:requiem_gem}</em>: 唯一のスラストは、それをドロップします, で <t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t> プラス <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t> レベルごとの <t>ルーティング</t> 主人公の武器に。後からブロックをたくさん持って行く。",
+            "<em>Otherは</em>を落とします:{item:kuvalich:kuva}、{item:kuvalich:riven_sliver}およびmodsのチャンス。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "明らかにしたカードは、試してみるのに十分です",
+          "text": "完全な回答は、最初の回答カードが明らかにされた瞬間を固定します。それから、あなたのLichがあなたに来るたびに、次のチャプターショーとして試すことができます。より明らかにされたカードは、単に推測を簡単にします。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "リッチのプロフィール",
+          "text": "Lich が誕生したら、Thalls は頭の上にその名前を運びます。Lich なしでも「{lang:entity.kuvalich.kuva_slave}」が見えます。{item:kuvalich:requiem_gate} を開き、右下の小さなテキストをクリックするか、<t>K</t> を押して {lang:key.kuvalich.lich_archive} に到達します。その名前、ランク、怒り、そして今では何をやっているかがすべてあります。"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "style": "warn",
+          "title": "二つのトラップ",
+          "text": "① ダウンしたしもべにマーシーを実行できるのは、ダウンさせたプレイヤーだけです。あなたかペットが最後の一撃を与えた場合はあなたに、他のプレイヤーかそのペットの場合はそのプレイヤーに権利があります。落下や他のモブなど、プレイヤー側の攻撃がとどめにならなかった場合に限り、直前に攻撃したプレイヤーに権利が移ります。対象になる期間は <t>5</t> s が落ちる前に。 誰もヒットしなかった <t>5</t> s, 誰もそれを実行することはできません。, その時間が出て、与えたときにフェード <b>進行なし、降下なし</b>。奈落に落ちた場合もそのまま死亡し、何も得られません。② レクイエムの宝石にはマーシーを実行した瞬間にメインハンドに持っていた武器のドロップ増加だけが有効です。幸運の効果はありません。"
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+          "title": "一緒に農場",
+          "text": "友人と農業することは、悲劇が落ちるとき、<t>{cfg:kuva_lich.thrallProgressShareRange}</t>ブロック内のすべての人が同じ復号化の進行を得るので、最後のヒットを乗り越える必要はありません。 ドロップと怒りは誰にも終わっても行くだけです。"
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "style": "warn",
+          "title": "二つのトラップ",
+          "text": "① ペット、溶岩、炎上、または毒・ガス・電気・爆発などの属性ダメージでしもべを倒した場合に得られるものは <b>進行なし、降下なし</b>。② レクイエムの宝石にはメインハンドのドロップ増加だけが有効です。幸運は適用されず、弓で倒した場合のドロップ増加レベルは 0."
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.confiscationChance>0",
+            "cfg:kuva_lich.maxConfiscatedItems>0"
+          ],
+          "style": "warn",
+          "title": "あなたのリッチが生まれたら、あなたが拾うものを見る",
+          "text": "それから、地面から降りるすべてのスタックには<t>{cfg:kuva_lich.confiscationChance|pctv}</t>のチャンスがあり、<b>confiscated全体</b>のチャンスがあり、あなたはそれを終えたら、あなただけ戻ってそれを取得します。 [[requiem/confiscation]]を参照してください。 これは、この税金を呼び出します。 私はそれを盗難に呼んでいます。"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.thrallSquadEnabled",
+            "cfg:kuva_lich.mercyEnabled"
+          ],
+          "style": "info",
+          "text": "{lang:entity.kuvalich.kuva_slave}sはあなたのために来ません。 Lichがあれば、復号化の進行はそれだけから来ます:各失敗した復号化(複数のカードセット数の実行)は価値あります <t>{cfg:kuva_lich.masterPotionMultiplier|x}</t> 背の高い進捗状況。"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.thrallSquadEnabled",
+            "!cfg:kuva_lich.mercyEnabled"
+          ],
+          "style": "info",
+          "text": "{lang:entity.kuvalich.kuva_slave}は出現しません。リッチの誕生後に解読を進められる相手は、自分のリッチだけです。カードが3枚に満たない状態で倒すか、解読に失敗するたびに得られるポイントは <t>{cfg:kuva_lich.masterPotionMultiplier|x}</t> 背の高い進捗状況。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "さらなる記録",
+          "text": "[[requiem/decryption]] · [[enemies/kuva_slave]] · [[requiem/requiem_items]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_3_lich",
+      "title": "第3章・リッチとの対決",
+      "icon": "kuvalich:requiem_gate",
+      "summary": "回答をセットし、あなたのリッチをクリア",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "私の膝に連れて行くのは簡単です、友人です。 私を追い払うことはあなたを超えています。",
+          "if": "cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "自分を下に置くのは簡単、友達です。それを作ることはあなたを超えています。",
+          "if": "!cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "p",
+          "text": "<em>オブジェクト</em>：レクイエムカードを3枚セットする場所は {item:kuvalich:requiem_gate} 注文で、あなたの期待をお待ちください {lang:entity.kuvalich.kuva_master} あなたのために来るために、それから場所にそれらのカードとそれを終えて下さい。右の順序は意味します <g>復号化が成功</g>. 今回は、あなたを探しています Tenno."
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_master",
+          "height": 80
+        },
+        {
+          "type": "h",
+          "text": "オーダー"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>カードを3枚そろえる</em>：正解に含まれる3種類のカードは実際に所持している必要があります。採掘でランダムにドロップするほか、次のブロックをクラフトしても入手できます： {item:kuvalich:requiem_recast} どんなことでも 3 カードに 1 ランダムカード。 それをrequiem Gate を使用して構築するので、後続して別のものを作る。",
+            "<em>カードを設定する</em>：ゲートを開き、上段の3つのスロットにカードをセットします。各スロットの位置は 1, 2 とりあえず 3 左から右へ。画面を閉じると保存します。",
+            "<em>Wait for it</em>:約<t>{cfg:kuva_lich.lichArrivalDelayMinSeconds}</t>-<t>{cfg:kuva_lich.lichArrivalDelayMaxSeconds}</t> sのその怒りが満たされた後、それは最初の送信を送信し、その後、視力からあなたの近くにどこかに現れ、その上司バーは画面の上部に表示されます。",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "<em>Don は、待ちたくない</em>: {item:kuvalich:requiem_ultimatum} は、怒りやクールダウンに関しての必要はありません。Lich がなければ使用されていません。あなたの人たちはすでにその方法や近くにいる間、またはあなたが次元にいる間、それが到達または平和に達することはできません。Ultimatums は成功した復号にのみ低下します。<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> チャンス。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Execute</em>: 致命的な打撃はそれを殺しません; それは代わりに<t>{cfg:kuva_lich.mercyDownedSeconds}</t> sのためにダウンします。 <t>{cfg:kuva_lich.mercyReach}</t>ブロック以内に取得し、それを見てください。 「{lang:kuvalich.mercy.prompt.lich}」が表示されたら、<t>{lang:key.kuvalich.mercy}</t>キーを押します(デフォルト<t>X</t>)。 誰もが致命的な打撃を上陸することができますが、あなたはそれを実行することができます。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<em>Kill it</em>: カードは死ぬ瞬間をチェックしています。 誰が最後の打撃を上陸させることができますが、<t>64</t>ブロック以内でなければなりません。"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "判断される方法"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "体力ゲージは3本で、1本なくなるたびにダウンするため、マーシーを合計3回実行します。 1st の時間はあります 1 位置を点検するstab 1、 2nd は 2 回の攻撃で最初の2枚を判定し、 3RD は 3 回の攻撃で全体を判定します。画面下の3つのマスが攻撃に合わせて点灯し、間違えると赤くなります。 <b>空のスロットは間違ったようにカウントします</b>。最初の2枚が正解なら、リッチは振りほどいて立ち上がり、次の体力ゲージが満タンの状態で戦いを続けます。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "投稿ナビゲーション",
+            "結果"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3枚のカードよりも偽造",
+                "スタブでスタブを判断し、空のスロットが誤ってカウントされます。最初の空のスロットに到達するのは<b>decryption failure</b>(全くカードなしで、非常に最初のスタブは間違っています)、以下の「3枚のカード、任意の間違い」と同じです"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3枚のカードよりも偽造",
+                "試行ではなく、復号化の進行だけをとり、後から戻ってきます。"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "3枚のカード、右注文",
+                "<g>Decryptionは</g>とラウンドリセットを成功させます。 次に、[[enemies/lich_convert|転向か抹殺か]]にするかを決定します。次の章で説明された報酬のバネックス、変換してallyを作る"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.convertEnabled",
+              "cells": [
+                "3枚のカード、右注文",
+                "<g>Decryption は</g> を成功させました: うまく終了します。, 次の章で説明された報酬を受け取ります。, ラウンドリセット"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3枚のカード、間違い",
+                "<b>Decryptionは</b>に失敗します:間違ったスタブはそれが自由で逃げることを可能にします;Lichのランク+1、カードは耐久性を失いません、そしてあなたはまだ進歩を得ません"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "3枚のカード、間違い",
+                "<b>Decryptionは</b>に失敗します:Lichのランク+1、カードは耐久性を失い、そしてまだ進歩を得ません;それは後で戻ります"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "ダウン、実行されない",
+                "<t>{cfg:kuva_lich.mercyDownedSeconds}</t>秒後にセグメントの補充物と戦うために立ち上がります。 <t>3</t>が行で実行されていないダウンが逃げるので、何も与えません。 これは故障ではありません"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.increaseDamage>0",
+              "cells": [
+                "獲得した各ライチランク:クバの敵があなたに当たる",
+                "<b>+ {cfg:kuva_lich.increaseDamage|pct}</b>、唯一の背骨と蓋から。 他の損傷は影響を受けません"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.reducedDamage>0",
+              "cells": [
+                "獲得した各ライチランク:クバの敵を打つ",
+                "<b>-{cfg:kuva_lich.reducedDamage|pct}</b>、99.9%でおおわれた;他のターゲットは期待されていない"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "レイジ・到着・出発"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.lichRageOnlineMinutes>0",
+              "cells": [
+                "時間の経過",
+                "オンラインでのオンラインからのみ、怒りは空から<t>{cfg:kuva_lich.lichRageOnlineMinutes}</t>分でいっぱいに行きます"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls",
+                "cfg:kuva_lich.lichRagePerThrallExecution>0"
+              ],
+              "cells": [
+                "各 Thrall が実行される",
+                "年齢 +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+              ]
+            },
+            {
+              "if": [
+                "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+                "cfg:kuva_lich.lichRagePerThrallExecution>0"
+              ],
+              "cells": [
+                "自分を殺す各ストール",
+                "年齢 +<t>{cfg:kuva_lich.lichRagePerThrallExecution|pct}</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerProgressPoint>0",
+              "cells": [
+                "復号化の進行の各ポイント",
+                "年齢 +<t>{cfg:kuva_lich.lichRagePerProgressPoint|pct}</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichRagePerClueRevealed>0",
+              "cells": [
+                "新規回答カードが公開されました",
+                "年齢 +<t>{cfg:kuva_lich.lichRagePerClueRevealed|pct}</t>"
+              ]
+            },
+            [
+              "待ち時間",
+              "その怒りはいっぱいですが、あなたはそれが到達できない次元にある、平和、または睡眠や乗馬"
+            ],
+            {
+              "if": "!cfg:kuva_lich.lichHuntCreative",
+              "cells": [
+                "クリエイティブまたはスペクターモード",
+                "来ない"
+              ]
+            },
+            [
+              "葉が残っているとき",
+              "あなたは<t>{cfg:kuva_lich.lichLeashDistance}</t>ブロック以上を移動する、寸法を変更、ログアウト、または死ぬ"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichIdleDepartSeconds>0",
+              "cells": [
+                "しばらくの間、格闘しない",
+                "あなたと誰も<t>{cfg:kuva_lich.lichIdleDepartSeconds}</t> sのためにそれをヒットしなければ、それはあまりにも残します"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichCooldownMinutes>0",
+              "cells": [
+                "各出会いの後に",
+                "レイジはゼロに低下し、少なくとも<t>{cfg:kuva_lich.lichCooldownMinutes}</t>分のために再び来ません"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichCooldownMinutes>0",
+              "cells": [
+                "各出会いの後に",
+                "レイジはゼロに低下します。 もう一度完了したら、それは戻ってきます"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "問題が間違っていますか? 再試行する方法"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "失敗はインテルです。 間違ったスタブでは、チャットは、最初のスタブで間違っていると伝えます。 1 間違っている; 右上の第二の手段の位置で最初のと間違っている 1 が正解で、次の位置が 2 は、そう間違っています。 最後まで 5 結果は、試行記録に保管されます {lang:key.kuvalich.lich_archive}."
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "失敗はインテルです。失敗すると、チャットはポジションを当てると言います 1 が正しかったかが表示されます。さらに次の位置が該当すると2行目が追加されます： 1 とりあえず 2 両方とも正しい。 <w>メッセージが位置を意味しない 1 間違っている</w>. 最後の 5 結果は、試行記録に保管されます {lang:key.kuvalich.lich_archive}."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "カードが3枚とも判明したら、まずは好きな順で試してみましょう。 1 が正解なら、後ろの2枚を入れ替えます。不正解なら、別のカードを次の位置に移します： 1. このようにして、 <em>ほとんどで失敗 3 時、時 4th 試してみると、常に勝てる</em>. 笑いましょう。答えがあたってまで、すぐに答えがあふれています。"
+        },
+        {
+          "type": "h",
+          "text": "格闘 それ"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>2～3種類の攻撃手段を用意する</em>：近接、弓、魔法を交互に使いましょう。同じ種類で攻撃し続けると、その種類への耐性が高まります。体に浮かぶ六角形のシールドが密になるほど、適応が進んでいます。",
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "<em>ボウズ 最初</em>: 矢印の取引 ×1.25 ダメージからダメージまで Kuva 敵と黄金の亀裂の星が、彼らが当たる場所を破烈させる。他の投影者や呪文のみが取引×0.75."
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "<em>個性と弱みを最初にチェック</em>: それぞれのライチの個性、弱み、抵抗は生まれていれば固定です。 {lang:key.kuvalich.lich_archive} 名と「」の下の人格を読みます{lang:kuvalich.archive.attr.weakness}と “{lang:kuvalich.archive.attr.resistance}「行: jovial Lich は壊れやすいが、より早くファイアーサーを成長させるので、すぐに終わる。論理的なものはタフで高速に適応します。そのため、ダメージタイプを切り替え続けます。その弱点は ×1.25–1.40 恐れているもので、ダメージを打たれ、恐れるもの。"
+            },
+            "<em>後ろにペットを飼う</em>:すべてのリッハを攻撃すると、いくつかのブロック、ペット、チームメイト内の他の生き物にもヒットします。",
+            "<em>安全なアリーナ</em>:<b>は、溶岩やvoid</b>の近くにそれを終了しません。 報奨は、それが落ちる場所をドロップします。",
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "<em>Finish fast</em>:その損傷を戦うことで、毎秒<t>{cfg:kuva_lich.battleBoost|pct}</t>によって成長します。そのため、長い戦い、それがヒットしにくい、そしてその体の輝きでKuvaの静脈を明るくします。"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "style": "info",
+          "title": "実行キー",
+          "text": "<t>{lang:key.kuvalich.mercy}</t> キーのデフォルトは<t>X</t>で、Warframeのように。XはVanilla(Creative's “Load Hotbar Activator”)と多くのmodsで他の事を行います。そのため、Controlsは赤で表示しますが、それらは衝突しません。Xは実行プロンプトが表示されている間、Mercyとしてカウントし、中実行中であり、それはXで何かをトリガーしません。残りのXは、常に再結合する必要はありません。"
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "style": "warn",
+          "title": "二つのトラップ",
+          "text": "① スポーンエッグなどで出現したリッチ、または <t>トピックス</t> あなたではありません:それは決して下に移動し、それが与えることを殺すことはありません <b>何もない</b>。判定も解読の進行もありません。② マーシーでは空きスロットも不正解です。カードを外しても判定を回避できず、3枚そろっていなければ解読失敗になります。"
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "style": "warn",
+          "title": "二つのトラップ",
+          "text": "① スポーンエッグなどで出現したリッチ、または <t>トピックス</t> あなたではありません:それは決して下に移動し、それが与えることを殺すことはありません <b>何もない</b>。判定も解読の進行もありません。② 自信がなければ、先にカードを1枚外しておきましょう。空きスロットがあれば、倒しても失敗にはならず、解読だけが進みます。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "さらなる記録",
+          "text": "[[requiem/requiem_gate]] · [[requiem/decrypt_failure]] · [[enemies/kuva_master]] · [[enemies/lich_tactics]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_4_rewards",
+      "title": "第4章・報酬とブロック",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "報酬、あなたのクバ兵器、新しいブロック",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "デリバリー、オペレーター! 裏地のリッチな葉を片手に Ordis とりあえず <x>リッチを連れてこい――バラバラにして――貨物室へ――</x> ahem は、ログとファイルです。"
+        },
+        {
+          "type": "p",
+          "text": "<em>オブジェクト</em>: 復号報酬を収集し、まずあなたのことを知ろう Kuva 武器は、それから使用します {item:kuvalich:lich_reliquary} ビルドする {item:kuvalich:requiem_evolve}。1周で手に入るリッチの聖遺物は1つだけです。 Tenno; 過ごし前に行く場所を決めてください。"
+        },
+        {
+          "type": "h",
+          "text": "リワード"
+        },
+        {
+          "type": "table",
+          "header": [
+            "リワード",
+            "株式について"
+          ],
+          "widths": [
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "クバ武器",
+              "1、リッチが実際に使用していた武器（次の中から1つ： 13)、レベルおよび要素で明らかにされるラヴリング"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "<t>{cfg:kuva_lich.masterKuvaMinAmount}-{cfg:kuva_lich.masterKuvaMaxAmount}</t>"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>{cfg:kuva_lich.masterRivenSliverMinAmount}-{cfg:kuva_lich.masterRivenSliverMaxAmount}</t>"
+            ],
+            [
+              "ハイティアモッド",
+              "1; <t>{cfg:kuva_lich.masterPrimeModuleChance|pctv}</t> プライムのチャンス、そうでなければ暴露"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> チャンス 1; それを維持し、次のLichが生まれたら、それを召喚するために右クリックします"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "{item:kuvalich:ephemera}",
+                "1、リッチが持っていた場合のみ。次の画面にあるエフェメラスロットに装着します： Warframe それを示すためにArsenal"
+              ]
+            },
+            [
+              "不法なRequiemカード",
+              "Requiem Gate に滞在し、各カードは 3 つの成功を持続させます"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance>0",
+                "cfg:kuva_lich.maxConfiscatedItems>0"
+              ],
+              "cells": [
+                "機密アイテム",
+                "すべて 返済, 何も 見つかりません"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "リワードは地面に落ちることはありません。 彼らは最初に<hl>Pending</hl>に行って、あなたの在庫に追加されます。 それがいっぱいであれば、部屋を作る、[[requiem/pending_items]]を参照してください。"
+        },
+        {
+          "type": "h",
+          "text": "Mods の回復"
+        },
+        {
+          "type": "p",
+          "text": "ドロップされたmods は <t>未判明</t> ステータスを表示し、ステータスを表示しません。 右クリックして、 <em>主手</em> 特定のモッドを足元に変え、それを拾う。"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.confiscationChance>0",
+            "cfg:kuva_lich.maxConfiscatedItems>0"
+          ],
+          "text": "ラウンドが新鮮である間、今それらを明らかにします。あなたの次のリッチが生まれるまで、あなたが拾うものは何もありません。"
+        },
+        {
+          "type": "h",
+          "text": "あなたのKuva武器"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "武器レベル",
+              "アイテム名の下線の端にある番号。攻撃、攻撃速度、パッシブ強度を設定します。"
+            ],
+            [
+              "組み込み要素",
+              "次のうちの1つ： 7 ランダムで; 要素の損傷 = 武器レベル %"
+            ],
+            [
+              "コンセスレーション",
+              "既に閉じ込められているので、すぐにmods を取り出す"
+            ],
+            [
+              "パーパス",
+              "それを見るためにフーバー。 SHIFT、CTRL、またはALTを異なるビューに保持する"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "レベルは上昇し続けますので、古いものを維持します",
+          "text": "新しいキャラクターの武器レベル範囲は<t>{cfg:kuva_lich.baseMinimumLevel}-{cfg:kuva_lich.baseMaximumLevel}</t>で、最初のKuva兵器はそこにどこかにロールします。 その後、各成功は、そのキャップに当たるまでの範囲を上げます。 古い武器を融合材料(Ch. 9)として保ちます。"
+        },
+        {
+          "type": "h",
+          "text": "ユーティリティブロックの構築"
+        },
+        {
+          "type": "p",
+          "text": "5つの作業用ブロックは順番にクラフトします。 {item:kuvalich:requiem_gate} リード {item:kuvalich:requiem_recast}, それから {item:kuvalich:requiem_evolve}とArsenalsはRequiemから構築されています Forge. 第一次、各々の例外 <w>ブロックを消費する</w>。最後の3つにはさらに {item:kuvalich:lich_reliquary}そこで、今しかビルドできないのはなぜか。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "ブロック",
+            "前のブロックの横に、必要",
+            "のために使用される"
+          ],
+          "widths": [
+            4,
+            5,
+            4
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:requiem_gate}",
+              "{item:kuvalich:requiem_gem}×5、オブシディアン×4",
+              "回答カードの設定"
+            ],
+            [
+              "{item:kuvalich:requiem_recast}",
+              "{item:kuvalich:requiem_gem}×5、オブシディアン×3",
+              "3枚を1枚に合成、MODの分解"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "{item:kuvalich:requiem_gem}×4、{item:kuvalich:lich_reliquary}、オブシディアン×3",
+              "調整、融合、フォマ、暴露ロール"
+            ],
+            [
+              "{item:kuvalich:requiem_weapon_table}",
+              "{item:kuvalich:kuva}×4、{item:kuvalich:lich_reliquary}、オブシディアン×3",
+              "武器改造のインストール"
+            ],
+            [
+              "{item:kuvalich:requiem_warframe_table}",
+              "{item:kuvalich:riven_sliver}×4、{item:kuvalich:lich_reliquary}、オブシディアン×3",
+              "自分でMODをインストール"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_evolve"
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Forge での最初のリラクアを送信します",
+          "text": "5つのブロックをすべてそろえるのに必要なもの： <t>5</t> リッチ・リリーク、各成功は、唯一のドロップ 1. 組換えを造って下さい Forge まずは、コンセクレーションとアップグレードがほとんど発生します。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "二つのトラップ",
+          "text": "① 次の段階のブロックを作ると、前の段階のものは消費されます。アーセナルを作ると消費されるのはレクイエム Forge、従って両方を保ち、別の造ります Forge。② 作業用ブロックを壊すには <em>ダイヤモンドのピッカスエーカーかよりよい</em>、または彼らは直立したことを消えます。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "さらなる記録",
+          "text": "[[weapons/kuva_weapons]] · [[weapons/weapon_level]] · [[weapons/weapon_panel]] · [[enemies/kuva_master]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_5_modules",
+      "title": "第5章・MODの装着",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "mods のリバイアル、インストール、レベルアップ",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "シングルカードは、このハントを運ぶことができません, Tenno; 彼らは別のものを完成しなければなりません。"
+        },
+        {
+          "type": "p",
+          "text": "<em>オブジェクト</em>: mods をインストールします Kuva 武器に装着し、強化する方法や余ったMODの使い方を覚えましょう。8つのスロットに何を装着するかはあなた次第です。"
+        },
+        {
+          "type": "p",
+          "text": "Mods は、スワップ可能なアップグレードカードで、それぞれ <t>stats</t> が “+120% {lang:kuvaweapon.item_attribute_type.meleeDamage}” のようなものがあります。 コストをゼロにインストールし、いつでも出ます。 ビルドが機能しない場合は、それを交換してください。"
+        },
+        {
+          "type": "h",
+          "text": "インストール方法"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>main hand</em> の未処理のmod を右クリックして、最初に表示します。",
+            "{item:kuvalich:requiem_weapon_table}を開き、底の武器スロットにKuva兵器を置きます。 上記の8つのMODスロットは使用可能になります。",
+            "mod を空のスロットに置き、それを削除するためにそれを取り出します。 <g>nothing は消費されます</g>。 Shift + 自動的に在庫場所を左クリックします。",
+            "武器を取り出し、MODが保存され、どこにいても作業します。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "フィットしませんか?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "同じMODは1枚まで。通常版とPrime版は同一のMODとして扱います。",
+            "同じステータスを上回る別のモッドも競合する可能性があります。 MODを選ぶと、競合するスロットが赤く点滅します。",
+            "一番多い 1 Riven アイテムごとに変更します。",
+            "Weapon mods と Warframe mods は、それぞれのArsenal に収まらない。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "レアリティとソース"
+        },
+        {
+          "type": "table",
+          "header": [
+            "レア度",
+            "どこから"
+          ],
+          "widths": [
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "<c:CD7F32>ブロンズ</c> / <c:C0C0C0>シルバー</c> / <c:FFD700>ゴールド</c>",
+              "Requiem OreとKuva Thrallsからランダムドロップ"
+            ],
+            [
+              "<c:55FFFF>Prime</c>/<c:FF55FF>Riven</c>",
+              "1 すべての成功した復号で保証"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.moduleWeaponRatio<100",
+          "text": "ドロップされたMODの, <t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> は、武器MODであり、残りはWarframe MODsです (Ch. 7)."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Mod をレベルアップする"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Mods はレベルがあり、効果 = max レベル値 × レベル ÷ <t>{cfg:kuva_lich.moduleMaxLevel}</t> です。 新しく公開された mod は通常 1/{cfg:kuva_lich.moduleMaxLevel} のみをフル値でレベル 1 です。"
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "items": [
+            "{item:kuvalich:requiem_evolve}を開き、左スロットにMODを入れ、ミドルスロットに{item:kuvalich:endo}を置きます。",
+            "右のスロットにはレベルが1上がったMODが表示されます。 <g>とりあえず Endo は取り出すときにのみ消費されます</g>.",
+            "一度に上がるのは1レベルです。続けて強化するには、強化後のMODを左のスロットに戻してください。"
+          ]
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.endoDropChance>0",
+              "cells": [
+                "禁断された武器でキル",
+                "<t>{cfg:kuva_lich.endoDropChance|pctv}</t> のチャンス {cfg:kuva_lich.endoDropMinAmount}-{cfg:kuva_lich.endoDropMaxAmount} Endo"
+              ]
+            },
+            {
+              "if": "cfg:ore_gen.experienceOreVeinCount",
+              "cells": [
+                "鉱山の経験の鉱石",
+                "1-2の50%のチャンス"
+              ]
+            },
+            [
+              "解体モッド",
+              "MODを1枚だけセットする場所は {item:kuvalich:requiem_recast}"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Mods にはレベルがありません。すべての mod は、すぐにフル強度で機能します。"
+        },
+        {
+          "type": "h",
+          "text": "予備の改造"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<em>Three-into-one</em>:{item:kuvalich:requiem_recast}年に同じレアリティの3ブロンズ、シルバー、またはゴールドの武器MODを入れ、その希少性を1明らかにしました。",
+            {
+              "if": "cfg:kuva_lich.enableWarframeModuleRecast",
+              "text": "Warframe mods は同じように機能しますが、武器の改造と混合することはできません。"
+            },
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "<em>Dismantle</em>:単一のMODに入れて{item:kuvalich:endo}に変えます。 より高価な希少性とレベルは、より多くのを与えます。"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "プレス <t>Tab</t> いずれかのArsenalで mod Codexを開く, リストすべてのMOD を除いて、最大レベル."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "修正は、あなたのメインの手元にある閉じ込められたアイテムの間にのみ機能します。 Kuvaの武器は、コンセプトレーションされます。他の武器をコンセプトする方法については、次の章を参照してください。"
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "style": "bad",
+          "title": "レベル1のmodsに記入しないでください",
+          "text": "レベル 1 mod はのみ 1/{cfg:kuva_lich.moduleMaxLevel} の性能しか発揮できません。8つのスロットすべてを低レベルのMODで埋めるよりも、 1 mods; 過ごす Endo まず主力のMODを2～3枚強化しましょう。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "さらなる記録",
+          "text": "[[modules/module_overview]] · [[modules/module_rarity]] · [[modules/module_level]] · [[weapons/requiem_recast]] · [[modules/module_codex]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_6_consecrate",
+      "title": "第6章・聖別とフォーマ",
+      "icon": "kuvalich:forma",
+      "summary": "どんな武器もMODを取りましょう",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "起源は、ブレードや弓がどの位行くかを決定しません。それを保持する手。"
+        },
+        {
+          "type": "p",
+          "text": "<em>Objective</em>: <t>consecrate</t> バニラまたは改造された武器なので、mods も取り、そのパネルを {item:kuvalich:forma} で再ロールすることができます。 保ち続けるために意味する武器に置き、それから始まります。"
+        },
+        {
+          "type": "h",
+          "text": "コンセシング"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_evolve}を開きます。 <em>single</em>の剣、軸、弓、クロスボウ、または左スロットの類似品と中間スロットの{item:kuvalich:riven_sliver}を置きます。",
+            "1 スライバは一度に費やされ、コンセクトされた項目は右スロットに現れ、ランダムなstat <t>panel</t>で表示されます。",
+            "{item:kuvalich:requiem_weapon_table}年、クバ兵器と同じ方法をインストールしてください。"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "パネルには{lang:kuvalich.attr.short.damage}、{lang:kuvalich.attr.short.criticalStrikeProbability}、{lang:kuvalich.attr.short.criticalStrikeMultiplier}、{lang:kuvalich.attr.short.triggerChance}の4項目があります。{lang:kuvalich.attr.short.damage}が100%未満の場合は2乗されるため、表示が80%なら実際は64%です。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "調節され、modded、置かれる",
+            "あなたのメインハンドに貸した商品の共有"
+          ],
+          "widths": [
+            4,
+            4
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.enableOffhandModule",
+              "cells": [
+                "オフハンド",
+                "{cfg:kuva_lich.offhandEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableHelmetModule",
+              "cells": [
+                "ヘルメット",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableChestplateModule",
+              "cells": [
+                "チェストプレート",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableLeggingsModule",
+              "cells": [
+                "レギンス",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableBootsModule",
+              "cells": [
+                "ブーツ",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "mod:baubles",
+                "cfg:kuva_lich.enableCuriosModule"
+              ],
+              "cells": [
+                "テグレットスロット",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Forma: パネルを転がすこと"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "クラフト {item:kuvalich:forma}, 3 時折、以下のレシピ。",
+            "Requiem Forge では、左スロットと中間スロットの Forma に、<em>non-Kuva</em> の武器を連結しました。",
+            "1 フォマは一度に費やされ、再梱包された武器は右スロットに現れ、そのインストールされたMODは無接触です。 気にしないと再び転がします。"
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:forma"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "style": "warn",
+          "title": "転がりは武器を締めることができます",
+          "text": "あなたが開始する前に停止する場所を決めてください。各リロールには<t>{cfg:kuva_lich.formaLockChance|pctv}</t>のチャンスがあり、<b>lockの武器はグッド</b>です。通常のFormaはもはやそれを転がすことはできませんし、創造的な在庫から{item:kuvalich:shadow_forma}のみがそれを元通りにすることができます。"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "二つのトラップ",
+          "text": "① Kuva 武器のパネルは固定です。 Formaと Riven の破片は効果がありません。② 同じアイテムは二度聖別できません。パネルを変更するにはフォーマを使います。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "オペレータは、レコードによると、フォマは、機器のランクを0にリセットし、それを上回るコストで、機器のMODスロットの極性を変更します。 ここでは、パネルリロールのために借りました。"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+            "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+          ],
+          "style": "info",
+          "title": "さらなる記録",
+          "text": "[[weapons/requiem_evolve]] · [[weapons/forma]] · [[modules/multi_slot]]"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.enableOffhandModule",
+            "!cfg:kuva_lich.enableHelmetModule",
+            "!cfg:kuva_lich.enableChestplateModule",
+            "!cfg:kuva_lich.enableLeggingsModule",
+            "!cfg:kuva_lich.enableBootsModule",
+            "!cfg:kuva_lich.enableCuriosModule||!mod:baubles"
+          ],
+          "style": "info",
+          "title": "さらなる記録",
+          "text": "[[weapons/requiem_evolve]] · [[weapons/forma]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_7_warframe",
+      "title": "第7章・Warframe MOD",
+      "icon": "kuvalich:requiem_warframe_table",
+      "summary": "自分で変更し、常にアクティブに",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "テンノ、あなたの強さは誰にも答えませんが、あなた。"
+        },
+        {
+          "type": "p",
+          "text": "<em>Objective</em>: {item:kuvalich:requiem_warframe_table} をビルドし、<em>yourself</em> に Warframe mods をインストールします。それらは常にアクティブです。何かを保持したり、鎧を着用する必要はありません。これらのMODはあなたに住んでおり、死はそれらを取ることはできません。"
+        },
+        {
+          "type": "p",
+          "text": "ここに「Warframe」はあなた自身です。 天王。 戦車改造や武器改造は、それぞれに合わないので、それらを配置する前に、あなたの目の前にあるものを確認してください。"
+        },
+        {
+          "type": "h",
+          "text": "オーダー"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_evolve}、{item:kuvalich:riven_sliver} × 4、{item:kuvalich:lich_reliquary}、オブシディアン × 3 から Warframe アーセンシャルをビルドします。 <w>It は Requiem Forge</w> を使用しています。",
+            "右クリックして、 8 上の2段に並ぶスロットは、 Warframe mod スロット。",
+            "モードは、あなたがそれを入れて、あなたがそれを取り出す瞬間を停止する瞬間を動作します。"
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.moduleWeaponRatio<100",
+          "text": "Warframe mods は、武器の改造と同じ場所から来ています。 mods が鉱石、Thalls および Liches、<t>{cfg:kuva_lich.moduleWeaponRatio|mul:-1|add:100|pctv}</t> によってドロップされた Warframe MOD です。"
+        },
+        {
+          "type": "h",
+          "text": "リワード"
+        },
+        {
+          "type": "list",
+          "items": [
+            "体力、装甲値、移動速度、耐性、採掘速度などを常時強化します。8つのMODにある同じ能力値は、ほとんどがそのまま加算されます。",
+            "MODはあなたに保存されます。Warframe Arsenalは、自分のセットを表示し、死にそれらを失いません。",
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "<em>Shields</em>:{lang:kuvaweapon.warframe_attribute_type.shield}を積み重ねると、最初にヒットした黄色のハートが現れます。ダメージを受けたり、ダメージを受けたりすると10秒くらいで補充が開始されます。"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "二つのトラップ",
+          "text": "① {lang:kuvaweapon.warframe_attribute_type.armor}は<em>現在の装甲値</em>に掛かります。防具を着けていなければ、何パーセント増やしても0のままです。② {lang:kuvaweapon.warframe_attribute_type.health}、{lang:kuvaweapon.warframe_attribute_type.armor}、{lang:kuvaweapon.warframe_attribute_type.sprintSpeed}などは10%刻みで切り捨てられます。+25%なら実際は+20%です。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "オリジンシステムでは、WarframeはTennoによって制御される生体力学的戦闘スーツです。 Ordisは、常にむしろ、仕事員を賞賛しています。各武器や武器は、それぞれ独自のMODスロットを持っています。ここでは、「Warframe」があなた自身、オペレータです。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "さらなる記録",
+          "text": "[[warframe/warframe_table]] · [[warframe/warframe_module]] · [[warframe/shield]] · [[reference/warframe_attr_survival]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_8_combat",
+      "title": "第8章・戦闘の詳細",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "Crits、要素、スタックをキル化、バネ",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "あなたが止まった瞬間、あなたが構築したものが排水し始めます。"
+        },
+        {
+          "type": "p",
+          "text": "<em>Objective</em>: クリッツ、要素、キルスタック、バネの最も一般的な種類のMOD統計を理解するので、武器に積み重ねるものを知ることができます。 それを積む前に、各種類がカウントする方法を学びます。"
+        },
+        {
+          "type": "p",
+          "text": "Weapon mod 効果は、<t>consecrated</t> 兵器があなたの主手にある間にのみ適用されます。 禁止された武器はバニラのように動作します。"
+        },
+        {
+          "type": "h",
+          "text": "クリッツ"
+        },
+        {
+          "type": "list",
+          "items": [
+            "クリティカル率が100%を超えても無駄にはなりません。超えた分でクリティカルが<em>上位の段階に変わります</em>。<c:FFFF55>黄色</c>の×M、<c:FFAA00>オレンジ</c>の×2M、<c:FF5555>赤</c>の×3Mの順です。Mはクリティカル倍率を表します。",
+            "300%を超えて、より多くのチャンスは余分な利益を与えません。",
+            "完全に <em>担当:</em> ミーリースイング。チャージされていないスイングスケールは、チャージでチャンスを下回し、ダメージもさらに難しくなります。 半充電スイングは、わずかに取引されます <w>約5分の1</w> 充電のフル充電の打撃の。",
+            "衝突は物理的部分だけを乗じます; 要素的な損傷は決してクレットしません。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "属性"
+        },
+        {
+          "type": "list",
+          "items": [
+            "要素の統計は、すべてのヒットに対して要素の損傷を追加します。彼らは<t>trigger</t>、彼らはまた、その要素のステータス効果をターゲットに適用します。",
+            "二つの基本要素が複合体に結合する。 {lang:kuvaweapon.type.fire} + {lang:kuvaweapon.type.poison} = {lang:kuvaweapon.type.gas}. どのペアアップが、MODスロットの注文に依存するか。",
+            "Kuvaの武器は、組み込まれた要素を持っています。普通の武器は要素MODに依存しています。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "キルスタック"
+        },
+        {
+          "type": "p",
+          "text": "ステータスは「殺しに気づく」とマークされ、 1 スタックずつ増えます。敵を倒さずにいると、1スタックずつ減っていきます。減少間隔は <t>{cfg:kuva_lich.weaponStackDecayTicks|sec}</t> 武器や全ての人のために <t>{cfg:kuva_lich.warframeStackDecayTicks|sec}</t> のための Warframe mods. スタックから Warframe 改造は、任意の武器、コンセスレーションまたはないで動作します。"
+        },
+        {
+          "type": "h",
+          "text": "勢力特効"
+        },
+        {
+          "type": "p",
+          "text": "勢力特効は特定の種類のモブに与えるダメージを増やし、「種族特効」とも呼ばれます。しもべとリッチはどちらも <t>アナウンス</t>; 彼らに対して、スタック {lang:item.module.bane_of_undead}."
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.enableDamageNumbers",
+          "style": "info",
+          "title": "ダメージ数値",
+          "text": "ヒットした数字は、実際に失われた健康を示しています。 白は、クレットを意味しず、 <c:F8FA2E>イエロー</c>, <c:E8833A>オレンジ</c> とりあえず <c:E6131E>レッド</c> がクリティカルの3段階です。参照： [[combat/damage_numbers]]."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "二つのトラップ",
+          "text": "① 武器自体に属性がなければ、状態異常確率がいくら高くても発動しません。② 継続する属性ダメージや電気、爆発で倒したモブはあなたのキルに数えられず、スタックも増えません。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "さらなる記録",
+          "text": "[[combat/damage]] · [[combat/crit]] · [[combat/elements]] · [[combat/element_status]] · [[combat/kill_stack]] · [[combat/bane]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_guns",
+      "title": "補足・TACZの銃",
+      "icon": "kuvalich:riven_sliver",
+      "summary": "TACZ銃にMODを入れる",
+      "if": "mod:tacz",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "Ordisは、研磨油のグレードまで、アームリーアカウントに新しい列を開いた。"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "text": "<em>Objective</em>: TACZ銃を連結し、それらにMODをインストールします。 予備{item:kuvalich:lich_reliquary}を使用すると、銃を永久にアップグレードすることもできます。 銃は刃と同じ規則に従うことはありませんので、あなたのブレードの習慣を後ろに残します。"
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.taczGunEnhanceEnable",
+          "text": "<em>Objective</em>: TACZ銃を連結し、それらにMODをインストールします。ガンズは刃と同じルールに従わないので、あなたのブレードの習慣を後ろに残します。"
+        },
+        {
+          "type": "h",
+          "text": "オーダー"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "次の項目で： {item:kuvalich:requiem_evolve}, 左スロットと左スロットに単一の銃を入れる {item:kuvalich:riven_sliver} 中間スロットで、コンセプトされた銃を得る。",
+            "{item:kuvalich:requiem_weapon_table}に置き、最大8個のMODをインストールします。",
+            "銃を手元に火をかける。MODはすぐに適用します。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "銃のどの統計が働くか"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<g>Work</g>: 範囲の損傷、範囲の危機、要素、ステータス、バイン、キルスタック、および一組の銃のみの統計。",
+            "<b>撮影時に動作しません</b>: 弾丸ヒットがメリーではないので、メリー統計。"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "text": "リッチの強化:永久的なアップグレード"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "items": [
+            "銃をガンに入れる Forge左スロットと左スロット {item:kuvalich:lich_reliquary} 真ん中に; 1 銃の基底ダメージが上昇し、 <t>{cfg:kuva_lich.taczGunEnhancePercent|round:4|pct}</t> よくなる。",
+            "TACZ 銃は、コンセプトレーション不要でアップグレードできます。左スロットにガンを戻して、再度アップグレードしてください。",
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceMaxCount>0",
+              "text": "各銃は、ほとんどの<t>{cfg:kuva_lich.taczGunEnhanceMaxCount}</t>回でアップグレードできます。"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "最初にコンセクトし、火をつけます。アンコンセプトされた銃は、あなたの手や装甲の改造からなくても、まったくMOD効果はありません。"
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "style": "info",
+          "title": "さらなる記録",
+          "text": "[[tacz/tacz_overview]] · [[tacz/tacz_gun_attributes]] · [[tacz/tacz_enhance]]"
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.taczGunEnhanceEnable",
+          "style": "info",
+          "title": "さらなる記録",
+          "text": "[[tacz/tacz_overview]] · [[tacz/tacz_gun_attributes]]"
+        }
+      ]
+    },
+    {
+      "id": "tut_9_endgame",
+      "title": "第9章・周回とエンドコンテンツ",
+      "icon": "kuvalich:item_riven_module",
+      "summary": "すべてのラウンドを成長:レベル、融合、ライヴ",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "一方、次は天王。女王は私たちを短くしません。"
+        },
+        {
+          "type": "p",
+          "text": "<em>Objective</em>: より高いレベルのKuva兵器、武器の融合、そして良い統計と暴露された改造など、各ラウンドの後に追いかけるものを参照してください。 古い兵器や古いカード、天野を捨てるために急いではいけません。 後でそれらが必要になります。"
+        },
+        {
+          "type": "h",
+          "text": "各ラウンドの変更点"
+        },
+        {
+          "type": "list",
+          "items": [
+            "成功は、このリッチをうまく終了し、復号化の進行状況、答え、そしてあなたのLichのランクをリセットします。次のラウンドの回答が再びロールされ、次の{lang:entity.kuvalich.kuva_larvling}をオフにすると、新しいLichが生まれます。",
+            "武器レベル範囲の両端は、同じランダムな量で上昇します。 <t>{cfg:kuva_lich.minimumLevelCapIncrease}</t>-<t>{cfg:kuva_lich.maximumLevelCapIncrease}</t> レベル、それ以上 Kuva 武器は強くなります。",
+            "範囲は、<t>{cfg:kuva_lich.minimumLevel}</t>で最小トッピングと<t>{cfg:kuva_lich.maximumLevel}</t>で最大で、キャップを持っています。 それを超えて、唯一の融合が役立ちます。",
+            "各カードは3つの成功を持続させます。 古いカードは{item:kuvalich:requiem_recast}、新しいカード1のために3に行きます。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "クヴァ・武器を融合"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "次の項目で： {item:kuvalich:requiem_evolve}左スロットと別のスロットにあなたの主要な武器を置きます Kuva 武器を中央に置きます。2つは異なる種類でも構いません。",
+            "右のスロットから完成品を取り出すと、2つが1つになります。"
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "新レベル＝切り捨て［2つのうち高い方のレベル × {cfg:kuva_lich.upgradeMultiplier|add:1} ]、最高 {cfg:kuva_lich.upgradeLimit}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "結果は<em>left</em>の武器の型、パネルおよびMODを保持します。",
+            "<w>Its 要素は、中間の武器のs</w>になります。 あなたの主兵器を新しい要素に与えるために、中間にその要素を武器に置きます。",
+            "中央の武器は装着中のMODごと消えます。大切なMODは先に外しておきましょう。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "リベン・モッズ: 統計を転がす"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Forge の左スロットと、途中で十分な {item:kuvalich:kuva} に、明らかにしたライヴ・モッドを置きます。このサイクルのコストは、カードに示します。",
+            "新しい統計を持つカードは、一度に正しいスロットに表示され、<w>thisは、このサイクル</w>を支払うときです。すべてのプレビューは、Kuvaを削減します。そのため、プレビュー後にミドルスロットの金額を再び変更し、再び充電します。",
+            "新しいステータスを望むか、古いものを保つために元のバックを取らばそれを取ります。 既に支払われたKuvaは返金されませんので、すべてのリロールは価格を持っています。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "船のアーカイブは、Raven MODが完全にランダムなステータスを運ぶと言います。これは、再びKuvaで再ロール、または「サイクル」することができます。 より多くの処分は、武器が持っている、それがあまり人気があり、その上昇率がより強いです。"
+        },
+        {
+          "type": "h",
+          "text": "より強くなるその他の方法"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "鍵を最大(Ch. 5)にレベルアップします。"
+            },
+            "独特なenchantments、 {lang:enchantment.kuvalich.lethal} とりあえず {lang:enchantment.kuvalich.first_strike} 剣の為に、 {lang:enchantment.kuvalich.escort} とりあえず {lang:enchantment.kuvalich.death_resistance} 装甲のため、 {lang:enchantment.kuvalich.experience_collector} ツールの",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "Warframe の stat “{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}” は、モブからより多くのドロップを与えます。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier>0"
+              ],
+              "text": "Warframe の stat “{lang:kuvaweapon.warframe_attribute_type.oreDropMultiplier}” は、鉱石からより多くのドロップを与えます。"
+            },
+            "動物やモンスターを{item:kuvalich:machete}本で殺し、各ドロップスタックが1〜3倍になる。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "さらなる記録",
+          "text": "[[weapons/weapon_level]] · [[weapons/requiem_evolve]] · [[modules/riven_module]] · [[world/enchantments]] · [[world/loot]] · [[reference]]"
+        },
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "久保が端に立ち向かうすべてのものが、あなたの手によって落ちる。"
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "title": "素材一覧",
+      "icon": "kuvalich:requiem_gem",
+      "summary": "各素材がどこから来るのか、それが何なのか",
+      "items": [
+        "kuvalich:kuva",
+        "kuvalich:riven_sliver"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "素材のほんのりしかありませんが、その使用は簡単に混ぜるのが簡単です。 Ordisは、それぞれがどこから来たのか、そしてそれが何であるかによってテーブルをソートし、<x>Ku-</x> Kuvaの行がチェックされ、再チェックされています。 残りの保証、オペレータ。 詳細については、リンクに従ってください。"
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:kuva",
+            "kuvalich:riven_sliver",
+            "kuvalich:requiem_gem",
+            "kuvalich:lich_reliquary",
+            "kuvalich:forma",
+            "kuvalich:shadow_forma",
+            "kuvalich:requiem_riddle",
+            "kuvalich:requiem_ultimatum",
+            "kuvalich:khra"
+          ],
+          "caption": "各アイテムのツールチップのHover"
+        },
+        {
+          "type": "table",
+          "header": [
+            "素材",
+            "どこから",
+            "新着情報"
+          ],
+          "widths": [
+            3,
+            5,
+            5
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva}",
+              "Ore を要求します。 (2-4 毎回), 背骨, 成功した復号",
+              "ライヴ・モッズを転がし、武器・アーセナルを制作する。フィールド・ガイドを失えば、ブック+クバは新しいものを制作する。 [[modules/riven_module|その他]]"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "Ore(1回)、Thalls、成功した復号",
+              "毎回1回、Warframe Arsenalを制作。 [[weapons/requiem_evolve|その他]]"
+            ],
+            [
+              "{item:kuvalich:requiem_gem}",
+              "<w>Thralls only</w>; ルーティングはチャンスを増加させます",
+              "レクイエムゲート、再放送の技術を、 Forge と フォマ"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1 成功の復号化",
+              "レクイエムのクラフト Forge と 両 の 二つの の arsenals"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.enableModuleLevelSystem",
+                "cfg:kuva_lich.endoDropChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:endo}",
+                "Oreを体験し、隠された武器、解体モッドを殺します",
+                "改造を水平にすること。 [[modules/module_level|その他]]"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableModuleLevelSystem",
+                "!cfg:kuva_lich.endoDropChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:endo}",
+                "Ore、解体モッズ体験",
+                "改造を水平にすること。 [[modules/module_level|その他]]"
+              ]
+            },
+            [
+              "{item:kuvalich:forma}",
+              "製作、3 時 (以下、予定)",
+              "隠岐非クバ兵器のパネルを転がす。 [[weapons/forma|その他]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.formaLockEnabled",
+                "cfg:kuva_lich.formaLockChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:shadow_forma}",
+                "レシピなし、クリエイティブな在庫のみ",
+                "ロックを無視するパネルを転がし、ロックを取除きます"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.formaLockEnabled||!cfg:kuva_lich.formaLockChance>0",
+              "cells": [
+                "{item:kuvalich:shadow_forma}",
+                "レシピなし、クリエイティブな在庫のみ",
+                "パネルをFormaの同じ方法転がして下さい"
+              ]
+            },
+            [
+              "{item:kuvalich:requiem_riddle}",
+              "決して落ちません。クリエイティブな在庫のみ",
+              "第1段階を完了すると、右クリックで正解のカード3枚とその順番が分かります"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> 成功した復号のチャンス",
+                "自分のリッハを右クリックして、その怒りを待っていない。リッハがない間に使用しないでください"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "決して落ちません。クリエイティブな在庫のみ",
+                "自分のリッハを右クリックして、その怒りを待っていない。リッハがない間に使用しないでください"
+              ]
+            },
+            [
+              "レキエムカード(8種類)",
+              "Requiem Ore; 3 に 1 に Requiem Recast",
+              "復号化の答え;各持続 3 成功。 [[requiem/requiem_cards|その他]]"
+            ],
+            [
+              "MOD",
+              "ランダムは、鉱石と背骨から低下します。 1は、成功した復号ごとに保証されます",
+              "明らかに、Arsenalにインストールします。 [[modules/module_overview|その他]]"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "style": "warn",
+          "title": "宝石は魂だけから来ています",
+          "text": "あなたは{item:kuvalich:requiem_gem}を採掘することはできません。 {lang:entity.kuvalich.kuva_slave}sだけがそれをドロップし、実行するときにのみ。 Ordisがそう言うと、そのようなクリーチャーはアーカイブの場所にはほとんど値しません。ブロックチェーンはたくさんの宝石を食べますので、実行するより多くのStrellsは、より良いです。ドロップボーナスは、Fortuneではなく、あなたのメインハンド武器に<em>Looting</em>を使用します。"
+        },
+        {
+          "type": "tip",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "style": "warn",
+          "title": "宝石は魂だけから来ています",
+          "text": "あなたは{item:kuvalich:requiem_gem}を採掘することはできません。 {lang:entity.kuvalich.kuva_slave}sだけがそれをドロップします。 Ordisがそう言うと、そのようなクリーチャーはアーカイブの場所にはほとんど値しません。ブロックチェーンはたくさんの宝石を食べます。したがって、ファームを投げるほど、より良いです。ドロップボーナスは、Fortuneではなく、あなたのメインハンド武器に<em>Looting</em>を使用しています。"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:forma"
+        },
+        {
+          "type": "tip",
+          "if": [
+            "mod:tacz",
+            "cfg:kuva_lich.taczGunEnhanceEnable"
+          ],
+          "style": "info",
+          "title": "信頼性もガンをアップグレード",
+          "text": "とりあえず TACZ 銃と銃 {item:kuvalich:lich_reliquary} レクイエムに Forge 銃の基地損傷を発生させる <t>{cfg:kuva_lich.taczGunEnhancePercent|pct}</t> よく見る [[tacz/tacz_enhance]]."
+        },
+        {
+          "type": "p",
+          "text": "<dim>このセクションの最後のページにある正確なドロップレートは、「数字は、フラグランスで」です。</dim>"
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "よくある失敗",
+      "icon": "kuvalich:requiem_riddle",
+      "summary": "間違い 新しいプレーヤーは最も多くをします",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "これらのハードな方法を学ぶ必要はありません, テンノ. 各エントリ名は、最初に<b>mistake</b>, その後、実際に真実です."
+        },
+        {
+          "type": "h",
+          "text": "鉱山およびブロック"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>埋込なしで×鉱山のrequiem鉱石</b>: について <t>150</t> ダイヤモンドのピサックス、唯一の支払いチャンスとブロックあたりのs <t>{cfg:kuva_lich.baseCardDropChance|pctv}</t>と、Fortuneはそれをまだ下回ります。 enchantmentでは、それはについてです 0.5 s/ブロック <t>{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}</t>.",
+            "<b>×シルクタッチ</b>で鉱石を採掘: 何も落ちないレキエム鉱石やエクスペリエンス鉱石は、ブロック自体も低下しません。",
+            "<b>× ユーティリティブロックを鉄のピッカーで破る</b>：いずれもダイヤモンド以上のツルハシで回収してください。それ以外では壊すと消滅します。レクイエムゲート、再鋳造台と Forge も非常に遅く、Requiem 破壊されていない鉱山に。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "復号化とリッチ"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>× ゲートを考えてみると、カード</b>が食べられます。カードはあなただけに登録され、任意のRequiem Gateからいつでも取り戻すことができます。カード1の耐久性(合計で3)の成功した復号化のみ。失敗は何もかかりません。",
+            "<b>× 注文としての手掛かりのスロットを取り出す</b>: ランダムな位置で回答カードの土地を明らかにしたので、注文をテストする必要があります。 {item:kuvalich:requiem_riddle}は、直接注文を指示します。",
+            "<b>× Lich</b>の世界を探し出す: ライチは野生で産み出しません。{lang:entity.kuvalich.kuva_larvling}年を過ぎると、あなたの人たちが生まれ、その怒りがいっぱいになったら、それはあなたを探しています。来ない時間については、[[start/tut_3_lich]]を参照してください。",
+            {
+              "if": "cfg:kuva_lich.lichWildAllowed",
+              "text": "<b>×は、卵またはコマンド</b>からリッチを養う:その方法が誰にも属し、それを殺すことは何も与えません:カードチェック、進行なし、ドロップなし。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>ライチが落ちるときに戦う端を考える×</b>：体力ゲージは3本あります。1本削り切っただけではダウンするだけなので、近づいてマーシーキー（デフォルト： <t>X</t>）を押します。これを合計3回行います。仲間がダウンさせるのを手伝っても、マーシーを実行できるのはあなただけです。制限時間は <t>{cfg:kuva_lich.mercyDownedSeconds}</t> s、セグメントを埋め、バックアップを取り戻す。 後だけ <t>3</t> 行のダウンを逃したと、それはエスケープしません。これは何も与えず、間違った推測としてカウントしません。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<b>×あなたがLich</b>に殺害の打撃を上陸させる必要があると考える: 誰がそれを上陸させるか、結果はあなたのカードに対してチェックされますが、あなたは同じ世界と<t>64</t>ブロック以内でなければなりません。 運賃と何のカウント。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× カードを出すだけでは進展できると考える</b>：マーシー中にカードの順番を1枚ずつ判定します。空きスロットも不正解として扱われ、1枚でも間違えるとリッチが逃走します。リッチのランク上昇量は 1. 不確実な順序をプローブとして扱います: 失敗に、チャットはどのスタブが間違っていたかを伝えます。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "<b>× 未保証のカードでリッチをキル化</b>：3枚すべてセットしている場合、倒すたびに判定されます。間違えるとリッチのランクが上昇します。上昇量は 1。迷ったらカードを1枚外しましょう。倒したときに解読だけが進みます。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "<b>× ダウンされた背骨数を考えて</b>: 致命的な打撃は、あまりにも背骨を引き起こし、それらを実行するだけは、復号化の進行と低下を与えます。 誰も<t>{cfg:kuva_lich.mercyDownedSeconds}</t>秒以内にそれを実行しない場合、それは消え、何も与えません。 あなたのペットや召喚によって下がった背骨は、実行するあなたのものです。 他のモブ、火災、またはラバが、プレイヤーが最近ヒットしない限り、誰によっても実行することはできません。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "<b>×ペットや召喚明確なStrells</b>をしてみましょう: 背の高い進行状況と低下は、あなたが自分で作ってキルだけを殺します。 あなたがカウントを撃つ矢印。"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>ダウンしたラヴリングを単独で手渡す</b>: 一度に {lang:entity.kuvalich.kuva_larvling} 何も傷つけないし、慈悲だけがそれを終わらせます。誰もそれを内部に実行しなかった場合 <t>{cfg:kuva_lich.larvlingDownedSeconds}</t> s, スポットに溶解し、何も与えません, そして、次のものは、フル待機しています. それがダウンしたら, それを実行します."
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<b>×は、Controls</b> で赤く表示されているので、X キーを考えてみると、Vista Creative の “Load Hotbar Activator” といくつかのモッドも使用して、赤色になります。それでも動作します。X は実行プロンプトが表示されている間、Mercy だけカウントします。それは常に何をしたかを行う残りの時間です。"
+            },
+            "<b>× オーバー</b>を運ぶためのこのラウンドの答えを期待: すべての成功は、進行を拭き、あなたのリッチランクを1に戻します。 次のラウンドは、あなたのために来る新しいリッチで、新鮮なロールされます。",
+            "<b>× リッチに同じ攻撃を連打する</b>: 同じダメージタイプのヒット数がそれぞれ+5% 抵抗、まで 30%. より多くのヒット数 2 秒、各々が少ない、ダウン 40%、および上の単一の打撃のどの部分でも 15% 最大の健康は大幅に減少します。ダメージタイプを混合し、参照してください [[enemies/lich_resistance]]. Lich プロファイルキー (デフォルト) <t>K</t>) 弱点および抵抗を示します。",
+            {
+              "if": "cfg:kuva_lich.increaseDamage>0",
+              "text": "<b>× Lichランクを考えると、ちょうど数</b>です。各ランクは、それが得ます 脅威とLiches +<t>{cfg:kuva_lich.increaseDamage|pct}</t>から損傷を与えるので、すべての失敗はそれらをより困難にします。 秋、通常のモブや他の損傷は影響を受けず、それは成功した復号にリセットされます。"
+            },
+            {
+              "if": "cfg:kuva_lich.reducedDamage>0",
+              "text": "<b>× Lichランクを考えると、あなたの損傷に触れません</b>:各ランクが得ます 脅威とLiches -<t>{cfg:kuva_lich.reducedDamage|pct}</t>、99.9%で捕捉され、他のターゲットは影響を受けません。 それは成功した復号にリセットします。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance>0",
+                "cfg:kuva_lich.maxConfiscatedItems>0"
+              ],
+              "text": "<b>× 地上で貴重品を欲望</b>:あなたのリッチが生まれれば、あなたが拾うすべてのスタックは<t>{cfg:kuva_lich.confiscationChance|pctv}</t>のチャンスを、最大{cfg:kuva_lich.maxConfiscatedItems}のスタック全体に没入し、あなたがそれをバロックしたときにのみ戻ってきます。 あなたが最初にあなたの足でドロップを明らかにするモジュは、彼らがあまりにも取ることができるので、。"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ギアと改造"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<b>× 連結前の改造をインストールする</b>: 普通の武器は、まず第一に、 {item:kuvalich:riven_sliver} 次の項目で： {item:kuvalich:requiem_evolve}. Kuva 武器は、コンセクトされます。",
+            "<b>× クバの武器</b>でフォルマを使用する:{item:kuvalich:forma}は、コンセプトされた<em>non-Kuva</em>武器のみで動作します。 クバの武器は、融合によってより強くなります。",
+            "<b>× 1つのアイテムにRivenを2枚装着する</b>: 各項目は、各項目のみ 1 Rivenなど、 Warframe mod loadout; 同じタイプのmods、または競合するmods は、一緒にインストールすることはできません。",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "<b>× オフハンドまたは装甲MODs</b>からフル値を期待する: 主手以外のスロットは、独自のパーセンテージで適用されます。 [[modules/multi_slot]]を参照してください。"
+            },
+            "<b>×フォーチュン</b>でスラを栽培:モブドロップは、あなたのメインハンド武器に<em>Looting</em>を使用し、{item:kuvalich:requiem_gem}だけはロッティングボーナスを取得します。",
+            "<b>×は、初期の低レベルのKuvaの武器</b>を投げ捨てる:彼らは良い融合材料を作るが、<w>は材料の武器の要素を引き出す</w>、従って中間スロットにそれを置く前にその要素を確認してください。",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "<b>× 武器をレベルに充填 1 MOD</b>: レベル 1 は、 1/{cfg:kuva_lich.moduleMaxLevel} 完全な値の。 送信 {item:kuvalich:endo} まず主力のMODを2～3枚強化しましょう。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "server_settings",
+      "title": "数値早見表",
+      "icon": "minecraft:comparator",
+      "summary": "現在の数値を1ページにまとめて確認",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "このページでは、トピックによって現在の値を表示します。各人がどのように再生するかについては、マッチングチュートリアルの章またはセクションを参照してください。"
+        },
+        {
+          "type": "h",
+          "text": "復号化とリッチ"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "cells": [
+                "実行されたStrellごとの復号化の進行",
+                "{cfg:kuva_lich.minDecryptionProgress}-{cfg:kuva_lich.maxDecryptionProgress} ポイント"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "cells": [
+                "Thrallごとの復号化の進行",
+                "{cfg:kuva_lich.minDecryptionProgress}-{cfg:kuva_lich.maxDecryptionProgress} ポイント"
+              ]
+            },
+            [
+              "Lich からの復号化の進行",
+              "{cfg:kuva_lich.masterPotionMultiplier|x} 魂の"
+            ],
+            [
+              "ステージごとのポイント",
+              "{cfg:kuva_lich.firstStage} / {cfg:kuva_lich.secondStage} / {cfg:kuva_lich.thirdStage}"
+            ],
+            [
+              "クヴァ・ラヴリングが来る頻度",
+              "{cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes} 分毎のオンライン"
+            ],
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "ダウンしたラヴリングが実行待ち時間",
+                "{cfg:kuva_lich.larvlingDownedSeconds} s"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadEnabled",
+              "cells": [
+                "背が高いスクワッドが来る頻度",
+                "{cfg:kuva_lich.thrallSquadIntervalMinSeconds}-{cfg:kuva_lich.thrallSquadIntervalMaxSeconds} s、{cfg:kuva_lich.thrallSquadSizeMin}-{cfg:kuva_lich.thrallSquadSizeMax} 毎回"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadEnabled",
+              "cells": [
+                "あなたの周りのほとんどの背骨",
+                "{cfg:kuva_lich.thrallSquadMaxNearby} のりょう {cfg:kuva_lich.thrallSquadRadius} ブロック"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+              "cells": [
+                "Thrallの進捗はLich所有者と内部で共有されます",
+                "{cfg:kuva_lich.thrallProgressShareRange}ブロック"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichShieldRatio>0",
+              "cells": [
+                "リッチシールド",
+                "マックスヘルス×{cfg:kuva_lich.lichShieldRatio};{cfg:kuva_lich.lichShieldDelaySeconds}秒後に再充電、毎秒{cfg:kuva_lich.lichShieldRegenPercent|pctv}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "敵がメリシを待ち受けるまで",
+                "{cfg:kuva_lich.mercyDownedSeconds} s"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "メルシーのためにあなたがしなければならない閉じる方法",
+                "{cfg:kuva_lich.mercyReach}ブロック内"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichRageOnlineMinutes>0",
+              "cells": [
+                "時間だけで満たされたリッチの怒り",
+                "{cfg:kuva_lich.lichRageOnlineMinutes} 分オンライン"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichCooldownMinutes>0",
+              "cells": [
+                "遭遇後再び来る前に最小待ち時間",
+                "{cfg:kuva_lich.lichCooldownMinutes} 分"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.increaseDamage>0",
+              "cells": [
+                "獲得したリッチランク:クバの敵があなたを打つ",
+                "+{cfg:kuva_lich.increaseDamage|pct}, 唯一の背骨と丘から"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.reducedDamage>0",
+              "cells": [
+                "獲得したリッチランク:クバの敵を打つ",
+                "-{cfg:kuva_lich.reducedDamage|pct}、99.9%でキャップ"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "戦闘におけるクバの敵のダメージ増加",
+                "+{cfg:kuva_lich.battleBoost|pct} 秒単位"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance>0",
+                "cfg:kuva_lich.maxConfiscatedItems>0"
+              ],
+              "cells": [
+                "ピックアップのチャンスは没収されます(リッチを持っている場合)",
+                "{cfg:kuva_lich.confiscationChance|pctv}、ラウンドあたり最大{cfg:kuva_lich.maxConfiscatedItems}スタックで"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "チャンス 新しい Lich は Ephemera を運びます",
+                "{cfg:kuva_lich.lichEphemeraChance|pct}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "変換またはVanquishを選択する時間",
+                "{cfg:kuva_lich.convertChoiceSeconds} s"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "味方の登録上限",
+                "{cfg:kuva_lich.allyRosterSize}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "味方の救援",
+                "{cfg:kuva_lich.allyTriggerHealthRatio|pct}健康下、{cfg:kuva_lich.allyAssistChance|pct}のチャンス"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled"
+              ],
+              "cells": [
+                "最長の宿泊",
+                "{cfg:kuva_lich.allyMaxStaySeconds} s"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled",
+                "cfg:kuva_lich.allyEnabled",
+                "cfg:kuva_lich.allyCooldownMinutes>0"
+              ],
+              "cells": [
+                "訪問後のアリークールダウン",
+                "{cfg:kuva_lich.allyCooldownMinutes} 分"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "復号化報酬"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{item:kuvalich:kuva}",
+              "{cfg:kuva_lich.masterKuvaMinAmount}-{cfg:kuva_lich.masterKuvaMaxAmount}"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "{cfg:kuva_lich.masterRivenSliverMinAmount}-{cfg:kuva_lich.masterRivenSliverMaxAmount}"
+            ],
+            [
+              "ハイティアモッドはプライム",
+              "{cfg:kuva_lich.masterPrimeModuleChance|pctv}(他者)"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum} チャンス",
+                "{cfg:kuva_lich.requiemUltimatumDropChance|pctv}"
+              ]
+            },
+            [
+              "クバ兵器レベル範囲",
+              "{cfg:kuva_lich.baseMinimumLevel}-{cfg:kuva_lich.baseMaximumLevel}で始まります。各成功は同じ{cfg:kuva_lich.minimumLevelCapIncrease}-{cfg:kuva_lich.maximumLevelCapIncrease}レベルを両端に追加します。{cfg:kuva_lich.minimumLevel}の最小キャップ、最大{cfg:kuva_lich.maximumLevel}"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ドロップス"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Requiem DestroyedとOreのペイアウト",
+              "{cfg:kuva_lich.cardDropChanceWithEnchant|pctv}"
+            ],
+            [
+              "埋没なしの支払い",
+              "{cfg:kuva_lich.baseCardDropChance|pctv}, -{cfg:kuva_lich.fortuneReductionPerLevel|pctv} フォーチュンレベル, 少なくとも {cfg:kuva_lich.minCardDropChance|pctv}"
+            ],
+            [
+              "鉱石/背骨(青銅/銀/金)からの Mod の低下",
+              "{cfg:kuva_lich.commonModuleDropChance|pctv} / {cfg:kuva_lich.uncommonModuleDropChance|pctv} / {cfg:kuva_lich.rareModuleDropChance|pctv}"
+            ],
+            [
+              "ドロップされたMODのチャンスは、武器MODです",
+              "{cfg:kuva_lich.moduleWeaponRatio|pctv}(残りはWarframe mods)"
+            ],
+            [
+              "{item:kuvalich:requiem_gem} から ストール",
+              "{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv} + ルーティングレベルごとの{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}"
+            ],
+            [
+              "{item:kuvalich:kuva} から ストール",
+              "毎回{cfg:kuva_lich.slaveKuvaDropChance|pctv}、{cfg:kuva_lich.slaveKuvaMinAmount}-{cfg:kuva_lich.slaveKuvaMaxAmount}"
+            ],
+            [
+              "{item:kuvalich:riven_sliver} から ストール",
+              "毎回{cfg:kuva_lich.slaveRivenSliverDropChance|pctv}年1回"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.enableModuleLevelSystem",
+                "cfg:kuva_lich.endoDropChance>0"
+              ],
+              "cells": [
+                "{item:kuvalich:endo} は、汚染された武器で殺します",
+                "毎回{cfg:kuva_lich.endoDropChance|pctv}、{cfg:kuva_lich.endoDropMinAmount}-{cfg:kuva_lich.endoDropMaxAmount}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "変更とギア"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Mod の stat の乗合器(一般/キー)",
+              "{cfg:kuva_lich.moduleAttributeMultiplier|x} / {cfg:kuva_lich.keyAttributeMultiplier|x}"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "Mod の最高レベル",
+                "{cfg:kuva_lich.moduleMaxLevel}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "最後のレベルアップのためのエンドウ",
+                "{cfg:kuva_lich.endoLastLevelCost}(プライム/リベンのフル価格、金/銀/青銅のために割引)"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "Mod レベル",
+                "なし。すべてのmodは完全に強さです"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableOffhandModule",
+              "cells": [
+                "オフハンドの修正",
+                "{cfg:kuva_lich.offhandEffectMultiplier|pctv} 主手に貸与"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableHelmetModule",
+              "cells": [
+                "ヘルメットの改造",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} 主手に貸与"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableChestplateModule",
+              "cells": [
+                "チェストプレートのMOD",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} 主手に貸与"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableLeggingsModule",
+              "cells": [
+                "レギンス上の改造",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} 主手に貸与"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.enableBootsModule",
+              "cells": [
+                "ブーツのモッズ",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} 主手に貸与"
+              ]
+            },
+            {
+              "if": [
+                "mod:baubles",
+                "cfg:kuva_lich.enableCuriosModule"
+              ],
+              "cells": [
+                "トラインケットスロットの修正",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv} 主手に貸与"
+              ]
+            },
+            [
+              "クバ兵器融合",
+              "レベル+{cfg:kuva_lich.upgradeMultiplier|pct}(水平方向)、最大レベル{cfg:kuva_lich.upgradeLimit}"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.formaLockEnabled",
+                "cfg:kuva_lich.formaLockChance>0"
+              ],
+              "cells": [
+                "フォマロックチャンス",
+                "{cfg:kuva_lich.formaLockChance|pctv} 転がり"
+              ]
+            },
+            {
+              "if": "cfg:modules.disabledModuleTypes",
+              "cells": [
+                "明らかに除外された Mod 型",
+                "{cfg:modules.disabledModuleTypes|count}、[[modules/module_limits]]を参照してください"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "その他"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "スタックデケイパースタック(武器/戦車)",
+              "{cfg:kuva_lich.weaponStackDecayTicks|sec} / {cfg:kuva_lich.warframeStackDecayTicks|sec}"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "シールドキャップマルチプライヤー",
+                "{cfg:kuva_lich.shieldCapMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:ore_gen.requiemOreVeinCount",
+              "cells": [
+                "{item:kuvalich:requiem_ore}",
+                "チャンク当たり{cfg:ore_gen.requiemOreVeinCount}の静脈、{cfg:ore_gen.requiemOreVeinSize}のブロックそれぞれ、Y {cfg:ore_gen.requiemOreMinHeight}から{cfg:ore_gen.requiemOreMaxHeight}"
+              ]
+            },
+            {
+              "if": "cfg:ore_gen.experienceOreVeinCount",
+              "cells": [
+                "{item:kuvalich:experience_ore}",
+                "チャンク当たり{cfg:ore_gen.experienceOreVeinCount}の静脈、{cfg:ore_gen.experienceOreVeinSize}のブロックそれぞれ、Y {cfg:ore_gen.experienceOreMinHeight}から{cfg:ore_gen.experienceOreMaxHeight}"
+              ]
+            },
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.taczGunEnhanceEnable"
+              ],
+              "cells": [
+                "アップグレードごとのリッチの強化",
+                "基礎損傷 +{cfg:kuva_lich.taczGunEnhancePercent|pct}"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

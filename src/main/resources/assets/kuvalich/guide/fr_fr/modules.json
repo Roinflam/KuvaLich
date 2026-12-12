@@ -1,0 +1,1295 @@
+{
+  "id": "modules",
+  "order": 60,
+  "title": "Système de mods",
+  "subtitle": "Mods de fente en armes et en cadres de guerre",
+  "icon": "kuvalich:item_prime_module",
+  "entries": [
+    {
+      "id": "module_overview",
+      "title": "Quels sont les mods et comment les installer",
+      "icon": "kuvalich:item_common_module",
+      "summary": "Mod types, sources, révélation et installation",
+      "items": [
+        "kuvalich:item_common_module",
+        "kuvalich:item_uncommon_module",
+        "kuvalich:item_rare_module",
+        "kuvalich:item_prime_module"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "Cephalon Ordis, nommé gardien de l'Arsenal. Chaque coin est en parfait ordre. Servez-vous, Opérateur."
+        },
+        {
+          "type": "p",
+          "text": "Votre arme et votre propre corps ont chacun huit fentes mod. <hl>Mods</hl> sont des cartes de mise à niveau que vous entrez dans des armes ou des cadres de guerre, chacun portant quelques <t>stats</t> tels que '+120% {lang:kuvaweapon.item_attribute_type.meleeDamage}'. Installer un ne l'utilise pas, et vous pouvez le sortir et le déplacer ailleurs à tout moment."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Dans le système d'origine, un mod est une carte de mise à niveau slottée dans un cadre de guerre ou une arme; ici, la même chose est appelée un mod. Chaque pièce d'équipement a de la place pour seulement autant, donc décider lequel garder et comment les combiner est le cœur de toute construction."
+        },
+        {
+          "type": "p",
+          "text": "<dim>Kuva, Requiem, Riven et des termes similaires viennent de Warframe; cherchez tous ceux que vous ne connaissez pas en [[start/glossary]].</dim>"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Type",
+            "Installé sur",
+            "Quand ça marche"
+          ],
+          "rows": [
+            [
+              "<t>Mods d’arme</t>",
+              "Une arme consacrée, <t>8</t> les fentes chacune; les mods voyagent avec cette arme",
+              "Lorsque vous attaquez avec elle dans votre main principale"
+            ],
+            [
+              "<t>Mods de Warframe</t>",
+              "Toi-même, <t>8</t> fentes",
+              "Toujours sur une fois installé"
+            ]
+          ],
+          "widths": [
+            2,
+            4,
+            3
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Ce que signifie \"consacré\"",
+          "text": "<hl>Consécration</hl> donne un objet un panneau de statistiques d'armes; un objet sans personne ne prend aucune arme mods. [[weapons/kuva_weapons|Armes Kuva]] viennent consacrés. Pour les épées, arcs, boucliers, armures et similaires, les mettre dans le {item:kuvalich:requiem_evolve} d'abord et les consacrer avec un {item:kuvalich:riven_sliver}; voir [[weapons/requiem_evolve]]."
+        },
+        {
+          "type": "h",
+          "text": "Étape 1: obtenir des mods"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Source",
+            "Gouttes",
+            "Probabilité"
+          ],
+          "rows": [
+            [
+              "Quand [[world/requiem_ore|Minerai de Requiem]] dépose une carte Requiem",
+              "Un bronze non révélé / Argent / Or mod",
+              "Or {cfg:kuva_lich.rareModuleDropChance|pctv}, Argent {cfg:kuva_lich.uncommonModuleDropChance|pctv}, Bronze {cfg:kuva_lich.commonModuleDropChance|pctv}"
+            ],
+            [
+              "Terminer un [[enemies/kuva_slave|Serviteur Kuva]] vous-même",
+              "Comme ci-dessus",
+              "Comme ci-dessus"
+            ],
+            [
+              "Terminer un [[enemies/kuva_master|Liche Kuva]] sur un déchiffrement réussi",
+              "Toujours une prime non révélée ou un mod Riven",
+              "Prime {cfg:kuva_lich.masterPrimeModuleChance|pctv}, sinon Riven"
+            ],
+            [
+              "Fusionner trois en un au [[weapons/requiem_recast|Refonte de Requiem]]",
+              "Un mod non révélé",
+              "Voir le lien"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> de mods largués sont des mods d'armes; les autres sont des mods Warframe."
+        },
+        {
+          "type": "h",
+          "text": "Étape 2: révéler"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Spot une carte <t>non révélée</t> : son nom le dit, ses statistiques lisent <dim>+??% ???</dim>, et il ne peut pas encore être installé.",
+            "Tenez-le dans votre <w>main main</w> et faites un clic droit. Le hors-main ne fait rien.",
+            "La carte disparaît et un mod révélé tombe à vos pieds."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Étape 3: installer"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Mettez une arme consacrée dans la fente d'arme du {item:kuvalich:requiem_weapon_table}.",
+            "Faites glisser les mods dans les 8 slots mod, ou <t>Shift + cliquez</t> un dans votre inventaire pour l'envoyer à une fente qui l'accepte.",
+            "Enlevez l'arme et les mods sont inscrits dessus. Pour échanger, le remettre et retirer la carte; enlever les mods ne coûte rien."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Les mods Warframe sont plus simples : ouvrez le {item:kuvalich:requiem_warframe_table} et déposez-les directement dans ses fentes ; voir [[warframe/warframe_module]]."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Vérifiez le niveau en premier",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Un mod nouvellement révélé est généralement le niveau <t>1</t> et donne seulement 1/{cfg:kuva_lich.moduleMaxLevel} de son plein effet, donc au début il semble faire peu. Le niveau le premier; voir [[modules/module_level]]."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Quand ça ne va pas",
+          "text": "Habituellement, c'est l'une des trois choses: deux copies du même mod, plus que 1 Riven mod, ou une carte qui n'est pas encore révélée. Ramassez un mod dans un arsenal et regardez les fentes qui <b>rouge impulsion</b>; ce sont les conflits. [[modules/module_limits]]."
+        }
+      ]
+    },
+    {
+      "id": "module_limits",
+      "title": "Modifiez les règles et les limites",
+      "icon": "minecraft:barrier",
+      "summary": "Fentes, conflits, un Riven et autres règles",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ces règles décident quels mods une arme ou Warframe peut prendre. Quand un arsenal ne vous laissera pas placer un mod, allez sur la liste, Tenno; la raison est là."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Chaque arme ou Warframe a exactement <t>8</t> les fentes, quel que soit leur niveau.",
+            "<b>Une copie de chaque mod</b>. Les versions normales, Prime et [[modules/module_rarity|Galvanisé]] comptent comme le même mod, de sorte qu'une seule de Fury, Fury Prime et Galvanized Fury peut entrer.",
+            "<b>Mods qui boostent la même statistique peut également conflit</b>. True Steel et Lethal Combo tous les deux ajoutent melee chance critique, donc un seul d'entre eux convient.",
+            "Tout au plus <t>1</t> [[modules/riven_module|Mod Riven]] par article.",
+            "Les cartes non révélées ne peuvent pas être installées, alors révèlez-les d'abord avec un clic droit de main."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Surveillez le rouge",
+          "text": "Lorsque vous prenez un mod dans un arsenal, les fentes qui entrent en conflit avec lui <b>rouge impulsion</b>, et quand Shift + clic échoue, les fentes contradictoires clignotent quelques fois. Si vous voyez le rouge, choisissez un autre mod."
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.disabledModuleTypes",
+          "text": "Mods qui ne sortent jamais des révélations"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.disabledModuleTypes",
+          "text": "Ces types ne sont jamais produits lorsque vous révèlez une carte: <b>{cfg:modules.disabledModuleTypes|list}</b><dim>(noms de type internes)</dim>"
+        },
+        {
+          "type": "list",
+          "if": "cfg:modules.disabledModuleTypes",
+          "items": [
+            "Chaque version d'un tel type est incluse, qu'il soit normal, Prime, Galvanisé ou Exécuteur.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "<g>Les modèles que vous possédez déjà ne sont pas affectés</g>; ils peuvent encore être installés, travailler et se mettre en niveau."
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "<g>Les modèles que vous possédez déjà ne sont pas affectés</g>; ils peuvent encore être installés et fonctionner."
+            },
+            {
+              "if": "!module:riven_weapon_module",
+              "text": "Les armes sont parmi elles. Arme non révélée Les armes ne peuvent pas être révélées, et celles que vous avez déjà <b>ne peuvent pas être vélodées</b> (aucune Kuva n'est prise)."
+            },
+            {
+              "if": "!module:riven_warframe_module",
+              "text": "Les rivens de Warframe ne peuvent pas être révélés, et ceux que vous avez déjà <b>ne peuvent pas être cycled</b> (aucun Kuva n'est pris)."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "Gamme de valeur par carte"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "Certaines statistiques ont un minimum et un maximum sur une seule carte, écrite comme 'stat:min:max': <t>{cfg:modules.attributeValueRanges|list}</t>"
+        },
+        {
+          "type": "list",
+          "if": "cfg:modules.attributeValueRanges",
+          "items": [
+            "Les valeurs à l'extérieur de la plage comptent comme limite, et les statistiques non listées sont illimitées.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "La plage s'applique à la valeur <em>max-niveau</em>, avant l'échelle de niveau. Avec un maximum de 3 (300%), une carte de niveau max +400% compte comme +300%, et comme +150% à mi-niveau."
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "Avec un maximum de 3 (300%), a +400% carte compte comme +300%."
+            },
+            "La carte elle-même affiche toujours le numéro d'origine. Tenez <t>Ctrl</t> sur le panneau d'arme pour la vue source, qui montre la valeur de chaque carte après l'application de la plage."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.attributeTotalCaps",
+          "text": "Cumul total par statistique"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeTotalCaps",
+          "text": "Lorsque plusieurs cartes ajoutent la même statistique, leur total est plafonné, écrit comme 'stat:cap': <t>{cfg:modules.attributeTotalCaps|list}</t>"
+        },
+        {
+          "type": "list",
+          "if": "cfg:modules.attributeTotalCaps",
+          "items": [
+            "Seuls les totaux positifs sont plafonnés; les totaux négatifs sont intacts, et les statistiques non énumérées sont également illimitées.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "Le plafond s'applique aux valeurs après l'échelle de niveau."
+            },
+            "[[combat/kill_stack|Cumul par élimination]] bonus sont ajoutés après le plafond, de sorte qu'ils peuvent aller au-delà.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "Les 8 mods sur votre arme principale sont plafonnés ensemble, de même que vos 8 mods Warframe; les éléments dans des fentes supplémentaires comme le hors-main sont plafonnés par eux-mêmes, puis ajoutés à leur rythme, voir [[modules/multi_slot]]."
+            },
+            {
+              "if": [
+                "!cfg:kuva_lich.enableOffhandModule",
+                "!cfg:kuva_lich.enableHelmetModule",
+                "!cfg:kuva_lich.enableChestplateModule",
+                "!cfg:kuva_lich.enableLeggingsModule",
+                "!cfg:kuva_lich.enableBootsModule",
+                "!cfg:kuva_lich.enableCuriosModule||!mod:baubles"
+              ],
+              "text": "Les 8 mods sur votre arme principale sont plafonnés ensemble, de même que vos 8 mods Warframe."
+            },
+            "Les résistances aux incendies, électriques, homologues et aux chutes, ainsi que le retard de recharge du bouclier, se multiplient plutôt que d'ajouter, donc ce capuchon ne s'applique pas à eux.",
+            "Lorsqu'une stat est coupée, la fixation de Ctrl sur le panneau d'arme montre une section supplémentaire avec les valeurs avant et après la coupure."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "Noms de caractères dans les règles"
+        },
+        {
+          "type": "h",
+          "if": [
+            "!cfg:modules.attributeValueRanges",
+            "cfg:modules.attributeTotalCaps"
+          ],
+          "text": "Noms de caractères dans les règles"
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeValueRanges",
+          "text": "Les valeurs dans les règles sont décimales, donc <t>1</t> signifie 100% et <t>-0.5</t> signifie −50%; les statistiques à valeur fixe telles que la santé fixe, bouclier et armure sont des points simples. Les noms de statistiques communs sont énumérés ci-dessous, et les autres sont en [[reference]]."
+        },
+        {
+          "type": "p",
+          "if": [
+            "!cfg:modules.attributeValueRanges",
+            "cfg:modules.attributeTotalCaps"
+          ],
+          "text": "Les valeurs dans les règles sont décimales, donc <t>1</t> signifie 100% et <t>-0.5</t> signifie −50%; les statistiques à valeur fixe telles que la santé fixe, bouclier et armure sont des points simples. Les noms de statistiques communs sont énumérés ci-dessous, et les autres sont en [[reference]]."
+        },
+        {
+          "type": "table",
+          "if": "cfg:modules.attributeValueRanges",
+          "header": [
+            "Écrit dans la règle",
+            "Nom dans le jeu"
+          ],
+          "rows": [
+            [
+              "meleeDamage",
+              "{lang:kuvaweapon.item_attribute_type.meleeDamage}"
+            ],
+            [
+              "remoteDamage",
+              "{lang:kuvaweapon.item_attribute_type.remoteDamage}"
+            ],
+            [
+              "Tir multiple",
+              "{lang:kuvaweapon.item_attribute_type.multishot}"
+            ],
+            [
+              "attackSpeed",
+              "{lang:kuvaweapon.item_attribute_type.attackSpeed}"
+            ],
+            [
+              "triggerChance",
+              "{lang:kuvaweapon.item_attribute_type.triggerChance}"
+            ],
+            [
+              "meleeCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeProbability}"
+            ],
+            [
+              "meleeCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeMultiplier}"
+            ],
+            [
+              "remoteCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}"
+            ],
+            [
+              "remoteCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}"
+            ],
+            [
+              "Santé",
+              "{lang:kuvaweapon.warframe_attribute_type.health}"
+            ],
+            [
+              "Bouclier",
+              "{lang:kuvaweapon.warframe_attribute_type.shield}"
+            ],
+            [
+              "Armure",
+              "{lang:kuvaweapon.warframe_attribute_type.armor}"
+            ]
+          ],
+          "widths": [
+            3,
+            2
+          ]
+        },
+        {
+          "type": "table",
+          "if": [
+            "!cfg:modules.attributeValueRanges",
+            "cfg:modules.attributeTotalCaps"
+          ],
+          "header": [
+            "Écrit dans la règle",
+            "Nom dans le jeu"
+          ],
+          "rows": [
+            [
+              "meleeDamage",
+              "{lang:kuvaweapon.item_attribute_type.meleeDamage}"
+            ],
+            [
+              "remoteDamage",
+              "{lang:kuvaweapon.item_attribute_type.remoteDamage}"
+            ],
+            [
+              "Tir multiple",
+              "{lang:kuvaweapon.item_attribute_type.multishot}"
+            ],
+            [
+              "attackSpeed",
+              "{lang:kuvaweapon.item_attribute_type.attackSpeed}"
+            ],
+            [
+              "triggerChance",
+              "{lang:kuvaweapon.item_attribute_type.triggerChance}"
+            ],
+            [
+              "meleeCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeProbability}"
+            ],
+            [
+              "meleeCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeMultiplier}"
+            ],
+            [
+              "remoteCriticalStrikeProbability",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}"
+            ],
+            [
+              "remoteCriticalStrikeMultiplier",
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}"
+            ],
+            [
+              "Santé",
+              "{lang:kuvaweapon.warframe_attribute_type.health}"
+            ],
+            [
+              "Bouclier",
+              "{lang:kuvaweapon.warframe_attribute_type.shield}"
+            ],
+            [
+              "Armure",
+              "{lang:kuvaweapon.warframe_attribute_type.armor}"
+            ]
+          ],
+          "widths": [
+            3,
+            2
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "text": "Multiplicateurs de valeur de la carte"
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.moduleAttributeMultiplier==1",
+            "cfg:kuva_lich.keyAttributeMultiplier!=1"
+          ],
+          "text": "Multiplicateurs de valeur de la carte"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "rows": [
+            [
+              "Multiplieur de statistiques générales",
+              "{cfg:kuva_lich.moduleAttributeMultiplier|x}"
+            ],
+            [
+              "multiplicateur de statistiques clés",
+              "{cfg:kuva_lich.keyAttributeMultiplier|x}"
+            ]
+          ]
+        },
+        {
+          "type": "kv",
+          "if": [
+            "cfg:kuva_lich.moduleAttributeMultiplier==1",
+            "cfg:kuva_lich.keyAttributeMultiplier!=1"
+          ],
+          "rows": [
+            [
+              "Multiplieur de statistiques générales",
+              "{cfg:kuva_lich.moduleAttributeMultiplier|x}"
+            ],
+            [
+              "multiplicateur de statistiques clés",
+              "{cfg:kuva_lich.keyAttributeMultiplier|x}"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "items": [
+            "Les multiplicateurs sont appliqués lorsqu'une carte est <em>créée</em>, en révélant ou Riven vélo, de sorte que les numéros sur la carte les incluent déjà.",
+            "<em>Stats clés</em> sont des chances critiques, des dommages critiques, des chances d'état, la durée de l'état et le taux de recharge et de retard du bouclier, y compris les chances critiques et les chances d'état sur les attaques en tirets.",
+            "Les versions de la pile de destruction des dommages critiques de melee, le risque d'état et la recharge de bouclier sont aussi des statistiques clés; tout le reste est un <em>stat</em> général.",
+            "Les mods Riven n'utilisent que le multiplicateur général pour toutes leurs statistiques."
+          ]
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.moduleAttributeMultiplier==1",
+            "cfg:kuva_lich.keyAttributeMultiplier!=1"
+          ],
+          "items": [
+            "Les multiplicateurs sont appliqués lorsqu'une carte est <em>créée</em>, en révélant ou Riven vélo, de sorte que les numéros sur la carte les incluent déjà.",
+            "<em>Stats clés</em> sont des chances critiques, des dommages critiques, des chances d'état, la durée de l'état et le taux de recharge et de retard du bouclier, y compris les chances critiques et les chances d'état sur les attaques en tirets.",
+            "Les versions de la pile de destruction des dommages critiques de melee, le risque d'état et la recharge de bouclier sont aussi des statistiques clés; tout le reste est un <em>stat</em> général.",
+            "Les mods Riven n'utilisent que le multiplicateur général pour toutes leurs statistiques."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module_rarity",
+      "title": "Modarité",
+      "icon": "kuvalich:item_prime_module",
+      "summary": "Les cinq raretés: couleurs, sources, différences",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Lisez la rareté par sa couleur. Les mods viennent en cinq raretés, et les mods d'arme et Warframe partagent les mêmes cinq niveaux; la <em>couleur des lignes statistiques</em> sur une carte est sa couleur de rareté."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:item_common_module",
+            "kuvalich:item_uncommon_module",
+            "kuvalich:item_rare_module",
+            "kuvalich:item_prime_module",
+            "kuvalich:item_riven_module"
+          ],
+          "caption": "Les cinq niveaux de mods d'armes; les mods Warframe semblent différents mais utilisent les mêmes niveaux"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Rareté",
+            "Source"
+          ],
+          "rows": [
+            [
+              "<c:CD7F32>Bronze</c>",
+              "[[world/requiem_ore|Minerai de Requiem]], [[enemies/kuva_slave|Serviteurs Kuva]]"
+            ],
+            [
+              "<c:C0C0C0>Argent</c>",
+              "Comme ci-dessus"
+            ],
+            [
+              "<c:FFD700>Or</c>",
+              "Comme ci-dessus"
+            ],
+            [
+              "<c:55FFFF>Prime</c>",
+              "Terminer un [[enemies/kuva_master|Liche Kuva]] sur un déchiffrement réussi"
+            ],
+            [
+              "<c:FF55FF>Riveau</c>",
+              "Comme ci-dessus"
+            ]
+          ],
+          "widths": [
+            1,
+            3
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<c:FF55FF>Riven mods</c> ont des statistiques entièrement aléatoires; voir [[modules/riven_module]]. Ne laissez pas les cartes de rechange s'asseoir au ralenti; fusionnez-les trois en un au [[weapons/requiem_recast|Refonte de Requiem]]."
+        },
+        {
+          "type": "h",
+          "text": "Trois séries dans le premier niveau"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Série",
+            "Ce qu'il fait",
+            "Exemples"
+          ],
+          "rows": [
+            [
+              "Première",
+              "Une version plus forte d'un mod normal; seulement un des deux correspond",
+              "Point de pression Prime, Vitalité Prime"
+            ],
+            [
+              "<t>Galvanisé</t> (armes)",
+              "Carrie <hl>kill pile</hl> statistiques et se renforce avec chaque tuer",
+              "Chambre galvanisée, Acier galvanisé"
+            ],
+            [
+              "<t>Exécuteur</t> (cadre de guerre)",
+              "Carries tuent les statistiques de pile, principalement la survie, plus une certaine vitesse, le butin et creuser",
+              "Vitalité de l'exécuteur, Fibre d'acier d'exécution"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Pour savoir comment les cumuls s’obtiennent à chaque élimination et comment ils se dissipent, consultez [[combat/kill_stack]]."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Les niveaux de bronze, d'argent et d'or existent également là-bas. Les niveaux clairs font pour les livres rangés, Ordis trouve. Un mod Primed est une version plus forte d'un normal, raccourci ici à Prime, et les mods galvanisés accumulent leur bonus avec chaque meurtre."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Le même mod peut exister en plusieurs niveaux, tels que Silver 'Fury' et Prime 'Fury Prime'. Ne laissez pas les noms vous tromper : ils <w>comptent comme le même mod</w> et ne peuvent pas être installés ensemble."
+        }
+      ]
+    },
+    {
+      "id": "module_level",
+      "title": "Niveaux mod et Endo",
+      "icon": "kuvalich:endo",
+      "summary": "Échelle de niveau, coûts de mise à niveau, sources Endo",
+      "items": [
+        "kuvalich:endo"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Les modèles n'ont pas de niveaux. Chaque carte fonctionne à pleine force dès que vous l'obtenez, Tenno, sans mise à niveau nécessaire."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "La valeur d'une carte dépend de la mesure dans laquelle vous la nivelez. Mods ont des niveaux, jusqu'à <t>{cfg:kuva_lich.moduleMaxLevel}</t>. Un mod nouvellement révélé est généralement le niveau 1, et vous l'élèvez un niveau à la fois avec <hl>{item:kuvalich:endo}</hl>, le matériel fait pour mettre à niveau les mods."
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Effet réel = valeur de niveau max × niveau courant ÷ {cfg:kuva_lich.moduleMaxLevel}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "<b>A niveau 1 mod ne donne que 1/{cfg:kuva_lich.moduleMaxLevel} de sa pleine valeur</b>, c'est pourquoi un nouveau mod ne semble rien faire."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Les nombres sur une carte sont déjà gradués à son niveau. La barre de progression est suivie de <t>Lv.current/max</t> et disparaît au niveau maximum."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Ne gaspillez pas : une règle après le cœur d'Ordis. Les archives disent que les Mods sont classés avec Endo, et que la dissolution des Mods a Tenno n'a plus besoin d'en rendre une partie."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Mise à niveau au Requiem Forge"
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "items": [
+            "Ouvrez le {item:kuvalich:requiem_evolve} et mettez un mod révélé, pas encore-maxé dans la fente gauche, un à la fois.",
+            "Mettez {item:kuvalich:endo} dans la fente de matériau. La carte affiche maintenant <t>Coût de mise à niveau: N Endo</t>.",
+            "Si vous en avez assez, la bonne fente montre le mod un niveau plus haut. <g>Endo est seulement dépensé quand vous le prenez</g>.",
+            "Chaque mise à niveau ajoute seulement 1 niveau; remettre la nouvelle carte dans la fente gauche pour continuer."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Combien ça prend d'Endo"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Les niveaux plus élevés coûtent plus et les raretés plus faibles coûtent moins. Le dernier niveau Prime seul prend <t>{cfg:kuva_lich.endoLastLevelCost}</t>. Dépensez votre Endo sur les cartes que vous utiliserez réellement."
+        },
+        {
+          "type": "table",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.moduleMaxLevel==10",
+            "cfg:kuva_lich.endoLastLevelCost==64",
+            "cfg:kuva_lich.endoCostExponent==2"
+          ],
+          "header": [
+            "Rareté",
+            "Coût par niveau (1→2 à 9→10)",
+            "Total général"
+          ],
+          "rows": [
+            [
+              "<c:CD7F32>Bronze</c>",
+              "1, 1, 2, 4, 5, 7, 10, 13, 16",
+              "<em>59</em>"
+            ],
+            [
+              "<c:C0C0C0>Argent</c>",
+              "1, 2, 4, 7, 10, 14, 20, 26, 32",
+              "<em>116</em>"
+            ],
+            [
+              "<c:FFD700>Or</c>",
+              "1, 3, 6, 10, 15, 21, 30, 39, 48",
+              "<em>173</em>"
+            ],
+            [
+              "<c:55FFFF>Prime</c> / <c:FF55FF>Riveau</c>",
+              "1, 3, 7, 13, 20, 28, 39, 51, 64",
+              "<em>226</em>"
+            ]
+          ],
+          "widths": [
+            2,
+            5,
+            1
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "D'où Endo vient"
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "header": [
+            "Source",
+            "Montant"
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.endoDropChance>0",
+              "cells": [
+                "Tuer un monstre hostile avec une arme consacrée dans votre main principale",
+                "{cfg:kuva_lich.endoDropChance|pctv} chance pour {cfg:kuva_lich.endoDropMinAmount}-{cfg:kuva_lich.endoDropMaxAmount}"
+              ]
+            },
+            [
+              "Exploitation minière [[world/experience_ore|Minerai d’expérience]]",
+              "50% de chance pour 1-2"
+            ],
+            [
+              "Démantèler un mod au [[weapons/requiem_recast|Refonte de Requiem]]",
+              "Dépend de la rareté et du niveau, au maximum 64"
+            ]
+          ],
+          "widths": [
+            3,
+            2
+          ]
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.enableMasteryOnReveal"
+          ],
+          "text": "Maîtrise : le nivellement n'est jamais gâché"
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.enableMasteryOnReveal"
+          ],
+          "text": "Le travail de nivellement reste avec vous. Une fois que vous avez nivelé un mod à un certain niveau à la Forge Requiem, chaque mod du même type et rareté vous <t>reveal</t> sort plus tard à ce niveau."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.enableModuleLevelSystem",
+            "cfg:kuva_lich.enableMasteryOnReveal"
+          ],
+          "text": "La maîtrise ne s'applique qu'au moment où vous <em>clic droit pour révéler</em>, et seulement les niveaux de comptage gagnés à la Forge Requiem. Mods qui sont déjà révélés ne jamais se nivellement."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Intelle profonde"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Niveau n → n+1 = {cfg:kuva_lich.endoLastLevelCost} × (n ÷ {cfg:kuva_lich.moduleMaxLevel|add:-1}) ^ {cfg:kuva_lich.endoCostExponent} × facteur de rareté"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Facteurs de rareté: <c:CD7F32>Bronze</c> 25%, <c:C0C0C0>Silver</c> 50%, <c:FFD700>Gold</c> 75%, <c:55FFFF>Prime</c> et <c:FF55FF>Riven</c> 100%. La première partie est arrondie, puis multipliée par le facteur de rareté et arrondie, minimum 1."
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.endoDropChance>0",
+              "text": "Endo de tuer ne compte que des monstres hostiles ; slimes, ghasts, fantômes et autres ne comptent pas."
+            },
+            "Experience minière Ore avec Silk Touch ne donne pas d'endo.",
+            "Démantèler un mod donne Bronze 1, Argent 2, Or 4, Prime ou Riven 8, plus 1 par niveau au-dessus de 1, au plus 64. La carte est épuisée.",
+            "Les rivens donnent en plus une fois démonté, +1 par cycle jusqu'à présent, plus +2 / +4 / +8 / +16 à disposition 2-5.",
+            {
+              "if": "cfg:kuva_lich.enableMasteryOnReveal",
+              "text": "La maîtrise est suivie par type et rareté, de sorte que les cartes du même type dans le même niveau partagent un disque, comme Fury Prime et Galvanized Fury. Arme Rivens sont suivis séparément pour melee, varié et universel, tandis que Warframe Rivens partage un disque."
+            },
+            "Le vélo d'un Riven <g>maintient son niveau</g>, vous pouvez donc le niveler d'abord et le cycler plus tard; voir [[modules/riven_module]]."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module_codex",
+      "title": "Codex des mods",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "Appuyez sur Tab dans un arsenal pour parcourir tous les mods",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Opérateur, il existe des centaines de mods. Inutile de tous les mémoriser. Chaque arsenal possède son propre codex. Consultez « {lang:kuvalich.codex.title.weapon} » et « {lang:kuvalich.codex.title.warframe} » pour parcourir les mods et voir leurs cartes complètes. Ordis y maintient un ordre impeccable !"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Ouvrez le {item:kuvalich:requiem_weapon_table} ou le {item:kuvalich:requiem_warframe_table}.",
+            "Appuyez sur <t>Tab</t> pour ouvrir le codex correspondant.",
+            "Appuyez de nouveau sur Tab pour revenir à l'arsenal. L'Esc efface d'abord la boîte de recherche et retourne sur une seconde presse."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Qu'y a-t-il dans le codex ?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Les mods sont groupés en Bronze, Argent, Or et Prime, et chaque en-tête de groupe montre que le niveau découvert et le nombre total.",
+            "L'insigne en haut à droite montre <t>découvert / total</t> pour l'ensemble du codex.",
+            "Passez un mod pour voir sa carte complète.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "Les valeurs dans le codex sont affichées au niveau <em>max</em>."
+            },
+            "La boîte de recherche en haut correspond au nom ou à tout texte de la carte, y compris les noms et numéros de statistiques. Elle ignore le cas et traite l'entrée entière comme un seul mot-clé.",
+            "Faites défiler avec la roue de la souris ou faites glisser la barre de défilement à droite."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Le codex ne liste pas <c:FF55FF>Riven mods</c> parce que leurs statistiques sont aléatoires. Ordis a peu de patience pour l'imprévisible. Voir [[modules/riven_module]] pour la façon dont ils roulent."
+        },
+        {
+          "type": "h",
+          "text": "Ce qui compte comme découvert"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Le fait de prendre un mod révélé ou d'en avoir un dans votre inventaire le marque comme découvert.",
+            "Votre inventaire est scanné lorsque vous rejoignez le jeu et toutes les 5 secondes après cela.",
+            "Les mods installés sur une arme ou un cadre de guerre ne sont pas scannés.",
+            "Différentes raretés du même mod sont enregistrées séparément.",
+            "Les cellules non découvertes n'affichent aucune icône, seulement quelques lignes brouillées, mais le vol stationnaire affiche toujours les statistiques."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Mode créatif"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Cliquez sur",
+              "Mettez-en un dans votre inventaire; si votre inventaire est complet, il est refusé et la cellule clignote rouge"
+            ],
+            [
+              "Shift + cliquez",
+              "Installez-le directement dans la première fente valide gratuite de l'arme actuelle, ou de votre Warframe"
+            ],
+            [
+              "Quand ça ne va pas",
+              "Refusé sur un conflit, quand aucune fente n'est libre, ou quand l'arme Arsenal ne détient aucune arme"
+            ],
+            [
+              "Mode de survie",
+              "Affichage seulement; le clic ne fait rien"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "riven_module",
+      "title": "Modalités éprouvées",
+      "icon": "kuvalich:item_riven_module",
+      "summary": "Statistiques aléatoires, disposition et vélo",
+      "items": [
+        "kuvalich:item_riven_module",
+        "kuvalich:warframe_riven_module"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<c:FF55FF>Riven mods</c> ont des statistiques totalement aléatoires, 2-3 positives et peut-être 1 négative, et ils baissent principalement lorsque vous terminez un [[enemies/kuva_master|Liche Kuva]] sur un déchiffrement réussi. Chaque reroll coûte Kuva que vous ne revenez jamais. Comptez le vôtre avant de commencer, Tenno; chance ne paiera pas la facture."
+        },
+        {
+          "type": "p",
+          "text": "Il y a des armes Rivens et Warframe Rivens, et les deux doivent être révélés avec un clic droit de la main principale d'abord. Chaque arme ou Warframe ne peut contenir que <t>1</t>."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Mode d'armements",
+            "Le nom commence par",
+            "La chance de révéler",
+            "Statistiques possibles"
+          ],
+          "rows": [
+            [
+              "Corps à corps",
+              "MeleeRiven",
+              "25%",
+              "Statistiques Melee + statistiques partagées"
+            ],
+            [
+              "Étendue",
+              "Rivé à distance",
+              "25%",
+              "Statistiques triées + statistiques partagées"
+            ],
+            [
+              "Universel",
+              "OmniRiven",
+              "50%",
+              "Une seule arme"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Le mode est verrouillé au moment où vous révélez la carte et ne change jamais. Warframe Rivens n'a pas de mode; leurs noms commencent par Warframe."
+        },
+        {
+          "type": "h",
+          "text": "{lang:kuvaweapon.item_type_riven_trend.tooltip} (●●●○○)"
+        },
+        {
+          "type": "p",
+          "text": "La disposition est montrée comme 1-5 points remplis. C'est décidé sur révéler et <w>ne change jamais, pas même lors du cyclisme</w>. Plus de points signifie des statistiques plus fortes mais des cycles plus pratiques."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Décision",
+            "Facteur positif",
+            "Facteur négatif"
+          ],
+          "rows": [
+            [
+              "●○○○○",
+              "×0.6",
+              "×0.7"
+            ],
+            [
+              "●●○○○",
+              "×0.8",
+              "×0.9"
+            ],
+            [
+              "●●●○○",
+              "×1.0",
+              "×1.1"
+            ],
+            [
+              "●●●●○",
+              "×1.2",
+              "×1.3"
+            ],
+            [
+              "●●●●●",
+              "×1.4",
+              "×1.5"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Comment les nombres sont roulés"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Disposition (25% chacun)",
+            "Facteur positif",
+            "Facteur négatif"
+          ],
+          "rows": [
+            [
+              "2 positif",
+              "×1.0",
+              "—"
+            ],
+            [
+              "2 positif + 1 négatif",
+              "<g>×1.2</g>",
+              "×0.75"
+            ],
+            [
+              "3 positif",
+              "<b>×0.75</b>",
+              "—"
+            ],
+            [
+              "3 positif + 1 négatif",
+              "×0.9",
+              "×1.125"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "Chaque statistique = valeur de base × facteur de mise en page × facteur de disposition × rouleau aléatoire"
+        },
+        {
+          "type": "p",
+          "text": "Roulement aléatoire : 0,9-1,1 pour les statistiques positives, 0,8-1,2 pour les statistiques négatives."
+        },
+        {
+          "type": "p",
+          "text": "Par exemple, une statistique de {lang:kuvaweapon.item_attribute_type.meleeDamage} sur une carte de disposition 3 avec 2 statistiques positives et 1 négatives a une base de 165%, donc au niveau max il s'agit d'environ 165% × 1.2 × 1.0 × 0.9-1.1 = <t>178%-218%</t>."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.moduleAttributeMultiplier!=1",
+          "text": "Tous ces éléments sont ensuite multipliés par le multiplicateur de la statistique générale, <t>{cfg:kuva_lich.moduleAttributeMultiplier|x}</t>; voir [[modules/module_limits]]."
+        },
+        {
+          "type": "h",
+          "text": "Cyclisme: rerolling avec Kuva"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Mettez un Riven révélé dans la fente gauche des {item:kuvalich:requiem_evolve} et {item:kuvalich:kuva} dans la fente matérielle. Où obtenir Kuva: [[start/materials]].",
+            "Sous la chambre, indiquez le nombre de rouleaux à rouler à la fois avec <t>[−] ×1 [+]</t> (1-10, la roue de défilement fonctionne aussi) et appuyez sur <t>Cycle</t>. <w>C'est quand vous payez</w> : une fois par carte roulée, et le nombre de cycles de la carte d'origine augmente du même nombre.",
+            "Roulement 1: la nouvelle carte apparaît à droite, et la colonne de droite liste chaque statistique et si elle est montée ou baissée. Si vous l'aimez, appuyez sur <t>Equip</t> pour l'échanger sur la table et garder le vélo, ou tout simplement le sortir de la bonne fente; l'original disparaît. Sinon, appuyez sur <t>Recycle</t>: cette carte est supprimée et vous payez à nouveau.",
+            "Plusieurs roulis : les options sont présentées une par une. Les points sous chacun sont <g>green</g> pour mieux que l'original, <b>red</b> pour pire ou négatif, et violet pour une statistique que l'original n'a pas. Hover un pour le comparer dans la colonne de droite, cliquez pour le sélectionner, puis appuyez sur <t>Prenez #N</t>; le reste sont rejetés.",
+            "Si vous ne voulez pas d'eux, appuyez sur <t>Keep old</t>, retirez l'original de la fente gauche, ou fermez simplement l'écran. Les séjours originaux, et le Kuva déjà payé n'est pas remboursé."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Comment Kuva est payé",
+          "text": "Kuva sort de la fente matérielle d'abord, le reste de votre inventaire, et ensuite la fente matérielle est gonflée de votre inventaire, donc Kuva dans votre inventaire compte aussi et vous n'avez pas à le nourrir en pile par pile. Rouler plusieurs à la fois coûte le même que les rouler l'un après l'autre: chaque carte est prix au compte du cycle à ce moment-là. Pendant que vous choisissez, la fente gauche et la fente matérielle sont verrouillés jusqu'à ce que vous prenez une ou gardez l'ancienne carte. Une fois qu'un seul aperçu est vers le haut, ajouter ou enlever Kuva ne la touche pas."
+        },
+        {
+          "type": "h",
+          "text": "Combien coûte Kuva un cycle"
+        },
+        {
+          "type": "formula",
+          "text": "Arme Riven: min (cycles jusqu'à présent, 8) + 2 × disposition − 1　|　Warframe Riven: min (cycles jusqu'à présent, 8) + disposition²"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Décision",
+            "Armes dérobées",
+            "Mod Riven de Warframe"
+          ],
+          "rows": [
+            [
+              "1",
+              "1-9",
+              "1-9"
+            ],
+            [
+              "2",
+              "3-11",
+              "4-12"
+            ],
+            [
+              "3",
+              "5-13",
+              "9-17"
+            ],
+            [
+              "4",
+              "7-15",
+              "16-24"
+            ],
+            [
+              "5",
+              "9-17",
+              "25-33"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Chaque cellule va du coût du premier cycle au plafond. Chaque cycle coûte 1 de plus, et le coût cesse d'augmenter après 8 cycles."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Le nombre de cycles apparaît sur la carte comme '{lang:kuvaweapon.item_type_riven_cycle.tooltip}', caché à 0. Alors que l'écran Requiem Forge est ouvert, la carte affiche <t>Cycle coût: N Kuva</t> directement."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Opérateur, Riven Mods dans le système d'origine doit également être dévoilé en complétant un défi, et le vélo coûte <x>Kuva-- Kuva-- KU--</x> hm. Recalibré: le vélo coûte Kuva là aussi. La disposition varie d'arme à arme; plus il est élevé, plus les statistiques du Riven sont plus fortes."
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!module:riven_weapon_module",
+          "title": "Les armes ne peuvent pas être révélées",
+          "text": "Kuva Liches peut encore déposer une arme non révélée Rivens, mais le clic droit ne les révélera pas. L'arme Rivens vous avez déjà ne peut pas être vélodé non plus: appuyer sur <t>Cycle</t> ne prend pas de Kuva et ne donne rien. Démantèlez les indésirables au [[weapons/requiem_recast|Refonte de Requiem]]."
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!module:riven_warframe_module",
+          "title": "Les rivens ne peuvent pas être révélés",
+          "text": "Kuva Liches peut encore laisser tomber les Rivens Warframe non révélés, mais le clic droit ne les révélera pas. Les Rivens War frame que vous avez déjà ne peuvent pas être cycliques non plus : appuyer sur <t>Cycle</t> ne prend pas de Kuva et ne donne rien. Démantèlez les indésirables au [[weapons/requiem_recast|Refonte de Requiem]]."
+        },
+        {
+          "type": "h",
+          "text": "Intelle profonde"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Probabilités de disposition sur révéler : 5 points 2,5 %, 4 points environ 4,9 %, 1 à 3 points environ 30,9 % chacun.",
+            "Armes Rivens <b>ne roule jamais [[combat/elements|Éléments combinés]]</b>, qui sont gaz, radiation, magnétique, corrosif, blast et viral; éléments combinés apparaissent principalement sur les mods Gold et Prime.",
+            "La statistique négative n'est jamais une statistique de pile de tueur.",
+            "Sur les armes Rivens la statistique négative n'est jamais non plus l'un des quatre éléments de base, {lang:kuvaweapon.item_attribute_type.true_bullet}, {lang:kuvaweapon.item_attribute_type.gun_loot_drop}, {lang:kuvaweapon.item_attribute_type.execute_threshold}, {lang:kuvaweapon.item_attribute_type.purge_buff} ou {lang:kuvaweapon.item_attribute_type.execute_chance}.",
+            {
+              "if": "mod:tacz",
+              "text": "Les statistiques uniquement sur les armes à feu, y compris les tirs multiples, la vitesse d'incendie et le rayon d'éclatement, peuvent également apparaître sur les Rivens d'armes variées et universelles."
+            },
+            "Warframe Rivens ne roule jamais des statistiques à valeur fixe telles que la santé fixe, bouclier ou armure.",
+            "Une carte cyclique conserve le mode et la disposition de l'original; son nom est re-roulé.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "Le vélo maintient le niveau aussi, de sorte que vous pouvez niveler un Riven d'abord et cycler plus tard."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multi_slot",
+      "title": "Primes multi-lots",
+      "icon": "minecraft:shield",
+      "summary": "Mods sur off-hand et autres machines à sous ajouter des bonus",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Les éléments dans les fentes énumérées ci-dessous peuvent également ajouter leurs bonus mod à vos attaques à un taux réduit, tant qu'ils sont <hl>consacrés et modés</hl>. Au-delà de votre main principale, ces fentes comptent aussi pour votre force, Tenno."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Fente",
+            "Taux d'effet"
+          ],
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule",
+                "cfg:kuva_lich.offhandEffectMultiplier>0"
+              ],
+              "cells": [
+                "Hors de portée",
+                "{cfg:kuva_lich.offhandEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableHelmetModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "Casque",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableChestplateModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "Plaque de poitrine",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableLeggingsModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "Jambières",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableBootsModule",
+                "cfg:kuva_lich.armorEffectMultiplier>0"
+              ],
+              "cells": [
+                "Bottes",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "mod:baubles",
+                "cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.curiosEffectMultiplier>0",
+                "cfg:kuva_lich.curiosModuleMaxSlots>=999"
+              ],
+              "cells": [
+                "Les fentes de Baubles",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv}"
+              ]
+            },
+            {
+              "if": [
+                "mod:baubles",
+                "cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.curiosEffectMultiplier>0",
+                "cfg:kuva_lich.curiosModuleMaxSlots<999"
+              ],
+              "cells": [
+                "Les fentes de Baubles",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv}, premiers {cfg:kuva_lich.curiosModuleMaxSlots} créneaux seulement"
+              ]
+            }
+          ],
+          "widths": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "Bonus supplémentaire = bonus mod sur cet article × le taux d'effet de la fente × le multiplicateur de dommages du panneau de cet article"
+        },
+        {
+          "type": "p",
+          "text": "Mettez donc des articles avec un multiplicateur de dommages de panneau élevé dans ces fentes."
+        },
+        {
+          "type": "p",
+          "if": [
+            "cfg:kuva_lich.enableOffhandModule",
+            "cfg:kuva_lich.offhandEffectMultiplier>0"
+          ],
+          "text": "Par exemple, un bouclier hors-main porte un niveau max +100% {lang:kuvaweapon.item_attribute_type.meleeDamage}, son multiplicateur de dommages de panneau est 1.2 et le taux hors-main est {cfg:kuva_lich.offhandEffectMultiplier|pctv}, donc vous gagnez un supplément <t>+{cfg:kuva_lich.offhandEffectMultiplier|mul:1.2|pctv}</t>."
+        },
+        {
+          "type": "h",
+          "text": "Comment l'utiliser"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Consacrez l'article dans le {item:kuvalich:requiem_evolve} en utilisant un {item:kuvalich:riven_sliver}.",
+            "Mettez-le dans le {item:kuvalich:requiem_weapon_table} et installez <em>mods</em> d'armes dessus comme vous le feriez sur une arme.",
+            "Mettez-le dans l'une des fentes énumérées ci-dessus.",
+            "Attaque avec une arme consacrée dans votre main principale ; le bonus est ajouté alors."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Les deux doivent être consacrés",
+          "text": "1) Les objets dans ces fentes <b>doivent être consacrés</b>, ou leurs mods ne comptent pas. 2) <b>Votre main principale doit tenir une arme consacrée aussi</b>. Avec un article ordinaire dans votre main principale, le système mod entier reste hors de calcul des dommages, bonus supplémentaires inclus."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Ces bonus sont fusionnés dans le panneau de votre arme principale (voir [[weapons/weapon_panel]]), et ils n'utilisent aucune de ses 8 fentes."
+        },
+        {
+          "type": "p",
+          "if": "cfg:modules.attributeTotalCaps",
+          "text": "<dim>Les plafonds totaux sont comptés par article ici: chaque article est plafonné seul, séparément de la main principale, voir [[modules/module_limits]].</dim>"
+        }
+      ],
+      "if": [
+        "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+        "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+      ]
+    }
+  ]
+}

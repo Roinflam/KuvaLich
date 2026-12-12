@@ -1,0 +1,734 @@
+{
+  "id": "tacz",
+  "order": 80,
+  "title": "총 호환성",
+  "subtitle": "TACZ 총 : 모드, 총 통계, 업그레이드",
+  "icon": "minecraft:crossbow",
+  "if": "mod:tacz",
+  "entries": [
+    {
+      "id": "tacz_overview",
+      "title": "총에 넣기 모드",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "Consecrated TACZ 총은 8 무기 모드를 가지고",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "어떤 거리든지, 그것은 아직도 당신의 채석장입니다."
+        },
+        {
+          "type": "p",
+          "text": "총을 먼저 정리하고 두 번째로 변조하십시오. 주문은 변경되지 않습니다. TACZ (Timeless and Classics Zero)가 설치되어 있으며 총은 <hl>weapon mods</hl>를 모든 종류의 보너스로 가져갈 수 있습니다."
+        },
+        {
+          "type": "h",
+          "text": "몇 단어 먼저"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "무기 모드",
+              "무기로 슬롯 보너스 카드. 아무것도 비용을 설치, 당신은 언제 든 지 걸릴 수 있습니다, 카드에 각 라인은 <t>stat</t>."
+            ],
+            [
+              "계정 관리",
+              "임의 <t>base panel</t> 항목을 제공합니다. 정해진 항목 만 무기 모드를 취할 수 있습니다."
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "작업대. 왼쪽과 중간에 재료에 항목을 넣어, 그리고 결과가 그들에 의해 오른쪽에 나타납니다. 정리는 여기에 발생; [[weapons/requiem_evolve]]을 참조하십시오."
+            ],
+            [
+              "{item:kuvalich:requiem_weapon_table}",
+              "consecrated 무기에 mods를 설치하고 제거하기위한 작업대."
+            ],
+            [
+              "해독",
+              "핵심 진행 과정입니다. 레퀴엠 카드 세 장의 올바른 순서를 알아낸 다음 그 순서대로 배치하여 나만의 다음 적을 사냥하세요: Kuva Lich 보스; 참조 [[requiem/decryption]]."
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "성공적인 해독에만 떨어지는 희귀 한 재료. 위의 두 workbenches는 그들의 조리법에 그것을 필요로한다."
+            ]
+          ]
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:riven_sliver",
+            "kuvalich:requiem_evolve",
+            "kuvalich:requiem_weapon_table",
+            "kuvalich:lich_reliquary"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<dim>다른 불균형 조건을 찾아 [[start/glossary]].</dim>"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "첫 번째 해독 후 시작",
+          "text": "두 workbenches는 {item:kuvalich:lich_reliquary}으로 제작되므로, 첫 성공적인 해독까지 총을 혼란하거나 수정할 수 없습니다. [[start/first_steps]]을 따르십시오."
+        },
+        {
+          "type": "h",
+          "text": "단계별"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>single</em> TACZ 총 및 1 {item:kuvalich:riven_sliver}을 얻으십시오. slivers가 어디에서 왔는지, [[start/materials]]를 보십시오.",
+            "{item:kuvalich:requiem_evolve}을 열고 왼쪽 슬롯의 총을 넣고 중간에 sliver합니다. <w>1 sliver는 즉시</w>을 사용하며 총은 오른쪽에 나타납니다.",
+            "Consecration는 <t>Damage</t>, <t>Critical Chance</t>, <t>Critical damage</t> 및 <t>Status Chance</t>와 함께 총을 위한 무작위 기본 패널을 구합니다. 당신이 그것을 좋아하지 않는 경우에, Forma로 재회하십시오; [[weapons/forma]]를 보십시오.",
+            "총을 넣어 {item:kuvalich:requiem_weapon_table} mods를 설치하고, 최대 <t>8</t>; 참조 [[weapons/weapon_table]].",
+            "당신의 주요 손과 불에 총을 붙들으십시오; mods는 즉시 적용합니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "consecration 없음, mods 없음",
+          "text": "무정전 총 <b>gets mods</b>에서 아무것도."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "근원계에서도 주무기와 보조 무기에 다음을 장착합니다: 8 각 일반 모드 슬롯. mods가 그들에 들어가는 것을 무게를 다는 것은 무엇인가 Tenno 을 호출합니다. Ordis 표시 안 함 <x>지친다-- 지치지 않는다-- 절대로--</x> 그 중에는 타이어가 없습니다. 마지막으로 전체 문구가 있습니다."
+        },
+        {
+          "type": "h",
+          "text": "어떤 일반 통계는 총에 작동"
+        },
+        {
+          "type": "p",
+          "text": "[[tacz/tacz_gun_attributes|무기 전용 스탯]] 외에도 무기 mods의 대부분의 다른 통계는 테이블 쇼와 같은 총에서 작동합니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "스트릿",
+            "총에",
+            "메모"
+          ],
+          "widths": [
+            5,
+            2,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:item.module.remoteDamage}, {lang:item.module.projectileDamage}",
+              "<g>예</g>",
+              "Bullets는 투사입니다. 두 개의 추가"
+            ],
+            [
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}, {lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}",
+              "<g>예</g>",
+              "규칙 [[combat/crit]]"
+            ],
+            [
+              "[[combat/elements|원소]], {lang:item.module.triggerChance}, [[combat/bane|종족 추가 피해]]",
+              "<g>예</g>",
+              "펠릿 당 압연"
+            ],
+            [
+              "{lang:item.module.multishot}, {lang:item.module.firing_rate}, {lang:item.module.bursting_radius}",
+              "<g>예</g>",
+              "활에서 다르게 계산; [[tacz/tacz_multishot]] 참조"
+            ],
+            [
+              "[[combat/kill_stack|처치 중첩]], {lang:item.module.execute_threshold} 및 다른 특수 효과",
+              "<g>예</g>",
+              "어떤 무기와 같"
+            ],
+            [
+              "{lang:item.module.arrowDamage}",
+              "<b>아니요</b>",
+              "바닐라 화살표 만"
+            ],
+            [
+              "{lang:item.module.meleeDamage}, {lang:item.module.attackSpeed}, {lang:item.module.attackRange} 및 기타 멜리 통계",
+              "<b>촬영할 때 없습니다</b>",
+              "TACZ의 melee 열쇠 조사로만 주식 또는 bayonet"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "style": "good",
+          "title": "consecration 없이 더 강한",
+          "text": "또 다른 루트는 전혀 혼란이 없습니다. 총 <hl>Lich Enhancement</hl>를 {item:kuvalich:lich_reliquary}로 제공하여 영구적으로 손상을 발생시킵니다. [[tacz/tacz_enhance]]를 참조하십시오."
+        }
+      ]
+    },
+    {
+      "id": "tacz_enhance",
+      "title": "Lich 증진",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "영구적으로 Lich Reliquaries와 총을 밀어",
+      "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Liches에서 촬영 한 전원, 이제 사용하도록합니다. 각 향상은 Lich Reliquary를 소비하고, Workbenches는 너무 필요하며, Tenno는 각 사람이 간다는 것을 결정합니다. <hl>Lich Enhancement</hl>는 영구적으로 TACZ 총의 손상을 제기합니다. 그것은 <em>needs 아무 consecration</em>, 그래서 어떤 TACZ 총이 강화 될 수 있습니다."
+        },
+        {
+          "type": "p",
+          "text": "그것은 {item:kuvalich:lich_reliquary}, 당신이 자신의 쿠바 Lich 보스를 사냥 할 때만 떨어지는 희소 한 재료와 [[requiem/decryption|해독]] 성공."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:lich_reliquary",
+            "kuvalich:requiem_evolve"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "어떻게 향상"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_evolve}을 열고 왼쪽 슬롯에 단일 총을 넣고 중간에 {item:kuvalich:lich_reliquary}.",
+            "순간 둘 다 안으로, <w>1 Reliquary는 up</w>를 이용되고 강화한 총은 맞습니다; 그것을 가지고 가십시오.",
+            "다시 향상하려면 왼쪽 슬롯에서 총을 다시 넣어; 각 배치는 하나의 레벨을 추가합니다."
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "향상에",
+              "기본 손상 <g>+{cfg:kuva_lich.taczGunEnhancePercent|round:4|pct}</g>"
+            ],
+            [
+              "뚱 베어",
+              "선형, <em>not</em> 합성"
+            ],
+            [
+              "3개의 증진 후에",
+              "의논하기 <t>{cfg:kuva_lich.taczGunEnhancePercent|mul:3|add:1|round:4}</t>"
+            ],
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceMaxCount>0",
+              "cells": [
+                "향상 모자",
+                "총 <t>{cfg:kuva_lich.taczGunEnhanceMaxCount}</t>; 그 후, 아무것도하지 않습니다"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.taczGunEnhanceMaxCount>0",
+              "cells": [
+                "향상 모자",
+                "<g>없음</g>"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "총의 수준을 확인"
+        },
+        {
+          "type": "p",
+          "text": "총과 그 도구 끝보다 Hover는 여분의 라인을 보여줍니다: <c:AA0000>Lich 증진</c><c:FF5555>× N</c><c:AA0000> (</c><c:FF5555>Damage +X%</c><c:AA0000>)</c>. TACZ의 자신의 도구 팁에 손상 번호 이미 포함."
+        },
+        {
+          "type": "p",
+          "text": "Lich 증진은 <hl>separate multiplier</hl>, 각 다른 보너스로 손상에 적용. 수준은 총에 저장됩니다, 그래서 당신이 누군가에게 그것을 손으로 총으로 체재합니다."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "당신의 종교",
+          "text": "당신은 단지 <t>1</t> 성공적인 해독 당; 보고하십시오 [[enemies/kuva_master]]. 기술 {item:kuvalich:requiem_evolve}, {item:kuvalich:requiem_weapon_table} 의 의 {item:kuvalich:requiem_warframe_table} 그들을 너무 붓고, 그대에게 가장 많이 사용 하 여 그들을 부 어."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "총 상점은 단지 그것의 증진 조사, 손상 수 없습니다, 그리고 보너스는 항상 “강화” 가치에서 위에 일하고 있습니다.",
+            "아이템 툴팁의 숫자가 위의 \"Per improvement\"값과 일치하지 않으면이 가이드를 신뢰합니다."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_gun_attributes",
+      "title": "총 독점 통계",
+      "icon": "kuvalich:item_uncommon_module",
+      "summary": "TACZ guns에서만 작동되는 통계",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "일부 통계 <em>TACZ guns</em>에 작업하고 다른 무기에 아무것도하지 않습니다. 그들은 총의 자신의 손상과 그 취급을 다시로드와 같은 잡지, recoil 및 목표로합니다. 그들 중 대부분은 총을 악화 한 번 그들은 음을 끄고, 그래서 당신이 하나, Tenno를 설치하기 전에 기호를 확인합니다."
+        },
+        {
+          "type": "p",
+          "text": "동일한 통계가 여러 mods에있을 때, 값은 총 <t>x</t>로 추가되며, 아래 공식으로 이동하십시오. +30 %는 0.3로 계산됩니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "스트릿",
+            "긍정 x",
+            "부정 x"
+          ],
+          "widths": [
+            3,
+            5,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:item.module.gun_damage}",
+              "공격력 ×(1+x) <hl>on 그 own</hl>, 다른 보너스로 곱하기",
+              "<g>Ignored</g>, 처리 0"
+            ],
+            [
+              "{lang:item.module.headshot_damage}",
+              "총의 헤드샷 멀티 플라이어 ×(1+x)",
+              "더 낮은 헤드 샷 멀티 플라이어, 최소 0"
+            ],
+            {
+              "if": "module:chambered",
+              "cells": [
+                "{lang:item.module.first_bullet_damage}",
+                "<t>full</t> 잡지 ×(1+x)에서 샷, [[tacz/tacz_special_attrs]]을 참조하십시오",
+                "뚱 베어"
+              ]
+            },
+            [
+              "{lang:item.module.reload_speed}",
+              "Reload와 볼트 시간 ÷(1+x); 애니메이션 속도도",
+              "<b>느려짐</b>. -100% 이하면 완료 불가"
+            ],
+            [
+              "{lang:item.module.magazine_size}",
+              "잡지 ×(1+x), 둥글게",
+              "<b>Smaller</b>, 적어도 1 라운드"
+            ],
+            [
+              "{lang:item.module.projectile_speed}",
+              "탄알 각측정속도 × (1+x), 이렇게 범위는 너무 성장합니다",
+              "<b>느려짐</b>. -100% 이하면 총알 발사 불가"
+            ],
+            [
+              "{lang:item.module.recoil_reduction}",
+              "Recoil × (1−x); ≥ 100%에 아무도",
+              "<b>더 recoil</b>"
+            ],
+            [
+              "{lang:item.module.aim_time}",
+              "Aim-down-sights 시간 ÷(1+x)",
+              "<b>Slower</b>; ≤ -100%에 당신은 겨냥할 수 없습니다"
+            ],
+            [
+              "{lang:item.module.accuracy}",
+              "탄알 퍼짐 × (1−x); ≥ 100%에 아무도",
+              "<b>더 스프레드</b>"
+            ],
+            [
+              "{lang:item.module.true_bullet}",
+              "진정한 손상의 여분의 히트, [[tacz/tacz_special_attrs]]을 참조하십시오",
+              "뚱 베어"
+            ],
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "cells": [
+                "{lang:item.module.gun_loot_drop}",
+                "총 살인에서 더 많은 loot, 참조 [[tacz/tacz_special_attrs]]",
+                "<b>루즈 loot</b>"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "그들을 발견 할 곳"
+        },
+        {
+          "type": "list",
+          "items": [
+            "TACZ가 설치될 때만 존재하는 이 통계를 가진 형태.",
+            "[[modules/riven_module|리벤 모드]], 그 통계는 무작위로, 너무 구할 수 있지만, 단지 범위와 보편적 인 수익.",
+            "[[weapons/weapon_panel|무기 패널]]에서 그들은 <t>{lang:kuvalich.panel.group.gun}</t>의 밑에 그룹화됩니다.",
+            {
+              "if": "module:chambered",
+              "text": "{lang:item.module.first_bullet_damage}은 예외입니다. 수익은 롤 할 수 없으며 패널은 <t>{lang:kuvalich.panel.group.damage}</t>에서 목록입니다."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "예를 들어, 2 × 헤드 샷 멀티 플라이어와 총 +60% {lang:item.module.headshot_damage}은 3.2 ×에서 끝납니다.",
+            "<t>4×</t> 속도의 재로드 애니메이션 캡. 더 많은 {lang:item.module.reload_speed}, 다시로드는 애니메이션 끝 전에 수행된다; 그것은 예상된다.",
+            "Riven의 부정적인 {lang:item.module.gun_damage}은 주로 무해합니다. 0으로 부정적인 총 수를, 그래서 다른 mods의 긍정적 인 값으로 먹는다.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "[[modules/multi_slot|다른 슬롯]]의 수정, 오프핸드와 같은, 또한 감소된 속도로 x로 계산합니다."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "{lang:item.module.aim_time}, {lang:item.module.accuracy} 및 {lang:item.module.headshot_damage}은 총을 그리는 때 작동됩니다. 다른 슬롯에서 변하는 모드를 한 번 바꾸거나 총으로 전환하거나 몇 초 동안 업데이트하십시오."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "뚱 베어 {lang:item.module.magazine_size} 의 의 은 <em>총 자체</em>. 다른 슬롯의 잡지 보너스는 <w>적용되지 않음</w>, 패널은 당신이 실제로 얻을 것보다 더 큰 잡지를 보여줄 수 있습니다."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_multishot",
+      "title": "Multishot, 화재율, 폭발",
+      "icon": "kuvalich:item_common_module",
+      "summary": "공용 능력치 세 가지가 총기에 적용되는 방식",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "{lang:item.module.multishot}, {lang:item.module.firing_rate} 및 {lang:item.module.bursting_radius}은 활에 작동하지만 TACZ 총에 그들은 다르게 계산됩니다."
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.multishot}"
+        },
+        {
+          "type": "p",
+          "text": "이 수식에 따라 모든 샷 화재 여분의 펠릿."
+        },
+        {
+          "type": "formula",
+          "text": "샷 당 여분 펠 릿 = 기본 펠 릿 수 × {lang:item.module.multishot}, 하나 더 기회로 분수"
+        },
+        {
+          "type": "table",
+          "header": [
+            "의논하기",
+            "{lang:item.module.multishot}",
+            "탄 당 펠 릿"
+          ],
+          "rows": [
+            [
+              "Rifle (1개의 펠릿)",
+              "+50%",
+              "불에 50% 기회 2"
+            ],
+            [
+              "Rifle (1개의 펠릿)",
+              "+250%",
+              "3, 4의 50% 기회와"
+            ],
+            [
+              "샷건 (8개의 펠릿)",
+              "+50%",
+              "12"
+            ],
+            [
+              "샷건 (8개의 펠릿)",
+              "+100%",
+              "16"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "추가 펠 릿은 무료 손상",
+          "text": "총 손상은 여전히 <em>base</em> 펠 릿 수에 의해 분할됩니다, 그래서 여분 펠 릿은 아무것도 희석, 그리고 +100% 다발은 대략 탄 당 총 손상을 두배로 합니다. 각 펠 릿은 그것의 자신의 주름과 상태 procs를 목록으로 만들, 그래서 당신은 더 많은 procs를 역시 얻습니다."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "기록은 다발적 일 동일한 방법을 보여줍니다. 전체 번호의 분수는 하나 더 투사성을위한 기회이며, 여분의 투사 처리 전체 손상. Ordis는 그러한 호랑이 악화를 발견합니다."
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.firing_rate}"
+        },
+        {
+          "type": "p",
+          "text": "샷 사이 시간 ÷ (1 + x), 아래로 하나의 샷으로 각 <t>50 ms</t>, 이는 20 초당 샷입니다. 활과 달리, 총 <em>not</em> 두 배의 불율을 얻을."
+        },
+        {
+          "type": "h",
+          "text": "처치 중첩"
+        },
+        {
+          "type": "p",
+          "text": "<hl>Kill stacks</hl>는 당신이 죽이기 때문에 구축 하는 임시 보너스입니다; 규칙은 [[combat/kill_stack]]에 있습니다. 이 두 작품은 총에 뿐만 아니라 순간 스택 카운트 변경을 적용."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{lang:item.module.killStackMultishot}",
+              "<t>{cfg:kuva_lich.maxStacksMultishot}</t>까지 더미"
+            ],
+            [
+              "{lang:item.module.killStackFiringRate}",
+              "<t>{cfg:kuva_lich.maxStacksFiringRate}</t>까지 더미"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.bursting_radius}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "일반 총알과 함께, 다른 생물 <t>1 + 2x</t> 대상의 블록은 <t>50%</t>의 히트의 최종 손상을받습니다. 이것은 <t>splash</t>입니다; 그것은 단지 손상을 주지 않고 프로젝트 요소가 없습니다.",
+            "그라나데스와 로켓과 같은 내장 폭발이있는 총은 스플래시가 없습니다. 대신 총 자체 폭발 반경은 (1 + x)에 의해 다곱됩니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "부정 {lang:item.module.multishot}은 펠릿을 제거하지 않습니다. 대신 각 방아쇠 당기는 |x| ÷ (1+|x|)는 <b>misfire의 전형적으로</b>에 기회와 총알을 불지르지 않고 약 23%에 -30%와 33%에 -50%; ≤ -100%에 총은 결코 불지 않습니다.",
+            "{lang:item.module.firing_rate} 수치가 음수이면 총의 연사가 느려지며 -100% 이하면 발사할 수 없습니다.",
+            "내장된 폭발을 가진 총은 단지 긍정적인 {lang:item.module.bursting_radius} 및 <w>ignore</w>를 이용합니다 살인 압착 반경."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_special_attrs",
+      "title": "특별 총 통계",
+      "icon": "kuvalich:item_prime_module",
+      "summary": "진정한 손상 및 기타 특수 총 통계",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "몇몇 총 독점적인 통계는 특이한 방법에 있는 일합니다."
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.true_bullet}"
+        },
+        {
+          "type": "p",
+          "text": "각 총알이 닿은 후, <hl>true damage</hl> 그 <g>ignores armor, 방패 및 손상 reduce</g>의 여분의 히트를 제공하며 건강을 직접 제거하십시오. 죽을 정도로 부족한 경우, outcome는 다른 해골 타격과 동일합니다."
+        },
+        {
+          "type": "formula",
+          "text": "True damage = 이미 포함 된 [[combat/bane|종족 추가 피해]]과 함께 crits 또는 요소 × x없이 총알의 손상"
+        },
+        {
+          "type": "list",
+          "items": [
+            "그것은 히트 후 순간을 착륙합니다.",
+            {
+              "if": "cfg:kuva_lich.enableDamageNumbers",
+              "text": "손상 번호는 다트 아이콘을 운반하고 <c:FF55FF>purple</c> 자체에 표시 할 때입니다."
+            },
+            "TACZ의 총알은 트리거를 나타냅니다."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "module:chambered",
+          "text": "{lang:item.module.first_bullet_damage}"
+        },
+        {
+          "type": "p",
+          "if": "module:chambered",
+          "text": "<t>full</t> 잡지에서 불꽃을 촬영 한 후 현재 ammo 또는 위의 잡지 크기로 총액을 얻고 총액의 모든 펠릿을 얻습니다. 그것은 화재 - Once-then-reload sniping에 적합합니다."
+        },
+        {
+          "type": "kv",
+          "if": "module:chambered",
+          "rows": [
+            [
+              "그것을 얻는 방법",
+              "만에 [[modules/module_rarity|골드]] 모드 <t>약실 장전 프라임</t> 그것을 가지고, 그리고 [[modules/riven_module|리벤 모드]] 그것을 구울 수 없습니다"
+            ],
+            [
+              "최대 순위",
+              "<t>+{cfg:kuva_lich.moduleAttributeMultiplier|mul:10|round:4|pct}</t>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "module:chambered",
+          "style": "wf",
+          "text": "Chambered Prime은 Void Trader Baro Ki'Teer가 판매 한 sniper rifle mod 인 Primed Chamber에 의해 진행되며 그 효과는 훨씬 동일합니다. 각 잡지의 첫 번째 샷은 훨씬 더 열심히 보였습니다."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "{lang:item.module.gun_loot_drop}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "의 의 TACZ 총알 땅 <em>킬링 타격</em> 동물, 몬스터 또는 CustomNPCs NPC에 더 많은 방울을 얻을. x는 추가 <t>{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}</t> 의 의 은 [[warframe/warframe_module|워프레임 모드]] 스스로 설치 한 다음이 공식으로 이동합니다."
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "하락 × (1 + (전격 보너스 + x) × {cfg:kuva_lich.itemDropEffectMultiplier|pctv})"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "items": [
+            "<em>gun 자체</em> 카운트에 만 mods.",
+            "장비, 무기 및 도구는 결코 곱하지 않습니다.",
+            "Warframe 통계는 [[reference/warframe_attr_mobility]]에 덮여 있습니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "killing blow이 {lang:item.module.true_bullet}, splash 또는 [[reference/weapon_attr_special|실행 속성]]에서 실행되는 후속 조치가 발생하면 총알 죽이지 않습니다. 따라서 {lang:item.module.gun_loot_drop}은 추가되지 않습니다. Warframe stat는 여전히 존재합니다."
+            },
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "{lang:item.module.true_bullet} 및 {lang:item.module.gun_loot_drop} 만 [[modules/riven_module|리벤 모드]]에 긍정적 인 통계로 나타났습니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "{lang:item.module.true_bullet}은 [[modules/riven_module|리벤 모드]]에 긍정적 인 통계로 나타났습니다."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_damage_chain",
+      "title": "탄알의 위험",
+      "icon": "minecraft:target",
+      "summary": "기본 총 손상에서 최종 히트",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "총알의 손상은 두 단계에서 일하고 있습니다. TACZ는 [[combat/damage|일반 손상 파이프라인]]을 통해 불이 켜지면 총알의 손상을 방지합니다."
+        },
+        {
+          "type": "h",
+          "text": "1 단계 : 불을 때"
+        },
+        {
+          "type": "formula",
+          "text": "펠릿 당 손상 = 총베이스 손상 ÷ 기본 펠릿 수 × 아래의 요인"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "module:chambered",
+              "cells": [
+                "{lang:item.module.first_bullet_damage}",
+                "× (1 + x), 전체 잡지에서 샷에만; 0으로 부정적인 총 수"
+              ]
+            },
+            [
+              "{lang:item.module.gun_damage}",
+              "× (1 + x); 0으로 부정적인 총 수"
+            ],
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+              "cells": [
+                "Lich 증진",
+                "× 그것의 승수; [[tacz/tacz_enhance]]를 보십시오"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "총베이스 손상은 TACZ의 자신의 총 손상, 첨부 파일 포함.",
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+              "text": "TACZ의 툴팁 <w>already에 표시된 손상은</w> Lich 증진을 포함합니다."
+            },
+            "TACZ는 그 자체 규칙을 적용하여 헤드샷과 같은 대상에 손상을 낼 수 있습니다. 헤드샷 멀티플레이어는 이미 {lang:item.module.headshot_damage}을 포함합니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "2 단계 : 히트"
+        },
+        {
+          "type": "p",
+          "text": "TACZ는 <t>normal</t> 부분으로 각 탄알을 분할하고 <t>armor-piercing</t> 부속. 총의 기갑 침투가 정확하게 0% 또는 100%년, 각 부속은 그것의 자신의 밑에 단계를 실행합니다."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "물리적 부품 × (1 + {lang:item.module.remoteDamage} + {lang:item.module.projectileDamage}) × 패널 손상; [[weapons/weapon_panel]] 참조.",
+            "crit, 기회 = 패널 crit 기회 × (1 + {lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}); [[combat/crit]] 규칙.",
+            "[[combat/bane|종족 추가 피해]]에 의해 곱하면, 원소 손상을 추가합니다. 즉, 전체 주문은 [[combat/damage]]에 있습니다.",
+            "목록 상태 procs, 다음 splash, [[tacz/tacz_special_attrs|고정 피해 탄환]], 실행 속성 및 기타 추가를 해결."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "건물 손상",
+          "text": "A <hl>multiplier group</hl>는 서로를 곱한 보너스의 세트입니다. {lang:item.module.gun_damage}, {lang:item.module.multishot}, 범위 손상 및 주름 각 형태는 자신의 그룹을 형성합니다. 그들 각각에 무언가를 두십시오, Tenno, 오히려 단지 하나를 겹쳐 쌓이는 것보다."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "연산자, Tenno는 로드아웃을 동일한 방식으로 구축합니다. 손상된 mods, multishot mods and crit mods each count 별도로 그리고 끝에서만 곱합니다. 왜 전형적인 빌드는 각각 일부를 포함합니다."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "각 부분은 자체적인 위기와 그 자체적인 상태 procs를 구합니다. 평균 손상은 동일하게 유지되며 [[combat/element_status|상태 효과]]을 적용 할 수있는 기회가 더 많은 기회를 얻습니다. 그러나 각 proc의 원소 손상은 그 부분의 손상으로만 확장됩니다.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableDamageNumbers",
+                "cfg:kuva_lich.mergeDamageNumbers",
+                "cfg:kuva_lich.mergeDamageWindowMs>0"
+              ],
+              "text": "두 부품의 손상 번호는 일반적으로 더 높은 크레이프 계층에 의해 착색 한 하나로 병합됩니다. [[combat/damage_numbers]]을 참조하십시오."
+            },
+            "내장 폭발이있는 총을 위해 grenades 및 로켓과 같은 TACZ는 총 폭발 통계에서 별도로 폭발의 손상을 방지합니다. 그것은 <w>not</w> 무대 1 요인에 의해 곱하지만 여전히 스테이지 2를 통해 간다."
+          ]
+        }
+      ]
+    }
+  ]
+}

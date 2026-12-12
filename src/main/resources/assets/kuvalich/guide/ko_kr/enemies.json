@@ -1,0 +1,2160 @@
+{
+  "id": "enemies",
+  "order": 30,
+  "title": "이름 *",
+  "subtitle": "Larvlings, 스릴, Liches: 스파네즈, loot",
+  "icon": "kuvalich:kuva_master_spawn_egg",
+  "entries": [
+    {
+      "id": "kuva_larvling",
+      "title": "쿠바 라블링",
+      "icon": "kuvalich:kuva_larvling_spawn_egg",
+      "summary": "완료,그리고 당신의 Lich 가",
+      "items": [
+        "kuvalich:kuva_larvling_spawn_egg"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Tenno, 그것을 아래로 가져와 미래 nemesis의 무기를 보여줄 것입니다. 그것을 종료하고 Lich는 깨질 것입니다."
+        },
+        {
+          "type": "p",
+          "text": "<hl>{lang:entity.kuvalich.kuva_larvling}</hl>은 아직 재배되지 않은 Lich입니다. Lich가 없더라도, 한 번은 가까이에 떨어졌습니다. 미래의 Lich는 무기가 순간에 정착됩니다. 무기, 그것의 수준 및 그 요소는 일단 당신이 그것을 아래로 두면 밝혀졌습니다. 완료하면, 당신의 자신의 {lang:entity.kuvalich.kuva_master}는 태어 났습니다, 그 후에 혼자 당신을 위해 오십시오."
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_larvling",
+          "height": 88
+        },
+        {
+          "type": "h",
+          "text": "을 때"
+        },
+        {
+          "type": "list",
+          "items": [
+            "그것은 단지 선수에 온다 <em>Lich</em>없이; 한 번, 더 많은 Larvlings 당신을 위해 와서",
+            "한 번에 모든 <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> 분은 온라인으로 지출; 당신이 오프라인으로하고 당신이 돌아올 때 픽업하는 동안 타이머 일시 정지. 한 번만",
+            "그것은 보통 나타납니다 <t>16-28</t> 차단, 당신의 광경에서 어딘가, 그리고 당신에게 청구, 통지 읽기와 함께 “{lang:message.kuvalich.larvling.appeared}”",
+            "그것은 당신이 차원에 있는 동안 오지 않습니다, 평화로운에, 또는 창조적인 Spectator에서, 또는 가입 후에 당신의 첫번째 <t>30</t> 초에서",
+            "발에 여전히 있지만, <t>96</t> 블록을 얻고, 치수를 변경하고, 로그 아웃 또는 다이를 변경하면 용해되며, 나중에 <t>2</t> 분이 소요됩니다."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "어떻게 Lich가 태어났습니까?"
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "아래로 노크: 그것은 단지 <t>70</t> 건강, 스릴보다 쉽게. 흡입 타격은 그것을 죽이지 않습니다; 그것은 <w>down</w> <t>{cfg:kuva_lich.larvlingDownedSeconds}</t> s",
+            "무기를 확인하십시오 : 일단 아래로, 그것은 당신의 미래 Lich의 무기를 그것의 수준과 요소로 보여줍니다. 그것은 당신의 Lich가 수행 될 것입니다 무기이며, 당신이 마침내 그것을 종료 할 때 하나, 레벨 및 요소가 변경되지 않습니다. 당신이 그것을 좋아하지 않는 경우, 다음 하나를 기다립니다",
+            "<t>{cfg:kuva_lich.mercyReach}</t> 블록 내에서 가져 오기 및 봐; \"{lang:kuvalich.mercy.prompt.larvling}\"가 나타나면 <t>{lang:key.kuvalich.mercy}</t> 키를 누릅니다 (기본 <t>X</t>)",
+            "실행이 끝날 때 그것은 쿠바로 녹아, 그리고 당신의 {lang:entity.kuvalich.kuva_master}가 탄생하고 처음에 당신을 말하는"
+          ]
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "자신의 손과 당신의 {lang:entity.kuvalich.kuva_master}을 죽이고, 무기를 운반 할 때 등장, 레벨 및 요소 포함. 죽는 타격은 아직 Lich가없는 플레이어에서 와서해야합니다; 애완 동물에 의해 끝나는 하나, 다른 mob 또는 lava 아무것도 제공하지 않습니다."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "title": "시간에서 실행",
+          "text": "Larvling이 내려지면 <b>nothing은 it</b> : 더 많은 gunfire 또는 타격은 아무것도하지 않으며 Mercy가 완료됩니다. 아무도 <t>{cfg:kuva_lich.larvlingDownedSeconds}</t> 초 이내에 실행하지 않으면 자리에 용해됩니다. 용해 된 Larvling은 아무것도 제공하지 않으며 다음 사람이 <t>{cfg:kuva_lich.larvlingIntervalMinMinutes}-{cfg:kuva_lich.larvlingIntervalMaxMinutes}</t> 분 거리에 있습니다."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "누가 수행 할 수 있습니다"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "이미 Lich를 가지고있는 <b>Players는 Larvling</b>을 실행할 수 없으며 다른 사람을 위해 한 번에 한 번에 두지 마십시오.",
+            "executor는 순간을 결정합니다. 그 (그런 소유자로 애완 동물 카운트)가 Lich가없는 플레이어라면 그들의 것입니다.",
+            "그렇지 않으면 플레이어에 속한다, 그들은 온라인이다, 같은 세계와 여전히 Lich없이; 적합하지 않는 경우, 아무도 그것을 수행 할 수 있으며 타이머가 실행 될 때 용해",
+            "그래서 Lich가 당신의 Larvling을 아래로 두지 않고 친구가 있다면, Lich는 그들의 측에 태어났습니다; 이미 한 사람이 당신을 도울 수 있는 친구는 그것을 지키고 당신이 주장을 계속할 수 있습니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Kuva Larvling의 Origin System에서 한 번에 한 번은 미래의 Lich의 무기, 보너스 요소 및 Ephemera를 공개합니다. 당신은 당신의 nemesis를 만들 수 있습니다. 또는 단순히 그것을 떠나."
+        },
+        {
+          "type": "h",
+          "text": "의 의 의"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<t>70</t> 건강, <t>5</t> 공격, <t>2</t> 팔러, <t>0.33</t> 속도; 손상은 스털링을 사용 (포크 × 어려움 요소 × 0.85), 스털처럼 그것은 플랫 <t>× 0.75</t> 손상과 undead로 계산",
+            "그것은 아무것도 떨어 뜨리고 해독 진전을 제공하지 않습니다",
+            "그것은 결코 저장되지 않습니다: 세계가 닫히는 때 또는 그것의 펑크 내리기 전에, 그것은 단순히 잎, 그리고 또 다른 <t>2</t> 분 후에 옵니다",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Larvling이 내려졌을 때, 그러나 그것은 끝났습니다 (Lch 및 timed out), 다음 사람이 전체를 기다립니다"
+            },
+            "스페인 달걀에서 Larvlings 너무 : Lich가없는 동안 한 번 완료하고 Lich를 모두 똑같이 얻습니다."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuva_slave",
+      "title": "쿠바 노예",
+      "icon": "kuvalich:kuva_slave_spawn_egg",
+      "summary": "당신의 일상적인 안개: 진도, 물자, 형태",
+      "items": [
+        "kuvalich:kuva_slave_spawn_egg"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "Mere Thralls. 내 자리에서 죽는 것은 모두 좋을 것입니다."
+        },
+        {
+          "type": "p",
+          "text": "Lich가 그 스릴 중 하나 인 Tenno가 끝날 때까지 거짓말을하는 대답. <hl>{lang:entity.kuvalich.kuva_slave}</hl>은 쿠바 적의 발 군인이며 가장 많은 것을 만날 수 있습니다. 모든 사람이 {lang:entity.kuvalich.kuva_master}를 사냥하는 데 더 가까운 단계를 가져 와서 재료와 mods를 남겨둘 수 있습니다."
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_slave",
+          "height": 88
+        },
+        {
+          "type": "p",
+          "text": "<dim>이름은 “Kuva”, “Lich” 및 “mod” 와 같은 Warframe에서 온다. 그들이 새로운 경우, [[start/glossary|용어집]].</dim>를 참조하십시오"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.thrallSquadEnabled",
+          "text": "그들은 올 때"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.thrallSquadEnabled",
+          "rows": [
+            [
+              "이름 *",
+              "<em>already의 플레이어는 Lich</em>를 가지고 있습니다. 하나가없는 첫 번째 마무리 [[enemies/kuva_larvling|쿠바 라블링]]"
+            ],
+            {
+              "if": "cfg:kuva_lich.thrallSquadResumeDelaySeconds!=0",
+              "cells": [
+                "자주 묻는 질문",
+                "모든 <t>{cfg:kuva_lich.thrallSquadIntervalMinSeconds}-{cfg:kuva_lich.thrallSquadIntervalMaxSeconds}</t> s, <t>{cfg:kuva_lich.thrallSquadSizeMin}-{cfg:kuva_lich.thrallSquadSizeMax}</t> 목각; 타이머가 태어났을 때 시작, 당신은 로그인 할 때, 여전히 그들이 와서하지 않은 어딘가에, 그리고 당신이 다시 와서 후 적어도 <t>{cfg:kuva_lich.thrallSquadResumeDelaySeconds}</t> s을 제공합니다"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadResumeDelaySeconds==0",
+              "cells": [
+                "자주 묻는 질문",
+                "모든 <t>{cfg:kuva_lich.thrallSquadIntervalMinSeconds}-{cfg:kuva_lich.thrallSquadIntervalMaxSeconds}</t> s, <t>{cfg:kuva_lich.thrallSquadSizeMin}-{cfg:kuva_lich.thrallSquadSizeMax}</t> 각 스쿼드; 타이머가 태어났을 때 시작과 당신이 로그인 할 때, 여전히 그들이 와서하지 않는 동안, 그리고 당신이 다시 올 때 왼쪽 위치를 선택"
+              ]
+            },
+            [
+              "의 위치",
+              "<t>16-28</t> 당신이, 보자마자, 함께 닫고, 그들은 곧 그들이 땅에 위탁합니다"
+            ],
+            [
+              "의 특징",
+              "갑옷이 <t>{cfg:kuva_lich.thrallSquadMaxNearby}</t> 스릴은 이미 <t>{cfg:kuva_lich.thrallSquadRadius}</t> 블록 이내에 제공됩니다. 캡 근처에는 몇 가지가 있습니다."
+            ],
+            {
+              "if": "cfg:kuva_lich.thrallSquadMaxPerHour!=0",
+              "cells": [
+                "시간 당",
+                "대부분의 <t>{cfg:kuva_lich.thrallSquadMaxPerHour}</t> 스릴은 어느 시간에; 도달 한 한 번, 가장 오래된 것까지 다음 스쿼드 대기 시간입니다. 플레이어는 한 리듬을 공유하고, 각 스쿼드는 그들 모두를 위해 계산합니다."
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.thrallSquadSpawnSafeRadius!=0",
+              "cells": [
+                "스파네트",
+                "아무도가 <t>{cfg:kuva_lich.thrallSquadSpawnSafeRadius}</t> 블록의 세계 스파드, 그리고 아무도 땅에있다"
+              ]
+            },
+            [
+              "그들이하지 않을 때",
+              "당신은 그들이 갈 수없는 차원에 있지만, 평화로운, 창조적 또는 Spectator에서, 또는 실행의 중간에"
+            ],
+            [
+              "뚱 베어",
+              "그들은 머물지 말라. 멀리 걸어가면 그들은 일반 몬스터와 같은 despawn"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "어떻게 싸움"
+        },
+        {
+          "type": "list",
+          "items": [
+            "열심히 히트 : 쉬운 <t>6.8</t>, 정상 <t>13.6</t>, 단단한 <t>20.4</t> 당첨자",
+            "의논하기 <w>출시하기</w>, 목 폐는 당신과 치유 후 <t>0.8</t>",
+            "좀비처럼 빠르게 반; 한 번에 와서 <t>32</t> 블록 내에서 당신을 볼 수",
+            "천천히 재생, 초당 <t>1</t> 건강, 또는 <t>0.5</t> 대상 없음",
+            "다른 몬스터와 싸울, 심지어 Endermen과 같은 중립적 인 것들, 및 여분의 단지 크리퍼 및 기타 쿠바 적",
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "더 긴 싸움, 더 열심히 그것은 안타, 참조 [[enemies/battle_boost]]"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "기본 능력치"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "체력",
+              "<t>100</t>"
+            ],
+            [
+              "방어력",
+              "<t>4</t>"
+            ],
+            [
+              "Knockback 저항",
+              "<t>40%</t>"
+            ],
+            [
+              "운동 속도",
+              "<t>0.35</t> <dim>(조밀: 0.23)</dim>"
+            ],
+            [
+              "제품정보",
+              "<t>32</t> 블록"
+            ],
+            [
+              "크기",
+              "<t>1.5</t> 넓은 × <t>2.9</t> 키가 큰"
+            ],
+            [
+              "Creature 유형",
+              "<t>Undead</t>, 그러나 좀비 같이 햇빛에서 점화하지 않습니다"
+            ],
+            [
+              "Immune로",
+              "가을 손상"
+            ],
+            [
+              "내장 감소",
+              "<b>×0.75</b>를 촬영한 모든 손상은 [[enemies/lich_resistance]]을 참조하십시오"
+            ],
+            [
+              "이름판",
+              "<t>16</t> 블록 내에서 표시: 일단 Lich가 있으면, 그것은 \"Thrall\"에 의해 따라 Lich의 이름을 읽습니다. 그 후, \"{lang:entity.kuvalich.kuva_slave}\". 그냥 이름, 건강 바"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "undead이기 때문에 Smite와 \"{lang:item.module.bane_of_undead}\"은 mods에 대한 통계가 작동하고 치유 및 Harming Potions는 다른 방법 라운드를 작동합니다."
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "text": "종료 및 실행"
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyThralls"
+          ],
+          "items": [
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "치명적인 타격은 죽지 않습니다; 그것은 대신 <w>down</w> 간다 : 움직이지 않고 공격, 아니 치유, 전투는 동결"
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "text": "치명적인 타격은 죽지 않습니다; 그것은 대신 <w>down</w> 간다 : 이동, 공격 없음, 치유 없음"
+            },
+            "그로 인해 그로 인해 그것을 실행할 수 있습니다 : 당신이 내려받은 사람은 애완 동물 또는 소환이 소유자에 속하며 화재 또는 라바가 완료 한 사람은 너무",
+            "<t>{cfg:kuva_lich.mercyReach}</t> 블록 내에서 가져 오기 및 그것을 봐; \"{lang:kuvalich.mercy.prompt.thrall}\"가 나타나면 {lang:key.kuvalich.mercy} 키 (기본 <t>X</t>; 그 순간 X는 Mercy만큼 계산하고 다른 것을 묶지 않을 것입니다). 실행은 <t>2.2</t> 초에 걸립니다.",
+            "실행 중에 상처를 입을 수 없으며 다른 것을 할 수 없습니다. 다음으로 이동할 수 있습니다.",
+            "당신은 다른 사람의 떼어낼 수 없습니다; 당신은 단지 볼 수 있습니다 \"누가의 채석장\"",
+            "아무도 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 초 안에 그것을 실행하지 않는 경우, 그것은 멀리 퇴색하고 아무것도 나타날 수 없다; 그래서 아무도 실행할 수없는 다른 모브에 의해 한 다운,",
+            "<em>만 실행된 스릴은 해독 진행과 drops</em>를 제공합니다"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "팟캐스트"
+        },
+        {
+          "type": "table",
+          "header": [
+            "의 의 은",
+            "확률",
+            "계정 정보"
+          ],
+          "widths": [
+            3,
+            4,
+            2
+          ],
+          "rows": [
+            [
+              "해독 진행",
+              "항상",
+              "<t>{cfg:kuva_lich.minDecryptionProgress}-{cfg:kuva_lich.maxDecryptionProgress}</t> 포인트"
+            ],
+            {
+              "if": "cfg:kuva_lich.slaveKuvaDropChance>0",
+              "cells": [
+                "{item:kuvalich:kuva}",
+                "<t>{cfg:kuva_lich.slaveKuvaDropChance|pctv}</t>",
+                "<t>{cfg:kuva_lich.slaveKuvaMinAmount}-{cfg:kuva_lich.slaveKuvaMaxAmount}</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.slaveRivenSliverDropChance>0",
+              "cells": [
+                "{item:kuvalich:riven_sliver}",
+                "<t>{cfg:kuva_lich.slaveRivenSliverDropChance|pctv}</t>",
+                "1"
+              ]
+            },
+            [
+              "{item:kuvalich:requiem_gem}",
+              "<t>{cfg:kuva_lich.slaveRequiemGemBaseChance|pctv}</t> + <t>{cfg:kuva_lich.slaveRequiemGemLootingBonus|pctv}</t> 로타리 수준 당",
+              "1"
+            ],
+            {
+              "if": "cfg:kuva_lich.commonModuleDropChance>0",
+              "cells": [
+                "<c:CD7F32>Bronze</c> 모드",
+                "<t>{cfg:kuva_lich.commonModuleDropChance|pctv}</t>",
+                "1"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.uncommonModuleDropChance>0",
+              "cells": [
+                "<c:C0C0C0>은</c> mod",
+                "<t>{cfg:kuva_lich.uncommonModuleDropChance|pctv}</t>",
+                "1"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.rareModuleDropChance>0",
+              "cells": [
+                "<c:FFD700>Gold</c> 모드",
+                "<t>{cfg:kuva_lich.rareModuleDropChance|pctv}</t>",
+                "1"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "뚱 베어 <t>해독 진행도</t> 계시, 하나씩, 당신이 Lich를 이길 필요가있는 Requiem 카드 (보기 [[requiem/decryption]]). 단서가 세 개 모두 공개되면 더는 처치로 진행도가 오르지 않습니다",
+            {
+              "if": "cfg:kuva_lich.thrallProgressShareRange>0",
+              "text": "<t>Decryption progress</t>는 누구든지 그것을 끝내는 것을 위해 뿐만 아니라 아닙니다: 그것이 떨어지면, <t>{cfg:kuva_lich.thrallProgressShareRange}</t> 구획 내의 Lich를 가진 각 선수는 동일한 양을 얻습니다; 하락과 Lich rage는 혼자서 갑니다"
+            },
+            "Lich없이 플레이어는 해독 진행이 없습니다",
+            "<t>Mods</t>는 무기에 적합하거나 자신을 위해 업그레이드 카드입니다 ([[modules/module_overview]]). <t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t>의 떨어졌다 모드는 무기 모드이며 나머지는 전쟁 모드입니다.",
+            "세 가지 모드 계층은 단일 롤을 공유하므로 대부분의 하나의 모드는 죽일 수 있습니다. [[modules/module_rarity]]은 계층에 대해 참조하십시오.",
+            "Kuva, Riven Slivers 및 Requiem Gems 각각 롤을 독립적으로; 그들의 용도에 대 한 [[start/materials]] 참조"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+          "title": "당신은 죽는 타격을 땅에 착륙해야합니다",
+          "text": "무기, 화살 및 던지기 항목 모든 계산으로. 애완 동물에 의해 죽여, 다른 mob 또는 lava는 계산되지 않습니다, 그리고 죽음에 태우지 않는, 심지어 자신의 화재 종족 또는 불꽃 화살에서. 그 경우 당신은 <b>no 진행 상황을 얻지 않고 방울</b>."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Thralls는 Lich의 밑줄이며, 영토를 통해 발견됩니다. 천천히 마무리하면 마스터를 물리 칠 필요가있는 Requiem mods를 밝혀줍니다. 여기에는 해독 진행이되었습니다."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "공격적인 수식: 8개의 × 어려움 요인 × 0.85는, 요인이 1에, 단단한에 2 정상적인과 3입니다. 그것이 당신을 보았을 때, 바닐라는 그것의 자신의 어려움이 정상에 흩어지고, 팔로는 그 후에 옵니다",
+            "Knockback 힘: 당신의 수평한 속도 ×3의 수직 ×2",
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "성분은 중 하나를 계산하지 않습니다; {lang:kuvaweapon.type.fire} 화상 또는 {lang:kuvaweapon.type.poison}, {lang:kuvaweapon.type.gas}, {lang:kuvaweapon.type.electricity} 또는 {lang:kuvaweapon.type.explosion} 손상에서 죽는 것은 당신에게 아무것도 제공하지 않습니다 ([[combat/elements]])"
+            },
+            "Requiem Gems는 체크만 합니다 <t>약탈</t> 상품에 <em>순간에 당신의 주요 손에서 그것은 밖으로 지불</em>; 행운은 아무것도하지 않습니다, 그리고 당신의 주요 손에 활은 Looting로 계산 0",
+            "이 방울은 직접 떨어졌다, 그래서 “{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}” 전쟁 모드에 통계는 그들을 밀어하지 않습니다"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuva_master",
+      "title": "쿠바 리치",
+      "icon": "kuvalich:kuva_master_spawn_egg",
+      "summary": "보스 : 어떻게 그것을 만나고 우승은 당신에게 제공",
+      "items": [
+        "kuvalich:kuva_master_spawn_egg"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<hl>{lang:entity.kuvalich.kuva_master}</hl>은 보스이며, Requiem decryption 도로의 끝에서 기다리는 것입니다. 각 플레이어는 [[enemies/kuva_larvling|쿠바 라블링]]을 끝내면 정확히 태어났습니다. 그리고 그 이후로 혼자 들어옵니다. 당신이 내장 된 진행과 당신이 일한 카드 순서는 모두 퀸스, 덴노의이 생물에 대한 테스트에 넣어; 여기 맹세하지 마십시오. 오른쪽, 쿠바 무기는 당신의 것입니다."
+        },
+        {
+          "type": "entity",
+          "id": "kuvalich:kuva_master",
+          "height": 96
+        },
+        {
+          "type": "h",
+          "text": "사냥, 단계별"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "Knock down a [[enemies/kuva_larvling|쿠바 라블링]] 과 실행; 당신의 Lich 가, 나르는 무기 아래로 발사된 Larvling 밝혀, 같은 수준과 요소"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "[[enemies/kuva_larvling|쿠바 라블링]] 자신을 죽이십시오; 당신의 Lich는 태어났습니다, Larvling이 등장했을 때 무기를 운반"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.mercyThralls"
+              ],
+              "text": "[[requiem/decryption|해독 진행도]]을 구축하고 충돌에 의해 대답을 밝혀 낼 수 있습니다. 각 <t>clue</t>는 대답의 <t>Requiem card</t>, 오른쪽 순서의 세 카드는 Lich를 물리는 암호입니다"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.mercyThralls",
+              "text": "[[requiem/decryption|해독 진행도]]을 구축하고 충돌에 의해 대답을 밝혀. 각 <t>clue</t>는 하나의 <t>Requiem card</t> 대답, 오른쪽 순서의 세 카드는 Lich를 물리는 암호입니다"
+            },
+            "세 개의 카드를 넣어, 주문에서 당신은 추측, [[requiem/requiem_gate|레퀴엠 관문]], 그들을 붙들기를 위해 만든 블록",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "채우기 위해 그것의 분노를 기다리고, 당신에 와서, 또는 {item:kuvalich:requiem_ultimatum}으로 전화"
+            },
+            {
+              "if": "!cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "채우기 위해 그것의 rage를 기다리고 당신에 와서"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "그 건강은 세 가지 부문에 제공되며, 각 번의 빈약을 하게 됩니다. 그것을 실행하십시오. {lang:key.kuvalich.mercy}:: 의 1st 시간 이다 1 의성 검사 카드 1, , 의 2nd는 2 번 찔러 처음 두 장을 확인합니다. 세 번 모두 정답이어야 하는 시점은 3rd는 그것을 끝냅니다. 잘못된 안정과 자유롭고 탈출하는 것은, [[enemies/kuva_escalation|리치 랭크]] +1"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "죽는다; 대답은 순간을 검사한다. 권리는 보상을 의미한다; 잘못과 그것은 탈출, 와 함께 [[enemies/kuva_escalation|리치 랭크]] +1"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "위의 생물은 기록이 Kuva Lich, 각 Tenno에 고유 한 nemesis를 호출하는 것입니다. Parazon에 세 가지 Requiem mods에 맞게하여 올바른 순서로 마무리하면 좋으며 Kuva 무기가 촬영됩니다."
+        },
+        {
+          "type": "h",
+          "text": "어떻게 찾을 수"
+        },
+        {
+          "type": "p",
+          "text": "당신은 그것을 찾고 있지 않습니다, Tenno; 그것은 당신을 찾고 있습니다. 그것의 분비가 가득되면, 그것은 <t>{cfg:kuva_lich.lichArrivalDelayMinSeconds} ~ {cfg:kuva_lich.lichArrivalDelayMaxSeconds}</t> 초 후에 설정; 그것의 분대는 [[requiem/lich_archive]]에서 덮여있는 방법."
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.lichCommLeadTicks>0",
+              "text": "그것은 처음에 대해 이야기하고 <t>{cfg:kuva_lich.lichCommLeadTicks|sec}</t> 나중에 나타납니다"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichCommLeadTicks>0",
+              "text": "먼저 시작을 말하고 오른쪽에 나타납니다"
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "그것은 <t>{cfg:kuva_lich.lichSpawnMinDistance} ~ {cfg:kuva_lich.lichSpawnMaxDistance}</t> 블록 떨어져 나타납니다, 당신의 광경에서 어딘가, 그리고 그 보스 바는 같은 시간에 화면의 상단에 나타납니다: 이름, 등급 배지 및 건강, 당신이 계시한 큐에 대한 세 개의 얇은 세그먼트, 그리고 그것의 적응 더미와 [[enemies/battle_boost|전투 보너스]]를 보여주는 아래 행"
+            },
+            {
+              "if": "!cfg:kuva_lich.battleBoost>0",
+              "text": "그것은 나타납니다 <t>{cfg:kuva_lich.lichSpawnMinDistance}~{cfg:kuva_lich.lichSpawnMaxDistance}</t> 블록 떨어진 시야 밖에서 나타납니다. 동시에 화면 상단에 이름, 랭크 휘장, 체력이 표시되고, 세 개의 가는 칸에는 공개한 단서만큼 불이 들어옵니다. 그 아래에는 적응 중첩이 표시됩니다"
+            },
+            "그것은 당신이 단지 대상하고 <t>96</t> 블록 내에서 당신을 추적 할 수 있습니다. 누군가가 그것을 보았을 경우, 그것은 그들을 켜고, 그러나 그것이 당신을 위해 돌아온 동안",
+            "한 번에 당신을 위해 온다; 그것은 포털을 사용하지 않고 평범한 모브처럼 악화하지 않습니다.",
+            "그것의 명찰은 <t>32</t> 구획 내의 쇼, 그리고 다른 선수는 또한 Lich 그것 이다는 것을 볼 수 있습니다",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "A {item:kuvalich:requiem_ultimatum}은 곧 전화합니다. [[requiem/requiem_items]] 참조"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichVariedTraits",
+          "text": "그것은 통근에 대해 이야기하고, 어떻게 싸움, 모두에서 온다 <t>personality</t> 그것은과 함께 태어났다. 조 바이엘 Lich는 많이 웃고 \"친구\"를 호출; 그것은 열심히 보았고, 두 번째로 치열한 성장이다. 논리 Lich는 감기와 terse이며 \"opponent\"를 호출합니다; 그것은 단단하고 엄밀하고 갑옷을 입고 빨리 적응시킵니다. 성격은 출생에 고정되고, 각 Lich는 약한 저항을보고 [[enemies/lich_traits]], 자신의 강도와 강도를 보여줍니다."
+        },
+        {
+          "type": "p",
+          "text": "그것은 통근에 대해 이야기하는 방법 <t>personality</t> 그것은 함께 태어났다. 일부는 조개입니다 : 그들은 \"친구\"를 호출하고 그들은 잃어버린 것처럼 농담을 계속합니다. 다른 사람은 감기와 논리입니다 : 그들은 \"대신\"을 호출하고 verdict를 통과 한 것처럼 말합니다. 성격은 그것이 태어난 순간을 고정하고 단지 그것이 무엇인지 변경, 그것이 얼마나 강한지.",
+          "if": "!cfg:kuva_lich.lichVariedTraits"
+        },
+        {
+          "type": "h",
+          "text": "때가 꺼져"
+        },
+        {
+          "type": "p",
+          "text": "전체 rage 바는 항상 한 번에 가져 가지 않습니다. 아래 경우 조건이 명확함에 따라, [[requiem/lich_archive]]의 상태 선은 무엇을 기다리고 있습니다."
+        },
+        {
+          "type": "list",
+          "items": [
+            "(<t>{cfg:kuva_lich.lichHuntDimensions|list}</t>)에서 사냥하지 않는 차원에 있습니다.",
+            "평화로운 어려움",
+            {
+              "if": "!cfg:kuva_lich.lichHuntCreative",
+              "text": "Creative 또는 Spectator 모드에서는"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "당신은 잠자는, 승마, 실행, 또는 죽은"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "당신은 잠자는, 승마, 또는 죽은"
+            },
+            {
+              "if": "cfg:kuva_lich.lichLoginGraceSeconds>0",
+              "text": "당신은 <t>{cfg:kuva_lich.lichLoginGraceSeconds}</t> 초 전에 로그인"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "그 잎을 때"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichCooldownMinutes>0",
+          "text": "전투가 끝나면 분노가 초기화됩니다. 다시 나타나기까지 최소 <t>{cfg:kuva_lich.lichCooldownMinutes}</t> 다시 오기 전에 분. 이러한 모든 것은 그것을 떠나 :"
+        },
+        {
+          "type": "p",
+          "if": "!cfg:kuva_lich.lichCooldownMinutes>0",
+          "text": "모든 만남은 제로에 다시 그것의 분노와 함께 끝납니다. 이러한 모든 것은 그것을 떠나게합니다:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "당신은 <t>{cfg:kuva_lich.lichLeashDistance}</t> 블록보다 더 얻을, 치수를 변경하거나 로그 아웃",
+            "당신은 죽는다",
+            {
+              "if": "cfg:kuva_lich.lichIdleDepartSeconds>0",
+              "text": "<t>{cfg:kuva_lich.lichIdleDepartSeconds}</t> 초 동안 너 사이의 타격 패스가 없으며 아무도 그 중 하나가 보이지 않습니다."
+            },
+            "어려움은 평화롭다",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "잘못된 안정, 그리고 그것은 자유롭고 탈출"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "죽일 때 잘못된 카드 순서, 그리고 그것은 무료 및 탈출"
+            },
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "<t>{cfg:kuva_lich.mercyDownedSeconds}</t> 초 이내에 실행하지 않으면 세그먼트를 다시 채우고 싸움을 얻게됩니다. 행 <b>3의 다운 후만 행</b>에 균열되지 않는 것은 쿠바 안개에서 탈출하지 않습니다."
+            },
+            "어떤 잎은 동일한 Lich이고, 뒤일 것입니다; 당신이 그것을 끝낼 때 둥근 단지 끝"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "기본 능력치"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "체력",
+                "랭크 2, 약 <t>170</t> 조병 Lich 및 <t>240</t> 논리를 위해, Lich 당 약간 다루고, 보십시오 [[enemies/lich_traits]]"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "체력",
+                "<t>200</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "방어력",
+                "2위, <t>6</t> 조vial, <t>11</t> 논리"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "방어력",
+                "<t>8</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichShieldRatio>0",
+              "cells": [
+                "보호막",
+                "최대 건강 × <t>{cfg:kuva_lich.lichShieldRatio}</t>; 손상은 건강의 앞에 방패를 보였습니다. 그것은 <t>{cfg:kuva_lich.lichShieldDelaySeconds}</t> s 후에 재충전을 시작합니다. <t>{cfg:kuva_lich.lichShieldRegenPercent|pctv}</t>에서 초당 모자의 모자에; 대기 × <t>{cfg:kuva_lich.lichShieldBrokenDelayMultiplier}</t>를 갖는 것을 empties는 명중합니다. Lich가 실행에서 느슨한 틈새를 끊을 때마다 다시 채울 수 있습니다. 방패가 보유하는 동안, {lang:kuvaweapon.type.magnetic} 상태는 더 많은 손상을 겪습니다; [[combat/element_status]]를 보십시오"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "Knockback 저항",
+                "<t>50%</t> 조vial, <t>80%</t> 논리"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "Knockback 저항",
+                "<t>65%</t>"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "운동 속도",
+                "<t>0.35</t>; 조vial는 <t>8%</t> 더 빠릅니다, 논리적인 것 <t>5%</t> 더 느린"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "운동 속도",
+                "<t>0.35</t>"
+              ]
+            },
+            [
+              "제품정보",
+              "<t>64</t> 블록, <t>96</t> 당신이 사냥하는 동안"
+            ],
+            [
+              "크기",
+              "<t>1.75</t> 넓은 × <t>3.4</t> 키 큰"
+            ],
+            [
+              "Creature 유형",
+              "<t>Undead</t>, 목처럼"
+            ],
+            [
+              "Immune로",
+              "<b>Fire</b>와 떨어지기, 그래서 점화, lava 및 {lang:kuvaweapon.type.fire} 성분 화상은 그것을 아프지 않을 수 있습니다"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "어떻게 싸움"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "그것은 더 열심히 보였습니다 : 한 타격 = 공격 × 어려움 요인 × 0.85, 공격에 대한 <t>15.6</t> 조병 Lich 및 <t>11</t> 논리를 위해, 이렇게 대략 <t>26.5</t> / <t>18.8</t> 정상적인 타격 당. \"불꽃\"에서 [[requiem/lich_archive]] 정확히 어떻게 열심히 너의 모습"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "조회수: 쉬운 <t>11.05</t>, 일반 <t>22.1</t>, 하드 <t>33.15</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "공격에 맞으면 <w>멀리 날아가며</w> 적은 공격력에 비례해 체력을 회복합니다. 보통 <t>20%</t>, 약함 <t>10%</t>, 강함 <t>30%</t>, 고유 능력일 때 <t>45%</t>입니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "공격에 맞으면 <w>멀리 날아가며</w> 리치의 체력이 <t>2.6</t> 회복됩니다."
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "그것은 각 초를 재생합니다: <t>2</t> 건강 또는 목표에 누락된 건강의 <t>2%</t>는, 어느 것이 더 큽니다, 그리고 <t>1</t> 또는 <t>1%</t> 아무도 없이; 그것의 재생 힘은 <t>0.5-2.2</t>에 의하여 다룹니다"
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "두 번째로 재생됩니다. 대상, <t>2</t> 또는 <t>2%</t>의 누락된 건강, 어느 쪽이든; 하나없이, <t>1</t> 또는 <t>1%</t>"
+            },
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "더 긴 싸움, 더 열심히 그것은 안타, 참조 [[enemies/battle_boost]]"
+            },
+            "그것의 손상은 처음 몇 가지 감소 층을 통해 얻을, [[enemies/lich_resistance]]을 참조"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "그것은 아무도를 여분",
+          "text": "그것의 공격은 <w>area attacks</w>입니다: 각 스윙은 신체의 <t>2.5-4.5</t> 블록 내의 모든 생물에 동일한 손상을 줍니다 (아치게에서 보이는 그것의 쿼드 힘에 따라서); Kuva 적만 예비됩니다. 그것은 foe에서 친구를 말하지 않으며, 당신이 가지고 가는 각 생활은 그것의 도달 안에 있습니다.",
+          "if": "cfg:kuva_lich.lichVariedTraits"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "그것은 아무도를 여분",
+          "text": "그것의 공격은 <w>area attacks</w>입니다: 각 스윙은 또한 그들의 몸의 <t>3</t> 블록 내에서 다른 생물에 동일한 손상을 주고, 쿠바 적만 예비됩니다. 그것은 친구 또는 안개에 관계 없이 파업하고, 당신이 가지고 가는 모든 것은 그것의 도달 안에 있습니다.",
+          "if": "!cfg:kuva_lich.lichVariedTraits"
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "종료 및 실행"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "그것의 건강 바 있다 <t>세 구간</t>, 그리고 그것은 간다 <w>아래</w> 각 시간 하나 empties: 이동 없음, 공격 없음 및 더 손상 없음, 그리고 그것의 보스 막대기는 회색을 회전, 그 세그먼트는 천천히 다운 타이머로 보충을 실행하는 동안",
+            "그것은 당신이 그것을 아래로 뚫을 수 있도록하는 사람들, 그러나 <em>only 당신은 그것을 실행할 수 있습니다 그것</em>, 그리고 다른 사람은 가까운 단지 “당사의 채석장”을 봅니다",
+            "<t>{cfg:kuva_lich.mercyReach}</t> 블록 내에서 가져 오기 및 그것을 봐; \"{lang:kuvalich.mercy.prompt.lich}\"가 나타나면 {lang:key.kuvalich.mercy} 키 (기본 <t>X</t>; 그 순간 X는 Mercy만큼 계산하고 다른 것을 묶지 않을 것입니다)",
+            "처형 중에는 피해를 받지 않고 다른 행동도 할 수 없습니다. 1번째로 쓰러졌을 때는 <t>1</t>회 찔러 카드 1장만 확인합니다. 2번째는 <t>2</t>회 찔러 앞의 두 장을, 3번째는 <t>3</t>회 찔러 세 장을 확인합니다. 항상 1번 자리부터 확인하고 틀린 카드가 나오면 멈춥니다.",
+            "모든 안정이 오른쪽에 있는 경우 1₢ 킹 2nd 실행, 그것은 느슨하고 다음 세그먼트 전체와 서, 그리고 싸움에 간다; 단지 세 오른쪽의 안정 3rd는 그것을 끝",
+            {
+              "if": "cfg:kuva_lich.convertEnabled",
+              "text": "제 3 실행의 모든 세 안정화가 맞을 때, 그것은 최종 순간에 halts하고 당신은 <hl>convert</hl> 또는 <hl>vanquish</hl>에 여부를 결정, [[enemies/lich_convert]]를 참조하십시오"
+            },
+            "<t>{cfg:kuva_lich.mercyDownedSeconds}</t> 초 이내에 행동하지 않으면 세그먼트 리필과 싸움을 의미합니다. <t>3</t>가 행에 내려 버려서 탈출하지 마십시오.",
+            "<t>/kill</t>와 같은 손상 또는 노이드에 떨어지는 것은 그것을 실망시키지 않고 너무 강합니다. 만남은 취약하며 아무것도 제공하지 않습니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "cfg:kuva_lich.mercyResumeFloorSeconds>0"
+          ],
+          "title": "첫번째 안정의 앞에",
+          "text": "실행이 첫 번째 안정 땅의 앞에 중단되면, 그것은 공황하고 Lich는 적어도 <t>{cfg:kuva_lich.mercyResumeFloorSeconds}</t> 초 남아있는 곳을 유지한다; 첫 번째 안정이 착륙 한 후, 중단은 그 자리에 결과를 정착."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "cfg:kuva_lich.mercyEnabled",
+            "!cfg:kuva_lich.mercyResumeFloorSeconds>0"
+          ],
+          "title": "첫번째 안정의 앞에",
+          "text": "실행이 첫 번째 안정 땅의 앞에 중단되면, 그것은 공황하고 Lich는 여전히 실행되고있는 곳을 유지한다; 첫 번째 안정이 착륙 한 후에는 중단은 그 자리에 결과를 정착."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "title": "카메라 및 쉐이크",
+          "text": "Lich를 실행할 때, 모든 안정 토지는 짧은 정지 및 카메라 쉐이크, 그리고 카메라가 켜지고 서클. 당신의 자신의 클라이언트 설정은 멈춘, 약한 또는 흔들림을 해제하고 카메라 모션을 감소하거나 고정 각도로 잠금을 해제 할 수 있습니다. 이 만에 영향을줍니다."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "일상의 실행"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "리치를 처형할 때 아래 여덟 가지 동작 중 하나가 무작위로 선택됩니다. 같은 플레이어에게 같은 동작이 연속으로 나오지는 않습니다. 1₢ 킹 2nd 실행은 많은 안정으로만 재생합니다. 그들은 느슨하고 서서 깰 수 있습니다. 안정적이 잘못되면, 그것은 그 안정적이 고 실행자를 던져."
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "header": [
+            "루틴 (Lutine)",
+            "뚱 베어"
+          ],
+          "widths": [
+            2,
+            7
+          ],
+          "rows": [
+            [
+              "머리에 돌격",
+              "앞의 광장, 세 개의 안정은 가슴으로 이동합니다. 세 번째는 오버 헤드를 올리고 아래로 구동하기 전에 개최됩니다."
+            ],
+            [
+              "목 자물쇠",
+              "그것은 멀리 얼굴. 첫 번째 안정은 낮은 뒤로 간다. 두 번째는 목 주위에 잠긴 팔과 함께, 그리고 전체가 자리에 회전 후, 어깨에 손을 놋쇠로 삼는다."
+            ],
+            [
+              "상승 Stab",
+              "닫히고, 각 안정은 아래에서 상승, 모든의 가장 빠른 속도로 구동. 세 번째 후, 그것의 몸이 backflip로 변합니다."
+            ],
+            [
+              "롤 주위에",
+              "첫 번째 두 개의 안정은 앞에서 땅. 두 번째 후, 그 몸의 주위에 롤 반 뒤에, 그리고 그 어깨에 손을 띠는 세 번째."
+            ],
+            [
+              "뒤 볼트",
+              "그것은 멀리 얼굴. 첫 번째 안정은 낮은 뒤로 간다. 앞 플립 땅은 아래로 나프에 안정적으로 뒷쪽에. 세 번째 전에, executor는 붉은 빛의 streak이, 그것의 앞에 반복, 가슴에 안정과 backflip로 킥."
+            ],
+            [
+              "브로큰 윙",
+              "앞 오른쪽에 시작. 오른쪽의 오른쪽 손목을 뚫고 오른쪽 측면의 후방에 팔 주위에 실행 스윙. 팔을 렌치 하 고 아래쪽으로 안정적으로 지상에 그것의 얼굴을 강제합니다. 그 낮은 뒤에서 단계는 오른쪽에 도약을 시작, 그리고 세 번째 안정은 팔 아래에서 드라이브."
+            ],
+            [
+              "무릎 꿇기",
+              "그것은 발톱을 끊고 뿌립니다. 그것의 오른쪽에 그것의 무릎의 뒤를 안정적으로 과거에 실행기 활주. 그것의 더 낮은 뒤 vaults에 손을 뒤쪽으로 뒤쪽으로 뒤로 왼쪽으로 뒤쪽으로. 그것의 팔의 밑에 앞으로 목록은 그것의 앞쪽에, 그것이 잎 손을 압착합니다. 그것의 발톱을 누르기, 실행기는 가슴으로 세 번째 안정을 몰습니다."
+            ],
+            [
+              "세 번의 교차",
+              "왼쪽 앞에서 시작합니다. 왼쪽 발톱 밑으로 몸을 낮춰 파고들어 왼쪽 옆구리를 찌릅니다. 등으로 뛰어올라 몸을 차고 뒤로 공중제비를 돌아 뒤에 착지한 뒤 등을 내리찌릅니다. 머리 위를 회전하며 뛰어넘어 오른쪽 앞에 착지하고 세 번째로 심장을 찌릅니다."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "text": "아래 일상은 충분한 공간을 필요로하고 그 주변의 왼편이 그 자리에 허용되지 않는 그릴을 왼편입니다. 헤드온 스러스트, 목 잠금 및 상승 스탬프는 어디에서든지 작동합니다."
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "rows": [
+            [
+              "롤 주위에",
+              "적어도 한쪽에 공간을 열어서 뒤에 오는 것"
+            ],
+            [
+              "뒤 볼트",
+              "<t>4</t> 블록의 헤드 룸 위와 발을 내리고 약 <t>3</t> 블록의 앞쪽에"
+            ],
+            [
+              "브로큰 윙",
+              "<t>3</t> 블록 내에서 공간을 열고 오른쪽에 <t>4</t> 블록의 헤드룸 위"
+            ],
+            [
+              "무릎 꿇기",
+              "오른쪽에 약 <t>2</t> 블록 내에서 공간을 열고 그 뒤에 <t>4</t> 블록의 헤드룸 위"
+            ],
+            [
+              "세 번의 교차",
+              "왼쪽에 약 <t>2</t> 블록 내의 공간을 열고, 오른쪽에, 그리고 그 앞쪽에 <t>4</t> 블록 위 헤드룸의"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "title": "플레이어 모델 mods",
+          "text": "예 스티브 모델과 같은 플레이어 모델을 교체하는 모드로, executor는 실행 중에 표준 플레이어 모델과 표시됩니다. 그래서 움직임, Parazon 및 움직임 디스플레이가 올바르게 표시됩니다. 원래 모델은 한 번 컨트롤이 다시 돌아갑니다. 이 모든 실행에 적용되며 다른 플레이어의 사람들을 포함하여. 클라이언트 설정 파일의 [효과] 섹션에서 <t>mercy_vanilla_model</t> 옵션이 이 작업을 제어하고 기본적으로 있습니다. 그것이 꺼지면, 실행자는 이 모델에 영향을 미치지 않습니다. 이 클라이언트가 클라이언트가 움직이는 경우에만 이 모델을 교체하지 않는 모델을 유지하십시오."
+        },
+        {
+          "type": "h",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "text": "살인에 거짓"
+        },
+        {
+          "type": "list",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "그 때, <em>의 의 은</em> 마지막 일격을 누가 가했든 카드가 판정됩니다. 도와주는 플레이어가 여러분의 카드 세 장을 대신 소모하는 일은 없습니다",
+            "당신은 온라인이어야, 같은 세계와 <t>64</t> 블록의 그것; 그렇지 않으면 아무 판단도 없다, 당신은 아무것도 얻을, 그리고 나중에 다시 온다"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "더 아웃컴"
+        },
+        {
+          "type": "table",
+          "header": [
+            "당신의 국가",
+            "뚱 베어"
+          ],
+          "widths": [
+            2,
+            4
+          ],
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Requiem Gate에서 3 개 이상의 카드",
+                "아직도 안정적으로 판단; 한 중 빈 슬롯은 잘못으로이 시간을 계산: <b>decryption failure</b>, 다음과 같은 “무중한” 아래"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "cells": [
+                "Requiem Gate에서 3 개 이상의 카드",
+                "판결 없음: 그것은 녹고 나뭇잎, 당신은 해독 진행을 얻을, <t>{cfg:kuva_lich.masterPotionMultiplier|x}</t> 스릴의"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "cells": [
+                "3 카드, 오른쪽 주문 <g>all</g>",
+                "<g>Decryption은</g> 및 새로운 라운드가 시작됩니다. 당신은 [[enemies/lich_convert|변환 또는 정복]]에 있는지 결정합니다. 아래 보상을 청구하려면 ally로 변환하십시오."
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.convertEnabled",
+              "cells": [
+                "3 카드, 오른쪽 주문 <g>all</g>",
+                "<g>Decryption은</g>을 성공합니다. 그것은 끝났습니다. 아래 보상을 얻을 수 있으며 새로운 라운드가 시작됩니다."
+              ]
+            },
+            [
+              "3 카드, <b>any wrong</b>",
+              "<b>Decryption faileds</b>: 무료 및 탈출, [[enemies/kuva_escalation|리치 랭크]] +1, 그리고 당신은 여전히 진행 상황을 얻을"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "성공에, 진행 및 큐는 모두 명확하고 다음 라운드의 대답은 새로운 압연된다; 당신의 다음 Lich는 당신이 다른 [[enemies/kuva_larvling|쿠바 라블링]]을 완료 할 때 태어난, 당신의 Lich 순위는 1에서 시작",
+            "실패에, 채팅은 카드가 잘못되었는지 알려줍니다. 주문을 테스트하는 방법을 위해 [[requiem/decrypt_failure]]을 참조하십시오."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "성공적인 해독에 대한 보상"
+        },
+        {
+          "type": "table",
+          "header": [
+            "계정 정보",
+            "금액 / 노트"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "[[weapons/kuva_weapons|쿠바 무기]]",
+              "1, 매우 무기, 수준과 요소 Larvling은 그것이 내려 갔다 때 밝혀"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "1. 작업대 세 개를 제작하는 데 필요합니다. 참고: [[requiem/requiem_items]]"
+            ],
+            [
+              "{item:kuvalich:kuva}",
+              "<t>{cfg:kuva_lich.masterKuvaMinAmount}-{cfg:kuva_lich.masterKuvaMaxAmount}</t>"
+            ],
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>{cfg:kuva_lich.masterRivenSliverMinAmount}-{cfg:kuva_lich.masterRivenSliverMaxAmount}</t>"
+            ],
+            [
+              "고급 모드",
+              "항상 1, <t>{cfg:kuva_lich.masterPrimeModuleChance|pctv}</t> <c:55FFFF>Prime</c> 및 그렇지 않으면 <c:FF55FF>Riven</c>; 그들 중 <t>{cfg:kuva_lich.moduleWeaponRatio|pctv}</t> 무기 모드"
+            ],
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "cells": [
+                "{item:kuvalich:requiem_ultimatum}",
+                "<t>{cfg:kuva_lich.requiemUltimatumDropChance|pctv}</t> 기회 1"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "{item:kuvalich:ephemera}",
+                "1, 이 Lich가 하나를 운반하면 [[warframe/ephemera]]을 참조하십시오"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "cells": [
+                "관련 상품",
+                "모든 반품, [[requiem/confiscation]] 참조"
+              ]
+            },
+            [
+              "내 카드 세 장",
+              "각은 다음 Lich의 Requiem Gate에서 1 내구성을 잃고 유지; 사용 가능한 카드 밴시, [[requiem/requiem_cards]]을 참조하십시오"
+            ],
+            [
+              "무기 수준 범위",
+              "최소 및 최대 상승, 아래 참조"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "<c:55FFFF>프라임</c> 의 의 <c:FF55FF>Riven</c> 두 개의 고급 모드 계층; 참조 [[modules/module_rarity]] 그들은 어떻게 다른가",
+            "무기 수준의 최소 및 최대 범위는 동일한 임의 금액, <t>{cfg:kuva_lich.minimumLevelCapIncrease}-{cfg:kuva_lich.maximumLevelCapIncrease}</t>로 상승합니다. 최소 캡은 <t>{cfg:kuva_lich.minimumLevel}</t>이며 최대 <t>{cfg:kuva_lich.maximumLevel}</t> ([[weapons/weapon_level]])을 참조하십시오.",
+            "이 살인의 쿠바 무기는 범위에서 정착되었다 <em>before</em> 라브링 등장 때 증가; 새로운 범위는 다음 Larvling에서 적용"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "보상은 결코 땅을 명중하지",
+          "text": "마무리의 보상은 먼저 [[requiem/pending_items|뚱 베어]]으로 이동하고 재고에 추가됩니다. 어느 쪽이든 한 번 공간이 무료 추가되지 않습니다."
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": [
+            "cfg:kuva_lich.lichWildAllowed",
+            "cfg:kuva_lich.mercyEnabled"
+          ],
+          "title": "Ownerless Liches는 아무것도 주지 않습니다",
+          "text": "스파네 달걀이나 명령에 의해 릴리치가 소유자가 없습니다 : 이름 판이나 보스 바, 다운 상태가 없으며 아무것도 판단하지 않고 아무런 진행도를 떨어뜨리지 않습니다."
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": [
+            "cfg:kuva_lich.lichWildAllowed",
+            "!cfg:kuva_lich.mercyEnabled"
+          ],
+          "title": "Ownerless Liches는 아무것도 주지 않습니다",
+          "text": "스파네 계란이나 명령에 의해 릴리치가 소유자가 없습니다 : 명찰이나 보스 바가 없으며 아무것도 판단하지 않고 진행 상황을 떨어뜨리지 않습니다."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "그것의 손상 공식은 공격 × 어려움 요인 × 0.85, 목과 같은",
+            "Knockback 힘: 수평한 ×3.15의 수직 ×2.15",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "\"{lang:item.module.execute_threshold}\"및 \"{lang:item.module.execute_chance}\"stats는 트리거 할 때만 녹습니다. 그것은 여전히 당신의 실행을 취합니다."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.lichRepositionSeconds>0",
+                "cfg:kuva_lich.lichRepositionMax>0"
+              ],
+              "text": "<t>{cfg:kuva_lich.lichRepositionSeconds}</t> 초 이상에 도달 할 수없는 경우, 그것은 당신이 가까이 숨겨지은 자리에 쿠바 안개를 통해 이동, 대부분의 <t>{cfg:kuva_lich.lichRepositionMax}</t> 회견 당"
+            },
+            "그것은 결코 저장되지 않습니다: 그것의 펑크 언로드 또는 세계가 닫히는 경우에, 그것은 단순히 잎과 보통의 만남 끝",
+            "Liches는 자연스럽지 않으며, 스파셋은 그(것)들을 일으킬 수 없습니다",
+            "보상은 떨어졌다 대신 종료로 이동, 그래서 “{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}” Warframe mods의 통계는 그들에게 영향을 미치지 않습니다"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lich_convert",
+      "title": "변환 또는 Vanquish",
+      "icon": "minecraft:totem_of_undying",
+      "summary": "최종 선택 및 각 수율",
+      "if": [
+        "cfg:kuva_lich.mercyEnabled",
+        "cfg:kuva_lich.convertEnabled"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "그것을 또는 파괴하십시오. 선택은 너의 것, Tenno. 세 번의 찌르기가 모두 성공하면 3rd 실행 토지 true, 최종 순간에 실행 하 고 두 개의 카드 화면의 중간에 나타납니다: \"{lang:gui.kuvalich.mercy_choice.convert}” 왼쪽과 “{lang:gui.kuvalich.mercy_choice.vanquish}” 오른쪽에."
+        },
+        {
+          "type": "h",
+          "text": "선택하기"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "제 3의 모든 세 개의 안정은 진실합니다. 실행 반스와 두 개의 카드가 나타나며, 그 위에 얇은 선이 왼쪽을 표시합니다.",
+            "Strafe 왼쪽 키 (기본 <t>A</t>) 또는 왼쪽 마우스 버튼을 눌러 “{lang:gui.kuvalich.mercy_choice.convert}”. Strafe 오른쪽 키를 잡아 (기본 <t>D</t>) 또는 오른쪽 마우스 버튼을 선택 “{lang:gui.kuvalich.mercy_choice.vanquish}”. 카드는 현재 키 바인딩을 보여줍니다.",
+            "선택은 약 <t>0.6</t> 초를 위해 붙들기 후에 효력을 가지고 갑니다. 한 번에 양측을 두는 것은 조사하지 않습니다.",
+            "선택이 <t>{cfg:kuva_lich.convertChoiceSeconds}</t> 초 이내에 제작되지 않으면 \"{lang:gui.kuvalich.mercy_choice.vanquish}\"로 계산됩니다. 시간이 다 떨어지면 카드는 \"{lang:gui.kuvalich.mercy_choice.judging}\"를 읽습니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "각 선택 수확량"
+        },
+        {
+          "type": "table",
+          "header": [
+            "아이템",
+            "{lang:gui.kuvalich.mercy_choice.convert}",
+            "{lang:gui.kuvalich.mercy_choice.vanquish}"
+          ],
+          "widths": [
+            3,
+            4,
+            4
+          ],
+          "rows": [
+            [
+              "Kuva 무기와 보상",
+              "<b>포켓</b>",
+              "<g>모든 주장</g>, 참조 [[enemies/kuva_master]]"
+            ],
+            [
+              "무기 수준 범위",
+              "뚱 베어",
+              "평소처럼"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichEphemeraChance>0",
+              "cells": [
+                "이페메라",
+                "팟캐스트",
+                "팟캐스트"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.confiscationChance",
+                "cfg:kuva_lich.maxConfiscatedItems"
+              ],
+              "cells": [
+                "관련 상품",
+                "모든 반환",
+                "모든 반환"
+              ]
+            },
+            [
+              "레퀴엠 카드",
+              "각 1개의 내구성",
+              "각 1개의 내구성"
+            ],
+            [
+              "의 끝",
+              "Clues와 진행, Lich는 1로 돌아, 새로운 라운드 시작",
+              "Clues와 진행, Lich는 1로 돌아, 새로운 라운드 시작"
+            ],
+            {
+              "if": "cfg:kuva_lich.allyEnabled",
+              "cells": [
+                "이 Lich",
+                "<hl>ally roster</hl>에 가입하고 나중에 당신의 원조에 온다",
+                "좋은 Gone"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.allyEnabled",
+              "cells": [
+                "이 Lich",
+                "가입 <hl>로스터</hl>",
+                "좋은 Gone"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "선택은 보상을 결정합니다",
+          "text": "카드가 나타날 때, 라운드는 이미 정착되고 카드의 내구성이 보냈다. \"{lang:gui.kuvalich.mercy_choice.vanquish}\"로 선택 계산 중 세계를 떼거나 떠나고, 보상은 [[requiem/pending_items|뚱 베어]]로 평소대로 이동합니다."
+        },
+        {
+          "type": "h",
+          "text": "변환이 종료된 방법"
+        },
+        {
+          "type": "list",
+          "items": [
+            "일단 변환이 선택되면, executor는 가슴에서 블레이드를 끌어, 다시 도약하고 착륙에 Parazon을 철회합니다.",
+            "executor는, 멈춤, 멈추고 뒤를 봅니다.",
+            "executor 땅 후, 머리를 활하고 가슴에 오른쪽 주먹을 누르고 Kuva 안개로 용해합니다.",
+            "제어는 선택 후 약 <t>5.1</t> 초를 반환합니다. 실행자는 워크가 종료되고 실행 지점으로 돌아지지 않습니다.",
+            "도약과 산책은 블록과 방울을 피하고, 실행 지점에서 <t>3.6</t> 블록 이상을 끝냅니다. 너무 작은 방으로 산책은 또 다른 방향이나 몇 단계가 걸립니다. 모든 실행자 칼날을 넣고 자리에 켭니다.",
+            "카메라는 도약 중에 양쪽의 측면을 잘라, 실행자가 멀리 걸고, 뒤쪽과 한쪽으로 돌아갑니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "변환 후"
+        },
+        {
+          "type": "list",
+          "items": [
+            "그것은 마지막 단어의 장소에 변환 라인을 말한다, 그리고 통지는 변환되고 ally 로스터에 추가.",
+            "[[requiem/lich_archive]]에서 이전 Lich의 기록은 \"마지막 : 이름 · 변환\"을 읽습니다.",
+            "로스터는 <t>{cfg:kuva_lich.allyRosterSize}</t> 동맹을 보유하고 있습니다. 가득 차있을 때, \"{lang:gui.kuvalich.mercy_choice.convert}\" 카드는 ally를 naming 선을 얻습니다.",
+            "방법은 가장 이른 변환 된 것입니다. 배치 된 ally가 지속됩니다. 단지 한 번 단독 선택입니다.",
+            "당신의 다음 Lich는 당신이 평소처럼 다른 [[enemies/kuva_larvling|쿠바 라블링]]을 완료 한 후만 태어났습니다.",
+            "그들 관리 방법 : [[enemies/lich_allies]]을 참조하십시오."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "무도는 없다",
+          "text": "선택은 한번에 복용 할 수 없습니다. 출시 된 ally는 복구 할 수 없습니다."
+        }
+      ]
+    },
+    {
+      "id": "lich_allies",
+      "title": "아군",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "모든 것이 도움이 될 때, 그리고 roster",
+      "if": [
+        "cfg:kuva_lich.mercyEnabled",
+        "cfg:kuva_lich.convertEnabled"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "변환의 모든 Lich는 <hl>ally roster</hl>, Tenno에 입력됩니다. 이전 nemesis는 이제 동일한 능력과 함께 변환되었을 때."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "ally가 당신의 원조에 올 때"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "비 플레이어 생물이 당신을 보았을 때, 당신의 건강이 최대의 <t>{cfg:kuva_lich.allyTriggerHealthRatio|pct}</t> 이하인 경우, 목록은 <t>{cfg:kuva_lich.allyAssistChance|pct}</t>에서 만들어집니다.",
+            "문턱 아래 각 드롭은 하나의 롤만 허용됩니다. 또 다른 롤은 다시 또는 <t>30</t> 초 패스의 건강 상승 한 번 가능합니다.",
+            "실패한 목록 후에, 다음 것은 적어도 <t>{cfg:kuva_lich.allyRetrySeconds}</t> 초 및 다른 타격을 필요로 합니다.",
+            {
+              "if": "cfg:kuva_lich.allyCooldownMinutes>0",
+              "text": "ally가 와서, 아무도 <t>{cfg:kuva_lich.allyCooldownMinutes}</t> 분 동안 다시 온다. 로깅은이를 재설정하지 않습니다."
+            },
+            "ally는 로스터에 배치 된 것과 같이 표시된 것입니다. 아무도 배치되지 않은 경우, 가장 최근 변환 된 것은 온다."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "ally가 올 때"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "로스터는 비어있다",
+            "평화로운 어려움, 또는 창조적 또는 Spectator 형태",
+            "실행을 수행",
+            {
+              "if": "cfg:kuva_lich.allyCooldownMinutes>0",
+              "text": "마지막 방문의 재사용 대기시간은 여전히 실행됩니다"
+            },
+            "당신의 차원은 범위 Liches 사냥 밖에서 있습니다",
+            "당신의 동맹국의 한은 이미 당신과 함께",
+            "이미 있습니다 <t>2</t> 모든 것 <t>48</t> 블록, 모든 플레이어의 계산",
+            {
+              "if": "cfg:kuva_lich.allyMaxActive>0",
+              "text": "<t>{cfg:kuva_lich.allyMaxActive}</t> allies는 모든 플레이어의 이미 존재합니다."
+            },
+            "<t>60</t> 초 미만이 당신 가입 이후 통과"
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "현재는 무엇인가"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "그것은 당신이 공격하고있는 대상, 다음 <t>16</t> 블록 내에서 눈에 보이는 마태 생물. 그것은 당신이 <t>24</t> 블록보다 대상을 추적하지 않습니다.",
+            "그것은 마비 생물 만 공격합니다. 그것은 자신의 크리퍼 후 결코 이동하지 않고 플레이어, 애완 동물 또는 다른 플레이어의 동맹국을 공격하지 않습니다.",
+            "자신의 Lich와 ownerless Liches는 그것을 위해 유효한 표적입니다. 그것은 다른 선수의 Liches를 혼자 나눕니다.",
+            "Kuva Larvlings와 Kuva Thralls 그것은 당신에게 의해 녹이는 것과 같이 카운트를 두지 않습니다, 그래서 그(것)들을 실행할 권리는 당신의, 애완 동물을 위해 동일한 규칙입니다.",
+            "실행을 수행하는 동안, 그것은에 의해 서.",
+            "주인 생물은 평소처럼 공격합니다. 다른 플레이어와 애완 동물이 아프지 않습니다.",
+            "그 명찰은 ally로 표시하고 다른 플레이어는 ally 그것을 볼 수 있습니다.",
+            "도착하면, 적을 물리 치고, 내려와 철회 할 때 일반적인 창에서 말합니다. 알림은 또한 당신의 원조에 올 때 화면에 나타납니다, 철회 또는 아래로."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "text": "인출 할 때"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "items": [
+            "현장에 <t>{cfg:kuva_lich.allyMaxStaySeconds}</t> 초 후",
+            "당신은 <t>15</t> 초 동안 싸지 않을 때 그것은 표적이 없습니다",
+            "적을 내려 낼 때. 떼어낸 것만 인출할 수 있고, 로스터에 머무르는다.",
+            "로그인하면, 다이, 변경 치수 또는 이동 <t>48</t> 스크립트",
+            "출시 될 때 또는 roster를 나타"
+          ]
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.allyEnabled",
+          "rows": [
+            [
+              "체력",
+              "순간의 통계는 <t>{cfg:kuva_lich.allyHealthScale|x}</t>에 의해 곱한 개조되었습니다"
+            ],
+            [
+              "피해",
+              "순간의 통계는 <t>{cfg:kuva_lich.allyDamageScale|x}</t>에 의해 곱한 개조되었습니다"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ally 로스터"
+        },
+        {
+          "type": "p",
+          "text": "로스터는 [[requiem/lich_archive]]에 살고 있으며 <t>{cfg:kuva_lich.allyRosterSize}</t> allies까지 보유합니다. 프로파일의 왼쪽 열에는 방이 있으며, 로스터는 도시어 카드로 나타납니다. 그렇지 않으면 제목 행의 오른쪽 끝은 \"Roster n/max\"를 보여줍니다. 로스터 패널을 열려면 클릭하십시오."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "각 행",
+              "이름, “No. N · Lv M”, 무기 및 요소"
+            ],
+            [
+              "계정 만들기",
+              "\"{lang:kuvalich.archive.roster.active}\"을 표시하려면 행을 클릭하십시오"
+            ],
+            {
+              "if": "cfg:kuva_lich.allyEnabled",
+              "cells": [
+                "지금 플레이",
+                "필드에 ally는 \"{lang:kuvalich.archive.roster.present}\"표시됩니다"
+              ]
+            },
+            [
+              "의 의 은",
+              "행의 끝에 릴리스 버튼을 클릭 한 다음 <t>3</t> 초 이내에 다시 클릭하여 확인하십시오. 릴리스 된 ally는 roster <b>for good</b>를 남겨"
+            ],
+            [
+              "로스터 전체",
+              "다른 Lich를 변환하는 것은 가장 이른 변환 된 ally 떠나; 배포 ally 가가는 마지막"
+            ],
+            [
+              "모든 것",
+              "로스터는 \"{lang:kuvalich.archive.roster.none}\"을 읽습니다"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuva_escalation",
+      "title": "리치 랭크",
+      "icon": "kuvalich:requiem_gate",
+      "summary": "각 잘못된 추측은 순위를 추가합니다; 단지 성공은 그것을 재설정",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "모든 잘못된 추측은 기록에 머물 때까지 올바른. 당신의 <hl>리치 랭크</hl> 그 수를 유지: 당신의 Lich는 순위에서 태어났다 1 의 장점 1 모든 실패 판단과 채팅은 새로운 순위를 보여줍니다, 그리고 랭크 배지에서 [[requiem/lich_archive]] 그리고 그 보스 바가 변경됩니다."
+        },
+        {
+          "type": "list",
+          "items": [
+            "순위는 <em>you</em>에 저장되며이 라운드의 Lich에 속합니다",
+            "<b>Dying은 it</b>를 재설정하지 않습니다. 성공적인 해독 만하면됩니다. 다음 Lich는 1에서 다시 시작합니다.",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "빈 슬롯의 계산을 잘못 추측하므로 불완전한 설정은 여전히 순위를 올리는"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "불완전한 세트로 그 후에 가기는 틀린 추측이 아닙니다; 당신은 단지 진전을 얻습니다"
+            }
+          ]
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "마크, Tenno, 그리고 나는 내 휴가를 끄십시오. Ha. 당신의 잎은 당신의 와트보다 더 빠릅니다.",
+          "if": "cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "흥미로운 이동, 친구.",
+          "if": "!cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "h",
+          "text": "당신에 게"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.increaseDamage>0",
+          "text": "2 등급에서 각 등급은 <t>{cfg:kuva_lich.increaseDamage|pct}</t>을 추가하여 Kuva 적의 적 거래를 손상시킵니다. 즉, Thralls와 Liches를 의미합니다. 다른 mobs, 가을 및 lava에서 손상은 비범합니다."
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.increaseDamage>0",
+          "header": [
+            "리치 랭크",
+            "당신을 공격하는 적에게 공격"
+          ],
+          "rows": [
+            [
+              "2",
+              "<t>{cfg:kuva_lich.increaseDamage|add:1|round:2|x}</t>"
+            ],
+            [
+              "3",
+              "<t>{cfg:kuva_lich.increaseDamage|mul:2|add:1|round:2|x}</t>"
+            ],
+            [
+              "4",
+              "<w>{cfg:kuva_lich.increaseDamage|mul:3|add:1|round:2|x}</w>"
+            ],
+            [
+              "6",
+              "<b>{cfg:kuva_lich.increaseDamage|mul:5|add:1|round:2|x}</b>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.reducedDamage>0",
+          "text": "2 등급에서 각 등급은 <t>{cfg:kuva_lich.reducedDamage|pct}</t>, 최대 99.9%의 Kuva 적에게 손상을 입습니다. 다른 대상은 비범합니다."
+        },
+        {
+          "type": "tip",
+          "if": [
+            "!cfg:kuva_lich.increaseDamage>0",
+            "!cfg:kuva_lich.reducedDamage>0"
+          ],
+          "style": "good",
+          "text": "Lich 등급은 잘못된 추측을 계산하고 당신을 약화하지 않습니다. 잘못된 추측은 성공 만 비용입니다."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.lichRankHealthStep>0",
+          "text": "Lich에 미치는 영향"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.lichRankHealthStep>0",
+          "text": "Lich 자체가 너무 랭크로 변경됩니다. 그것의 건강과 장갑은 2 순위를 기반으로하고 <t>{cfg:kuva_lich.lichRankHealthStep|pct}</t> 순위 당, 순위에 넣었습니다 <t>6</t>; 신생 순위 1 Lich는 훨씬 적습니다. 그것의 공격은 순위로 성장하지 않습니다."
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.lichRankHealthStep>0",
+          "header": [
+            "리치 랭크",
+            "건강과 장갑"
+          ],
+          "rows": [
+            [
+              "1",
+              "<t>{cfg:kuva_lich.lichRankHealthStep|mul:-1|add:1|round:2|x}</t>"
+            ],
+            [
+              "2",
+              "<t>1×</t>"
+            ],
+            [
+              "3",
+              "<t>{cfg:kuva_lich.lichRankHealthStep|add:1|round:2|x}</t>"
+            ],
+            [
+              "4",
+              "<w>{cfg:kuva_lich.lichRankHealthStep|mul:2|add:1|round:2|x}</w>"
+            ],
+            [
+              "6+",
+              "<b>{cfg:kuva_lich.lichRankHealthStep|mul:4|add:1|round:2|x}</b>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "잘못된 추측 후 카드 교환",
+          "text": "잘못된 추측은 <em>not</em> 세 개의 카드를 가지고; 그들은 그들을 보유하고 [[requiem/requiem_gate|레퀴엠 관문]]에 머물. 그들은 같은 잘못 설정이 다시 실패, 또 다른 +1 순위. 변경하기 전에 그것은 다시 와서, 그리고 당신은 두 번 하나의 실수 비용을하지 않습니다."
+        },
+        {
+          "type": "p",
+          "text": "가능한 한 몇 개의 트리에 올바른 순서를 찾으려면 [[requiem/decrypt_failure]]을 참조하십시오. [[requiem/lich_archive]]의 실행 기록은 위치가 오른쪽으로 잘못되어 최근의 트리에 잘못되었습니다."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "연산자, 아카이브는 잘못된 Requiem 순서 실패와 Lich를 마무리 말한다; 그것은 블레이드를 살아, 순위를 올리고 더 강한 성장. 여기에, 순위는 대신에 당신을 지켜집니다. 블레이드를 더 강하게 미끄러지는 Lich, Ordis는 <x>feed 엔진-- 천천히- 먼지--</x> 파동. 그 절반은 파일이 필요하지 않습니다."
+        }
+      ]
+    },
+    {
+      "id": "lich_traits",
+      "title": "Lich 개인성 및 통계",
+      "icon": "kuvalich:kuva_master_spawn_egg",
+      "summary": "Jovial 또는 논리: 약점, 저항 및 능력 힘은 각 Lich를 위해 다릅니다",
+      "if": "cfg:kuva_lich.lichVariedTraits",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "모든 Lich는 <hl>personality</hl>로 태어났습니다. Lich가 어떻게 전투하는지 결정하지는 않습니다. 정확한 숫자는 [[requiem/lich_archive]]에 있습니다. 그 성격은 그 이름 아래 앉아 있으며, 통계는 건강, 장갑, 얼마나 열심히 하나가 당신을 타격, 그것의 약점 및 저항, 그리고 능력 아이콘의 점은 그들의 힘을 보여줍니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "",
+            "유쾌함",
+            "논리적"
+          ],
+          "widths": [
+            2,
+            4,
+            4
+          ],
+          "rows": [
+            [
+              "건강 (위크 2)",
+              "Lich 당 <t>170</t>, ±8%에 관하여",
+              "대략 <t>240</t>의 Lich 당 ±8%"
+            ],
+            [
+              "공격",
+              "Lich 당 <t>15.6</t>, ±8%에 관하여",
+              "Lich 당 <t>11</t>, ±8%에 관하여"
+            ],
+            [
+              "갑옷 (랭크 2)",
+              "<t>6</t>",
+              "<t>11</t>"
+            ],
+            [
+              "Knockback 저항",
+              "<t>50%</t>",
+              "<t>80%</t>"
+            ],
+            [
+              "운동 속도",
+              "<t>8%</t> 더 빠름",
+              "<t>5%</t> 리레이더"
+            ],
+            [
+              "약점",
+              "두 가지 유형, <g>×1.25–1.40</g>",
+              "한 종류, <g>×1.25–1.40</g>"
+            ],
+            [
+              "저항",
+              "한 종류, <b>×0.75–0.85</b>",
+              "두 가지 유형, <b>×0.60–0.75</b>"
+            ],
+            [
+              "더 강한 능력",
+              "전투 fury, 쿼드, lifesteal",
+              "적응, 재생"
+            ],
+            [
+              "시그니처 그린",
+              "Quake, 생활, 전투 fury",
+              "적응, 재생, 쿼드"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "매직과 저항은 melee, arrows, 다른 투사관 및 마술 사이에서 그려집니다; 나머지 유형은 변하지 않는 체재합니다. melee 저항은 <b>×0.85</b>의 밑에 결코 결코, 그래서 잎 혼자 아직도 작동하지 않습니다",
+            "공격은 순위로 성장하지 않습니다. 건강과 장갑은 [[enemies/kuva_escalation|리치 랭크]]을 따르고 테이블은 2 순위를 보여줍니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "능력 힘"
+        },
+        {
+          "type": "p",
+          "text": "다섯 능력의 각각 약, 평균 또는 강한. 능력의 절반은 성격의 호의가 강하고 절반의 하나가 약하게 나옵니다. 각 Lich에는 또한 하나의 <hl>signature</hl> 능력, 더 강한 여전히 아이콘이 아카이브에 빨간 개요를 가지고 있습니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "의 의",
+            "약함",
+            "보통",
+            "강함",
+            "특기"
+          ],
+          "widths": [
+            2,
+            3,
+            3,
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "적응",
+              "더미 당 3%, 3s 후에 손실되는 최대 4",
+              "더미 당 5%, 6, 4s",
+              "더미 당 6%, 6, 5s",
+              "더미 당 7%, 6, 6s"
+            ],
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "cells": [
+                "전투 격노",
+                "초당 +{cfg:kuva_lich.battleBoost|mul:0.6|pct}",
+                "초당 +{cfg:kuva_lich.battleBoost|pct}",
+                "초당 +{cfg:kuva_lich.battleBoost|mul:1.35|pct}",
+                "초당 +{cfg:kuva_lich.battleBoost|mul:1.6|pct}, 대상없이 빠른 반 아래로 바람"
+              ]
+            },
+            [
+              "연구분야",
+              "치유 ×0.5",
+              "×1",
+              "×1.5",
+              "×2.2"
+            ],
+            [
+              "뚱 베어",
+              "반경 2.5 블록, 노크백 × 0.8",
+              "3 블록, ×1",
+              "3.5 블록, ×1.2",
+              "4.5 블록, ×1.5"
+            ],
+            [
+              "생활용품",
+              "타격 당 그것의 공격의 10%",
+              "20%",
+              "30%",
+              "45%, 그리고 모두를 위한 공유 그 무거운 타격 청소"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "그것을 다루는 방법",
+          "text": "호 바이알 Lich는 fragile이지만 빠르게 성장합니다. 그것의 약점과 <g>end를 위해 준비하십시오. 그것의 fury 구조의 앞에 빨리</g>. 논리적인 것은 단단하고 적응시킵니다. 몇몇 손상 유형이 <g>bring에 의하여 몇몇 손상 유형은 자전</g>를 지킵니다. [[enemies/lich_tactics]]에서 더 많은 것."
+        }
+      ]
+    },
+    {
+      "id": "battle_boost",
+      "title": "배틀 부스트",
+      "icon": "minecraft:clock",
+      "summary": "더 긴 싸움은 지속됩니다, 그들은 히트",
+      "if": "cfg:kuva_lich.battleBoost>0",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lich",
+          "text": "서두르지 마라, 꼬마 숙적이여. 내 구역에서 나는 얼마든지 기다릴 수 있다만... 너도 그럴 수 있을까?"
+        },
+        {
+          "type": "p",
+          "text": "Kuva 적들은 싸움으로 치열한 적을 얻을. <hl>더 긴 싸움, 더 많은 손상은 처리</hl>, 모자없이, 그래서 빨리 마무리."
+        },
+        {
+          "type": "formula",
+          "text": "적의 공격에 의해 공격 × (1 + 전투에서 초 × {cfg:kuva_lich.battleBoost|pct})"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Fight 길이",
+            "손상 승수"
+          ],
+          "rows": [
+            [
+              "10 s",
+              "<t>{cfg:kuva_lich.battleBoost|mul:10|add:1|round:2|x}</t>"
+            ],
+            [
+              "30 s",
+              "<t>{cfg:kuva_lich.battleBoost|mul:30|add:1|round:2|x}</t>"
+            ],
+            [
+              "60 s",
+              "<w>{cfg:kuva_lich.battleBoost|mul:60|add:1|round:2|x}</w>"
+            ],
+            [
+              "120 s",
+              "<b>{cfg:kuva_lich.battleBoost|mul:120|add:1|round:2|x}</b>"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "타이머는 어떻게 작동합니까?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "모든 스릴과 리크는 <em>its own</em> 타이머를 지킵니다",
+            "시작 <w>순간에 잠그다</w>, 불을 교환할 때: 그것 안에 당신을 볼 때의 스릴 자물쇠 <t>32</t> 블록, 당신의 자신의 Lich 잠금을 당신에게 순간에 나타나고, 소유자의 Lich 잠금에서 당신이 내 안에 볼 때 <t>64</t>",
+            "그것은 목표가 있기 때문에 등반을 유지, 그 여부, 당신의 애완 동물 또는 침식",
+            "대상이 없다면 같은 비율로 다시 계산합니다. 60 싸움의 초가 걸립니다 60 초 동안 전투하지 않으면 초기화됩니다",
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "Lich는 어떻게 당신의 틈새를 건설하는 것은 그것의 fury 힘에 달려 있습니다: <t>{cfg:kuva_lich.battleBoost|mul:0.6|pct}</t> 으로 <t>{cfg:kuva_lich.battleBoost|mul:1.6|pct}</t> 초당 수치입니다. 다음 화면에서 확인하세요: [[requiem/lich_archive]]; 그것의 서명으로 fury와 한 또한 그것의 표적을 잃기 후에 빨리 반 아래로 바람"
+            },
+            "Thrall의 타이머는 저장됩니다; 언로드 및 펑크를 다시로드하지 않습니다.",
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "그것이 내려있는 동안, 타이머 동결, 일어나지 않고 떨어지지 않는"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "당신이 볼 수 있습니다",
+          "text": "더 긴 싸움은, 더 밝은 Lich glow에 Kuva 정맥을 실행합니다; 그것을 밖으로 끌어다 놓고 빨간 embers는 그것의 발에서 어두운 빨간 안개 봅니다. 당신의 자신의 Lich의 두목 막대기는 그것의 발에서 자루에서 빨강 리모트를 주기 도중 그 몸에서 상승하는 것을 계속합니다. 그들의 자신의 Lich의 보스 막대기는 그것의 뒤쪽에 현재를 밀어내는 것을 보여줍니다. 더 밝게 정맥과 더 두꺼운 embers, 더 단단한 그것을 보였습니다."
+        }
+      ]
+    },
+    {
+      "id": "lich_resistance",
+      "title": "Lich 저항",
+      "icon": "minecraft:shield",
+      "summary": "피해가 줄어드는 이유와 네 단계의 피해 감소",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Lich에 손상이 수축을 유지하면, 당신은 그것을 상상하지 않습니다. Tenno; 그것의 방어는 층에서 건축됩니다. 각 당신을 위에 붙들 Kuva 적에게 가한 피해는 여러 단계에 걸쳐 감소합니다. 노예는 처음 두 단계, 리치는 네 단계를 모두 적용받습니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "의 의 은",
+            "(주)",
+            "이름 *"
+          ],
+          "widths": [
+            3,
+            6,
+            2
+          ],
+          "rows": [
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "1. 손상 유형 modifier",
+                "화살 <g>×1.25</g>; 다른 투사 및 마술 <b>×0.75</b>",
+                "두 배"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "1. 손상 유형 modifier",
+                "스릴과 야생 Liches: 화살표 <g>×1.25</g>, 다른 투사 및 마술 <b>×0.75</b>. 내 리치가 유쾌한 성격이면 약점 두 가지와 저항 한 가지, 논리적인 성격이면 약점 한 가지와 저항 두 가지를 지니며 배율도 제각각입니다",
+                "두 배"
+              ]
+            },
+            [
+              "2. 편평한 감소",
+              "항상 <b>×0.75</b>",
+              "노예"
+            ],
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "② 적응",
+                "같은 유형의 피해를 반복해서 받으면 <b>-3% ~ -7%</b> 더미 당, 까지 <t>4–6</t> 중첩까지 쌓이며 적응 강도에 따라 달라집니다",
+                "리치"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "cells": [
+                "2. 적응성 저항",
+                "같은 유형의 공격을 반복하면 중첩됩니다: <b>-5%</b> 각, 최대 <b>-30%</b>",
+                "리치"
+              ]
+            },
+            [
+              "3. 버스트 감소",
+              "2 초 이내에 더 많은 조회수, 더 적은 각, 아래로 <b>40%</b>",
+              "리치"
+            ],
+            [
+              "4. 연약한 손상 모자",
+              "최대 건강의 <t>15%</t>의 위 부분은 크게 압축됩니다",
+              "리치"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "적분이 감소합니다",
+          "text": "이 단계들은 무기 공격력, 마법 부여, 점프 치명타로 계산하는 <t>기본 피해</t>만 줄입니다. 모드 능력치와 치명타, 원소 배율은 그 <em>뒤에</em> 적용하므로 <g>피해 감소 상한의 영향을 받지 않습니다</g>. [[combat/damage]] 참고."
+        },
+        {
+          "type": "h",
+          "text": "1. 손상 유형 modifier"
+        },
+        {
+          "type": "table",
+          "header": [
+            "제품정보",
+            "지원하다",
+            "메뉴 닫기"
+          ],
+          "widths": [
+            2,
+            6,
+            2
+          ],
+          "rows": [
+            [
+              "팟캐스트",
+              "활 화살표, 크로스볼 볼트 또는 던짐과 같은 화살표에 의해 직접 충돌했다",
+              "<g>×1.25</g>"
+            ],
+            [
+              "뚱 베어",
+              "다른 어떤 손상든지 다른 mods에서 snowballs 또는 projectiles와 같은 투사성으로 계산했습니다",
+              "<b>×0.75</b>"
+            ],
+            [
+              "마법",
+              "Potions, Thorns 및 기타 마법 손상, 그리고 마법으로 인식되는 다른 mods에서 매끄럽게",
+              "<b>×0.75</b>"
+            ],
+            [
+              "근접",
+              "살아있는 생물은 직접적으로, 당신의 자신의 스윙과 애완 동물의 공격을 커버하고 소환",
+              "×1"
+            ],
+            [
+              "기타",
+              "위에 나열되지 않은 것은 폭발, 번개 또는 점화와 같은",
+              "×1"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "유형은 최고 행에서 아래로 검사되고, 첫번째 경기는 이깁니다. 층 2 이 같은 다섯 가지 유형에 대한 별도의 스택을 유지하십시오."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.lichVariedTraits",
+          "title": "모든 Lich는 다릅니다",
+          "text": "Lich가 태어난 때 그것은 melee, 화살표, 다른 투사 및 마법의 약점과 저항을 롤한다 : 조개 Lich는 두 약점을 가져옵니다 (<g>×1.25–1.40</g>) 및 저항 한 가지(<b>×0.75–0.85</b>), 논리 하나 얻을 한 약점 (<g>×1.25–1.40</g>) 및 저항 두 가지(<b>×0.60–0.75</b>); 나머지는 변하지 않는 체재하고, melee 저항은 결코 아래에 결코 갑니다 <b>×0.85</b>. . 의 [[requiem/lich_archive]] 약점과 저항을 나열합니다. 스릴과 야생 체는 위의 테이블을 따릅니다."
+        },
+        {
+          "type": "h",
+          "text": "2. 적응성 저항 (Lich)"
+        },
+        {
+          "type": "p",
+          "text": "Lich는 당신이 싸움하는 방법에 적응합니다. 더 많은 당신은 하나의 손상 유형, 유형이 잘라내는 더 열심히 사용합니다."
+        },
+        {
+          "type": "list",
+          "items": [
+            "다섯 가지 피해 유형은 각각 <em>그 자체</em> 중첩",
+            "각 히트는 그 유형의 현재 스택, 스택 당 <t>5%</t>, 그리고 그 유형이 더 많은 것을 얻을 수 있도록, 그래서 첫 번째 히트는 전체에서 간다",
+            "<t>6</t>에 스택 캡, 그 유형에 대한 <b>-30%</b>는",
+            "땅에 충돌하지 않는 유형 <t>4-5</t> 초 후 한 중첩이 사라지며, 그 뒤로는 다음 간격마다 한 중첩씩 줄어듭니다: <t>5</t> 의 의",
+            "더 많은 것 <t>10</t> 초 동안 피해를 전혀 받지 않으면 모든 유형의 중첩이 초기화됩니다",
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "이들은 평균 강도에 숫자입니다. 당신의 Lich는 그것의 적응력을 따릅니다: 약은 더미 당 <t>3%</t>, 대부분의 <t>4</t> 더미에, <t>3</t> 초 후에 그(것)들을 잃습니다; 강한은 더미 당 <t>6%</t>입니다; 그것의 서명으로 더미 당 <t>7%</t>이고 <t>6</t> 초를 위한 각 더미를 지킵니다, [[enemies/lich_traits]]를 보십시오"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "패턴을 배울 수 없습니다. <g>Rotate 손상 유형</g>. 동안 melee를 사용, 활으로 전환, 그 다음 붓기, 그리고 그중 유형이 스택을 흘러. <w>A 새로운 무기는 새로운 유형</w>; 두 칼 모두 melee 및 하나의 카운터 공유."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Ordis의 기록은 적응이라는 Warframe mod를 보유합니다. 그 유형에 대한 저항을 구축하는 한 가지 유형의 손상을 입습니다. Lich의 적응 저항은 같은 아이디어에서 실행되며, 이번에는 배우는 적입니다."
+        },
+        {
+          "type": "h",
+          "text": "3. 버스트 감소 (Lich)"
+        },
+        {
+          "type": "p",
+          "text": "더 많은 것은 짧은 시간에 걸립니다, 더 적은 각 상처."
+        },
+        {
+          "type": "formula",
+          "text": "공격력 승수 = 최대(40%, 1 − 이미 지난 2초 × 5%)"
+        },
+        {
+          "type": "table",
+          "header": [
+            "조회수 2 s",
+            "멀티플레이어"
+          ],
+          "rows": [
+            [
+              "1₢ 킹",
+              "100%"
+            ],
+            [
+              "3₢ 킹",
+              "90%"
+            ],
+            [
+              "5₢ 킹",
+              "80%"
+            ],
+            [
+              "9₢ 킹",
+              "60%"
+            ],
+            [
+              "13위",
+              "<b>40%</b>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "히트로 어떤 수",
+          "text": "<w>모든 사람들이 실제로 땅이 counts</w>를 차지하고, 각 하나는 스택을 추가합니다. 각 진드기는 {lang:kuvaweapon.type.poison} 또는 {lang:kuvaweapon.type.gas} 시간의 각 진드기, 여분 {lang:kuvaweapon.type.electricity} 또는 {lang:kuvaweapon.type.explosion} 손상, Thorns, 애완 동물의 공격, 심지어 충전되지 않은 스윙. 시간이 지남에 대한 더 많은 손상, 당신의 주요 히트 싱크를 낮추십시오."
+        },
+        {
+          "type": "h",
+          "text": "4. 연약한 손상 모자 (Lich)"
+        },
+        {
+          "type": "p",
+          "text": "단일 히트가 너무 커지면 과잉이 크게 압축되므로 무기의 자신의 공격 손상이 높으므로 더 열심히 스쿼시를 얻게됩니다."
+        },
+        {
+          "type": "formula",
+          "text": "임계 값 = 최대 건강 × 15 % (기본 200 × 15 % = 30); 위 : 손상 = 임계 값 + ln (1 + 초과 × 0.5) ÷ 0.5"
+        },
+        {
+          "type": "table",
+          "header": [
+            "처음 세 단계를 거친 피해",
+            "공격 (과태 200 건강)"
+          ],
+          "rows": [
+            [
+              "최대 30",
+              "뚱 베어"
+            ],
+            [
+              "40",
+              "≈ 33.6"
+            ],
+            [
+              "60",
+              "≈ 35.5"
+            ],
+            [
+              "100",
+              "≈ 37.2"
+            ],
+            [
+              "200",
+              "≈ 38.9"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "!cfg:kuva_lich.lichVariedTraits",
+          "title": "그것의 방어 쇼",
+          "text": "이 레이어는 모두 보여줍니다. 화살은 몸 전체에 황금 균열의 별을 파열합니다. 적응성이 향상 된 측면에 육각형 판은 떨어졌으며 모든 스택과 더 단단합니다. 그리고 파열이 줄어들거나 부드러운 캡이 큰 공유를 잘라면 흰색의 빛과 불꽃의 스프레이가 뒤틀림 절벽과 충격의 관점에서 파열됩니다. 자신의 Lich의 보스 바는 손상 유형이 스택을 가지고 얼마나 많은 것을 보여줍니다. 아이콘의 행렬에서 많은 아이콘."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "cfg:kuva_lich.lichVariedTraits",
+          "title": "그것의 방어 쇼",
+          "text": "각 단계의 효과는 눈으로 확인할 수 있습니다. 약점을 공격하면 몸에 별 모양의 금빛 균열이 퍼집니다. 노예와 주인 없는 리치의 약점은 화살입니다. 적응 저항이 쌓이면 맞은 쪽에 육각형 판이 나타나고 중첩될수록 선명해집니다. 연속 공격에 따른 피해 감소나 완화 상한으로 피해가 크게 줄면 둔탁한 쇳소리와 함께 맞은 곳에서 십자 모양의 흰 빛과 불꽃이 튑니다. 내 리치의 보스 체력 바 아래에는 피해 유형별 적응 중첩 수가 아이콘으로 표시됩니다."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "공격을 완전히 공격에 의해 공격은 취약점으로 계산하지 않습니다",
+            "{lang:kuvaweapon.type.slash} 시간 이상 요소 손상은 직접 건강을 제거하고, 각 층을 건너, 스택을 추가하고 파열 슬롯을 복용하지",
+            {
+              "if": [
+                "cfg:kuva_lich.enableThirdPartyMagicRecognition",
+                "cfg:kuva_lich.magicDamageNamespaces"
+              ],
+              "text": "이 mods의 모든 손상은 마법으로 계산합니다: <t>{cfg:kuva_lich.magicDamageNamespaces|list}</t>"
+            },
+            "이 층의 모든 주위에 방법을 위해, [[enemies/lich_tactics]]를 보십시오"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lich_tactics",
+      "title": "헌팅턴병",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "함께 넣어 : 준비, 거래 손상, 마무리",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "무릎을 꿇은 것은 항복하지 않습니다, Tenno. 그것을 기다리지 마십시오.",
+          "if": "cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "좋은 것에 떨어질 때까지, 당신의 눈을 끄지 마십시오, Tenno.",
+          "if": "!cfg:kuva_lich.mercyEnabled"
+        },
+        {
+          "type": "p",
+          "text": "감소 및 모든 곰을 한 번에 한 번에 사냥. 내가 원하는 것은 깨끗한 마무리입니다 : 싸움 전에 준비, 당신은 손상을 처리하고 슬립없이 그것을 닫는 동안 감소 주위에 얻을."
+        },
+        {
+          "type": "h",
+          "text": "싸움의 앞에"
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "[[requiem/requiem_gate|레퀴엠 관문]]의 세 카드가 테스트하고 싶은 순서입니다. 빈 슬롯은 잘못되어 있습니다."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "다음 위치에 카드 세 장을 모두 넣었는지 확인하세요: [[requiem/requiem_gate|레퀴엠 관문]] 시험할 순서대로 배치하세요. 카드가 세 장보다 적으면 진행도만 올라갑니다"
+            },
+            "적어도 두 개 또는 세 가지 손상 유형, melee 무기와 같은, 활 또는 크로스 보우와 팔, 그리고 이상으로 [[weapons/kuva_weapons|쿠바 무기]] 강한 mod multipliers",
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "[[requiem/lich_archive]]의 성격, 약점 및 저항을 먼저 확인하고 일치하기 위해 무기를 선택하십시오."
+            },
+            "그것의 rage가 거의 가득 차있을 때, 어딘가 오픈하고 평평하게, 애완 동물과 마을에서 멀리: 그것의 지역 공격은 그것을 주변에 몇몇 구획을 도달합니다 (아치에 있는 quake 아이콘은 얼마나 멀리 말합니다), 그리고 녹슬지 않는 것은 절벽을 던질 수 있습니다",
+            {
+              "if": "cfg:kuva_lich.requiemUltimatumDropChance>0",
+              "text": "을 선택하려면 {item:kuvalich:requiem_ultimatum}과 함께 전화하십시오."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "관련 상품"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "!cfg:kuva_lich.lichVariedTraits",
+              "text": "<g>Bows와 crossbows first</g>, Arrow는 ×1.25와 유일한 유형이고 melee에서 따로따로 겹쳐 쌓입니다"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "<g>그것의 약점 first</g>를 사용하십시오: 그 유형은 ×1.25-1.40를 가지고 가고, 각 유형은 따로따로 겹쳐 쌓입니다"
+            },
+            {
+              "if": "cfg:kuva_lich.lichVariedTraits",
+              "text": "그것의 성격에 싸움: 조개 Lich는 fragile 그러나 그것의 fury 구조의 앞에 그것을 완료하기 위하여, 그래서 빨리 성장합니다; 논리적인 사람은 단단하고 빨리 적응시킵니다, 그래서 몇몇 손상 유형을 가지고 가고 자전합니다"
+            },
+            "몇 개의 조회 후 손상 유형과 스위치를 회전, 그래서 유형이 전체 스택에 도달하지",
+            "패딩 비트 속도. 13에서 히트 2 초 이내에 40 %를 처리하므로 완전히 충전 된 히트는 두 개의 반 충전 된 하나가됩니다.",
+            "최대 건강의 <t>15%</t> 주위에 각 원시 타격을 유지 (30 200 건강) 충분히; 부드러운 모자에 의해 먹는 거의 모든, 그래서 대신 모듈 멀티 플라이어에 투자",
+            {
+              "if": "cfg:kuva_lich.battleBoost>0",
+              "text": "<w>Finish fast</w>; 그것의 손상은 두 번째 당 +<t>{cfg:kuva_lich.battleBoost|pct}</t>의 각 두 번째로 상승 유지 ([[enemies/battle_boost]])"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "저항의 주위에 얻기"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.mercyEnabled",
+              "text": "\"{lang:item.module.execute_threshold}\"및 \"{lang:item.module.execute_chance}\"stats는 그들이 방아쇠를 밟을 때 그것을 곧게 녹습니다 ([[reference/weapon_attr_special]])"
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled",
+              "text": "\"{lang:item.module.execute_threshold}\"과 \"{lang:item.module.execute_chance}\"기사들은 트리거 할 때 대상이 뛰고 Lich에서도 작동합니다 ([[reference/weapon_attr_special]])"
+            },
+            "{lang:kuvaweapon.type.slash} 요소 손상 시간 이상 및 일부 [[weapons/weapon_list|쿠바 무기]]의 손상 시간 효과는 직접 건강을 제거하고 모든 층을 건너 뛰고 스택이나 파열을 추가하지 않습니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "mod:tacz",
+          "style": "info",
+          "title": "총으로",
+          "text": "TACZ 탄알은 다른 것과 같이, ×에1. 각 탄알은 두 개의 노키아, 심지어 한 부분 거래 때 0 손상, 그래서 파열 점감과 적응 스택은 두 번 빠른. \"에서 여분의 손상{lang:item.module.true_bullet}” stat는, 저항을 우회하는 건강을 직접 제거합니다."
+        },
+        {
+          "type": "h",
+          "text": "...."
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "순간에 이동하고 그것을 끝내기로 {lang:key.kuvalich.mercy} 내 계정 <t>{cfg:kuva_lich.mercyDownedSeconds}</t> 초; 실행 중에 상처가 없을 수 없습니다.",
+            "팀 동료, 애완 동물 또는 원소 손상이 시간 동안 끊어지는 것을 중요하지 않습니다. 그러나 당신은 그것을 실행할 수 있습니다.",
+            "떨어뜨리지 마십시오; <t>{cfg:kuva_lich.lichLeashDistance}</t> 차단, 차원 변화 또는 로깅 여전히 그것을 떠나는"
+          ]
+        },
+        {
+          "type": "list",
+          "if": "!cfg:kuva_lich.mercyEnabled",
+          "items": [
+            "<t>64</t> 블록 이내에 머물십시오. 카드는 마지막 히트를 착륙하고 시간이 지남에 대한 원소 손상으로 죽지 않습니다.",
+            "멀리 떨어져있는 동안 떨어지는 경우 또는 오프라인으로 판단이 없으며 아무것도 주지 않습니다."
+          ]
+        }
+      ]
+    }
+  ]
+}

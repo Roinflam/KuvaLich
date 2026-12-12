@@ -1,0 +1,1117 @@
+{
+  "id": "combat",
+  "order": 50,
+  "title": "戦闘の仕組み",
+  "subtitle": "ダメージ、クレット、要素、およびキルスタック",
+  "icon": "kuvalich:gram_prime",
+  "entries": [
+    {
+      "id": "damage",
+      "title": "ダメージの仕組み",
+      "icon": "kuvalich:gram_prime",
+      "summary": "どのヒットがスイングから健康損失にどのように影響するか",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "ヒットした感じは天王様。演算はできません。"
+        },
+        {
+          "type": "p",
+          "text": "ターゲットに到達する前に、土地がボーナス、チャージ、クレット、バインを通過するたびに、任意のステップで不足し、それはより少ない健康オフをとります。 最初にポイントを学びます。 彼らは毎日の戦いをカバーしています。 フルフォーミュラは、エンドにあり、非派生物的な用語は[[start/glossary]]にあります。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "コンセプト",
+              "武器に独自の<t>statパネル</t>をランダムベーススタットで与え、その後はモーメントを保持することができます。 {item:kuvalich:requiem_evolve}年に普通の武器を埋めます"
+            ],
+            [
+              "クバ武器",
+              "ボス{lang:entity.kuvalich.kuva_master}で下落した兵器。すでに禁忌"
+            ],
+            [
+              "Mod/属性",
+              "Minecraft MOD ではなく、武器にスロットされたアップグレードカードです。カード上の各スタットラインは属性です"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "フィールドエッセンシャル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "あなたの<em>main hand</em>のコンセプトされた武器からのみダメージがMODボーナスを獲得します。 汚染されていない武器は、明白なバニラダメージを使用します。",
+            "ヒットしたヒット作品は、 <t>物理的な</t> パーツとパーツ <t>エレメント</t> パーツ <w>クリットは、物理的な部分だけを後押しします</w>; パンは両方を後押しします。",
+            "武器をスイング <em>完全な充満</em>. 満充電下では、バニラはすでにダメージを下げ、物理的および要素的なマルチプライヤーは再び充電によってスケールダウンされるので、半充電されたスイングはのみ取引します <w>約5分の1</w> 充電のフル充電の打撃の。",
+            "ダメージは0以下に行かないが、スタックする負の属性は多々あります。",
+            {
+              "if": "cfg:kuva_lich.enableDamageNumbers",
+              "text": "鎧、盾および他の減少は<em>last</em>来ます;損傷番号はそれらの後で実際に失われる健康を示します。"
+            },
+            {
+              "if": "!cfg:kuva_lich.enableDamageNumbers",
+              "text": "甲冑、シールド、その他減少は<em>last</em>となります。"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "スイングから健康損失まで"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<em>Classify</em>: あなた自身を上陸させるヒット, スイープが含まれているヒット, あります <t>melee</t>; 矢印からのヒット, 発射された敵対または弾丸は <t>ranged</t>.",
+            "<em>ダメージボーナス</em>を追加:各々に独自のボーナス属性を使用し、最後にテーブルにリストされています。",
+            "<em>Sum 要素</em>: Kuva の武器のinnate要素をすべての要素属性に追加します([[combat/elements]])。",
+            "<em>{lang:item.module.damage}</em>のマルチプライ:両方の部品。",
+            "<em>チャージによる多重化</em>: ミーリーのみ、部品、フル充電は×1.",
+            "<em>Roll crit</em>: 物理的な部分だけ([[combat/crit]])を参照してください。",
+            "<em>bane</em> によるマルチプライ: 両方の部品 (参照 [[combat/bane]]).",
+            "<em>Add up</em>: 結果は、このヒットのダメージで、0 以下ではありません。",
+            "<em>Rollステータスprocs</em>: ターゲットにステータス効果を適用します([[combat/element_status]])."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ヒット後"
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:item.module.bursting_radius}年、ターゲットの周りの他のモブはスプラッシュとしてこのヒットの<t>50%</t>をとります。 <w>Splashはあなただけをスペアリング</w>、ペットや村人たちもヒットします。",
+            "実行やバフ除去などの特殊属性は解決します([[reference/weapon_attr_special]]参照)。",
+            "このヒットが殺すのに十分な場合、あなたのキルスタックは1で上に行く([[combat/kill_stack]]参照)。",
+            "ターゲットの鎧、保護、シールド、その他のモジュールの減少が適用されます。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "よくある間違い",
+          "text": "どんなカウントがあなたの主手にある項目です <em>インパクトの瞬間に</em>. 矢印が飛行中にあると、新しい武器が使われ、オフハンドから発射された弓は、メインのアイテムのパネルを使用します。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "table",
+          "header": [
+            "攻撃",
+            "使用されるボーナス属性"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            [
+              "メリー(スイープを含む)",
+              "{lang:item.module.meleeDamage}"
+            ],
+            [
+              "ノーマル/タッピング矢印",
+              "{lang:item.module.remoteDamage} + {lang:item.module.arrowDamage}"
+            ],
+            [
+              "その他のプロジェクト",
+              "{lang:item.module.remoteDamage} + {lang:item.module.projectileDamage}"
+            ],
+            [
+              "魔法のようにカウント",
+              "上記に{lang:item.module.magicDamage}を追加"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "「その他投影」は、スペクトル矢印、トライデント、銃弾などをカバーしています。",
+            "「魔法のようにカウント」とは、バニラマジックタイプのダメージを意味します。",
+            {
+              "if": "cfg:kuva_lich.enableThirdPartyMagicRecognition",
+              "text": "他の魔法のモッズの呪いのダメージも魔法のように認識されます。"
+            },
+            "ベースダメージキルスタックボーナスは、meleeと範囲のボーナスに追加されます。",
+            "スプラッシュは、決してプロックス要素を生成せず、武器のキルスタックをビルドしません。"
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "最終ダメージ=原発ダメージ×(物理mult+元素mult)×Bane mult"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "生の損傷",
+              "この計算の前にヒット, 武器の損傷と, 充電, バニラジャンプの危機やその中のシャープネスなどのenchantments"
+            ],
+            [
+              "物理的なmult",
+              "(1 + ダメージボーナスの合計) × ベースダメージ×チャージ×クレットティアマルチプライヤー"
+            ],
+            [
+              "ノンクリット",
+              "(1 + ダメージボーナスの合計) × ベースダメージ + {lang:item.module.baseDamageWhenNotCriticalStrike} × チャージ"
+            ],
+            [
+              "元素カルト",
+              "要素属性の合計 × ベースダメージ × チャージ(クレットは適用しません)"
+            ],
+            [
+              "チャージ料金",
+              "めぐりに、スイングの充電方法が、そこから 0 に へ へ に に ? 1 フルチャージに必要な値： 1; 常に 1 範囲のために"
+            ],
+            [
+              "100%未満の基礎損傷",
+              "<w>squared</w>、パネルの80%は本当に64%です"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "バニラは、すでに放電されていないスイングのために生のダメージを下げ、それを充電スケールダウン <em>あとは</em> がさらに掛かります。この2つ目の補正は自分で武器を振ったときにのみ適用され、範囲攻撃にもその一振りの補正が乗ります。ペットや他の攻撃者、独自のコンボシステムを持つ武器（抜刀剣など）は、常にフルチャージとして扱われます。"
+        },
+        {
+          "type": "p",
+          "text": "マグネティックやクバの敵の[[enemies/lich_resistance|耐性]]などのターゲットにデバフは、すでに生の損傷に適用されます。 状態のプロクは、このヒットした身体の部分をベースとして使用しています。 リッヒの抵抗は、その体に示す。 より多くのセルは、タックの側面に六角形のプレートを埋め、より固形に見えます、そして、その種類の損傷に適応したので、別の種類に切り替えます。 衝撃の点を横断する明るいフラットフラッシュ、いくつかのスパークは、あまりにも攻撃や、あまりにも多くのヒットした、それが、または攻撃の一部であった。"
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "mod:tacz",
+          "text": "TACZ銃弾は、範囲のヒットとして解決し、{lang:item.module.projectileDamage} を使用します。銃のみの属性については、[[tacz/tacz_gun_attributes]] を参照してください。"
+        }
+      ]
+    },
+    {
+      "id": "crit",
+      "title": "クリティカルヒット",
+      "icon": "kuvalich:destreza_prime",
+      "summary": "チャンス、三つのクレットの層および多重なる",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<hl>crit</hl>は、下書きの<t>Critical Multiplier</t>によって乗算されるヒットの物理的損傷のチャンスです。 両方のチャンスと乗用業者は、武器の統計パネルにあります。 あなたが構築する前にそれらを読んでください。"
+        },
+        {
+          "type": "p",
+          "text": "{lang:item.module.criticalStrikeProbability}は100%上に行くことができ、<em>upgrades</em>を超えるあなたのクレットから<c:F8FA2E>yellow</c>に<c:E8833A>orange</c>に<c:E6131E>red</c>に、各層がより硬く当たる。 赤のクレットは、衝撃の点で白の光の簡単な火花を打つ。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "クリティカル率",
+            "結果"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "0 ~ 100%",
+              "<c:F8FA2E>yellow crit ×M</c> 用のロール、それ以外の場合は crit"
+            ],
+            [
+              "100% ~ 200%",
+              "最低でも黄色。100%を超えた分が<c:E8833A>オレンジクリティカル（×2M）</c>の発生率になります"
+            ],
+            [
+              "200% ~ 300%",
+              "最低でもオレンジ。200%を超えた分が<c:E6131E>赤クリティカル（×3M）</c>の発生率になります"
+            ],
+            [
+              "300%以上",
+              "常に赤×3M;<w>anythingが高いことは何も</w>をしません"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "フィールド例",
+          "text": "M = 2.5 と 150% のクレットチャンスで、あなたのヒット半分の取引 ×2.5 と他の半分の ×5. 正確に 100%, 200% と 300% あなたは <em>guaranteed</em> 黄色, オレンジと赤のクレットそれぞれ."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Ordis レコードを点検しました。 オリジンシステムでは、クレットチャンスも超えることができます 100%と、層が黄色からオレンジに赤に数字が焼くように。とき Tenno 赤いクレットを話して、より一層のチアーを語る 3 とそれ以上。その赤い大地がリッハになられば、常に希望する <x>より赤 - 以上 - 以上- -</x> パレットの奥には、何もない。"
+        },
+        {
+          "type": "h",
+          "text": "あなたの Crits を上げる"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ベースクレットのチャンスとマルチプライヤーは、武器が<t>consecrated</t>であったとき、ランダムに転がり、そのパネルを手に入れた。 [[weapons/weapon_panel]]を参照してください。",
+            "<t>mods</t> を crit チャンスまたは crit の乗数属性でインストールします。これらの武器アップグレードカードは、ベース値をパーセンテージで上げます。",
+            "<em>full charge</em>でmelee兵器を振ります。 満員の下、critのチャンスは充満によってスケールダウンされ、従って[[combat/damage|ダメージ倍率]]です、従ってほとんど決してひもを妨げないスパム クリック。",
+            "メリー攻撃をスプリントしても{lang:item.module.dashMeleeCriticalStrikeProbability}も得ます。",
+            "<w>Crits は物理的なpart</w>を後押しするだけ; 要素的な損傷は crit の乗数を無視します。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "メルリークチャンス",
+              "ベースクリットチャンス×チャージ×1+{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeProbability}、スプリント中に{lang:item.module.dashMeleeCriticalStrikeProbability})"
+            ],
+            [
+              "範囲付きクレットチャンス",
+              "ベースクレットチャンス×1+{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}"
+            ],
+            [
+              "メリークマルチプライヤー",
+              "ベースクレットマルチプライヤー×1+{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeMultiplier}×1+メリークラックダメージスタック"
+            ],
+            [
+              "範囲付きクレットマルチプライヤー",
+              "ベースクリットマルチプライヤー×1+{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "状態のDoTsは、身体部分をベースとして使用しているので、クレットヒットはより強いDoTを適用します。",
+            "ノンクリットでは、ヒットは{lang:item.module.baseDamageWhenNotCriticalStrike}を獲得します。ミーリーでは、このボーナスは、あまりにもスケールアップされます。",
+            {
+              "if": "mod:tacz",
+              "text": "TACZ は弾丸1発のダメージを通常分と装甲貫通分の2回に分けます。両方でダメージを与えた場合、 <em>各ロールは、独自のクレット</em>."
+            },
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.enableDamageNumbers",
+                "cfg:kuva_lich.mergeDamageNumbers",
+                "cfg:kuva_lich.mergeDamageWindowMs>0"
+              ],
+              "text": "2回分のダメージは、クリティカル段階の高い方の色で1つにまとめて表示されます（参照： [[combat/damage_numbers]])."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bane",
+      "title": "勢力特効",
+      "icon": "minecraft:zombie_head",
+      "summary": "特定のモブタイプに対するボーナスダメージ",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<hl>Bane</hl> 属性は、「差別」と呼ばれることが多いため、<em>one type</em> の mob のハードルを打つことができます。各ヒットは、ターゲットの型だけを見て、そのタイプの bane 属性のみを使用するので、どの種類のバイン属性をスタックするかを決定する前に、あなたが戦うことを知っています。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "ターゲットタイプ",
+            "使用される属性",
+            "事例紹介"
+          ],
+          "widths": [
+            2,
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "不明 (デフォルト)",
+              "{lang:item.module.bane_of_undefined}",
+              "プレイヤー、クリーパー、エンダーメン、村人、ウィッチ、ラバーガー、鉄のゴルムなど、ほとんどのモブ"
+            ],
+            [
+              "ウンデアド",
+              "{lang:item.module.bane_of_undead}",
+              "ゾンビ、スケルトン、ファントム、枯れ; <hl>Kuvaの敵、{lang:entity.kuvalich.kuva_slave}と{lang:entity.kuvalich.kuva_master}、カウント</hl>"
+            ],
+            [
+              "アーティロポッド",
+              "{lang:item.module.bane_of_arthropod}",
+              "くま、洞窟のくも、銀魚、endermites、蜂"
+            ],
+            [
+              "イルジャー",
+              "{lang:item.module.bane_of_illager}",
+              "ピルガーゼ, ビンディケーター, evokers"
+            ],
+            [
+              "アクアティック",
+              "{lang:item.module.bane_of_illager}",
+              "保護者、イカ、魚、イルカ <w>専用の能力値がないため、邪悪な村人用の能力値を使用します</w>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "「未知」は、レアリティで行うことは何もありません。それは誰も割り当てられていないモブの型です。他のモブのほとんどのモブは、その著者がタイプを設定しない限り、ここにも落ちます。"
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "クバの敵に反対",
+          "text": "Kuvaの敵、{lang:entity.kuvalich.kuva_slave}と{lang:entity.kuvalich.kuva_master}の両方が<t>undead</t>です。それらに対して、Tennoは{lang:item.module.bane_of_undead}を積み重ねます。要素のヒントは最後にあります。"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Bane of Grineerなどの勢力特効MODは、特定の勢力に与えるダメージを増やします。特定の敵に狙いを絞る発想は Ordis の承認。この世界種を形にするこの事実はここにあります。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "formula",
+          "text": "バネのマルチプライヤー = 1 + ターゲットの型のためのバイン属性の合計"
+        },
+        {
+          "type": "list",
+          "items": [
+            "物理的および要素的な部品は多岐に渡ります;スプラッシュは主ターゲットの結果を継承します。",
+            "継続ダメージ、電気、爆発による状態異常ダメージは、勢力特効が乗った物理ダメージを基準に、さらに<em>もう一度勢力特効を掛けます</em>。倍率が2乗されるため、特効+50%ならこれらのダメージは2.25倍になります。",
+            "負のバインはダメージを下げるが、<em>that</em>タイプに対してのみ、他のタイプは影響を受けません。 0で下がるダメージ。",
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "text": "Kuvaの敵に対して、電気の予報がマイナス1.5倍になる([[combat/element_status]]参照)。"
+            },
+            "Kuvaの敵に対して、熱のDoTは解散され、{lang:entity.kuvalich.kuva_master}は<w>fire-immune</w>であるので、熱は鎧を除去する([[combat/element_status]])を参照してください。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elements",
+      "title": "属性と組み合わせ",
+      "icon": "minecraft:blaze_powder",
+      "summary": "13 ダメージタイプ、コンボ、ステータスプロック",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "要素を選択すると、ダメージよりも多く選択されます。 <hl>Elements</hl>は、熱、冷静、電気などの攻撃に追加されたダメージタイプです。 Elemental属性は、すべてのヒットに対して<t>elementalの損傷</t>を追加し、<t>status proc</t>が適用される状態を決定します。"
+        },
+        {
+          "type": "p",
+          "text": "<t>status proc</t> は、{lang:item.module.triggerChance} に基づいて、燃焼、遅く、またはターゲットに毒などのステータス効果を置きます([[combat/element_status]])。 13 要素は、以下のクラスでリストされています。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "レッスン",
+            "属性"
+          ],
+          "widths": [
+            1,
+            5
+          ],
+          "rows": [
+            [
+              "フィクション",
+              "<c:D8DCE2>{lang:kuvaweapon.type.slash}</c>, <c:9AA2AE>{lang:kuvaweapon.type.puncture}</c>, <c:F0F0F0>{lang:kuvaweapon.type.impact}</c>"
+            ],
+            [
+              "ベース",
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>, <c:6FD8F0>{lang:kuvaweapon.type.ice}</c>, <c:8296FF>{lang:kuvaweapon.type.electricity}</c>, <c:6BD96B>{lang:kuvaweapon.type.poison}</c>"
+            ],
+            [
+              "結合される",
+              "<c:A8E86B>{lang:kuvaweapon.type.gas}</c>, <c:F0E060>{lang:kuvaweapon.type.radiation}</c>, <c:7A8CFF>{lang:kuvaweapon.type.magnetic}</c>, <c:C4DB4A>{lang:kuvaweapon.type.corrosion}</c>, <c:FF9B4A>{lang:kuvaweapon.type.explosion}</c>, <c:FF7AB0>{lang:kuvaweapon.type.virus}</c>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "4種類の基本属性は、2つずつ自動的に組み合わさって複合属性になります："
+        },
+        {
+          "type": "table",
+          "header": [
+            "ベースエレメント",
+            "+ ベース要素",
+            "= 結合される"
+          ],
+          "rows": [
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "<c:A8E86B>{lang:kuvaweapon.type.gas}</c>"
+            ],
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+              "<c:F0E060>{lang:kuvaweapon.type.radiation}</c>"
+            ],
+            [
+              "<c:6FD8F0>{lang:kuvaweapon.type.ice}</c>",
+              "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+              "<c:7A8CFF>{lang:kuvaweapon.type.magnetic}</c>"
+            ],
+            [
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+              "<c:C4DB4A>{lang:kuvaweapon.type.corrosion}</c>"
+            ],
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "<c:6FD8F0>{lang:kuvaweapon.type.ice}</c>",
+              "<c:FF9B4A>{lang:kuvaweapon.type.explosion}</c>"
+            ],
+            [
+              "<c:6FD8F0>{lang:kuvaweapon.type.ice}</c>",
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "<c:FF7AB0>{lang:kuvaweapon.type.virus}</c>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "これらのルールは、Ordisに精通しています。 オリジンシステム、熱、冷静、電気、毒素はペアで組み合わせ、結果はMODの順序に依存します。 天野が武器を作ったとき、その注文はしばしば彼らがシャッフルを維持するものです。"
+        },
+        {
+          "type": "h",
+          "text": "コンビネーションオーダー"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "<t>Kuvaの武器</t>、武器は上司がドロップし、その原点を最初に置きます。",
+            "残りの部分は、武器の<t>mod</t>スロットの順序に従い、その属性の順序。",
+            "一度にマージする要素が、その最初のポジションに現れます。",
+            "フロントをバックにすると、各ベース要素は<em>notがまだ組み合わせ</em>で最初の以前のベース要素と結合し、それとペアリングすることができます。",
+            "物理的および既に組み込まれた要素は決して結合しません; パートナーがそのままにとどまらないベース要素。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "フィールド例",
+          "text": "とりあえず {lang:kuvaweapon.type.fire} スロット 1, {lang:kuvaweapon.type.ice} スロット 2 とりあえず {lang:kuvaweapon.type.electricity} スロット 3、先頭の2つが次の属性になります： {lang:kuvaweapon.type.explosion} とりあえず {lang:kuvaweapon.type.electricity} 一人で残っている、与える {lang:kuvaweapon.type.explosion} プラス {lang:kuvaweapon.type.electricity}. のために {lang:kuvaweapon.type.radiation}, 移動 {lang:kuvaweapon.type.electricity} 先輩の {lang:kuvaweapon.type.ice}."
+        },
+        {
+          "type": "h",
+          "text": "状態異常確率"
+        },
+        {
+          "type": "list",
+          "items": [
+            "上記 100%、全数の部品は保証されたprocsのそして残りのロールの倍数です、従って 250% 意味 2 保証されたprocsと 50% 第三のチャンス",
+            "状態異常が発生するたびに、属性をランダムに1つ選びます。 <em>重くされる</em> 各要素の共有で、より大きなシェアが選ばれるのが好きです。",
+            "選択できるものだけを変更します。要素のダメージは、すべての要素属性の普通の合計です。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "よくある間違い",
+          "text": "武器自体にプロキシしたい要素を全て入れ、クバの要素がカウントされます。その要素がない武器は、そのステータスが高まります。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "formula",
+          "text": "ステータスチャンス = 武器ベースステータスチャンス × (1 + {lang:item.module.triggerChance}、プラス {lang:item.module.dashTriggerChance} スプリント時) × (1 + チャンススタック)"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ヒット当たりの最も<t>5</t>プロcsで、500%を過ぎても何も得ません。",
+            "全員がコンビネーションを打たれれば、ティックごとに<t>100</t>回、ティックは1/20秒だけなので、大群衆が一度に当たると、最後のものは見逃すかもしれません。",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "要素属性は、オフハンド([[modules/multi_slot]]参照)のような追加のスロットのみで、含まれている要素の損傷、同じ要素のproc損傷を追加します。それらは<w>not</w>をprocプールに新しい要素を追加します。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "element_status",
+      "title": "状態異常",
+      "icon": "minecraft:fermented_spider_eye",
+      "summary": "各要素がprocs のときに何をするか",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "ガスクラウドとブラストスペアのみ、テンノ、あなたが攻撃する前に、ペットや村員をターゲットから動かします。 ステータスプロックが、ターゲットは、ピックアップされた要素の効果を取得します。 時間が経つにつれて、いくつかの取引の損傷があり、それを軽減します。 正確な損傷の数学は終わりです。"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "t",
+              "1 + {lang:item.module.triggerTime}; どのくらいの長い効果が持続するかを設定します。 その属性t = 1, ので “6t s” は 6 秒を意味します"
+            ],
+            [
+              "盾",
+              "ターゲットの黄色のハート(吸収)、Warframeシールドまたは金色のリンゴからかどうか([[warframe/shield]]参照)。ほとんどのモブはどれも持っていません"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ダメージ要素"
+        },
+        {
+          "type": "table",
+          "header": [
+            "エレメント",
+            "エフェクト",
+            "開催期間"
+          ],
+          "widths": [
+            2,
+            6,
+            3
+          ],
+          "rows": [
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "火に標的を設定し、毎秒火を燃やす。また、武装甲および靭性をステップバイステップで除去する",
+              "焼く〜6t s"
+            ],
+            [
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "毎秒毒ダメージ。標的がシールドを持っている場合は、シールドをスキップし、<em>healthを直接ヒット</em>",
+              "~6t s s"
+            ],
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "cells": [
+                "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+                "瞬間衝撃プラス麻痺(−)99% 移動速度)",
+                "麻痺 0.5t s"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier==0",
+              "cells": [
+                "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+                "プロクは何もしません:損傷なしと麻痺なし",
+                "—"
+              ]
+            },
+            [
+              "<c:D8DCE2>{lang:kuvaweapon.type.slash}</c>",
+              "ダメージ <em>health を直接</em> 秒ごとに、鎧、シールド、i フレームを無視します。",
+              "~6t s s"
+            ],
+            [
+              "<c:A8E86B>{lang:kuvaweapon.type.gas}</c>",
+              "ヒットポイントで3ブロック半径の雲を放置し、各秒にすべてのモブを損傷させます。",
+              "~6t s s"
+            ],
+            [
+              "<c:FF9B4A>{lang:kuvaweapon.type.explosion}</c>",
+              "標的とすべてのモブを3ブロック以内に送る。ブロックダメージなし",
+              "インスタント"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "デバフ要素"
+        },
+        {
+          "type": "table",
+          "header": [
+            "エレメント",
+            "エフェクト",
+            "1st スタック → 最大",
+            "開催期間"
+          ],
+          "widths": [
+            2,
+            5,
+            4,
+            2
+          ],
+          "rows": [
+            [
+              "<c:6FD8F0>{lang:kuvaweapon.type.ice}</c>",
+              "動き、攻撃および飛行速度を遅らせて下さい",
+              "50% → 90% (9つの積み重ね)",
+              "6t s s"
+            ],
+            [
+              "<c:9AA2AE>{lang:kuvaweapon.type.puncture}</c>",
+              "ターゲット<g>dealsは、それが火を発射するメリー、矢印および他の投影剤でダメージ</g>を少なくします。あなたのヒットは影響を受けません",
+              "40%→70%(4スタック)",
+              "6t s s"
+            ],
+            [
+              "<c:F0F0F0>{lang:kuvaweapon.type.impact}</c>",
+              "ターゲットをバックにノックし、少しポップアップします。 より多くのインパクトは遠くに押します",
+              "—",
+              "インスタント"
+            ],
+            [
+              "<c:F0E060>{lang:kuvaweapon.type.radiation}</c>",
+              "ターゲットは、まず、自分の種類の近くのモブを攻撃し、あなたがいるかもしれない他の最も近いモブに行きます",
+              "対自身の種類 ×2 → ×6.5 (10 の積み重ね)",
+              "12t s s"
+            ],
+            [
+              "<c:7A8CFF>{lang:kuvaweapon.type.magnetic}</c>",
+              "ターゲットにシールドが付いておりますが、そのダメージが増加します",
+              "×2 → ×4.25 (10 スタック)",
+              "6t s s"
+            ],
+            [
+              "<c:C4DB4A>{lang:kuvaweapon.type.corrosion}</c>",
+              "ストリップの装甲および靭性",
+              "26% → 80% (10 スタック)",
+              "8t s s"
+            ],
+            [
+              "<c:FF7AB0>{lang:kuvaweapon.type.virus}</c>",
+              "ターゲットの最大の健康をフルスタックすると、ハットダウンされます。Slash DoTがより痛い",
+              "△10スタックで最大50%の健康、スラッシュ×2 → ×4.25",
+              "6t s s"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "同じデバッフルを再びスタックを追加し、その期間をリフレッシュします。",
+            "対象となるのは、各要素の<em>one</em> DoTしか存在せず、新しいprocはそれをリフレッシュするだけです。 DoTsは<w>not</w>スタックをします。",
+            "厳しい戦いでは、<g>apply パンク</g>。モブが運ぶ間、ダメージは40%~70%低下します。",
+            "<b>Gas クラウドとブラスト ヒット 友人 と foe alike</b>. あなたから離れて, ペット, 村人や他のプレイヤーの範囲で、すべては痛む."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "そこで、{lang:kuvaweapon.type.slash}年のプロクはBleedと呼ばれています。創傷は出血を保ち、損傷は鎧と盾を無視します。 {lang:kuvaweapon.type.magnetic}はシールドと{lang:kuvaweapon.type.corrosion}ストリップの鎧、見やすくする労働の結束を対抗します。この世界は同じ考えを保ちます。"
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "ベース",
+              "このヒットの物理的部分(クレットとバインを含む)"
+            ],
+            [
+              "要素値",
+              "はその属性の能力値の合計です。複合属性には元の基本属性2つの合計を用います。武器固有の Kuva 要素のカウントも"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "各ヒット=係数×ベース×エレメント値×バン"
+        },
+        {
+          "type": "table",
+          "header": [
+            "エレメント",
+            "コファレンス",
+            "修飾子"
+          ],
+          "widths": [
+            2,
+            3,
+            6
+          ],
+          "rows": [
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.type.fire}</c>",
+              "0.5",
+              "arthropods ×1.5, undead ×0.5; 火指標的は燃えないダメージを受けません"
+            ],
+            [
+              "<c:6BD96B>{lang:kuvaweapon.type.poison}</c>",
+              "0.5",
+              "illagersの×1.5のArthropodsの×0.5"
+            ],
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "cells": [
+                "<c:8296FF>{lang:kuvaweapon.type.electricity}</c>",
+                "0.5",
+                "undeadのx1.5;保護されたターゲットx0.5"
+              ]
+            },
+            [
+              "<c:D8DCE2>{lang:kuvaweapon.type.slash}</c>",
+              "0.35、<w>no要素value</w>",
+              "ターゲットがウイルスを持っている場合は、×2〜×4.25以上"
+            ],
+            [
+              "<c:A8E86B>{lang:kuvaweapon.type.gas}</c>",
+              "0.5",
+              "arthropods ×1.5; シールドターゲット×0.5"
+            ],
+            [
+              "<c:FF9B4A>{lang:kuvaweapon.type.explosion}</c>",
+              "0.5",
+              "シールド対象×1.5、その他×0.5"
+            ]
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "cfg:kuva_lich.elementFireDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.fire} 支柱ダメージも ×",
+                "{cfg:kuva_lich.elementFireDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementPoisonDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.poison} 支柱ダメージも ×",
+                "{cfg:kuva_lich.elementPoisonDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=1",
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0"
+              ],
+              "cells": [
+                "{lang:kuvaweapon.type.electricity} 支柱ダメージも ×",
+                "{cfg:kuva_lich.elementElectricityDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementSlashDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.slash} 支柱ダメージも ×",
+                "{cfg:kuva_lich.elementSlashDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementGasDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.gas} 支柱ダメージも ×",
+                "{cfg:kuva_lich.elementGasDamageMultiplier|x}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementExplosionDamageMultiplier!=1",
+              "cells": [
+                "{lang:kuvaweapon.type.explosion} 支柱ダメージも ×",
+                "{cfg:kuva_lich.elementExplosionDamageMultiplier|x}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "ドッツパルス秒/秒/秒6t パルス合計 (t )6t は丸みを帯びます)。",
+            "{lang:kuvaweapon.type.fire}: ターゲットは6 sの焼跡; 鎧のストリップは0.5 s(15% → 30% → 40% → 50%)を約深くし、6 t を持続します。",
+            "{lang:kuvaweapon.type.poison}:盾なしでは魔法の損傷です。 シールド付きで、それは健康に直進し、また装甲とiフレームを無視します。",
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "text": "{lang:kuvaweapon.type.electricity}: 唯一のスタックターゲットを打つ. いくつかのパラリンジターゲットが一緒に立っているとき, アークはそれらをリンクすることができます, しかし、それは視覚のみ: それは何も無視し、損傷を乗り越えることはありません."
+            },
+            "{lang:kuvaweapon.type.slash}:そのダメージは、あなたのSlash属性のサイズに依存しません。",
+            "{lang:kuvaweapon.type.gas}: クラウドは、配置された場所にあり、ターゲットを従わない場所を留まっています。 投げたモブに縛られ、死ぬとほとんどのパルスでフェードされます。 新しいプロクは、クラウドを最新のヒットポイントに移動します。",
+            "同じDoTの新しいprocは残りの脈拍を新たにし、脈拍の損傷より高い保ちます。",
+            "積み重ねの増加: {lang:kuvaweapon.type.ice} +5%、{lang:kuvaweapon.type.puncture} +10%、{lang:kuvaweapon.type.radiation} +0.5、{lang:kuvaweapon.type.magnetic} +0.25、{lang:kuvaweapon.type.corrosion} +6%。",
+            "{lang:kuvaweapon.type.radiation}: ビーサークターゲットは24ブロック以内の犠牲者を探します。",
+            "{lang:kuvaweapon.type.impact}: ノックバック強度 = インパクト要素値×3.",
+            "タックターゲットでは、電気とブラストは、バニラヒットの脆弱性によって部分的に食べられることが多いため、数字は小さくても全く出ません。近くのモブはこれに影響されません。",
+            "これらのステータスはポチオン効果ではありませんので、エフェクトリストに表示せず、キルスタック([[combat/kill_stack]]参照)の「デバフ」としてカウントしません。",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "要素値に対するオフハンドカウントなど、追加のスロットの要素属性。"
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "ガス/ブラスト属性トラップ",
+          "text": "属性名で行くべきではありません。 <em>proc</em> のガスダメージは、{lang:kuvaweapon.type.fire} + {lang:kuvaweapon.type.poison} 属性のみカウントし、Blast は {lang:kuvaweapon.type.fire} + {lang:kuvaweapon.type.ice} で、クバ要素が生み出されます。 文字通りガスダメージやブラストダメージを読み取り、ピックチャンスを増加させるという利点は、武器に何もないだけでなく、ガスやブラストのプロクは予報を一切受けません。"
+        }
+      ]
+    },
+    {
+      "id": "kill_stack",
+      "title": "キルスタック",
+      "icon": "minecraft:skeleton_skull",
+      "summary": "一時的なバフスは、ストリークを殺し、それらがどのように崩壊するか",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "キル、テンノ、スタックをゆっくり脱落させずに長すぎて、キルが来るのを防ぎます。 マークされた属性は、<hl>kill stacks</hl>です。 各キルは1つのスタックを追加し、より多くのスタックはより強い効果を意味します。"
+        },
+        {
+          "type": "p",
+          "text": "Stacksは、武器ではなく<em>you</em>に保存されているので、武器のミッドファイトを切り替えることは何も失われません。同じスタック属性と現在のスタックで別の武器に移動しても適用されます。"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "とりあえず <t>連結</t> スタック属性を運ぶ武器(パネルがMODを保持できるもの)、 <t>致命傷</t> ヒットまたは実行をトリガーし、すべてのスタックタイプで武器は増加します 1 タイマーを再起動します。",
+            "新しく殺さないと失う 1 間隔ごとの積み重ね、ある <t>{cfg:kuva_lich.weaponStackDecayTicks|sec}</t> 武器の積み重ねのためおよび <t>{cfg:kuva_lich.warframeStackDecayTicks|sec}</t> とりあえず Warframe 以下にスタックします。",
+            "ログアウトすると、すべてがクリアされます。 死ぬことはしません。"
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "武器スタック",
+            "スタック効果",
+            "マックス"
+          ],
+          "widths": [
+            3,
+            6,
+            1
+          ],
+          "rows": [
+            [
+              "{lang:item.module.killStackBaseDamage}",
+              "melee と範囲別ダメージボーナス + 値 × スタック × <em>ターゲットのデバフ数</em>",
+              "{cfg:kuva_lich.maxStacksBaseDamage}"
+            ],
+            [
+              "{lang:item.module.killStackMultishot}",
+              "{lang:item.module.multishot} + 値 × スタック",
+              "{cfg:kuva_lich.maxStacksMultishot}"
+            ],
+            [
+              "{lang:item.module.killStackMeleeCriticalMultiplier}",
+              "melee crit の乗数 × (1 + 値 × の積み重ね)",
+              "{cfg:kuva_lich.maxStacksMeleeCritMult}"
+            ],
+            [
+              "{lang:item.module.killStackTriggerChance}",
+              "ステータスチャンス × (1 + 値 × スタック)",
+              "{cfg:kuva_lich.maxStacksTriggerChance}"
+            ],
+            [
+              "{lang:item.module.killStackAttackRange}",
+              "{lang:item.module.attackRange} + 値 × スタック",
+              "{cfg:kuva_lich.maxStacksAttackRange}"
+            ],
+            [
+              "{lang:item.module.killStackAttackSpeed}",
+              "{lang:item.module.attackSpeed} + 値 × スタック",
+              "{cfg:kuva_lich.maxStacksAttackSpeed}"
+            ],
+            [
+              "{lang:item.module.killStackBurstingRadius}",
+              "範囲スプラッシュ半径 + 値 × 2 × スタック(ブロック)",
+              "{cfg:kuva_lich.maxStacksBurstingRadius}"
+            ],
+            [
+              "{lang:item.module.killStackFiringRate}",
+              "{lang:item.module.firing_rate} + 値 × スタック; 弓と交差弓のためにダブルド",
+              "{cfg:kuva_lich.maxStacksFiringRate}"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "ベースダメージスタックトラップ",
+          "text": "ボーナスに掛かる倍率は <em>ターゲットのデバフ数</em>. 素晴らしさ、弱さ、弱み、毒および枯れ数、要素のprocsからのステータスが行われる間、含まれている他のmods'のものだけ <w>ない</w>。 ターゲットにどれも、最高の積み重ねは+を与えます0. 最初に、このスタックでカウントする効果を手に入れましょう。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "武器がそのスタック属性を運ぶときにのみスタックタイプがビルドされます。",
+            "武器パネルは、各タイプの現在のスタック([[weapons/weapon_panel]]参照)を示しています。"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "アーカイブによると、亜鉛メッキシリーズなど、その上にオンキルの積み重ねモッドがあります。 キルズは、マルチショットやダメージボーナスをしばらく積み上げます。"
+        },
+        {
+          "type": "h",
+          "text": "ウォーフレームスタック"
+        },
+        {
+          "type": "p",
+          "text": "<t>Warframe mods</t> は、自分でブーストする {item:kuvalich:requiem_warframe_table} にインストールされているモジュールです。健康、シールド、防具、抵抗などの12種類のキルスタック属性を持っています。ルールは同じですが、これらはより簡単に構築されています。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "任意の殺害の打撃 <em>credited に you</em> カウント, 任意の武器から、矢印, 弾丸やスプラッシュ, 禁断またはない.",
+            "武具やシールドの後には、衝突が致命的な損傷で判断されるかどうか。",
+            "要素のDots、電気またはBlastによってキルトはまだカウントしません。",
+            "各属性の効果とキャップについては、[[reference/warframe_attr_killstack]] を参照してください。"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "武器スタックキルチェックは、このヒットの計算されたダメージを尋ねるかどうかを尋ねます, 鎧とシールドの前に, 少なくともターゲットの残りの健康です, そう今、あなたはモブが生き残っている間スタックを獲得します.",
+            "<b>Kills by 要素のDots、電気、ブラストまたはスプラッシュは武器の積み重ねのためにカウントしません。</b>",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "オフハンド([[modules/multi_slot]]参照)など、追加のスロットのスタック属性も、武器やそれらのスロットのいずれかがそれを運ぶ場合、スタックタイプが構築されます。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damage_numbers",
+      "title": "ダメージ数値",
+      "icon": "minecraft:name_tag",
+      "summary": "ダメージ番号の色、アイコン、マージ",
+      "if": "cfg:kuva_lich.enableDamageNumbers",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "ヒットした土地の状況を正確に把握します。ダメージを対処するときは、 <t>連結</t> 武器、つまりMODを装着できるパネル付きの武器で攻撃すると、対象にダメージ数値が表示され、約 1 秒かけてゆっくりと浮かび上がります。数値の色と大きさで、クリティカルの有無と段階が分かります。"
+        },
+        {
+          "type": "table",
+          "header": [
+            "色",
+            "意味する"
+          ],
+          "widths": [
+            1,
+            5
+          ],
+          "rows": [
+            [
+              "<c:FCFBFC>白</c>",
+              "いいえ crit; 要素の損傷も白すぎる、サイズが小さく、要素のアイコンに従って"
+            ],
+            [
+              "<c:55FFFF>アクア</c>",
+              "クリットがなければ、ターゲットはシールド(イエローハート)を持っています"
+            ],
+            [
+              "<c:F8FA2E>黄</c>",
+              "crit ×M (M = クリティカル・マルチプライヤー)"
+            ],
+            [
+              "<c:E8833A>オレンジ</c>",
+              "tier-2 のひも ×2M"
+            ],
+            [
+              "<c:E6131E>レッド</c>",
+              "tier-3 crit×3Mの"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "数字は、 <em>健康は実際に失われた</em>、装甲、抵抗、他のmodsの減少と既に取られた膨脹不能に当たって、そして盾によって吸収される損傷と。あなたの数が含まれている場合 {lang:entity.kuvalich.kuva_master} 低い実行、その体を見てください。六角板が上昇する、または衝撃の点を横断するフラットフラッシュ、つまり、その [[enemies/lich_resistance|抵抗の抵抗]] ダメージをカットします。",
+            "より大きなテキスト:白は最小で、黄色/青、オレンジ、赤は最大です。黄色、オレンジ、赤も濃い輪郭を運ぶ、各ポップは少し大きくなります。",
+            {
+              "if": "cfg:kuva_lich.damageDisplay",
+              "text": "未燃の武器からダメージが白番も表示します。"
+            },
+            {
+              "if": "!cfg:kuva_lich.damageDisplay",
+              "text": "解体されていない兵器からダメージが数え切れない。"
+            },
+            {
+              "if": "!cfg:kuva_lich.mergeDamageNumbers",
+              "text": "ヒットした全ての数字がそれぞれ表示されます。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.mergeDamageNumbers",
+                "cfg:kuva_lich.mergeDamageWindowMs==0"
+              ],
+              "text": "ヒットした全ての数字がそれぞれ表示されます。"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "数字の次のアイコン"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ヒット数のショーの後の要素アイコンは、このヒットした要素をトリガーします。",
+            "シールドアイコンは、シールドに上陸したヒットの部分を意味します。",
+            "要素(ヒート、毒素、電気、スラッシュ、ガス、ブラスト)を損傷させると、一致する要素アイコンで独自の白色番号が浮かび上がっています。",
+            {
+              "if": "mod:tacz",
+              "text": "dagger アイコンは {lang:item.module.true_bullet} から直接健康損失をマークします。, 独自の <c:FF55FF>purple</c> で示します。."
+            },
+            "メイドなど、改ざんした生き物によって、ナンバーマークのダメージが隠される前のリボンアイコン。これらの数字はあなたにも表示されますが、その要素的なダメージ番号はそうではありません。"
+          ]
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.mergeDamageNumbers",
+            "cfg:kuva_lich.mergeDamageWindowMs>0"
+          ],
+          "text": "合併番号"
+        },
+        {
+          "type": "list",
+          "if": [
+            "cfg:kuva_lich.mergeDamageNumbers",
+            "cfg:kuva_lich.mergeDamageWindowMs>0"
+          ],
+          "items": [
+            "同じモブに対するダメージ数値をまとめる時間は <t>{cfg:kuva_lich.mergeDamageWindowMs} ms</t> 一つにマージする。値が上がり、色は最高層とアイコンが結合される。",
+            "元素の損傷は、<em>same要素</em>の数字とのみ結合し、数字に当たることはありません。",
+            {
+              "if": "mod:tacz",
+              "text": "{lang:item.module.true_bullet} の番号は通常、そのショットのヒット数に折り目が付きます。これは、クレットでなければパープルになります。"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ディープインテル"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ヒットが完全にブロックされると、何も表示されません。(侵入性、免疫性、シールドブロック)。",
+            "数字が残っている場合、実際のダメージは影響しません。"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1538 @@
+{
+  "id": "weapons",
+  "order": 40,
+  "title": "Оружие Кувы",
+  "subtitle": "13 Кувинское оружие и их рабочие столбы",
+  "icon": "kuvalich:kuva_shildeg",
+  "entries": [
+    {
+      "id": "kuva_weapons",
+      "title": "Кува Оружие Обзор",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "Откуда они берутся, что у них есть, как они растут",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Каждый из них стоит очередного раунда догадок."
+        },
+        {
+          "type": "p",
+          "text": "Эти 13 <hl>Kuva weapons</hl> происходят только от успешной охоты на босса {lang:entity.kuvalich.kuva_master}.Они представляют собой специальное оружие ближнего боя, Tenno, каждый со своим собственным пассивным, и каждый катит случайный <t>-оружейный уровень</t> и <t>-врожденный элемент</t>."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:kuva_shildeg",
+            "kuvalich:paracesis",
+            "kuvalich:arca_titron",
+            "kuvalich:vitrica",
+            "kuvalich:gram_prime",
+            "kuvalich:sancti_magistar",
+            "kuvalich:prisma_veritux",
+            "kuvalich:pennant",
+            "kuvalich:guandao_prime",
+            "kuvalich:reaper_prime",
+            "kuvalich:destreza_prime",
+            "kuvalich:machete",
+            "kuvalich:caustacyst"
+          ],
+          "caption": "Все 13 из них; см. [[weapons/weapon_list]] для каждого из них"
+        },
+        {
+          "type": "h",
+          "text": "Как получить один"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Закончите {lang:entity.kuvalich.kuva_larvling} и ваш {lang:entity.kuvalich.kuva_master} родится; затем создайте прогресс расшифровки с {lang:entity.kuvalich.kuva_slave} и разблокируйте три карты Реквиема ответа. См. [[requiem/decryption]]",
+            "Поместите три карты в правильном порядке в {item:kuvalich:requiem_gate}; см. [[requiem/requiem_gate]].",
+            "Охотитесь за {lang:entity.kuvalich.kuva_master}. Только полностью правильный заказ на карту считается успехом, и успех роняет оружие Кувы в свои руки вместе с {item:kuvalich:lich_reliquary} и другими наградами.",
+            "Тип оружия, уровень и элемент устанавливаются, когда появляется Ларвлинг: тип, выбранный из 13 при <em>равном коэффициенте</em>, уровень внутри вашего текущего личного диапазона уровней, элемент один из 7. Сбитый Ларвлинг раскрывает их, и как только ваш Лич рождается, [[requiem/lich_archive|Профиль Лича]] показывает их тоже. Диапазон поднимается только после падения; см. [[weapons/weapon_level]]"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<dim>Look up Thralls, дешифрование и Requiem карты в [[start/glossary|Словарь]].</dim>"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Каждая Лиха Системы Происхождения несет одно из этих <x>-красных - те красные -</x> свое собственное оружие, и как только вы победите его, Оператор, оружие ваше, что кажется только справедливым."
+        },
+        {
+          "type": "h",
+          "text": "У каждого есть"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Атака / Скорость / Движение",
+              "Разное на оружие; изменения уровня оружия"
+            ],
+            [
+              "Crit / Crit Damage / Статус",
+              "Фиксированный на оружие; не изменяется с уровнем"
+            ],
+            [
+              "{lang:kuvalich.attr.short.damage}",
+              "Ровно 100% на 95% оружия, в противном случае случайны от 80% до 120%"
+            ],
+            [
+              "Врожденный элемент",
+              "Один из 7 случайных: {lang:kuvaweapon.type.fire}, {lang:kuvaweapon.type.poison}, {lang:kuvaweapon.type.ice}, {lang:kuvaweapon.type.electricity}, {lang:kuvaweapon.type.impact}, {lang:kuvaweapon.type.magnetic}, {lang:kuvaweapon.type.radiation}"
+            ],
+            [
+              "Врожденное повреждение элементов",
+              "Равно уровню оружия в процентах, поэтому уровень 40 дает +40%; см. [[combat/elements]]"
+            ],
+            [
+              "долговечность",
+              "23333; не может быть восстановлена с помощью материалов;"
+            ],
+            [
+              "очаровательность",
+              "50"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Как они становятся сильнее"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "<em>Поднять уровень</em>: чем выше уровень, тем сильнее оружие.Сохранить дубликаты оружия Кувы, так как слияние двух поднимает уровень; см. [[weapons/weapon_level]]",
+            "<em>Установить мод</em>: здесь a <t>Мод</t> Это карта, которую вы вставляете в оружие, чтобы добавить статистику, а не Minecraft Мод. Kuva Оружие приходит <g>предварительно освящен</g> И сразу же см.: [[weapons/weapon_table]]",
+            "<em>Swap the element</em>: fusion может заменить элемент другим оружием; см. [[weapons/requiem_evolve]]"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Другие виды оружия нуждаются в освящении сначала {item:kuvalich:riven_sliver}, а затем могут перезапускать свою базовую панель с помощью {item:kuvalich:forma}.Базовая панель оружия Кувы фиксирована, поэтому <b>не делает ничего</b> с ней."
+        },
+        {
+          "type": "h",
+          "text": "Постройте три рабочих стола по порядку"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_recast}: изготовлен из {item:kuvalich:requiem_gate}. Он обменивает три карты Реквиема или три мода на новый и ломает запасные моди; см. [[weapons/requiem_recast]]",
+            "{item:kuvalich:requiem_evolve}: его рецепт включает Requiem Recast и {item:kuvalich:lich_reliquary}. Он сплавляет оружие, освящает их и переворачивает панели; см. [[weapons/requiem_evolve]]",
+            "{item:kuvalich:requiem_weapon_table}Рецепт включает реквием ForgeЛиховый реликварий и 4 {item:kuvalich:kuva}Устанавливает и удаляет мод; см [[weapons/weapon_table]]"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "p",
+          "text": "{lang:kuvalich.attr.short.damage} ниже 100% считается в квадрате, поэтому 80% на самом деле означает × 0,64; см. [[combat/damage]]."
+        }
+      ]
+    },
+    {
+      "id": "weapon_list",
+      "title": "Список оружия",
+      "icon": "kuvalich:gram_prime",
+      "summary": "Пассивные и статистические данные всех 13",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "13 орудий Кувы бывают двух типов. 7 <t>heavy</t> ударили сильно, качаясь медленно и замедляя вас, пока держали; 6 <t>light</t> ударили мягче, качаясь быстрее и ускоряя вас."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Оружие",
+            "Тип",
+            "Пассивный в одной строке"
+          ],
+          "widths": [
+            3,
+            1,
+            5
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva_shildeg}",
+              "тяжелый",
+              "Бонусное поражение целей 0 броней"
+            ],
+            [
+              "{item:kuvalich:paracesis}",
+              "тяжелый",
+              "Шанс сильного удара; большинство повреждений становится 5-кратной дозой"
+            ],
+            [
+              "{item:kuvalich:arca_titron}",
+              "тяжелый",
+              "Убивает заряд сборки, который дает возможность прыгать криты"
+            ],
+            [
+              "{item:kuvalich:vitrica}",
+              "тяжелый",
+              "Хиты стекают ослабляющий отлад и наносят больше вреда"
+            ],
+            [
+              "{item:kuvalich:gram_prime}",
+              "тяжелый",
+              "Атаки плещутся рядом с существами"
+            ],
+            [
+              "{item:kuvalich:sancti_magistar}",
+              "тяжелый",
+              "Заживление группы при ударе; меньше экологического ущерба при удерживании"
+            ],
+            [
+              "{item:kuvalich:prisma_veritux}",
+              "тяжелый",
+              "Бонусный урон от 0-броневых целей; более длительный охват"
+            ],
+            [
+              "{item:kuvalich:pennant}",
+              "Свет",
+              "Шанс сильного удара; заряженный тир правого клика, который разрушает все вокруг"
+            ],
+            [
+              "{item:kuvalich:guandao_prime}",
+              "Свет",
+              "Хиты повышают скорость атаки и добавляют DoT"
+            ],
+            [
+              "{item:kuvalich:reaper_prime}",
+              "Свет",
+              "Lifesteal on hit; заряженный тире правого клика"
+            ],
+            [
+              "{item:kuvalich:destreza_prime}",
+              "Свет",
+              "Каждый качель наносит дополнительный удар первым"
+            ],
+            [
+              "{item:kuvalich:machete}",
+              "Свет",
+              "Животные и монстры ×1-3"
+            ],
+            [
+              "{item:kuvalich:caustacyst}",
+              "Свет",
+              "Полный вирус с элементом токсина; другие элементы фактически теряют повреждение"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "{item:kuvalich:kuva_shildeg}, {item:kuvalich:arca_titron}, {item:kuvalich:sancti_magistar} и {item:kuvalich:prisma_veritux} также <t>break щиты</t>; удар по поднятому щиту выбивает его, как топор делает."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Выбирая одного",
+          "text": "Для толпы используйте заряженные навыки {item:kuvalich:gram_prime} или {item:kuvalich:pennant}; для целей с высоким уровнем здоровья, {item:kuvalich:guandao_prime} и {item:kuvalich:pennant}. Для поддержания, возьмите {item:kuvalich:sancti_magistar} или {item:kuvalich:reaper_prime}, а для сельского хозяйства, {item:kuvalich:machete}."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Ордис знает имя Прайм на виду. В записях передача с Праймом в своем названии в основном является версией существующего предмета эпохи Орокина, обычно с лучшей статистикой и золотой отделкой."
+        },
+        {
+          "type": "h",
+          "text": "Атака, скорость, движение"
+        },
+        {
+          "type": "p",
+          "text": "В таблице показано, что каждое оружие находится на уровне <t>benchmark</t>, {cfg:kuva_lich.benchmarkLevel} и выше; см. [[weapons/weapon_level]]. Движение - это процент от вашей базовой скорости."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Оружие",
+            "Нападение",
+            "Скорость",
+            "Переместить"
+          ],
+          "widths": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva_shildeg}",
+              "{cfg:kuva_weapon.attackDamageKuvaShildeg}",
+              "{cfg:kuva_weapon.attackSpeedKuvaShildeg}",
+              "{cfg:kuva_weapon.movementSpeedKuvaShildeg|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:paracesis}",
+              "{cfg:kuva_weapon.attackDamageParacesis}",
+              "{cfg:kuva_weapon.attackSpeedParacesis}",
+              "{cfg:kuva_weapon.movementSpeedParacesis|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:arca_titron}",
+              "{cfg:kuva_weapon.attackDamageArcaTitron}",
+              "{cfg:kuva_weapon.attackSpeedArcaTitron}",
+              "{cfg:kuva_weapon.movementSpeedArcaTitron|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:vitrica}",
+              "{cfg:kuva_weapon.attackDamageVitrica}",
+              "{cfg:kuva_weapon.attackSpeedVitrica}",
+              "{cfg:kuva_weapon.movementSpeedVitrica|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:gram_prime}",
+              "{cfg:kuva_weapon.attackDamageGramPrime}",
+              "{cfg:kuva_weapon.attackSpeedGramPrime}",
+              "{cfg:kuva_weapon.movementSpeedGramPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:sancti_magistar}",
+              "{cfg:kuva_weapon.attackDamageSanctiMagistar}",
+              "{cfg:kuva_weapon.attackSpeedSanctiMagistar}",
+              "{cfg:kuva_weapon.movementSpeedSanctiMagistar|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:prisma_veritux}",
+              "{cfg:kuva_weapon.attackDamagePrismaVeritux}",
+              "{cfg:kuva_weapon.attackSpeedPrismaVeritux}",
+              "{cfg:kuva_weapon.movementSpeedPrismaVeritux|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:pennant}",
+              "{cfg:kuva_weapon.attackDamagePennant}",
+              "{cfg:kuva_weapon.attackSpeedPennant}",
+              "{cfg:kuva_weapon.movementSpeedPennant|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:guandao_prime}",
+              "{cfg:kuva_weapon.attackDamageGuandaoPrime}",
+              "{cfg:kuva_weapon.attackSpeedGuandaoPrime}",
+              "{cfg:kuva_weapon.movementSpeedGuandaoPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:reaper_prime}",
+              "{cfg:kuva_weapon.attackDamageReaperPrime}",
+              "{cfg:kuva_weapon.attackSpeedReaperPrime}",
+              "{cfg:kuva_weapon.movementSpeedReaperPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:destreza_prime}",
+              "{cfg:kuva_weapon.attackDamageDestrezaPrime}",
+              "{cfg:kuva_weapon.attackSpeedDestrezaPrime}",
+              "{cfg:kuva_weapon.movementSpeedDestrezaPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:machete}",
+              "{cfg:kuva_weapon.attackDamageMachete}",
+              "{cfg:kuva_weapon.attackSpeedMachete}",
+              "{cfg:kuva_weapon.movementSpeedMachete|mul:10|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:caustacyst}",
+              "{cfg:kuva_weapon.attackDamageCaustacyst}",
+              "{cfg:kuva_weapon.attackSpeedCaustacyst}",
+              "{cfg:kuva_weapon.movementSpeedCaustacyst|sign|pct}"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Критик и статус"
+        },
+        {
+          "type": "p",
+          "text": "Эти три относятся к самому оружию и <em>не меняются с уровнем</em>; [[start/glossary|Моды]] добавляют проценты сверху. Они являются основой оружия, Тенно; каждый бонус, который вы добавляете позже, построен на них."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeProbability}",
+              "Шанс нанести критический удар см. [[combat/crit]]"
+            ],
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeMultiplier}",
+              "Сколько крита умножает физический ущерб"
+            ],
+            [
+              "{lang:kuvalich.attr.short.triggerChance}",
+              "Шанс на попадание, чтобы вызвать элементальный эффект; см. [[combat/element_status]]"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "Оружие",
+            "{lang:kuvalich.attr.short.criticalStrikeProbability}",
+            "{lang:kuvalich.attr.short.criticalStrikeMultiplier}",
+            "{lang:kuvalich.attr.short.triggerChance}"
+          ],
+          "widths": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva_shildeg}",
+              "31%",
+              "2.7×",
+              "27%"
+            ],
+            [
+              "{item:kuvalich:paracesis}",
+              "31%",
+              "2.6×",
+              "22%"
+            ],
+            [
+              "{item:kuvalich:arca_titron}",
+              "24%",
+              "2.0×",
+              "38%"
+            ],
+            [
+              "{item:kuvalich:vitrica}",
+              "23%",
+              "2.3×",
+              "33%"
+            ],
+            [
+              "{item:kuvalich:gram_prime}",
+              "32%",
+              "2.6×",
+              "32%"
+            ],
+            [
+              "{item:kuvalich:sancti_magistar}",
+              "30%",
+              "2.0×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:prisma_veritux}",
+              "30%",
+              "2.0×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:pennant}",
+              "32%",
+              "2.4×",
+              "10%"
+            ],
+            [
+              "{item:kuvalich:guandao_prime}",
+              "32%",
+              "2.4×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:reaper_prime}",
+              "35%",
+              "2.5×",
+              "25%"
+            ],
+            [
+              "{item:kuvalich:destreza_prime}",
+              "32%",
+              "3.0×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:machete}",
+              "10%",
+              "1.5×",
+              "15%"
+            ],
+            [
+              "{item:kuvalich:caustacyst}",
+              "9%",
+              "2.0×",
+              "37%"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Полные пассивные числа для каждого оружия находятся в [[weapons/heavy_weapons]] и [[weapons/light_weapons]]."
+        }
+      ]
+    },
+    {
+      "id": "weapon_level",
+      "title": "Уровень вооружения и кэпы",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "Как уровень формирует силу и как она поднимается",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Насколько сильно оружие Кувы, почти полностью сводится к его <hl>-му уровню оружия</hl>, и у каждого оно есть. Уровень - это число в конце линии «уровень элемента {lang:kuvaweapon.type}» прямо под названием в подсказке."
+        },
+        {
+          "type": "h",
+          "text": "Какой уровень стоит"
+        },
+        {
+          "type": "p",
+          "text": "Уровень <t>benchmark</t> {cfg:kuva_lich.benchmarkLevel} является разделительной линией. Каждый уровень выше него добавляет {cfg:kuva_weapon.attributeMultiplier|pctv} эталонного значения к статистике, такой как повреждение атаки, и каждый уровень ниже отнимает ту же сумму."
+        },
+        {
+          "type": "formula",
+          "text": "Коэффициент уровня L = (уровень оружия − {cfg:kuva_lich.benchmarkLevel}) ÷ 100 × {cfg:kuva_weapon.attributeMultiplier}"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Статус",
+            "Как он масштабируется"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "Повреждение атаки",
+              "×(1+L); {item:kuvalich:guandao_prime} получает только половину, ×(1 + L/2)"
+            ],
+            [
+              "Скорость атаки",
+              "В основном ×(1+L/2); {item:kuvalich:caustacyst}, {item:kuvalich:destreza_prime}, {item:kuvalich:guandao_prime} и {item:kuvalich:prisma_veritux} используют ×(1 + L)"
+            ],
+            [
+              "Движение",
+              "Тяжелое оружие замедляет вас меньше по мере повышения уровня, но никогда не ускоряет вас; легкое оружие ускоряет вас больше, но никогда не замедляет вас."
+            ],
+            [
+              "пассивный",
+              "Большинство множителей, радиусов и длительностей умножаются на (1+L) или его часть; см. [[weapons/heavy_weapons]] и [[weapons/light_weapons]]."
+            ],
+            [
+              "Врожденное повреждение элементов",
+              "равный уровню оружия в процентах, независимо от эталона; см. [[combat/elements]]"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Ниже уровня {cfg:kuva_lich.benchmarkLevel}, L отрицательный, поэтому атака, скорость и пассивность все сбрасывают со счетов, а пассивный, который говорит «повреждение ×1,25» может даже в конечном итоге уменьшить ущерб. Чем ниже уровень, тем хуже он становится. Проверьте уровень, прежде чем выбрать свое основное оружие, Tenno."
+        },
+        {
+          "type": "h",
+          "text": "Цвета уровней"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Цвет",
+            "Уровень оружия"
+          ],
+          "widths": [
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "<c:8A93A3>Gray · слабый</c>",
+              "ниже {cfg:kuva_lich.benchmarkLevel|mul:0.77777|round:1}"
+            ],
+            [
+              "<c:6FD8E8>Cyan · вблизи бенчмарка</c>",
+              "ниже {cfg:kuva_lich.benchmarkLevel}"
+            ],
+            [
+              "<c:C896F0>Purple · на par</c>",
+              "ниже {cfg:kuva_lich.benchmarkLevel|mul:1.22222|round:1}"
+            ],
+            [
+              "<c:FFC861> Золото · сильный</c>",
+              "ниже {cfg:kuva_lich.benchmarkLevel|mul:1.33333|round:1}"
+            ],
+            [
+              "<c:FF6A3D>Оранжево-красный · топ</c>",
+              "что-либо выше"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Ваш диапазон уровней"
+        },
+        {
+          "type": "p",
+          "text": "Оружие, которое вы сбрасываете, имеет свой уровень между вашим личным <t>этажом и потолком</t> в тот момент, когда появляется Ларвлинг, и сбитый Ларвлинг показывает его.Диапазон принадлежит вашему персонажу и переживает смерть; новый персонаж начинается с <t>{cfg:kuva_lich.baseMinimumLevel}-{cfg:kuva_lich.baseMaximumLevel}</t>."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "После успешной охоты на ваш {lang:entity.kuvalich.kuva_master} уровень падения скатился с диапазона <em>current</em>.",
+            "Затем номер от {cfg:kuva_lich.minimumLevelCapIncrease}-{cfg:kuva_lich.maximumLevelCapIncrease} катится и добавляется к потолку пола <em>и</em> сразу; чат сообщает вам новые значения.",
+            "Пол останавливается на {cfg:kuva_lich.minimumLevel}, а потолок на {cfg:kuva_lich.maximumLevel}; после того, как они опущены, они больше не поднимаются."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Итак, ваша первая успешная охота сбрасывает оружие между уровнем <t>{cfg:kuva_lich.baseMinimumLevel}</t> и <t>{cfg:kuva_lich.baseMaximumLevel}</t>. После этого пол и потолок поднимаются на одно и то же число, так что весь диапазон сдвигается вверх; как только один конец ограничен, только другой продолжает расти."
+        },
+        {
+          "type": "p",
+          "text": "Только [[weapons/requiem_evolve|фузия]] берет оружие выше уровня {cfg:kuva_lich.maximumLevel}, до уровня {cfg:kuva_lich.upgradeLimit}."
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "p",
+          "text": "Оружие кувы в инвентаре Creative переворачивает свой уровень с стартового диапазона нового персонажа, а не с вашего текущего личного диапазона."
+        }
+      ]
+    },
+    {
+      "id": "requiem_recast",
+      "title": "Перековка Реквиема",
+      "icon": "kuvalich:requiem_recast",
+      "summary": "3-в-1 сделки; разбить модов в Эндо",
+      "items": [
+        "kuvalich:requiem_recast"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Торговля на этом рабочем столе не имеет подтверждающего шага, так что все три карты исчезли в тот момент, когда третья входит. Подумайте, прежде чем поместить его, Тенно. {item:kuvalich:requiem_recast} является первым из трех рабочих столов, чтобы построить. Он торгует тремя картами Реквиема или тремя [[start/glossary|Моды]] для новой, и разбивает запасные модифицированные на {item:kuvalich:endo}."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Эндо является материалом для модернизации модов; см. [[modules/module_level]]."
+        },
+        {
+          "type": "p",
+          "text": "Он имеет 3 входных слота внизу и 1 выходной слот вверху. Заполните все три или поместите в один мод, и результат появится сам по себе; кнопки нет."
+        },
+        {
+          "type": "h",
+          "text": "Карта 3-в-1"
+        },
+        {
+          "type": "p",
+          "text": "Любой 3 Карты реквиема, включая изношенные, делают 1 новая карта с полной долговечностью, с каждой из 8 Для того, как используются карты, см. [[requiem/requiem_cards]]."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Все три потребляются в тот момент, когда входит третий, и новая карта появляется на выходе."
+        },
+        {
+          "type": "h",
+          "text": "Мод 3-в-1"
+        },
+        {
+          "type": "p",
+          "text": "3 мода делают 1 <t>нераскрытый мод</t>, и три из одной редкости дают эту редкость; щелкните правой кнопкой мыши в вашей главной руке, чтобы раскрыть его. Они также расходуются, как только все три находятся в, и оружие и мода Warframe не могут быть смешаны."
+        },
+        {
+          "type": "list",
+          "items": [
+            "3 мода оружия одного уровня, будь то бронза, серебро или золото",
+            {
+              "if": "cfg:kuva_lich.enableCrossTierRecast",
+              "text": "Моды на бронзовое, серебряное и золотое оружие могут быть смешанными, но Prime и Riven не могут. Выходной ярус катится по соотношению, которое вы вводите, поэтому 2 Gold + 1 Bronze дает золото примерно 2/3 времени и 1/3 бронзы."
+            },
+            {
+              "if": "cfg:kuva_lich.enablePrimeModuleRecast",
+              "text": "3 пистолета {item:kuvalich:item_prime_module}"
+            },
+            {
+              "if": "cfg:kuva_lich.enableRivenModuleRecast",
+              "text": "3 пистолета {item:kuvalich:item_riven_module}"
+            },
+            {
+              "if": "cfg:kuva_lich.enableWarframeModuleRecast",
+              "text": "3 Моды Warframe одного уровня, будь то бронза, серебро или золото; см. [[warframe/warframe_module]]"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableWarframeModuleRecast",
+                "cfg:kuva_lich.enableWarframeCrossTierRecast"
+              ],
+              "text": "Моды Bronze, Silver и Gold Warframe могут быть смешанными, но Prime и Riven не могут; выходной ярус катится по отношению одинаково."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableWarframeModuleRecast",
+                "cfg:kuva_lich.enableWarframePrimeModuleRecast"
+              ],
+              "text": "3 × {item:kuvalich:warframe_prime_module} для варфрейма"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableWarframeModuleRecast",
+                "cfg:kuva_lich.enableWarframeRivenModuleRecast"
+              ],
+              "text": "3 × {item:kuvalich:warframe_riven_module} для варфрейма"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Разбивка модов на эндо"
+        },
+        {
+          "type": "p",
+          "text": "Залезай <em>один</em> оружие или Warframe Мод и выходной слот показывают, сколько {item:kuvalich:endo} Мод потребляется только тогда, когда вы берете Endo Если вы измените свое мнение, верните мод."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Источник",
+            "Endo"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "База редкости",
+              "Бронза 1 · Серебро 2 · Золото 4 · Прайм / Ривен 8"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "Уровень мод",
+                "+1 на полученный уровень; см. [[modules/module_level]]"
+              ]
+            },
+            [
+              "Ривенские циклы",
+              "+1 за цикл; нераскрытые Ривены считаются 0"
+            ],
+            [
+              "Скрытая диспозиция",
+              "Расположение 2 / 3 / 4 / 5 дает +2 / +4 / +8 / +16; см. [[modules/riven_module]]"
+            ],
+            [
+              "Общая сумма",
+              "64"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Выведение <em>any</em> количества Endo из выходного слота считается разрушением мода."
+        },
+        {
+          "type": "h",
+          "text": "ремесло"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_recast"
+        },
+        {
+          "type": "p",
+          "text": "Ремесло использует {item:kuvalich:requiem_gate}, а добыча его обратно берет бриллиантовый кирку."
+        }
+      ]
+    },
+    {
+      "id": "requiem_evolve",
+      "title": "Кузница Реквиема",
+      "icon": "kuvalich:requiem_evolve",
+      "summary": "Пистолетное оружие, освящение, перезарядка панелей",
+      "items": [
+        "kuvalich:requiem_evolve"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "В слиянии левое оружие остается, а среднее исчезло, так что не меняйте их. {item:kuvalich:requiem_evolve} - это основной рабочий стол оружия: слияние двух кувинских орудий, освящение обычного оружия, чтобы они могли принимать моды, и перезапуск панелей с Forma все происходит здесь."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Нажмите правой кнопкой мыши, чтобы открыть его; слот <t>left</t> берет то, над чем вы работаете, и материал <t>middle slot</t>",
+            "При правильной комбинации результат появляется в слоте <t>right</t> сам по себе, без кнопки; только велосипед Riven ждет кнопку <t>Cycle</t> под камерой.",
+            "Уберите результат из правильного слота, и вы закончите"
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "Левый + средний",
+            "Эффект",
+            "Материалы, потраченные"
+          ],
+          "widths": [
+            3,
+            3,
+            2
+          ],
+          "rows": [
+            [
+              "Кува оружие + Кува оружие",
+              "Слияние, которое может поднять уровень и поменять элемент",
+              "Когда вы берете результат"
+            ],
+            [
+              "Неосвященный единичный предмет + {item:kuvalich:riven_sliver}",
+              "Освящение, после которого могут приниматься модификации",
+              "1 Проводится немедленно"
+            ],
+            [
+              "Освященное некувинское оружие + {item:kuvalich:forma}/{item:kuvalich:shadow_forma}",
+              "Перевернуть базовую панель; см. [[weapons/forma]]",
+              "1 Проводится немедленно"
+            ],
+            [
+              "Обнаружен мод Riven + {item:kuvalich:kuva}",
+              "Пересмотр статистики Ривена; см. [[modules/riven_module]]",
+              "<w>При нажатии Цикла один раз на карту</w>"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "Выявлен мод ниже максимального уровня + {item:kuvalich:endo}",
+                "Модернизация; см. [[modules/module_level]]",
+                "Когда вы берете результат"
+              ]
+            },
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.taczGunEnhanceEnable"
+              ],
+              "cells": [
+                "Орудие TACZ + {item:kuvalich:lich_reliquary}",
+                "Постоянно повышает повреждения пистолета; см. [[tacz/tacz_enhance]]",
+                "1 Проводится немедленно"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Велосипед Riven оплачивается при нажатии Cycle, один раз за прокрученную карту, а количество циклов Riven поднимается на одно и то же число. Прикосновение к слоту материала после предварительного просмотра больше не катится. Закройте экран или вынимите оригинал без оснащения, а уже оплаченная Kuva не возвращается."
+        },
+        {
+          "type": "h",
+          "text": "Слияние оружия"
+        },
+        {
+          "type": "formula",
+          "text": "Новый уровень = округление [выше двух уровней × {cfg:kuva_lich.upgradeMultiplier|add:1} ], макс {cfg:kuva_lich.upgradeLimit}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "В результате получается <em>левое оружие</em>, которое сохраняет свой тип оружия, базовую панель и установленные модусы.",
+            "<w>Его элемент заменен на средний пистолет</w>",
+            "Среднее оружие исчезает вместе с каждым модом на нем, поэтому удалите хорошие модификаторы в [[weapons/weapon_table]].",
+            "Два разных оружия Кувы",
+            "Закройте экран, не забирая результат, и оба оружия вернутся"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "Ваше основное оружие всегда идет слева, и чтобы изменить его элемент, поместите оружие, несущее нужный вам элемент в середину. Если вы хотите только более высокий уровень, не имеет значения, где находится верхний уровень, поскольку новый уровень использует более высокий из двух."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Записи корабля описывают Valence Fusion, в котором две копии одного и того же оружия Kuva становятся одной.Выше двух элементных бонусов хранится и повышается на 10%, до 60%, и вы выбираете, какой из двух элементов останется."
+        },
+        {
+          "type": "h",
+          "text": "освящение"
+        },
+        {
+          "type": "p",
+          "text": "Поставьте любой меч <em>single</em>, топор, лук, арбалет или аналогичный предмет слева и {item:kuvalich:riven_sliver} посередине, и предмет мгновенно катит случайную базовую панель; после этого он может принимать моды."
+        },
+        {
+          "type": "p",
+          "text": "Каждый предмет может быть освящен только один раз. Если панель вам не нравится, прокрутите ее с помощью Forma; см. [[weapons/forma]]."
+        },
+        {
+          "type": "h",
+          "text": "ремесло"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_evolve"
+        },
+        {
+          "type": "p",
+          "text": "Нужны {item:kuvalich:requiem_recast} и {item:kuvalich:lich_reliquary}, так что сначала нужна хотя бы одна удачная охота. Это очень трудно, и добыча его обратно берет алмазный кирку."
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "p",
+          "text": "Слияние падает на фракции, поэтому на очень низких уровнях, где уровень × {cfg:kuva_lich.upgradeMultiplier|pct} ниже 1, плавление не добавляет никакого уровня вообще, но все еще меняет элемент."
+        }
+      ]
+    },
+    {
+      "id": "weapon_table",
+      "title": "Оружейный арсенал",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "Установка и удаление модов оружия",
+      "items": [
+        "kuvalich:requiem_weapon_table"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "{item:kuvalich:requiem_weapon_table} устанавливает и удаляет <hl>mods</hl>. Мод - это карта, которую вы размещаете в оружии, чтобы добавить статистику, и каждое оружие имеет 8 слотов."
+        },
+        {
+          "type": "p",
+          "text": "Моды путешествуют с оружием. Они хранятся на нем, поэтому после установки они работают везде, куда бы оно ни шло; в рабочей стойке ничего не хранится."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Нажмите правой кнопкой мыши, чтобы открыть его и поместить оружие <t>consecrated</t> в слот для оружия внизу. Только освященное оружие принимает моды; оружие Kuva приходит предварительно освящено, а другое оружие освящается на [[weapons/requiem_evolve]] первом",
+            "8 слотов модов выше становятся удобными и показывают модификатор уже на оружии.",
+            "Бросьте мод в пустой слот, чтобы установить его и вынуть, чтобы удалить его; <g>ничего не потребляется</g>",
+            "Выньте оружие или закройте экран, и оно вернется в ваш инвентарь с его модами; если ваш инвентарь полон, он упадет у ваших ног."
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "принимать",
+              "Раскрыты моды оружия; Моды Warframe идут к [[warframe/warframe_table]]"
+            ],
+            [
+              "Ривен Модс",
+              "не более 1 на оружие; см. [[modules/riven_module]]"
+            ],
+            [
+              "Дубликаты / конфликты",
+              "Нет двух одинаковых модов, и противоречивые моды не могут быть установлены вместе"
+            ],
+            [
+              "Быстрый + клик",
+              "Моды прыгают в первый слот, который их принимает; освященное оружие прыгает в слот для оружия"
+            ],
+            [
+              "TAB",
+              "Открывает кодекс мод оружия; см. [[modules/module_codex]]"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Моды, названия которых начинаются с «Unveiled», еще не были раскрыты; сначала щелкните правой кнопкой мыши в главной руке, а затем установите его."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Оператор, \"Арсенал\" получил свое название от станции погрузки на корабле \"Тенно\", где модификатор для \"Варфреймов\" и оружия входит и выходит. Ордис сохраняет эту станцию безупречной."
+        },
+        {
+          "type": "p",
+          "text": "Редкость модов и правила укладки находятся в [[modules/module_overview]] году, а ограничения на модификации в [[modules/module_limits]] году."
+        },
+        {
+          "type": "h",
+          "text": "ремесло"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_weapon_table"
+        },
+        {
+          "type": "p",
+          "text": "Для съёмок требуется 4 {item:kuvalich:kuva}, 1 {item:kuvalich:lich_reliquary} и {item:kuvalich:requiem_evolve}, так что сначала нужна одна успешная охота."
+        }
+      ]
+    },
+    {
+      "id": "weapon_panel",
+      "title": "Читая оружейную группу",
+      "icon": "kuvalich:riven_sliver",
+      "summary": "Интерфейсы и то, что показывает каждый ключ",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Научитесь сначала читать панель. Зависите над любым предметом <t>consecrated</t>, таким, который может принимать моды, чтобы увидеть его <hl>weapon panel</hl>, список текущей статистики оружия."
+        },
+        {
+          "type": "p",
+          "text": "Панель оружия Кувы имеет дополнительную верхнюю линию «{lang:kuvaweapon.type} элемент уровня». Название элемента в его цвете элемента и номер уровня использует [[weapons/weapon_level|цвета уровней]]."
+        },
+        {
+          "type": "h",
+          "text": "Моды не устанавливаются"
+        },
+        {
+          "type": "p",
+          "text": "Вы видите только четыре базовых значения, {lang:kuvalich.attr.short.damage}, {lang:kuvalich.attr.short.criticalStrikeProbability}, {lang:kuvalich.attr.short.criticalStrikeMultiplier} и {lang:kuvalich.attr.short.triggerChance}. Для оружия Кувы см. [[weapons/weapon_list]]; другие виды оружия скатывают их при освящении, с коэффициентами в [[weapons/forma]]."
+        },
+        {
+          "type": "h",
+          "text": "С модами"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Группа",
+            "Содержание"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.panel.group.panel}",
+              "Ваша последняя панель с приложенными модами; Crit Chance и Crit Damage показаны как «melee / Ranged»"
+            ],
+            [
+              "{lang:kuvalich.panel.group.stack}",
+              "Стекс, текущий бонус и состояние каждого стопка убийств; см. [[combat/kill_stack]]"
+            ],
+            [
+              "{lang:kuvalich.panel.group.element}",
+              "Доля статуса каждого элемента и общее повреждение элементов; см. [[combat/elements]]"
+            ],
+            [
+              "{lang:kuvalich.panel.group.damage} / {lang:kuvalich.panel.group.gun} / {lang:kuvalich.panel.group.rare}",
+              "Все остальные атрибуты, с атрибутами огнестрельного оружия, скрытыми на оружии ближнего боя по умолчанию; см. [[reference/weapon_attr_damage]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "cells": [
+                "{lang:kuvalich.panel.group.extra}",
+                "Бонусы, которые модифицируют ваше другое снаряжение, дают ваше основное оружие, показанное только для основного оружия; см. [[modules/multi_slot]]"
+              ]
+            },
+            [
+              "{lang:kuvalich.panel.group.modules}",
+              "Установка модов с надписью «installed/8» в заголовке"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Значение <c:6FD8E8>cyan</c> в настоящее время повышается стеками убийств, а значение <c:FF7B7B>red</c> отрицательно."
+        },
+        {
+          "type": "h",
+          "text": "Держи ключ"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Держать",
+            "Что ты видишь"
+          ],
+          "widths": [
+            1,
+            4
+          ],
+          "rows": [
+            [
+              "Ничего",
+              "Вид по умолчанию; значения <em>include</em> ваши текущие стопки убийств"
+            ],
+            [
+              "SHIFT",
+              "Тот же макет, но значения <em>exclude</em> стеков; сравните его с видом по умолчанию, чтобы увидеть, что стек поддерживается."
+            ],
+            {
+              "if": "cfg:modules.attributeTotalCaps",
+              "cells": [
+                "CTRL",
+                "Источники атрибутов, охватывающие то, что добавляет каждый мод, откуда приходят бонусы за передачу и какие атрибуты были отрезаны колпачком; см. [[modules/module_limits]]"
+              ]
+            },
+            {
+              "if": "!cfg:modules.attributeTotalCaps",
+              "cells": [
+                "CTRL",
+                "Источники атрибутов, охватывающие то, что добавляет каждый мод и откуда приходят бонусы за передачу"
+              ]
+            },
+            [
+              "ALT",
+              "Статус в реальном времени: бонус за каждый стек убийств, как сочетаются элементы, как вырабатывается шанс статуса"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Когда удерживается несколько ключей, выигрывает SHIFT, затем CTRL, затем ALT."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "text": "«{lang:item.kuvalich.forma_locked}» в верхней части панели означает, что базовая панель этого оружия заблокирована; см. [[weapons/forma]]."
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "В представлении ALT шанс статуса = база × (1 + модов) × (1 + стеков), ограниченный 500% за удар; выше, что он отмечен «{lang:kuvalich.panel.trigger.capped}»",
+            "Положение панели, ширина, плотность и какие группы отображаются, могут быть изменены в настройках вашего клиента и влияют только на вас."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forma",
+      "title": "Forma",
+      "icon": "kuvalich:forma",
+      "summary": "Перезагрузить базовую панель некувинского оружия",
+      "items": [
+        "kuvalich:forma",
+        "kuvalich:shadow_forma"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Новая панель оказывается чистой случайностью, даже за пределами моей досягаемости, а плохой рулон означает, что нужно потратить еще одну Форма и попробовать снова. {item:kuvalich:forma} <hl>переворачивает базовую панель</hl>, переворачивая повреждение базы оружия, шанс крита, повреждение крита и шанс статуса. Она работает только на <t>освященном некувинском оружии</t>; освящение покрыто в [[weapons/requiem_evolve]]."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:forma",
+            "kuvalich:shadow_forma"
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Откройте {item:kuvalich:requiem_evolve}",
+            "Положите оружие в левый слот, по одному за раз, и {item:kuvalich:forma} в середине.",
+            "Одна Форма расходуется немедленно, и перекачанное оружие появляется справа, его установленные моди не тронуты.",
+            "Если вам это не нравится, положите его обратно налево и переверните снова"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Форма происходит из Системы Происхождения, где она меняет полярность слота мода на оружии.Цена — это ранг оружия, который падает до нуля, поэтому оружие должно быть выровнено снова."
+        },
+        {
+          "type": "h",
+          "text": "Как сворачивается новая панель"
+        },
+        {
+          "type": "p",
+          "text": "Освящение катит свою панель одинаково. Почти каждый рулон нормальный; Джекпот и Дад примерно по 1 на 1000 каждый."
+        },
+        {
+          "type": "table",
+          "header": [
+            "",
+            "<c:FFC861>Jackpot</c> 0,1%",
+            "<c:8A93A3>Dud</c> ~0,1%",
+            "Нормальный отдых"
+          ],
+          "widths": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.attr.short.damage}",
+              "150%–200%",
+              "50%–80%",
+              "80%–120%"
+            ],
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeProbability}",
+              "40%–60%",
+              "5%–10%",
+              "10%–25%"
+            ],
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeMultiplier}",
+              "3.0–4.0×",
+              "1.2–1.5×",
+              "1.8–2.5×"
+            ],
+            [
+              "{lang:kuvalich.attr.short.triggerChance}",
+              "30%–40%",
+              "5%–10%",
+              "5%–20%"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "В норме повреждение основания имеет 60% Шанс быть точно 100%И кричит шанс на 30% Шанс стать 25%–40% Вместо этого результат снова корректируется тем, насколько высок шанс критики; см. Глубокую информацию в конце."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Базовый ущерб ниже 100% считается квадратным, поэтому панель 80% действительно имеет дело с 64%, а 50% Dud только 25%; см. [[combat/damage]]."
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "text": "Замок панели"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "text": "Каждый ролл с нормальной Форма имеет шанс {cfg:kuva_lich.formaLockChance|pctv} на <b>постоянно блокировать</b> оружие. Запертое оружие показывает «{lang:item.kuvalich.forma_locked}» в верхней части своей панели, и нормальная Форма больше не может касаться его."
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:shadow_forma}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Используется точно так же, как Forma",
+            {
+              "if": [
+                "cfg:kuva_lich.formaLockEnabled",
+                "cfg:kuva_lich.formaLockChance>0"
+              ],
+              "text": "<em>Игнорирует замок</em> и удаляет его после перезапуска; он никогда не переворачивает сам шанс замка"
+            },
+            "Ни рецепта, ни капель; он существует только в творческом инвентаре"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "ремесло"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:forma"
+        },
+        {
+          "type": "p",
+          "text": "Ремесла 3 за один раз; стекает до 16."
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "table",
+          "header": [
+            "В пределах нормы",
+            "Дополнительная корректировка"
+          ],
+          "widths": [
+            1,
+            4
+          ],
+          "rows": [
+            [
+              "Крит ≥30%",
+              "Повреждение крита становится 2,5-3,0 ×, а повреждение основания падает до 80%-90%; выше 30% крита также существует 60% вероятность того, что статус падает до 1%-5%."
+            ],
+            [
+              "Крит ≤15%",
+              "60% вероятность повреждения крита 2,5–3,0× с повреждением основания 110%–120%; около 4% вероятность повреждения крита 3.0–3,5× с повреждением основы 70%–80%"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heavy_weapons",
+      "title": "Тяжелое оружие в деталях",
+      "icon": "kuvalich:arca_titron",
+      "summary": "Пассивы и номера 7 тяжелых вооружений",
+      "items": [
+        "kuvalich:kuva_shildeg",
+        "kuvalich:paracesis",
+        "kuvalich:arca_titron",
+        "kuvalich:vitrica",
+        "kuvalich:gram_prime",
+        "kuvalich:sancti_magistar",
+        "kuvalich:prisma_veritux"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Сначала узнайте нотацию ниже, Тенно. Все 7 пассивов тяжелого оружия написаны с ней."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Полный заряд",
+              "Скачайте только после того, как полоса охлаждения атаки заполнена. Если не указано иное, пассивным игрокам нужна полностью заряженная атака."
+            ],
+            [
+              "L",
+              "Коэффициент уровня, положительный выше контрольного уровня и отрицательный ниже; см. [[weapons/weapon_level]]"
+            ],
+            [
+              "×(1+L",
+              "Масштабы полностью с уровнем"
+            ],
+            [
+              "×(1+L//2)",
+              "Получает только половину уровня масштабирования"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:kuva_shildeg}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Против целей с броней <t>0</t>, повреждение ×1,25×(1+L); единая точка брони отменяет бонус",
+            "Разбивает щиты"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:paracesis}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "31% шанс на этот хит, чтобы справиться с × 2.6",
+            "× 2 Больше вреда игрокам",
+            "Только <w>30%</w> поврежденных земель немедленно; остальные 70% умножаются на (1+L) и становятся 5-с ДОТ."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:arca_titron}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Каждое убийство, удерживая его, добавляет 1 заряд, до 10, длительностью 20×(1+L) с; каждое убийство освежает таймер, и убийства не требуют полного заряда.",
+            "Зарядка только усиливает ваниль <em>jump crits</em>, с множителем крита × (1 + стеков × 5% × (1 + L)). На базовом уровне 10 стеков превращают 1,5 в 2,25",
+            "Это отдельно от Crit Chance на панели; наземные атаки ничего не получают от заряда.",
+            "Разбивает щиты"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:vitrica}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Каждый удар стекает отладку на цель, до 8 стеков, продолжительностью 10×(1+L) с и обновляется на каждом ударе.",
+            "Каждый стек дает цели <g>-7,5%</g> повреждения атаки, скорость атаки, броню, прочность брони и скорость движения, для -60% при 8 стеках.",
+            "Этот хит имеет дело с ×1.25×(1+L/2). Отказ применяется до того, как ущерб будет урегулирован, поэтому даже первые преимущества удара"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:gram_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Атаки при ≥75% заряда выплескивают других существ в пределах примерно 4×(1+L/6) блоков цели.",
+            "Каждый из них получает ваш ущерб от атаки × 66% × заряд, считая бонусы за очарование типа Шарпнесса.",
+            "Всплеск считается вашей атакой ближнего боя и проходит через панель оружия, как обычно, поэтому модифицированные элементы и элементы все применяются.",
+            "<b>Всплеск не выбирает сторону</b>. Животные и жители деревни, стоящие рядом, тоже попадают под удар, как и другие игроки, когда разрешен PvP."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:sancti_magistar}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "После удара вылечиваете <em>вас и каждого другого игрока в пределах 15 блоков</em> по 2,5 с, каждый для общего повреждения этого удара × 5% × (1 + 2L)",
+            "<w>На очень низкоуровневом оружии, как только L падает до −0,5 или ниже</w>, 1 + 2L ≤ 0, и никто не исцеляется вообще",
+            "При удержании <t>повреждение без источника</t> уменьшается на 50% × (1 + L / 2): падение, сжигание, лава, утопление, удушье, яд и увлажнение и так далее.",
+            "Разбивает щиты"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:prisma_veritux}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Против целей с 0 броней, повреждение ×1.25×(1+L)",
+            "При удержании блок-достижение и атака достигают каждого блока +1×(1+L/2)",
+            "Скорость атаки и масштабы движения полностью с уровнем, в то время как другие тяжелые вооружения получают только половину.",
+            "Разбивает щиты"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "{item:kuvalich:paracesis} DoT начинается после 0,25 с и тикает каждый игровой клещ, прямо от здоровья цели.",
+            "Скачок крита для {item:kuvalich:arca_titron} означает качание при падении, более 90% заряда, а не спринт.",
+            "{item:kuvalich:vitrica} поражает сделки × 0,75 только тогда, когда цель не имеет ни одного отрыва."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light_weapons",
+      "title": "Легкое оружие в деталях",
+      "icon": "kuvalich:pennant",
+      "summary": "Пассивы и номера 6 легких вооружений",
+      "items": [
+        "kuvalich:pennant",
+        "kuvalich:guandao_prime",
+        "kuvalich:reaper_prime",
+        "kuvalich:destreza_prime",
+        "kuvalich:machete",
+        "kuvalich:caustacyst"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "6 легких пассивных орудий используют ту же нотацию L, ×(1+L) и остальные, объясненные в [[weapons/heavy_weapons]].Если не указано иное, пассивным требуется <em>-заряженная атака</em>, поэтому пусть полоса охлаждения атаки заполнится перед качанием."
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:pennant}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "32% шансов на этот хит, чтобы справиться с × 2.4",
+            "<hl>Заряженный правый клик</hl>: удерживайте правый клик в течение по крайней мере 1 с, затем отпустите на тире, где вы ищете; более быстрое движение означает более длинный тире",
+            "При освобождении каждое существо в пределах 12×(1+L/4) блоков мгновенно получает удар магического повреждения, который игнорирует броню, основываясь на <em>20% его текущего состояния здоровья</em>.",
+            "Этот удар считается как ваша атака, проходит через панель оружия, как обычно, и может также перевернуть 32% тяжелого удара выше, поэтому он обычно заканчивается выше 20%.",
+            "Все, что попадает, продолжает терять здоровье в течение 5 с, основываясь на его <em>пропущенном здоровье</em>, становясь тяжелее, когда он идет.",
+            "10 Остынь <b>Поражает друзей и врагов одинаково</b> и только избавляет вас; другие игроки получают повреждения только тогда, когда PvP разрешен."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:guandao_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "При ударе скорость атаки +11%, становясь +16%, если вы ударите снова, пока он длится; длится 5×(1+L) s",
+            "Он также применяет дозу 20 клещей в течение 5 с сразу от здоровья цели, в общей сложности (ущерб от этого удара + 2,5% от максимального здоровья цели) × (1 + L)",
+            "Ущерб от атаки получает только половина масштабирования уровня (1+L/2); скорость атаки и движение получают все это (1+L)"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:reaper_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Жизненная кража при ударе, заживление повреждений этого удара ×10% × (1+L)",
+            "Ущерб, используемый здесь, представляет собой значение <em>до</em>, на которое наносится панель оружия и моды, поэтому укладка модов повреждений не поднимает заживление.",
+            "<hl>Right-click dash</hl>: удерживайте правый клик по крайней мере 0,25 с и отпустите на тире, где вы смотрите. Чем дольше вы держите, тем сильнее тире, от 0,5× до 1,5× при полной 1 с",
+            "Расстояние также масштабируется с вашей скоростью движения и (1 + L/3). Охлаждение составляет 1,5-4,5 с, дольше для более сильных тире, и сама тире не наносит ущерба."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:destreza_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Каждая атака при ≥66% заряда сначала наносит дополнительный удар, каждый раз без единого шанса.",
+            "Дополнительный удар = ваш урон от атаки × 33,3% × заряд, считая бонусы за очарование типа Шарпнесса; он также проходит через панель оружия, как обычно.",
+            "Скорость атаки и масштаб движения полностью с уровнем"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:machete}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Убивая <t>животное или монстра</t>, удерживая его, умножает каждую капельную стопку на случайный ×1, ×2 или ×3; полный заряд не требуется.",
+            "Броня, мечи, кирки, топоры, лопаты и мотыги не умножаются",
+            "Специальные капли {lang:entity.kuvalich.kuva_slave} и {lang:entity.kuvalich.kuva_master}, такие как Kuva, Riven Slivers и mods, нерестятся отдельно и никогда не умножаются."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:caustacyst}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "При врожденном элементе {lang:kuvaweapon.type.poison} удары наносят целых 10 стеков {lang:kuvaweapon.type.virus}, максимальное здоровье <g>-50%</g>, для 7,5×(1+L) с; повреждение не изменяется",
+            "С любым другим элементом этот хит имеет дело с <b>×0,75×(1+L)</b> и применяется только 1 Вирусный стек.",
+            "Скорость атаки и масштаб движения полностью с уровнем",
+            "Чтобы переключиться на Toxin, поместите оружие Toxin Kuva в средний слот слияния ([[weapons/requiem_evolve]]); для вирусных эффектов см. [[combat/element_status]]."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Последующее повреждение {item:kuvalich:pennant} клеится каждые 0,25 с, каждый клещ сначала около 0,46% отсутствующего здоровья и до 2,1% позже, × (1 + L)",
+            "После дополнительного попадания {item:kuvalich:destreza_prime} окно иммунитета цели укорочено, так что ваша нормальная атака все еще соединяется.",
+            "{item:kuvalich:machete} не умножает <b>на</b> капли от Слимов, Магматических кубов, Гастов, Призраков, Шулькеров, Кальмаров, Деревенских и Железных Големов, которые не считаются ни животными, ни монстрами в игровом коде.",
+            "{item:kuvalich:machete} также пропускает боссов, которые не могут изменить размеры, таких как Уизер и Эндер Дракон."
+          ]
+        }
+      ]
+    }
+  ]
+}

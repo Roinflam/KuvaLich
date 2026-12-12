@@ -1,0 +1,1538 @@
+{
+  "id": "weapons",
+  "order": 40,
+  "title": "쿠바 무기",
+  "subtitle": "13 쿠바 무기와 그들의 workbenches",
+  "icon": "kuvalich:kuva_shildeg",
+  "entries": [
+    {
+      "id": "kuva_weapons",
+      "title": "Kuva 무기 개요",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "그들은 어디에서 왔는지, 그들은 어떻게 성장했는지",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "이들의 각각은 또 다른 한 라운드의 추측이 있습니다."
+        },
+        {
+          "type": "p",
+          "text": "이 13 <hl>Kuva 무기</hl>는 {lang:entity.kuvalich.kuva_master} 보스에 성공적인 사냥에서만 옵니다. 그들은 특별한 melee 무기, Tenno, 그것의 자신의 수동적인 각각이고, 각 무작위 <t>weapon level</t> 및 <t>innate element</t>를 구릅니다."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:kuva_shildeg",
+            "kuvalich:paracesis",
+            "kuvalich:arca_titron",
+            "kuvalich:vitrica",
+            "kuvalich:gram_prime",
+            "kuvalich:sancti_magistar",
+            "kuvalich:prisma_veritux",
+            "kuvalich:pennant",
+            "kuvalich:guandao_prime",
+            "kuvalich:reaper_prime",
+            "kuvalich:destreza_prime",
+            "kuvalich:machete",
+            "kuvalich:caustacyst"
+          ],
+          "caption": "그들 중 모든 13; 각각 [[weapons/weapon_list]]을 참조하십시오"
+        },
+        {
+          "type": "h",
+          "text": "어떻게 하나요"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{lang:entity.kuvalich.kuva_larvling} 및 {lang:entity.kuvalich.kuva_master}가 탄생했습니다. 그런 다음 {lang:entity.kuvalich.kuva_slave} 년대에서 해독 진행 상황을 구축하고 답변의 세 가지 Requiem 카드를 잠금 해제하십시오. [[requiem/decryption]]보기",
+            "카드 세 장을 올바른 순서로 다음 위치에 넣으세요: {item:kuvalich:requiem_gate}; 참조 [[requiem/requiem_gate]]",
+            "{lang:entity.kuvalich.kuva_master}을 사냥하십시오. 완전히 올바른 카드 주문 만 성공으로 계산되며 성공은 {item:kuvalich:lich_reliquary} 및 기타 보상과 함께 Kuva 무기를 떨어 뜨립니다.",
+            "무기 유형, 레벨 및 요소는 래브링이 나타납니다 때 모든 정착됩니다. 유형은 13에서 <em>equal Chances</em>, 당신의 현재 개인 수준 범위 내에서 레벨, 7의 요소 중 하나를 보여줍니다. downed Larvling은 그들을 밝혀졌으며 Lich가 [[requiem/lich_archive|리치 프로필]]이 보여줍니다. 범위는 드롭 후 상승합니다. [[weapons/weapon_level]]보기"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<dim>Thock up Thralls, 암호 해독 및 Requiem 카드 [[start/glossary|용어집]].</dim>"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "원산지 시스템의 각 Lich는 <x>red-- 그 RED--</x> 그 무기를 소유하고, 일단 당신이 그것을 물리 치고, 연산자, 무기는 당신의 것, 이는 단지 공정 보인다. 각 하나는 또한 여분의 원치 않는 보너스와 함께 제공됩니다."
+        },
+        {
+          "type": "h",
+          "text": "모든 것"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "공격/속도/운동",
+              "무기 당 다른; 무기 수준으로 변화"
+            ],
+            [
+              "Crit / Crit 손상 / 상태",
+              "무기 당 조정; 수평으로 변화하지 않습니다"
+            ],
+            [
+              "{lang:kuvalich.attr.short.damage}",
+              "무기의 95 %에 정확히 100 %, 그렇지 않으면 80 %와 120% 사이에 무작위"
+            ],
+            [
+              "Innate 요소",
+              "무작위로 7 중 하나: {lang:kuvaweapon.type.fire}, {lang:kuvaweapon.type.poison}, {lang:kuvaweapon.type.ice}, {lang:kuvaweapon.type.electricity}, {lang:kuvaweapon.type.impact}, {lang:kuvaweapon.type.magnetic}, {lang:kuvaweapon.type.radiation}"
+            ],
+            [
+              "Innate 요소 손상",
+              "비율로 무기 수준에 동등한, 그래서 수준 40은 +40%를 줍니다; [[combat/elements]]를 보십시오"
+            ],
+            [
+              "제품정보",
+              "23333; 물자로 고쳐질 수 없습니다"
+            ],
+            [
+              "사용 방법",
+              "50"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "그들은 더 강한 것을 얻는 방법"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "<em>레벨</em> : 더 높은 레벨, 더 강한 무기. 두 가지를 혼란 스럽기 때문에 복제 된 쿠바 무기를 유지; [[weapons/weapon_level]]을 참조하십시오",
+            "<em>Install mods</em>: 여기 <t>mod</t>는 플레이어가 Minecraft mod. Kuva 무기가 <g>pre-consecrated</g>을 와서 바로 모드를 가져옵니다. [[weapons/weapon_table]]을 참조하십시오.",
+            "<em>Swap 요소</em> : 퓨전은 다른 무기의 요소를 대체 할 수 있습니다. [[weapons/requiem_evolve]]을 참조하십시오."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "다른 무기는 {item:kuvalich:riven_sliver} 첫 번째로 혼란 스럽고 {item:kuvalich:forma}와베이스 패널을 재개 할 수 있습니다. Kuva 무기의 기본 패널은 고정되어 있으므로 <b>neither는</b>이됩니다."
+        },
+        {
+          "type": "h",
+          "text": "작업대 세 개를 순서대로 제작하기"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_recast}: 공예품 {item:kuvalich:requiem_gate}. 레퀴엠 카드 세 장이나 모드 세 개를 새것 하나로 교환하고 남는 모드를 분해할 수 있습니다. 참고: [[weapons/requiem_recast]]",
+            "{item:kuvalich:requiem_evolve}: 그것의 조리법은 Requiem Recast와 {item:kuvalich:lich_reliquary}를 포함합니다. 그것은 무기를 융합하고, 그(것)들을 혼란시키고 위원회를 재회합니다; [[weapons/requiem_evolve]]를 보십시오",
+            "{item:kuvalich:requiem_weapon_table}: 그것의 조리법은 Requiem Forge, Lich Reliquary 및 4 {item:kuvalich:kuva}를 포함합니다. 그것은 형태를 설치하고 제거합니다; [[weapons/weapon_table]]를 보십시오"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "p",
+          "text": "{lang:kuvalich.attr.short.damage} 아래 100 %는 사각형을 계산하므로 80 %는 실제로 × 0.64을 의미합니다. [[combat/damage]]을 참조하십시오."
+        }
+      ]
+    },
+    {
+      "id": "weapon_list",
+      "title": "무기 목록",
+      "icon": "kuvalich:gram_prime",
+      "summary": "모든 13의 수동 및 통계",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "13 쿠바 무기는 두 가지 유형에 왔습니다. 7 <t>heavy</t>는 열심히 히트하고, 천천히 그리고 천천히 당신을 열었습니다. 6 <t>light</t>는 더 부드러운 타격을 입습니다. 스윙 빠르고 속도를 높입니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "무기",
+            "제품정보",
+            "지속 효과 요약"
+          ],
+          "widths": [
+            3,
+            1,
+            5
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva_shildeg}",
+              "뚱 베어",
+              "대상에 대한 보너스 손상 0 갑옷"
+            ],
+            [
+              "{item:kuvalich:paracesis}",
+              "뚱 베어",
+              "무거운 타격의 기회; 대부분의 손상은 5 s DoT가됩니다"
+            ],
+            [
+              "{item:kuvalich:arca_titron}",
+              "뚱 베어",
+              "Kills build 책임 그 권한을 점프 crits"
+            ],
+            [
+              "{item:kuvalich:vitrica}",
+              "뚱 베어",
+              "Hits stack a 약화 debuff 과 거래 더 많은 손상"
+            ],
+            [
+              "{item:kuvalich:gram_prime}",
+              "뚱 베어",
+              "주변 생물을 훔치는"
+            ],
+            [
+              "{item:kuvalich:sancti_magistar}",
+              "뚱 베어",
+              "그룹은 타격에 치유; 열한 동안 덜 환경 손상"
+            ],
+            [
+              "{item:kuvalich:prisma_veritux}",
+              "뚱 베어",
+              "0-armor 대상에 대한 보너스 손상; 더 긴 도달"
+            ],
+            [
+              "{item:kuvalich:pennant}",
+              "의 의 은",
+              "무거운 타격의 기회; 모든 것을 wrecks 오른쪽 클릭 돌진 청구"
+            ],
+            [
+              "{item:kuvalich:guandao_prime}",
+              "의 의 은",
+              "공격 속도를 올리고 DoT를 추가하십시오"
+            ],
+            [
+              "{item:kuvalich:reaper_prime}",
+              "의 의 은",
+              "hit에 Lifesteal; 오른쪽 클릭 돌진 충전"
+            ],
+            [
+              "{item:kuvalich:destreza_prime}",
+              "의 의 은",
+              "모든 스윙은 여분의 히트를 먼저 착륙합니다"
+            ],
+            [
+              "{item:kuvalich:machete}",
+              "의 의 은",
+              "동물과 몬스터 방울 ×1–3"
+            ],
+            [
+              "{item:kuvalich:caustacyst}",
+              "의 의 은",
+              "Toxin 성분을 가진 가득 차있는 바이러스; 다른 성분은 실제로 손상을 잃습니다"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "{item:kuvalich:kuva_shildeg}, {item:kuvalich:arca_titron}, {item:kuvalich:sancti_magistar} 및 {item:kuvalich:prisma_veritux} 또한 <t>break shields</t>; 제기 방패가 밖으로 녹아, axe가하는 방법."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "한 번에 한 번",
+          "text": "단일 무기가 전혀 없습니다. 군중을 위해 {item:kuvalich:gram_prime} 또는 {item:kuvalich:pennant}의 충전 기술이 사용하십시오. 높 건강 대상, {item:kuvalich:guandao_prime} 및 {item:kuvalich:pennant}의 경우. 지속 가능한 경우 {item:kuvalich:sancti_magistar} 또는 {item:kuvalich:reaper_prime} 및 농업용, {item:kuvalich:machete}를 사용하십시오."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Ordis는 시력에 주요한 이름을 알고 있습니다. 레코드에서, 그것의 이름에 있는 주요한 장비는 주로 기존하는 품목의 Orokin-era 버전, 더 나은 통계 및 금 손질과 더불어 보통 입니다."
+        },
+        {
+          "type": "h",
+          "text": "공격, 속도, 운동"
+        },
+        {
+          "type": "p",
+          "text": "테이블은 정확히 <t>benchmark 레벨</t>, 레벨 {cfg:kuva_lich.benchmarkLevel}, 그리고 더 높은 수준에서 각 무기를 보여줍니다. [[weapons/weapon_level]]를 참조하십시오. 운동은 기본 속도의 비율입니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "무기",
+            "공격",
+            "의 의 은",
+            "이동"
+          ],
+          "widths": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva_shildeg}",
+              "{cfg:kuva_weapon.attackDamageKuvaShildeg}",
+              "{cfg:kuva_weapon.attackSpeedKuvaShildeg}",
+              "{cfg:kuva_weapon.movementSpeedKuvaShildeg|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:paracesis}",
+              "{cfg:kuva_weapon.attackDamageParacesis}",
+              "{cfg:kuva_weapon.attackSpeedParacesis}",
+              "{cfg:kuva_weapon.movementSpeedParacesis|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:arca_titron}",
+              "{cfg:kuva_weapon.attackDamageArcaTitron}",
+              "{cfg:kuva_weapon.attackSpeedArcaTitron}",
+              "{cfg:kuva_weapon.movementSpeedArcaTitron|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:vitrica}",
+              "{cfg:kuva_weapon.attackDamageVitrica}",
+              "{cfg:kuva_weapon.attackSpeedVitrica}",
+              "{cfg:kuva_weapon.movementSpeedVitrica|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:gram_prime}",
+              "{cfg:kuva_weapon.attackDamageGramPrime}",
+              "{cfg:kuva_weapon.attackSpeedGramPrime}",
+              "{cfg:kuva_weapon.movementSpeedGramPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:sancti_magistar}",
+              "{cfg:kuva_weapon.attackDamageSanctiMagistar}",
+              "{cfg:kuva_weapon.attackSpeedSanctiMagistar}",
+              "{cfg:kuva_weapon.movementSpeedSanctiMagistar|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:prisma_veritux}",
+              "{cfg:kuva_weapon.attackDamagePrismaVeritux}",
+              "{cfg:kuva_weapon.attackSpeedPrismaVeritux}",
+              "{cfg:kuva_weapon.movementSpeedPrismaVeritux|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:pennant}",
+              "{cfg:kuva_weapon.attackDamagePennant}",
+              "{cfg:kuva_weapon.attackSpeedPennant}",
+              "{cfg:kuva_weapon.movementSpeedPennant|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:guandao_prime}",
+              "{cfg:kuva_weapon.attackDamageGuandaoPrime}",
+              "{cfg:kuva_weapon.attackSpeedGuandaoPrime}",
+              "{cfg:kuva_weapon.movementSpeedGuandaoPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:reaper_prime}",
+              "{cfg:kuva_weapon.attackDamageReaperPrime}",
+              "{cfg:kuva_weapon.attackSpeedReaperPrime}",
+              "{cfg:kuva_weapon.movementSpeedReaperPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:destreza_prime}",
+              "{cfg:kuva_weapon.attackDamageDestrezaPrime}",
+              "{cfg:kuva_weapon.attackSpeedDestrezaPrime}",
+              "{cfg:kuva_weapon.movementSpeedDestrezaPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:machete}",
+              "{cfg:kuva_weapon.attackDamageMachete}",
+              "{cfg:kuva_weapon.attackSpeedMachete}",
+              "{cfg:kuva_weapon.movementSpeedMachete|mul:10|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:caustacyst}",
+              "{cfg:kuva_weapon.attackDamageCaustacyst}",
+              "{cfg:kuva_weapon.attackSpeedCaustacyst}",
+              "{cfg:kuva_weapon.movementSpeedCaustacyst|sign|pct}"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Crit 및 상태"
+        },
+        {
+          "type": "p",
+          "text": "이 세는 무기 자체에 속하고 <em>do는 레벨</em>로 변경하지 않습니다. [[start/glossary|모드]]은 그 위에 퍼센트를 추가합니다. 그들은 무기의 기초, Tenno입니다; 나중에 추가하는 모든 보너스는 그들에 내장되어 있습니다."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeProbability}",
+              "중요한 히트를 착륙 할 기회; [[combat/crit]]을 참조하십시오"
+            ],
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeMultiplier}",
+              "얼마나 많은 위기는 물리적 손상을 다룹니다"
+            ],
+            [
+              "{lang:kuvalich.attr.short.triggerChance}",
+              "원소 효과를 트리거 할 수있는 타격 기회; [[combat/element_status]]을 참조하십시오"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "무기",
+            "{lang:kuvalich.attr.short.criticalStrikeProbability}",
+            "{lang:kuvalich.attr.short.criticalStrikeMultiplier}",
+            "{lang:kuvalich.attr.short.triggerChance}"
+          ],
+          "widths": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva_shildeg}",
+              "31%",
+              "2.7×",
+              "27%"
+            ],
+            [
+              "{item:kuvalich:paracesis}",
+              "31%",
+              "2.6×",
+              "22%"
+            ],
+            [
+              "{item:kuvalich:arca_titron}",
+              "24%",
+              "2.0×",
+              "38%"
+            ],
+            [
+              "{item:kuvalich:vitrica}",
+              "23%",
+              "2.3×",
+              "33%"
+            ],
+            [
+              "{item:kuvalich:gram_prime}",
+              "32%",
+              "2.6×",
+              "32%"
+            ],
+            [
+              "{item:kuvalich:sancti_magistar}",
+              "30%",
+              "2.0×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:prisma_veritux}",
+              "30%",
+              "2.0×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:pennant}",
+              "32%",
+              "2.4×",
+              "10%"
+            ],
+            [
+              "{item:kuvalich:guandao_prime}",
+              "32%",
+              "2.4×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:reaper_prime}",
+              "35%",
+              "2.5×",
+              "25%"
+            ],
+            [
+              "{item:kuvalich:destreza_prime}",
+              "32%",
+              "3.0×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:machete}",
+              "10%",
+              "1.5×",
+              "15%"
+            ],
+            [
+              "{item:kuvalich:caustacyst}",
+              "9%",
+              "2.0×",
+              "37%"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "모든 무기에 대한 전체 수동 번호는 [[weapons/heavy_weapons]] 및 [[weapons/light_weapons]]입니다."
+        }
+      ]
+    },
+    {
+      "id": "weapon_level",
+      "title": "무기 수준 & 모자",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "어떻게 레벨 모양 힘과 어떻게 상승",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Kuva 무기는 <hl>weapon Level</hl>에 거의 완전히 내려 오는 방법, 그리고 모든 것은 그것을 가지고 있습니다. 수준은 툴팁의 이름으로 오른쪽 \"{lang:kuvaweapon.type} 요소 수준\"선의 끝에 숫자입니다."
+        },
+        {
+          "type": "h",
+          "text": "어떤 수준은 가치가있다"
+        },
+        {
+          "type": "p",
+          "text": "<t>benchmark Level</t> {cfg:kuva_lich.benchmarkLevel}은 분할 라인입니다. 각 레벨 위의 공격 손상과 같은 통계에 대한 벤치 마크 값의 {cfg:kuva_weapon.attributeMultiplier|pctv}를 추가하고, 아래 각 레벨은 동일한 금액이 소요됩니다."
+        },
+        {
+          "type": "formula",
+          "text": "레벨 인자 L = (weapon 수준 − {cfg:kuva_lich.benchmarkLevel}) ÷ 100 × {cfg:kuva_weapon.attributeMultiplier}"
+        },
+        {
+          "type": "table",
+          "header": [
+            "스트릿",
+            "어떻게 스케일"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "공격 손상",
+              "×(1+L); {item:kuvalich:guandao_prime}은 반, ×(1+L/2)를 얻습니다"
+            ],
+            [
+              "공격 속도",
+              "최대 × (1 + L / 2); {item:kuvalich:caustacyst}, {item:kuvalich:destreza_prime}, {item:kuvalich:guandao_prime} 및 {item:kuvalich:prisma_veritux} 사용 × (1 + L)"
+            ],
+            [
+              "의정부",
+              "무거운 무기는 레벨 상승으로 덜 느립니다. 그러나 결코 가속화하지 마십시오. 빛 무기는 당신을 더 가속화하지만 결코 느리게하지 않습니다."
+            ],
+            [
+              "지속 효과",
+              "대부분의 멀티 플라이어, 레이디 및 내구는 (1 + L) 또는 그것의 일부에 의해 곱합니다; [[weapons/heavy_weapons]] 및 [[weapons/light_weapons]]를 참조하십시오"
+            ],
+            [
+              "Innate 요소 손상",
+              "벤치 마크에 관계없이 무기 수준의 비율로 동등한; [[combat/elements]]을 참조하십시오"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "레벨 {cfg:kuva_lich.benchmarkLevel} 아래, L은 부정적인, 그래서 공격, 속도 및 수동태는 모든 할인, 그리고 “damage ×1.25”는 손상을 감소시킬 수 있다는 것을 수동으로. 레벨을 낮추고, 더 악화합니다. 당신이 당신의 주요 무기를 선택하기 전에 레벨을 확인하십시오, Tenno."
+        },
+        {
+          "type": "h",
+          "text": "수평 색상"
+        },
+        {
+          "type": "table",
+          "header": [
+            "색상",
+            "무기 수준"
+          ],
+          "widths": [
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "<c:8A93A3>Gray · 약</c>",
+              "{cfg:kuva_lich.benchmarkLevel|mul:0.77777|round:1}의 밑에"
+            ],
+            [
+              "<c:6FD8E8>Cyan · 벤치 마크 근처</c>",
+              "{cfg:kuva_lich.benchmarkLevel}의 밑에"
+            ],
+            [
+              "<c:C896F0>사람 · 에 par</c>",
+              "{cfg:kuva_lich.benchmarkLevel|mul:1.22222|round:1}의 밑에"
+            ],
+            [
+              "<c:FFC861>골드 · Strong</c>",
+              "{cfg:kuva_lich.benchmarkLevel|mul:1.33333|round:1}의 밑에"
+            ],
+            [
+              "<c:FF6A3D>오렌지 레드 · 탑</c>",
+              "더 높은"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "당신의 수준 범위"
+        },
+        {
+          "type": "p",
+          "text": "당신의 덩어리 방울 무기는 당신의 개인적인 <t>floor와 Ceiling</t> 사이에서 그것의 수평하게 구른 그것의 수준이 나타나고, downed Larvling는 보여줍니다. 범위는 당신의 특성에 속하고 죽음을 살아남습니다; 새로운 특성은 <t>{cfg:kuva_lich.baseMinimumLevel}-{cfg:kuva_lich.baseMaximumLevel}</t>에서 시작합니다."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "당신의 {lang:entity.kuvalich.kuva_master}에 성공적인 사냥 후, 드롭의 레벨은 <em>current</em> 범위에서 첫 번째로 구타",
+            "그런 다음 {cfg:kuva_lich.minimumLevelCapIncrease}-{cfg:kuva_lich.maximumLevelCapIncrease}의 수는 한 번에 바닥 <em>and</em> 천장에 추가됩니다. 채팅은 새로운 가치를 알려줍니다.",
+            "{cfg:kuva_lich.minimumLevel}에서 바닥이 멈추고 {cfg:kuva_lich.maximumLevel}의 천장이 있습니다. 일단 더 이상 상승하지 못했습니다."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "그래서 당신의 첫 번째 성공적인 사냥은 레벨 <t>{cfg:kuva_lich.baseMinimumLevel}</t>과 <t>{cfg:kuva_lich.baseMaximumLevel}</t> 사이의 무기를 떨어 뜨립니다. 그 후, 바닥과 천장 상승 같은 수로, 그래서 전체 범위는 상승을 이동; 한 번 한 번 끝은 캡핑, 다른 사람만 상승 유지."
+        },
+        {
+          "type": "p",
+          "text": "만 [[weapons/requiem_evolve|융합]]은 무기를 과거 레벨 {cfg:kuva_lich.maximumLevel}, 레벨 {cfg:kuva_lich.upgradeLimit}까지."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "p",
+          "text": "창조적인 재고목록에 있는 Kuva 무기는 당신의 현재 개인적인 범위에서 새로운 특성 시작 범위에서 그들의 수준을, 목록으로 만듭니다."
+        }
+      ]
+    },
+    {
+      "id": "requiem_recast",
+      "title": "레퀴엠 재련대",
+      "icon": "kuvalich:requiem_recast",
+      "summary": "3-in-1 거래; Endo로 모드를 깰",
+      "items": [
+        "kuvalich:requiem_recast"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "이 작업대에서는 교환을 따로 확인하지 않습니다. 세 번째 카드를 넣는 즉시 세 장이 모두 소모되니 넣기 전에 확인하세요. Tenno. . 의 {item:kuvalich:requiem_recast} 세 작업대 중 가장 먼저 만듭니다. 레퀴엠 카드 세 장 또는 다음 아이템 세 개를 교환합니다: [[start/glossary|모드]] 새로운 것을 위해, 그리고 여분 mods를 아래로 틈 {item:kuvalich:endo}."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Endo는 격상시키는 형태를 위한 물자입니다; [[modules/module_level]]를 보십시오."
+        },
+        {
+          "type": "p",
+          "text": "는 3 하단에 입력된 슬롯과 1 상단의 출력 슬롯. 모든 세를 채우거나 단일 모드에 넣어, 결과는 자체에 나타납니다; 버튼이 없습니다."
+        },
+        {
+          "type": "h",
+          "text": "카드 3-에서-1"
+        },
+        {
+          "type": "p",
+          "text": "모든 3 개의 Requiem 카드, 포함 된 하나를 착용 한, 전체 내구성에 1 임의 새로운 카드를 만들, 8 종류의 각각 똑같게 가능성이. 카드가 사용되는 방법을 위해, [[requiem/requiem_cards]]을 참조하십시오."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "세 번째 재료를 넣는 즉시 세 개가 모두 소모되고 결과 슬롯에 새 카드가 나타납니다."
+        },
+        {
+          "type": "h",
+          "text": "3에서 1"
+        },
+        {
+          "type": "p",
+          "text": "3 mods 만들기 1 <t>의 확장 mod</t>, 그리고 하나의 강렬의 세는 rarity를 줄 것이다; 그것을 계시하는 당신의 주요 손에 마우스 오른쪽 단추로. 이들은 또한 모든 세가, 무기 및 무기로 곧 보냈다. Warframe mods는 혼합할 수 없습니다."
+        },
+        {
+          "type": "list",
+          "items": [
+            "3 한 층의 무기 모드, 청동, 실버 또는 골드 여부",
+            {
+              "if": "cfg:kuva_lich.enableCrossTierRecast",
+              "text": "청동, 은 및 금 무기 mods는 섞일 수 있습니다, 그러나 전성기 및 Riven는 할 수 없습니다. 산출 층은 당신이 안으로 넣어 비율에 의해 구르고, 그래서 2개의 금 + 1 청동은 시간의 대략 2/3를 줍니다 청동 1/3"
+            },
+            {
+              "if": "cfg:kuva_lich.enablePrimeModuleRecast",
+              "text": "3 무기 {item:kuvalich:item_prime_module}s"
+            },
+            {
+              "if": "cfg:kuva_lich.enableRivenModuleRecast",
+              "text": "3 무기 {item:kuvalich:item_riven_module}s"
+            },
+            {
+              "if": "cfg:kuva_lich.enableWarframeModuleRecast",
+              "text": "청동, 은 또는 금 여부, 한 층의 3 Warframe mods; 참조 [[warframe/warframe_module]]"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableWarframeModuleRecast",
+                "cfg:kuva_lich.enableWarframeCrossTierRecast"
+              ],
+              "text": "청동, 은 및 금전 구조 형태는 섞일 수 있습니다, 그러나 전성기 및 Riven는 할 수 없습니다; 산출 층은 비율에 의해 동일하"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableWarframeModuleRecast",
+                "cfg:kuva_lich.enableWarframePrimeModuleRecast"
+              ],
+              "text": "워프레임용 {item:kuvalich:warframe_prime_module} 3개"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableWarframeModuleRecast",
+                "cfg:kuva_lich.enableWarframeRivenModuleRecast"
+              ],
+              "text": "워프레임용 {item:kuvalich:warframe_riven_module} 3개"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "끊기 mods로 Endo"
+        },
+        {
+          "type": "p",
+          "text": "<em>a single</em> 무기 또는 Warframe mod 및 출력 슬롯 미리보기가 가치가 얼마나 많은 {item:kuvalich:endo}을 보여줍니다. 모드는 Endo 아웃을 복용 할 때만 소모됩니다. 마음을 변경하면 mod를 다시 가져 가라."
+        },
+        {
+          "type": "table",
+          "header": [
+            "원본",
+            "엔도"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "Rarity 기초",
+              "청동 1 · 실버 2 · 골드 4 · 프라임 / 리벤 8"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "모드 레벨",
+                "얻은 수준 당 +1; [[modules/module_level]]를 보십시오"
+              ]
+            },
+            [
+              "Riven 주기",
+              "한 사이클 당 +1; 0으로 비난된 수익 수"
+            ],
+            [
+              "리벤 기질",
+              "분해 2 / 3 / 4 / 5는 +2 / +4 / +8 / +16; [[modules/riven_module]]을 참조하십시오."
+            ],
+            [
+              "전체 캡",
+              "64"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "<em>any</em>의 출력 슬롯 수에서 Endo의 양을 아래로 끊기 것과 같이 가지고 가십시오."
+        },
+        {
+          "type": "h",
+          "text": "언어: English"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_recast"
+        },
+        {
+          "type": "p",
+          "text": "{item:kuvalich:requiem_gate}을 사용 하 고 다시 다이아몬드 Pickaxe를 사용 하 여 광업."
+        }
+      ]
+    },
+    {
+      "id": "requiem_evolve",
+      "title": "레퀴엠 대장간",
+      "icon": "kuvalich:requiem_evolve",
+      "summary": "신관 무기, consecrate, reroll 패널",
+      "items": [
+        "kuvalich:requiem_evolve"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "퓨전에서 왼쪽 무기 체류와 중간 하나는 사라, 그래서 그들을 교환하지 않습니다. {item:kuvalich:requiem_evolve}은 핵심 무기 작업대입니다 : 두 개의 쿠바 무기를 혼란, 일반 무기를 혼란 그래서 그들은 mods를 취할 수, 그리고 Forma와 rerolling 패널은 여기에 일어날."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "그것을 열려면 마우스 오른쪽 버튼; <t>left slot</t> 당신이 일에 작동하고 <t>middle slot</t> 재료",
+            "오른쪽 조합으로, 결과는 자체적으로 <t>right slot</t>에 나타납니다, 필요 없음 단추; 약실의 밑에 <t>Cycle</t> 단추를 위한 단지 Riven 순환 대기",
+            "오른쪽 슬롯의 결과를 가져와 당신이 수행"
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "왼쪽 + 중간",
+            "(주)",
+            "자료 보류"
+          ],
+          "widths": [
+            3,
+            3,
+            2
+          ],
+          "rows": [
+            [
+              "쿠바 무기 + 쿠바 무기",
+              "수평을 올리고 요소를 스왑 할 수있는 Fusion",
+              "결과가 올 때"
+            ],
+            [
+              "단품 품목 + {item:kuvalich:riven_sliver}",
+              "Consecration, mods를 취할 수 있는 후",
+              "1 즉시 보냈다"
+            ],
+            [
+              "비 구바 무기 + {item:kuvalich:forma} / {item:kuvalich:shadow_forma}를 정정",
+              "기본 패널을 재개하십시오; [[weapons/forma]]를 보십시오",
+              "1 즉시 보냈다"
+            ],
+            [
+              "리벤 모드 + {item:kuvalich:kuva} 개정",
+              "Riven의 통계를 재개; [[modules/riven_module]]을 참조하십시오",
+              "<w>번 카드에 한 번 사이클을 누르면</w>"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "최대 레벨 + {item:kuvalich:endo} 이하 수정된 형태",
+                "모드 업그레이드; [[modules/module_level]]을 참조하십시오",
+                "결과가 올 때"
+              ]
+            },
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.taczGunEnhanceEnable"
+              ],
+              "cells": [
+                "TACZ 총 + {item:kuvalich:lich_reliquary}",
+                "영구적으로 총의 손상을 제기; [[tacz/tacz_enhance]] 참조",
+                "1 즉시 보냈다"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Riven 순환은 당신이 회전 한 카드 당 사이클을 누르면, 그리고 Riven의 사이클 카운트는 동일한 번호로 올라갑니다. 미리보기가 다시 롤하지 않고 재료 슬롯을 터치. 화면을 닫거나 갖지 않고 원본을 꺼내, Kuva 이미 유료은 환불되지 않습니다."
+        },
+        {
+          "type": "h",
+          "text": "무기 융합"
+        },
+        {
+          "type": "formula",
+          "text": "새로운 레벨 = 라운드 다운[ 두 레벨 × {cfg:kuva_lich.upgradeMultiplier|add:1} ], 최대 {cfg:kuva_lich.upgradeLimit}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "결과는 <em>의 무기 유형, 기본 패널 및 설치된 형태를 지키는 왼쪽 무기</em>입니다",
+            "<w>Its 성분은 중간 무기의</w>에 의해 대체됩니다",
+            "중간 무기는 모든 mod와 함께 사라, 그래서 [[weapons/weapon_table]] 첫 번째에 좋은 mods를 제거",
+            "두 개의 다른 쿠바 무기가 될 수 있습니다",
+            "결과와 무기 모두 복용하지 않고 화면을 닫습니다"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "당신의 주요 무기는 항상 왼쪽에 간다, 그리고 그 요소를 변경, 중간에 원하는 요소를 운반 무기를 넣어. 당신이 높은 수준을 원하면, 그것은 더 높은 수준이 앉아있는 곳, 새로운 수준이 두의 더 높은 사용 때문에."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "배의 기록은 Valence Fusion을 설명합니다. 같은 Kuva 무기의 두 사본이 하나가됩니다. 두 가지 요소 보너스가 유지되고 10 %, 최대 60 %로 자라며 두 가지 요소가 머물고 있습니다."
+        },
+        {
+          "type": "h",
+          "text": "관련 기사"
+        },
+        {
+          "type": "p",
+          "text": "<em>single</em> 칼, axe, 활, crossbow 또는 중간에 {item:kuvalich:riven_sliver}에 유사한 품목을 두거든, 품목은 즉시 무작위 기본 패널을 구릅니다; 그 후에 그것은 형태를 가지고 갈 수 있습니다."
+        },
+        {
+          "type": "p",
+          "text": "각 품목은 한 번만 위탁될 수 있습니다. 당신이 패널 같이 하지 않는 경우에, Forma로 reroll; [[weapons/forma]]를 보십시오."
+        },
+        {
+          "type": "h",
+          "text": "언어: English"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_evolve"
+        },
+        {
+          "type": "p",
+          "text": "그것은 {item:kuvalich:requiem_recast} 및 {item:kuvalich:lich_reliquary}, 그래서 당신은 적어도 하나의 성공적인 사냥을 먼저 필요로. 그것은 매우 어렵다, 그리고 그것을 다시 다이아몬드 Pickaxe를 광산."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "p",
+          "text": "융해는, 아주 낮은 수준에, 그래서, 수평 × {cfg:kuva_lich.upgradeMultiplier|pct}가 1의 밑에 있는 곳에, 융합합니다 아무 수준도 전혀 없습니다 그러나 아직도 성분을 교환합니다."
+        }
+      ]
+    },
+    {
+      "id": "weapon_table",
+      "title": "무기 Arsenal",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "무기 mods 설치 및 제거",
+      "items": [
+        "kuvalich:requiem_weapon_table"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "{item:kuvalich:requiem_weapon_table}은 <hl>mods</hl>을 설치하고 제거합니다. 모드는 통계를 추가하기 위해 무기로 슬롯이있는 카드이며 모든 무기에는 8 개의 슬롯이 있습니다."
+        },
+        {
+          "type": "p",
+          "text": "무기로 여행 모드. 그들은 그것에 저장됩니다, 그래서 한 번 설치 그들은 어디로 간다; 작업대는 아무것도 저장."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "그것을 열고 바닥에 무기 슬롯에서 <t>consecrated</t> 무기를 넣어 오른쪽 클릭. 만 동시 무기는 모드를 가지고; Kuva 무기는 사전 설정, 다른 무기는 [[weapons/requiem_evolve]] 첫 번째로 consecrated",
+            "위의 8 모드 슬롯은 쓸모가되고 무기에 mods를 이미 보여줍니다.",
+            "빈 슬롯으로 모드를 드롭하여 제거하십시오. <g>nothing은 소모됩니다</g>",
+            "무기를 꺼내거나 화면을 닫고 그 mods로 재고로 돌아갑니다. 재고가 발에 떨어지면"
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "이름 *",
+              "폭발 무기 모드; Warframe mods 가 [[warframe/warframe_table]]"
+            ],
+            [
+              "리벤 모드",
+              "무기 당 최대 1에서; [[modules/riven_module]]를 보십시오"
+            ],
+            [
+              "중복 / 충돌",
+              "동일한 mod의 두 가지가 없으며, 분쟁 모드는 함께 설치할 수 없습니다"
+            ],
+            [
+              "SHIFT + 클릭",
+              "모드는 받아 들인 첫 번째 슬롯으로 점프합니다. 무기 슬롯에 무기 점프"
+            ],
+            [
+              "TAB",
+              "무기 모드 코덱을 엽니 다. [[modules/module_codex]]을 참조하십시오"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "이름이 “Unveiled”로 시작되었는지 모를 때 아직 공개되지 않았습니다. 우선, 오른쪽 클릭 한 다음 설치하십시오."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "운영자, Arsenal 여기에 Tenno의 배에 로드 아웃 스테이션에서 이름을 걸립니다, 어디 전쟁과 무기에 대한 mods가 나가와. Ordis는 역 스포트리스를 유지."
+        },
+        {
+          "type": "p",
+          "text": "mod rarity 및 stacking 규칙은 [[modules/module_overview]]이며, [[modules/module_limits]]의 mods에 제한이 있습니다."
+        },
+        {
+          "type": "h",
+          "text": "언어: English"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_weapon_table"
+        },
+        {
+          "type": "p",
+          "text": "그것은 걸립니다 4 {item:kuvalich:kuva}, 1 {item:kuvalich:lich_reliquary} 및 {item:kuvalich:requiem_evolve}, 그래서 당신은 하나 성공적인 사냥을 먼저 필요로. 광업 그것은 다시 다이아몬드 Pickaxe를 걸립니다."
+        }
+      ]
+    },
+    {
+      "id": "weapon_panel",
+      "title": "무기 패널 읽기",
+      "icon": "kuvalich:riven_sliver",
+      "summary": "Tooltip 그룹과 각 키 쇼",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "먼저 패널을 읽는 것을 배우십시오. 어떤 <t>consecrated</t> 품목, mods를 가지고 갈 수 있는 종류, 그것의 <hl>weapon panel</hl>, 무기의 현재 통계의 명부를 보십시오. Kuva 무기는 미리 통제됩니다."
+        },
+        {
+          "type": "p",
+          "text": "Kuva 무기의 패널에는 여분의 최고 선, “{lang:kuvaweapon.type} 성분 수준이 있습니다. 성분 이름은 그것의 성분 색깔에 있고 수준 수는 [[weapons/weapon_level|레벨 색상]]를 이용합니다."
+        },
+        {
+          "type": "h",
+          "text": "mods가 설치되지 않음"
+        },
+        {
+          "type": "p",
+          "text": "기본 수치 네 가지만 표시됩니다. {lang:kuvalich.attr.short.damage}, {lang:kuvalich.attr.short.criticalStrikeProbability}, {lang:kuvalich.attr.short.criticalStrikeMultiplier} 의 의 {lang:kuvalich.attr.short.triggerChance}. 를 위해 Kuva 무기, 참조 [[weapons/weapon_list]]; 다른 무기는 침수 할 때 그들을 구합니다, 확률로 [[weapons/forma]]."
+        },
+        {
+          "type": "h",
+          "text": "mods로"
+        },
+        {
+          "type": "table",
+          "header": [
+            "그룹",
+            "목차"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.panel.group.panel}",
+              "적용된 mods를 가진 당신의 마지막 패널; Crit 기회 및 Crit 손상은 “melee/범위한”로 보입니다"
+            ],
+            [
+              "{lang:kuvalich.panel.group.stack}",
+              "스택, 현재 보너스 및 각 킬 스택의 상태; 참조 [[combat/kill_stack]]"
+            ],
+            [
+              "{lang:kuvalich.panel.group.element}",
+              "각 원소 및 총 원소 손상의 상태 공유; [[combat/elements]] 참조"
+            ],
+            [
+              "{lang:kuvalich.panel.group.damage} / {lang:kuvalich.panel.group.gun} / {lang:kuvalich.panel.group.rare}",
+              "다른 모든 속성, firearm 속성과 함께 melee 무기에 숨겨진 기본; 참조 [[reference/weapon_attr_damage]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "cells": [
+                "{lang:kuvalich.panel.group.extra}",
+                "다른 기어의 모드가 주요 무기를 제공하므로 주요 무기에만 표시된 보너스는 [[modules/multi_slot]]을 참조하십시오."
+              ]
+            },
+            [
+              "{lang:kuvalich.panel.group.modules}",
+              "설치 된 mods, 헤더에서 \"installed/8\""
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A <c:6FD8E8>cyan</c> 값은 현재 스택을 죽이고 <c:FF7B7B>red</c> 하나는 부정적인 것입니다."
+        },
+        {
+          "type": "h",
+          "text": "열쇠를 붙이십시오"
+        },
+        {
+          "type": "table",
+          "header": [
+            "의 의 을 얻",
+            "당신이 본 것"
+          ],
+          "widths": [
+            1,
+            4
+          ],
+          "rows": [
+            [
+              "이름 *",
+              "과태 전망; 가치 <em>include</em> 당신의 현재 죽이는 더미"
+            ],
+            [
+              "SHIFT",
+              "동일한 레이아웃, 하지만 값 <em>exclude</em> 스택; 스트릿이 프로핑되는 것을 볼 수 기본보기와 비교"
+            ],
+            {
+              "if": "cfg:modules.attributeTotalCaps",
+              "cells": [
+                "CTRL",
+                "각 mod adds를 덮고, 기어 보너스가 캡으로 자르는 속성이 있는 곳을 덮고, [[modules/module_limits]]을 참조하십시오."
+              ]
+            },
+            {
+              "if": "!cfg:modules.attributeTotalCaps",
+              "cells": [
+                "CTRL",
+                "각 mod가 추가되는 것을 덮고 Gear 상여가에서 오는 곳을 덮는 소스"
+              ]
+            },
+            [
+              "ALT",
+              "실시간 상태: 각 kill stack의 per-stack 보너스, 어떻게 구성된 요소, 상태 기회가 작동되는지"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "몇 가지 키가 개최되면 SHIFT가 승리 한 다음 CTRL, 다음 ALT."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "text": "패널의 상단에 \"{lang:item.kuvalich.forma_locked}\"은이 무기의 기본 패널이 잠겨 있습니다. [[weapons/forma]]을 참조하십시오."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "ALT보기에서 상태 확률 = 기본 × (1 + mods) × (1 + stacks), 500 %에서 히트 당 캡핑; 위는 \"{lang:kuvalich.panel.trigger.capped}\"표시",
+            "패널 위치, 폭, 조밀도 및 어느 그룹 쇼는 당신의 자신의 클라이언트 조정에서 모든 변화될 수 있고, 단지 당신을 영향을 줍니다"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forma",
+      "title": "포르마",
+      "icon": "kuvalich:forma",
+      "summary": "Non-Kuva 무기의 기본 패널을 재개",
+      "items": [
+        "kuvalich:forma",
+        "kuvalich:shadow_forma"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "새로운 패널이 내 도달을 넘어 순수 기회, 그리고 나쁜 롤 다시 시도 다른 포마를 지출 의미. {item:kuvalich:forma} <hl>rerolls 기본 panel</hl>, 회전 무기의 기본 손상, 위기 기회, 주름 손상 및 상태 기회 다시. 그것은 단지 <t>consecrated 비 구바 무기</t>에 작동; 간섭은 [[weapons/requiem_evolve]]에서 덮여있다."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:forma",
+            "kuvalich:shadow_forma"
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_evolve}을 여십시오",
+            "왼쪽 슬롯에서 무기를 넣어, 한 번에, 그리고 {item:kuvalich:forma} 중간에",
+            "한 포마는 즉시 보냈고 재연 무기가 오른쪽에 나타납니다. 설치 된 mods untouched",
+            "당신이 그것을 좋아하지 않는 경우, 왼쪽에 다시 넣어 다시 롤"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "포르마는 근원계에서 무기 모드 슬롯의 극성을 바꿀 때 쓰입니다. 그 대가로 무기의 랭크가 초기화되므로 처음부터 다시 레벨을 올려야 합니다."
+        },
+        {
+          "type": "h",
+          "text": "새 패널이 압연하는 방법"
+        },
+        {
+          "type": "p",
+          "text": "Consecration는 그것의 패널을 동일한 방법 구릅니다. 거의 각 목록은 정상적입니다; 잭팟과 Dud는 1000년에서 각각 대략 1입니다."
+        },
+        {
+          "type": "table",
+          "header": [
+            "",
+            "<c:FFC861>Jackpot</c> 0.1%",
+            "<c:8A93A3>Dud</c> ~0.1%",
+            "정상적인 · 휴식"
+          ],
+          "widths": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.attr.short.damage}",
+              "150%–200%",
+              "50%–80%",
+              "80%–120%"
+            ],
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeProbability}",
+              "40%–60%",
+              "5%–10%",
+              "10%–25%"
+            ],
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeMultiplier}",
+              "3.0–4.0×",
+              "1.2–1.5×",
+              "1.8–2.5×"
+            ],
+            [
+              "{lang:kuvalich.attr.short.triggerChance}",
+              "30%–40%",
+              "5%–10%",
+              "5%–20%"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "일반 등급에서는 60% 확률로 기본 피해가 정확히 100%가 되며, 30% 확률로 치명타 확률이 25%~40%로 바뀝니다. 이후 치명타 확률에 따라 결과를 한 번 더 보정합니다. 마지막의 심화 정보를 참고하세요."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "100%의 밑에 기본적인 손상은, 그래서 80% 패널 진짜로 64%와 Dud의 50% 단지 25%를 거래합니다; [[combat/damage]]를 보십시오."
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "text": "위원회 자물쇠"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "text": "정상적인 Forma를 가진 각 reroll에는 있습니다 {cfg:kuva_lich.formaLockChance|pctv} 의 기회 <b>영구적으로 자물쇠</b> 무기. 잠겨있는 무기는 \"{lang:item.kuvalich.forma_locked}” 그것의 패널의 정상에, 및 정상적인 Forma는 더 긴 접촉할 수 없습니다."
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:shadow_forma}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Forma와 같이 정확하게 사용하는",
+            {
+              "if": [
+                "cfg:kuva_lich.formaLockEnabled",
+                "cfg:kuva_lich.formaLockChance>0"
+              ],
+              "text": "<em>Ignores 자물쇠</em>는 재회 후에 그것을 제거합니다; 그것은 결코 자물쇠 기회를 자체를 구부리지 않습니다"
+            },
+            "요리법 및 방울 없음; 그것은 단지 창조적인 재고 있음"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "언어: English"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:forma"
+        },
+        {
+          "type": "p",
+          "text": "공예 3 한 번에; 16에 스택."
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "table",
+          "header": [
+            "정상 안에",
+            "추가 조정"
+          ],
+          "widths": [
+            1,
+            4
+          ],
+          "rows": [
+            [
+              "모래 ≥30%",
+              "스트릿 손상은 2.5-3.0 × 및 기본 손상은 80 % ~ 90 %로 떨어지게됩니다. 30 % 이상의 주름은 1 % ~ 5 %로 떨어지는 60 %의 기회입니다."
+            ],
+            [
+              "모래 ≤15%",
+              "지우기 손상의 60 % 확률 2.5-3.0 × 기본 손상 110%-120%; 기초 손상을 가진 3.0-3.5 ×의 4 % 확률에 대해 70 % - 80 %"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heavy_weapons",
+      "title": "무거운 무기에서 세부",
+      "icon": "kuvalich:arca_titron",
+      "summary": "7 무기의 수와 숫자",
+      "items": [
+        "kuvalich:kuva_shildeg",
+        "kuvalich:paracesis",
+        "kuvalich:arca_titron",
+        "kuvalich:vitrica",
+        "kuvalich:gram_prime",
+        "kuvalich:sancti_magistar",
+        "kuvalich:prisma_veritux"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "첫 번째 아래 표기법을 배워 Tenno. 모든 7 무거운 무기 수동태는 그것으로 작성됩니다."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "풀 충전",
+              "공격 재사용 대기시간이 가득 차 있습니다. 그렇지 않으면 수동태가 완전히 충전된 공격이 필요합니다."
+            ],
+            [
+              "L",
+              "벤치 마크 수준과 부정적인 위 수준에 긍정적 인 수준; [[weapons/weapon_level]]을 참조하십시오"
+            ],
+            [
+              "×(1+L):",
+              "수평으로 완전히"
+            ],
+            [
+              "×(1+L/의2)",
+              "절반의 수평 스케일링을 얻을"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:kuva_shildeg}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<t>0 armor</t>, 손상 ×1.25×(1+L)를 가진 표적에 대하여; 기갑의 단 하나 점은 보너스를 취소합니다",
+            "Breaks 방패"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:paracesis}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "31% 이 hit 에 거래 ×2.6",
+            "×2 플레이어에 대한 더 많은 손상",
+            "피해의 <w>30%</w>만 즉시 적용됩니다. 나머지 70%에 (1+L)을 곱한 값은 5초 동안 지속 피해로 적용됩니다"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:arca_titron}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "각 죽는 동안 그것을 추가합니다 1 충전, 최대 10, 지속 20 × (1 + L) s; 모든 살인은 타이머를 재생하고, 죽는 것은 가득 차있는 책임이 없습니다",
+            "책임은 밴라 <em>jump crits</em>를, crit multiplier × (1 + stacks×5%×(1+L)와 더불어 권한을 부여합니다. 벤치 마크 수준에서, 10의 더미는 1.5에 2.25를 켭니다.",
+            "이것은 패널에 Crit 기회에서 분리됩니다; 지상 공격은 책임에서 아무것도 얻지 않습니다",
+            "Breaks 방패"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:vitrica}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "모든 히트 스택 대상에 debuff, 최대 8 스택, 지속 10 × (1 + L) s 및 각 히트에 새로 고침",
+            "각 더미는 표적을 줍니다 <g>−7.5%</g> 공격 손상, 공격 속도, 암기, 암기 인성 및 운동 속도, −60% 의 의 은 8 중첩",
+            "이 히트 거래 ×1.25×(1+L/2). debuff는 손상이 침입되기 전에 적용되어, 그래서 심지어 첫 번째 히트 혜택을"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:gram_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "공격 ≥75% 충전 스플래시 다른 생물 약 4 × (1 + L / 6) 대상 블록",
+            "각 공격 손상 ×66% ×charge, 샤프 ness 유형 enchantment 보너스를 계산",
+            "스플래시는 당신의 멜리 공격으로 계산하고 무기 패널을 평소처럼, 그래서 모드, 주름 및 요소 모두 적용",
+            "<b>스패시는 측면을 선택하지 않습니다</b>. 근처의 애완 동물과 마을은 너무 타격을 얻을, 그래서 PvP가 허용 될 때 다른 플레이어를 수행"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:sancti_magistar}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "히트 후, 치유 <em>you 및 2.5 이상 15 블록</em>의 다른 모든 플레이어,이 히트의 손상 × 5 % × (1 + 2L)의 합계에 대한 각",
+            "<w>매우 낮은 수준의 무기, 한 번 L −0.5 또는 Lower</w>에 방울, 1 + 2L ≤ 0 그리고 아무도 모두에서 치유되지 않습니다",
+            "개최되는 동안, <t>damage 아무 source</t>도 50%×(1+L/2)에 의해 감소됩니다: 떨어지고, 점화, lava, drowning, suffocation, Poison 및 와이너 효과 등",
+            "Breaks 방패"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:prisma_veritux}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "0개의 기갑, 손상 ×1.25× (1+L)를 가진 표적에 대하여",
+            "개최되는 동안, 구획 도달 및 공격은 각 +1× (1+L/2) 구획을 도달합니다",
+            "공격 속도와 움직임은 완전히 수평으로, 반면 다른 무거운 무기만 절반을 얻을",
+            "Breaks 방패"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "{item:kuvalich:paracesis} DoT는 0.25 s 후에 시작하고 각 게임 진드기를, 표적의 건강을 곧게 썹니다",
+            "점프의 위기 {item:kuvalich:arca_titron} 그네를 떨어뜨리고, 90% 충전 및 인쇄하지 않음",
+            "{item:kuvalich:vitrica} hit deal ×0.75 대상이 debuff의 아무도 없을 때"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light_weapons",
+      "title": "빛 무기에서 세부 사항",
+      "icon": "kuvalich:pennant",
+      "summary": "6개의 빛 무기의 수와 수",
+      "items": [
+        "kuvalich:pennant",
+        "kuvalich:guandao_prime",
+        "kuvalich:reaper_prime",
+        "kuvalich:destreza_prime",
+        "kuvalich:machete",
+        "kuvalich:caustacyst"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "6개의 가벼운 무기 수동적인 사용은 동일한 표기, L, × (1+L) 및 나머지, [[weapons/heavy_weapons]]에서 설명했습니다. 그렇지 않으면, 수동적인 필요 <em>fully 위탁된 attack</em>, 그래서 당신이 그네의 앞에 공격 냉각하 재사용 막대기 충분한 양을 시켰습니다."
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:pennant}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "32% 이 hit 에 거래 ×2.4",
+            "<hl>Charged right-click</hl>: 적어도 1 s를 위해 마우스 오른쪽 클릭을 잡고, 당신이 찾고있는 dash에 해제; 빠른 움직임은 더 긴 돌진을 의미합니다",
+            "출시에, 12 × (1 + L / 4) 블록 내에서 모든 생물은 즉시 현재의 건강의 <em>20 %를 기반으로 한 장갑 손상의 타격을받습니다.</em>",
+            "즉 공격으로 카운트를 명중하고 무기 패널을 평소대로 이동하여 32% 무거운 히트를 위롤 할 수 있으므로 일반적으로 20 % 이상 종료됩니다.",
+            "그 다음 모든 것은 <em>missing health</em>에 따라 5 s에 대한 건강을 잃게 유지, 그것으로 heavier 성장",
+            "10 s cooldown. 그것은 <b>hits 친구와 foe alike</b> 그리고 당신을 위한 단지 여분; PvP가 허용될 때 다른 선수만 손상을 가지고 갑니다"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:guandao_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "적중 시 공격 속도 +11%. 지속 시간 안에 다시 적중하면 +16%로 증가합니다. 지속 시간은 5×(1+L)초입니다.",
+            "또한 대상의 건강, 총 (이 히트의 손상 + 2.5% 대상의 최대 건강) × (1 + L)에서 5 s 이상 20 진드기의 DoT를 적용",
+            "공격 피해는 절반의 레벨 스케일링 (1 + L / 2); 공격 속도와 운동은 모두 얻을 (1 + L)"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:reaper_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "히팅에 대한 생활,이 히트의 손상 × 10 % × (1 + L) 치유",
+            "여기에 사용된 손상은 값 <em>before</em> 무기 패널 및 모드가 적용되므로 손상 모드를 쌓지 않도록 치유하십시오.",
+            "<hl>Right-click dash</hl>: 적어도 0.25 s를 위한 마우스 오른쪽 클릭을 잡고 당신이 보는 돌진에 해제하십시오. 더 긴 당신이 붙드는, 0.5×에서 1.5×까지 충분히 1개의 s에 돌진하는 더 강한",
+            "거리는 또한 운동 속도와 (1 + L / 3)로 확장합니다. Cooldown은 1.5 - 4.5 s, 더 강한 dashes를 위해 더 길어지고, dash 자체는 손상이 없습니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:destreza_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "≥66%의 모든 공격은 여분의 히트를 청구, 때마다, 기회 롤 없음",
+            "여분의 히트 = 당신의 공격 손상 ×33.3%×charge, 캘리브레이션 보너스를 계산; 그것은 또한 무기 패널을 평소대로 간다",
+            "공격 속도와 움직임은 수평으로 완전히"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:machete}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<t>animal 또는 monster</t>를 죽이는 동안 임의 ×1, ×2 또는 ×3에 의해 각 드롭 스택을 다룰 것입니다; 필요 없음",
+            "갑옷, 칼, 산사, 축사, 삽과 뿔은 다 곱하지 않습니다",
+            "{lang:entity.kuvalich.kuva_slave} 및 {lang:entity.kuvalich.kuva_master}의 특별 낙하, Kuva, Riven Slivers 및 mods와 같은, 별도로 스파게 되며 결코 다 곱하지 않습니다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:caustacyst}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:kuvaweapon.type.poison} innate 성분으로, 안타깝게 {lang:kuvaweapon.type.virus}의 가득 차있는 10 더미, 최대 건강 <g>-50%</g>, 7.5× (1+L)를 위해; 손상은 변하지 않습니다",
+            "다른 요소와 함께,이 히트 거래 <b>×0.75×(1+L)</b> 및 적용 1 바이러스 스택",
+            "공격 속도와 움직임은 수평으로 완전히",
+            "Toxin로 전환하려면, 퓨전의 중간 슬롯에서 Toxin Kuva 무기를 넣어 ([[weapons/requiem_evolve]]); 바이러스 효과에 대한, [[combat/element_status]] 참조"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "깊은 intel"
+        },
+        {
+          "type": "list",
+          "items": [
+            "{item:kuvalich:pennant}의 후속 손상은 모든 0.25 s, 각 진드기에 대한 0.46% 첫 번째 및 최대 2.1% 나중에, ×(1+L)",
+            "{item:kuvalich:destreza_prime}의 여분의 히트 후, 대상의 히트 문명 창은 여전히 연결이 단축됩니다.",
+            "{item:kuvalich:machete}은 <b>not multiply</b>는 슬림, 마그마 큐브, Ghasts, 팬텀, 셔, Squid, Villagers 및 Iron Golems에서 방울을 곱합니다. 게임 코드에서 동물이나 몬스터를 계산합니다.",
+            "{item:kuvalich:machete}은 또한 두목을 건너 뛰지 않고 치수를 변경할 수 없습니다. Wither와 Ender Dragon"
+          ]
+        }
+      ]
+    }
+  ]
+}

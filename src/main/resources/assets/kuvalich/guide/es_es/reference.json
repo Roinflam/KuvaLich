@@ -1,0 +1,1593 @@
+{
+  "id": "reference",
+  "order": 100,
+  "title": "Referencia de atributos",
+  "subtitle": "Cómo funciona cada atributo y pilas",
+  "icon": "kuvalich:item_riven_module",
+  "entries": [
+    {
+      "id": "attr_rules",
+      "title": "Reglas generales",
+      "icon": "kuvalich:item_riven_module",
+      "summary": "Lea primero: términos y reglas de apilación",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "Antes de usted, Operador, son los archivos maestros del Orbiter, cada columna en la propia mano de Ordis, tan limpio que apenas quiere cerrarlos."
+        },
+        {
+          "type": "p",
+          "text": "<hl>Mods</hl> son tarjetas de actualización. Modes de arma y Warframe van en su propio cuerpo, y cada línea de bonificación en una tarjeta es un <hl>attribute</hl>. Este capítulo enumera cada atributo por propósito para una búsqueda rápida."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Valor",
+              "El porcentaje indicado en la carta. En las fórmulas, +30% se escribe <t>0.3</t>"
+            ],
+            [
+              "Mismo atributo",
+              "El mismo atributo de cada mod en un arma o una carga de Warframe es <g>added together directly</g>, luego se aplica una vez"
+            ],
+            [
+              "Atributos negativos",
+              "[[start/glossary|Modalidades de Riven]], cuyos atributos son aleatorios, pueden llevar valores negativos que se restan del total; un total negativo funciona en reversa"
+            ],
+            [
+              "Multiplicado por tarjeta",
+              "Las cuatro resistencias de Warframe y {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay} son la excepción y multiplica la tarjeta por tarjeta; ver sus entradas"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Rango del mod",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Un mod por debajo de la categoría máxima aplica <t>rango actual ÷ {cfg:kuva_lich.moduleMaxLevel}</t> de sus atributos. Los números en la tarjeta ya están escalados, por lo que lo que usted ve es lo que usted consigue. Para ranking hasta, vea [[modules/module_level]]."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Valores de la tarjeta",
+          "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Cada mod aplica los valores completos impresos en su tarjeta."
+        },
+        {
+          "type": "h",
+          "text": "Atributos que solo cuentan tramos completos del 10%"
+        },
+        {
+          "type": "p",
+          "text": "Estos atributos <w>solo cuentan tramos completos del 10%</w> y descartan el resto. Así, un 25% cuenta como un 20% y un 9% no tiene efecto. Ajusta tu configuración para completar cada tramo. A Ordis siempre le han gustado los números redondos."
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:item.module.attackSpeed}",
+            "{lang:item.module.attackRange}. Cada nivel solo añade un 5% de alcance",
+            "{lang:kuvaweapon.warframe_attribute_type.health}",
+            "{lang:kuvaweapon.warframe_attribute_type.armor}",
+            "{lang:kuvaweapon.warframe_attribute_type.sprintSpeed}",
+            "{lang:kuvaweapon.warframe_attribute_type.knockbackResistance}",
+            "{lang:kuvaweapon.warframe_attribute_type.reachDistance}"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "list",
+          "items": [
+            "El número en una tarjeta cuenta esa tarjeta solo, y el panel de armas muestra todos los atributos del arma combinados (ver [[weapons/weapon_panel]] para leerla).",
+            {
+              "if": "cfg:modules.attributeValueRanges",
+              "text": "Algunos atributos tienen un mínimo y máximo por tarjeta. Los valores fuera de ellos se sujetan al límite, y el número en la tarjeta no muestra esto (ver [[modules/module_limits]])."
+            },
+            {
+              "if": "cfg:modules.attributeTotalCaps",
+              "text": "Algunos atributos tienen una tapa en su total combinado, y cualquier cosa por encima de ella se pierde (ver [[modules/module_limits]])."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "[[modules/multi_slot|Artículos modificados en estas ranuras]]",
+            "Compartir añadido a su arma principal"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule",
+                "cfg:kuva_lich.offhandEffectMultiplier"
+              ],
+              "cells": [
+                "Fuera de la mano",
+                "{cfg:kuva_lich.offhandEffectMultiplier|pctv} × su panel {lang:item.module.damage}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableHelmetModule",
+                "cfg:kuva_lich.armorEffectMultiplier"
+              ],
+              "cells": [
+                "Casco",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} × su panel {lang:item.module.damage}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableChestplateModule",
+                "cfg:kuva_lich.armorEffectMultiplier"
+              ],
+              "cells": [
+                "Peto",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} × su panel {lang:item.module.damage}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableLeggingsModule",
+                "cfg:kuva_lich.armorEffectMultiplier"
+              ],
+              "cells": [
+                "Grebas",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} × su panel {lang:item.module.damage}"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableBootsModule",
+                "cfg:kuva_lich.armorEffectMultiplier"
+              ],
+              "cells": [
+                "Botas",
+                "{cfg:kuva_lich.armorEffectMultiplier|pctv} × su panel {lang:item.module.damage}"
+              ]
+            },
+            {
+              "if": [
+                "mod:baubles",
+                "cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.curiosEffectMultiplier"
+              ],
+              "cells": [
+                "Tragamonedas Baubles",
+                "{cfg:kuva_lich.curiosEffectMultiplier|pctv} × su panel {lang:item.module.damage}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weapon_attr_damage",
+      "title": "Arma · Daños",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "Daños a la meladería, a la magia y a la prohibición",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "De todas las cuentas que Ordis mantiene, este tipo es el más ordenado. Estos atributos añaden daño directamente, ya sea por cómo usted ataca (melee, ranged, magic) o contra una clase de criatura, que se llama bane."
+        },
+        {
+          "type": "p",
+          "text": "Los primeros pocos entran en una piscina de <hl>damage</hl>, donde se agregan y luego aumentan el golpe juntos. Un éxito cuenta como melee o rango, nunca ambos."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo",
+            "Cuando se aplica",
+            "Cómo funciona"
+          ],
+          "widths": [
+            3,
+            5,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:item.module.meleeDamage}",
+              "Melee: usted golpeó el objetivo usted mismo (swings, barrido)",
+              "Añadido a la piscina"
+            ],
+            [
+              "{lang:item.module.remoteDamage}",
+              "Rango: algo que disparaste lo golpeó (flechas, proyectiles, balas)",
+              "Añadido a la piscina"
+            ],
+            [
+              "{lang:item.module.arrowDamage}",
+              "Rango, y el golpe es una flecha normal o inclinada",
+              "Se agregó a la piscina junto con los daños de alcance"
+            ],
+            [
+              "{lang:item.module.projectileDamage}",
+              "Rango, y el golpe es cualquier otro proyectil: bolas de nieve, flechas espectrales, tridente, balas de pistola",
+              "Se agregó a la piscina junto con los daños de alcance"
+            ],
+            [
+              "{lang:item.module.magicDamage}",
+              "El éxito cuenta como daño mágico",
+              "<g>Also</g> añadido a la piscina, en la parte superior de melee / ranged"
+            ],
+            [
+              "{lang:item.module.baseDamageWhenNotCriticalStrike}",
+              "El golpe no crit",
+              "Añadido como es, <w>not</w> multiplicado por panel Base Daño; escalado por carga en melee"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Una vez que la oportunidad de la crítica va por encima del 100% de cada golpe de crits, por lo que {lang:item.module.baseDamageWhenNotCriticalStrike} nunca se aplica de nuevo."
+        },
+        {
+          "type": "h",
+          "text": "Atributos de Bane"
+        },
+        {
+          "type": "p",
+          "text": "Un atributo bane añade daño a un tipo de objetivo solamente, y también se llama “discriminación”. Es su propio multiplicador, <t>× (1 + valor)</t>, aplicado tanto a las partes físicas como elementales."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo",
+            "Metas"
+          ],
+          "widths": [
+            2,
+            3
+          ],
+          "rows": [
+            [
+              "{lang:item.module.bane_of_undefined}",
+              "“Unknown”, el tipo predeterminado de la vainilla, que cubre la mayoría de las turbas"
+            ],
+            [
+              "{lang:item.module.bane_of_undead}",
+              "Undead, tales como zombis, esqueletos y marchitos"
+            ],
+            [
+              "{lang:item.module.bane_of_arthropod}",
+              "Artropods, tales como arañas, peces plateados y abejas"
+            ],
+            [
+              "{lang:item.module.bane_of_illager}",
+              "Illagers; <dim>mobs de agua también caen en este grupo</dim>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Operador, el sistema de origen tiene el mismo tipo de “+X% de daño a una facción” mod, como Bane of Grineer. Allí las facciones son el Grineer, el Corpus y otros; aquí se convierten en los tipos de criaturas que este mundo ya tiene."
+        },
+        {
+          "type": "h",
+          "text": "Las matemáticas"
+        },
+        {
+          "type": "formula",
+          "text": "Físico = daño crudo × (1 + piscina) × panel Base Daño × carga × crit × bane"
+        },
+        {
+          "type": "formula",
+          "text": "Elemental = daño crudo × elemento total × panel Base Damage × cargo × bane (no crit)"
+        },
+        {
+          "type": "p",
+          "text": "En estas fórmulas, <t>charge</t> escalas melee golpes por lo lejos que se cargaba el swing. Sólo una carga completa cuenta como 1, por lo que oscilar los costos tempranos mucho; rango es siempre 1."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Daños de la base de panel inferior al 100%",
+          "text": "Si el valor de {lang:item.module.damage} del arma es inferior al 100%, se <w>eleva al cuadrado</w>. Un 80% se convierte en un 64% y un 50% en un 25%."
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Los atributos resueltos en golpe, como daño, crit, elementos y ejecución, necesitan un arma que puede contener mods en su <em>main hand</em>; de lo contrario, ninguno de ellos aplica.",
+            "Los golpes extendidos usan lo que sea en su mano principal <w>cuando el golpe aterriza</w>, por lo que si intercambias armas mientras una flecha está en vuelo, los atributos del nuevo arma se utilizan.",
+            "Atributos negativos de daño en [[start/glossary|Modalidades de Riven]] subtract de la piscina; en el peor de los éxitos ofertas 0 daño, nunca negativo."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Para el orden de cálculo completo y cómo se detecta daño mágico, véase [[combat/damage]]; para el bane, véase [[combat/bane]]."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "mod:tacz",
+            "module:chambered"
+          ],
+          "text": "{lang:item.module.first_bullet_damage}, {lang:item.module.gun_damage} y {lang:item.module.headshot_damage} sólo trabajan en armas (véase [[tacz/tacz_gun_attributes]])."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "mod:tacz",
+            "!module:chambered"
+          ],
+          "text": "{lang:item.module.gun_damage} y {lang:item.module.headshot_damage} sólo trabajan en armas (véase [[tacz/tacz_gun_attributes]])."
+        }
+      ]
+    },
+    {
+      "id": "weapon_attr_crit",
+      "title": "Weapon · crítico",
+      "icon": "kuvalich:gram_prime",
+      "summary": "La oportunidad de la crítica, el multiplicador de la crit, las fichas",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Operador, un crit es una oportunidad para lidiar con daños multiplicados. Estos atributos aumentan su oportunidad de crit y multiplicador de crit."
+        },
+        {
+          "type": "p",
+          "text": "Los {lang:item.module.criticalStrikeProbability} y {lang:item.module.criticalStrikeMultiplier} del panel son iguales al valor base del arma × (1 + atributo). Melee y utiliza atributos separados."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo",
+            "Efecto",
+            "Cómo funciona"
+          ],
+          "widths": [
+            4,
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeProbability}",
+              "Los lágrimas de Melee con más frecuencia",
+              "Base crit chance × (1 + valor)"
+            ],
+            [
+              "{lang:kuvaweapon.item_attribute_type.meleeCriticalStrikeMultiplier}",
+              "Los crits Melee golpean más fuerte",
+              "Base crit multiplier × (1 + valor)"
+            ],
+            [
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}",
+              "Criterios con mayor frecuencia",
+              "Base crit chance × (1 + valor)"
+            ],
+            [
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}",
+              "Los crits de rango más duro",
+              "Base crit multiplier × (1 + valor)"
+            ],
+            [
+              "{lang:item.module.dashMeleeCriticalStrikeProbability}",
+              "Los crits Melee más a menudo mientras se sprint",
+              "Mientras que la impresión, <g>added</g> para melee crit chance antes de multiplicarse"
+            ],
+            [
+              "{lang:item.module.killStackMeleeCriticalMultiplier} ([[reference/weapon_attr_killstack|matar a pila]])",
+              "Los crits Melee golpearon más fuerte con cada muerte",
+              "<w>Separado multiplier</w>, × (1 + valor × pilas)"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Tigres de punta"
+        },
+        {
+          "type": "p",
+          "text": "La oportunidad de la crítica puede ir por encima del 100%. Pasado que cada golpe crits, y el extra es la oportunidad de llegar a un nivel más alto."
+        },
+        {
+          "type": "table",
+          "if": "!cfg:kuva_lich.enableDamageNumbers",
+          "header": [
+            "La última oportunidad de la crítica",
+            "Resultado"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "100% o menos",
+              "Rollos a crit, × multiplicador de crit"
+            ],
+            [
+              "100% ~ 200%",
+              "Siempre inflige un crítico. La parte que supera el 100% indica la probabilidad de alcanzar el nivel 2, que multiplica el daño por el multiplicador de crítico y por 2"
+            ],
+            [
+              "200% ~ 300%",
+              "Como mínimo, nivel 2. La parte que supera el 200% indica la probabilidad de alcanzar el nivel 3, que multiplica el daño por el multiplicador de crítico y por 3"
+            ],
+            [
+              "Sobre el 300%",
+              "Siempre nivel 3; <w>cualquier cosa superior no da nada extra</w>"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.enableDamageNumbers",
+          "header": [
+            "La última oportunidad de la crítica",
+            "Resultado",
+            "Número de color"
+          ],
+          "widths": [
+            2,
+            5,
+            2
+          ],
+          "rows": [
+            [
+              "100% o menos",
+              "Rollos a crit, × multiplicador de crit",
+              "<c:F8FA2E>Amarillo</c>"
+            ],
+            [
+              "100% ~ 200%",
+              "Siempre inflige un crítico. La parte que supera el 100% indica la probabilidad de alcanzar el nivel 2, que multiplica el daño por el multiplicador de crítico y por 2",
+              "<c:F8FA2E>Amarillo</c> / <c:E8833A>Naranja</c>"
+            ],
+            [
+              "200% ~ 300%",
+              "Como mínimo, nivel 2. La parte que supera el 200% indica la probabilidad de alcanzar el nivel 3, que multiplica el daño por el multiplicador de crítico y por 3",
+              "<c:E8833A>Naranja</c> / <c:E6131E>Rojo</c>"
+            ],
+            [
+              "Sobre el 300%",
+              "Siempre nivel 3; <w>cualquier cosa superior no da nada extra</w>",
+              "<c:E6131E>Red</c>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableDamageNumbers",
+          "text": "Cada nivel tiene su propio color número (ver la tabla). Los no-critos muestran números blancos, o <c:55FFFF>aqua</c> si el objetivo tiene un escudo."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Allí también puedes superar el 100% de probabilidad de crítico para alcanzar niveles superiores. Los Tenno los llaman críticos amarillos, naranjas y rojos por el color de las cifras de daño. Nombres sencillos y fáciles de recordar."
+        },
+        {
+          "type": "h",
+          "text": "Cuidado"
+        },
+        {
+          "type": "list",
+          "items": [
+            "El coser antes de que su ataque de meleo se carga completamente las escalas de la crisis a la baja por la carga, por lo que la mitad de carga significa la mitad de la oportunidad. Los daños disminuyen aún más, y una media carga oscilación sólo <w>aproximadamente un quinto</w> de un golpe de carga completa (ver [[reference/weapon_attr_damage]]).",
+            "Los criterios sólo multiplican la parte <hl>física</hl>; el daño elemental ignora el multiplicador del crit, que está destinado.",
+            "Una vez que la probabilidad de crit supera el 100%, {lang:item.module.baseDamageWhenNotCriticalStrike} nunca puede desencadenar."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "mod:tacz",
+            "cfg:kuva_lich.enableDamageNumbers"
+          ],
+          "text": "Cuando una bala de TACZ trata su daño en dos partes, el crit se roda una vez por cada parte, que está destinada, y el status procs y las ejecuciones se rodan por cada parte también. Para cómo se muestran los números de daño, véase [[combat/damage_numbers]]."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "mod:tacz",
+            "!cfg:kuva_lich.enableDamageNumbers"
+          ],
+          "text": "Cuando una bala de TACZ trata su daño en dos partes, el crit se roda una vez por cada parte, que está destinada, y el status procs y las ejecuciones se rodan por cada parte también."
+        },
+        {
+          "type": "p",
+          "text": "Para ejemplos y más detalles, véase [[combat/crit]]."
+        }
+      ]
+    },
+    {
+      "id": "weapon_attr_utility",
+      "title": "Arma · Utilidad",
+      "icon": "kuvalich:item_uncommon_module",
+      "summary": "Velocidad, rango, velocidad de incendios, multifunción, estado",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Estos atributos no añaden daño directamente, por lo que Ordis los presenta en una clase propia. Te hacen atacar más rápido, llegar más lejos, disparar más flechas a la vez, golpear criaturas cercanas, o obtener estatus más a menudo."
+        },
+        {
+          "type": "p",
+          "text": "Un <hl>proc</hl> es la oportunidad de un éxito de poner un estado elemental como la quema o congelación en el blanco. Para todos los estados, vea [[combat/element_status]]."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo",
+            "Efecto",
+            "Cómo funciona"
+          ],
+          "widths": [
+            3,
+            4,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:item.module.attackSpeed}",
+              "Cambia más rápido",
+              "Cada 10 % completo → velocidad de ataque +10%"
+            ],
+            [
+              "{lang:item.module.attackRange}",
+              "Melee llega más lejos, y los barridos se ensanchan",
+              "Cada 10 % completo → alcanzar +5%"
+            ],
+            [
+              "{lang:item.module.dashAttackRange}",
+              "Melee llega más lejos mientras se corre",
+              "Se agregó a la Ranura de Ataque mientras se corre"
+            ],
+            [
+              "{lang:item.module.firing_rate}",
+              "Dibujar arcos y cargar más rápido",
+              "<w>Doubled on bows and crossbows</w>; la matemática está al final"
+            ],
+            [
+              "{lang:item.module.multishot}",
+              "Bolos fuego flechas extra",
+              "La parte entero siempre dispara extra; la fracción es una oportunidad para uno más"
+            ],
+            [
+              "{lang:item.module.triggerChance}",
+              "Estatus de proc con más frecuencia",
+              "Base status chance × (1 + valor)"
+            ],
+            [
+              "{lang:item.module.dashTriggerChance}",
+              "Proc más a menudo mientras sprint",
+              "Añadido a la oportunidad de estatus mientras se corre"
+            ],
+            [
+              "{lang:item.module.triggerTime}",
+              "Los estados duran más",
+              "Duración y número de garrapatas DoT × (1 + valor)"
+            ],
+            [
+              "{lang:item.module.bursting_radius}",
+              "Los golpes también golpearon a criaturas cercanas (splash)",
+              "Radio = 1 + valor × 2 bloques. Cada objetivo secundario recibe el 50% del daño final que sufre el objetivo principal"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "La velocidad y el alcance de ataque solo cuentan tramos completos del 10%. El resto se descarta. Si la velocidad de ataque es negativa, se reduce por los mismos tramos.",
+            "Multishot solo funciona en arcos, no en arcos cruzados; flechas extras no cuestan munición y no se pueden recoger.",
+            "Por encima del 100% de probabilidad de estado, la parte entera garantiza las activaciones y el resto da una probabilidad de activar una más. Cada golpe puede activar hasta <t>5</t> efectos (límite del 500%)."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Splash no elige los lados",
+          "text": "Cada criatura en el radio excepto tú y el objetivo principal se golpea, mascotas y aldeanos incluidos."
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Fire Rate funciona así: cada marca la carga avanza tiempos extra iguales a la parte del entero, la fracción es una oportunidad para uno más, y los arcos y los arcos cruzados lo duplican.",
+            "Una cadencia de disparo negativa ralentiza la carga. Con un -100% o menos no podrás tensar el arma. Los arcos y las ballestas duplican el efecto, así que basta con un -50%.",
+            "Usar un artículo que no puede mantener mods en la mano (comer, beber, bloquear) también sigue la tarifa de fuego de su arma principal.",
+            "Negativo Multishot puede cancelar el disparo.",
+            "Sprint Attack Range se comprueba una vez por segundo, por lo que alcanza alrededor de 1 s después de comenzar o dejar de imprimir.",
+            "Sprint Status Chance también trabaja en ataques variados, siempre y cuando estés corriendo cuando atacas.",
+            "El panel muestra la duración del estado como porcentaje de la duración de la base.",
+            "Splash sólo trata daños, sin proxenetismos de estado, sin ejecución y sin arma mata pilas, aunque Warframe mata pilas todavía cuentan. El color número copia el color principal de la crit del objetivo, y el daño tipo explosión nunca se salpica de nuevo.",
+            "A la mayoría de <t>100</t> status procs sucede por garrapata, contando todos los jugadores juntos."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "mod:tacz",
+          "text": "En armas, {lang:item.module.firing_rate} cambia el intervalo de disparos, {lang:item.module.multishot} añade pellets por disparo, y {lang:item.module.bursting_radius} amplía la propia explosión del arma si tiene uno (ver [[tacz/tacz_multishot]])."
+        }
+      ]
+    },
+    {
+      "id": "weapon_attr_element",
+      "title": "Arma · Elementos",
+      "icon": "minecraft:blaze_powder",
+      "summary": "Trece elementos y combinaciones",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Los atributos de Element añaden daño elemental a cada golpe. Esta clase tomó la mayor parte del trabajo a archivar, y Ordis es más orgulloso de él! También deciden qué estado, como quemar, congelar o envenenar, el objetivo se obtiene cuando se proc."
+        },
+        {
+          "type": "list",
+          "items": [
+            "<g>Añadir daño</g>: cada golpe añade daño elemental basado en el total de todos los atributos del elemento; los crits no lo afectan.",
+            "<g>Pulsa el status</g>: en un proc, un estado es elegido al azar, ponderado por la parte de cada elemento, por lo que un valor más grande es más fácil de elegir."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "Elemental = daño crudo × elemento total × panel Base Damage × cargo × bane (no crit)"
+        },
+        {
+          "type": "h",
+          "text": "Elementos básicos"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo",
+            "Al activarse",
+            "Notas"
+          ],
+          "widths": [
+            2,
+            5,
+            3
+          ],
+          "rows": [
+            [
+              "<c:FF7A4A>{lang:kuvaweapon.item_attribute_type.fire}</c>",
+              "Establece el objetivo en el fuego con daño a lo largo del tiempo y gradualmente tira armadura (hasta -50%)",
+              "× 1.5 vs artrópodos, ×0.5 vs undead"
+            ],
+            [
+              "<c:6FD8F0>{lang:kuvaweapon.item_attribute_type.ice}</c>",
+              "Reduce la velocidad de movimiento y ataque, hasta 9 pilas (-50% → -90%)",
+              "Estado solamente, sin daños adicionales"
+            ],
+            [
+              "<c:6BD96B>{lang:kuvaweapon.item_attribute_type.poison}</c>",
+              "Daño con el tiempo; <w>bypasses escudos</w> y golpea la salud directamente si el objetivo tiene uno",
+              "× 1.5 vs illagers, ×0.5 vs arthropods"
+            ],
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+              "cells": [
+                "<c:8296FF>{lang:kuvaweapon.item_attribute_type.electricity}</c>",
+                "Un choque que paraliza el objetivo de 0,5 s, casi congelándolo en su lugar; los arcos en él son visuales solamente",
+                "×1.5 vs undead; ×0.5 si el objetivo tiene un escudo"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier==0",
+              "cells": [
+                "<c:8296FF>{lang:kuvaweapon.item_attribute_type.electricity}</c>",
+                "Un proc no hace nada: ningún daño y ninguna parálisis",
+                "—"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Elementos físicos"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo",
+            "Al activarse",
+            "Notas"
+          ],
+          "widths": [
+            2,
+            5,
+            3
+          ],
+          "rows": [
+            [
+              "<c:D8DCE2>{lang:kuvaweapon.item_attribute_type.slash}</c>",
+              "Sangrado: daño con el tiempo que golpea la salud directamente, ignorando la armadura y los escudos",
+              "Duele más si el objetivo tiene Viral"
+            ],
+            [
+              "<c:9AA2AE>{lang:kuvaweapon.item_attribute_type.puncture}</c>",
+              "El objetivo <g>deals</g> -40% daño, -10% más por pila, hasta 4 pilas (-70%)",
+              "Cuenta por su melee y cualquier cosa que dispara; sus golpes en él no son afectados"
+            ],
+            [
+              "<c:F0F0F0>{lang:kuvaweapon.item_attribute_type.impact}</c>",
+              "Toca el objetivo hacia atrás y hacia arriba",
+              "Más fuerte con más impacto"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Elementos combinados"
+        },
+        {
+          "type": "p",
+          "text": "Dos elementos de base se combinan en un elemento combinado, como se muestra a continuación."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Combinación",
+            "Resultado"
+          ],
+          "widths": [
+            3,
+            2
+          ],
+          "rows": [
+            [
+              "<c:FF7A4A>Calor</c> + <c:6BD96B>Toxina</c>",
+              "<c:A8E86B>Gas</c>"
+            ],
+            [
+              "<c:FF7A4A>Calor</c> + <c:8296FF>Electricidad</c>",
+              "<c:F0E060>Radiación</c>"
+            ],
+            [
+              "<c:6FD8F0>Cold</c> + <c:8296FF>Electricidad</c>",
+              "<c:7A8CFF>Magnético</c>"
+            ],
+            [
+              "<c:6BD96B>Toxina</c> + <c:8296FF>Electricidad</c>",
+              "<c:C4DB4A>Corrosivo</c>"
+            ],
+            [
+              "<c:FF7A4A>Calor</c> + <c:6FD8F0>Cold</c>",
+              "<c:FF9B4A>Explosión</c>"
+            ],
+            [
+              "<c:6FD8F0>Cold</c> + <c:6BD96B>Toxina</c>",
+              "<c:FF7AB0>Viral</c>"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo",
+            "Al activarse",
+            "Notas"
+          ],
+          "widths": [
+            2,
+            5,
+            3
+          ],
+          "rows": [
+            [
+              "<c:A8E86B>{lang:kuvaweapon.item_attribute_type.gas}</c>",
+              "Deja una nube tóxica de 3 bloques en el punto de impacto que daña a cada criatura dentro de <w>excepto you</w>",
+              "Los multiplicadores siguen el objetivo alcanzado: ×1.5 vs artrópodos, ×0.5 si tiene un escudo"
+            ],
+            [
+              "<c:F0E060>{lang:kuvaweapon.item_attribute_type.radiation}</c>",
+              "El objetivo está confundido y se convierte en criaturas cercanas de su propio tipo, traficando con +100% de daño, hasta 10 pilas (max +550%)",
+              "Escoge el más cercano de su tipo dentro de 24 bloques, o la criatura más cercana si no; duración base 12 s"
+            ],
+            [
+              "<c:7A8CFF>{lang:kuvaweapon.item_attribute_type.magnetic}</c>",
+              "El objetivo toma +100% de daño mientras tiene un escudo, hasta 10 pilas (max +325%)",
+              "No hay efecto en objetivos no blindados"
+            ],
+            [
+              "<c:C4DB4A>{lang:kuvaweapon.item_attribute_type.corrosion}</c>",
+              "Armadura de tiras en un 26%, hasta 10 pilas (máximo -80%)",
+              "Duración de la base 8 s"
+            ],
+            [
+              "<c:FF9B4A>{lang:kuvaweapon.item_attribute_type.explosion}</c>",
+              "Daño a la víctima y cada criatura dentro de 3 bloques <w>excepto usted</w>",
+              "No rompe bloques; ×1.5 si el objetivo tiene un escudo, de otro modo ×0.5"
+            ],
+            [
+              "<c:FF7AB0>{lang:kuvaweapon.item_attribute_type.virus}</c>",
+              "A 10 pilas, salud máxima -50%; también hace que Slash dole más",
+              "—"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Orden de combinación"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Los elementos idénticos se fusionan en uno primero.",
+            "Se alinean en orden de apariencia: el propio elemento de [[start/glossary|Arma de Kuva]] viene primero, luego mods en orden de ranura.",
+            "Cada elemento base se combina con el primer elemento base antes de que todavía no esté pintado y puede emparejar con él.",
+            "Los tres elementos físicos (Slash, Puncture, Impacto) nunca se combinan."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Así que los mismos tres elementos pueden combinarse de manera diferente en un orden de ranura diferente."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Los archivos muestran lo mismo por ahí. Calor, frío, electricidad y toxina se unen a estos mismos seis elementos combinados, y el resultado también depende del orden de mods del arma."
+        },
+        {
+          "type": "h",
+          "text": "Reglas para todos los estados"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A menos que se tenga en cuenta, los estados duran 6 s, y los puntos hacen una vez por segundo para 6 garrapatas. Ambos se extienden por {lang:item.module.triggerTime}.",
+            "El mismo DoT no apila en un objetivo; un nuevo proc mantiene el daño per-tick más alto y rellena el recuento de garrapatas.",
+            "El daño proc se basa en <t>el daño físico del golpe</t>, crit y bane incluidos."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Multiplicadores de daños de estado"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "<c:FF7A4A>Calor</c>",
+              "{cfg:kuva_lich.elementFireDamageMultiplier|x}"
+            ],
+            [
+              "<c:6BD96B>Toxina</c>",
+              "{cfg:kuva_lich.elementPoisonDamageMultiplier|x}"
+            ],
+            [
+              "<c:D8DCE2>Cortante</c>",
+              "{cfg:kuva_lich.elementSlashDamageMultiplier|x}"
+            ],
+            [
+              "<c:A8E86B>Gas</c>",
+              "{cfg:kuva_lich.elementGasDamageMultiplier|x}"
+            ],
+            [
+              "<c:8296FF>Electricidad</c>",
+              "{cfg:kuva_lich.elementElectricityDamageMultiplier|x}"
+            ],
+            [
+              "<c:FF9B4A>Explosión</c>",
+              "{cfg:kuva_lich.elementExplosionDamageMultiplier|x}"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Estos multiplicadores sólo afectan los daños tratados por los procs (DoT / ráfaga), no el daño elemental añadido a cada golpe."
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "list",
+          "items": [
+            "La elección de estado sólo mira los mods en su arma principal en sí.",
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "La selección utiliza valores de máximo rango, incluso si un mod no está completamente clasificado."
+            },
+            "El daño de gas y Blast proc sólo cuenta los dos atributos de elementos base de los que están hechos, Gas = Calor + Toxina y Blast = Calor + Frío, incluyendo el elemento propio del arma Kuva si es uno de ellos.",
+            "Un atributo de gas o Blast en una tarjeta hace <w>no cuenta</w> para obtener daño, por lo que con sólo aquellos que el proc no tiene daños. El daño elemental añadido a cada golpe no es afectado.",
+            "La Electricidad y la Blast golpeada en el objetivo principal se come por la invulnerabilidad del golpe de vainilla, y sólo la parte por encima del daño crudo del golpe se consigue a través, por lo que el número es a menudo pequeño o desaparecido.",
+            "La nube de gas se desvanece alrededor de 1 s después de que el objetivo de éxito muera.",
+            "La prohibición aplica <w>squared</w> a los daños de la condición de adjudicación, que se prevé.",
+            "[[start/glossary|Modalidades de Riven]] nunca rodar elementos combinados; sólo mods con atributos fijos los tienen."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Para el número total de cada estado, véase [[combat/element_status]]."
+        }
+      ]
+    },
+    {
+      "id": "weapon_attr_special",
+      "title": "Arma · Especial",
+      "icon": "kuvalich:reaper_prime",
+      "summary": "Ejecución, asesinato instantáneo, remoción de esposas",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Estos atributos pueden matar a un blanco descabellado cuando su salud es lo suficientemente baja o su suerte se agota, o despojar sus buffs. Encendido en un Lich, Ordis los tendría <x>strip él desnudo - cada última capa - hasta que KNEELS y--</x> por favor, eliminar ese comentario, Operador."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo",
+            "Efecto",
+            "Cómo funciona"
+          ],
+          "widths": [
+            3,
+            4,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:item.module.execute_threshold}",
+              "Ejecuta el objetivo cuando su salud es lo suficientemente baja",
+              "Salud <w>before</w> el hit ≤ max health × valor"
+            ],
+            [
+              "{lang:item.module.execute_chance}",
+              "Cada golpe tiene la oportunidad de ejecutar el objetivo, sea cual sea su salud",
+              "Chance = valor, rodado sólo si el umbral no activaba; valores muy pequeños, mostrados con tres decimales"
+            ],
+            [
+              "{lang:item.module.purge_buff}",
+              "Elimina los efectos beneficiosos aleatorios de la poción del objetivo en golpe (debuffs intactos)",
+              "Parte entero = absorciones garantizadas; fracción = oportunidad de eliminar una más"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "Ejemplo: {lang:item.module.purge_buff} 150% → elimina 1 con seguridad, más un 50% de probabilidad de quitar otro"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Las ejecuciones suceden <t>1</t> garrapatas después del golpe. Una fina estrechez de luz barre el objetivo con un sonido de ejecución, y las ejecuciones de umbral y las muertes de casualidad parecen iguales.",
+            "Sólo se comprobó en <em>golpes directos</em> de un arma que puede contener mods. Cada flecha Multishot rueda por separado, mientras que el salpicadura y el estatus DoTs nunca rodan.",
+            "Una ejecución cuenta como un asesinato: +1 arma [[reference/weapon_attr_killstack|pila de muertes]] (pero ninguna pila de matar Warframe)."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Los atributos de ejecución no dan exenciones a los patrones. Para el jefe [[start/glossary|Liche de Kuva]] cuenta como un golpe letal con el mismo resultado que cualquier otro, vea [[enemies/kuva_master]]. Los jefes de otros mods con cerraduras de salud o revives pueden arrancarlo.",
+            "[[start/glossary|Modalidades de Riven]] nunca rodar estos tres como atributos negativos."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": "mod:tacz",
+          "text": "{lang:item.module.true_bullet} y {lang:item.module.gun_loot_drop} sólo trabajan con balas de arma (véase [[tacz/tacz_gun_attributes]])."
+        }
+      ]
+    },
+    {
+      "id": "weapon_attr_killstack",
+      "title": "Arma · Asesinatos",
+      "icon": "kuvalich:item_prime_module",
+      "summary": "Matar pilas: más fuerte con cada muerte",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Operador, busca las palabras “recibidas en matar” en una tarjeta. Los atributos que los llevan apilar. Cada objetivo que matas con un arma que puede mantener mods añade +1 pila, y más pilas significan una bonificación más grande."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Efecto",
+              "Valor por pila × pilas, hasta la tapa"
+            ],
+            [
+              "Tiempo de paso",
+              "{cfg:kuva_lich.weaponStackDecayTicks|sec}; otro asesinato reinicia el temporizador"
+            ],
+            [
+              "Decay",
+              "Cuando el temporizador se agota sin un asesinato pierdes <t>1</t> pila, entonces el temporizador descansa"
+            ],
+            [
+              "Restablecer",
+              "Despejado cuando usted sale; <g>no despejado en la muerte</g>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "En la tabla, “+valor” significa que cada pila añade ese valor al atributo del mismo nombre."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo",
+            "Por pila",
+            "Montajes máximos"
+          ],
+          "widths": [
+            3,
+            6,
+            2
+          ],
+          "rows": [
+            [
+              "{lang:item.module.killStackBaseDamage}",
+              "Daño +valor × número de <w>efectos de poción perjudiciales</w> sobre el objetivo; añadido a la piscina de daños, melee y ranged",
+              "{cfg:kuva_lich.maxStacksBaseDamage}"
+            ],
+            [
+              "{lang:item.module.killStackMultishot}",
+              "{lang:item.module.multishot} + valor",
+              "{cfg:kuva_lich.maxStacksMultishot}"
+            ],
+            [
+              "{lang:item.module.killStackMeleeCriticalMultiplier}",
+              "Melee crit multiplier × (1 + valor × pilas), un multiplicador <w>separado</w>",
+              "{cfg:kuva_lich.maxStacksMeleeCritMult}"
+            ],
+            [
+              "{lang:item.module.killStackTriggerChance}",
+              "{lang:item.module.triggerChance} × (1 + el valor × pilas), un multiplicador <w>separado</w>",
+              "{cfg:kuva_lich.maxStacksTriggerChance}"
+            ],
+            [
+              "{lang:item.module.killStackAttackRange}",
+              "{lang:item.module.attackRange} + valor",
+              "{cfg:kuva_lich.maxStacksAttackRange}"
+            ],
+            [
+              "{lang:item.module.killStackAttackSpeed}",
+              "{lang:item.module.attackSpeed} + valor",
+              "{cfg:kuva_lich.maxStacksAttackSpeed}"
+            ],
+            [
+              "{lang:item.module.killStackBurstingRadius}",
+              "Splash radius +value × 2 bloques",
+              "{cfg:kuva_lich.maxStacksBurstingRadius}"
+            ],
+            [
+              "{lang:item.module.killStackFiringRate}",
+              "{lang:item.module.firing_rate} +valor, también duplicado en arcos y arcos cruzados",
+              "{cfg:kuva_lich.maxStacksFiringRate}"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "Las estacas se almacenan en usted por tipo de atributo, no en el arma. Las armas de intercambio las guardan, pero sólo se aplican mientras el panel de su arma actual tiene ese atributo.",
+            "{lang:item.module.killStackBaseDamage} sólo cuenta con <w>potion-type</w> debuffs tales como la lentitud, el veneno y la debilidad. Los estados de los elementos procs no son efectos de poción y no cuentan.",
+            "Sólo un asesinato por el arma golpeada cuenta; los asesinatos por estatus DoTs o salpicaduras no lo hacen. Las ejecuciones cuentan como un asesinato."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Ordis tiene un lugar suave para la aritmética que paga por sí mismo. Los mods galvanizados funcionan exactamente de esta manera: un asesinato otorga un bono por un tiempo, y el bono puede apilar varias veces."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Información avanzada",
+          "text": "Si un golpe muerto es juzgado en el daño antes de la armadura, así que ahora y luego un golpe que no mata aún agrega una pila."
+        },
+        {
+          "type": "p",
+          "text": "Para los mecánicos de apilamiento completos, vea [[combat/kill_stack]]; para leer sus pilas actuales en el panel, vea [[weapons/weapon_panel]]."
+        }
+      ]
+    },
+    {
+      "id": "warframe_attr_survival",
+      "title": "Warframe · Supervivencia",
+      "icon": "kuvalich:warframe_rare_module",
+      "summary": "Salud, armadura y escudos",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "[[start/glossary|Mods de warframe]] Siéntese en su propio cuerpo, Operador. [[warframe/warframe_table]], que tiene <t>8</t> ranuras, y estos atributos cubren su salud, armadura y escudos. Estas líneas te mantienen vivo, así que Ordis los ha comprobado con especial cuidado."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo",
+            "Efecto",
+            "Cómo funciona"
+          ],
+          "widths": [
+            3,
+            4,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.health}",
+              "Salud máxima superior",
+              "Cada 10% completo → +10%; valores negativos abajo en -90%"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.armor}",
+              "Armadura superior y resistencia a la armadura",
+              "Cada 10% completo → ambos +10%; los valores negativos los bajan en los mismos pasos"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shield}",
+                "Te da un escudo que toma primeros golpes",
+                "Capa de escudo = máxima salud × valor × {cfg:kuva_lich.shieldCapMultiplier}"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shield}",
+                "<b>No da ningún corazón amarillo</b>, y mientras está equipado limpia los de manzanas doradas y similares",
+                "Sólo sobreviven durante la espera después de que usted tome un golpe o tierra uno"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate}",
+                "Los escudos recargan más rápido",
+                "Recarga la tapa del escudo × 1% × (1 + valor) por segundo; aditivo a través de mods"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay}",
+                "Cuánto tiempo antes de que los escudos comiencen a recargar",
+                "<w>Multiplies per mod</w>, about 10 s × (1 + el valor de la primera mod) × (1 + el segundo valor de mod) y así sucesivamente; valores negativos acortarlo"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Cómo se recargan los escudos"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "<hl>Shields</hl> son la absorción de vainilla, los corazones amarillos, y se utilizan antes de su salud. El recargar va en tres pasos."
+        },
+        {
+          "type": "steps",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "items": [
+            "Cuando usted <w>toma un golpe o tierra uno</w>, la recarga del escudo se mantiene en espera: alrededor de 10 s × el multiplicador de retraso (redondeado a segundos enteros).",
+            "Si su escudo está vacío después de ese golpe, la espera es <b>×3</b>.",
+            "Después de la espera, los escudos recargan una vez por segundo hasta que estén llenos."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Los atributos de Warframe refrescan alrededor de cada 0,25 s.",
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "Los corazones amarillos de manzanas doradas y similares se recortan a su capa de escudo."
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<dim>Los tres atributos “Fixed” a continuación nunca aparecen en mods incorporados o [[start/glossary|Modalidades de Riven]]; sólo vienen de mods personalizados añadidos a la modpack.</dim>"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo fijo",
+            "Efecto"
+          ],
+          "widths": [
+            3,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.fixedHealth}",
+              "La salud máxima es de <w>set</w> a este número, sumando mods, y por ciento la salud deja de funcionar"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.fixedArmor}",
+              "Armor se fija en este número, añadiendo mods y armadura de engranajes usados y por ciento Armor stop mattering"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.fixedShield}",
+              "La gorra de escudo se fija en este número, añadiendo mods, y por ciento Shield deja de funcionar"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Para obtener más información sobre el escudo, consulta [[warframe/shield]]. Si quieres saber por qué la salud y la armadura solo cuentan tramos completos del 10%, consulta [[reference/attr_rules]]."
+        }
+      ]
+    },
+    {
+      "id": "warframe_attr_resist",
+      "title": "Marco de guerra · Resistencia",
+      "icon": "kuvalich:warframe_uncommon_module",
+      "summary": "Resistencias, retroceso, curación",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Estos atributos de [[start/glossary|Warframe]] te hacen tomar menos de una clase de daño, te golpean menos, o sanan más. En cuanto a ser golpeado, Ordis tendría que el Operador golpear <x>less - menos aún-- MENOS-</x> de nuevo, perdonar esto."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo",
+            "Efecto",
+            "Cómo funciona"
+          ],
+          "widths": [
+            3,
+            5,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.fireProtection}",
+              "Menos daño al fuego, como quema, lava y bolas de fuego",
+              "<w>Multiplicas por mod</w>: daños causados ×1 − valor)"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.electricProtection}",
+              "Menos daños de relámpago, como huelgas de relámpagos y el elemento Electricidad",
+              "Igual que antes"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.homologousProtection}",
+              "Menos daño de otros jugadores (PvP)",
+              "Igual que antes"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.fallProtection}",
+              "Menos daño en la caída",
+              "Igual que antes"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.knockbackResistance}",
+              "Más difícil de golpear",
+              "Cada 10 % completo → resistencia al retroceso +0.1; aditivo a través de mods"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.responseRate}",
+              "Más curación, como el regen natural, la regeneración y la salud instantánea",
+              "Curación × (1 + valor); aditivo a través de mods"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "Ejemplo: dos 60% Resistencia al Fuego mods → daño × 0.4 × 0.4 = 0.16, una reducción del 84% (no 120%)"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Multiplying da rendimientos de disminución: inmunidad completa necesita un solo 100% mod (o la versión de eliminación alcanzando valor × pilas = 100%).",
+            "Al 100% de la resistencia de los golpes no se toma ningún contratiempo.",
+            "La resistencia negativa te hace tomar más daño; en un total de sanación de -100% o menos no puedes curar en absoluto."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Las resistencias sólo reducen el daño que <w>gets a través de su escudo</w> a su salud; cualquier cosa que el escudo absorbe no se reduce."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Información avanzada",
+          "text": "El daño “electrónico” de otros mods no necesariamente cuenta como relámpago."
+        },
+        {
+          "type": "p",
+          "text": "Para las versiones de eliminación de las resistencias, vea [[reference/warframe_attr_killstack]]."
+        }
+      ]
+    },
+    {
+      "id": "warframe_attr_mobility",
+      "title": "Warframe · Movilidad & Herramientas",
+      "icon": "kuvalich:warframe_common_module",
+      "summary": "Velocidad, salto, minería y hollín",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ninguna cuenta es demasiado pequeña para mantenerse en su totalidad. Estos atributos [[start/glossary|Warframe]] cubren las habilidades cotidianas: lo rápido que corres, lo alto que saltas, lo lejos que llegas y lo rápido que minas."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo",
+            "Efecto",
+            "Cómo funciona"
+          ],
+          "widths": [
+            3,
+            4,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.sprintSpeed}",
+              "Mover más rápido; llamada sprint, pero <w>walking lo consigue demasiado</w>",
+              "Cada 10 % completo → velocidad de movimiento +10%"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.jumpBoost}",
+              "Salta más alto",
+              "Altura es aproximadamente (1 + valor) veces normal"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.reachDistance}",
+              "Llegar bloques más lejos (mining, placing, interactioning)",
+              "Cada 10% completo → +10%"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.diggingSpeed}",
+              "Mina más rápido",
+              "Velocidad de minería × (1 + valor)"
+            ],
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}",
+                "Más gotas de asesinatos",
+                "Drops × (1 + valor × {cfg:kuva_lich.itemDropEffectMultiplier|pctv})"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier"
+              ],
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.oreDropMultiplier}",
+                "Más gotas de ores",
+                "Después de la Fortuna, × (1 + valor × {cfg:kuva_lich.oreDropEffectMultiplier|pctv}) de nuevo"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:kuvaweapon.warframe_attribute_type.reachDistance} no afecta hasta qué punto se puede golpear la mafia; eso depende del {lang:item.module.attackRange} del arma.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier"
+              ],
+              "text": "{lang:kuvaweapon.warframe_attribute_type.oreDropMultiplier} solo trabaja en los ores que te minas a ti mismo, y Silk Touch nunca se beneficia (ver [[world/ore_drop_multiplier]])."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+          "items": [
+            "Sólo matas acreditadas a usted cuenta: melee, flechas y armas todo el trabajo, mascotas mata no.",
+            "Sólo los animales y las turbas de clase \"monster\" se ven afectados.",
+            "El engranaje, armas y herramientas (cualquier cosa con durabilidad) nunca se multiplican.",
+            "Fracciones de un artículo redondeado por casualidad; en un multiplicador total de 0 o menos, todas las gotas no-gear desaparecen."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "if": [
+            "mod:tacz",
+            "cfg:kuva_lich.itemDropEffectMultiplier"
+          ],
+          "text": "En los asesinatos de armas, el {lang:item.module.gun_loot_drop} de su arma se añade a este atributo (ver [[tacz/tacz_gun_attributes]])."
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Matemática de salto: velocidad de salto × √(1 + valor).",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "text": "Slimes, magma cubes, ghasts, phantoms, shulkers, el Dragón del Anciano, criaturas de agua como peces, calamares y delfines, y aldeanos, golems de hierro y golems nieve no son animales ni monstruos en vainilla, por lo que sus gotas no se multiplican. Los NPCs del mod de los NPCs personalizados son una excepción y cuentan."
+            },
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "text": "El multiplicador de gota no tiene tapa; cualquier cosa sobre una pila gotas como varias pilas."
+            },
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "text": "Los bonos de gota de otros mods en el paquete se aplican primero y este se multiplica por último, por lo que se componen."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warframe_attr_killstack",
+      "title": "Warframe · Asesinatos",
+      "icon": "kuvalich:warframe_prime_module",
+      "summary": "Matar pilas: más duro con cada asesinato",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "[[start/glossary|Warframe]] atributos cuya tarjeta dice \"recibido en matar\" apilar. Cada objetivo que matas añade +1 pila, lo que te hace más difícil el tiempo que luchas. Completamente apilado, rivalizas con el casco de la nave. No, Ordis retira esa comparación; que aplana el casco."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Lo que cuenta como un asesinato",
+              "Daños acreditados a usted termina fuera del objetivo: melee, flechas y armas todos cuentan"
+            ],
+            [
+              "Tiempo de paso",
+              "{cfg:kuva_lich.warframeStackDecayTicks|sec}; otro asesinato reinicia el temporizador"
+            ],
+            [
+              "Decay",
+              "Cuando el temporizador se agota sin un asesinato pierdes <t>1</t> pila, entonces el temporizador descansa"
+            ],
+            [
+              "Restablecer",
+              "Despejado cuando usted sale; <g>no despejado en la muerte</g>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "En la tabla, “+valor” significa que cada pila añade ese valor al atributo normal del mismo nombre."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Atributo (versión de pila de habilidad)",
+            "Por pila",
+            "Montajes máximos"
+          ],
+          "widths": [
+            3,
+            6,
+            2
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.health}",
+              "+valor (también en tramos del 10%)",
+              "{cfg:kuva_lich.maxStacksHealth}"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shield}",
+                "+valor",
+                "{cfg:kuva_lich.maxStacksShield}"
+              ]
+            },
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.armor}",
+              "+valor (también en tramos del 10%)",
+              "{cfg:kuva_lich.maxStacksArmor}"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.sprintSpeed}",
+              "+valor (también en tramos del 10%)",
+              "{cfg:kuva_lich.maxStacksSprintSpeed}"
+            ],
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate}",
+                "+valor",
+                "{cfg:kuva_lich.maxStacksShieldRecoveryRate}"
+              ]
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay}",
+                "Shield recharge wait × (1 + valor × pilas), su propio multiplicador",
+                "{cfg:kuva_lich.maxStacksShieldRecoveryDelay}"
+              ]
+            },
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.fireProtection}",
+              "Daños causados por incendios × (1 - valor × pilas), su propio multiplicador",
+              "{cfg:kuva_lich.maxStacksFireProtection}"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.electricProtection}",
+              "Daños de relámpago tomados × (1 - valor × pilas), su propio multiplicador",
+              "{cfg:kuva_lich.maxStacksElectricProtection}"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.homologousProtection}",
+              "Daño del jugador tomada × (1 - valor × pilas), su propio multiplicador",
+              "{cfg:kuva_lich.maxStacksHomologousProtection}"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.responseRate}",
+              "+valor",
+              "{cfg:kuva_lich.maxStacksResponseRate}"
+            ],
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}",
+                "+valor",
+                "{cfg:kuva_lich.maxStacksItemDropMultiplier}"
+              ]
+            },
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.diggingSpeed}",
+              "+valor",
+              "{cfg:kuva_lich.maxStacksDiggingSpeed}"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "Matas por mascotas, estatus Los DoTs o ejecuciones / muertes instantáneas no cuentan; matas por arma salpicadura hacen.",
+            "Las estacas se almacenan en ti. Dejan de aplicar cuando eliminas el mod, y las pilas que quedan cuentan de nuevo cuando lo pones de vuelta.",
+            "La versión de la pila de matar comparte su nombre con el atributo normal; el que dice \"recibido en matar\" es la versión de apilamiento."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Para los mecánicos de pila de matar, vea [[combat/kill_stack]]; para las versiones normales, vea [[reference/warframe_attr_survival]] y [[reference/warframe_attr_resist]]."
+        },
+        {
+          "type": "comm",
+          "who": "ordis",
+          "text": "Los archivos cierran aquí, Operador. Lotus mira la carretera por delante, y Ordis guarda las cuentas."
+        }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.WorldServer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.entity.SharedMonsterAttributes;
+import pers.roinflam.kuvalich.mc112.entity.TargetingConditions;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.util.math.Vec3d;
@@ -231,7 +233,10 @@ public final class LarvlingDirector {
         if (!level.spawnEntity(larvling)) {
             return null;
         }
-        larvling.setAttackTarget(player);
+        double range = larvling.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).getAttributeValue();
+        if (range > 0 && TargetingConditions.forCombat().range(range).ignoreLineOfSight().test(larvling, player)) {
+            larvling.setAttackTarget(player);
+        }
         t.larvling = larvling;
         RequiemCard card = card(player);
         if (card != null) {

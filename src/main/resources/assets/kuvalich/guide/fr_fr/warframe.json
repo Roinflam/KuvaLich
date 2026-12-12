@@ -1,0 +1,834 @@
+{
+  "id": "warframe",
+  "order": 70,
+  "title": "Warframe",
+  "subtitle": "Huit slots et boucliers mod toujours sur",
+  "icon": "kuvalich:requiem_warframe_table",
+  "entries": [
+    {
+      "id": "warframe_table",
+      "title": "Arsenal de Warframe",
+      "icon": "kuvalich:requiem_warframe_table",
+      "summary": "Où les mods Warframe vont: recette et utilisation",
+      "items": [
+        "kuvalich:requiem_warframe_table"
+      ],
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Vous avez gagné ce pouvoir, personne ne vous l'a accordé."
+        },
+        {
+          "type": "p",
+          "text": "<hl>Warframe mods</hl> allez vous-même, Tenno, et la construction de cet Arsenal prend au moins deux chasses réussies. Le {item:kuvalich:requiem_warframe_table} est où vous les installez. mods installés sont <g>toujours actifs</g>; vous n'avez pas besoin de tenir quoi que ce soit ou porter une armure."
+        },
+        {
+          "type": "p",
+          "text": "Ici, \"Warframe\" signifie vous-même. \"Mods\" sont des cartes qui ajoutent des statistiques, et ils viennent en deux sortes, mods d'armes et mods Warframe. Cherchez tout autre terme inconnu dans le [[start/glossary|Glossaire]]."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Le nom Arsenal est familier à Ordis. Sur le navire, l'Arsenal est l'endroit où les cadres et les armes de guerre sont choisis et Mods installés. Un cadre de guerre est une combinaison de combat biomécanique contrôlée par un Tenno, et chacun a son propre look et capacités."
+        },
+        {
+          "type": "h",
+          "text": "Comment le construire"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_warframe_table"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{item:kuvalich:riven_sliver}",
+              "<t>×4</t>"
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "<t>×1</t>"
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "<t>×1</t>, <w>le bloc entier est consommé</w>; [[weapons/requiem_evolve|Construire un autre]] si vous en avez encore besoin"
+            ],
+            [
+              "{item:minecraft:obsidian}",
+              "<t>×3</t>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Pas une construction de jeu précoce",
+          "text": "Un {item:kuvalich:lich_reliquary} gouttes seulement lorsque vous traquez votre propre [[enemies/kuva_master|Liche Kuva]] avec un succès [[requiem/decryption|Décryptage]], ce qui signifie que les trois cartes Requiem et leur commande sont correctes. <t>1</t> par succès.\\nLe {item:kuvalich:requiem_evolve}, l'atelier pour la mise à niveau des armes, prend également <t>1</t> dans sa propre recette, donc vous avez besoin d'au moins deux victoires Lich."
+        },
+        {
+          "type": "p",
+          "text": "<dim>D'où chaque matériau provient: [[start/materials]].</dim>"
+        },
+        {
+          "type": "h",
+          "text": "Comment l'utiliser"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Placez-le et faites un clic droit <t>8</t> slots au total, sont vos Warframe Les machines à sous mod.",
+            "Faites glisser un mod dans une fente vide, ou <t>Shift + gauche-cliquez</t> dans votre inventaire pour l'envoyer à la première fente qui l'accepte. Seulement les mods Warframe s'adaptent ici.",
+            "Un mod <g>prend effet au moment où il va en</g> et arrête le moment où il sort, sans fermer l'écran.",
+            "Appuyez sur <t>Tab</t> pour ouvrir le côté Warframe du [[modules/module_codex|Codex des mods]].",
+            "L'écran a également un -{lang:kuvalich.warframe_table.ephemera_slot} , qui ne tient qu'un Ephemera, voir [[warframe/ephemera]]."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Quand un mod n'entrera pas"
+        },
+        {
+          "type": "list",
+          "items": [
+            "<w>Non encore révélé</w>. Un mod dont les statistiques montrent ??? doit être révélé en premier, alors tenez-le dans votre main principale et faites un clic droit; le mod révélé tombe à vos pieds.",
+            "<w>Un seul mod par famille</w>. Vitalité, Vitalité Prime et Vitalité Exécutrice sont des versions d'une famille, donc un seul d'entre eux peut entrer.",
+            "Les mods avec des noms non liés peuvent partager une famille aussi, comme Athena et Redirection.",
+            "Tout au plus <t>1</t> [[modules/riven_module|Mod Riven]] (un mod dont les statistiques sont toutes aléatoires) peut être installé.",
+            "Les mods qui ajoutent <t>loot drop multiplicateur</t> s'excluent mutuellement, de même que les mods qui ajoute <t>ore drop multiplicateur</t>; les mods Riven sont exemptés de cette règle.",
+            "Pendant que vous maintenez un mod sur le curseur, installé des mods qui entrent en conflit avec lui <b>flash red</b>."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Mods vit sur vous, pas dans le bloc",
+          "text": "Vos huit fentes suivent <em>you</em>. Tout Arsenal que vous ouvrez montre vos propres mods, et tous les autres qui l'ouvrent voient leurs propres.\\nLa mort, la modification de la dimension et le retour de la fin tous <g>les laissent intacts, et ils ne tombent jamais</g>."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Le mien avec du diamant",
+          "text": "Vous avez besoin d'un pickaxe de <em>diamond ou mieux</em> pour récupérer l'Arsenal ; tout autre outil le détruit sans goutte. Il est deux fois plus dur que obsidienne, donc cela prend un certain temps."
+        }
+      ]
+    },
+    {
+      "id": "ephemera",
+      "title": "Ephemera",
+      "icon": "kuvalich:ephemera",
+      "summary": "Effets de lumière cosmétiques gagnés de Liches",
+      "items": [
+        "kuvalich:ephemera"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "<hl>Ephemera</hl> est une couche de lumière qui vous entoure. Il ne change que votre apparence et n'affecte aucune statistique. Il vient des Liches que vous terminez, Tenno, et une fois équipé, tout le monde autour de vous peut le voir."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.lichEphemeraChance>0",
+          "text": "Comment en obtenir un"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.lichEphemeraChance>0",
+          "items": [
+            "Chaque nouveau-né Lich a une chance <t>{cfg:kuva_lich.lichEphemeraChance|pct}</t> de porter une Ephémère, décidée à la naissance.",
+            {
+              "if": "cfg:kuva_lich.lichEphemeraBackfill",
+              "text": "Un Lich né avant l'existence d'Ephemera obtient le même roll une fois, quand vous rejoignez le jeu."
+            },
+            "Un Lich qui porte un montre Éphémère: style , dans le [[requiem/lich_archive]], et le porte sur son propre corps.",
+            {
+              "if": [
+                "cfg:kuva_lich.mercyEnabled",
+                "cfg:kuva_lich.convertEnabled"
+              ],
+              "text": "Lorsque vous la terminez, vous obtenez son Ephemera que vous [[enemies/lich_convert|Convertir]] ou le vaincre. Il passe à [[requiem/pending_items|En attente]] d'abord et est ensuite ajouté à votre inventaire."
+            },
+            {
+              "if": "!cfg:kuva_lich.mercyEnabled||!cfg:kuva_lich.convertEnabled",
+              "text": "Lorsque vous la terminez, vous obtenez son Ephemera. Il passe à [[requiem/pending_items|En attente]] d'abord et est ensuite ajouté à votre inventaire."
+            },
+            "Un déchiffrement raté ou une fuite ne donne aucun Ephémère."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Les dix-huit styles"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Style",
+            "Fonction",
+            "Regarde"
+          ],
+          "widths": [
+            2,
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.ephemera.name.halo}",
+              "Derrière la tête",
+              "{lang:kuvalich.ephemera.desc.halo}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.placard}",
+              "Derrière la tête",
+              "{lang:kuvalich.ephemera.desc.placard}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.torque}",
+              "Derrière la tête",
+              "{lang:kuvalich.ephemera.desc.torque}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.horn}",
+              "Epaules et bras",
+              "{lang:kuvalich.ephemera.desc.horn}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.disc}",
+              "Epaules et bras",
+              "{lang:kuvalich.ephemera.desc.disc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.crystal}",
+              "Epaules et bras",
+              "{lang:kuvalich.ephemera.desc.crystal}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.plume}",
+              "Retour",
+              "{lang:kuvalich.ephemera.desc.plume}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.wing}",
+              "Retour",
+              "{lang:kuvalich.ephemera.desc.wing}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.screen}",
+              "Retour",
+              "{lang:kuvalich.ephemera.desc.screen}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.tails}",
+              "Retour",
+              "{lang:kuvalich.ephemera.desc.tails}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.hook}",
+              "Retour",
+              "{lang:kuvalich.ephemera.desc.hook}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.orbit}",
+              "Autour du corps",
+              "{lang:kuvalich.ephemera.desc.orbit}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.coil}",
+              "Autour du corps",
+              "{lang:kuvalich.ephemera.desc.coil}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.thorn}",
+              "Autour du corps",
+              "{lang:kuvalich.ephemera.desc.thorn}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.helix}",
+              "Autour du corps",
+              "{lang:kuvalich.ephemera.desc.helix}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.vine}",
+              "Autour du corps",
+              "{lang:kuvalich.ephemera.desc.vine}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.surge}",
+              "Sous les pieds",
+              "{lang:kuvalich.ephemera.desc.surge}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.name.vortex}",
+              "Sous les pieds",
+              "{lang:kuvalich.ephemera.desc.vortex}"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Le style décide de la forme. L'élément suit l'élément d'arme de Lich et définit les couleurs par défaut et la forme. Le même style prend une forme différente sous chacun des sept éléments:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:kuvaweapon.type.fire}: langues de feu, larges à la base et pointées à l'extrémité, avec des braises montantes.",
+            "{lang:kuvaweapon.type.ice} : cristaux à tranchant dur, mouvement plus lent et flocons de glace qui tombent lentement.",
+            "{lang:kuvaweapon.type.electricity} : arcs déchiquetés qui scintillent et s'éteignent et lancent des étincelles.",
+            "{lang:kuvaweapon.type.poison} : des brins qui se terminent par des gouttes tombantes et une piscine sur le sol.",
+            "{lang:kuvaweapon.type.impact}: barres légères et anneaux de choc qui poussent vers l'extérieur sur un battement et déversent des débris.",
+            "{lang:kuvaweapon.type.magnetic}: arcs de champ fermé avec des particules fines en spirale vers l'intérieur.",
+            "{lang:kuvaweapon.type.radiation}: rayons fins de longueur inégale qui diminuent et qui s'évanouissent, avec des taches hexagonales sur le sol."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Chaque style reste soumis tout en restant debout et se déploie avec la course, le saut, la balançoire et la prise de coups."
+        },
+        {
+          "type": "h",
+          "text": "Équipage et enlèvement"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Ouvrez le {item:kuvalich:requiem_warframe_table} et trouvez le --{lang:kuvalich.warframe_table.ephemera_slot}.",
+            "Placez l'Éphémère dedans pour l'équiper. La fente n'accepte rien d'autre.",
+            "Pour le dépanner, sortez-le de la fente."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Comme les mods Warframe, la fente vous appartient plutôt que le bloc. Il n'a pas besoin d'armure et reste après la mort, voir [[warframe/warframe_table]]."
+        },
+        {
+          "type": "h",
+          "text": "Réglage de l'apparence"
+        },
+        {
+          "type": "p",
+          "text": "Avec un Ephemera dans la fente, cliquez sur le bouton -{lang:kuvalich.ephemera.tune.button}-- à côté pour ouvrir le panneau de couleur."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{lang:kuvalich.ephemera.tune.color}",
+              "{lang:kuvalich.ephemera.tune.primary} et {lang:kuvalich.ephemera.tune.secondary}, chacun avec des curseurs de teinte, de saturation et de valeur ou tapés comme un code hexagonal"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.presets}",
+              "Les sept couleurs d'éléments plus le bouton {lang:kuvalich.ephemera.tune.preset.kuva}; cliquez sur un pour l'appliquer"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient}",
+              "Quatre modes, voir ci-dessous"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.scale}",
+              "<t>0.5×</t> à <t>2×</t>"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.height}",
+              "<t>-0,5</t> à <t>+0,5</t>"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.reset}",
+              "Restaurer l'apparence par défaut d'Ephemera"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "{lang:kuvalich.ephemera.tune.gradient}",
+            "Effet"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.0}",
+              "{lang:kuvalich.ephemera.tune.gradient.0.desc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.1}",
+              "{lang:kuvalich.ephemera.tune.gradient.1.desc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.2}",
+              "{lang:kuvalich.ephemera.tune.gradient.2.desc}"
+            ],
+            [
+              "{lang:kuvalich.ephemera.tune.gradient.3}",
+              "{lang:kuvalich.ephemera.tune.gradient.3.desc}"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Les ajustements restent avec l'article",
+          "text": "Les ajustements sont stockés sur l'Éphémère elle-même. L'enlever et le remettre, ou le remettre à quelqu'un d'autre, garde le regard. Un Ephémère ajusté montre une ligne supplémentaire -{lang:item.kuvalich.ephemera.tuned}- dans son tooltip."
+        },
+        {
+          "type": "h",
+          "text": "Affichage"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Une fois équipé, vous et les joueurs autour de vous pouvez le voir.",
+            "Au-delà de <t>24</t> blocs, d'autres joueurs voient une version réduite.",
+            "Dans la première personne, les parties autour du corps et au-dessus de la tête sont cachées de sorte qu'ils ne bloquent pas la vue.",
+            "Il s'estompe tout en se faufilant et est caché tout en étant invisible.",
+            "Vos propres paramètres clients peuvent les afficher tous, les réduire, les afficher uniquement ou les désactiver, et peuvent limiter le nombre d'écrans et leur distance. Cela ne touche que vous."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Outils"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Style et élément",
+            "D'où vient-il ? One pris de l'inventaire Creative n'a pas de telle ligne",
+            "Couleurs : deux montres pour la couleur primaire et secondaire",
+            "Une ligne supplémentaire de {lang:item.kuvalich.ephemera.tuned}, une fois ajustée",
+            "Une description du style comme dernière ligne"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warframe_module",
+      "title": "Comment fonctionnent les modèles d'encadrement de guerre",
+      "icon": "kuvalich:warframe_rare_module",
+      "summary": "Toujours sur, comment les valeurs empilent, quand chaque stat s'applique",
+      "items": [
+        "kuvalich:warframe_common_module",
+        "kuvalich:warframe_uncommon_module",
+        "kuvalich:warframe_rare_module",
+        "kuvalich:warframe_prime_module"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ces huit fentes ne vont jamais au ralenti, Tenno. Mods installés dans le [[warframe/warframe_table|Arsenal de Warframe]] sont <g>active à tout moment</g>, que vous combattiez, miniez ou voyagez, même les mains vides, et aucune armure n'est nécessaire."
+        },
+        {
+          "type": "p",
+          "text": "La dernière ligne d'outil d'un mod Warframe lit -{lang:kuvaweapon.warframe_type.tooltip}; un mod arme lit -{lang:kuvaweapon.item_type.tooltip}. Aucune n'est adaptée aux fentes de l'autre."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:warframe_common_module",
+            "kuvalich:warframe_uncommon_module",
+            "kuvalich:warframe_rare_module",
+            "kuvalich:warframe_prime_module",
+            "kuvalich:warframe_riven_module"
+          ],
+          "caption": "Les cinq niveaux de mod-frame Warframe, ou les raretés; voir [[modules/module_rarity]]"
+        },
+        {
+          "type": "h",
+          "text": "D'où ils viennent, et ils se réservent"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.moduleWeaponRatio<100",
+              "text": "Les gouttes de [[world/requiem_ore|Minerai de Requiem]], [[enemies/kuva_slave|Serviteurs Kuva]] et le patron [[enemies/kuva_master|Liche Kuva]] peuvent toutes inclure des mods; <t>{cfg:kuva_lich.moduleWeaponRatio|mul:-1|add:100|pctv}</t> d'entre eux sont des mods Warframe, le reste sont des mods d'armes."
+            },
+            {
+              "if": "!cfg:kuva_lich.moduleWeaponRatio<100",
+              "text": "Mods lâchés par [[world/requiem_ore|Minerai de Requiem]], [[enemies/kuva_slave|Serviteurs Kuva]] et le patron [[enemies/kuva_master|Liche Kuva]] sont tous des mods d'armes ; les mods Warframe ne tombent jamais d'eux."
+            },
+            {
+              "if": "cfg:kuva_lich.enableWarframeModuleRecast",
+              "text": "Mettez trois modèles Warframe de rechange dans le [[weapons/requiem_recast|Refonte de Requiem]] pour les combiner en un seul."
+            },
+            "Un seul modèle Warframe placé dans le [[weapons/requiem_recast|Refonte de Requiem]] seul est divisé en {item:kuvalich:endo}."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Les mods dans le système d'origine sont triés strictement par ce qu'ils correspondent, une règle Ordis plutôt admire. Les mods Warframe ne vont que sur les cadres de guerre, et fusil, fusil de chasse, melee et autres armes Mods seulement sur leur propre type d'arme."
+        },
+        {
+          "type": "h",
+          "text": "Comment les valeurs s'accumulent"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "La valeur réelle de chaque mod = sa valeur de niveau max × niveau courant ÷ <t>{cfg:kuva_lich.moduleMaxLevel}</t>. L'outil indique déjà le nombre ajusté, et le nivellement utilise {item:kuvalich:endo}; voir [[modules/module_level]]."
+            },
+            {
+              "if": "!cfg:kuva_lich.enableModuleLevelSystem",
+              "text": "Les mods n'ont pas de niveaux, donc chaque mod fonctionne à pleine valeur."
+            },
+            "La même statistique pour vos huit mods est <em>additionnée en hausse</em>, et les valeurs négatives annulent les valeurs positives.",
+            "Exceptions : {lang:kuvaweapon.warframe_attribute_type.fireProtection}, {lang:kuvaweapon.warframe_attribute_type.electricProtection}, {lang:kuvaweapon.warframe_attribute_type.homologousProtection}, {lang:kuvaweapon.warframe_attribute_type.fallProtection} et {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay} <em>multiply</em>, et résistance des piles à tuer multiplie sur le dessus."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "60% {lang:kuvaweapon.warframe_attribute_type.fireProtection} sur un mod + 50% des piles → vous prenez 40% × 50% = 20% (pas 110% d'immunité)"
+        },
+        {
+          "type": "h",
+          "text": "Cinq statistiques qui deviennent des attributs de vanille"
+        },
+        {
+          "type": "p",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.health}, {lang:kuvaweapon.warframe_attribute_type.armor}, {lang:kuvaweapon.warframe_attribute_type.sprintSpeed}, {lang:kuvaweapon.warframe_attribute_type.knockbackResistance} et {lang:kuvaweapon.warframe_attribute_type.reachDistance} sont transformés en attributs de vanille, rafraîchis tous les <t>0.25</t> s."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Les restes sont abandonnés",
+          "text": "Ces cinq comptes en entier <t>10%</t> pas, <w>arrondi</w>: +25% est vraiment +20%, et tout ce qui est inférieur à +10% ne fait rien. Les valeurs négatives comptent en pas aussi, et {lang:kuvaweapon.warframe_attribute_type.health} ne va jamais en dessous de -90%."
+        },
+        {
+          "type": "list",
+          "items": [
+            "{lang:kuvaweapon.warframe_attribute_type.armor} balance l'armure et la ténacité de l'armure vous <em>déjà avoir</em>; sans armure sur et aucune autre source d'armure, aucun pourcentage n'est encore 0.",
+            "{lang:kuvaweapon.warframe_attribute_type.sprintSpeed} augmente en fait la vitesse de mouvement, donc la marche devient plus rapide aussi.",
+            "{lang:kuvaweapon.warframe_attribute_type.reachDistance} s'étend seulement jusqu'où vous pouvez atteindre des blocs, pas votre portée d'attaque."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Autres statistiques"
+        },
+        {
+          "type": "p",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.fireProtection}, {lang:kuvaweapon.warframe_attribute_type.electricProtection}, {lang:kuvaweapon.warframe_attribute_type.homologousProtection} et {lang:kuvaweapon.warframe_attribute_type.fallProtection} couper la partie de chaque coup qui atteint votre <em>santé</em> par un pourcentage."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Attribut",
+            "Effet"
+          ],
+          "widths": [
+            2,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.shield}, {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate}, {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay}",
+              "Appliqué chaque seconde; voir [[warframe/shield]]"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.responseRate}",
+              "Toute guérison × (1 + valeur); à un total de -100% ou moins vous <b>ne pouvez pas guérir au total</b>"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.diggingSpeed}",
+              "Vitesse d'exploitation × (1 + valeur); à un total de -100 % ou moins vous <b>ne pouvez pas briser n'importe quel bloc</b>"
+            ],
+            [
+              "{lang:kuvaweapon.warframe_attribute_type.jumpBoost}",
+              "Vitesse de saut × √(1 + valeur)"
+            ],
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}",
+                "Animaux et monstres que vous tuez goutte plus, à <t>{cfg:kuva_lich.itemDropEffectMultiplier|pctv}</t> efficacité"
+              ]
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOreDropMultiplier",
+                "cfg:kuva_lich.oreDropEffectMultiplier"
+              ],
+              "cells": [
+                "{lang:kuvaweapon.warframe_attribute_type.oreDropMultiplier}",
+                "Oues vous la goutte à moi plus; voir [[world/ore_drop_multiplier]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Statistiques de kill-stack"
+        },
+        {
+          "type": "p",
+          "text": "Les statistiques dont le nom dit \"Gained on kill\" sont <hl>kill empiles</hl>. Plus vous tuez, plus le bonus est grand, et il s'estompe une fois que vous arrêtez de tuer; voir [[combat/kill_stack]]."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Chaque coup de mort que vous atterrissez, melee ou rangé, donne chaque stat tu-tack que vous avez <t>+1</t> empiler, jusqu'à sa propre casquette; les capsules sont en [[reference/warframe_attr_killstack]].",
+            "Le bonus = valeur par pile × piles de courant.",
+            "Après votre dernier meurtre, vous perdez <t>1</t> empiler tous les <t>{cfg:kuva_lich.warframeStackDecayTicks|sec}</t>; l'enregistrement les efface."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Intelle profonde"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Si le coup final est un dommage déclenché par un [[combat/elements|Élément]], comme la combustion, la Toxine ou Slash dommages au fil du temps, ou les dommages supplémentaires électriques ou Blast, vous n'obtenez aucune pile Warframe.",
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier",
+              "text": "{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier} ne multiplie jamais l'équipement et les outils avec la durabilité, et les slimes, les ghasts, fantômes et autres ne comptent pas comme des monstres, donc ils n'obtiennent pas de bonus."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "Des objets consacrés dans le hors-bord, des fentes d'armure et des fentes de Baubles, ceux qui peuvent tenir mods, prêter <em>mods</em> arme à votre main principale. C'est un système séparé des mods Warframe; voir [[modules/multi_slot]]."
+            },
+            "Les limites des valeurs mod s'appliquent également aux mods Warframe; voir [[modules/module_limits]].",
+            "Pour plus de détails statistiques, voir [[reference/warframe_attr_survival]], [[reference/warframe_attr_resist]], [[reference/warframe_attr_mobility]] et [[reference/warframe_attr_killstack]]."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shield",
+      "title": "Boucliers",
+      "icon": "kuvalich:warframe_uncommon_module",
+      "summary": "Boucliers à cœur jaune : chapeau, recharge, retard, pièges",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Votre <hl>shield</hl> est le <t>cœurs jaunes de vanille</t> (absorption). Lorsque vous êtes touché, l'armure réduit les dommages d'abord, puis les coeurs jaunes l'imprégnent, et seulement ce qui reste touche votre santé."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Tant que votre [[warframe/warframe_module|Mods de Warframe]] donne un total de {lang:kuvaweapon.warframe_attribute_type.shield} au-dessus de 0, vos cœurs jaunes se remplissent lentement à la casquette. Ne les laissez pas sécher, Tenno; une fois vides, ils attendent trois fois avant de recharger."
+        },
+        {
+          "type": "tip",
+          "style": "bad",
+          "if": "!cfg:kuva_lich.shieldCapMultiplier",
+          "title": "Moteurs à allumage par compression",
+          "text": "{lang:kuvaweapon.warframe_attribute_type.shield} ne vous donne aucun cœur jaune du tout. Pendant que vous l'avez, les cœurs jaunes d'autres sources telles que les pommes dorées sont essuyés aussi; ils ne durent qu'un certain temps après avoir été frappés ou frappés quelque chose."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Bouchon de protection"
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Bouclier = santé maximale × {lang:kuvaweapon.warframe_attribute_type.shield} × {cfg:kuva_lich.shieldCapMultiplier}"
+        },
+        {
+          "type": "kv",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "rows": [
+            [
+              "20 santé, {lang:kuvaweapon.warframe_attribute_type.shield} +100%",
+              "Cap <t>{cfg:kuva_lich.shieldCapMultiplier|mul:20|round:2}</t> points = <t>{cfg:kuva_lich.shieldCapMultiplier|mul:10|round:2}</t> coeurs jaunes"
+            ],
+            [
+              "Même +100%, 40 santé",
+              "Casquette <t>{cfg:kuva_lich.shieldCapMultiplier|mul:40|round:2}</t> points"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Max santé est l'un des facteurs, donc empiler {lang:kuvaweapon.warframe_attribute_type.health} soulève votre capuchon de bouclier ainsi."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Lorsque la recharge commence"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Les boucliers ne se rechargent pas tout le temps. Après vous <em>prendre des dommages</em> ou <em>hit quelque chose</em>, il y a une attente avant qu'ils commencent."
+        },
+        {
+          "type": "table",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "header": [
+            "Situation actuelle",
+            "Résultat"
+          ],
+          "widths": [
+            3,
+            4
+          ],
+          "rows": [
+            [
+              "Tu as été touché ou frappé quelque chose, coeurs jaunes laissés",
+              "Attendre <t>10 s</t> × facteur de retard, puis commencer à recharger"
+            ],
+            [
+              "Les cœurs jaunes <b>vide</b> après ce coup",
+              "L'attente est <b>×3</b> (base <t>30 s</t>)"
+            ],
+            [
+              "Une fois l'attente terminée",
+              "Chaque seconde : plafond × <t>1%</t> × (1 + {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate})"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "items": [
+            "Avec n° {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate}, vide à plein prend <t>100 s</t>; avec +100% il prend <t>50 s</t>.",
+            "Facteur de retard = le produit de (1 + {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay}) sur vos mods; valeurs négatives raccourcissent l'attente.",
+            "Les piles de tuer peuvent alimenter des boucliers aussi, comme [[combat/kill_stack]] explique. {lang:kuvaweapon.warframe_attribute_type.shield} piles jusqu'à <t>{cfg:kuva_lich.maxStacksShield}</t> des temps, {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryRate} jusqu'à <t>{cfg:kuva_lich.maxStacksShieldRecoveryRate}</t> et {lang:kuvaweapon.warframe_attribute_type.shieldRecoveryDelay} jusqu'à <t>{cfg:kuva_lich.maxStacksShieldRecoveryDelay}</t>."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "title": "Affronter les choses réinitialise aussi l'attente",
+          "text": "Les boucliers se rechargent à peine pendant que vous continuez à vous battre et ne reviennent qu'une fois que vous arrêtez.\\nUne fois que vos cœurs jaunes sont vides, chaque coup que vous prenez ou atterrissez redémarre l'attente triple, <t>30 s</t> à la base. Quand ils courent à sec, obtenir une certaine distance et les laisser revenir avant de vous battre."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "if": "cfg:kuva_lich.shieldCapMultiplier",
+          "text": "Les dossiers montrent que les boucliers Warframe là-bas prennent également des dommages avant la santé et se rechargent sur eux-mêmes après un court laps de temps sans être frappés; s'ils sont complètement épuisés, l'attente avant recharge est plus longue. Tout ce qui ose vider les boucliers de l'opérateur, Ordis prendrait <x>à part-- boulon par BOLT--</x> pardonnez l'explosion."
+        },
+        {
+          "type": "h",
+          "text": "Intelle profonde"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Les boucliers bloquent d'abord et les résistances s'appliquent après, de sorte que {lang:kuvaweapon.warframe_attribute_type.fireProtection} et comme seulement réduire la partie qui passe à votre santé.",
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "L'attente est arrondie à des secondes entières. Les valeurs mod portent une petite fraction supplémentaire (un tooltip -30% est vraiment -30,01%), donc -30% donne <t>6</t> s, pas 7."
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "Alors que vous avez {lang:kuvaweapon.warframe_attribute_type.shield}, les cœurs jaunes au-dessus du capuchon, comme ceux d'une pomme dorée enchantée, sont taillés sur le chapeau chaque fois que vous n'êtes pas dans l'attente."
+            },
+            {
+              "if": "cfg:kuva_lich.shieldCapMultiplier",
+              "text": "Après la réapparition, les cœurs jaunes commencent à 0. Le coup de mort a généralement déjà commencé une attente triple, qui doit s'épuiser avant qu'ils ne se rechargent; le temps sur l'écran de la mort ne compte pas."
+            },
+            "{lang:kuvaweapon.warframe_attribute_type.fixedShield} apparaît sur aucun des mods intégrés, seulement sur des mods personnalisés supplémentaires. Lorsqu'il est présent, le plafond est exactement que de nombreux points au lieu d'être basé sur {lang:kuvaweapon.warframe_attribute_type.shield}."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Si quelqu'un vous frappe, un autre joueur par exemple, détient une arme consacrée qui peut contenir des mods, certains éléments agissent différemment contre les cœurs jaunes, comme indiqué ci-dessous. [[combat/element_status]]."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Élément",
+            "Contre les cœurs jaunes"
+          ],
+          "widths": [
+            2,
+            5
+          ],
+          "rows": [
+            [
+              "<b>Toxine</b>",
+              "Les dommages au fil du temps les entourent directement à la santé"
+            ],
+            [
+              "<b>Tranchant</b>",
+              "Les dommages au fil du temps frappent toujours directement la santé"
+            ],
+            [
+              "<b>Magnétique</b>",
+              "Sous l'état magnétique, vous prenez plus de dégâts pendant que vous les avez"
+            ],
+            [
+              "<b>Explosion</b>",
+              "A affaire <t>3</t> fois plus à une cible avec eux qu'à une personne sans"
+            ],
+            [
+              "<g>Électrique</g>, <g>Gas</g>",
+              "La moitié des dommages causés aux cibles avec elles"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curios",
+      "title": "Fentes de Baubles",
+      "icon": "kuvalich:item_rare_module",
+      "summary": "Les bibelots consacrés prêtent des mods d'arme à votre main principale",
+      "if": [
+        "mod:baubles",
+        "cfg:kuva_lich.enableCuriosModule",
+        "cfg:kuva_lich.curiosEffectMultiplier>0"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Un <em>article consécré</em>, qui peut contenir des mods, prête les <hl>mods</hl> d'armes sur lui à votre arme main à un rythme réduit lorsque vous le portez dans une fente de Baubles."
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Pas comme les mods Warframe",
+          "text": "Les mods Warframe ne vont que dans le {item:kuvalich:requiem_warframe_table} et n'ont jamais besoin d'une fente Baubles."
+        },
+        {
+          "type": "h",
+          "text": "Ordonnances"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choisissez un article qui peut être porté dans une fente de Baubles. Le mod Kuva Lich n'ajoute pas de bibelots de sa propre, donc utilisez une bague, collier ou similaire d'un autre mod.",
+            "Mettez-le, en un seul élément, dans le {item:kuvalich:requiem_evolve} avec un {item:kuvalich:riven_sliver} à <hl>consacrez-le</hl>.",
+            "Installez des mods d'armes sur le {item:kuvalich:requiem_weapon_table}.",
+            "A partir de là, chaque fois que votre main principale tient une arme consécrée <em></em>, ces statistiques lui sont ajoutées par la formule ci-dessous."
+          ]
+        },
+        {
+          "type": "formula",
+          "text": "Stat from a trinket = sa valeur de mods d'arme × {cfg:kuva_lich.curiosEffectMultiplier|pctv} × la sienne {lang:kuvalich.attr.short.damage}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Chaque objet consacré que vous portez compte, chacun travaillé séparément.",
+            {
+              "if": "cfg:kuva_lich.curiosModuleMaxSlots<999",
+              "text": "Seulement les premiers <t>{cfg:kuva_lich.curiosModuleMaxSlots}</t> Baubles fentes comptent; les bibelots dans les fentes ultérieures ne le font pas."
+            },
+            "Le {lang:kuvalich.attr.short.damage} la bride roulée lorsqu'elle est consacrée est aussi un facteur, donc 150% compte comme ×1,5 et 60% ne laisse que 60%. Reroulez-le avec un [[weapons/forma|Forma]] si vous n'aimez pas.",
+            "<w>Si votre main principale n'est pas une arme consacrée, les bibelots ne donnent rien.</w>",
+            "Le panneau de votre arme principale comprend les bonus de bipet. <dim>Le panneau peut ne pas correspondre exactement; les dommages réels sont ce qui compte.</dim>"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Les fentes de hors-bord et d'armure suivent les mêmes règles à des taux différents; voir [[modules/multi_slot]]."
+        }
+      ]
+    }
+  ]
+}

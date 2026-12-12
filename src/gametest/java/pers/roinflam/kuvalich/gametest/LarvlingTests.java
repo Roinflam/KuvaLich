@@ -106,6 +106,7 @@ public final class LarvlingTests {
         KuvaLarvlingEntity l = LarvlingDirector.larvlingOf(p);
         h.assertTrue(l != null, "到点应当出一只幼体（场地 " + new BlockPos(p) + "）");
         h.assertTrue(p.getUniqueID().equals(l.getOwnerUUID()), "幼体应当记成他的");
+        h.assertTrue(l.getAttackTarget() == p, "出场时应当追附近触发这次生成的生存玩家");
         h.assertTrue(l.getWeaponIndex() == LichProfile.weaponIndex(l.getLichSeed(), KuvaLichItems.KUVA_WEAPONS.size()),
                 "武器应当按种子算");
         double d = Math.sqrt(l.getDistanceSq(p));

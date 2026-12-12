@@ -1,0 +1,1538 @@
+{
+  "id": "weapons",
+  "order": 40,
+  "title": "Armas de Kuva",
+  "subtitle": "13 armas de Kuva y sus armas de trabajo",
+  "icon": "kuvalich:kuva_shildeg",
+  "entries": [
+    {
+      "id": "kuva_weapons",
+      "title": "Kuva Reseña de las armas",
+      "icon": "kuvalich:kuva_shildeg",
+      "summary": "De donde vienen, lo que tienen, cómo crecen",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "Cada uno de estos vale otra ronda de adivinanzas."
+        },
+        {
+          "type": "p",
+          "text": "Estas armas de 13 <hl>Kuva</hl> provienen sólo de una exitosa caza en el jefe {lang:entity.kuvalich.kuva_master}. Son armas especiales de meleo, Tenno, cada una con su propia pasiva, y cada rollo un elemento aleatorio <t>de armamento</t> y <t>innato</t>."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:kuva_shildeg",
+            "kuvalich:paracesis",
+            "kuvalich:arca_titron",
+            "kuvalich:vitrica",
+            "kuvalich:gram_prime",
+            "kuvalich:sancti_magistar",
+            "kuvalich:prisma_veritux",
+            "kuvalich:pennant",
+            "kuvalich:guandao_prime",
+            "kuvalich:reaper_prime",
+            "kuvalich:destreza_prime",
+            "kuvalich:machete",
+            "kuvalich:caustacyst"
+          ],
+          "caption": "Los 13; ver [[weapons/weapon_list]] por cada uno"
+        },
+        {
+          "type": "h",
+          "text": "Cómo conseguir uno"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Terminar con un {lang:entity.kuvalich.kuva_larvling} y tu {lang:entity.kuvalich.kuva_master} nace; luego construye el progreso de descifrado desde {lang:entity.kuvalich.kuva_slave}s y desbloquear las tres tarjetas de Requiem de la respuesta. [[requiem/decryption]]",
+            "Coloque las tres cartas en el orden correcto en un {item:kuvalich:requiem_gate}; vea [[requiem/requiem_gate]]",
+            "Caza tu {lang:entity.kuvalich.kuva_master}. Sólo una orden de tarjeta totalmente correcta cuenta como un éxito, y un éxito cae el arma Kuva en su mano, junto con un {item:kuvalich:lich_reliquary} y otras recompensas",
+            "El tipo de arma, el nivel y el elemento se resuelven cuando aparece el Larvling: el tipo elegido del 13 en <em>iguales probabilidades</em>, el nivel dentro de su rango de nivel personal actual, el elemento uno de 7. El Larvling reducido los revela, y una vez que su Lich nace el [[requiem/lich_archive|Perfil del liche]] también los muestra. El rango sólo aumenta después de la caída; ver [[weapons/weapon_level]]"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<dim>Buscar Thralls, decryption y Tarjetas de Requiem en el [[start/glossary|Glosario]].</dim>"
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Cada Lich of the Origin System lleva uno de esos <x>red - esos RED-</x> esas armas propias, y una vez que la derrotan, Operador, el arma es suyo, que sólo parece justo. Cada uno también viene con un extra de daño elemental."
+        },
+        {
+          "type": "h",
+          "text": "Cada uno tiene"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Ataque / Velocidad / Movimiento",
+              "Diferente por arma; cambios con nivel de armamento"
+            ],
+            [
+              "Crit / Daños / Estado",
+              "Fijo por arma; no cambia con nivel"
+            ],
+            [
+              "{lang:kuvalich.attr.short.damage}",
+              "Exactamente un 100% en el 95% de las armas. En el resto, un valor aleatorio entre el 80% y el 120%"
+            ],
+            [
+              "Elemento inicial",
+              "Uno de los 7 al azar: {lang:kuvaweapon.type.fire}, {lang:kuvaweapon.type.poison}, {lang:kuvaweapon.type.ice}, {lang:kuvaweapon.type.electricity}, {lang:kuvaweapon.type.impact}, {lang:kuvaweapon.type.magnetic}, {lang:kuvaweapon.type.radiation}"
+            ],
+            [
+              "Daño por elemento inicial",
+              "Igual al nivel de arma como porcentaje, por lo que el nivel 40 da +40%; véase [[combat/elements]]"
+            ],
+            [
+              "Durabilidad",
+              "23333; no se puede reparar con materiales"
+            ],
+            [
+              "Inmutable",
+              "50"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Cómo se fortalecen"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "<em>Avanzar el nivel</em>: cuanto más alto sea el nivel, más fuerte será el arma. Mantener las armas duplicadas de Kuva, ya que el fusionamiento de dos eleva el nivel; ver [[weapons/weapon_level]]",
+            "<em>Install mods</em>: aquí un <t>mod</t> es una tarjeta que traga en un arma para añadir estadísticas, no un Minecraft mod. Las armas Kuva vienen <g>pre-consecrated</g> y tomar mods de inmediato; ver [[weapons/weapon_table]]",
+            "<em>Cambiar el elemento</em>: la fusión puede reemplazar el elemento con el otro arma; véase [[weapons/requiem_evolve]]"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Otras armas necesitan un {item:kuvalich:riven_sliver} para ser consagradas primero, y luego pueden rerollar su panel base con {item:kuvalich:forma}. El panel base de un arma Kuva está fijo, por lo que <b>neither hace cualquier cosa</b> a él."
+        },
+        {
+          "type": "h",
+          "text": "Construir los tres labradores de trabajo para"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "{item:kuvalich:requiem_recast}: elaborado a partir de un {item:kuvalich:requiem_gate}. Se intercambian tres tarjetas de Requiem o tres mods para una nueva y descompone los mods de repuesto; véase [[weapons/requiem_recast]]",
+            "{item:kuvalich:requiem_evolve}: su receta incluye un Requiem Recast y un {item:kuvalich:lich_reliquary}. Fusiona las armas, las consagra y rerolla paneles; véase [[weapons/requiem_evolve]]",
+            "{item:kuvalich:requiem_weapon_table}: su receta incluye un Requiem Forge, un Lich Reliquary y 4 {item:kuvalich:kuva}. Instala y elimina mods; véase [[weapons/weapon_table]]"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "p",
+          "text": "{lang:kuvalich.attr.short.damage} debajo del 100% cuenta cuadrado, por lo que el 80% realmente significa ×0.64; ver [[combat/damage]]."
+        }
+      ]
+    },
+    {
+      "id": "weapon_list",
+      "title": "Lista de armas",
+      "icon": "kuvalich:gram_prime",
+      "summary": "Pasivos y estadísticas de los 13",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Las 13 armas de Kuva se dividen en dos tipos. Las 7 <t>pesadas</t> golpean con fuerza, atacan despacio y te ralentizan al empuñarlas. Las 6 <t>ligeras</t> hacen menos daño, atacan más rápido y aumentan tu velocidad."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Arma",
+            "Tipo",
+            "Pasivo en una línea"
+          ],
+          "widths": [
+            3,
+            1,
+            5
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva_shildeg}",
+              "Pesado",
+              "Daño de bonificación contra objetivos con 0 armadura"
+            ],
+            [
+              "{item:kuvalich:paracesis}",
+              "Pesado",
+              "La oportunidad de un golpe pesado; la mayoría de los daños se convierte en un DoT 5 s"
+            ],
+            [
+              "{item:kuvalich:arca_titron}",
+              "Pesado",
+              "Mata a construir carga que empodera a los criminales saltar"
+            ],
+            [
+              "{item:kuvalich:vitrica}",
+              "Pesado",
+              "Los golpes apilan una debuff debilitante y tratan más daño"
+            ],
+            [
+              "{item:kuvalich:gram_prime}",
+              "Pesado",
+              "Ataques salpican criaturas cercanas"
+            ],
+            [
+              "{item:kuvalich:sancti_magistar}",
+              "Pesado",
+              "Curación de grupo sobre golpes; menos daño ambiental mientras se celebra"
+            ],
+            [
+              "{item:kuvalich:prisma_veritux}",
+              "Pesado",
+              "Daño de bonificación contra objetivos de 0 a tumores; alcance más largo"
+            ],
+            [
+              "{item:kuvalich:pennant}",
+              "Luz",
+              "La oportunidad de un golpe pesado; cargado clic derecho dash que arruina todo alrededor"
+            ],
+            [
+              "{item:kuvalich:guandao_prime}",
+              "Luz",
+              "Los golpes aumentan la velocidad de ataque y añaden un DoT"
+            ],
+            [
+              "{item:kuvalich:reaper_prime}",
+              "Luz",
+              "Lifesteal on hit; cargado clic derecho"
+            ],
+            [
+              "{item:kuvalich:destreza_prime}",
+              "Luz",
+              "Cada swing aterriza un golpe extra primero"
+            ],
+            [
+              "{item:kuvalich:machete}",
+              "Luz",
+              "Caídas de animales y monstruos ×1–3"
+            ],
+            [
+              "{item:kuvalich:caustacyst}",
+              "Luz",
+              "Viral completo con un elemento toxínico; otros elementos en realidad pierden daño"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Los escudos {item:kuvalich:kuva_shildeg}, {item:kuvalich:arca_titron}, {item:kuvalich:sancti_magistar} y {item:kuvalich:prisma_veritux} también <t>break</t>; golpear un escudo elevado lo deslumbra, la forma en que un hacha hace."
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Escoger uno",
+          "text": "Para las multitudes, utilice el {item:kuvalich:gram_prime} o la habilidad cargada del {item:kuvalich:pennant}; para objetivos de alta salud, el {item:kuvalich:guandao_prime} y el {item:kuvalich:pennant}. Para sostener, tome el {item:kuvalich:sancti_magistar} o el {item:kuvalich:reaper_prime}, y para la agricultura, el {item:kuvalich:machete}."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Ordis conoce un nombre de primera vista. En los registros, el engranaje con Prime en su nombre es principalmente la versión Orokin-era de un elemento existente, generalmente con mejores estadísticas y trim de oro."
+        },
+        {
+          "type": "h",
+          "text": "Ataque, velocidad, movimiento"
+        },
+        {
+          "type": "p",
+          "text": "La tabla muestra cada arma exactamente el nivel <t>benchmark</t>, nivel {cfg:kuva_lich.benchmarkLevel}, y niveles más altos son más fuertes; véase [[weapons/weapon_level]]. El movimiento es un porcentaje de su velocidad base."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Arma",
+            "Ataque",
+            "Velocidad",
+            "Mover"
+          ],
+          "widths": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva_shildeg}",
+              "{cfg:kuva_weapon.attackDamageKuvaShildeg}",
+              "{cfg:kuva_weapon.attackSpeedKuvaShildeg}",
+              "{cfg:kuva_weapon.movementSpeedKuvaShildeg|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:paracesis}",
+              "{cfg:kuva_weapon.attackDamageParacesis}",
+              "{cfg:kuva_weapon.attackSpeedParacesis}",
+              "{cfg:kuva_weapon.movementSpeedParacesis|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:arca_titron}",
+              "{cfg:kuva_weapon.attackDamageArcaTitron}",
+              "{cfg:kuva_weapon.attackSpeedArcaTitron}",
+              "{cfg:kuva_weapon.movementSpeedArcaTitron|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:vitrica}",
+              "{cfg:kuva_weapon.attackDamageVitrica}",
+              "{cfg:kuva_weapon.attackSpeedVitrica}",
+              "{cfg:kuva_weapon.movementSpeedVitrica|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:gram_prime}",
+              "{cfg:kuva_weapon.attackDamageGramPrime}",
+              "{cfg:kuva_weapon.attackSpeedGramPrime}",
+              "{cfg:kuva_weapon.movementSpeedGramPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:sancti_magistar}",
+              "{cfg:kuva_weapon.attackDamageSanctiMagistar}",
+              "{cfg:kuva_weapon.attackSpeedSanctiMagistar}",
+              "{cfg:kuva_weapon.movementSpeedSanctiMagistar|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:prisma_veritux}",
+              "{cfg:kuva_weapon.attackDamagePrismaVeritux}",
+              "{cfg:kuva_weapon.attackSpeedPrismaVeritux}",
+              "{cfg:kuva_weapon.movementSpeedPrismaVeritux|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:pennant}",
+              "{cfg:kuva_weapon.attackDamagePennant}",
+              "{cfg:kuva_weapon.attackSpeedPennant}",
+              "{cfg:kuva_weapon.movementSpeedPennant|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:guandao_prime}",
+              "{cfg:kuva_weapon.attackDamageGuandaoPrime}",
+              "{cfg:kuva_weapon.attackSpeedGuandaoPrime}",
+              "{cfg:kuva_weapon.movementSpeedGuandaoPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:reaper_prime}",
+              "{cfg:kuva_weapon.attackDamageReaperPrime}",
+              "{cfg:kuva_weapon.attackSpeedReaperPrime}",
+              "{cfg:kuva_weapon.movementSpeedReaperPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:destreza_prime}",
+              "{cfg:kuva_weapon.attackDamageDestrezaPrime}",
+              "{cfg:kuva_weapon.attackSpeedDestrezaPrime}",
+              "{cfg:kuva_weapon.movementSpeedDestrezaPrime|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:machete}",
+              "{cfg:kuva_weapon.attackDamageMachete}",
+              "{cfg:kuva_weapon.attackSpeedMachete}",
+              "{cfg:kuva_weapon.movementSpeedMachete|mul:10|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:caustacyst}",
+              "{cfg:kuva_weapon.attackDamageCaustacyst}",
+              "{cfg:kuva_weapon.attackSpeedCaustacyst}",
+              "{cfg:kuva_weapon.movementSpeedCaustacyst|sign|pct}"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Criterios y situación"
+        },
+        {
+          "type": "p",
+          "text": "Estos tres pertenecen al arma en sí y <em>do no cambian con el nivel</em>; [[start/glossary|Mods]] agregan porcentajes encima de ellos. Son una base de arma, Tenno; cada bonificación que añadas más adelante se construye sobre ellos."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeProbability}",
+              "La oportunidad de aterrizar un golpe crítico; ver [[combat/crit]]"
+            ],
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeMultiplier}",
+              "¿Cuánto un crit multiplica el daño físico"
+            ],
+            [
+              "{lang:kuvalich.attr.short.triggerChance}",
+              "La oportunidad de un golpe para desencadenar un efecto elemental; véase [[combat/element_status]]"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "Arma",
+            "{lang:kuvalich.attr.short.criticalStrikeProbability}",
+            "{lang:kuvalich.attr.short.criticalStrikeMultiplier}",
+            "{lang:kuvalich.attr.short.triggerChance}"
+          ],
+          "widths": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "{item:kuvalich:kuva_shildeg}",
+              "31%",
+              "2.7×",
+              "27%"
+            ],
+            [
+              "{item:kuvalich:paracesis}",
+              "31%",
+              "2.6×",
+              "22%"
+            ],
+            [
+              "{item:kuvalich:arca_titron}",
+              "24%",
+              "2.0×",
+              "38%"
+            ],
+            [
+              "{item:kuvalich:vitrica}",
+              "23%",
+              "2.3×",
+              "33%"
+            ],
+            [
+              "{item:kuvalich:gram_prime}",
+              "32%",
+              "2.6×",
+              "32%"
+            ],
+            [
+              "{item:kuvalich:sancti_magistar}",
+              "30%",
+              "2.0×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:prisma_veritux}",
+              "30%",
+              "2.0×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:pennant}",
+              "32%",
+              "2.4×",
+              "10%"
+            ],
+            [
+              "{item:kuvalich:guandao_prime}",
+              "32%",
+              "2.4×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:reaper_prime}",
+              "35%",
+              "2.5×",
+              "25%"
+            ],
+            [
+              "{item:kuvalich:destreza_prime}",
+              "32%",
+              "3.0×",
+              "20%"
+            ],
+            [
+              "{item:kuvalich:machete}",
+              "10%",
+              "1.5×",
+              "15%"
+            ],
+            [
+              "{item:kuvalich:caustacyst}",
+              "9%",
+              "2.0×",
+              "37%"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Números pasivos completos para cada arma están en [[weapons/heavy_weapons]] y [[weapons/light_weapons]]."
+        }
+      ]
+    },
+    {
+      "id": "weapon_level",
+      "title": "Nivel de arma \" Caps",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "Cómo nivel forma el poder y cómo aumenta",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "¡Qué fuerte! Kuva el arma se reduce casi enteramente a su <hl>nivel de armamentos</hl>, y cada uno lo tiene. El nivel es el número al final de la \"{lang:kuvaweapon.type} nivel de elemento” línea derecha bajo el nombre en el campo de herramientas."
+        },
+        {
+          "type": "h",
+          "text": "Qué nivel vale"
+        },
+        {
+          "type": "p",
+          "text": "El nivel <t>benchmark</t> {cfg:kuva_lich.benchmarkLevel} es la línea divisoria. Cada nivel por encima añade {cfg:kuva_weapon.attributeMultiplier|pctv} del valor de referencia a estadísticas como daño de ataque, y cada nivel por debajo se quita la misma cantidad."
+        },
+        {
+          "type": "formula",
+          "text": "Factor de nivel L = (nivel de armas) {cfg:kuva_lich.benchmarkLevel}) ÷ 100 × {cfg:kuva_weapon.attributeMultiplier}"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Stat",
+            "Cómo escala"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "Daños por ataque",
+              "×(1+L); el {item:kuvalich:guandao_prime} sólo recibe la mitad, ×(1+l/2)"
+            ],
+            [
+              "Velocidad de ataque",
+              "Principalmente ×(1+L/2); el uso de {item:kuvalich:caustacyst}, {item:kuvalich:destreza_prime}, {item:kuvalich:guandao_prime} y {item:kuvalich:prisma_veritux} ×(1+l)"
+            ],
+            [
+              "Movimiento",
+              "Las armas pesadas te ralentizan menos a medida que el nivel aumenta, pero nunca te acelera; las armas ligeras te aceleran más, pero nunca te desaceleran"
+            ],
+            [
+              "Pasivo",
+              "La mayoría de los multiplicadores, radios y duración se multiplican por (1+L) o parte de ella; véase [[weapons/heavy_weapons]] y [[weapons/light_weapons]]"
+            ],
+            [
+              "Daño por elemento inicial",
+              "Igual al nivel de armas como porcentaje, independientemente del punto de referencia; véase [[combat/elements]]"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Debajo del nivel {cfg:kuva_lich.benchmarkLevel}, L es negativo, por lo que el ataque, la velocidad y las pasivas son todos descontados, y una pasiva que dice “dago × 1.25” puede incluso terminar reduciendo el daño. Cuanto menor sea el nivel, peor será. Compruebe el nivel antes de que usted elija su arma principal, Tenno."
+        },
+        {
+          "type": "h",
+          "text": "Colores de nivel"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Color",
+            "Nivel de las armas"
+          ],
+          "widths": [
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "<c:8A93A3>Gray · débil</c>",
+              "debajo de {cfg:kuva_lich.benchmarkLevel|mul:0.77777|round:1}"
+            ],
+            [
+              "<c:6FD8E8>Cyan · cerca de benchmark</c>",
+              "debajo de {cfg:kuva_lich.benchmarkLevel}"
+            ],
+            [
+              "<c:C896F0>Purple · en par</c>",
+              "debajo de {cfg:kuva_lich.benchmarkLevel|mul:1.22222|round:1}"
+            ],
+            [
+              "<c:FFC861>Gold · fuerte</c>",
+              "debajo de {cfg:kuva_lich.benchmarkLevel|mul:1.33333|round:1}"
+            ],
+            [
+              "<c:FF6A3D>Naranja-rojo · arriba</c>",
+              "cualquier cosa más alta"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Su rango de nivel"
+        },
+        {
+          "type": "p",
+          "text": "El arma que tus gotas de Lich tiene su nivel rodado entre tu personal <t>floor y techo</t> el momento en que aparece el Larvling, y la bajada Larvling lo muestra. La gama pertenece a tu personaje y sobrevive a la muerte; un nuevo personaje comienza en <t>{cfg:kuva_lich.baseMinimumLevel}-{cfg:kuva_lich.baseMaximumLevel}</t>."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Después de una cacería exitosa en su {lang:entity.kuvalich.kuva_master}, el nivel de gota se enrolla desde su gama <em>current</em> primero",
+            "Luego un número de {cfg:kuva_lich.minimumLevelCapIncrease}-{cfg:kuva_lich.maximumLevelCapIncrease} se enrolla y se añade al techo <em>and</em> a la vez; el chat le dice los nuevos valores",
+            "El suelo se detiene en {cfg:kuva_lich.minimumLevel} y el techo en {cfg:kuva_lich.maximumLevel}; una vez capped ya no se levantan"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "Así que su primera cacería exitosa deja caer un arma entre el nivel <t>{cfg:kuva_lich.baseMinimumLevel}</t> y <t>{cfg:kuva_lich.baseMaximumLevel}</t>. Después de eso, el suelo y el techo se elevan por el mismo número, por lo que toda la gama cambia hacia arriba; una vez que un extremo está tapado, sólo el otro sigue subiendo."
+        },
+        {
+          "type": "p",
+          "text": "Sólo [[weapons/requiem_evolve|fusión]] toma un arma más allá del nivel {cfg:kuva_lich.maximumLevel}, hasta el nivel {cfg:kuva_lich.upgradeLimit}."
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "p",
+          "text": "Las armas de Kuva en el inventario creativo muestran su nivel desde el rango de inicio de un nuevo personaje, no desde su actual gama personal."
+        }
+      ]
+    },
+    {
+      "id": "requiem_recast",
+      "title": "Reforja de Réquiem",
+      "icon": "kuvalich:requiem_recast",
+      "summary": "Comercios 3-en-1; mods de rotura en Endo",
+      "items": [
+        "kuvalich:requiem_recast"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Los oficios en este banco de trabajo no tienen un paso confirmativo, por lo que las tres cartas se han ido el momento en que entra el tercero. Piense antes de colocarlo, Tenno. El {item:kuvalich:requiem_recast} es el primero de los tres turnos de trabajo para construir. Se intercambia tres tarjetas Requiem o tres [[start/glossary|Mods]] para una nueva, y rompe los mods de repuesto hacia {item:kuvalich:endo}."
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.enableModuleLevelSystem",
+          "text": "Endo es el material para actualizar mods; véase [[modules/module_level]]."
+        },
+        {
+          "type": "p",
+          "text": "Tiene 3 ranuras de entrada en la parte inferior y 1 ranura de salida en la parte superior. Llena los tres, o poner en un solo mod, y el resultado aparece por su cuenta; no hay botón."
+        },
+        {
+          "type": "h",
+          "text": "Tarjeta 3-en-1"
+        },
+        {
+          "type": "p",
+          "text": "Cualquier 3 Tarjetas de Requiem, las usadas incluidas, hacer 1 tarjeta nueva aleatoria a toda durabilidad, con cada uno de los 8 tipos igualmente probable. Para cómo se utilizan las tarjetas, vea [[requiem/requiem_cards]]."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Los tres se consumen al instante el tercero entra, y la nueva tarjeta aparece en la salida."
+        },
+        {
+          "type": "h",
+          "text": "Mod 3-in-1"
+        },
+        {
+          "type": "p",
+          "text": "3 mods producen 1 <t>mod sin revelar</t>. Si los tres tienen la misma rareza, el resultado la conserva. Haz clic derecho con el mod en la mano principal para revelarlo. Los tres se consumen en cuanto los colocas. No puedes mezclar mods de arma y de warframe."
+        },
+        {
+          "type": "list",
+          "items": [
+            "3 mods de arma de un tier, ya sea Bronce, Plata o Oro",
+            {
+              "if": "cfg:kuva_lich.enableCrossTierRecast",
+              "text": "Bronce, plata y el arma de oro mods se pueden mezclar, pero Prime y Riven no puede. El nivel de salida está rodado por la relación que puso, por lo que 2 Oro + 1 Bronce da oro alrededor de 2/3 del tiempo y Bronce 1/3"
+            },
+            {
+              "if": "cfg:kuva_lich.enablePrimeModuleRecast",
+              "text": "3 armas {item:kuvalich:item_prime_module}"
+            },
+            {
+              "if": "cfg:kuva_lich.enableRivenModuleRecast",
+              "text": "3 armas {item:kuvalich:item_riven_module}"
+            },
+            {
+              "if": "cfg:kuva_lich.enableWarframeModuleRecast",
+              "text": "3 Modes de marco de guerra de un nivel, ya sea Bronce, Plata o Oro; véase [[warframe/warframe_module]]"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableWarframeModuleRecast",
+                "cfg:kuva_lich.enableWarframeCrossTierRecast"
+              ],
+              "text": "Los mods de Bronce, Plata y Gold Warframe se pueden mezclar, pero Prime y Riven no pueden; el nivel de salida se rueda por ratio de la misma manera"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableWarframeModuleRecast",
+                "cfg:kuva_lich.enableWarframePrimeModuleRecast"
+              ],
+              "text": "3 × {item:kuvalich:warframe_prime_module} para warframes"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableWarframeModuleRecast",
+                "cfg:kuva_lich.enableWarframeRivenModuleRecast"
+              ],
+              "text": "3 × {item:kuvalich:warframe_riven_module} para warframes"
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Modificaciones de ruptura en Endo"
+        },
+        {
+          "type": "p",
+          "text": "Ponga en <em>a single</em> arma o Warframe mod y la ranura de salida preve cuánto vale {item:kuvalich:endo}. El mod sólo se consume cuando usted saca el Endo; si usted cambia de opinión, tome el mod de vuelta."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Fuente",
+            "Endo"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "Rarity base",
+              "Bronce 1 · Plata 2 · Oro 4 · Prime / Riven 8"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "Nivel de modificación",
+                "+1 por nivel ganado; véase [[modules/module_level]]"
+              ]
+            },
+            [
+              "Ciclos maduros",
+              "+1 por ciclo hecho; los Rivenes no revelados cuentan como 0"
+            ],
+            [
+              "Disposición aliviada",
+              "Disposición 2 / 3 / 4 / 5 da +2 / +4 / +8 / +16; ver [[modules/riven_module]]"
+            ],
+            [
+              "Gorra total",
+              "64"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Tomando <em>any</em> cantidad de Endo fuera de la ranura de salida cuenta como romper el mod hacia abajo."
+        },
+        {
+          "type": "h",
+          "text": "Artesanía"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_recast"
+        },
+        {
+          "type": "p",
+          "text": "Fabricarla utiliza un {item:kuvalich:requiem_gate}, y la minería de nuevo toma un pico de diamante."
+        }
+      ]
+    },
+    {
+      "id": "requiem_evolve",
+      "title": "Forja de Réquiem",
+      "icon": "kuvalich:requiem_evolve",
+      "summary": "Armas de fusible, consagrar, paneles de rerollo",
+      "items": [
+        "kuvalich:requiem_evolve"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "En una fusión el arma izquierda se queda y el medio se ha ido, así que no los cambies. El {item:kuvalich:requiem_evolve} es el banco de trabajo del arma principal: fusionando dos armas Kuva, consagrando armas ordinarias para que puedan tomar mods, y rerollando paneles con Forma todo ocurre aquí."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Haga clic derecho para abrirlo; la ranura <t>left</t> toma en lo que usted está trabajando y la ranura <t>middle</t> el material",
+            "Con la combinación correcta, el resultado aparece en la ranura <t>right</t> por su cuenta, sin botón necesario; sólo el ciclismo Riven espera para el botón <t>Cycle</t> bajo la cámara",
+            "Saque el resultado de la ranura correcta y se hace"
+          ]
+        },
+        {
+          "type": "table",
+          "header": [
+            "Izquierda + media",
+            "Efecto",
+            "Material gastado"
+          ],
+          "widths": [
+            3,
+            3,
+            2
+          ],
+          "rows": [
+            [
+              "arma Kuva + arma Kuva",
+              "Fusión, que puede elevar el nivel y cambiar el elemento",
+              "Cuando usted toma el resultado"
+            ],
+            [
+              "Un solo artículo no consagrado + {item:kuvalich:riven_sliver}",
+              "Consagración, después de lo cual puede tomar mods",
+              "1 gastado inmediatamente"
+            ],
+            [
+              "Armas no kuva consagradas + {item:kuvalich:forma} / {item:kuvalich:shadow_forma}",
+              "Rerolla el panel base; véase [[weapons/forma]]",
+              "1 gastado inmediatamente"
+            ],
+            [
+              "Mod Agrietado revelado + {item:kuvalich:kuva}",
+              "Rerolla las estadísticas del Riven; véase [[modules/riven_module]]",
+              "<w>Cuando pulsa Ciclo, una vez por tarjeta</w>"
+            ],
+            {
+              "if": "cfg:kuva_lich.enableModuleLevelSystem",
+              "cells": [
+                "Mod revelado por debajo del nivel máximo + {item:kuvalich:endo}",
+                "Mod upgrade; see [[modules/module_level]]",
+                "Cuando usted toma el resultado"
+              ]
+            },
+            {
+              "if": [
+                "mod:tacz",
+                "cfg:kuva_lich.taczGunEnhanceEnable"
+              ],
+              "cells": [
+                "TACZ gun + {item:kuvalich:lich_reliquary}",
+                "Levanta permanentemente el daño del arma; véase [[tacz/tacz_enhance]]",
+                "1 gastado inmediatamente"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "text": "El ciclismo de Riven se paga cuando se presiona Ciclo, una vez por tarjeta enrollada, y el recuento de ciclo de Riven aumenta por el mismo número. Tocar la ranura de material después de una vista previa no se rueda de nuevo. Cerrar la pantalla o tomar el original sin equipación, y el Kuva ya pagado no se reembolsa."
+        },
+        {
+          "type": "h",
+          "text": "Fusión de armamento"
+        },
+        {
+          "type": "formula",
+          "text": "Nuevo nivel = redondeo[ superior de los dos niveles × {cfg:kuva_lich.upgradeMultiplier|add:1} ], max {cfg:kuva_lich.upgradeLimit}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "El resultado es <em>el arma izquierda</em>, que mantiene su tipo de arma, panel base y mods instalados",
+            "<w>Su elemento es reemplazado por el arma media</w>",
+            "El arma media desaparece junto con cada mod en él, así que quita buenos mods en el [[weapons/weapon_table]] primero",
+            "Las dos pueden ser diferentes armas de Kuva",
+            "Cierra la pantalla sin tomar el resultado y ambas armas regresan"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "text": "Su arma principal siempre va a la izquierda, y para cambiar su elemento, ponga el arma que lleva el elemento que desea en el medio. Si sólo quiere un nivel superior, no importa dónde se siente el nivel superior, ya que el nuevo nivel utiliza el más alto de los dos."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Los registros de la nave describen Valence Fusion, en la que dos copias del mismo arma Kuva se convierten en una. El mayor de los dos bonos elementales se mantiene y se eleva en un 10%, hasta un 60%, y usted elige cuál de los dos elementos permanece."
+        },
+        {
+          "type": "h",
+          "text": "Consagración"
+        },
+        {
+          "type": "p",
+          "text": "Ponga cualquier espada <em>single</em>, hacha, arco, arco cruzado o elemento similar a la izquierda y un {item:kuvalich:riven_sliver} en el medio, y el artículo instantáneamente roda un panel base al azar; después de eso puede tomar mods."
+        },
+        {
+          "type": "p",
+          "text": "Cada artículo se puede consagrar sólo una vez. Si no le gusta el panel, rerolle con Forma; vea [[weapons/forma]]."
+        },
+        {
+          "type": "h",
+          "text": "Artesanía"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_evolve"
+        },
+        {
+          "type": "p",
+          "text": "Necesita un {item:kuvalich:requiem_recast} y un {item:kuvalich:lich_reliquary}, por lo que necesita al menos una caza exitosa primero. Es muy difícil, y la minería de vuelta toma un pico de diamante."
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "p",
+          "text": "Las fracciones de fusión disminuyen, por lo que a niveles muy bajos, donde el nivel × {cfg:kuva_lich.upgradeMultiplier|pct} es inferior a 1, el fusing no añade ningún nivel, pero todavía cambia el elemento."
+        }
+      ]
+    },
+    {
+      "id": "weapon_table",
+      "title": "Arma Arsenal",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "Instalar y eliminar mods de arma",
+      "items": [
+        "kuvalich:requiem_weapon_table"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "El {item:kuvalich:requiem_weapon_table} instala y elimina <hl>mods</hl>. Un mod es una tarjeta que ranura en un arma para añadir estadísticas, y cada arma tiene 8 ranuras."
+        },
+        {
+          "type": "p",
+          "text": "Los mods viajan con el arma. Se almacenan en él, así que una vez instalados trabajan donde quiera que vaya; el banco de trabajo no almacena nada."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Haga clic derecho para abrirlo y poner un arma <t>consacrated</t> en la ranura de arma en el fondo. Sólo las armas consagradas toman mods; las armas Kuva vienen pre-consacradas, y otras armas se consagran en el [[weapons/requiem_evolve]] primero",
+            "Las ranuras de 8 mod arriba se vuelven utilizables y mostrar los mods ya en el arma",
+            "Dejar un mod en una ranura vacía para instalarlo y sacarlo para eliminarlo; <g>nada se consume</g>",
+            "Saque el arma o cierre la pantalla y vuelve a su inventario con sus mods; si su inventario está lleno, cae a sus pies"
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Aceptaciones",
+              "Modalidades de arma revestida; Modes de marco de guerra van a [[warframe/warframe_table]]"
+            ],
+            [
+              "Modalidades de Riven",
+              "Al menos 1 por arma, véase [[modules/riven_module]]"
+            ],
+            [
+              "Duplicados / conflictos",
+              "No hay dos de la misma mod, y los mods conflictivos no pueden instalarse juntos"
+            ],
+            [
+              "SHIFT + clic",
+              "Los mods saltan a la primera ranura que los acepta; las armas consagradas saltan a la ranura del arma"
+            ],
+            [
+              "TAB",
+              "Abre el arma mod Codex; véase [[modules/module_codex]]"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "Mods cuyos nombres comienzan con “Unveiled” no se han revelado todavía; haga clic derecho en uno en su mano principal primero, luego instalarlo."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Operador, el Arsenal toma su nombre de la estación de carga en un barco de Tenno, donde entran y salen mods para los marcos de guerra y las armas. Ordis mantiene esa estación intachable."
+        },
+        {
+          "type": "p",
+          "text": "Mod reglas de raridad y apilación están en [[modules/module_overview]], y límites en mods in [[modules/module_limits]]."
+        },
+        {
+          "type": "h",
+          "text": "Artesanía"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:requiem_weapon_table"
+        },
+        {
+          "type": "p",
+          "text": "Fabricación que toma 4 {item:kuvalich:kuva}, 1 {item:kuvalich:lich_reliquary} y un {item:kuvalich:requiem_evolve}, por lo que necesita una caza exitosa primero. Mining it back toma un selecto de diamantes."
+        }
+      ]
+    },
+    {
+      "id": "weapon_panel",
+      "title": "Leyendo el panel de armas",
+      "icon": "kuvalich:riven_sliver",
+      "summary": "Grupos de punta de herramientas y lo que cada clave muestra",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Aprende a leer el panel primero. Más allá de cualquier artículo <t>consecrated</t>, el tipo que puede tomar mods, para ver su panel <hl>de armas</hl>, una lista de las estadísticas actuales del arma. Las armas Kuva son pre-consecradas."
+        },
+        {
+          "type": "p",
+          "text": "El panel de arma Kuva tiene una línea superior extra, “el nivel de elemento {lang:kuvaweapon.type}”. El nombre del elemento está en su color de elemento y el número de nivel utiliza el [[weapons/weapon_level|colores de nivel]]."
+        },
+        {
+          "type": "h",
+          "text": "No mods instalados"
+        },
+        {
+          "type": "p",
+          "text": "Ves sólo cuatro valores de base, {lang:kuvalich.attr.short.damage}, {lang:kuvalich.attr.short.criticalStrikeProbability}, {lang:kuvalich.attr.short.criticalStrikeMultiplier} y {lang:kuvalich.attr.short.triggerChance}. Para las armas de Kuva, vea [[weapons/weapon_list]]; otras armas las enrollan cuando son consagradas, con las probabilidades en [[weapons/forma]]."
+        },
+        {
+          "type": "h",
+          "text": "Con mods"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Grupo",
+            "Contenido"
+          ],
+          "widths": [
+            1,
+            3
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.panel.group.panel}",
+              "Su panel final con mods aplicados; Crit Chance y Crit Damage se muestran como “melee / ranged”"
+            ],
+            [
+              "{lang:kuvalich.panel.group.stack}",
+              "Estacas, bonificación actual y estado de cada pila de matar; ver [[combat/kill_stack]]"
+            ],
+            [
+              "{lang:kuvalich.panel.group.element}",
+              "Parte de cada elemento y daño elemental total; véase [[combat/elements]]"
+            ],
+            [
+              "{lang:kuvalich.panel.group.damage} / {lang:kuvalich.panel.group.gun} / {lang:kuvalich.panel.group.rare}",
+              "Todos los demás atributos, con atributos de arma de fuego ocultos en armas de melee por defecto; véase [[reference/weapon_attr_damage]]"
+            ],
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "cells": [
+                "{lang:kuvalich.panel.group.extra}",
+                "Los huesos que modifiquen su otro equipo dan su arma de mano principal, mostrada sólo para el arma de la mano principal; véase [[modules/multi_slot]]"
+              ]
+            },
+            [
+              "{lang:kuvalich.panel.group.modules}",
+              "Los mods instalados, con “instalado/8” en el encabezado"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Un valor de <c:6FD8E8>cyan</c> se eleva actualmente por pilas de matar, y un <c:FF7B7B>red</c> es negativo."
+        },
+        {
+          "type": "h",
+          "text": "Sostén una llave"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Espera",
+            "¿Qué ves?"
+          ],
+          "widths": [
+            1,
+            4
+          ],
+          "rows": [
+            [
+              "Nada",
+              "Vista predeterminada; valores <em>incluye</em> sus actuales pilas de matar"
+            ],
+            [
+              "SHIFT",
+              "Mismo diseño, pero los valores <em>exclude</em> pilas; compararlo con la vista predeterminada para ver qué están probando las pilas"
+            ],
+            {
+              "if": "cfg:modules.attributeTotalCaps",
+              "cells": [
+                "CTRL",
+                "Atribuir fuentes, cubriendo lo que cada mod añade, de dónde vienen bonos de engranaje y cuáles atributos fueron cortados por una tapa; ver [[modules/module_limits]]"
+              ]
+            },
+            {
+              "if": "!cfg:modules.attributeTotalCaps",
+              "cells": [
+                "CTRL",
+                "Atribuir fuentes, cubriendo lo que cada mod añade y donde los bonos de engranaje provienen de"
+              ]
+            },
+            [
+              "ALT",
+              "Estado en vivo: bonificación de cada pila de matar, cómo los elementos combinados, cómo la oportunidad de estado se resuelve"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Cuando se sostienen varias teclas, SHIFT gana, luego CTRL, luego ALT."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "text": "“{lang:item.kuvalich.forma_locked}” en la parte superior del panel significa que el panel base de este arma está bloqueado; véase [[weapons/forma]]."
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "list",
+          "items": [
+            "En la vista ALT, estatus chance = base × (1 + mods) × (1 + pilas), capped a 500% por golpe; por encima de que está marcado “{lang:kuvalich.panel.trigger.capped}”",
+            "Posición de panel, ancho, densidad y qué grupos muestran pueden cambiarse todos en la configuración de su propio cliente, y sólo le afectan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forma",
+      "title": "Forma",
+      "icon": "kuvalich:forma",
+      "summary": "Rerollar el panel base de armas no kuva",
+      "items": [
+        "kuvalich:forma",
+        "kuvalich:shadow_forma"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Lo que el nuevo panel resulta ser una oportunidad pura, más allá de mi alcance, y un mal rollo significa pasar otra Forma y intentarlo de nuevo. {item:kuvalich:forma} <hl>rerolla el panel base</hl>, rodando el daño base de un arma, la oportunidad de crit, daños de crit y la oportunidad de estado de nuevo. Sólo funciona en <t>armas no kuva-</t>; la consagración está cubierta en [[weapons/requiem_evolve]]."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:forma",
+            "kuvalich:shadow_forma"
+          ]
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Abra el {item:kuvalich:requiem_evolve}",
+            "Pon el arma en la ranura izquierda, una a la vez, y un {item:kuvalich:forma} en el medio",
+            "Una Forma se gasta inmediatamente y el arma rerollada aparece a la derecha, sus mods instalados sin tocar",
+            "Si no te gusta, ponlo de nuevo a la izquierda y vuelve a rodar"
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Forma viene del sistema de origen, donde cambia la polaridad de una ranura mod en un arma. El precio es la fila del arma, que cae a cero, por lo que el arma tiene que ser nivelado de nuevo."
+        },
+        {
+          "type": "h",
+          "text": "Cómo se enrolla el nuevo panel"
+        },
+        {
+          "type": "p",
+          "text": "La consagración roda su panel de la misma manera. Casi todos los rollos son normales; Jackpot y Dud son alrededor de 1 en 1000 cada uno."
+        },
+        {
+          "type": "table",
+          "header": [
+            "",
+            "<c:FFC861>Jackpot</c> 0,1%",
+            "<c:8A93A3>Dud</c> ~0,1%",
+            "Descanso normal"
+          ],
+          "widths": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "rows": [
+            [
+              "{lang:kuvalich.attr.short.damage}",
+              "150%–200%",
+              "50%–80%",
+              "80%–120%"
+            ],
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeProbability}",
+              "40%–60%",
+              "5%–10%",
+              "10%–25%"
+            ],
+            [
+              "{lang:kuvalich.attr.short.criticalStrikeMultiplier}",
+              "3.0–4.0×",
+              "1.2–1.5×",
+              "1.8–2.5×"
+            ],
+            [
+              "{lang:kuvalich.attr.short.triggerChance}",
+              "30%–40%",
+              "5%–10%",
+              "5%–20%"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "En la categoría normal, el daño base tiene un 60% de probabilidad de ser exactamente del 100% y la probabilidad de crítico tiene un 30% de posibilidades de pasar al intervalo del 25%–40%. El resultado se vuelve a ajustar según la probabilidad de crítico. Consulta la información avanzada al final."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "text": "El daño base inferior al 100% se eleva al cuadrado. Un 80% en el panel inflige en realidad un 64% y el 50% de un arma defectuosa solo un 25%. Consulta [[combat/damage]]."
+        },
+        {
+          "type": "h",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "text": "Cerradura de panel"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "if": [
+            "cfg:kuva_lich.formaLockEnabled",
+            "cfg:kuva_lich.formaLockChance>0"
+          ],
+          "text": "Cada rerollo con una Forma normal tiene un {cfg:kuva_lich.formaLockChance|pctv} oportunidad de <b>Cerradura permanente</b> el arma. Un arma bloqueada muestra “{lang:item.kuvalich.forma_locked}” en la parte superior de su panel, y la Forma normal ya no puede tocarla."
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:shadow_forma}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Usado exactamente como Forma",
+            {
+              "if": [
+                "cfg:kuva_lich.formaLockEnabled",
+                "cfg:kuva_lich.formaLockChance>0"
+              ],
+              "text": "<em>Ignora la cerradura</em> y la retira después de la rerollación; nunca roda la oportunidad de bloqueo en sí mismo"
+            },
+            "No hay receta ni gotas; sólo existe en el inventario creativo"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Artesanía"
+        },
+        {
+          "type": "recipe",
+          "item": "kuvalich:forma"
+        },
+        {
+          "type": "p",
+          "text": "Artesanía 3 a la vez; pilas a 16."
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Dentro de Normal",
+            "Ajuste extra"
+          ],
+          "widths": [
+            1,
+            4
+          ],
+          "rows": [
+            [
+              "Criterio ≥30%",
+              "El daño de la crítica se convierte en 2,5–3.0× y el daño de la base disminuye al 80%–90%; por encima del 30% de la crit también hay un 60% de probabilidad de que el estado caiga al 1%–5%"
+            ],
+            [
+              "Criterio ≤15%",
+              "60% de probabilidad de daño por crit 2.5-3.0× con daño base 110% – 120%; alrededor de un 4% de probabilidad de daños por crit 3.0–3.5× con daño base 70%–80%"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heavy_weapons",
+      "title": "Armas pesadas en detalle",
+      "icon": "kuvalich:arca_titron",
+      "summary": "Pasivos y número de las 7 armas pesadas",
+      "items": [
+        "kuvalich:kuva_shildeg",
+        "kuvalich:paracesis",
+        "kuvalich:arca_titron",
+        "kuvalich:vitrica",
+        "kuvalich:gram_prime",
+        "kuvalich:sancti_magistar",
+        "kuvalich:prisma_veritux"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Aprende la notación abajo primero, Tenno. Los 7 pasivos de arma pesada están escritos con ella."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Carga completa",
+              "Swing sólo una vez que la barra de refrigeración de ataque está llena. A menos que se indique lo contrario, los pasivos necesitan un ataque totalmente cargado"
+            ],
+            [
+              "L",
+              "Factor de nivel, positivo por encima del nivel de referencia y negativo a continuación; véase [[weapons/weapon_level]]"
+            ],
+            [
+              "×(1+L)",
+              "Escalas completamente con nivel"
+            ],
+            [
+              "×(1+L/2)",
+              "Consigue sólo la mitad del nivel de escalada"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:kuva_shildeg}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Contra objetivos con <t>0 armadura</t>, daño × 1.25×(1+L); un solo punto de armadura cancela el bono",
+            "Escudos de rupturas"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:paracesis}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "31% de probabilidad de que este golpe para el acuerdo ×2.6",
+            "×2 más daño contra los jugadores",
+            "Solo el <w>30%</w> del daño se aplica al instante. El 70% restante se multiplica por (1+L) y se reparte a lo largo de 5 s"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:arca_titron}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Cada asesinato mientras la sostiene añade 1 carga, hasta 10, 20×(1+L) s duradero; cada asesinato refresca el temporizador, y mata no necesita ninguna carga completa",
+            "La carga sólo potencia la vainilla <em>jump crits</em>, con el multiplicador de crit × 1 + pilas×5%×(1+L)). En el nivel de referencia, 10 pilas se convierten 1,5 en 2.25",
+            "Esto está separado de la Cant Chance en su panel; los ataques terrestres no ganan nada de cargo",
+            "Escudos de rupturas"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:vitrica}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Cada golpe apila una debuff en el objetivo, hasta 8 pilas, 10×(1+L) duradero y refresca en cada golpe",
+            "Cada pila da el objetivo <g>−7.5%</g> ataque de daños, velocidad de ataque, armadura, resistencia a la armadura y velocidad de movimiento, para −60% al 8 pilas",
+            "Este éxito trata × 1.25×(1+L/2). La debuff se aplica antes de que el daño sea resuelto, por lo que incluso los primeros beneficios del éxito"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:gram_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Ataques a ≥75% de carga salpican a otras criaturas dentro de aproximadamente 4×(1+L/6) bloques del objetivo",
+            "Cada uno toma su daño de ataque × 66% x carga, contando primas de encanto tipo Sharpness",
+            "La salpicadura cuenta como su ataque de melee y pasa por el panel de armas como de costumbre, así que se aplican mods, crits y elementos",
+            "<b>El salpicadura no escoge lados</b>. Mascotas y aldeanos de pie cerca reciben golpe también, y también otros jugadores cuando se permite PvP"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:sancti_magistar}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Después de un golpe, cura <em>usted y cada otro jugador dentro de 15 bloques</em> sobre 2.5 s, cada uno por un total de este daño ×5%×(1+2L)",
+            "<w>En armas de muy bajo nivel, una vez que L cae a −0.5 o inferior</w>, 1+2L ≤ 0 y nadie se cura en absoluto",
+            "Mientras se mantiene, <t>damage sin fuente</t> se reduce en 50%×(1+L/2): caída, quema, lava, ahogamiento, sofocación, veneno y efectos de marchitado, etc.",
+            "Escudos de rupturas"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:prisma_veritux}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Contra objetivos con 0 armadura, daño × 1,25×(1+L)",
+            "Mientras se mantiene, el alcance de bloque y el ataque alcanzan cada bloque +1×(1+L/2)",
+            "Velocidad de ataque y escala de movimiento totalmente con nivel, mientras que otras armas pesadas sólo consiguen la mitad",
+            "Escudos de rupturas"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "list",
+          "items": [
+            "El {item:kuvalich:paracesis} DoT comienza después de 0.25 s y marca cada juego de garrapatas, directamente de la salud del objetivo",
+            "Un crit de salto para el {item:kuvalich:arca_titron} significa oscilar mientras cae, más del 90% cargado, y no sprinting",
+            "El {item:kuvalich:vitrica} golpeó las ofertas ×0.75 sólo cuando el objetivo no tiene ninguna de las debuff"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light_weapons",
+      "title": "Armas ligeras en detalle",
+      "icon": "kuvalich:pennant",
+      "summary": "Pasivos y número de las 6 armas ligeras",
+      "items": [
+        "kuvalich:pennant",
+        "kuvalich:guandao_prime",
+        "kuvalich:reaper_prime",
+        "kuvalich:destreza_prime",
+        "kuvalich:machete",
+        "kuvalich:caustacyst"
+      ],
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Los 6 pasivos de arma ligera utilizan la misma notación, L, ×(1+L) y el resto, explicado en [[weapons/heavy_weapons]]. A menos que se indique lo contrario, los pasivos necesitan un ataque <em>cargado con la carga</em>, así que deje que la barra de refrigeración del ataque se llena antes de que usted oscila."
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:pennant}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "32% de probabilidad de que este éxito al acuerdo ×2.4",
+            "<hl>Clic derecho cargado</hl>: Mantenga el clic derecho para al menos 1 s, luego libera a la presa donde estás mirando; movimiento más rápido significa una retícula más larga",
+            "Al soltar, todas las criaturas en un radio de 12×(1+L/4) bloques reciben al instante un golpe de daño mágico que ignora la armadura y se basa en el <em>20% de su salud actual</em>",
+            "El golpe cuenta como un ataque tuyo, se calcula con los atributos del arma y también tiene la probabilidad del 32% de infligir el golpe fuerte anterior. Por eso, normalmente inflige más del 20%",
+            "Todo golpea entonces sigue perdiendo la salud durante 5 s basado en su salud <em>missing</em>, creciendo más pesado como va",
+            "10 s enfriamiento. <b>hits amigo y enemigo por igual</b> y sólo le perdona; otros jugadores sólo toman daño cuando se permite PvP"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:guandao_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Al golpear, obtienes un +11% de velocidad de ataque. Sube a +16% si vuelves a golpear antes de que termine el efecto, que dura 5×(1+L) s",
+            "También inflige daño directo a la salud durante 20 ticks repartidos en 5 s, por un total de (daño de este golpe + 2.5% de la salud máxima del objetivo)×(1+L)",
+            "El daño de ataque sólo obtiene la mitad del escalado de nivel (1+L/2); la velocidad de ataque y el movimiento consiguen todo (1+L)"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:reaper_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Robo de vida al golpear. Recuperas el daño de este golpe ×10%×(1+L)",
+            "El daño utilizado aquí es el valor <em>before</em> el panel de armas y los mods se aplican, por lo que apilar mods de daño no aumenta el sanador",
+            "<hl>Dash</hl> de clic derecho: mantenga el clic derecho para al menos 0.25 s y suelte a la barra donde usted mira. Cuanto más tiempo se mantiene, más fuerte el retrete, desde 0.5× hasta 1.5× en un completo 1 s",
+            "La distancia también escala con la velocidad de movimiento y (1+L/3). La refrigeración es 1.5-4.5 s, más tiempo para las rejas más fuertes, y la propia retícula no tiene ningún daño"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:destreza_prime}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Cada ataque a ≥66% cobra primero un golpe extra, cada vez, sin ningún rollo de oportunidad",
+            "El golpe extra = el daño de ataque ×33.3% ximpuesto, contando bonos de encanto tipo Sharpness; también pasa por el panel de arma como de costumbre",
+            "Velocidad de ataque y escala de movimiento totalmente con nivel"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:machete}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Matar a un <t>animal o monstruo</t> mientras que sostenerlo multiplica cada pila de gota por un ×1, ×2 o ×3 al azar; no se necesita carga completa",
+            "Armaduras, espadas, piquetes, hachas, palas y mangueras no se multiplican",
+            "Las gotas especiales de los {lang:entity.kuvalich.kuva_slave} y los {lang:entity.kuvalich.kuva_master}, como Kuva, Riven Slivers y mods, se difunden por separado y nunca se multiplican"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:caustacyst}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Con un elemento innato de {lang:kuvaweapon.type.poison}, los golpes aplican 10 pilas completas de {lang:kuvaweapon.type.virus}, salud máxima <g>−50%</g>, para 7.5×(1+L) s; el daño no cambia",
+            "Con cualquier otro elemento, este éxito trata de <b>×0.75×(1+L)</b> y aplica sólo 1 pila Viral",
+            "Velocidad de ataque y escala de movimiento totalmente con nivel",
+            "Para cambiar a Toxin, ponga un arma Toxin Kuva en la ranura media de una fusión ([[weapons/requiem_evolve]]); para efectos Virales, vea [[combat/element_status]]"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Información avanzada"
+        },
+        {
+          "type": "list",
+          "items": [
+            "El daño posterior de {item:kuvalich:pennant} se aplica cada 0.25 s. Cada pulso equivale al principio a cerca del 0.46% de la salud que le falta al objetivo y puede llegar al 2.1%, multiplicado por (1+L)",
+            "Después del golpe extra del {item:kuvalich:destreza_prime}, la ventana de la inmunidad del objetivo se acorta para que su ataque normal aún se conecta.",
+            "El {item:kuvalich:machete} ¿Sí? <b>no se multiplica</b> gotas de los Slimes, Magma Cubes, Ghasts, Phantoms, Shulkers, Squid, Villagers e Iron Golems, que no cuentan como animales ni monstruos en el código del juego",
+            "El {item:kuvalich:machete} también salta patrones que no pueden cambiar dimensiones, como el Wither y el Dragón de Ender"
+          ]
+        }
+      ]
+    }
+  ]
+}

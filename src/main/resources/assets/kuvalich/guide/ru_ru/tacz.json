@@ -1,0 +1,734 @@
+{
+  "id": "tacz",
+  "order": 80,
+  "title": "Совместимость со стрелковым оружием",
+  "subtitle": "Пушки TACZ: моды, статистика оружия, обновления",
+  "icon": "minecraft:crossbow",
+  "if": "mod:tacz",
+  "entries": [
+    {
+      "id": "tacz_overview",
+      "title": "Поставить мода на оружие",
+      "icon": "kuvalich:requiem_weapon_table",
+      "summary": "Освященные пушки TACZ принимают 8 модов оружия",
+      "blocks": [
+        {
+          "type": "comm",
+          "who": "lotus",
+          "text": "На любом расстоянии, это все еще ваш карьер."
+        },
+        {
+          "type": "p",
+          "text": "Освящайте пистолет первым и модифицируйте его вторым; порядок никогда не меняется.С установленными TACZ (Timeless и Classics Zero) его пушки могут принимать <hl>модс</hl> оружия за всевозможные бонусы."
+        },
+        {
+          "type": "h",
+          "text": "Сначала несколько слов"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Оружие мод",
+              "Бонусная карта, которую вы вставляете в оружие. Установка ничего не стоит, вы можете вынуть ее в любое время, и каждая строка на карте - это <t>stat</t>."
+            ],
+            [
+              "освящать",
+              "Дает элементу случайную <t>-базовую панель</t>. Только освященные предметы могут принимать модификатор оружия."
+            ],
+            [
+              "{item:kuvalich:requiem_evolve}",
+              "Рабочий стол. Положите предмет слева, а материал посередине, и результат появится справа сам по себе. Освящение происходит здесь; см. [[weapons/requiem_evolve]]."
+            ],
+            [
+              "{item:kuvalich:requiem_weapon_table}",
+              "Рабочий стол для установки и снятия модов на освященное оружие."
+            ],
+            [
+              "Дешифровка",
+              "Разработайте правильный порядок из трех карт Реквиема, затем используйте этот порядок, чтобы выследить своего босса Кува Лича; см. [[requiem/decryption]]."
+            ],
+            [
+              "{item:kuvalich:lich_reliquary}",
+              "Редкий материал, который только падает на успешное расшифровывание. Оба столешницы выше нуждаются в нем в своих рецептах."
+            ]
+          ]
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:riven_sliver",
+            "kuvalich:requiem_evolve",
+            "kuvalich:requiem_weapon_table",
+            "kuvalich:lich_reliquary"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "<dim>L ищите другие незнакомые термины в [[start/glossary]].</dim>"
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Начало после первой дешифровки",
+          "text": "Оба канцелярских изделия изготовлены с {item:kuvalich:lich_reliquary}Так что до первого успешного расшифровки вы не можете освятить пистолет или мод его. [[start/first_steps]] чтобы добраться туда."
+        },
+        {
+          "type": "h",
+          "text": "Шаг за шагом"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Получите пистолет <em>single</em> TACZ и 1 {item:kuvalich:riven_sliver}. Для того, откуда берутся ломтики, см. [[start/materials]].",
+            "Откройте {item:kuvalich:requiem_evolve} и положите ружье в левый щель, а срез в середину. <w>1 срез используется немедленно</w>, и освященное ружье появляется справа; возьмите его.",
+            "Освящение катит случайную базовую панель для пистолета, с <t>Damage</t>, <t>Critical Chance</t>, <t>Critical Damage</t> и <t>Status Chance</t>.Если вам не нравится, перезапустите его с Forma; см. [[weapons/forma]].",
+            "Положи пистолет в {item:kuvalich:requiem_weapon_table} и установить модусы, вплоть до <t>8</t>; см [[weapons/weapon_table]].",
+            "Держите пистолет в главной руке и стреляйте; моды применяются сразу."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Нет освящения, нет модов",
+          "text": "Неосвященная пушка <b>ничего не получает от модс</b>."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "В Системе Происхождения первичное и вторичное оружие также имеют 8 обычных слотов модов каждый. Взвешивание, какие моды входят в них, это то, что Тенно называет сборкой. Ordis никогда не <x>tires - никогда не шины - НИКОГДА -</x> никогда не устает от него. Вот, наконец, вся фраза."
+        },
+        {
+          "type": "h",
+          "text": "Какая статистика работает с оружием"
+        },
+        {
+          "type": "p",
+          "text": "Помимо [[tacz/tacz_gun_attributes|статистика для оружия]], большинство других статистических данных по модам оружия также работают на пушках."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Статус",
+            "На пушках",
+            "заметки"
+          ],
+          "widths": [
+            5,
+            2,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:item.module.remoteDamage}, {lang:item.module.projectileDamage}",
+              "<g>Yes</g>",
+              "Пули — это снаряды; они складываются"
+            ],
+            [
+              "{lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}, {lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeMultiplier}",
+              "<g>Yes</g>",
+              "Правила в [[combat/crit]]"
+            ],
+            [
+              "[[combat/elements|Элементы]], {lang:item.module.triggerChance}, [[combat/bane|Бэйн]]",
+              "<g>Yes</g>",
+              "Свернутый на гранулу"
+            ],
+            [
+              "{lang:item.module.multishot}, {lang:item.module.firing_rate}, {lang:item.module.bursting_radius}",
+              "<g>Yes</g>",
+              "Рассчитано иначе, чем луки; см. [[tacz/tacz_multishot]]"
+            ],
+            [
+              "[[combat/kill_stack|Накопления за убийства]], {lang:item.module.execute_threshold} и другие спецэффекты",
+              "<g>Yes</g>",
+              "Как и в любом оружии"
+            ],
+            [
+              "{lang:item.module.arrowDamage}",
+              "<b>No</b>",
+              "Только ванильные стрелы"
+            ],
+            [
+              "{lang:item.module.meleeDamage}, {lang:item.module.attackSpeed}, {lang:item.module.attackRange} и другие статистические данные о ближнем бою",
+              "<b>Не при стрельбе</b>",
+              "Только акции или штыки попадают в список ключей TACZ"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+          "style": "good",
+          "title": "Сильнее без освящения",
+          "text": "Другой путь вообще не нуждается в освящении. Дайте орудию <hl>Lich Enhancement</hl> с {item:kuvalich:lich_reliquary}, чтобы постоянно наносить ему повреждения; см. [[tacz/tacz_enhance]]."
+        }
+      ]
+    },
+    {
+      "id": "tacz_enhance",
+      "title": "Улучшение Lich",
+      "icon": "kuvalich:lich_reliquary",
+      "summary": "Постоянно повышайте пушку с помощью Lich Reliquaries",
+      "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Власть, отобранная у Личей, теперь ваша, чтобы использовать. Каждое усовершенствование тратит Лич Реликварий, и рабочие столы тоже нуждаются в них, Тенно, так что решайте, куда каждый идет. <hl>Lich Enhancement</hl> постоянно вызывает повреждение пистолета TACZ. Он <em>не нуждается в освящении</em>, так что любое оружие TACZ может быть улучшено."
+        },
+        {
+          "type": "p",
+          "text": "Он стоит {item:kuvalich:lich_reliquary}, редкий материал, который падает только тогда, когда вы выслеживаете своего босса Кува Лича, и [[requiem/decryption|декодирование]] преуспевает."
+        },
+        {
+          "type": "items",
+          "items": [
+            "kuvalich:lich_reliquary",
+            "kuvalich:requiem_evolve"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Как улучшить"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Откройте {item:kuvalich:requiem_evolve} и поставьте в левый слот одно ружье, а в середину — {item:kuvalich:lich_reliquary}.",
+            "В тот момент, когда оба находятся в <w>1 Реликварий используется</w> И вот, на правой стороне появляется усиленное оружие, возьмите его.",
+            "Чтобы снова усилиться, положите пистолет обратно в левый слот; каждое размещение добавляет один уровень."
+          ]
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "За повышение",
+              "повреждение основания <g>+{cfg:kuva_lich.taczGunEnhancePercent|round:4|pct}</g>"
+            ],
+            [
+              "укладка",
+              "Линейное соединение, <em>not</em>"
+            ],
+            [
+              "После 3-х улучшений",
+              "Повреждение × <t>{cfg:kuva_lich.taczGunEnhancePercent|mul:3|add:1|round:4}</t>"
+            ],
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceMaxCount>0",
+              "cells": [
+                "Усилить кепку",
+                "<t>{cfg:kuva_lich.taczGunEnhanceMaxCount}</t> на орудие; после этого помещение его в орудие ничего не делает"
+              ]
+            },
+            {
+              "if": "!cfg:kuva_lich.taczGunEnhanceMaxCount>0",
+              "cells": [
+                "Усилить кепку",
+                "<g>None</g>"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Проверка уровня пистолета"
+        },
+        {
+          "type": "p",
+          "text": "Зависание над пистолетом и его наконечником инструмента показывает дополнительную линию: <c:AA0000>Lich Enhancement</c><c:FF5555>× N</c><c:AA0000> (</c><c:FF5555>Damage +X%</c><c:AA0000>)</c>.Число повреждений в собственном наконечнике инструмента TACZ уже включает его."
+        },
+        {
+          "type": "p",
+          "text": "Lich Enhancement представляет собой <hl>-отдельный множитель</hl>, нанесенный на повреждение самостоятельно и умножающийся с каждым другим бонусом.Уровень хранится на пистолете, поэтому он остается с пистолетом, если вы его кому-то вручите."
+        },
+        {
+          "type": "tip",
+          "style": "warn",
+          "title": "Обоснование ваших реликвий",
+          "text": "Вы получаете только <t>1</t> за успешное расшифровывание; см. [[enemies/kuva_master]]. Сборка {item:kuvalich:requiem_evolve}, {item:kuvalich:requiem_weapon_table} и {item:kuvalich:requiem_warframe_table} также берет их, поэтому выкладывайте их в одну пушку, которую вы используете больше всего."
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Оружие хранит только количество улучшений, а не количество повреждений, и бонус всегда вычисляется из значения «Per Enhancement» выше.",
+            "Если цифры в наборах инструментов не соответствуют значению «Улучшение Пера» выше, доверьтесь этому руководству."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_gun_attributes",
+      "title": "Эксклюзивная статистика оружия",
+      "icon": "kuvalich:item_uncommon_module",
+      "summary": "Статистика, которая работает только на пушках TACZ",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Некоторые статистические данные <em>работают только на пушках TACZ</em> и ничего не делают на любом другом оружии. Они покрывают собственные повреждения пистолета и его обработку, такие как перезарядка, магазин, отдача и прицеливание. Большинство из них ухудшают пистолет, как только они становятся отрицательными, поэтому проверьте знак, прежде чем установить один, Tenno."
+        },
+        {
+          "type": "p",
+          "text": "Когда один и тот же показатель находится на нескольких модах, значения складываются в общую сумму <t>x</t>, которая затем переходит в формулы ниже; +30% считается 0,3."
+        },
+        {
+          "type": "table",
+          "header": [
+            "Статус",
+            "Положительный x",
+            "Отрицательный x"
+          ],
+          "widths": [
+            3,
+            5,
+            4
+          ],
+          "rows": [
+            [
+              "{lang:item.module.gun_damage}",
+              "Повреждение ×(1+x) <hl>на собственном</hl>, умноженное на другие бонусы",
+              "<g>Ignored</g>, рассматриваемый как 0"
+            ],
+            [
+              "{lang:item.module.headshot_damage}",
+              "Мультипликатор выстрела из пистолета ×(1+x)",
+              "Нижний множитель хэдшотов, минимум 0"
+            ],
+            {
+              "if": "module:chambered",
+              "cells": [
+                "{lang:item.module.first_bullet_damage}",
+                "Снимок из журнала <t>full</t> ×(1+x), см. [[tacz/tacz_special_attrs]]",
+                "игнорируемый"
+              ]
+            },
+            [
+              "{lang:item.module.reload_speed}",
+              "Перезагрузка и время болта ÷(1+x); анимация тоже ускоряется",
+              "<b>Slower</b>; при ≤ -100% он никогда не заканчивается"
+            ],
+            [
+              "{lang:item.module.magazine_size}",
+              "Журнал ×(1+x), округленный",
+              "<b>Smaller</b>, не менее 1 раунда"
+            ],
+            [
+              "{lang:item.module.projectile_speed}",
+              "Скорость пули ×(1+x), так что дальность тоже растет",
+              "<b>Slower</b>; при ≤-100% пули не покидают ствол"
+            ],
+            [
+              "{lang:item.module.recoil_reduction}",
+              "Отдача ×(1-x); нет при ≥ 100%",
+              "<b>Сильнее отдача</b>"
+            ],
+            [
+              "{lang:item.module.aim_time}",
+              "Время достижения цели ÷(1+x)",
+              "<b>Slower</b>; при ≤ -100% вы не можете целиться"
+            ],
+            [
+              "{lang:item.module.accuracy}",
+              "Пуля ×(1-x); нет при ≥ 100%",
+              "<b>Больше разброс</b>"
+            ],
+            [
+              "{lang:item.module.true_bullet}",
+              "Дополнительный удар истинного повреждения, см. [[tacz/tacz_special_attrs]]",
+              "игнорируемый"
+            ],
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "cells": [
+                "{lang:item.module.gun_loot_drop}",
+                "Больше добычи от убийств см. [[tacz/tacz_special_attrs]]",
+                "<b>Меньшая добыча</b>"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Где их найти"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Моды с этими данными существуют только при установке TACZ.",
+            "[[modules/riven_module|Ривен Модс]], статистика которых является случайной, также может катить их, но только диапазонные и универсальные Ривены.",
+            "На [[weapons/weapon_panel|панель оружия]] они сгруппированы под <t>{lang:kuvalich.panel.group.gun}</t>.",
+            {
+              "if": "module:chambered",
+              "text": "Исключением является {lang:item.module.first_bullet_damage}. Ривенс не может его прокатить, и панель перечисляет его под <t>{lang:kuvalich.panel.group.damage}</t>."
+            }
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Например, пушка с множителем 2× выстрела в голову и +60% {lang:item.module.headshot_damage} оканчивается на 3,2×.",
+            "Анимация перезагрузки колеблется со скоростью <t>4×</t>. С еще большим количеством {lang:item.module.reload_speed} перезагрузка выполняется до окончания анимации; это ожидаемо.",
+            "Отрицательный {lang:item.module.gun_damage} на Ривене в основном безвреден. Отрицательный общий считается 0, поэтому он съедает только положительные значения других модов.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "Моды в [[modules/multi_slot|другие слоты]], такие как ваш офхенд, также рассчитываются в сторону x с пониженной скоростью."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "{lang:item.module.aim_time}, {lang:item.module.accuracy} и {lang:item.module.headshot_damage} отрабатываются при вытягивании пистолета.После смены модов в других слотах переключайтесь на пистолет один раз или подождите несколько секунд, чтобы обновить их."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||cfg:kuva_lich.enableCuriosModule",
+                "cfg:kuva_lich.enableOffhandModule||cfg:kuva_lich.enableHelmetModule||cfg:kuva_lich.enableChestplateModule||cfg:kuva_lich.enableLeggingsModule||cfg:kuva_lich.enableBootsModule||mod:baubles"
+              ],
+              "text": "Поместите {lang:item.module.magazine_size} на сам пистолет <em></em>.Бонусы журнала из других слотов <w>не гарантированно применяются</w>, и панель может показать журнал большего размера, чем вы на самом деле получаете."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_multishot",
+      "title": "Мультивыстрел, скорость пожара, взрыв",
+      "icon": "kuvalich:item_common_module",
+      "summary": "Как работают три общих статистики по оружию",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "{lang:item.module.multishot}, {lang:item.module.firing_rate} и {lang:item.module.bursting_radius} работают и на луках, но на орудиях TACZ они вычисляются по-разному."
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.multishot}"
+        },
+        {
+          "type": "p",
+          "text": "Каждый выстрел стреляет дополнительными гранулами по этой формуле."
+        },
+        {
+          "type": "formula",
+          "text": "Дополнительные гранулы на выстрел = количество базовых гранул × {lang:item.module.multishot}, с фракцией в качестве шанса для еще одного"
+        },
+        {
+          "type": "table",
+          "header": [
+            "Оружие",
+            "{lang:item.module.multishot}",
+            "Пеллеты за выстрел"
+          ],
+          "rows": [
+            [
+              "Винтовка (1 пеллета)",
+              "+50%",
+              "50% шанс уволить 2"
+            ],
+            [
+              "Винтовка (1 пеллета)",
+              "+250%",
+              "3, с 50% вероятностью 4-го"
+            ],
+            [
+              "Дробовик (8 пеллет)",
+              "+50%",
+              "12"
+            ],
+            [
+              "Дробовик (8 пеллет)",
+              "+100%",
+              "16"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Дополнительные гранулы бесплатно повреждаются",
+          "text": "Повреждение пистолета по-прежнему делится на количество гранул <em>base</em>, поэтому дополнительные гранулы ничего не разбавляют, и +100% мультишот примерно удваивает общий ущерб за выстрел. Каждый гранула катит свой собственный крит и статус проц, так что вы получаете больше проц тоже."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Записи показывают, что мультишоты работают одинаково. Доля выше целого числа - это шанс для еще одного снаряда, а дополнительные снаряды наносят полный урон. Ордис находит такую аккуратную арифметику довольно приятной."
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.firing_rate}"
+        },
+        {
+          "type": "p",
+          "text": "Время между выстрелами ÷ (1+x), вплоть до одного выстрела каждые <t>50 мс</t>, что составляет 20 выстрелов в секунду. В отличие от луков, пушки <em>not</em> получают двойную скорость стрельбы."
+        },
+        {
+          "type": "h",
+          "text": "Накопления за убийства"
+        },
+        {
+          "type": "p",
+          "text": "<hl>Kill stacks</hl> - это временные бонусы, которые накапливаются по мере того, как вы продолжаете убивать; правила в [[combat/kill_stack]]. Эти два работают над оружием, а также применяются в тот момент, когда количество стеков меняется."
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "{lang:item.module.killStackMultishot}",
+              "До <t>{cfg:kuva_lich.maxStacksMultishot}</t> стеков"
+            ],
+            [
+              "{lang:item.module.killStackFiringRate}",
+              "До <t>{cfg:kuva_lich.maxStacksFiringRate}</t> стеков"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.bursting_radius}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "С обычными пулями другие существа в пределах <t>1 + 2x</t> блоков цели принимают <t>50%</t> конечного повреждения попадания. Это <t>splash</t>; он имеет дело только с повреждением и никогда не процирует элементы.",
+            "Оружие со встроенными взрывами, такими как гранаты и ракеты, не получает брызг; вместо этого собственный радиус взрыва пушки умножается на (1+x)."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Отрицательный {lang:item.module.multishot} не удаляет гранулы. Вместо этого каждый спусковой крючок имеет шанс |x | ÷ (1 + | x |) на <b>неисправности полностью</b> и не стреляет пулями, около 23% при -30% и 33% при -50%; при ≤ -100% пистолет никогда не стреляет.",
+            "Отрицательный {lang:item.module.firing_rate} замедляет орудие; при ≤-100% оно не может вести огонь.",
+            "Оружие со встроенными взрывами использует только положительный {lang:item.module.bursting_radius}, а <w>ignore</w> - радиус взрыва."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_special_attrs",
+      "title": "Специальный пистолет Статистика",
+      "icon": "kuvalich:item_prime_module",
+      "summary": "Подлинные повреждения и другие особые характеристики оружия",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Несколько эксклюзивных статистических данных работают необычным образом."
+        },
+        {
+          "type": "h",
+          "text": "{lang:item.module.true_bullet}"
+        },
+        {
+          "type": "p",
+          "text": "После каждого попадания пули он наносит дополнительный удар <hl>-го по настоящему повреждению</hl>, который <g>игнорирует броню, щиты и уменьшение повреждений</g> и удаляет здоровье напрямую. Если этого достаточно, чтобы убить, результат такой же, как и любой другой смертельный удар."
+        },
+        {
+          "type": "formula",
+          "text": "Истинное повреждение = повреждение пули без галстуков или элементов × x, причем [[combat/bane|Бэйн]] уже включен"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Он приземляется через мгновение после удара.",
+            {
+              "if": "cfg:kuva_lich.enableDamageNumbers",
+              "text": "Его номер повреждения несет значок кинжала и составляет <c:FF55FF>purple</c>, когда показан самостоятельно."
+            },
+            "Только пуля TACZ запускает его."
+          ]
+        },
+        {
+          "type": "h",
+          "if": "module:chambered",
+          "text": "{lang:item.module.first_bullet_damage}"
+        },
+        {
+          "type": "p",
+          "if": "module:chambered",
+          "text": "Только выстрел из журнала <t>full</t>, с текущими боеприпасами на или выше размера журнала, получает его, и каждая гранула этого выстрела приносит пользу."
+        },
+        {
+          "type": "kv",
+          "if": "module:chambered",
+          "rows": [
+            [
+              "Где его взять",
+              "Только мод [[modules/module_rarity|золото]] <t>Chambered Prime</t> имеет его, а [[modules/riven_module|Ривен Модс]] не может его прокатить."
+            ],
+            [
+              "В max ранге",
+              "<t>+{cfg:kuva_lich.moduleAttributeMultiplier|mul:10|round:4|pct}</t>"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "if": "module:chambered",
+          "style": "wf",
+          "text": "Chambered Prime идет по Primed Chamber вон там, где это мод снайперской винтовки, продаваемый Void Trader Baro Ki'Teer, и его эффект во многом одинаков: первый выстрел каждого журнала бьет намного сильнее."
+        },
+        {
+          "type": "h",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "{lang:item.module.gun_loot_drop}"
+        },
+        {
+          "type": "p",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "Когда пуля TACZ наносит <em>-убивающий удар</em> на животное, монстра или NPC, вы получаете больше капель. x добавляется к <t>{lang:kuvaweapon.warframe_attribute_type.itemDropMultiplier}</t> из [[warframe/warframe_module|Моды варфрейма]], установленного на вас, затем переходит в эту формулу."
+        },
+        {
+          "type": "formula",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "text": "Капли × (1 + (бонус Warframe + x) × {cfg:kuva_lich.itemDropEffectMultiplier|pctv})"
+        },
+        {
+          "type": "list",
+          "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+          "items": [
+            "Только модификации на самом <em>-пушечном счету</em>.",
+            "Оборудование, оружие и инструменты никогда не умножаются.",
+            "Статистика Warframe охватывает [[reference/warframe_attr_mobility]] год."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "Если смертельный удар - это последующий удар от {lang:item.module.true_bullet}, брызг или казнь от [[reference/weapon_attr_special|атрибут исполнения]], это не убийство пулей, поэтому {lang:item.module.gun_loot_drop} не добавляется."
+            },
+            {
+              "if": "cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "{lang:item.module.true_bullet} и {lang:item.module.gun_loot_drop} являются положительными статистическими данными только на [[modules/riven_module|Ривен Модс]]."
+            },
+            {
+              "if": "!cfg:kuva_lich.itemDropEffectMultiplier>0",
+              "text": "{lang:item.module.true_bullet} является положительным показателем только на [[modules/riven_module|Ривен Модс]]."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tacz_damage_chain",
+      "title": "Как пуля наносит ущерб",
+      "icon": "minecraft:target",
+      "summary": "От повреждения пистолета до последнего попадания",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Повреждение пули прорабатывается в два этапа. TACZ вычисляет повреждение пули при выстреле, и при попадании она проходит через [[combat/damage|трубопровод общего повреждения]]."
+        },
+        {
+          "type": "h",
+          "text": "Шаг 1: когда вы стреляете"
+        },
+        {
+          "type": "formula",
+          "text": "Повреждение на гранулу = повреждение основания пушки ÷ количество гранул основания × факторы ниже"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            {
+              "if": "module:chambered",
+              "cells": [
+                "{lang:item.module.first_bullet_damage}",
+                "× (1 + x), только для снимка из полного журнала; отрицательный общий счет равен 0"
+              ]
+            },
+            [
+              "{lang:item.module.gun_damage}",
+              "× (1 + x); отрицательная сумма равна 0"
+            ],
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+              "cells": [
+                "Улучшение Lich",
+                "его множитель; см. [[tacz/tacz_enhance]]"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "Повреждение оружейной базы - это собственное повреждение оружия TACZ, включая вложения.",
+            {
+              "if": "cfg:kuva_lich.taczGunEnhanceEnable",
+              "text": "Повреждения, показанные в наборе инструментов TACZ <w>, уже включают в себя</w> Lich Enhancement."
+            },
+            "Затем TACZ применяет свои собственные правила, такие как хедшоты, чтобы получить ущерб, нанесенный цели. Его множитель хедшота уже включает в себя {lang:item.module.headshot_damage}."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "2-й этап в хите"
+        },
+        {
+          "type": "p",
+          "text": "TACZ делит каждую пулю на часть <t>normal</t> и часть <t>armor-piercing</t>.Если бронепробиваемость орудия не составляет ровно 0% или 100%, каждая часть проходит ступеньки ниже самостоятельно."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Физическая часть × (1 + {lang:item.module.remoteDamage} + {lang:item.module.projectileDamage}) × повреждение панели; см. [[weapons/weapon_panel]].",
+            "Бросок для крита, с шансом = панельный критерий шанс × (1 + {lang:kuvaweapon.item_attribute_type.remoteCriticalStrikeProbability}); правила в [[combat/crit]].",
+            "Умножьте на [[combat/bane|Бэйн]], затем добавьте элементное повреждение, которое не кричит; полный порядок находится в [[combat/damage]].",
+            "Прокручивайте статусы, затем разрешайте splash, [[tacz/tacz_special_attrs|Истинный пуль]], атрибуты исполнения и другие дополнения."
+          ]
+        },
+        {
+          "type": "tip",
+          "style": "info",
+          "title": "Повреждение здания",
+          "text": "Группа <hl>умножителя</hl> представляет собой набор бонусов, которые складываются вместе, и разные группы умножают друг друга. {lang:item.module.gun_damage}, {lang:item.module.multishot}, ранжированные повреждения и криты каждый образуют свою собственную группу. Вложите что-то в каждую из них, Tenno, а не складывайте только одну."
+        },
+        {
+          "type": "tip",
+          "style": "wf",
+          "text": "Оператор, Tenno строят свои загрузки одинаково. Моды повреждений, мультишотовые моды и критные моды каждый подсчитывают отдельно и только умножают в конце, поэтому типичная сборка включает в себя некоторые из них."
+        },
+        {
+          "type": "h",
+          "text": "Глубокая разведка"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Средний ущерб остается прежним, и вы получаете больше шансов применить [[combat/element_status|эффекты состояния]], но элементарный ущерб каждого прока только масштабируется с повреждением этой части.",
+            {
+              "if": [
+                "cfg:kuva_lich.enableDamageNumbers",
+                "cfg:kuva_lich.mergeDamageNumbers",
+                "cfg:kuva_lich.mergeDamageWindowMs>0"
+              ],
+              "text": "Номера повреждений двух частей обычно сливаются в один, окрашенный более высоким ярусом; см. [[combat/damage_numbers]]."
+            },
+            "Для орудий со встроенными взрывами, таких как гранаты и ракеты, TACZ вычисляет повреждения взрыва отдельно от статистики взрыва орудия.<w>not</w> умножается на факторы 1-й стадии, но всё равно проходит 2-ю стадию."
+          ]
+        }
+      ]
+    }
+  ]
+}
