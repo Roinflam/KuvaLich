@@ -13,8 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import pers.roinflam.kuvalich.compat.tacz.client.KuvaAkimbo;
-import pers.roinflam.kuvalich.compat.tacz.client.KuvaGunScale;
+import pers.roinflam.kuvalich.compat.tacz.client.KuvaRenderNesting;
 import pers.roinflam.kuvalich.compat.tacz.client.KuvaTwinInput;
 
 import java.util.ArrayList;
@@ -44,19 +43,15 @@ public abstract class MixinKuvaGunModel {
     }
 
     // 这里动过的姿态栈不还原：外层自己成对压栈出栈，render 之后缓存枪口位置时还要用同一套变换。
-    @Inject(method = "render", at = @At("HEAD"), require = 0)
+    @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;II)V", at = @At("HEAD"), require = 0)
     private void kuvalich$beforeRender(PoseStack pose, ItemStack stack, ItemDisplayContext context, RenderType type,
                                        int light, int overlay, CallbackInfo ci) {
-        if (context.firstPerson()) {
-            KuvaGunScale.applyToModel(stack, pose);
-        } else {
-            KuvaAkimbo.beforeModel((BedrockGunModel) (Object) this, pose, context);
-        }
+        KuvaRenderNesting.gunEnter((BedrockGunModel) (Object) this, pose, stack, context);
     }
 
-    @Inject(method = "render", at = @At("RETURN"), require = 0)
+    @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;II)V", at = @At("RETURN"), require = 0)
     private void kuvalich$afterRender(PoseStack pose, ItemStack stack, ItemDisplayContext context, RenderType type,
                                       int light, int overlay, CallbackInfo ci) {
-        KuvaAkimbo.afterModel();
+        KuvaRenderNesting.gunExit();
     }
 }

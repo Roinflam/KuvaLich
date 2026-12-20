@@ -8,19 +8,17 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import pers.roinflam.kuvalich.compat.tacz.client.KuvaArmExtension;
-import pers.roinflam.kuvalich.compat.tacz.client.KuvaGunScale;
+import pers.roinflam.kuvalich.compat.tacz.client.KuvaRenderNesting;
 
 @Mixin(value = RenderHelper.class, remap = false)
 public abstract class MixinKuvaArmSource {
-    @Inject(method = "renderFirstPersonArm", at = @At("HEAD"), require = 0)
+    @Inject(method = "renderFirstPersonArm(Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;I)V", at = @At("HEAD"), require = 0)
     private static void kuvalich$armBegin(LocalPlayer player, HumanoidArm hand, PoseStack pose, int light, CallbackInfo ci) {
-        KuvaGunScale.applyToArm(pose, hand);
-        KuvaArmExtension.begin();
+        KuvaRenderNesting.armEnter(pose, hand);
     }
 
-    @Inject(method = "renderFirstPersonArm", at = @At("RETURN"), require = 0)
+    @Inject(method = "renderFirstPersonArm(Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;I)V", at = @At("RETURN"), require = 0)
     private static void kuvalich$armEnd(LocalPlayer player, HumanoidArm hand, PoseStack pose, int light, CallbackInfo ci) {
-        KuvaArmExtension.end();
+        KuvaRenderNesting.armExit();
     }
 }
