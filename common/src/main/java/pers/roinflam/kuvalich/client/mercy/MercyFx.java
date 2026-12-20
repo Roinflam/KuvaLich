@@ -22,6 +22,7 @@ import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.fx.KuvaFxGeometry;
 import pers.roinflam.kuvalich.client.fx.KuvaGlow;
 import pers.roinflam.kuvalich.client.fx.KuvaParticles;
+import pers.roinflam.kuvalich.client.fx.script.KuvaAnimFx;
 import pers.roinflam.kuvalich.client.fx.script.LichFx;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundInstance;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundPlayer;
@@ -180,13 +181,14 @@ public final class MercyFx {
         }
         Vec3 c = MercyTimeline.chest(e);
         if (lich) {
-            KuvaSoundPlayer.play(KuvaSoundPlayer.at(KuvaLichSounds.MERCY_DOWNED.get(), SoundSource.HOSTILE, c, 1.0F, 1.0F)
-                    .follow(e).tier(FxTier.A));
+            SoundEvent downed = KuvaLichSounds.MERCY_DOWNED.get();
+            KuvaSoundPlayer.play(KuvaSoundPlayer.at(downed, SoundSource.HOSTILE, c, 1.0F, 1.0F)
+                    .variant(KuvaAnimFx.voiceVariant(e, downed)).follow(e).tier(FxTier.A));
         } else {
             SoundEvent downed = e instanceof KuvaLarvlingEntity ? KuvaLichSounds.MERCY_DOWNED_LARVLING.get()
                     : KuvaLichSounds.MERCY_DOWNED_THRALL.get();
-            KuvaSoundPlayer.play(KuvaSoundPlayer.at(downed, SoundSource.HOSTILE, c, 0.5F, 1.3F)
-                    .tier(FxTier.B));
+            KuvaSoundPlayer.play(KuvaSoundPlayer.at(downed, SoundSource.HOSTILE, c, 0.5F, 1.0F)
+                    .variant(KuvaAnimFx.voiceVariant(e, downed)).tier(FxTier.B));
         }
     }
 

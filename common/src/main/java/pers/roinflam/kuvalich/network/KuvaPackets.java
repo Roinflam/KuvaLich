@@ -15,6 +15,7 @@ import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
 import pers.roinflam.kuvalich.network.packet.LichArchivePacket;
 import pers.roinflam.kuvalich.network.packet.LichArchiveRequestPacket;
 import pers.roinflam.kuvalich.network.packet.LichStatePacket;
+import pers.roinflam.kuvalich.network.packet.MeleeSlamPacket;
 import pers.roinflam.kuvalich.network.packet.MercyChoiceOpenPacket;
 import pers.roinflam.kuvalich.network.packet.MercyChoicePacket;
 import pers.roinflam.kuvalich.network.packet.MercyRequestPacket;
@@ -73,9 +74,10 @@ public final class KuvaPackets {
      * <li>"18"：玄骸处决加了 LICH_F / G / H 三套（计划位编号 5～7，计划位格式没变），17 的客户端不认识这几个编号；
      *     感化收尾服务端不再把人拉回站位，离场和交还的 tick 也变了，17 的客户端演出和服务端的时间表对不上。
      *     封包字节格式和实体同步数据都没改，握手管不到这两处，所以提版本</li>
+     * <li>"19"：主通道末尾增加下坠重击请求，旧服务端不认识该包。</li>
      * </ul>
      */
-    public static final String PROTOCOL_VERSION = "18";
+    public static final String PROTOCOL_VERSION = "19";
 
     public static final PacketTable MAIN = PacketTable.builder("main", PROTOCOL_VERSION, "m")
             .toClient(DamagePacket.class, DamagePacket::encode, DamagePacket::decode)
@@ -110,6 +112,7 @@ public final class KuvaPackets {
             .toClient(EphemeraStatePacket.class, EphemeraStatePacket::encode, EphemeraStatePacket::decode)
             .toServer(EphemeraTunePacket.class, EphemeraTunePacket::encode, EphemeraTunePacket::decode,
                     EphemeraTunePacket::handle)
+            .toServer(MeleeSlamPacket.class, MeleeSlamPacket::encode, MeleeSlamPacket::decode, MeleeSlamPacket::handle)
             .build();
 
     public static final String ELEMENT_PROTOCOL_VERSION = "1";

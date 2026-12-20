@@ -13,11 +13,10 @@ import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 把收件箱里的东西搬进背包。只往背包里放、放不下就留在箱里，绝不扔地上。
@@ -29,12 +28,13 @@ public final class Inbox {
 
     private static final int FULL_NOTICE_TICKS = 1200;
 
-    private static final Map<UUID, Integer> LOGIN_AT = new HashMap<>();
-    private static final Map<UUID, Integer> LAST_FULL_NOTICE = new HashMap<>();
+    // 有主玄骸在弹射物下直接判定时会从维度线程投递，几张表都用并发的
+    private static final Map<UUID, Integer> LOGIN_AT = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> LAST_FULL_NOTICE = new ConcurrentHashMap<>();
     /** 登录后还没到第一次自动投递的人。登录那一刻不提示：等那一次投完、还剩东西才说 */
-    private static final Set<UUID> LOGIN_NOTICE = new HashSet<>();
+    private static final Set<UUID> LOGIN_NOTICE = ConcurrentHashMap.newKeySet();
     /** 上一次一件都没放进去时背包的样子。背包和收件箱都没动过，巡检就不再整箱解析 */
-    private static final Map<UUID, Stuck> STUCK = new HashMap<>();
+    private static final Map<UUID, Stuck> STUCK = new ConcurrentHashMap<>();
     /** 连着跳过这么多次巡检就照常试一次，兜住指纹没看出来的变化（比如格子里的物品原地改了 NBT） */
     private static final int MAX_SKIPS = 30;
     private static int scans;

@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import pers.roinflam.kuvalich.client.fx.FxTier;
@@ -44,7 +43,7 @@ public class KuvaSoundInstance extends AbstractTickableSoundInstance {
     private int fadeTicks;
     /** 淡入用多少个 tick；0 = 不淡入 */
     private int fadeInTicks;
-    /** 指定嘟囔文件的下标（从 1 起）；0 = 照 sounds.json 抽 */
+    /** 声音变体从 1 起，0 表示按 sounds.json 抽取。 */
     private int variantIndex;
     private int hitstopGroup = -1;
 
@@ -180,7 +179,7 @@ public class KuvaSoundInstance extends AbstractTickableSoundInstance {
     }
 
     /**
-     * 指定播 {@code ui/comm/lich/mutter/} 下的第 {@code index} 个文件（1~12）。
+     * 指定当前事件目录下的第 {@code index} 个声音文件。
      * 声音管理器里同一个事件的几个文件挂在一张私有的权重表里，取不到某一个，
      * 所以这里在解析完事件之后直接换成指定文件。{@code index} 不大于 0 时照常按 sounds.json 抽
      */
@@ -192,9 +191,13 @@ public class KuvaSoundInstance extends AbstractTickableSoundInstance {
     @Override
     public WeighedSoundEvents resolve(SoundManager manager) {
         WeighedSoundEvents events = super.resolve(manager);
-        if (events != null && variantIndex > 0) {
-            this.sound = new Sound("kuvalich:ui/comm/lich/mutter/" + variantIndex,
-                    ConstantFloat.of(1.0F), ConstantFloat.of(1.0F), 1, Sound.Type.FILE, false, true, 16);
+        if (events != null && variantIndex > 0 && sound != SoundManager.EMPTY_SOUND) {
+            String dir = location.getNamespace() + ":" + location.getPath().replace('.', '/') + "/";
+            // 尊重资源包重定向，同时保留原事件的衰减、预加载和音量设置。
+            if (sound.getLocation().toString().startsWith(dir)) {
+                this.sound = new Sound(dir + variantIndex, sound.getVolume(), sound.getPitch(), sound.getWeight(),
+                        Sound.Type.FILE, sound.shouldStream(), sound.shouldPreload(), sound.getAttenuationDistance());
+            }
         }
         return events;
     }

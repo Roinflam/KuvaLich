@@ -22,6 +22,7 @@ import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.lich.ClientLichState;
 import pers.roinflam.kuvalich.client.lich.LichVoice;
+import pers.roinflam.kuvalich.client.mercy.MercyHud;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundInstance;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundPlayer;
 import pers.roinflam.kuvalich.comm.CommSpeaker;
@@ -140,7 +141,6 @@ public final class CommHud {
     /** 队列里的一句 */
     private static final class Entry {
         final CommLine line;
-        /** 已经补过聊天行 */
         boolean copied;
         /** 插队的句子最早什么时候开窗 */
         long urgentAt;
@@ -216,6 +216,7 @@ public final class CommHud {
     }
 
     private static final ArrayDeque<Entry> QUEUE = new ArrayDeque<>(QUEUE_MAX + 1);
+    private static final ArrayDeque<CommLine> CHAT_COPIES = new ArrayDeque<>(QUEUE_MAX);
     @Nullable
     private static Win win;
     /** 上一句字幕消失的时刻；换人间隔从这里算 */
@@ -244,7 +245,16 @@ public final class CommHud {
         }
         Entry e = new Entry(line);
         if (line.chatCopy() || EffectsDisplayConfig.commChatCopy() || !EffectsDisplayConfig.commHud()) {
-            toChat(line);
+            // 感化台词在确认选择时到达，先播通讯，等安魂卡退场再补聊天副本。
+            if (EffectsDisplayConfig.commHud() && MercyHud.coversChat()) {
+                if (CHAT_COPIES.size() >= QUEUE_MAX) {
+                    toChat(CHAT_COPIES.removeFirst());
+                }
+                CHAT_COPIES.addLast(line);
+            } else {
+                flushChatCopies();
+                toChat(line);
+            }
             e.copied = true;
         }
         if (!EffectsDisplayConfig.commHud()) {
@@ -499,13 +509,16 @@ public final class CommHud {
 
     @SubscribeEvent(order = 8)
     public static void onRenderTick(RenderFrameEvent.Post event) {
-        if (win == null && QUEUE.isEmpty()) {
+        if (win == null && QUEUE.isEmpty() && CHAT_COPIES.isEmpty()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             reset();
             return;
+        }
+        if (!CHAT_COPIES.isEmpty() && (!EffectsDisplayConfig.commHud() || !MercyHud.coversChat())) {
+            flushChatCopies();
         }
         if (!EffectsDisplayConfig.commHud()) {
             // 中途关掉：窗直接撤，排着的进聊天栏
@@ -769,6 +782,7 @@ public final class CommHud {
     private static void reset() {
         closeSilently();
         QUEUE.clear();
+        CHAT_COPIES.clear();
         lastTextEndMs = Long.MIN_VALUE / 4;
         lastOpenMs = Long.MIN_VALUE / 4;
     }
@@ -866,6 +880,12 @@ public final class CommHud {
         kuva.talkUntilMs = Math.max(kuva.talkUntilMs, sch.endMs());
         kuva.talkShout = isShout(plain);
         log("通讯窗关着，实体 %d 照样张嘴 %d ms", kuva.getId(), sch.lengthMs());
+    }
+
+    private static void flushChatCopies() {
+        while (!CHAT_COPIES.isEmpty()) {
+            toChat(CHAT_COPIES.removeFirst());
+        }
     }
 
     /** 本地聊天栏补一行「[名牌] 台词」，整行用发言人色 */

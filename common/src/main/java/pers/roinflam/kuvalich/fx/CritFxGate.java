@@ -6,6 +6,9 @@ import pers.roinflam.kuvalich.bus.event.ServerTickEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * 暴击效果包的攻击者节流
  *
@@ -23,8 +26,8 @@ public final class CritFxGate {
 
     /** 每个攻击者：[一档上次, 二档上次, 三档上次, 最近一次登记的 tick] */
     private static final Int2ObjectOpenHashMap<long[]> STATE = new Int2ObjectOpenHashMap<>();
-    /** 这一 tick 里每个攻击者登记的最高档 */
-    private static final Int2ObjectOpenHashMap<Pending> PENDING = new Int2ObjectOpenHashMap<>();
+    /** 这一 tick 里每个攻击者登记的最高档；伤害监听在各维度线程上并发写 */
+    private static final Map<Integer, Pending> PENDING = new ConcurrentHashMap<>();
     private static long tick;
 
     private record Pending(LivingEntity hurter, int tier) {
@@ -42,18 +45,15 @@ public final class CritFxGate {
         if (attacker == null || hurter == null || hurter.level().isClientSide || tier < 1 || tier > 3) {
             return;
         }
-        Pending cur = PENDING.get(attacker.getId());
-        if (cur == null || tier > cur.tier()) {
-            PENDING.put(attacker.getId(), new Pending(hurter, tier));
-        }
+        PENDING.merge(attacker.getId(), new Pending(hurter, tier), (old, now) -> now.tier() > old.tier() ? now : old);
     }
 
     @SubscribeEvent(order = 13)
     public static void onServerTick(ServerTickEvent.Post event) {
         tick++;
         if (!PENDING.isEmpty()) {
-            for (Int2ObjectOpenHashMap.Entry<Pending> e : PENDING.int2ObjectEntrySet()) {
-                int attackerId = e.getIntKey();
+            for (Map.Entry<Integer, Pending> e : PENDING.entrySet()) {
+                int attackerId = e.getKey();
                 Pending p = e.getValue();
                 long[] s = STATE.computeIfAbsent(attackerId, k -> new long[]{Long.MIN_VALUE / 2, Long.MIN_VALUE / 2,
                         Long.MIN_VALUE / 2, 0L});

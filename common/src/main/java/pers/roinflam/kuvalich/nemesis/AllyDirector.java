@@ -43,11 +43,11 @@ import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 感化过的玄骸在主人危急时作为盟友现身（感化稿 §3.3）。
@@ -76,10 +76,11 @@ public final class AllyDirector {
     static final String NOTICE_WITHDRAW = "message.kuvalich.ally.withdraw";
     static final String NOTICE_DOWNED = "message.kuvalich.ally.downed";
 
-    private static final Map<UUID, Present> PRESENT = new HashMap<>();
+    // PRESENT 在盟友离开世界时、后两张在伤害监听里写，世界并行时跑在各维度线程上
+    private static final Map<UUID, Present> PRESENT = new ConcurrentHashMap<>();
     private static final Map<UUID, Trigger> TRIGGERS = new HashMap<>();
-    private static final Set<UUID> HIT_THIS_TICK = new HashSet<>();
-    private static final Map<UUID, Long> LAST_COMBAT = new HashMap<>();
+    private static final Set<UUID> HIT_THIS_TICK = ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, Long> LAST_COMBAT = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LOGIN_AT = new HashMap<>();
 
     private static final class Present {
@@ -120,7 +121,7 @@ public final class AllyDirector {
             return null;
         }
         if (pr.gone()) {
-            PRESENT.remove(owner);
+            PRESENT.remove(owner, pr);
             return null;
         }
         return pr.entity;
@@ -319,7 +320,7 @@ public final class AllyDirector {
         if (owner != null) {
             Present pr = PRESENT.get(owner);
             if (pr != null && pr.entity == ally) {
-                PRESENT.remove(owner);
+                PRESENT.remove(owner, pr);
             }
         }
     }

@@ -39,26 +39,9 @@ import java.util.Locale;
 import pers.roinflam.kuvalich.platform.Services;
 
 /**
- * 解密进度 HUD「赤毒菱晶」（客户端）
- *
- * <p>打奴仆攒解密进度时，屏幕上方正中弹出一枚竖长的赤毒菱晶：外圈从上顶点顺时针点亮、里面的赤毒液面同步升高，
- * 两样都是这一阶段的密语进度。下面一行「安魂密语」，右边三颗小菱表示已经揭示了几条，有玄骸时再下面一行是它的名字。
- * 整块只垫一团墨烟，没有方框、没有横条和数字。淡入 500 ms、停 3.15 s、淡出 350 ms，不滑动、不缩放、不闪、不出声。</p>
- *
- * <p>揭示一条密语时：菱晶先走满，菱内的东西淡掉、只留一圈淡外框慢慢放大，这张卡自己的符号在原位 750 ms 淡入，
- * 下面换成卡名；揭示第三条时换成三枚并排；破解（成功终结玄骸）时三枚并排、菱框灌满赤毒，名字行写刚终结的那只。
- * 这三种都有自己的声音，进度增长本身不出声。</p>
- *
- * <p>破解那一排比「全部揭示」的大一半（1080p 下菱框约 68 像素高），每枚下面三颗次数点是顶这一枚的那张卡还剩几次：
- * 还剩的亮粉、这次用掉的那颗 {@link #BROKEN_SLASH_MS} 起变猩红并划一道斜杠、早就用掉的暗灰（和处决时三格下面的小点同一套画法），
- * 没有对应卡的那枚不画点。「密语已破解」和名字行跟着往下让，墨烟也跟着加长。</p>
- *
- * <p>位置：中心固定在屏幕高 0.143 处，屏幕上方有 Boss 条（原版的、别的模组的都算）时往下让到最下面那条之下 14 个单位，
- * 显示中 Boss 条出现、消失时 250 ms 缓过去。界面隐藏（F1）、怜悯之击运镜中、开着玄骸档案时不画。</p>
- *
- * <p>数据全部来自服务端的 {@link DecryptionHudPacket}（阈值随包下发，比例始终和服务端一致）。
- * 尺寸都按屏幕高算：以 480×270 的 GUI 为准定的数，别的分辨率等比缩放；线宽按物理像素（1080p 是 2 px），任何 GUI 缩放下粗细一样。
- * 时间走演出时钟 {@link KuvaFxDirector#clockMs()}，暂停时停住。画的时候不分配对象。</p>
+ * 屏幕上方的安魂密语进度。圆环按服务端阈值顺时针填充，新增一段短暂点亮。
+ * 揭示时满环转为卡面印记；第三枚与破解仍沿用三张卡和各自的剩余次数。
+ * 时间跟随演出时钟，处决或档案遮住面板时也暂停未播放的提示。
  */
 public final class DecryptionHudOverlay {
 
@@ -76,9 +59,7 @@ public final class DecryptionHudOverlay {
 
     // ==================== 版面（按屏幕高 H、宽 W 的比例） ====================
 
-    /** 菱晶中心的高度 */
     private static final float CY = 0.143F;
-    /** 菱晶半高 */
     private static final float HALF_H = 0.030F;
     /** Boss 条下面留的空 */
     private static final int BOSS_GAP = 14;
@@ -121,8 +102,9 @@ public final class DecryptionHudOverlay {
     private static final long RETIRE_MS = 250L;
     /** Boss 条变化时位置缓过去 */
     private static final long MOVE_MS = 250L;
-    /** 揭示声对准符号淡入完成（声音的爆发点在 750 ms），所以在符号开始淡入时放 */
-    private static final int REVEAL_SOUND_DELAY_TICKS = (int) (REVEAL_BODY_END / 50L);
+    private static final long RING_IN_MS = 190L;
+    private static final long RING_LEAD_MS = 85L;
+    private static final long SOUND_GATE_MS = 190L;
 
     // ==================== 面板 ====================
 
@@ -152,6 +134,8 @@ public final class DecryptionHudOverlay {
         float progFrom;
         float progTo;
         long progAt;
+        float brightFrom;
+        long cueAt = -1L;
         /** 阶段（已揭示几条） */
         int stage;
         int revealedCard = -1;
@@ -175,6 +159,8 @@ public final class DecryptionHudOverlay {
             progFrom = o.progFrom;
             progTo = o.progTo;
             progAt = o.progAt;
+            brightFrom = o.brightFrom;
+            cueAt = -1L;
             stage = o.stage;
             revealedCard = o.revealedCard;
             System.arraycopy(o.riddles, 0, riddles, 0, 3);
@@ -185,6 +171,11 @@ public final class DecryptionHudOverlay {
         float progress(long now) {
             float t = Mth.clamp((now - progAt) / (float) PROGRESS_MS, 0.0F, 1.0F);
             return progFrom + (progTo - progFrom) * outCubic(t);
+        }
+
+        float highlight(long now) {
+            if (brightFrom >= progTo || now < progAt) return 0;
+            return 1 - inOutCubic(Mth.clamp((now - progAt - 380L) / 560F, 0, 1));
         }
 
         /** 整体透明度（淡入 × 淡出 × 被顶掉）；完全淡完返回 0 */
@@ -217,6 +208,11 @@ public final class DecryptionHudOverlay {
     private static boolean pending;
     private static int pendingLevel;
     private static float pendingProgress;
+    private static float pendingFrom;
+    private static boolean pendingGain;
+    private static int knownStage = -1;
+    private static float knownProgress;
+    private static long lastProgressCue = -SOUND_GATE_MS;
     private static final int[] PENDING_RIDDLES = {-1, -1, -1};
 
     /** 中心高度的缓动 */
@@ -225,6 +221,9 @@ public final class DecryptionHudOverlay {
     private static long cyAt;
 
     private static WeakReference<Level> lastLevelRef = null;
+    private static long rawClock = -1L;
+    private static long visibleClock;
+    private static boolean covered;
 
     // ==================== 调试（只给开发环境的命令用） ====================
 
@@ -292,11 +291,16 @@ public final class DecryptionHudOverlay {
      */
     public static void show(int eventType, int level, int progress, int threshold, int added,
                             int revealedCard, int[] riddles, String lichName, int[] usesAfter) {
-        long now = clock();
+        Minecraft mc = Minecraft.getInstance();
+        long now = clock(mc);
+        if (mc.level == null || mc.player == null) return;
         float p = threshold > 0 ? Mth.clamp(progress / (float) threshold, 0.0F, 1.0F) : (level >= 3 ? 1.0F : 0.0F);
         int stage = Mth.clamp(level, 0, 3);
 
         if (eventType == DecryptionHudPacket.EVENT_COMPLETE) {
+            if (CUR.live && !CUR.finished(now) && CUR.mode == MODE_BROKEN) return;
+            knownStage = -1;
+            knownProgress = 0;
             Panel n = begin(now, MODE_BROKEN, 3);
             copyRiddles(riddles, n.riddles);
             copyRiddles(usesAfter, n.usesAfter);
@@ -307,30 +311,34 @@ public final class DecryptionHudOverlay {
             n.sineIn = true;
             n.holdUntil = now + BROKEN_IN_MS + BROKEN_HOLD_MS;
             pending = false;
-            playUi(KuvaLichSounds.UI_DECRYPT_COMPLETE.get(), 0);
+            n.cueAt = now;
             return;
         }
 
         if (eventType == DecryptionHudPacket.EVENT_REVEAL) {
             boolean visible = CUR.live && !CUR.finished(now);
             float fromAlpha = visible ? CUR.alpha(now) : 0.0F;
-            // 揭示前那一阶段已经显示到哪了：同一版接着走，否则从空的开始
-            float fromProgress = visible && CUR.mode == MODE_PROGRESS ? CUR.progress(now) : 0.0F;
-            boolean continueSame = visible && CUR.mode == MODE_PROGRESS;
+            if (visible && (CUR.mode == MODE_REVEAL || CUR.mode == MODE_REVEAL_ALL)
+                    && CUR.stage == stage && CUR.revealedCard == revealedCard) return;
+            boolean continueSame = visible && CUR.mode == MODE_PROGRESS && CUR.stage + 1 == stage;
+            float fromProgress = continueSame ? CUR.progress(now) : knownStage + 1 == stage ? knownProgress : 0;
+            knownStage = stage;
+            knownProgress = p;
             int mode = stage >= 3 ? MODE_REVEAL_ALL : MODE_REVEAL;
             Panel n = continueSame ? reuse(now, mode, stage) : begin(now, mode, stage);
             n.revealedCard = revealedCard;
             copyRiddles(riddles, n.riddles);
             n.progFrom = fromProgress;
+            n.brightFrom = fromProgress;
             n.progTo = 1.0F;
             n.progAt = now;
             n.fadeInAt = now;
             n.fadeInFrom = continueSame ? fromAlpha : 0.0F;
-            n.fadeInMs = FADE_IN_MS;
+            n.fadeInMs = RING_IN_MS;
             n.sineIn = false;
             n.holdUntil = now + REVEAL_BODY_END + REVEAL_SIGIL_MS + REVEAL_HOLD_MS;
             pending = false;
-            playUi(revealSound(stage), REVEAL_SOUND_DELAY_TICKS);
+            n.cueAt = now + REVEAL_BODY_END;
             return;
         }
 
@@ -353,19 +361,38 @@ public final class DecryptionHudOverlay {
             return;
         }
 
+        // 首次收到进度时按本次增量还原旧弧。相同快照只续停，不重拨补间或重响。
+        float before = knownStage == stage ? knownProgress : threshold > 0
+                ? Mth.clamp((progress - (float) Math.max(0, added)) / threshold, 0, p) : p;
+        boolean gained = added > 0 && p > before;
+        knownStage = stage;
+        knownProgress = p;
         if (CUR.live && !CUR.finished(now) && isShowcase(CUR.mode)) {
-            // 揭示 / 破解还在放：记下来，放完再弹新阶段的菱晶
+            if (!pending || pendingLevel != stage || p < pendingProgress) {
+                pendingFrom = gained ? before : p;
+                pendingGain = gained;
+            } else {
+                pendingGain |= gained;
+            }
             pending = true;
             pendingLevel = stage;
             pendingProgress = p;
             copyRiddles(riddles, PENDING_RIDDLES);
             return;
         }
+        pending = false;
         boolean visible = CUR.live && !CUR.finished(now) && CUR.mode == MODE_PROGRESS && CUR.stage == stage;
         if (visible) {
-            CUR.progFrom = CUR.progress(now);
-            CUR.progTo = p;
-            CUR.progAt = now;
+            if (p != CUR.progTo) {
+                float current = CUR.progress(now);
+                boolean joining = gained && now - CUR.progAt < PROGRESS_MS;
+                CUR.brightFrom = !gained ? p : joining ? Math.min(current, CUR.brightFrom) : current;
+                CUR.progFrom = current;
+                CUR.progTo = p;
+                CUR.progAt = now;
+                if (!gained) CUR.cueAt = -1L;
+                else if (CUR.cueAt < 0) CUR.cueAt = now + 36L;
+            }
             if (now > CUR.holdUntil) {
                 // 正在淡出：从当前透明度重新淡入
                 CUR.fadeInFrom = CUR.alpha(now);
@@ -375,20 +402,22 @@ public final class DecryptionHudOverlay {
             copyRiddles(riddles, CUR.riddles);
             return;
         }
-        startProgress(now, stage, p, riddles);
+        startProgress(now, stage, gained ? before : p, p, gained, riddles);
     }
 
-    private static void startProgress(long now, int stage, float p, int[] riddles) {
+    private static void startProgress(long now, int stage, float from, float p, boolean gain, int[] riddles) {
         Panel n = begin(now, MODE_PROGRESS, stage);
         copyRiddles(riddles, n.riddles);
-        n.progFrom = 0.0F;
+        n.progFrom = gain ? from : p;
+        n.brightFrom = n.progFrom;
         n.progTo = p;
-        n.progAt = now;
+        n.progAt = now + RING_LEAD_MS;
+        n.cueAt = gain ? n.progAt : -1L;
         n.fadeInAt = now;
         n.fadeInFrom = 0.0F;
-        n.fadeInMs = FADE_IN_MS;
+        n.fadeInMs = RING_IN_MS;
         n.sineIn = false;
-        n.holdUntil = now + FADE_IN_MS + HOLD_MS;
+        n.holdUntil = now + RING_IN_MS + HOLD_MS;
     }
 
     /** 开一版新的；当前那一版还看得见就让它淡出 */
@@ -429,6 +458,8 @@ public final class DecryptionHudOverlay {
         n.progFrom = 0.0F;
         n.progTo = 0.0F;
         n.progAt = now;
+        n.brightFrom = 0;
+        n.cueAt = -1L;
         n.riddles[0] = n.riddles[1] = n.riddles[2] = -1;
         n.usesAfter[0] = n.usesAfter[1] = n.usesAfter[2] = -1;
     }
@@ -450,14 +481,19 @@ public final class DecryptionHudOverlay {
         return stage == 2 ? KuvaLichSounds.UI_DECRYPT_REVEAL2.get() : KuvaLichSounds.UI_DECRYPT_REVEAL1.get();
     }
 
-    private static void playUi(SoundEvent ev, int delayTicks) {
-        if (Minecraft.getInstance().player == null) {
-            return;
+    // 在可见帧按面板时钟触发。被覆盖、换世界或被揭示替代时不留延时声音。
+    private static void playCue(long now) {
+        if (!CUR.live || CUR.cueAt < 0 || now < CUR.cueAt || debugFreezeMs >= 0) return;
+        CUR.cueAt = -1L;
+        if (CUR.mode == MODE_PROGRESS) {
+            if (now - lastProgressCue < SOUND_GATE_MS) return;
+            lastProgressCue = now;
+            KuvaSoundPlayer.play(KuvaSoundPlayer.ui(KuvaLichSounds.UI_DECRYPT_PROGRESS.get(), .78F, 1));
+        } else if (isShowcase(CUR.mode)) {
+            SoundEvent sound = CUR.mode == MODE_BROKEN ? KuvaLichSounds.UI_DECRYPT_COMPLETE.get() : revealSound(CUR.stage);
+            KuvaSoundPlayer.play(KuvaSoundPlayer.ui(sound, 1, 1));
         }
-        KuvaSoundPlayer.play(KuvaSoundPlayer.ui(ev, 1.0F, 1.0F), delayTicks);
     }
-
-    // ==================== 注册 ====================
 
     // ==================== 画 ====================
 
@@ -469,20 +505,13 @@ public final class DecryptionHudOverlay {
      */
     public static void render(GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
-        Level level = mc.level;
-        if (lastLevelRef == null || lastLevelRef.get() != level) {
-            lastLevelRef = new WeakReference<>(level);
-            clearAll();
-        }
-        if (level == null || mc.player == null) {
-            return;
-        }
-        long now = clock();
+        long now = clock(mc);
+        if (mc.level == null || mc.player == null || covered) return;
         if (CUR.live && CUR.finished(now)) {
             CUR.live = false;
             if (pending) {
                 pending = false;
-                startProgress(now, pendingLevel, pendingProgress, PENDING_RIDDLES);
+                startProgress(now, pendingLevel, pendingFrom, pendingProgress, pendingGain, PENDING_RIDDLES);
             }
         }
         if (OLD.live && OLD.finished(now)) {
@@ -491,18 +520,14 @@ public final class DecryptionHudOverlay {
         if (!CUR.live && !OLD.live) {
             return;
         }
-        if (mc.options.hideGui || MercyClient.hidesHud() || archiveOpen(mc.screen)) {
-            return;
-        }
+        if (!mc.isPaused()) playCue(now);
         if (debugHold && CUR.live) {
             CUR.holdUntil = Math.max(CUR.holdUntil, now + FADE_OUT_MS + 1000L);
         }
 
         float a = Math.max(3.0F, Math.round(HALF_H * height));
         float cx = width * 0.5F;
-        // 给 Boss 条让位按画得最高的那一版算：破解那一排的菱框比单枚菱晶高一点
-        boolean broken = (CUR.live && CUR.mode == MODE_BROKEN) || (OLD.live && OLD.mode == MODE_BROKEN);
-        float cy = centerY(now, height, broken ? Math.max(a, BROKEN_ROW_HALF * a) : a);
+        float cy = centerY(now, height, Math.max(DecryptionRing.TOP * height, BROKEN_ROW_HALF * a));
         float lw = GuiShapes.pixels(g, GuiShapes.lineWidthPx());
 
         if (OLD.live) {
@@ -519,7 +544,7 @@ public final class DecryptionHudOverlay {
     /**
      * 中心高度：固定在 0.143H，有 Boss 条时让到它下面；显示中目标变了 250 ms 缓过去
      *
-     * @param top 从中心往上画到多高（菱晶半高；破解那一排是放大后菱框的半高）
+     * @param top 从中心到圆环或卡框的上边缘
      */
     private static float centerY(long now, int height, float top) {
         int bottom = Math.max(BossBarTracker.bottomY(), debugBossBottom);
@@ -560,6 +585,9 @@ public final class DecryptionHudOverlay {
         float sw = width * Mth.lerp(grow, SMOKE_W, SMOKE_W_REVEAL);
         float sh = height * Mth.lerp(grow, SMOKE_H, SMOKE_H_REVEAL);
         float sy = cy + height * Mth.lerp(grow, SMOKE_DY, SMOKE_DY_REVEAL);
+        if (pn.mode == MODE_PROGRESS || pn.mode == MODE_REVEAL || pn.mode == MODE_REVEAL_ALL) {
+            sh = Math.max(sh, .15F * height);
+        }
         if (pn.mode == MODE_BROKEN) {
             // 破解那一排更宽更高、标签往下让了一截：墨烟加宽，下沿跟着标签往下让，上沿按菱框多出来的高度往上长，
             // 不然放大的符号上半截露在烟外，亮天上看不清
@@ -575,12 +603,9 @@ public final class DecryptionHudOverlay {
 
         switch (pn.mode) {
             case MODE_PROGRESS -> {
-                MurmurTriangle.drawCrystal(g, cx, cy, a, pn.progress(now), alpha, 0.0F, lw, now);
-                drawTicks(g, cx, cy, a, lw, alpha);
-                float labelTop = cy + LABEL_DY * height;
-                float right = drawText(g, font, label(KEY_LABEL), cx, labelTop, ts, FxPalette.TEXT_MID, alpha, true, 0.0F);
-                drawMinis(g, right + 4.0F * unitScale(height), labelTop + 4.0F * ts, height, pn.stage, alpha, lw);
-                drawLichName(g, font, cx, labelTop, ts, height, alpha);
+                DecryptionRing.draw(g, cx, cy, DecryptionRing.RADIUS * height, lw, pn.progress(now),
+                        pn.brightFrom, pn.highlight(now), 0, alpha, 0);
+                drawProgressText(g, font, cx, cy + DecryptionRing.LABEL * height, height, ts, pn.stage, alpha, lw);
             }
             case MODE_REVEAL, MODE_REVEAL_ALL -> drawReveal(g, font, pn, t, now, cx, cy, a, width, height, ts, lw, alpha);
             case MODE_ALL -> {
@@ -606,7 +631,7 @@ public final class DecryptionHudOverlay {
     /** 揭示一枚 / 揭示第三枚的时间轴（相对收到包） */
     private static void drawReveal(GuiGraphics g, Font font, Panel pn, long t, long now, float cx, float cy, float a,
                                    int width, int height, float ts, float lw, float alpha) {
-        // 0~600：走满；600~900：菱内淡掉、外框留到 0.3；900 起：外框放大到 1.4a，符号和新文字 750 ms 淡入
+        // 满环先暖成淡金再让位给卡面，第三枚的外环在三卡出现时隐去。
         float body = 1.0F;
         if (t > REVEAL_FILL_END) {
             float k = Mth.clamp((t - REVEAL_FILL_END) / (float) (REVEAL_BODY_END - REVEAL_FILL_END), 0.0F, 1.0F);
@@ -614,19 +639,18 @@ public final class DecryptionHudOverlay {
         }
         float in = MurmurTriangle.easeInOutSine((t - REVEAL_BODY_END) / (float) REVEAL_SIGIL_MS);
         float frame = 0.3F * (1.0F - body);
-        float hh = a * (1.0F + 0.4F * in);
+        float ringRadius = DecryptionRing.RADIUS * height * (1.0F + .115F * in);
         if (pn.mode == MODE_REVEAL_ALL) {
             // 第三枚：900 起单枚的外框让位给三枚并排
             frame *= 1.0F - Mth.clamp((t - REVEAL_BODY_END) / 300.0F, 0.0F, 1.0F);
         }
-        MurmurTriangle.drawCrystal(g, cx, cy, hh, pn.progress(now), body * alpha, frame * alpha, lw, now);
-        drawTicks(g, cx, cy, a, lw, body * alpha);
+        float unlock = inOutCubic(Mth.clamp((t - REVEAL_FILL_END + 110L) / 235F, 0, 1));
+        DecryptionRing.draw(g, cx, cy, ringRadius, lw, pn.progress(now), pn.brightFrom,
+                pn.highlight(now), unlock, body * alpha, frame * alpha);
 
-        float labelTop = cy + LABEL_DY * height;
+        float labelTop = cy + Mth.lerp(in, DecryptionRing.LABEL, LABEL_DY) * height;
         if (body > 0.004F) {
-            float right = drawText(g, font, label(KEY_LABEL), cx, labelTop, ts, FxPalette.TEXT_MID, body * alpha, true, 0.0F);
-            drawMinis(g, right + 4.0F * unitScale(height), labelTop + 4.0F * ts, height, pn.stage - 1, body * alpha, lw);
-            drawLichName(g, font, cx, labelTop, ts, height, body * alpha);
+            drawProgressText(g, font, cx, labelTop, height, ts, pn.stage - 1, body * alpha, lw);
         }
         if (in <= 0.0F) {
             return;
@@ -735,24 +759,15 @@ public final class DecryptionHudOverlay {
                 GuiShapes.argb(FxPalette.KUVA, 0.35F * alpha), GuiShapes.argb(FxPalette.KUVA_PALE, alpha));
     }
 
-    /** 两侧刻痕：左右各三道 2 个单位长的横线，越往外越淡 */
-    private static void drawTicks(GuiGraphics g, float cx, float cy, float a, float lw, float alpha) {
-        if (alpha <= 0.004F) {
-            return;
-        }
-        float k = a / 8.0F;
-        float b = a * GuiShapes.DIAMOND_ASPECT;
-        GuiShapes.begin(g);
-        for (int i = 0; i < 3; i++) {
-            float off = b + (4.0F + 3.0F * i) * k;
-            int c = GuiShapes.argb(FxPalette.KUVA_PALE, TICK_ALPHA[i] * alpha);
-            GuiShapes.hairline(g, cx + off, cy, cx + off + 2.0F * k, cy, lw, c);
-            GuiShapes.hairline(g, cx - off - 2.0F * k, cy, cx - off, cy, lw, c);
-        }
-        GuiShapes.end();
+    private static void drawProgressText(GuiGraphics g, Font font, float cx, float top, int height, float ts,
+                                         int stage, float alpha, float lw) {
+        float unit = unitScale(height);
+        float rowTail = 14 * unit + Math.max(3, .011F * height) * GuiShapes.DIAMOND_ASPECT;
+        float right = drawText(g, font, label(KEY_LABEL), cx - .5F * rowTail, top, ts,
+                FxPalette.TEXT_MID, alpha, true, 0);
+        drawMinis(g, right + 4 * unit, top + 4 * ts, height, stage, alpha, lw);
+        drawLichName(g, font, cx, top, ts, height, alpha);
     }
-
-    private static final float[] TICK_ALPHA = {0.55F, 0.35F, 0.18F};
 
     /** 标签右边三颗小菱：已揭示的实心，没揭示的只描边 */
     private static void drawMinis(GuiGraphics g, float x0, float midY, int height, int lit, float alpha, float lw) {
@@ -916,18 +931,34 @@ public final class DecryptionHudOverlay {
         return screen instanceof LichArchiveScreen;
     }
 
-    private static long clock() {
-        long now = KuvaFxDirector.clockMs();
-        if (debugFreezeMs >= 0L && CUR.live) {
-            return CUR.start + debugFreezeMs;
+    private static long clock(Minecraft mc) {
+        if (lastLevelRef == null || lastLevelRef.get() != mc.level) {
+            clearAll();
+            lastLevelRef = new WeakReference<>(mc.level);
+            debugHold = false;
+            debugFreezeMs = -1L;
+            debugBossBottom = -1;
         }
-        return now;
+        long raw = KuvaFxDirector.clockMs();
+        boolean hidden = mc.options.hideGui || MercyClient.hidesHud() || archiveOpen(mc.screen);
+        if (rawClock >= 0 && !covered && !hidden) visibleClock += Math.max(0L, raw - rawClock);
+        rawClock = raw;
+        covered = hidden;
+        return debugFreezeMs >= 0 && CUR.live ? CUR.start + debugFreezeMs : visibleClock;
     }
 
     private static void clearAll() {
         CUR.live = false;
         OLD.live = false;
         pending = false;
+        knownStage = -1;
+        knownProgress = 0;
+        pendingGain = false;
+        CUR.cueAt = OLD.cueAt = -1L;
+        lastProgressCue = -SOUND_GATE_MS;
+        rawClock = -1L;
+        visibleClock = 0;
+        covered = false;
         cyFrom = cyTo = -1.0F;
     }
 

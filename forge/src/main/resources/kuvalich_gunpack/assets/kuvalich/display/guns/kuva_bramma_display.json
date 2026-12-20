@@ -1,0 +1,59 @@
+{
+  "model": "kuvalich:gun/kuva_bramma_geo",
+  "texture": "kuvalich:gun/uv/kuva_bramma",
+  "hud": "kuvalich:gun/hud/kuva_bramma",
+  "slot": "kuvalich:gun/slot/kuva_bramma",
+  "animation": "kuvalich:kuva_bramma",
+  "use_default_animation": "rifle",
+  "player_animator_3rd": "kuvalich:kuva_bow.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "fixed": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "sounds": {
+    "shoot": "kuvalich:kuva_bramma/pulse",
+    "shoot_3p": "kuvalich:kuva_bramma/distant",
+    "draw": "kuvalich:kuva_bramma/draw",
+    "put_away": "kuvalich:kuva_bramma/away",
+    "reload_empty": "kuvalich:kuva_bramma/reload",
+    "reload_tactical": "kuvalich:kuva_bramma/reload",
+    "inspect": "kuvalich:kuva_bramma/inspect",
+    "inspect_empty": "kuvalich:kuva_bramma/inspect",
+    "fire_select": "kuvalich:kuva_bramma/select"
+  },
+  "iron_zoom": 1.5,
+  "show_crosshair": true,
+  "offhand_show": {
+    "pos": [
+      1,
+      17,
+      1
+    ],
+    "rotate": [
+      0,
+      0,
+      45
+    ],
+    "scale": [
+      0.48,
+      0.48,
+      0.48
+    ]
+  },
+  "state_machine": "kuvalich:kuva_cycle_states"
+}

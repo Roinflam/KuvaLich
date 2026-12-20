@@ -115,7 +115,57 @@ public final class MercyPose {
     }
 
     /** 抓握点和刀口（模型坐标，像素） */
-    private record Anchors(float gx, float gy, float gz, float sx, float sy, float sz) {
+    private record Anchors(float gx, float gy, float gz, float sx, float sy, float sz, float leftPress) {
+        private Anchors(float gx, float gy, float gz, float sx, float sy, float sz) {
+            this(gx, gy, gz, sx, sy, sz, 0);
+        }
+    }
+
+    /**
+     * 每一拍留给臂甲的空间。由躯干回让、肩收、双手在甲面上的偏移组成，单位为玩家模型像素。
+     * 只调玩家的姿态，整身轨道仍由双方共用的站位、转向和落地时刻驱动。
+     */
+    private record Contact(float seat, float shoulder, float rightX, float rightY, float leftX, float leftY, float leftPress) {
+        private Contact(float seat, float shoulder, float rightX, float rightY, float leftX, float leftY) {
+            this(seat, shoulder, rightX, rightY, leftX, leftY, 0);
+        }
+
+        private static final Contact REST = new Contact(0, 0, 0, 0, 0, 0);
+        private static final Contact FRONT = new Contact(-5, 4, -1.5F, 3, -1, 2);
+        private static final Contact BACK = new Contact(-1, 3, -1, -1.5F, 2, 9, 1.45F);
+
+        static Contact[] sequence(MercyVariant variant) {
+            return switch (variant) {
+                case LICH_A -> new Contact[]{FRONT, new Contact(-6, 4.5F, -3.5F, 0.8F, 2, 2),
+                        new Contact(-4.5F, 4, 0, -1.5F, -2, 7)};
+                case LICH_B -> new Contact[]{BACK, new Contact(0.5F, 2.5F, -1, -4, 4, 8, 1.2F),
+                        new Contact(-1.5F, 2.3F, 0.5F, -2.5F, 2, 6)};
+                case LICH_C -> new Contact[]{new Contact(-3.7F, 3.5F, -4, -2, 5, 1),
+                        new Contact(-5, 4, -3, -1, 4, 3), new Contact(-6, 4, -1, 1, 3, 6)};
+                case LICH_D -> new Contact[]{FRONT, new Contact(-5.5F, 4, -4.5F, 1, -1, 5),
+                        new Contact(-3.5F, 3, -0.5F, -3, -1, 3)};
+                case LICH_E -> new Contact[]{BACK, new Contact(-1.5F, 2.5F, -0.5F, -1.5F, -3, 10),
+                        new Contact(0, 1, 0, 0, 0, 0)};
+                case LICH_F -> new Contact[]{new Contact(-0.5F, 1, -5.5F, 0.5F, -4, -2),
+                        new Contact(-1.5F, 0.5F, -1.5F, -4.5F, -4, -2), new Contact(1.6F, 3, -6, -1, 1, 0, 2.25F)};
+                case LICH_G -> new Contact[]{REST, new Contact(-3.5F, 3.5F, 0.5F, -1.5F, 0, 0),
+                        new Contact(-1, 5, 0.5F, -1.5F, -6, -2, 2.25F)};
+                case LICH_H -> new Contact[]{new Contact(1, -0.5F, 1, -2.5F, 0, 0),
+                        new Contact(-1.5F, 1.5F, 2, -12, 0, 0), new Contact(-3.5F, 4, -0.5F, -3.5F, 0, 0)};
+                case THRALL_1 -> new Contact[]{new Contact(-4.5F, 4, 0.5F, 1, 0, -3)};
+                case THRALL_2 -> new Contact[]{new Contact(-4, 3.5F, -1, 1.5F, -2, -4)};
+                case THRALL_3 -> new Contact[]{new Contact(-4.5F, 2, 1, -0.5F, -1, 0)};
+                case THRALL_4 -> new Contact[]{new Contact(-5.5F, 4, 2, 1, 3, -2)};
+                case THRALL_5 -> new Contact[]{REST};
+            };
+        }
+
+        // 肩比手先收，拔开时随瞄准权重退出。顶住的两条分支在挣开前仍保持接触。
+        float mix(long dt, int until, float aim) {
+            float approach = sineEase((dt + 155) / 125.0F);
+            float release = sineEase((until - dt) / 125.0F);
+            return approach * release * sineEase((aim - 0.68F) / 0.27F);
+        }
     }
 
     /** 一场处决的整条姿态轨道（开始时按计划位拼好） */
@@ -129,6 +179,7 @@ public final class MercyPose {
         /** 每一刀顿挫的轻重：出结果的那一刀重 */
         private final float[] weight;
         private final Anchors anchors;
+        private final Contact[] contacts;
         /** 这一段时间里改用另一套抓握点和刀口（踏背下刺往脚下扎的那一刀）；没有为 null */
         private Anchors alt;
         private int altFrom, altTo;
@@ -155,7 +206,7 @@ public final class MercyPose {
         private float headYaw, headPitch;
 
         private Track(Key[] keys, Key[] fpRight, Key[] fpLeft, Key[] body, int[] stabs, float[] weight, Anchors anchors,
-                      int strainFrom, int strainTo) {
+                      int strainFrom, int strainTo, MercyVariant variant) {
             this.keys = keys;
             this.fpRight = fpRight;
             this.fpLeft = fpLeft;
@@ -163,6 +214,7 @@ public final class MercyPose {
             this.stabs = stabs;
             this.weight = weight;
             this.anchors = anchors;
+            this.contacts = Contact.sequence(variant);
             this.strainFrom = strainFrom;
             this.strainTo = strainTo;
             this.endT = Math.max(keys[keys.length - 1].t, fpRight[fpRight.length - 1].t);
@@ -971,20 +1023,16 @@ public final class MercyPose {
      * 往后让得越多；左手按在它头盔上。这几行是对着特写机位摆的，改了要回特写里看刀还在不在画面里
      */
     private static Row closeup(MercyVariant v) {
-        return switch (v) {
-            case LICH_B, LICH_E -> p().tw(26).ln(-20).sq(0).sh(0).r(80, 14, 0).aim(0).pull(0).l(115.2F, -4.6F, 0).grip(0).reach(0)
-                    .legs(0, 20).hd(0, 0);
-            case LICH_C -> p().tw(30).ln(-25).sq(0).sh(0).r(80, 15, 0).aim(0).pull(0).l(114.7F, -4.4F, 0).grip(0).reach(0)
-                    .legs(0, 20).hd(0, 0);
-            default -> p().tw(12).ln(-5).sq(0).sh(0).r(80, 12, 0).aim(0).pull(0).l(117.5F, -5.3F, 0).grip(0).reach(0)
-                    .legs(0, 20).hd(0, 0);
-        };
+        float give = -1.5F - (1.25F - v.standDist) * 14.0F;
+        return p().tw(6).ln(5).sq(0.14F).sh(give).r(80, 12, -12).aim(0).pull(1.8F)
+                .l(117, -5, 9).grip(0).reach(0).legs(-12, 17).hd(-7, -3);
     }
 
     /** 刀没入跪着的玄骸胸口、左手按在它头盔上（第三人称收尾），切镜时直接摆好 */
-    private static Row plunged() {
-        return p().tw(-5).ln(18).sq(0).sh(0).r(62, 0, 0).aim(0).pull(0).l(120.4F, -5.8F, 0).grip(0).reach(0)
-                .legs(0, 20).hd(0, 0);
+    private static Row plunged(MercyVariant v) {
+        float give = -0.6F - (1.25F - v.standDist) * 14.0F;
+        return p().tw(9).ln(11).sq(0.22F).sh(give).r(72, 8, 16).aim(0).pull(0.8F)
+                .l(111, -2, 3).grip(0).reach(0).legs(-16, 22).hd(-3, -3);
     }
 
     // ==================== 奴仆五套 ====================
@@ -1152,9 +1200,12 @@ public final class MercyPose {
                 k(120, CURVE, p().tw(-6).ln(14).sq(0.7F).sh(-0.5F).r(20, -40, 0).l(20, -30, 0).legs(-10, 12).hd(4, 0)),
                 k(280, OVER, p().tw(0).ln(4).sq(0).sh(0).r(112, -20, 0).l(60, -20, 0).legs(-22, 32).hd(-8, 0)),
                 k(560, CURVE, p().ln(30).sq(0.8F).r(165, -10, 0).l(100, -10, 0).legs(50, 70).hd(8, 0)),
-                k(s - 80, CURVE, p().ln(22).sq(0.5F).r(150, -12, 0).pull(2).l(84, -20, 0).legs(34, 54)),
-                k(s, ANTIC, p().tw(8).ln(16).sq(0.3F).r(178, 0, 0).pull(-2).legs(22, 44).hd(-6, 0)),
-                k(s + 80, CURVE, p().ln(18).hd(-4, 0)),
+                k(s - 110, CURVE, p().tw(-9).ln(23).sq(0.5F).r(148, 12, -28).pull(2).l(91, -25, 8).legs(34, 54)),
+                // 倒悬到顶时把腕刃收向中线，两种身高共用同一个肩轴。
+                k(s - 40, CURVE, p().tw(1).ln(5).sq(0.05F).sh(-2.6F).r(158, 76, 46).pull(1.6F).legs(32, 51)),
+                k(s, DECEL, p().tw(8).ln(0).sq(0).sh(-2.85F).r(167, 113, 53).pull(1).legs(22, 44).hd(-6, 0)),
+                k(s + 50, CURVE, p().tw(14).ln(2).sh(-2.85F).r(176, 70, 17).pull(2).l(54, -44, 20).hd(-4, 0)),
+                k(s + 130, CURVE, p().tw(22).ln(22).sh(0).r(129, 4, -36).pull(0).legs(49, 62)),
                 k(s + 240, CURVE, tucked()),
                 k(s + 480, IN, landed()),
                 k(s + 570, CURVE, landed().ln(32).hd(7, 0)),
@@ -1775,8 +1826,10 @@ public final class MercyPose {
         out.add(k(stop + 330, CURVE, p().sq(0).ln(2).hd(0, 0)));
         // 回头
         out.add(k(lb.convertLook, CURVE, p().tw(0)));
-        out.add(k(lb.convertLook + 320, CURVE, p().tw(-30).hd(4, 0).sh(-0.3F)));
-        out.add(k(lb.convertMist + 900, CURVE, p().tw(-30).hd(4, 0)));
+        out.add(k(lb.convertLook + 320, CURVE, p().tw(-30).hd(-3, -3).sh(-0.3F).l(22, 4, 8)));
+        out.add(k(lb.convertBow + 270, CURVE, p().tw(-30).hd(10, 0).l(33, 13, 12)));
+        out.add(k(lb.convertMist + 140, CURVE, p().tw(-28).hd(2, -2).l(17, -9, 0)));
+        out.add(k(lb.convertMist + 900, CURVE, p().tw(-26).hd(2, 0).l(10, -10, 0)));
         out.add(k(lb.convertMist + 1340, CURVE, p().tw(-2).hd(0, 0).sh(0)));
         out.add(k(lb.convertEnd, CURVE, p().tw(0)));
     }
@@ -1972,6 +2025,59 @@ public final class MercyPose {
         }
     }
 
+    /**
+     * 第三击成功后，跟着目标屈膝的动作绕回正面。保留命中和第一段余势，转身时沿用已翻过的整圈，
+     * 到站位后才把角度归零。这里的位移仅用于绘制，服务端站位不变。
+     */
+    private static void toVerdict(List<Key> table, List<Key> moves, List<Key> out, List<Key> body,
+                                  MercyBeats.Lich lb, MercyVariant variant) {
+        int s = lb.stab(2);
+        cutAfter(table, out, s + 90);
+        cutAfter(moves, body, s + 90);
+        if (body.get(body.size() - 1).t < s) {
+            // 折翼等三套的落地靠长段插值。先从原轨道取命中位置，再接回身，否则下一帧会提前牵动手腕。
+            MercyCurve.Keys path = curveOf(resolve(moves), BN);
+            for (int t = s; t <= s + 90; t += 90) {
+                float[] at = new float[BN];
+                for (int i = 0; i < BN; i++) at[i] = path.sample(i, t);
+                body.add(new Key(t, -1, CURVE, at));
+            }
+        }
+        Key[] lead = resolve(body);
+        float[] last = lead[lead.length - 1].v;
+        float angle = last[B_ANG];
+        float home = Math.round(angle / 360.0F) * 360.0F;
+        if (variant == MercyVariant.LICH_E) home = 0;
+        float straight = Math.round(last[B_YAW] / 360.0F) * 360.0F;
+        boolean circle = Math.abs(home - angle) > 30;
+        float side = home > angle ? 1 : -1;
+        float reach = (circle ? 1.76F : 1.47F) - variant.standDist;
+        body.add(k(s + 260, CURVE, m().ang(Mth.lerp(0.06F, angle, home)).dist(reach * 0.58F)
+                .up(-0.02F).yaw(straight + (circle ? 22 * side : -7))));
+        body.add(k(s + 495, CURVE, m().ang(Mth.lerp(0.32F, angle, home)).dist(reach).up(0.055F)
+                .yaw(straight + (circle ? 47 * side : 0))));
+        body.add(k(s + 690, CURVE, m().ang(Mth.lerp(0.59F, angle, home)).dist(reach).up(-0.035F)));
+        body.add(k(s + 905, CURVE, m().ang(Mth.lerp(0.87F, angle, home)).dist(reach * 0.87F).up(0.045F)
+                .yaw(straight + (circle ? 19 * side : 4))));
+        body.add(k(s + 1140, CURVE, m().ang(home).dist(0.12F).up(-0.03F).yaw(straight)));
+        body.add(k(s + 1370, DECEL, m().dist(0).up(0)));
+        body.add(k(lb.closeup, SNAP, still()));
+
+        out.add(k(s + 225, DECEL, p().tw(-20).ln(10).sq(0.32F).sh(-1.3F).r(46, -39, -32).aim(0)
+                .pull(2).l(78, 4, 12).grip(0).reach(0).legs(-21, 27).hd(-2, 4)));
+        out.add(k(s + 380, CURVE, p().tw(-11).ln(13).sq(0.18F).r(36, -47, -4).pull(0)
+                .l(44, -16, 4).legs(17, -19).hd(-4, 2)));
+        out.add(k(s + 525, CURVE, p().tw(8).ln(8).sh(0).r(46, -14, 9).l(24, -15, 0).legs(6, 5)));
+        out.add(k(s + 690, CURVE, p().tw(-12).ln(17).sq(0.42F).r(24, -41, -8)
+                .l(60, 7, 6).legs(-22, 25).hd(5, 0)));
+        out.add(k(s + 900, CURVE, p().tw(-5).ln(10).sq(0.15F).r(43, -17, 18)
+                .l(52, 4, 0).legs(18, -19).hd(1, 3)));
+        out.add(k(s + 1130, DECEL, p().tw(-15).ln(16).sq(0.34F).r(63, -11, -24)
+                .pull(2.5F).l(92, 2, 8).legs(-18, 23).hd(5, 0)));
+        out.add(k(s + 1370, CURVE, closeup(variant).tw(-8).ln(9).r(79, 9, -34).pull(2.4F).hd(-2, -4)));
+        out.add(k(s + 1660, DECEL, closeup(variant)));
+    }
+
     private static Anchors anchorsOf(MercyVariant v) {
         return switch (v) {
             case LICH_A -> ANCHOR_A;
@@ -2024,10 +2130,7 @@ public final class MercyPose {
             case SUCCESS, CONVERT -> {
                 MercyBeats.Lich lb = MercyBeats.lich(v);
                 boolean convert = oc == MercyTimeline.Outcome.CONVERT;
-                out.addAll(table);
-                // 特写和收尾按站位摆，切镜头那一刻人回到站位，到交还都不再动
-                body.addAll(moves);
-                body.add(k(lb.closeup, SNAP, still()));
+                toVerdict(table, moves, out, body, lb, v);
                 if (convert) {
                     List<Key> cb = new ArrayList<>();
                     convertBody(cb, v, lb, room);
@@ -2035,7 +2138,7 @@ public final class MercyPose {
                     body.addAll(cb);
                 }
                 body.add(k(MercyTimeline.handbackMs(p, shortOutro), SINE, m()));
-                // 切跪地特写那一刻直接摆成刀扎进去、刃身露一截（特写里要拍到这只手和刀）；特写里刀慢慢往里再送一点
+                // 入镜前已经按住肩甲。特写中留一小段刃身在甲外。
                 Row closeup = closeup(v);
                 out.add(k(lb.closeup, SNAP, closeup));
                 Row pressed = closeup(v);
@@ -2055,12 +2158,13 @@ public final class MercyPose {
                 } else {
                     out.add(k(lb.third - 1, SINE, pressed));
                     // 切第三人称那一刻刀已整根没入，压着等抽刀
-                    out.add(k(lb.third, SNAP, plunged()));
-                    out.add(k(lb.drawOut, SINE, plunged().ln(21).sh(0.5F)));
+                    out.add(k(lb.third, SNAP, plunged(v)));
+                    out.add(k(lb.drawOut, SINE, plunged(v).ln(16).hd(5, -2)));
                     // 抽刀：往回一拽、松开头盔，甩一下刀，交还前回到站姿
                     out.add(k(lb.drawOut + 110, lb.drawOut, OUT,
-                            p().tw(-18).ln(6).sh(-1).r(42, -35, -10).l(60, 10, 0).legs(-8, 14).hd(-2, 0)));
-                    out.add(k(lb.drawOut + 370, OUT, flick()));
+                            p().tw(-29).ln(4).sh(-2).r(51, -49, -30).pull(2).l(76, 9, 14).legs(-18, 26).hd(-3, 3)));
+                    out.add(k(lb.drawOut + 205, CURVE, p().tw(-24).ln(8).r(66, -33, -35).pull(1).l(51, 6, 5).hd(2, 0)));
+                    out.add(k(lb.drawOut + 370, OUT, flick().pull(0)));
                     out.add(k(lb.successEnd - 200, SINE, ready()));
                     out.add(k(lb.successEnd, lb.successEnd - 200, SINE, zero()));
                 }
@@ -2135,7 +2239,7 @@ public final class MercyPose {
         Anchors anchors = v.thrall ? scaled(anchorsOf(v), v, scale) : anchorsOf(v);
         Key[] bodyKeys = resolve(body);
         Track tr = new Track(keys, resolve(Arrays.asList(fp[0])), resolve(Arrays.asList(fp[1])), bodyKeys, stabs,
-                weight, anchors, strainFrom, strainTo);
+                weight, anchors, strainFrom, strainTo, v);
         tr.v2 = true;
         tr.curve = curveOf(keys, N);
         tr.bodyCurve = curveOf(bodyKeys, BN);
@@ -2201,7 +2305,7 @@ public final class MercyPose {
         float[] fl = new float[FN];
         float[] b = new float[BN];
         for (int t = 0; t <= end; t += step) {
-            pose(tr, t, v);
+            Anchors marks = pose(tr, t, v);
             sampleFp(tr, true, t, fr);
             sampleFp(tr, false, t, fl);
             sampleBody(tr, t, b);
@@ -2221,7 +2325,7 @@ public final class MercyPose {
             for (float x : b) {
                 out.append(' ').append(x);
             }
-            out.append(" A ").append(tr.anchorsAt(t)).append('\n');
+            out.append(" A ").append(marks).append('\n');
         }
     }
 
@@ -2277,7 +2381,7 @@ public final class MercyPose {
     }
 
     /** 这一刻上身各通道的值（含叠上去的顿挫、抖、喘） */
-    private static void pose(Track tr, long t, float[] v) {
+    private static Anchors pose(Track tr, long t, float[] v) {
         if (tr.v2) {
             tr.curve.sampleStaggered(t, STAGGER, v);
             if (tr.feet != null) {
@@ -2288,6 +2392,25 @@ public final class MercyPose {
             sample(tr.keys, t, v);
         }
         addLife(tr, t, v);
+        Anchors a = tr.anchorsAt(t);
+        for (int i = 0; i < tr.stabs.length; i++) {
+            long dt = t - tr.stabs[i];
+            int until = i == tr.stabs.length - 1 && tr.strainTo > 0 ? tr.strainTo - tr.stabs[i] + 90 : 665;
+            if (dt < -155 || dt >= until) continue;
+            Contact c = tr.contacts[i];
+            float k = c.mix(dt, until, v[R_AIM]);
+            if (k <= 0.0F || c == Contact.REST) break;
+            v[SHIFT] += c.seat * k;
+            v[R_PULL] += c.shoulder * k;
+            if (c.seat < -4.5F) {
+                v[TWIST] -= 4.0F * (-4.5F - c.seat) * k;
+            }
+            // 护腕随整条手臂走，蓄力时肩关节仍需和躯干搭接。
+            if (v[R_PULL] > 3.3F) v[R_PULL] = 3.3F + (v[R_PULL] - 3.3F) * 0.25F;
+            return new Anchors(a.gx + c.leftX * k, a.gy + c.leftY * k, a.gz,
+                    a.sx + c.rightX * k, a.sy + c.rightY * k, a.sz, c.leftPress * k * v[L_GRIP]);
+        }
+        return a;
     }
 
     private static void sampleBody(Track tr, long t, float[] dst) {
@@ -2381,7 +2504,7 @@ public final class MercyPose {
             return 0.0F;
         }
         float u = (t - tr.strainFrom) / (float) (tr.strainTo - tr.strainFrom);
-        return (0.5F + 2.5F * u) * (float) Math.sin(Math.PI * 2.0D * t / 75.0D);
+        return (0.5F + 1.5F * u) * (float) Math.sin(Math.PI * 2.0D * t / 75.0D);
     }
 
     // 新写法的两种抖：两路周期不成倍数的正弦叠起来，幅度和相位按场次变，不再像马达
@@ -2399,7 +2522,7 @@ public final class MercyPose {
             return 0.0F;
         }
         float u = (t - tr.strainFrom) / (float) (tr.strainTo - tr.strainFrom);
-        return (0.5F + 2.5F * u) * tr.shakeAmp * (0.65F * (float) Math.sin(Math.PI * 2.0D * t / 71.0D + tr.phaseA)
+        return (0.5F + 1.5F * u) * tr.shakeAmp * (0.65F * (float) Math.sin(Math.PI * 2.0D * t / 71.0D + tr.phaseA)
                 + 0.45F * (float) Math.sin(Math.PI * 2.0D * t / 113.0D + tr.phaseB));
     }
 
@@ -2415,17 +2538,27 @@ public final class MercyPose {
         for (int i = 0; i < tr.stabs.length; i++) {
             long dt = t - tr.stabs[i];
             if (dt < 0L) {
+                // 先压脚和腰，再翻腕。转场中的腾空、翻滚由各自的整身轨道负责。
+                if (dt > -225L && v[R_AIM] > 0.25F && tr.contacts[i] != Contact.REST) {
+                    float load = sineEase((dt + 225L) / 124.0F) * sineEase(-dt / 96.0F);
+                    load *= Mth.clamp((v[R_AIM] - 0.25F) * 2.6F, 0.0F, 1.0F);
+                    v[SQUAT] += 0.19F * load;
+                    v[R_LEG] -= 4.0F * load;
+                    v[L_LEG] += 3.0F * load;
+                    v[NOD] -= 4.5F * load;
+                    v[R_ROLL] += (i == 1 ? 17.0F : -20.0F) * load;
+                }
                 continue;
             }
             done++;
             float w = tr.weight[i];
             float j = jolt(dt);
             if (j != 0.0F) {
-                v[LEAN] += 5.0F * w * j;
-                v[TWIST] += 5.0F * w * j;
-                v[R_RAISE] += 3.0F * w * j;
-                v[SHIFT] += w * j;
-                v[R_PULL] -= 1.2F * w * j;
+                v[LEAN] += 3.6F * w * j;
+                v[TWIST] += 3.0F * w * j;
+                v[R_RAISE] += 2.0F * w * j;
+                v[SHIFT] += 0.65F * w * j;
+                v[R_PULL] -= 0.45F * w * j;
                 v[NOD] += 7.0F * w * j;
                 v[L_RAISE] -= 2.5F * w * j;
             }
@@ -2440,6 +2573,17 @@ public final class MercyPose {
                 v[TWIST] += 0.8F * tr2;
                 v[R_ROLL] += 2.0F * tr2;
             }
+        }
+        // 判错时先顶住，肩和重心一起往回退，最后才脱手。
+        if (tr.strainFrom >= 0 && t >= tr.strainFrom && t < tr.strainTo) {
+            float u = (t - tr.strainFrom) / (float) (tr.strainTo - tr.strainFrom);
+            float load = sineEase(u * 1.32F) * sineEase((1.0F - u) * 6.0F);
+            v[LEAN] += 6.0F * load;
+            v[SQUAT] += 0.27F * load;
+            v[NOD] -= 8.0F * load;
+            v[L_LEG] += 6.0F * load;
+            v[R_LEG] -= 6.0F * load;
+            v[R_ROLL] -= 16.0F * load;
         }
         float s = tr.v2 ? strain2(tr, t) : strain(tr, t);
         if (s != 0.0F) {
@@ -2496,7 +2640,7 @@ public final class MercyPose {
         }
         Track tr = e.pose;
         float[] v = SCRATCH;
-        pose(tr, t, v);
+        Anchors a = pose(tr, t, v);
         float mix = tr.v2 ? vanillaMix(tr, t) : 1.0F;
         if (mix < 1.0F) {
             storeVanilla(model);
@@ -2539,8 +2683,15 @@ public final class MercyPose {
         model.leftArm.z = -sin * 5.0F + dz;
         model.leftArm.x = cos * 5.0F;
 
-        Anchors a = tr.anchorsAt(t);
         float reach = v[REACH];
+        if (a.leftPress > 0.0F) {
+            // 左手扣住护腕时，沿手臂方向送肩。原版手臂是一整块，不能把拳头单独挪出去。
+            float dx = a.gx - model.leftArm.x, dy = a.gy - model.leftArm.y, dzAim = a.gz - reach - model.leftArm.z;
+            float k = a.leftPress / Math.max(1.0F, Mth.sqrt(dx * dx + dy * dy + dzAim * dzAim));
+            model.leftArm.x += dx * k;
+            model.leftArm.y += dy * k;
+            model.leftArm.z += dzAim * k;
+        }
         poseArm(model.rightArm, true, v[R_RAISE], v[R_YAW], v[R_ROLL], v[R_AIM], a.sx, a.sy, a.sz - reach, bodyY, tr.v2);
         poseArm(model.leftArm, false, v[L_RAISE], v[L_YAW], v[L_ROLL], v[L_GRIP], a.gx, a.gy, a.gz - reach, bodyY, tr.v2);
 
@@ -2597,11 +2748,35 @@ public final class MercyPose {
         model.head.yRot = headYaw * DEG;
         model.head.xRot = Mth.clamp(headPitch + v[NOD], -60.0F, 60.0F) * DEG;
         model.head.zRot = v[TILT] * DEG;
+        if (moved) {
+            plant(model, BODY, e.pe.y);
+        }
         if (mix < 1.0F) {
             mixVanilla(model, mix);
         }
         model.hat.copyFrom(model.head);
         SHIFTED.add(model);
+    }
+
+    /** 只给接近地面的直立动作补鞋底高度。整套模型同移，脚跟、手和腕刃都不脱开。 */
+    private static void plant(HumanoidModel<?> model, Body body, double ground) {
+        float lift = (float) (body.y - ground);
+        float turn = Math.max(Math.abs(body.flip), Math.abs(body.roll));
+        if (Math.abs(lift) >= 0.22F || turn >= 20.0F) return;
+        float strength = Mth.clamp((0.22F - Math.abs(lift)) / 0.10F, 0, 1)
+                * Mth.clamp((20.0F - turn) / 15.0F, 0, 1);
+        float reach = Math.max(sole(model.rightLeg), sole(model.leftLeg));
+        float dy = strength * Mth.clamp(24.016F + lift * (16.0F / 0.9375F) - reach, -1.4F, 1.6F);
+        model.body.y += dy;
+        model.head.y += dy;
+        model.rightArm.y += dy;
+        model.leftArm.y += dy;
+        model.rightLeg.y += dy;
+        model.leftLeg.y += dy;
+    }
+
+    private static float sole(ModelPart leg) {
+        return leg.y + 12.0F * Mth.cos(leg.xRot) + 2.0F * Math.abs(Mth.sin(leg.xRot));
     }
 
     /** 处决姿态此刻占几成：开头从原版淡入、交还前淡回原版 */
@@ -2741,8 +2916,8 @@ public final class MercyPose {
                 r.add(f(s - 150, CURVE, 0.55F, -0.48F, 0.36F, -6, -25));
                 r.add(f(s - 60, CURVE, 0.57F, -0.47F, 0.33F, -8, -28));
                 // 刀口要落在画面里它的后背上，不往下扎到快捷栏后面去
-                r.add(f(s, ANTIC, 0.18F, -0.31F, 0.98F, 5, 0));
-                stabFollow(r, s, 0.16F, -0.33F, 1.03F, 7, 1400);
+                r.add(f(s, ANTIC, 0.21F, -0.27F, 0.79F, 7, -8));
+                stabFollow(r, s, 0.18F, -0.29F, 0.84F, 10, 1400);
                 r.add(f(1490, IN, 0.45F, -0.45F, 0.48F, -4, 10));
             }
             case THRALL_4 -> {
@@ -2754,8 +2929,8 @@ public final class MercyPose {
                 r.add(f(350, OVER, 0.42F, -0.50F, 0.58F, 0, -10));
                 r.add(f(s - 200, CURVE, 0.48F, -0.47F, 0.42F, -6, -22));
                 r.add(f(s - 90, CURVE, 0.53F, -0.45F, 0.36F, -10, -28));
-                r.add(f(s, ANTIC, 0.13F, -0.40F, 1.00F, 12, 0));
-                r.add(f(s + 80, CURVE, 0.11F, -0.42F, 1.06F, 14, 5));
+                r.add(f(s, ANTIC, 0.18F, -0.31F, 0.79F, 14, -8));
+                r.add(f(s + 80, CURVE, 0.15F, -0.32F, 0.85F, 17, 12));
                 r.add(f(s + 190, IN, 0.42F, -0.42F, 0.50F, -4, 10));
                 r.add(f(s + 340, IN, 0.62F, -0.95F, 0.40F, 0, 0));
                 r.add(f(s + 700, CURVE, 0.62F, -0.95F, 0.40F, 0, 0));
@@ -2770,9 +2945,9 @@ public final class MercyPose {
                 r.add(f(s - 80, CURVE, 0.50F, 0.17F, 0.62F, -22, 0));
                 // 人在它头顶上往下看，拳头停在画面右下、刃尖朝它扎。刃尖下俯别超过 30 度左右：前臂是绕拳头转的，
                 // 俯得太狠胳膊肘那头会翘起来糊在镜头右上角
-                r.add(f(s, ANTIC, 0.20F, -0.48F, 0.86F, 30, 0));
-                r.add(f(s + 80, CURVE, 0.20F, -0.51F, 0.88F, 32, 5));
-                r.add(f(s + 180, CURVE, 0.21F, -0.52F, 0.86F, 32, 25));
+                r.add(f(s, ANTIC, 0.18F, -0.39F, 0.82F, 24, -4));
+                r.add(f(s + 80, CURVE, 0.15F, -0.42F, 0.84F, 28, 7));
+                r.add(f(s + 180, CURVE, 0.24F, -0.48F, 0.79F, 22, 30));
                 r.add(f(s + 340, IN, 0.40F, -0.35F, 0.55F, -10, 0));
             }
             case THRALL_3 -> {
@@ -2790,8 +2965,8 @@ public final class MercyPose {
                 r.add(f(s - 260, OVER, 0.50F, 0.10F, 0.64F, -16, 0));
                 r.add(f(s - 120, CURVE, 0.50F, 0.17F, 0.62F, -22, 0));
                 // 砸下去时拳头停在画面右下，刃尖往前下扎进它的后颈，胳膊不横在画面中间挡住刀口
-                r.add(f(s, ANTIC, 0.14F, -0.40F, 0.78F, 32, 0));
-                stabFollow(r, s, 0.13F, -0.43F, 0.81F, 34, 1450);
+                r.add(f(s, ANTIC, 0.16F, -0.34F, 0.73F, 27, -9));
+                stabFollow(r, s, 0.13F, -0.37F, 0.77F, 30, 1450);
                 r.add(f(1530, IN, 0.40F, -0.35F, 0.55F, -10, 0));
             }
             default -> {
@@ -2806,8 +2981,8 @@ public final class MercyPose {
                 r.add(f(350, OVER, 0.42F, -0.50F, 0.58F, 0, -10));
                 r.add(f(s - 200, CURVE, 0.48F, -0.47F, 0.42F, -6, -22));
                 r.add(f(s - 90, CURVE, 0.53F, -0.45F, 0.36F, -10, -28));
-                r.add(f(s, ANTIC, 0.13F, -0.40F, 1.00F, 12, 0));
-                stabFollow(r, s, 0.11F, -0.42F, 1.06F, 14, 1380);
+                r.add(f(s, ANTIC, 0.18F, -0.31F, 0.79F, 14, -8));
+                stabFollow(r, s, 0.15F, -0.32F, 0.85F, 17, 1380);
                 r.add(f(1440, IN, 0.42F, -0.42F, 0.50F, -4, 10));
             }
         }

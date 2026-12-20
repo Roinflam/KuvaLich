@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_nukor.name",
+  "type": "kuva_pistol",
+  "display": "kuvalich:kuva_nukor_display",
+  "data": "kuvalich:kuva_nukor_data",
+  "tooltip": "kuvalich.gun.kuva_nukor.desc"
+}

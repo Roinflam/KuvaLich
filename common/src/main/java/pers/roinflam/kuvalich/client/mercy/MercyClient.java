@@ -425,6 +425,22 @@ public final class MercyClient {
         return BY_TARGET.isEmpty() ? null : BY_TARGET.get(entityId);
     }
 
+    /** 沿用镜头和腕刃的演出钟。刺入时保持原接触点，随后反冲，再回到下一段关键帧。 */
+    public static float recoil(int targetId, int delayMs, int durationMs) {
+        Exec e = byTarget(targetId);
+        if (e == null || e.handedBack || durationMs <= 0) return 0;
+        long time = e.elapsed() - delayMs;
+        for (int i = e.stabs.length - 1; i >= 0; i--) {
+            long dt = time - e.stabs[i];
+            if (dt < 0) continue;
+            if (dt >= durationMs) return 0;
+            float u = (float) dt / durationMs;
+            float k = (float) Math.sin(Math.PI * Math.pow(u, 0.70));
+            return k * k * ((i & 1) == 0 ? e.side : -e.side);
+        }
+        return 0;
+    }
+
     static boolean anyActive() {
         return !BY_TARGET.isEmpty();
     }

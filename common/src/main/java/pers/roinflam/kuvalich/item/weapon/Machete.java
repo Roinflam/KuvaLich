@@ -1,26 +1,41 @@
 package pers.roinflam.kuvalich.item.weapon;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TieredItem;
-import pers.roinflam.kuvalich.bus.event.LivingDropsEvent;
+import net.minecraft.world.level.block.state.BlockState;
+import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
+import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
+import pers.roinflam.kuvalich.bus.event.LivingDropsEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.utils.AttributesUtil;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.RandomUtil;
-import pers.roinflam.kuvalich.utils.AttributesUtil;
 import pers.roinflam.kuvalich.utils.WeaponEventUtil;
 
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 import javax.annotation.Nonnull;
-import java.util.Collection;
 
 /**
  * 砍刀
@@ -28,6 +43,11 @@ import java.util.Collection;
  */
 @EventBusSubscriber
 public class Machete extends AbstractKuvaWeapon {
+    private static final Map<LivingEntity, Snapshot> CARRIED = Collections.synchronizedMap(new WeakHashMap<>());
+
+    // 死亡和掉落在同一刻；被取消的死亡（图腾、倒地保护）留下的快照到下次掉落时已过期，不能拿来翻倍。
+    private record Snapshot(int tick, Set<Item> items) {
+    }
 
     public Machete(@Nonnull Item.Properties properties) {
         super(properties);
@@ -39,26 +59,68 @@ public class Machete extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.10, 1.5, 0.15);
     }
 
+    static boolean strike(MeleeHit hit) {
+        if (!hit.halfHealth()) return false;
+        hit.bonus(0.5F);
+        return true;
+    }
+
+    @SubscribeEvent(receiveCanceled = true)
+    public static void onLivingDeath(LivingDeathEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide) return;
+        CARRIED.remove(entity);
+        if (!(event.getSource().getEntity() instanceof Player player)) return;
+        if (!(entity instanceof Animal || entity instanceof Monster) || !entity.canChangeDimensions()) return;
+        ItemStack weapon = WeaponEventUtil.getActiveWeapon(player);
+        if (weapon == null || !(weapon.getItem() instanceof Machete)) return;
+        Set<Item> carried = carried(entity);
+        if (carried != null) CARRIED.put(entity, new Snapshot(entity.tickCount, carried));
+    }
+
     @SubscribeEvent(order = 1)
     public static void onLivingDrops(LivingDropsEvent event) {
         if (event.getEntity().level().isClientSide) return;
-        if (!(event.getSource().getEntity() instanceof Player)) return;
-        if (!(event.getEntity() instanceof Animal || event.getEntity() instanceof Monster)) return;
-        if (!event.getEntity().canChangeDimensions()) return;
+        Snapshot snapshot = CARRIED.remove(event.getEntity());
+        if (snapshot == null || snapshot.tick() != event.getEntity().tickCount) return;
+        for (ItemEntity drop : event.getDrops()) {
+            ItemStack stack = drop.getItem();
+            // 按物品种类比：装备掉落时会随机掉耐久、改 NBT，按标签比会漏掉。
+            if (stack.getItem() instanceof ArmorItem || stack.getItem() instanceof TieredItem
+                    || snapshot.items().contains(stack.getItem())) continue;
+            stack.setCount(MeleeRules.macheteCount(stack.getCount(), RandomUtil.getInt(1, 3), stack.getMaxStackSize()));
+        }
+    }
 
-        Player player = (Player) event.getSource().getEntity();
-        ItemStack weapon = WeaponEventUtil.getActiveWeapon(player);
+    // 生物生前带着的东西（捡来的、装备、背包、驮箱）不是战利品，跟着翻倍就成了刷物品。
+    // 鞍、驮箱、末影人搬的方块存的是标记不是物品，要单独补上。
+    @Nullable
+    static Set<Item> carried(LivingEntity entity) {
+        Set<Item> items = new HashSet<>();
+        try {
+            collect(entity.saveWithoutId(new CompoundTag()), items);
+        } catch (RuntimeException e) {
+            return null;
+        }
+        if (entity instanceof Saddleable saddle && saddle.isSaddled()) items.add(Items.SADDLE);
+        if (entity instanceof AbstractChestedHorse horse && horse.hasChest()) items.add(Items.CHEST);
+        if (entity instanceof EnderMan enderman) {
+            BlockState block = enderman.getCarriedBlock();
+            if (block != null) items.add(block.getBlock().asItem());
+        }
+        items.remove(Items.AIR);
+        return items;
+    }
 
-        if (weapon != null && weapon.getItem() instanceof Machete) {
-            Collection<ItemEntity> drops = event.getDrops();
-            for (ItemEntity drop : drops) {
-                ItemStack dropStack = drop.getItem();
-                if (!(dropStack.getItem() instanceof ArmorItem) &&
-                        !(dropStack.getItem() instanceof SwordItem) &&
-                        !(dropStack.getItem() instanceof TieredItem)) {
-                    dropStack.setCount(dropStack.getCount() * RandomUtil.getInt(1, 3));
-                }
+    private static void collect(Tag tag, Set<Item> items) {
+        if (tag instanceof CompoundTag compound) {
+            if (compound.contains("id", Tag.TAG_STRING) && compound.contains("Count", Tag.TAG_ANY_NUMERIC)) {
+                ItemStack stack = ItemStack.of(compound);
+                if (!stack.isEmpty()) items.add(stack.getItem());
             }
+            for (String key : compound.getAllKeys()) collect(compound.get(key), items);
+        } else if (tag instanceof ListTag list) {
+            for (Tag element : list) collect(element, items);
         }
     }
 

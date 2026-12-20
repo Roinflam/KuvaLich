@@ -14,11 +14,24 @@
     "MixinGunShootInterval",
     "MixinGunShootOnce",
     "MixinBulletModifiers",
+    "MixinKuvaExplosion",
     "MixinDamageDisplay"
   ],
   "client": [
+    "MixinKuvaReload",
+    "MixinShellParticle",
+    "MixinSobekDisplay",
+    "MixinBrammaInput",
+    "MixinTwinAim",
+    "MixinTwinPlayerAnimation",
+    "MixinBrammaInspect",
+    "MixinKuvaGunTooltip",
     "MixinCameraRecoil",
-    "MixinObjectAnimationRunner"
+    "MixinObjectAnimationRunner",
+    "MixinKuvaArmSource",
+    "MixinKuvaArmHand",
+    "MixinKuvaGunModel",
+    "MixinKuvaAkimboLayer"
   ],
   "server": [],
   "injectors": {

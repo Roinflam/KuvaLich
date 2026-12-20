@@ -20,7 +20,7 @@ package pers.roinflam.kuvalich.client.fx;
  *       刚好在线下，靠明度和形状再拉开（切割暗、爆炸带烟、暴击是白芯）；</li>
  *   <li>腐蚀 / 毒素（15.0）：正好在线上，腐蚀偏橄榄、明显更暗。</li>
  * </ul>
- * <p>奴仆描边 {@link #THRALL_RIM} 和病毒差 26.7，和赤毒、科技青、其余元素都在 30 以上。</p>
+ * <p>奴仆描边 {@link #THRALL_RIM} 接近冰（7.3）、电击（13.6），用贴着盔甲的窄轮廓区分。</p>
  */
 public final class FxPalette {
 
@@ -52,6 +52,10 @@ public final class FxPalette {
     /** 强调金：满级、死亡抵抗 */
     public static final int ACCENT = 0xFFC861;
     public static final int EMBER = 0xFFA24D;
+    public static final int HEAT_CORE = 0xFFF2BD;
+    public static final int HEAT_EDGE = 0xFF7326;
+    public static final int HEAT_SMOKE = 0xAE5230;
+    public static final int CINDER = 0x49373C;
     public static final int BONE = 0xDCE6EA;
     public static final int ASH = 0x8496A0;
 
@@ -89,7 +93,7 @@ public final class FxPalette {
     // ==================== 奴仆与暴击数字 ====================
 
     /** 奴仆描边：色相约 244°，和赤毒红、科技青都拉开 */
-    public static final int THRALL_RIM = 0x6C64D8;
+    public static final int THRALL_RIM = 0x9BCDFB;
     /** 暴击数字一档：黄 */
     public static final int CRIT_Y = 0xF8FA2E;
     /** 暴击数字二档：橙 */

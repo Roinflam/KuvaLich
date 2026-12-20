@@ -10,6 +10,7 @@ import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.mercy.MercyAnimNames;
 import pers.roinflam.kuvalich.mercy.MercyAnimSelector;
 import pers.roinflam.kuvalich.mercy.MercyState;
+import pers.roinflam.kuvalich.nemesis.KuvaAppearance;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 import software.bernie.geckolib.cache.GeckoLibCache;
@@ -19,16 +20,15 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.loading.object.BakedAnimations;
-import software.bernie.geckolib.model.GeoModel;
 
 /**
  * 赤毒玄骸模型（GeckoLib 4.x版本）
  * Kuva Master Model (GeckoLib 4.x version)
  *
  * <p>倒地 / 处决的片段单独放在 {@code kuva_mercy.animation.json}，名字以 {@code mercy.} 开头的从那里取，
- * 其余照旧读 {@code kuva.animation.json}（奴仆的日常动作另有一份 {@code kuva_slave.animation.json}）。</p>
+ * 日常片段由当前外观选择，所有体型保留相同的动作名。</p>
  */
-public class KuvaMasterModel extends GeoModel<KuvaMasterEntity> {
+public class KuvaMasterModel extends KuvaArmourModel<KuvaMasterEntity> {
 
     /** 倒地、处决用的动画文件，玄骸和奴仆共用（骨骼名不同，互不干扰） */
     public static final ResourceLocation MERCY_ANIMATIONS =
@@ -49,39 +49,32 @@ public class KuvaMasterModel extends GeoModel<KuvaMasterEntity> {
     private final KuvaPoseLayer.Additive poseAdded = new KuvaPoseLayer.Additive();
 
     @Override
-    public ResourceLocation getModelResource(KuvaMasterEntity entity) {
-        return KuvaIds.of(Reference.MOD_ID, "geo/kuva_master.geo.json");
-    }
-
-    @Override
-    public ResourceLocation getTextureResource(KuvaMasterEntity entity) {
-        return KuvaIds.of(Reference.MOD_ID, "textures/entity/kuva_master.png");
-    }
-
-    @Override
-    public ResourceLocation getAnimationResource(KuvaMasterEntity entity) {
-        return KuvaIds.of(Reference.MOD_ID, "animations/kuva.animation.json");
-    }
-
-    @Override
     @Nullable
     public Animation getAnimation(KuvaMasterEntity animatable, String name) {
         if (name.startsWith(MercyAnimNames.PREFIX)) {
-            return mercyAnimation(name);
+            return mercyAnimation(animatable, name);
         }
         // 说话控制器注册在处决控制器后面，同一根骨骼它说了算：倒地 / 处决期间换成空片段，
         // 头和身子留给处决姿势，说话只剩下面按音节的点头
         if (animatable.getMercyState() != MercyState.NONE && (TALK.equals(name) || TALK_SHOUT.equals(name))) {
-            return mercyAnimation(MercyAnimSelector.LICH_MUTE);
+            return mercyAnimation(animatable, MercyAnimSelector.LICH_MUTE);
         }
         return super.getAnimation(animatable, name);
     }
 
     /** 从处决动画文件里取一段；资源没加载到时返回 {@code null}，GeckoLib 会当成没有这段 */
     @Nullable
-    static Animation mercyAnimation(String name) {
+    static Animation mercyAnimation(AbstractKuva entity, String name) {
         BakedAnimations baked = GeckoLibCache.getBakedAnimations().get(MERCY_ANIMATIONS);
-        return baked == null ? null : baked.getAnimation(name);
+        if (baked == null) return null;
+        if (name.endsWith(".down_enter") || name.contains(".rise")) {
+            KuvaAppearance look = KuvaAppearance.of(entity);
+            if (look != KuvaAppearance.COMMANDER && look != KuvaAppearance.TROOPER) {
+                Animation transition = baked.getAnimation(name + "." + look.variant);
+                if (transition != null) return transition;
+            }
+        }
+        return baked.getAnimation(name);
     }
 
     @Override
@@ -112,6 +105,11 @@ public class KuvaMasterModel extends GeoModel<KuvaMasterEntity> {
     public void setCustomAnimations(KuvaMasterEntity animatable, long instanceId, AnimationState<KuvaMasterEntity> state) {
         super.setCustomAnimations(animatable, instanceId, state);
         KuvaPoseLayer.apply(this, animatable, state, true, this.poseAdded);
+        int adornments = KuvaAppearance.ornaments(KuvaAppearance.identity(animatable));
+        var visor = getAnimationProcessor().getBone("visor");
+        var trophy = getAnimationProcessor().getBone("banner");
+        if (visor != null) visor.setHidden((adornments & 1) == 0);
+        if (trophy != null) trophy.setHidden((adornments & 2) == 0);
         if (LichWeaponLayer.puppetHoldsWeapon(animatable)) {
             // 立绘手里有武器：拿武器的胳膊抬起来，刀竖在身侧（为什么见 LichWeaponLayer）
             raise(getAnimationProcessor().getBone("RArm"), LichWeaponLayer.PUPPET_ARM);

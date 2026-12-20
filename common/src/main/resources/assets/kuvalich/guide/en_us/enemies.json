@@ -2123,7 +2123,7 @@
               "if": "!cfg:kuva_lich.mercyEnabled",
               "text": "The “{lang:item.module.execute_threshold}” and “{lang:item.module.execute_chance}” stats kill the target outright when they trigger, and that works on the Lich too (see [[reference/weapon_attr_special]])"
             },
-            "{lang:kuvaweapon.type.slash} elemental damage over time and the damage-over-time effects of some [[weapons/weapon_list|Kuva weapons]] remove health directly, skipping every layer and adding no stacks or burst hits"
+            "Damage over time from {lang:kuvaweapon.type.slash} bypasses these defenses. It removes health directly without adding stacks or counting as a burst hit"
           ]
         },
         {

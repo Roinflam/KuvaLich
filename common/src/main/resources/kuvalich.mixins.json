@@ -4,6 +4,8 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "MixinPlayerListRemove",
+    "MixinSlamTeleport",
+    "MixinKuvaSweepParticles",
     "PlayerListSaveInvoker",
     "LivingEntityAccessor",
     "SynchedEntityDataAccessor"
@@ -12,9 +14,17 @@
     "client.MixinSoundEngineMixer",
     "client.MixinHumanoidModelMercy",
     "client.MixinItemInHandLayerMercy",
+    "client.MixinFirstPersonMelee",
+    "client.MixinMeleeCamera",
+    "client.MixinItemGuiIcon",
+    "client.MixinMeleeParts",
+    "client.KuvaIconModelAccessor",
+    "client.MixinMeleeSlamInput",
+    "client.MixinMeleeStrike",
     "client.MixinCameraMercy",
     "client.MixinMouseHandlerMercy",
     "client.MixinContainerScreenHoverCard",
+    "client.MixinInventoryWeaponPreview",
     "client.SlotPositionAccessor",
     "client.ContainerScreenAccessor",
     "client.GuiAccessor"

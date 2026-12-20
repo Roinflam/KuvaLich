@@ -2278,7 +2278,7 @@
               "if": "!cfg:kuva_lich.mercyEnabled",
               "text": "「{lang:item.module.execute_threshold}」「{lang:item.module.execute_chance}」词条触发时直接击杀，对玄骸同样有效，见[[reference/weapon_attr_special]]"
             },
-            "{lang:kuvaweapon.type.slash}元素的持续伤害和部分[[weapons/weapon_list|赤毒武器]]特效的持续伤害会直接扣血，不过任何一关，也不叠层、不占连击计数"
+            "{lang:kuvaweapon.type.slash}的持续伤害直接扣除生命，跳过上述防护，不叠层，也不计入连击"
           ]
         },
         {
@@ -2318,7 +2318,7 @@
         "entity/KuvaMasterEntity.java — 连击递减 max(0.4, 1 − hits×0.05)；原版 Player.attack 伤害 × (0.2 + 蓄力²×0.8)；软上限阈值 = 最大生命 15%（200 → 30）；module/weapon/WeaponCombatHandler.java 模组在 LOWEST 之后乘",
         "base/entity/AbstractKuva.java:284 — battleBoost 每秒增幅",
         "module/weapon/WeaponCombatHandler.java — execute_threshold / execute_chance 触发后下一 tick LivingEntityUtil.kill；怜悯之击开着时被 base/entity/AbstractKuva.java:913 die 拦成倒地，关着时直接死",
-        "utils/LivingEntityUtil.java kill / damageHealthDirectly — 直接改血量，不触发 LivingHurtEvent；module/weapon/WeaponElementSystem.java 切割 DoT 走 damageHealthDirectly；GuandaoPrime / Paracesis / Pennant 特效 DoT 同样直接扣血",
+        "utils/LivingEntityUtil.java kill / damageHealthDirectly — 直接改血量，不触发 LivingHurtEvent；module/weapon/WeaponElementSystem.java 切割 DoT 走 damageHealthDirectly",
         "module/weapon/WeaponCombatHandler.java — true_bullet 仅 TACZ 子弹，下一 tick damageHealthDirectly；tacz-1.20.1-1.1.7-hotfix.jar：tacz:bullet 不在 is_projectile，子弹实体不是 AbstractArrow → OTHER；每发子弹拆两次 hurt()、中间清无敌帧，0 伤害段也触发 LivingHurtEvent",
         "mercy/MercyRules.java:42 canDown — 任何不带 BYPASSES_INVULNERABILITY 的致命伤都让它倒地，谁打的都行；mercy/MercyServer.java:333 只有主人能处决；:1070 处决者无敌；nemesis/LichDirector.java:865 跑出 lichLeashDistance 照样离场（倒地时也查）",
         "entity/KuvaMasterEntity.java:816 resolveForOwner — 关掉怜悯之击时按主人的卡判定，谁打出最后一击不重要；主人不在线、不在同一世界或离它超过 64 格 → 不判定、不给进度"

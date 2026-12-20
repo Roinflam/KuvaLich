@@ -10,6 +10,16 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(targets = "com.tacz.guns.entity.EntityKineticBullet", remap = false)
 public interface EntityKineticBulletAccessor {
 
+    // TaCZ 自己声明的字段，使用明文名，不参与原版映射。
+    @Accessor("explosion")
+    boolean kuvalich$isExplosive();
+
+    @Accessor("explosionRadius")
+    float kuvalich$radius();
+
+    @Accessor("explosionDamage")
+    float kuvalich$blastDamage();
+
     /**
      * 获取子弹伤害系数。
      * TACZ getDamage() 最终返回：damage × damageModifier

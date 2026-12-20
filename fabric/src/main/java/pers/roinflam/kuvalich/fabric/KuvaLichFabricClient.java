@@ -1,6 +1,9 @@
 package pers.roinflam.kuvalich.fabric;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import pers.roinflam.kuvalich.client.gui.WeaponIcons;
+import pers.roinflam.kuvalich.client.renderer.MeleeParts;
 import pers.roinflam.kuvalich.bus.KuvaBus;
 import pers.roinflam.kuvalich.client.KuvaClient;
 import pers.roinflam.kuvalich.client.network.KuvaClientPackets;
@@ -23,6 +26,10 @@ public final class KuvaLichFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ModelLoadingPlugin.register(context -> {
+            WeaponIcons.registerModels(id -> context.addModels(id));
+            MeleeParts.registerModels(id -> context.addModels(id));
+        });
         KuvaConfigs.setClientListener((fileName, type) -> KuvaClient.onConfigEvent());
 
         FabricClientEvents.register();

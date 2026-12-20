@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_karak.name",
+  "type": "kuva_rifle",
+  "display": "kuvalich:kuva_karak_display",
+  "data": "kuvalich:kuva_karak_data",
+  "tooltip": "kuvalich.gun.kuva_karak.desc"
+}

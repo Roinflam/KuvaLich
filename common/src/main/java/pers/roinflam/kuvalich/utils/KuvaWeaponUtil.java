@@ -5,6 +5,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.nemesis.KuvaGun;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.utils.RandomUtil;
 
@@ -178,7 +179,7 @@ public class KuvaWeaponUtil {
                 .append(" ")
                 // 颜色 + 粗体原先是 withStyle(ChatFormatting...) 变长参数一次传两个枚举值，
                 // 颜色换成 int 之后只能先拼出 Style 再传。
-                .append(Component.literal(String.valueOf(number))
+                .append(Component.literal(KuvaGun.of(itemStack) == null ? String.valueOf(number) : "+" + number + "%")
                         .withStyle(KuvaPalette.bold(getColor(number))))
                 // 这一句只作用于最外层「类型:」这个标签词本身，
                 // 不会级联覆盖上面 append 进来的子组件颜色（它们各自带 Style）。

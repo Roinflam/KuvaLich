@@ -21,6 +21,7 @@ import pers.roinflam.kuvalich.client.fx.script.LichFx;
 import pers.roinflam.kuvalich.client.lich.LichNameplates;
 import pers.roinflam.kuvalich.client.lich.LichRenderState;
 import pers.roinflam.kuvalich.client.mercy.MercyPrompt;
+import pers.roinflam.kuvalich.client.model.KuvaRangedPose;
 import pers.roinflam.kuvalich.mercy.MercyState;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -187,6 +188,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
         this.neckRestSeen = false;
         this.neckSeen = false;
         this.origin.set(origin);
+        if (entity.getId() >= 0) KuvaRangedPose.frame(entity, origin, partialTick);
         this.anchorSeen = false;
         this.anchorWanted = this.anchorBoneName != null && entity.getId() >= 0
                 && entity.getMercyState() == MercyState.DOWNED;
@@ -263,8 +265,16 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
             poseStack.popPose();
             this.anchorSeen = true;
         }
+        boolean handheld = "fieldKit".equals(bone.getName());
+        if (handheld) {
+            poseStack.pushPose();
+            RenderUtils.translateToPivotPoint(poseStack, bone);
+            KuvaRangedPose.kit(animatable, poseStack, bone);
+            RenderUtils.translateAwayFromPivotPoint(poseStack, bone);
+        }
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
                 packedLight, packedOverlay, red, green, blue, alpha);
+        if (handheld) poseStack.popPose();
     }
 
     @Override

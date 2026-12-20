@@ -155,6 +155,7 @@ final class CardPainter {
         CardDraw.texture(CardTextures.PLATE_BOT, true);
         CardDraw.blitAll(0, plateLow, wp, plateBot, t.body, 1);
         CardDraw.rect(0, plateMid, wp, plateLow, t.body, 1);
+        inset(l, st, plateMid, plateLow);
         // 底部泛上来的一点品质色：bt-34 到 bt+27 透明到 0.12
         float g0 = (bt - 34) * ps, g1 = plateBot;
         float gs = Math.max(g0, plateMid);
@@ -171,6 +172,7 @@ final class CardPainter {
             scissor(l, clipTop * ps, clipBot * ps);
             drawArt(l, st, now, hoverStart);
             drawHaze(l);
+            reflection(l, st);
             RenderSystem.disableScissor();
         }
 
@@ -315,7 +317,7 @@ final class CardPainter {
         float ps = l.ps;
         boolean prime = t == CardTier.PRIME;
         int col = CardLayout.mix(t.halo, t.hi, 0.3F);
-        float a = 0.8F * (prime ? 1.15F : 1) * (l.model.veiled ? 0.3F : 1);
+        float a = 0.58F * (prime ? 1.15F : 1) * (l.model.veiled ? 0.3F : 1);
         float sw = 0.27F * W * (prime ? 1.3F : 1);
         float sh = 0.27F * 0.8F * W * (prime ? 1.3F : 1);
         float ae = l.artEnd;
@@ -350,6 +352,69 @@ final class CardPainter {
                 }
             }
         }
+        CardDraw.blendNormal();
+    }
+
+    /** 倒角和暗纹只铺到内框，避免影响标题和等级点。 */
+    private static void inset(CardLayout l, CardState st, float top, float bottom) {
+        float ps = l.ps;
+        float start = Math.max(top, (l.artEnd - FADE) * ps);
+        if (start >= bottom || st.frameA <= 0.003F) {
+            return;
+        }
+        CardTier tier = l.model.tier;
+        float rim = Math.max(1, ps * 0.6F);
+        float mid = (start + bottom) * 0.5F;
+        float strength = st.frameA * (0.55F + 0.45F * tier.spec);
+        for (int i = 0; i < 2; i++) {
+            float x = i == 0 ? rim : l.wp - 2 * rim;
+            float peak = strength * (0.47F + (i == 0 ? st.ry : -st.ry));
+            CardDraw.vgrad(x, start, x + rim, mid, tier.mid, 0, tier.hi, peak);
+            CardDraw.vgrad(x, mid, x + rim, bottom, tier.hi, peak, tier.lo, 0);
+        }
+        CardDraw.hgrad(2 * rim, start, l.wp * 0.27F, bottom, tier.edge, 0.48F, tier.edge, 0);
+        CardDraw.hgrad(l.wp * 0.73F, start, l.wp - 2 * rim, bottom, tier.edge, 0, tier.edge, 0.48F);
+        if (l.wp < 96) {
+            return;
+        }
+        float step = Math.max(5, 5 * ps);
+        float a = strength * 0.065F;
+        for (float y = start; y + step < bottom; y += step) {
+            float d = y + step * 0.5F;
+            for (int side = 0; side < 2; side++) {
+                float x = side == 0 ? 2 * rim : l.wp - 2 * rim - step;
+                CardDraw.quad(x, d, x + step * 0.5F, y + step, x + step, d, x + step * 0.5F, y,
+                        tier.mid, a, tier.lo, 0, tier.mid, a, tier.hi, a * 1.5F);
+            }
+        }
+    }
+
+    /** 卡面高光跟随倾斜，移开鼠标不会留下循环的扫光。 */
+    private static void reflection(CardLayout l, CardState st) {
+        if (!HoverCardConfig.tilt() || st.frameA < 0.05F) {
+            return;
+        }
+        CardTier t = l.model.tier;
+        float top = 2 * l.ps;
+        float bottom = (l.artEnd - 4) * l.ps;
+        if (bottom <= top) {
+            return;
+        }
+        float phase = 0.36F + 2.5F * st.ry - 1.35F * st.rx - 0.65F * (1 - st.e);
+        float slope = 0.39F * (bottom - top);
+        float x = phase * l.wp + slope * 0.5F;
+        float w = 0.17F * l.wp;
+        float a = st.frameA * t.spec * (l.model.veiled ? 0.055F : 0.12F);
+        int hi = CardLayout.mix(t.star, 0xffffff, 0.45F);
+        CardDraw.blendAdd();
+        CardDraw.quad(x - w, top, x - w - slope, bottom, x - slope, bottom, x, top,
+                hi, 0, hi, 0, t.halo, a * 0.22F, hi, a);
+        CardDraw.quad(x, top, x - slope, bottom, x + w - slope, bottom, x + w, top,
+                hi, a, t.halo, a * 0.22F, hi, 0, hi, 0);
+        float edge = x + w * 1.12F;
+        float narrow = Math.max(1, l.ps * 0.85F);
+        CardDraw.quad(edge, top, edge - slope, bottom, edge + narrow - slope, bottom, edge + narrow, top,
+                hi, a, hi, 0, hi, 0, hi, 0);
         CardDraw.blendNormal();
     }
 

@@ -1,0 +1,63 @@
+{
+  "model": "kuvalich:gun/kuva_tonkor_geo",
+  "texture": "kuvalich:gun/uv/kuva_tonkor",
+  "hud": "kuvalich:gun/hud/kuva_tonkor",
+  "slot": "kuvalich:gun/slot/kuva_tonkor",
+  "animation": "kuvalich:kuva_tonkor",
+  "use_default_animation": "rifle",
+  "player_animator_3rd": "kuvalich:kuva_launcher.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.64,
+        0.64,
+        0.64
+      ],
+      "ground": [
+        0.53,
+        0.53,
+        0.53
+      ],
+      "fixed": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "kuvalich:flash/kuva_zarr",
+    "scale": 0.864
+  },
+  "sounds": {
+    "shoot": "kuvalich:kuva_tonkor/pulse",
+    "shoot_3p": "kuvalich:kuva_tonkor/distant",
+    "draw": "kuvalich:kuva_tonkor/draw",
+    "put_away": "kuvalich:kuva_tonkor/away",
+    "reload_empty": "kuvalich:kuva_tonkor/reload",
+    "reload_tactical": "kuvalich:kuva_tonkor/reload",
+    "inspect": "kuvalich:kuva_tonkor/inspect",
+    "inspect_empty": "kuvalich:kuva_tonkor/inspect",
+    "fire_select": "kuvalich:kuva_tonkor/select"
+  },
+  "iron_zoom": 1.19,
+  "show_crosshair": true,
+  "offhand_show": {
+    "pos": [
+      1,
+      17,
+      1
+    ],
+    "rotate": [
+      0,
+      0,
+      45
+    ],
+    "scale": [
+      0.48,
+      0.48,
+      0.48
+    ]
+  },
+  "state_machine": "kuvalich:kuva_cycle_states"
+}

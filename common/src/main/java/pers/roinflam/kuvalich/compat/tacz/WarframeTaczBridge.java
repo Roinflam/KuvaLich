@@ -6,6 +6,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.module.weapon.WeaponCombatHandler;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
+import pers.roinflam.kuvalich.module.weapon.WeaponElementSystem;
+import pers.roinflam.kuvalich.module.weapon.panel.WeaponPanelCatalog;
 import pers.roinflam.kuvalich.module.KillStackManager;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
 
@@ -320,6 +322,34 @@ public class WarframeTaczBridge {
         return (float) firingRate;
     }
 
+    public record GunPanel(double critical, double criticalDamage, double status, double multishot,
+                           double physical, double element) {
+        public double scale() {
+            return Math.max(0, physical + element);
+        }
+    }
+
+    /** 近距、未暴击、未计目标防御。首发、命中部位和对特定敌人的加成不算进常驻值。 */
+    public static GunPanel panel(ItemStack gun, @Nullable LivingEntity shooter) {
+        var attrs = gunAttrs(gun, shooter);
+        double chance = WeaponModuleHandler.getBaseAttribute(gun, "criticalStrikeProbability")
+                * (1 + attrs.getOrDefault("remoteCriticalStrikeProbability", 0D));
+        double crit = WeaponModuleHandler.getBaseAttribute(gun, "criticalStrikeMultiplier")
+                * (1 + attrs.getOrDefault("remoteCriticalStrikeMultiplier", 0D));
+        double extra = attrs.getOrDefault("triggerChance", 0D);
+        if (shooter != null && shooter.isSprinting()) extra += attrs.getOrDefault("dashTriggerChance", 0D);
+        double status = WeaponModuleHandler.getBaseAttribute(gun, "triggerChance") * (1 + extra);
+        if (shooter instanceof Player player && attrs.containsKey("killStackTriggerChance")) {
+            status *= 1 + attrs.get("killStackTriggerChance") * KillStackManager.getStacks(player, KillStackManager.StackType.TRIGGER_CHANCE);
+        }
+        double base = WeaponModuleHandler.damageScale(gun);
+        double physical = 1 + attrs.getOrDefault("remoteDamage", 0D) + attrs.getOrDefault("projectileDamage", 0D);
+        double element = WeaponElementSystem.getKuvaWeaponElementDamage(gun);
+        for (String name : WeaponPanelCatalog.ELEMENTS) element += attrs.getOrDefault(name, 0D);
+        return new GunPanel(Math.max(0, chance), crit, Math.max(0, Math.min(WeaponCombatHandler.MAX_ELEMENT_TRIGGER_PER_HIT, status)),
+                Math.max(0, 1 + getMultishotMod(gun, shooter)), base * physical, base * element);
+    }
+
     public static float getMultishotMod(ItemStack gunItem, LivingEntity shooter) {
         if (gunItem == null || gunItem.isEmpty() || !WeaponModuleHandler.hasBase(gunItem)) {
             return 0f;
@@ -343,7 +373,12 @@ public class WarframeTaczBridge {
             return 0f;
         }
         HashMap<String, Double> attributes = gunAttrs(gunItem, shooter);
-        return attributes.getOrDefault("bursting_radius", 0.0).floatValue();
+        double bonus = attributes.getOrDefault("bursting_radius", 0.0);
+        if (shooter instanceof Player player && attributes.containsKey("killStackBurstingRadius")) {
+            bonus += attributes.get("killStackBurstingRadius")
+                    * KillStackManager.getStacks(player, KillStackManager.StackType.BURSTING_RADIUS);
+        }
+        return Double.isFinite(bonus) ? (float) bonus : 0F;
     }
 
     // ========== TACZ 枪械属性读取（第一批）==========

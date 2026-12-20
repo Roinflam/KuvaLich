@@ -62,6 +62,7 @@ public final class ModConfig {
         public final ForgeConfigSpec.IntValue maxConfiscatedItems;
         public final ForgeConfigSpec.IntValue inboxLoginDelayTicks;
         public final ForgeConfigSpec.DoubleValue requiemUltimatumDropChance;
+        public final ForgeConfigSpec.DoubleValue firstStrikeMaxMultiplier;
 
         // ===== 解密进度系统 / Decryption Progress =====
         public final ForgeConfigSpec.IntValue minDecryptionProgress;
@@ -96,6 +97,7 @@ public final class ModConfig {
         public final ForgeConfigSpec.DoubleValue battleBoost;
         public final ForgeConfigSpec.DoubleValue reducedDamage;
         public final ForgeConfigSpec.DoubleValue increaseDamage;
+        public final ForgeConfigSpec.IntValue splashMaxTargets;
 
         // ===== 元素伤害倍率 / Element Damage Multipliers =====
         public final ForgeConfigSpec.DoubleValue elementFireDamageMultiplier;
@@ -400,6 +402,16 @@ public final class ModConfig {
                     .defineInRange("requiemUltimatumDropChance", 25.0, 0.0, 100.0);
 
             builder.comment("")
+                    .comment("═══ First Strike / 先攻附魔 ═══");
+
+            firstStrikeMaxMultiplier = builder
+                    .comment("Maximum damage multiplier of the First Strike enchantment (level 1 = x2, +0.5 per level)")
+                    .comment("0 = no limit; levels above the enchanting table maximum keep raising the multiplier")
+                    .comment("先攻附魔的伤害倍率上限（1 级 ×2，每级 +0.5）")
+                    .comment("0 = 不限制；超过附魔台上限的等级会继续提高倍率")
+                    .defineInRange("firstStrikeMaxMultiplier", 0.0, 0.0, 1000.0);
+
+            builder.comment("")
                     .comment("═══ Decryption Progress / 解密进度 ═══");
 
             minDecryptionProgress = builder
@@ -557,6 +569,15 @@ public final class ModConfig {
                     .comment("Damage you take from Kuva enemies is increased by this per failed decryption (Lich rank)")
                     .comment("每次解密失败（玄骸等级 +1）赤毒敌人对你造成的伤害提升")
                     .defineInRange("increaseDamage", 0.25, 0.0, Double.MAX_VALUE);
+
+            splashMaxTargets = builder
+                    .comment("Maximum number of mobs one attacker's bursting radius splash can hit per tick, nearest to the struck target first")
+                    .comment("Mobs still in their hurt cooldown that this splash could not damage anyway are skipped and not counted")
+                    .comment("0 = no limit")
+                    .comment("每名攻击者每刻（1/20 秒）的爆炸半径溅射最多波及的生物数量，按与被命中目标的距离由近及远选取")
+                    .comment("处于受击无敌、本次溅射本就无法造成伤害的生物会被跳过，不计入数量")
+                    .comment("0 = 不限制")
+                    .defineInRange("splashMaxTargets", 16, 0, 1024);
 
             builder.comment("")
                     .comment("═══ Element Damage Multipliers / 元素伤害倍率 ═══")
@@ -1747,6 +1768,10 @@ public final class ModConfig {
         public final ForgeConfigSpec.DoubleValue attackSpeedMachete;
         public final ForgeConfigSpec.DoubleValue movementSpeedMachete;
 
+        public final ForgeConfigSpec.DoubleValue attackDamageKuvaGhoulsaw;
+        public final ForgeConfigSpec.DoubleValue attackSpeedKuvaGhoulsaw;
+        public final ForgeConfigSpec.DoubleValue movementSpeedKuvaGhoulsaw;
+
         public final ForgeConfigSpec.DoubleValue attackDamageCaustacyst;
         public final ForgeConfigSpec.DoubleValue attackSpeedCaustacyst;
         public final ForgeConfigSpec.DoubleValue movementSpeedCaustacyst;
@@ -1770,67 +1795,72 @@ public final class ModConfig {
                     .defineInRange("attributeMultiplier", 1.5, 0.0, Double.MAX_VALUE);
 
             builder.comment("").comment("Kuva Shildeg / 赤毒希尔德");
-            attackDamageKuvaShildeg = builder.defineInRange("attackDamageKuvaShildeg", 44.0, 0.0, Double.MAX_VALUE);
+            attackDamageKuvaShildeg = builder.defineInRange("attackDamageKuvaShildeg", 88.0, 0.0, Double.MAX_VALUE);
             attackSpeedKuvaShildeg = builder.defineInRange("attackSpeedKuvaShildeg", 0.7, 0.0, Double.MAX_VALUE);
             movementSpeedKuvaShildeg = builder.defineInRange("movementSpeedKuvaShildeg", -0.2, -1.0, 1.0);
 
             builder.comment("").comment("Pennant / 尖幡");
-            attackDamagePennant = builder.defineInRange("attackDamagePennant", 28.0, 0.0, Double.MAX_VALUE);
+            attackDamagePennant = builder.defineInRange("attackDamagePennant", 56.0, 0.0, Double.MAX_VALUE);
             attackSpeedPennant = builder.defineInRange("attackSpeedPennant", 1.1, 0.0, Double.MAX_VALUE);
             movementSpeedPennant = builder.defineInRange("movementSpeedPennant", 0.025, -1.0, 1.0);
 
             builder.comment("").comment("Guandao Prime / 关刀Prime");
-            attackDamageGuandaoPrime = builder.defineInRange("attackDamageGuandaoPrime", 16.0, 0.0, Double.MAX_VALUE);
+            attackDamageGuandaoPrime = builder.defineInRange("attackDamageGuandaoPrime", 32.0, 0.0, Double.MAX_VALUE);
             attackSpeedGuandaoPrime = builder.defineInRange("attackSpeedGuandaoPrime", 2.0, 0.0, Double.MAX_VALUE);
             movementSpeedGuandaoPrime = builder.defineInRange("movementSpeedGuandaoPrime", 0.075, -1.0, 1.0);
 
             builder.comment("").comment("Paracesis / 心智之殁");
-            attackDamageParacesis = builder.defineInRange("attackDamageParacesis", 34.0, 0.0, Double.MAX_VALUE);
+            attackDamageParacesis = builder.defineInRange("attackDamageParacesis", 68.0, 0.0, Double.MAX_VALUE);
             attackSpeedParacesis = builder.defineInRange("attackSpeedParacesis", 0.9, 0.0, Double.MAX_VALUE);
             movementSpeedParacesis = builder.defineInRange("movementSpeedParacesis", -0.1, -1.0, 1.0);
 
             builder.comment("").comment("Arca Titron / 弧电振子锤");
-            attackDamageArcaTitron = builder.defineInRange("attackDamageArcaTitron", 38.0, 0.0, Double.MAX_VALUE);
+            attackDamageArcaTitron = builder.defineInRange("attackDamageArcaTitron", 76.0, 0.0, Double.MAX_VALUE);
             attackSpeedArcaTitron = builder.defineInRange("attackSpeedArcaTitron", 0.75, 0.0, Double.MAX_VALUE);
             movementSpeedArcaTitron = builder.defineInRange("movementSpeedArcaTitron", -0.15, -1.0, 1.0);
 
             builder.comment("").comment("Reaper Prime / 收割者Prime");
-            attackDamageReaperPrime = builder.defineInRange("attackDamageReaperPrime", 18.0, 0.0, Double.MAX_VALUE);
+            attackDamageReaperPrime = builder.defineInRange("attackDamageReaperPrime", 36.0, 0.0, Double.MAX_VALUE);
             attackSpeedReaperPrime = builder.defineInRange("attackSpeedReaperPrime", 1.75, 0.0, Double.MAX_VALUE);
             movementSpeedReaperPrime = builder.defineInRange("movementSpeedReaperPrime", 0.05, -1.0, 1.0);
 
             builder.comment("").comment("Vitrica / 金璃剑");
-            attackDamageVitrica = builder.defineInRange("attackDamageVitrica", 50.0, 0.0, Double.MAX_VALUE);
+            attackDamageVitrica = builder.defineInRange("attackDamageVitrica", 100.0, 0.0, Double.MAX_VALUE);
             attackSpeedVitrica = builder.defineInRange("attackSpeedVitrica", 0.65, 0.0, Double.MAX_VALUE);
             movementSpeedVitrica = builder.defineInRange("movementSpeedVitrica", -0.2, -1.0, 1.0);
 
             builder.comment("").comment("Gram Prime / 格拉姆Prime");
-            attackDamageGramPrime = builder.defineInRange("attackDamageGramPrime", 46.0, 0.0, Double.MAX_VALUE);
+            attackDamageGramPrime = builder.defineInRange("attackDamageGramPrime", 92.0, 0.0, Double.MAX_VALUE);
             attackSpeedGramPrime = builder.defineInRange("attackSpeedGramPrime", 0.7, 0.0, Double.MAX_VALUE);
             movementSpeedGramPrime = builder.defineInRange("movementSpeedGramPrime", -0.15, -1.0, 1.0);
 
             builder.comment("").comment("Sancti Magistar / 圣洁执法者");
-            attackDamageSanctiMagistar = builder.defineInRange("attackDamageSanctiMagistar", 36.0, 0.0, Double.MAX_VALUE);
+            attackDamageSanctiMagistar = builder.defineInRange("attackDamageSanctiMagistar", 72.0, 0.0, Double.MAX_VALUE);
             attackSpeedSanctiMagistar = builder.defineInRange("attackSpeedSanctiMagistar", 0.85, 0.0, Double.MAX_VALUE);
             movementSpeedSanctiMagistar = builder.defineInRange("movementSpeedSanctiMagistar", -0.075, -1.0, 1.0);
 
             builder.comment("").comment("Destreza Prime / 技巧之剑Prime");
-            attackDamageDestrezaPrime = builder.defineInRange("attackDamageDestrezaPrime", 24.0, 0.0, Double.MAX_VALUE);
+            attackDamageDestrezaPrime = builder.defineInRange("attackDamageDestrezaPrime", 48.0, 0.0, Double.MAX_VALUE);
             attackSpeedDestrezaPrime = builder.defineInRange("attackSpeedDestrezaPrime", 1.4, 0.0, Double.MAX_VALUE);
             movementSpeedDestrezaPrime = builder.defineInRange("movementSpeedDestrezaPrime", 0.125, -1.0, 1.0);
 
             builder.comment("").comment("Prisma Veritux / 棱晶真理巨剑");
-            attackDamagePrismaVeritux = builder.defineInRange("attackDamagePrismaVeritux", 100.0, 0.0, Double.MAX_VALUE);
+            attackDamagePrismaVeritux = builder.defineInRange("attackDamagePrismaVeritux", 200.0, 0.0, Double.MAX_VALUE);
             attackSpeedPrismaVeritux = builder.defineInRange("attackSpeedPrismaVeritux", 0.45, 0.0, Double.MAX_VALUE);
             movementSpeedPrismaVeritux = builder.defineInRange("movementSpeedPrismaVeritux", -0.6, -1.0, 1.0);
 
             builder.comment("").comment("Machete / 马谢特砍刀");
-            attackDamageMachete = builder.defineInRange("attackDamageMachete", 32.0, 0.0, Double.MAX_VALUE);
+            attackDamageMachete = builder.defineInRange("attackDamageMachete", 64.0, 0.0, Double.MAX_VALUE);
             attackSpeedMachete = builder.defineInRange("attackSpeedMachete", 1.55, 0.0, Double.MAX_VALUE);
             movementSpeedMachete = builder.defineInRange("movementSpeedMachete", 0.025, -1.0, 1.0);
 
+            builder.comment("").comment("Kuva Ghoulsaw / 赤毒尸鬼电锯");
+            attackDamageKuvaGhoulsaw = builder.defineInRange("attackDamageKuvaGhoulsaw", 76.0, 0.0, Double.MAX_VALUE);
+            attackSpeedKuvaGhoulsaw = builder.defineInRange("attackSpeedKuvaGhoulsaw", 1.2, 0.0, Double.MAX_VALUE);
+            movementSpeedKuvaGhoulsaw = builder.defineInRange("movementSpeedKuvaGhoulsaw", 0.015, -1.0, 1.0);
+
             builder.comment("").comment("Caustacyst / 灼蚀变体镰");
-            attackDamageCaustacyst = builder.defineInRange("attackDamageCaustacyst", 28.0, 0.0, Double.MAX_VALUE);
+            attackDamageCaustacyst = builder.defineInRange("attackDamageCaustacyst", 56.0, 0.0, Double.MAX_VALUE);
             attackSpeedCaustacyst = builder.defineInRange("attackSpeedCaustacyst", 1.3, 0.0, Double.MAX_VALUE);
             movementSpeedCaustacyst = builder.defineInRange("movementSpeedCaustacyst", 0.125, -1.0, 1.0);
 

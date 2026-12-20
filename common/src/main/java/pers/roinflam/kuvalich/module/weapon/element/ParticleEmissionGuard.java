@@ -69,7 +69,7 @@ public final class ParticleEmissionGuard {
      * @param entity 触发粒子的实体（受击者），用于实体级别去重
      * @return true 表示允许发射并已占用名额；false 表示已超限制，调用方应跳过粒子
      */
-    public static boolean tryAcquire(Level level, LivingEntity entity) {
+    public static synchronized boolean tryAcquire(Level level, LivingEntity entity) {
         if (level == null || entity == null) {
             return false;
         }
@@ -100,7 +100,7 @@ public final class ParticleEmissionGuard {
      * @param level 服务端世界
      * @return 是否允许发射
      */
-    public static boolean tryAcquireGlobal(Level level) {
+    public static synchronized boolean tryAcquireGlobal(Level level) {
         if (level == null) {
             return false;
         }
@@ -121,7 +121,7 @@ public final class ParticleEmissionGuard {
      * @param entity 受击者
      * @return 是否允许发
      */
-    public static boolean tryAcquireHeavy(Level level, LivingEntity entity) {
+    public static synchronized boolean tryAcquireHeavy(Level level, LivingEntity entity) {
         if (level == null || entity == null) {
             return false;
         }
@@ -141,7 +141,7 @@ public final class ParticleEmissionGuard {
 
     /**
      * 跨 tick 重置：检测到 currentTick 与 lastTick 不一致时清空所有计数。
-     * 单线程调用，无需同步。
+     * 只从上面三个加锁的方法里调：世界并行时几个维度线程会同时申请名额，预算仍按全服每 tick 算。
      *
      * @param currentTick 当前 tick 时间
      */

@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_grattler.name",
+  "type": "kuva_mg",
+  "display": "kuvalich:kuva_grattler_display",
+  "data": "kuvalich:kuva_grattler_data",
+  "tooltip": "kuvalich.gun.kuva_grattler.desc"
+}

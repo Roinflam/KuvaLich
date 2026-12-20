@@ -1,0 +1,104 @@
+{
+  "ammo": "kuvalich:kuva_zarr_charge",
+  "ammo_amount": 3,
+  "bolt": "open_bolt",
+  "rpm": 90,
+  "bullet": {
+    "damage": 11.8,
+    "life": 2.022,
+    "speed": 89,
+    "bullet_amount": 1,
+    "gravity": 0.005,
+    "friction": 0,
+    "knockback": 0.05,
+    "pierce": 1,
+    "extra_damage": {
+      "armor_ignore": 0,
+      "head_shot_multiplier": 2.0
+    },
+    "explosion": {
+      "explode": true,
+      "radius": 7.9,
+      "damage": 114.2,
+      "knockback": true,
+      "destroy_block": false,
+      "delay": 35
+    }
+  },
+  "reload": {
+    "type": "magazine",
+    "feed": {
+      "empty": 1.9,
+      "tactical": 1.596
+    },
+    "cooldown": {
+      "empty": 2.5,
+      "tactical": 2.1
+    }
+  },
+  "draw_time": 0.62,
+  "put_away_time": 0.4,
+  "aim_time": 0.28,
+  "sprint_time": 0.18,
+  "weight": 4.15,
+  "fire_mode": [
+    "semi"
+  ],
+  "recoil": {
+    "pitch": [
+      {
+        "time": 0,
+        "value": [
+          1.88,
+          1.88
+        ]
+      },
+      {
+        "time": 0.144,
+        "value": [
+          -0.7896,
+          -0.658
+        ]
+      },
+      {
+        "time": 0.39,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ],
+    "yaw": [
+      {
+        "time": 0,
+        "value": [
+          -0.2444,
+          0.2444
+        ]
+      },
+      {
+        "time": 0.39,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "inaccuracy": {
+    "stand": 0.32,
+    "move": 0.432,
+    "sneak": 0.266,
+    "lie": 0.179,
+    "aim": 0.058
+  },
+  "extended_mag_ammo_amount": [
+    4,
+    5,
+    6
+  ],
+  "allow_attachment_types": [
+    "scope",
+    "extended_mag"
+  ]
+}

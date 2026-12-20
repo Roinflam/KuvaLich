@@ -1,0 +1,127 @@
+{
+  "ammo": "kuvalich:kuva_zarr_charge",
+  "ammo_amount": 4,
+  "bolt": "open_bolt",
+  "rpm": 130,
+  "bullet": {
+    "damage": 105.0,
+    "life": 0.434,
+    "speed": 415,
+    "bullet_amount": 7,
+    "gravity": 0.0,
+    "friction": 0,
+    "knockback": 0.012,
+    "pierce": 1,
+    "extra_damage": {
+      "armor_ignore": 0,
+      "head_shot_multiplier": 2.0,
+      "damage_adjust": [
+        {
+          "distance": 15,
+          "damage": 105.0
+        },
+        {
+          "distance": 20.0,
+          "damage": 90.52
+        },
+        {
+          "distance": 25.0,
+          "damage": 61.52
+        },
+        {
+          "distance": 30.0,
+          "damage": 32.54
+        },
+        {
+          "distance": "infinite",
+          "damage": 18.06
+        }
+      ]
+    }
+  },
+  "reload": {
+    "type": "magazine",
+    "feed": {
+      "empty": 1.444,
+      "tactical": 1.444
+    },
+    "cooldown": {
+      "empty": 2.4,
+      "tactical": 1.9
+    }
+  },
+  "draw_time": 0.62,
+  "put_away_time": 0.4,
+  "aim_time": 0.28,
+  "sprint_time": 0.18,
+  "weight": 3.25,
+  "fire_mode": [
+    "semi",
+    "burst"
+  ],
+  "script": "kuvalich:kuva_volley",
+  "recoil": {
+    "pitch": [
+      {
+        "time": 0,
+        "value": [
+          1.1,
+          1.1
+        ]
+      },
+      {
+        "time": 0.128,
+        "value": [
+          -0.462,
+          -0.385
+        ]
+      },
+      {
+        "time": 0.346,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ],
+    "yaw": [
+      {
+        "time": 0,
+        "value": [
+          -0.143,
+          0.143
+        ]
+      },
+      {
+        "time": 0.346,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "inaccuracy": {
+    "stand": 4.8,
+    "move": 6.48,
+    "sneak": 3.984,
+    "lie": 2.688,
+    "aim": 2.736
+  },
+  "burst_data": {
+    "continuous_shoot": false,
+    "count": 1,
+    "bpm": 3000,
+    "min_interval": 0.86
+  },
+  "extended_mag_ammo_amount": [
+    5,
+    6,
+    8
+  ],
+  "allow_attachment_types": [
+    "scope",
+    "laser",
+    "extended_mag"
+  ]
+}

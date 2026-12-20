@@ -1,0 +1,5 @@
+{
+  "name": "kuvalich.ammo.kuva_zarr_charge.name",
+  "display": "kuvalich:kuva_zarr_charge_display",
+  "stack_size": 20
+}

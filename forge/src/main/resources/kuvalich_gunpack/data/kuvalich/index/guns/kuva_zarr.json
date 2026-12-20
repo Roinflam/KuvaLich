@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_zarr.name",
+  "type": "kuva_rpg",
+  "display": "kuvalich:kuva_zarr_display",
+  "data": "kuvalich:kuva_zarr_data",
+  "tooltip": "kuvalich.gun.kuva_zarr.desc"
+}

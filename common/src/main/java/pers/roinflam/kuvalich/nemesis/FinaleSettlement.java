@@ -21,13 +21,15 @@ import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.utils.PlayerFeedback;
 import pers.roinflam.kuvalich.utils.RandomUtil;
+import pers.roinflam.kuvalich.utils.TickPhase;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 终结的落定：把账（{@link PlayerLedger#getFinale}）上的东西搬进收件箱、清账、存盘。
@@ -48,7 +50,9 @@ public final class FinaleSettlement {
     /** 账上有一条、这个人却没在处决，等这么久（tick）还没人处理就按消灭落定 */
     private static final int ORPHAN_GRACE_TICKS = 100;
 
-    private static final Map<UUID, Integer> ORPHAN_SINCE = new HashMap<>();
+    private static final Map<UUID, Integer> ORPHAN_SINCE = new ConcurrentHashMap<>();
+    /** 并行段里落定的玩家，到本刻末尾再存：那时别的维度线程都停着，存盘不会碰上正在改的玩家数据 */
+    private static final Set<UUID> SAVE_LATER = ConcurrentHashMap.newKeySet();
 
     /** GameTest 用：不为 null 时在清账前调一下，在里面抛异常就是「落定算到一半出错」 */
     @Nullable
@@ -215,6 +219,10 @@ public final class FinaleSettlement {
     }
 
     public static void saveNow(ServerPlayer player) {
+        if (TickPhase.parallel()) {
+            SAVE_LATER.add(player.getUUID());
+            return;
+        }
         try {
             ((PlayerListSaveInvoker) player.server.getPlayerList()).kuvalich$save(player);
         } catch (RuntimeException | LinkageError e) {
@@ -232,6 +240,15 @@ public final class FinaleSettlement {
     @SubscribeEvent(order = 6)
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
+        if (!SAVE_LATER.isEmpty()) {
+            for (UUID id : SAVE_LATER.toArray(new UUID[0])) {
+                SAVE_LATER.remove(id);
+                ServerPlayer p = server.getPlayerList().getPlayer(id);
+                if (p != null) {
+                    saveNow(p);
+                }
+            }
+        }
         int now = server.getTickCount();
         if (now % PATROL_PERIOD != 0) {
             return;
@@ -285,6 +302,7 @@ public final class FinaleSettlement {
     @SubscribeEvent(order = 6)
     public static void onServerStopped(ServerStoppedEvent event) {
         ORPHAN_SINCE.clear();
+        SAVE_LATER.clear();
         Inbox.clearAll();
     }
 }

@@ -23,16 +23,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.List;
 
-/**
- * 处决声音叠层：时刻跟着节拍表走、事件都注册了、sounds.json 引用的文件都在、字幕键四种语言都有
- */
 @GameTestHolder(Reference.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class MercySoundTests {
 
-    private static final String[] LANGS = {"zh_cn", "en_us", "zh_tw", "zh_hk"};
+    private static final String[] LANGS = {"zh_cn", "en_us", "zh_tw", "zh_hk", "de_de", "es_es", "fr_fr",
+            "ja_jp", "ko_kr", "pt_br", "ru_ru"};
 
     private MercySoundTests() {
     }
@@ -158,6 +157,8 @@ public final class MercySoundTests {
                 continue;
             }
             MercyBeats.Thrall b = MercyBeats.thrall(v);
+            h.assertTrue(b.drawOut > b.stab && b.drawOut < b.death && b.drawOut < b.bladeGone,
+                    v + " 抽离声应夹在命中与目标退场之间");
             List<Cue> cues = MercySoundCues.cues(v, Result.THRALL, 1);
             for (Layer l : new Layer[]{Layer.SWING, Layer.PIERCE, Layer.THUD, Layer.THRALL}) {
                 h.assertTrue(has(cues, l, 0, b.stab), v + "：缺 " + l + " 或没落在刺入 " + b.stab + " ms");
@@ -181,7 +182,7 @@ public final class MercySoundTests {
         h.succeed();
     }
 
-    /** 每一层的事件都注册了、id 带 mercy. 前缀（全局压混按前缀豁免），sounds.json 里引用的文件都在，字幕键四种语言都有 */
+    /** 全局压混按 mercy. 前缀豁免。按序号选音色的事件需要每组文件连续。 */
     @GameTest(template = "empty")
     public static void layerSoundsPresent(GameTestHelper h) {
         JsonObject sounds = json(h, "/assets/" + Reference.MOD_ID + "/sounds.json");
@@ -191,26 +192,76 @@ public final class MercySoundTests {
         }
         for (Layer l : Layer.values()) {
             h.assertTrue(l.id.startsWith("mercy."), l + " 的事件 id 没带 mercy. 前缀");
-            h.assertTrue(BuiltInRegistries.SOUND_EVENT.containsKey(KuvaIds.of(Reference.MOD_ID, l.id)),
-                    l.id + " 没注册");
-            JsonObject e = sounds.getAsJsonObject(l.id);
-            h.assertTrue(e != null && e.has("sounds") && e.getAsJsonArray("sounds").size() > 0, "sounds.json 缺 " + l.id);
+            h.assertTrue(sounds.has(l.id), "sounds.json 缺 " + l.id);
+        }
+        for (String required : List.of("mercy.extract", "mercy.downed", "mercy.downed.thrall", "mercy.downed.larvling",
+                "mercy.larvling", "entity.kuva.step.light", "entity.kuva.step.heavy", "ui.comm.lich.mutter",
+                "entity.lich.female.ambient", "entity.lich.female.hurt", "entity.larvling.female.ambient",
+                "entity.larvling.female.hurt", "weapon.strike.slam", "weapon.strike.sweep", "weapon.strike.edge",
+                "weapon.strike.fine")) {
+            h.assertTrue(sounds.has(required), "sounds.json 缺 " + required);
+        }
+        var melee = new HashSet<String>();
+        for (String name : List.of("kuva_ghoulsaw", "kuva_shildeg", "arca_titron", "reaper_prime", "caustacyst")) {
+            for (String cue : List.of("swing", "hit")) {
+                String id = "weapon." + name + "." + cue;
+                h.assertTrue(sounds.has(id), "sounds.json 缺 " + id);
+                melee.add(id);
+            }
+        }
+        for (String id : sounds.keySet()) {
+            if (!id.startsWith("entity.") && !id.startsWith("mercy.") && !id.equals("ui.comm.lich.mutter")
+                    && !id.startsWith("weapon.strike.") && !melee.contains(id)) continue;
+            JsonObject e = sounds.getAsJsonObject(id);
+            h.assertTrue(BuiltInRegistries.SOUND_EVENT.containsKey(KuvaIds.of(Reference.MOD_ID, id)), id + " 没注册");
+            h.assertTrue(e.has("sounds") && e.getAsJsonArray("sounds").size() > 0, "缺声音 " + id);
+            int count = melee.contains(id) && id.endsWith(".hit") ? 3 : variantCount(id);
+            int index = 0;
             for (JsonElement s : e.getAsJsonArray("sounds")) {
                 String name = s.isJsonObject() ? s.getAsJsonObject().get("name").getAsString() : s.getAsString();
                 ResourceLocation rl = KuvaIds.parse(name);
+                if (s.isJsonObject() && s.getAsJsonObject().has("type")
+                        && "event".equals(s.getAsJsonObject().get("type").getAsString())) {
+                    h.assertTrue(sounds.has(rl.getPath()), id + " 引用的事件不存在");
+                    continue;
+                }
                 String path = "/assets/" + rl.getNamespace() + "/sounds/" + rl.getPath() + ".ogg";
                 try (InputStream in = MercySoundTests.class.getResourceAsStream(path)) {
-                    h.assertTrue(in != null && in.read() >= 0, l.id + " 引用的 " + path + " 不存在");
+                    h.assertTrue(in != null && in.read() >= 0, id + " 引用的 " + path + " 不存在");
                 } catch (IOException ex) {
                     throw new IllegalStateException(ex);
                 }
+                index++;
+                if (count > 0) {
+                    h.assertTrue(rl.getPath().equals(id.replace('.', '/') + "/" + index), id + " 声音编号不连续");
+                }
             }
+            if (count > 0) h.assertTrue(index == count, id + " 声音文件不全");
+            if (id.equals("mercy.downed.loop")) continue;
+            h.assertTrue(e.has("subtitle"), id + " 缺字幕键");
             String sub = e.get("subtitle").getAsString();
+            if (id.equals("mercy.extract") || id.equals("entity.kuva.step.light") || id.startsWith("weapon.strike.")) {
+                h.assertTrue(sub.equals("subtitles." + Reference.MOD_ID + "." + id), id + " 使用了错误的字幕");
+            }
             for (int i = 0; i < LANGS.length; i++) {
                 h.assertTrue(langs[i].has(sub), LANGS[i] + " 缺字幕 " + sub);
             }
         }
         h.succeed();
+    }
+
+    private static int variantCount(String id) {
+        return switch (id) {
+            case "ui.comm.lich.mutter" -> 24;
+            case "weapon.strike.slam", "weapon.strike.fine", "weapon.strike.sweep" -> 9;
+            case "weapon.strike.edge" -> 12;
+            case "entity.thrall.alert", "entity.thrall.strike", "entity.thrall.death", "mercy.downed.thrall",
+                    "mercy.thrall" -> 9;
+            case "entity.lich.death", "entity.lich.strike", "entity.larvling.alert", "entity.larvling.strike",
+                    "entity.larvling.death", "mercy.downed", "mercy.downed.larvling", "mercy.larvling",
+                    "mercy.stab.1", "mercy.stab.2", "mercy.stab.final" -> 6;
+            default -> 0;
+        };
     }
 
     private static JsonObject json(GameTestHelper h, String path) {

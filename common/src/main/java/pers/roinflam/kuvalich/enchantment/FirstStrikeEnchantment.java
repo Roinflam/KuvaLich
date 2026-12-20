@@ -14,6 +14,7 @@ import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 
 import pers.roinflam.kuvalich.base.enchantment.AbstractEnchantment;
+import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.init.KuvaLichEnchantments;
 
 /**
@@ -75,6 +76,10 @@ public class FirstStrikeEnchantment extends AbstractEnchantment {
 
         // 计算首击伤害 / Calculate first strike damage
         float damageMultiplier = BASE_DAMAGE_MULTIPLIER + (enchantLevel - 1) * DAMAGE_MULTIPLIER_PER_LEVEL;
+        double maxMultiplier = ModConfig.KUVA_LICH.firstStrikeMaxMultiplier.get();
+        if (maxMultiplier > 0) {
+            damageMultiplier = (float) Math.min(damageMultiplier, maxMultiplier);
+        }
         float bonusDamage = evt.getAmount() * (damageMultiplier - 1.0f);
         float finalDamage = evt.getAmount() + bonusDamage;
 

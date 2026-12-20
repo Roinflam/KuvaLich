@@ -1,34 +1,33 @@
 package pers.roinflam.kuvalich.item.weapon;
 
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
+import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
-import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
-import pers.roinflam.kuvalich.utils.SynchronizationTask;
-import pers.roinflam.kuvalich.utils.RandomUtil;
+import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.utils.AttributesUtil;
-import pers.roinflam.kuvalich.utils.EntityUtil;
-import pers.roinflam.kuvalich.utils.WeaponEventUtil;
+import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
+import pers.roinflam.kuvalich.utils.RandomUtil;
 
 import javax.annotation.Nonnull;
-import java.util.List;
 
 /**
  * 圣教权杖
  * Sancti Magistar
  */
 @EventBusSubscriber
-public class SanctiMagistar extends AbstractKuvaWeapon {
+public class SanctiMagistar extends ChargedKuvaWeapon {
 
     public SanctiMagistar(@Nonnull Item.Properties properties) {
-        super(properties);
+        super(properties, 20, 80);
     }
 
     @Override
@@ -37,53 +36,52 @@ public class SanctiMagistar extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.30, 2.0, 0.20);
     }
 
+    static boolean strike(MeleeHit hit) {
+        return heal(hit.player(), hit.target(), hit.effectiveDamage() * 0.1F);
+    }
+
+    private static boolean heal(Player player, LivingEntity excluded, float heal) {
+        player.heal(Math.min(heal, player.getMaxHealth() * 0.2F));
+        boolean shared = false;
+        for (LivingEntity ally : MeleeHit.nearby(player, player, 8, 5, e ->
+                e != excluded && e.getHealth() < e.getMaxHealth() && (
+                        player.isAlliedTo(e)
+                        || (e instanceof OwnableEntity pet && player.getUUID().equals(pet.getOwnerUUID()))
+                        || (e instanceof KuvaMasterEntity lich && lich.isAlly()
+                            && player.getUUID().equals(lich.getAllyOwnerUUID()))))) {
+            ally.heal(Math.min(heal, ally.getMaxHealth() * 0.2F));
+            shared = true;
+        }
+        return shared;
+    }
+
     @SubscribeEvent(order = 2)
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
-        if (event.getEntity().level().isClientSide) return;
-
-        DamageSource damageSource = event.getSource();
-        LivingEntity hurter = event.getEntity();
-
-        if (damageSource.getEntity() instanceof LivingEntity) {
-            LivingEntity attacker = (LivingEntity) damageSource.getEntity();
-            ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, SanctiMagistar.class);
-
-            if (weapon != null) {
-                float healAmount = KuvaWeaponUtil.getMagnification(weapon, event.getAmount() * 0.05f, 0.5f) / 50;
-
-                new SynchronizationTask(5, 1) {
-                    private int ticks = 0;
-
-                    @Override
-                    public void run() {
-                        if (++ticks > 50) {
-                            this.cancel();
-                            return;
-                        }
-
-                        @Nonnull List<LivingEntity> entities = EntityUtil.getNearbyEntities(
-                                LivingEntity.class, attacker, 15,
-                                e -> e.getClass() == attacker.getClass() && !e.equals(hurter)
-                        );
-
-                        for (@Nonnull LivingEntity ally : entities) {
-                            ally.heal(healAmount);
-                        }
-                    }
-                }.start();
-            }
-        } else if (damageSource.getDirectEntity() == null) {
-            ItemStack weapon = WeaponEventUtil.getActiveWeapon(hurter);
-
-            if (weapon != null && weapon.getItem() instanceof SanctiMagistar) {
-                event.setAmount(event.getAmount() - KuvaWeaponUtil.getMagnification(weapon, event.getAmount() * 0.5f, 2));
-            }
+        DamageSource source = event.getSource();
+        if (!event.getEntity().level().isClientSide && source.getEntity() == null && source.getDirectEntity() == null
+                && !source.is(DamageTypes.GENERIC_KILL) && !source.is(DamageTypes.FELL_OUT_OF_WORLD)
+                && event.getEntity().getMainHandItem().getItem() instanceof SanctiMagistar) {
+            event.setAmount(event.getAmount() * 0.5F);
         }
     }
 
     // Forge 加在 Item 上的方法，故意不写 @Override：Forge 上照样是覆写，别的加载器上由平台那边转调
     public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
         return true;
+    }
+
+    @Override
+    int heavy(Player player, float power) {
+        float loss = 0;
+        int hits = 0;
+        for (LivingEntity target : MeleeHit.ahead(player, null, 4, 2.25, 6)) {
+            float before = target.getHealth();
+            if (!connect(player, target, power * 1.55F)) continue;
+            hits++;
+            loss += Math.max(0, before - target.getHealth());
+        }
+        if (loss > 0) heal(player, null, loss * .15F);
+        return hits;
     }
 
     @Override

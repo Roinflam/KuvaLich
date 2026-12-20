@@ -14,6 +14,7 @@ import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.fx.KuvaFxGeometry;
 import pers.roinflam.kuvalich.client.fx.KuvaParticles;
 import pers.roinflam.kuvalich.client.fx.KuvaScreenFx;
+import pers.roinflam.kuvalich.client.mercy.MercyImpactFx;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundPlayer;
 import pers.roinflam.kuvalich.init.KuvaLichSounds;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
@@ -405,8 +406,8 @@ public final class RequiemFx {
     // ==================== 怜悯之击的刀口 ====================
 
     /**
-     * 怜悯之击每一刀刺入时刀口上的小火花（胸前 0.4 格）：一个小闪光 + 4 个火花，旁观者也看得到；
-     * 收尾那一下大一点（r 0.6）再带 12 片碎光。不要整只染成粉白的大白闪
+     * 怜悯之击每一刀刺入时刀口上的小火花，旁观者也看得到；
+     * 收尾那一下大一点（r 0.6）再带 12 片碎光，近镜头按距离缩小。
      *
      * @param stab 第几刀（1 起）
      * @param last 是不是收尾那一下
@@ -415,18 +416,20 @@ public final class RequiemFx {
         if (entity == null) {
             return;
         }
-        Vec3 tip = LichFx.chest(entity).add(LichFx.facing(entity).scale(0.4D));
-        if (KuvaFxDirector.camDist(tip) > 48.0D) {
+        Vec3 tip = MercyImpactFx.contact(entity, stab, last);
+        double dist = KuvaFxDirector.camDist(tip);
+        if (dist > 48.0D || dist < 0.30D) {
             return;
         }
+        float k = Math.min(1.0F, (float) dist / 1.5F);
         KuvaFxDirector.start(last ? "mercy blade spark (last)" : "mercy blade spark " + stab, tip, FxTier.A).at(0, () -> {
-            float r = last ? 0.6F : 0.4F;
+            float r = (last ? 0.6F : 0.34F) * k;
             KuvaFxGeometry.flash(tip).radius(r, 40).core(FxPalette.KUVA_HOT).color(FxPalette.KUVA)
-                    .alpha(0.9F, FxCurve.FADE_SQ).life(last ? 160 : 120).core().add();
+                    .alpha(0.9F, FxCurve.FADE_SQ).surface(0.55F).life(last ? 160 : 120).core().add();
             for (int i = 0; i < 4; i++) {
-                Vec3 v = LichFx.randomDir(0.2D).scale(rand(0.18D, 0.32D));
+                Vec3 v = LichFx.randomDir(0.2D).scale(rand(0.18D, 0.32D) * k);
                 KuvaParticles.spark(tip.x, tip.y, tip.z).vel(v.x, v.y, v.z).drag(0.8F).gravity(0.02F)
-                        .color(FxPalette.KUVA_HOT).color2(FxPalette.KUVA).size(0.4F, 0.1F)
+                        .color(FxPalette.MURMUR).color2(FxPalette.KUVA).size(0.40F * k, 0.06F)
                         .orient(KuvaParticles.Orient.VELOCITY).life(4 + RANDOM.nextInt(4)).spawn();
             }
             if (last) {

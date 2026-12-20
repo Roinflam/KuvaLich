@@ -2,7 +2,7 @@
   "id": "weapons",
   "order": 40,
   "title": "赤毒武器",
-  "subtitle": "13 把专属武器与养成工作台",
+  "subtitle": "14 把专属武器与养成工作台",
   "icon": "kuvalich:kuva_shildeg",
   "entries": [
     {
@@ -18,7 +18,7 @@
         },
         {
           "type": "p",
-          "text": "这 13 把<hl>赤毒武器</hl>只有讨伐 Boss {lang:entity.kuvalich.kuva_master}成功才拿得到。它们都是专属的近战武器，Tenno，每把都有自己的被动，<t>武器等级</t>和<t>自带元素</t>随机。"
+          "text": "击溃玄骸可获得带有元素与等级的专属武器。下表列出 14 件近战武器，启用 TaCZ 内置枪包还可获得 19 件远程武器。"
         },
         {
           "type": "items",
@@ -35,9 +35,10 @@
             "kuvalich:reaper_prime",
             "kuvalich:destreza_prime",
             "kuvalich:machete",
-            "kuvalich:caustacyst"
+            "kuvalich:caustacyst",
+            "kuvalich:kuva_ghoulsaw"
           ],
-          "caption": "全部 13 把，每一把的介绍见[[weapons/weapon_list]]"
+          "caption": "全部 14 把，每一把的介绍见[[weapons/weapon_list]]"
         },
         {
           "type": "h",
@@ -49,7 +50,7 @@
             "了结一只{lang:entity.kuvalich.kuva_larvling}，你的{lang:entity.kuvalich.kuva_master}随之诞生；再从{lang:entity.kuvalich.kuva_slave}身上积攒解密进度，一条条解开由三张安魂卡组成的答案，见[[requiem/decryption]]",
             "在{item:kuvalich:requiem_gate}里按正确顺序放好三张卡，见[[requiem/requiem_gate]]",
             "讨伐你的{lang:entity.kuvalich.kuva_master}，卡序全对才算成功，成功时掉落它手里那把赤毒武器，另有{item:kuvalich:lich_reliquary}等奖励",
-            "武器种类、等级和元素在幼体出现时就定下：种类从 13 把里<em>等概率</em>挑，等级在你当前的个人等级范围里取，元素是 7 种之一；幼体倒地时会亮出来，玄骸诞生后[[requiem/lich_archive|玄骸档案]]里也能看到。掉落之后这个范围才上涨，见[[weapons/weapon_level]]"
+            "幼体出现时，从可用武器中等概率抽取一件，并确定等级和元素。击溃玄骸后即可获得展示的武器。  [[requiem/lich_archive|玄骸档案]]  [[weapons/weapon_level]]"
           ]
         },
         {
@@ -163,11 +164,11 @@
       "id": "weapon_list",
       "title": "武器一览",
       "icon": "kuvalich:gram_prime",
-      "summary": "13 把武器的被动与数值",
+      "summary": "14 把武器的被动与数值",
       "blocks": [
         {
           "type": "p",
-          "text": "13 把赤毒武器分两类。<t>重型</t>有 7 把，攻击高、攻速慢，拿在手上会减速；<t>轻型</t>有 6 把，攻击低、攻速快，拿在手上还会加速。"
+          "text": "14 件近战武器中，重型和轻型各 7 件。重型武器伤害高，挥动较慢。轻型武器挥动较快，手持时可提升移速。"
         },
         {
           "type": "table",
@@ -185,69 +186,80 @@
             [
               "{item:kuvalich:kuva_shildeg}",
               "重型",
-              "打护甲值为 0 的目标增伤"
+              "穿刺削弱敌人，下落重砸产生余震"
             ],
             [
               "{item:kuvalich:paracesis}",
               "重型",
-              "概率重击，大部分伤害转成 5 秒持续伤害"
+              "克制赤毒生物，驱散抗性提升与适应"
             ],
             [
               "{item:kuvalich:arca_titron}",
               "重型",
-              "击杀叠充能，强化跳劈暴击"
+              "击杀储能，下落或潜行攻击释放电击"
             ],
             [
               "{item:kuvalich:vitrica}",
               "重型",
-              "命中叠减益削弱目标，本次伤害提高"
+              "首击玻璃化，再击碎裂"
             ],
             [
               "{item:kuvalich:gram_prime}",
               "重型",
-              "攻击溅射周围生物"
+              "横扫前方，命中越多主击越强"
             ],
             [
               "{item:kuvalich:sancti_magistar}",
               "重型",
-              "命中后群体回血，手持时减免环境伤害"
+              "命中治疗友方，手持减免环境伤害"
             ],
             [
               "{item:kuvalich:prisma_veritux}",
               "重型",
-              "打护甲值为 0 的目标增伤，手更长"
+              "延长攻击距离，远端命中增伤"
             ],
             [
               "{item:kuvalich:pennant}",
               "轻型",
-              "概率重击，右键蓄力冲刺并重创周围"
+              "蓄力回旋，命中必触发切割"
             ],
             [
               "{item:kuvalich:guandao_prime}",
               "轻型",
-              "命中提升攻速，还追加持续伤害"
+              "连击提升攻速，按目标生命上限增伤"
             ],
             [
               "{item:kuvalich:reaper_prime}",
               "轻型",
-              "命中吸血，右键蓄力冲刺"
+              "命中吸血，残血目标回复加倍"
             ],
             [
               "{item:kuvalich:destreza_prime}",
               "轻型",
-              "每次攻击先追加一击"
+              "背刺增伤，攻击冷却要求较低"
             ],
             [
               "{item:kuvalich:machete}",
               "轻型",
-              "击杀动物、怪物时掉落数量 ×1~3"
+              "重创半血目标，击杀增加掉落"
             ],
             [
               "{item:kuvalich:caustacyst}",
               "轻型",
-              "毒素元素时上满病毒，其它元素反而减伤"
+              "命中削弱护甲，蓄力放出腐蚀波"
+            ],
+            [
+              "{item:kuvalich:kuva_ghoulsaw}",
+              "轻型",
+              "攻击冷却恢复至 90% 时，命中敌人必定触发切割。"
             ]
           ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "下坠重击",
+          "text": "14 件近战武器均可使用。离地后将视线向下压至少 25°，按一次攻击键即可快速下坠。落地时震击周围敌人。落差越大，范围越广，伤害越高，最多按 8 格计算。 切换武器或使用物品会中断俯冲。落地或中断后需等待 0.5 秒才能再次发动。"
         },
         {
           "type": "p",
@@ -256,8 +268,8 @@
         {
           "type": "tip",
           "style": "good",
-          "title": "怎么挑",
-          "text": "没有一把样样都行。清一群敌人用{item:kuvalich:gram_prime}或{item:kuvalich:pennant}的蓄力技，高血量目标交给{item:kuvalich:guandao_prime}和{item:kuvalich:pennant}，要续航选{item:kuvalich:sancti_magistar}或{item:kuvalich:reaper_prime}，刷材料带上{item:kuvalich:machete}。"
+          "title": "武器选择",
+          "text": "对付高护甲目标可选{item:kuvalich:kuva_shildeg}，对付高生命目标可选{item:kuvalich:guandao_prime}。敌人密集时，{item:kuvalich:gram_prime}可横扫前方，{item:kuvalich:sancti_magistar}可为队友恢复生命。"
         },
         {
           "type": "tip",
@@ -364,6 +376,12 @@
               "{cfg:kuva_weapon.attackDamageCaustacyst}",
               "{cfg:kuva_weapon.attackSpeedCaustacyst}",
               "{cfg:kuva_weapon.movementSpeedCaustacyst|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:kuva_ghoulsaw}",
+              "{cfg:kuva_weapon.attackDamageKuvaGhoulsaw}",
+              "{cfg:kuva_weapon.attackSpeedKuvaGhoulsaw}",
+              "{cfg:kuva_weapon.movementSpeedKuvaGhoulsaw|mul:10|sign|pct}"
             ]
           ]
         },
@@ -484,6 +502,12 @@
               "9%",
               "2.0×",
               "37%"
+            ],
+            [
+              "{item:kuvalich:kuva_ghoulsaw}",
+              "25%",
+              "2.1×",
+              "32%"
             ]
           ]
         },
@@ -495,21 +519,21 @@
       "_src": [
         "item/weapon/<13 个类>.java getAttackDamageAmount / getAttackSpeedAmount — 等级系数为 0 时攻击 = attackDamageXxx、攻速 = attackSpeedXxx（AttributesUtil.java:30-40 只是扣掉玩家基础 1 / 4 再以 ADDITION 加回）",
         "item/weapon/*.java getMovementSpeedAmount — 重型（配置为负）用 Math.min(0, -1+(1+cfg)×…)，轻型（配置为正）用 Math.max(0, cfg×…)，均 MULTIPLY_BASE",
-        "item/weapon/Machete.java:79-82 — 没有覆写 getMovementSpeedOperation，默认 ADDITION（AbstractKuvaWeapon.java:149-151），直接加到基础移速 0.1 上，故表里 ×10 换算成百分比",
-        "item/weapon/KuvaShildeg.java:33 — 0.31 / 2.7 / 0.27",
-        "item/weapon/Paracesis.java:37 — 0.31 / 2.6 / 0.22",
-        "item/weapon/ArcaTitron.java:43 — 0.24 / 2.0 / 0.38",
-        "item/weapon/Vitrica.java:39 — 0.23 / 2.3 / 0.33",
-        "item/weapon/GramPrime.java:38 — 0.32 / 2.6 / 0.32",
-        "item/weapon/SanctiMagistar.java:37 — 0.30 / 2.0 / 0.20",
-        "item/weapon/PrismaVeritux.java:46 — 0.30 / 2.0 / 0.20",
-        "item/weapon/Pennant.java:48 — 0.32 / 2.4 / 0.10",
-        "item/weapon/GuandaoPrime.java:40 — 0.32 / 2.4 / 0.20",
-        "item/weapon/ReaperPrime.java:43 — 0.35 / 2.5 / 0.25",
-        "item/weapon/DestrezaPrime.java:36 — 0.32 / 3.0 / 0.20",
-        "item/weapon/Machete.java:39 — 0.10 / 1.5 / 0.15",
-        "item/weapon/Caustacyst.java:35 — 0.09 / 2.0 / 0.37",
-        "canDisableShield=true：KuvaShildeg.java:55-58、ArcaTitron.java:91-94、PrismaVeritux.java:115-118、SanctiMagistar.java:84-87；其余 9 把未覆写",
+        "item/weapon/Machete.java getMovementSpeedAmount 沿用 AbstractKuvaWeapon.getMovementSpeedOperation 默认 ADDITION，移速表按基础 0.1 换算成百分比。",
+        "item/weapon/KuvaShildeg.java getBaseAttribute — 0.31 / 2.7 / 0.27",
+        "item/weapon/Paracesis.java getBaseAttribute — 0.31 / 2.6 / 0.22",
+        "item/weapon/ArcaTitron.java getBaseAttribute — 0.24 / 2.0 / 0.38",
+        "item/weapon/Vitrica.java getBaseAttribute — 0.23 / 2.3 / 0.33",
+        "item/weapon/GramPrime.java getBaseAttribute — 0.32 / 2.6 / 0.32",
+        "item/weapon/SanctiMagistar.java getBaseAttribute — 0.30 / 2.0 / 0.20",
+        "item/weapon/PrismaVeritux.java getBaseAttribute — 0.30 / 2.0 / 0.20",
+        "item/weapon/Pennant.java getBaseAttribute — 0.32 / 2.4 / 0.10",
+        "item/weapon/GuandaoPrime.java getBaseAttribute — 0.32 / 2.4 / 0.20",
+        "item/weapon/ReaperPrime.java getBaseAttribute — 0.35 / 2.5 / 0.25",
+        "item/weapon/DestrezaPrime.java getBaseAttribute — 0.32 / 3.0 / 0.20",
+        "item/weapon/Machete.java getBaseAttribute — 0.10 / 1.5 / 0.15",
+        "item/weapon/Caustacyst.java getBaseAttribute — 0.09 / 2.0 / 0.37",
+        "item/weapon/KuvaShildeg.java、ArcaTitron.java、SanctiMagistar.java、PrismaVeritux.java canDisableShield。Fabric 对照 mixin/logic/combat/PlayerShieldMixin.java。",
         "module/weapon/panel/ValueProvider.java:39-42 — 面板暴击/触发 = 武器基础值 × (1 + 模组词条)",
         "暴击几率 / 暴击倍率 / 触发几率的一句话解释依据 combat/crit、combat/element_status 两条的 _src（WeaponCombatHandler 暴击与元素触发）",
         "被动一句话的依据见 heavy_weapons / light_weapons 条目的 _src",
@@ -563,7 +587,7 @@
             ],
             [
               "被动",
-              "多数倍率、范围和持续时间乘 (1+L) 或它的一部分，见[[weapons/heavy_weapons]]和[[weapons/light_weapons]]"
+              "命中效果的比例与持续时间固定。攻击力提高后，按伤害计算的附伤与治疗量也会提高。详见[[weapons/heavy_weapons]]和[[weapons/light_weapons]]"
             ],
             [
               "自带元素伤害",
@@ -574,7 +598,7 @@
         {
           "type": "tip",
           "style": "warn",
-          "text": "等级低于 {cfg:kuva_lich.benchmarkLevel} 时 L 是负数，攻击、攻速和被动都会打折，写着「伤害 ×1.25」的被动甚至会变成减伤，等级越低越明显。挑主力之前，先看一眼等级，Tenno。"
+          "text": "等级低于 {cfg:kuva_lich.benchmarkLevel} 时，L 为负数，攻击力和攻击速度低于基准值。武器特效的触发条件不变。"
         },
         {
           "type": "h",
@@ -651,8 +675,8 @@
         "utils/KuvaWeaponUtil.java:137-148,189-213 — 等级存 NBT Number，tooltip 行 = kuvaweapon.type + 元素 + 等级（等级用 getColor(int) 着色）；client/tooltip/KuvaTooltipCoordinator.java:203 在面板前写入",
         "utils/KuvaWeaponUtil.java:219-233 — L = (等级 − benchmarkLevel)/100 × kuva_weapon.attributeMultiplier；getMagnification(n)=n(1+L)，(n,m)=n(1+L/m)",
         "由上式：等级每 ±1，L 变化 attributeMultiplier/100，×(1+L) 的数值变化基准值的 attributeMultiplier%（正文用 pctv 显示，默认 1.5 → 1.5%）",
-        "item/weapon/GuandaoPrime.java:104-106 — 攻击力 getMagnification(…,2)；其余 12 把攻击力不带除数",
-        "item/weapon/Caustacyst.java:82-83、DestrezaPrime.java:68-69、GuandaoPrime.java:111-112、PrismaVeritux.java:128-129 — 攻速不带除数；其余 9 把攻速带 ,2",
+        "item/weapon/GuandaoPrime.java getAttackDamageAmount 的等级系数减半，其余 12 把攻击力不带除数。",
+        "item/weapon/Caustacyst.java、DestrezaPrime.java、GuandaoPrime.java、PrismaVeritux.java getAttackSpeedAmount 攻速不带除数，其余 9 把攻速的等级系数减半。",
         "item/weapon/*.java getMovementSpeedAmount — 重型 Math.min(0, …)、轻型 Math.max(0, …)",
         "module/weapon/WeaponElementSystem.java:81-87 — 自带元素伤害 = 等级/100；module/weapon/WeaponCombatHandler.java:697-700 计入元素总量",
         "utils/KuvaWeaponUtil.java:100-115 + utils/KuvaPalette.java:155-161 — 五档：<benchmark×0.77777 MUTED 8A93A3、<benchmark PROGRESS 6FD8E8、<×1.22222 C896F0、<×1.33333 ACCENT FFC861、其余 FF6A3D（KuvaPalette.java:54,57）",
@@ -663,7 +687,8 @@
         "utils/RandomUtil.java:23-28 — getInt(min,max) 含两端，min≥max 时返回 min",
         "world/inventory/RequiemEvolveMenu.java:246-248 — 融合等级上限 upgradeLimit（配置注释写的「次数上限」，实际是等级上限）",
         "init/KuvaLichCreativeTabs.java:65-80 — 创造栏的 13 把武器同样按 baseMinimumLevel/baseMaximumLevel 随机（= 新角色起步范围）；创造栏在客户端按本机配置生成，不一定等于服务端下发的值，所以这一句不写具体数字",
-        "client/tooltip/KuvaTooltipCoordinator.java:158-175 — 默认插在物品名（及物品自带渲染组件）之后；客户端配置 position=BOTTOM 时在末尾"
+        "client/tooltip/KuvaTooltipCoordinator.java:158-175 — 默认插在物品名（及物品自带渲染组件）之后；客户端配置 position=BOTTOM 时在末尾",
+        "命中比例与持续时间见 heavy_weapons、light_weapons 的 strike 条目。PrismaVeritux.getAttributeModifiers 与 ReaperPrime.releaseUsing 的距离或冲量仍受等级影响。"
       ]
     },
     {
@@ -1450,26 +1475,26 @@
       "blocks": [
         {
           "type": "p",
-          "text": "先认清下表这几种记号，Tenno。7 把重型武器的被动都用它们来写。"
+          "text": "主手近战命中并造成伤害时，武器对<hl>主目标</hl>生效。横扫和附带伤害不会重复触发命中特效。"
         },
         {
           "type": "kv",
           "rows": [
             [
-              "满蓄力",
-              "攻击冷却条走满再出手，除非特别说明，被动都要满蓄力才会触发"
+              "攻击冷却",
+              "除另有说明外，攻击冷却条恢复至 <t>90%</t> 即可触发命中特效"
+            ],
+            [
+              "下落重砸",
+              "跳起后在下落途中命中。攀爬、入水、骑乘或飞行时无法重砸"
+            ],
+            [
+              "范围伤害",
+              "武器特效只波及视野内的敌对生物，避开玩家、队友、驯养动物和友方玄骸"
             ],
             [
               "L",
-              "等级系数，高于基准等级时是正数，低于时是负数，见[[weapons/weapon_level]]"
-            ],
-            [
-              "×(1+L)",
-              "随等级完全缩放"
-            ],
-            [
-              "×(1+L/2)",
-              "只吃一半等级加成"
+              "武器等级系数，见[[weapons/weapon_level]]"
             ]
           ]
         },
@@ -1480,8 +1505,9 @@
         {
           "type": "list",
           "items": [
-            "对<t>护甲值为 0</t> 的目标伤害 ×1.25×(1+L)，目标只要有 1 点护甲就没有这份加成",
-            "能破盾"
+            "命中施加 4 秒{lang:kuvaweapon.type.puncture}，使目标造成的伤害降低 40%。目标每有 1 点护甲，本次伤害提高 2%，最多提高 50%",
+            "下落重砸额外增伤 <g>40%</g>。余震击退目标周围 3.5 格内至多 5 名敌人，各造成主击基础伤害的 50%。可破盾",
+            "主手按住右键 0.9 秒后松开，重砸前方 4 格，击退敌人并施加 5 秒{lang:kuvaweapon.type.puncture}。目标护甲越高，伤害越高。冷却 3 秒"
           ]
         },
         {
@@ -1491,9 +1517,10 @@
         {
           "type": "list",
           "items": [
-            "31% 概率本次伤害 ×2.6",
-            "打玩家时伤害再 ×2",
-            "伤害只有 <w>30%</w> 当场生效，其余 70% 再 ×(1+L)，变成 5 秒的持续伤害"
+            "攻击赤毒生物时，伤害提高 <g>50%</g>",
+            "命中带有抗性提升的怪物时，驱散抗性提升，本次伤害额外提高 50%",
+            "两项加成可叠加，同时触发时伤害翻倍",
+            "命中{lang:entity.kuvalich.kuva_master}时，清除其全部[[enemies/lich_resistance|适应性抗性]]层数"
           ]
         },
         {
@@ -1503,10 +1530,11 @@
         {
           "type": "list",
           "items": [
-            "手持时每击杀一个生物 +1 层充能，最多 10 层，持续 20×(1+L) 秒，再击杀会刷新时间，击杀本身不要求满蓄力",
-            "充能只强化原版的<em>跳劈暴击</em>，暴击倍率 ×(1 + 层数×5%×(1+L))，基准等级下叠满 10 层时由 1.5 提高到 2.25",
-            "它和面板上的暴击几率是两套机制，平地攻击吃不到充能",
-            "能破盾"
+            "主手持有时击杀敌人获得 1 层充能，最多 <t>5 层</t>。充能不随时间消失，死亡、下线或切换维度时清空。放电、右键蓄力攻击和下坠重击造成的击杀不计入",
+            "下落重砸或潜行攻击消耗全部充能，每层使主击伤害提高 25%",
+            "放电波及主目标周围至多 5 名敌人。1 层时半径 3 格，附伤为主击基础伤害的 40%。每多 1 层，半径增加 0.5 格，附伤比例增加 10 个百分点",
+            "主目标和受电击的敌人麻痹 1 秒。可破盾",
+            "主手按住右键 0.8 秒后松开，向前放电。命中后消耗储能，层数越高，伤害和范围越大，麻痹越久。冷却 3.2 秒"
           ]
         },
         {
@@ -1516,9 +1544,9 @@
         {
           "type": "list",
           "items": [
-            "每次命中给目标叠一层减益，最多 8 层，持续 10×(1+L) 秒，每次命中刷新",
-            "每层让目标的攻击力、攻击速度、护甲、护甲韧性、移动速度各 <g>−7.5%</g>，8 层合计 −60%",
-            "本次伤害 ×1.25×(1+L/2)，命中时先挂减益再结算，所以第一下就能吃到"
+            "首次命中使目标<hl>玻璃化</hl> 7 秒，攻击力、攻速、护甲、护甲韧性和移速均降低 30%",
+            "再次命中玻璃化目标时，击碎玻璃并解除削弱，本次伤害提高 <g>75%</g>",
+            "碎片波及目标周围 3 格内至多 4 名敌人，各造成主击基础伤害的 50%。下落重砸击碎时，范围扩大到 5 格"
           ]
         },
         {
@@ -1528,10 +1556,10 @@
         {
           "type": "list",
           "items": [
-            "蓄力 ≥75% 的攻击会溅射目标周围约 4×(1+L/6) 格内的其他生物",
-            "每只受到的伤害是你的攻击力 ×66%×蓄力进度，攻击力算上锋利等附魔加成",
-            "溅射算作你的近战攻击，照常经过武器面板结算，模组、暴击和元素都会生效",
-            "<b>溅射不分敌我</b>，宠物和村民站在旁边也会挨打，允许 PvP 时其他玩家同样会被波及"
+            "横扫前方 4 格内的半圆区域，最多命中 5 名额外敌人",
+            "每名额外敌人受到主击基础伤害的 65%",
+            "每多命中 1 名敌人，主击伤害提高 10%，最多提高 <g>50%</g>",
+            "横扫附伤不再单独触发暴击和元素效果"
           ]
         },
         {
@@ -1541,10 +1569,11 @@
         {
           "type": "list",
           "items": [
-            "命中后 2.5 秒内持续给<em>你自己和 15 格内的其他玩家</em>回血，每人总量 = 本次伤害 ×5%×(1+2L)",
-            "<w>等级很低、L 降到 −0.5 及以下时</w>，1+2L ≤ 0，一点血也不回",
-            "手持时，摔落、着火、岩浆、溺水、窒息、中毒和凋零效果等<t>没有来源的伤害</t>减少 50%×(1+L/2)",
-            "能破盾"
+            "命中时立即恢复有效伤害的 <g>10%</g>，超出目标剩余生命的伤害不计入治疗",
+            "同时治疗 8 格内至多 5 名受伤的队友、自身驯养的动物或友方玄骸。每名受疗者的单次恢复量不超过其最大生命的 20%",
+            "主手持有时，摔落、着火、溺水等无来源伤害降低 50%。虚空伤害不受影响",
+            "可破盾",
+            "主手按住右键 1 秒后松开，重击前方 4 格。按敌人实际损失生命总量的 15% 治疗自身和附近友方，每人至多恢复最大生命的 20%。冷却 4 秒"
           ]
         },
         {
@@ -1554,10 +1583,10 @@
         {
           "type": "list",
           "items": [
-            "对护甲值为 0 的目标伤害 ×1.25×(1+L)",
-            "手持时方块交互距离和攻击距离各 +1×(1+L/2) 格",
-            "攻速和移速随等级完全缩放，其它重型武器只吃一半",
-            "能破盾"
+            "超过 2 格时，距离每增加 1 格，伤害提高 25%，最多提高 <g>75%</g>",
+            "主手持有时，方块交互距离与攻击距离各增加 <t>1×(1+L/2)</t> 格",
+            "攻速和移速的等级系数均按 L 计算",
+            "可破盾"
           ]
         },
         {
@@ -1567,54 +1596,48 @@
         {
           "type": "list",
           "items": [
-            "{item:kuvalich:paracesis}的持续伤害 0.25 秒后开始，每 tick 扣一次，直接扣生命值",
-            "{item:kuvalich:arca_titron}所说的跳劈暴击，要在下落途中、蓄力超过 90% 且没有疾跑时出手",
-            "{item:kuvalich:vitrica}只在目标身上还没有这个减益时，本次伤害才是 ×0.75"
+            "主击基础伤害按护甲与伤害吸收结算后、武器专属加成前的数值计算",
+            "范围附伤仍受次要目标的护甲与受击无敌时间影响",
+            {
+              "if": "cfg:kuva_lich.splashMaxTargets>0",
+              "text": "武器附伤与溅射共用上限，同一时刻最多波及 {cfg:kuva_lich.splashMaxTargets} 名额外敌人"
+            }
           ]
         }
       ],
       "_src": [
-        "utils/WeaponEventUtil.java:48-94 — checkWeaponAttack 默认要求玩家 getAttackStrengthScale ≥ 1.0（满蓄力），可传入更低阈值；getActiveWeapon 取 getUsedItemHand 那只手（平时是主手）",
-        "utils/KuvaWeaponUtil.java:219-233 — getMagnification(stack, n) = n×(1+L)，getMagnification(stack, n, m) = n×(1+L/m)，L=(等级−benchmarkLevel)/100×attributeMultiplier",
-        "item/weapon/KuvaShildeg.java:44-51 — 满蓄力；hurter.getArmorValue()>0 不加成，否则伤害 × getMagnification(weapon, 1.25)",
-        "item/weapon/Paracesis.java:48-57 — 满蓄力；目标是玩家 ×2；percentageChance(31) 时 ×2.6",
-        "item/weapon/Paracesis.java:69-94 — LivingDamage：当场只留 30%；dot = 总伤×0.7/100×(1+L)，SynchronizationTask(5,1) 延迟 5 tick、每 tick 一次、共 100 次，LivingEntityUtil.damageHealthDirectly 直接扣血",
-        "item/weapon/ArcaTitron.java:31-34,46-67 — LivingDeath（getActiveWeapon，无蓄力要求）每次 +1 层，amplifier 上限 9（10 层），持续 (int)getMagnification(weapon,400) tick",
-        "item/weapon/ArcaTitron.java:70-89 — CriticalHitEvent：bonus = getMagnification(weapon, 原倍率×层数×0.05)；Forge 仅在原版下落暴击时应用该倍率（PlayerUtil.java:50-70 同一判定）",
-        "原版 Player.attack — 下落暴击要求蓄力 f2>0.9、fallDistance>0、不在地面/梯子/水中、无失明、不骑乘、不疾跑",
-        "item/weapon/Vitrica.java:29-30,42-66 — LivingAttack 叠层，amplifier 上限 7（8 层），持续 getMagnification(weapon,200) tick",
-        "dynamicattribute/DynamicAttributes.java:256-261 + DynamicAttribute.java:183-188 — 每层 −0.075 × (amplifier+1)：攻击力/攻速/护甲/韧性/移速，MULTIPLY_TOTAL",
-        "item/weapon/Vitrica.java:68-86 — LivingDamage：有 VITRICA ×1.25，否则 ×0.75，再 getMagnification(…,2)；LivingAttack 先于 LivingDamage 触发",
-        "item/weapon/GramPrime.java:49-66 — 蓄力阈值 0.75；范围 getMagnification(weapon,4,6)，排除主目标与自己；伤害 PlayerUtil.getAttackDamage×0.66×蓄力进度，无敌我过滤",
-        "utils/PlayerUtil.java:29-73 — getAttackDamage = 攻击力属性（满足下落暴击条件时 ×1.5）+ 附魔伤害加成",
-        "module/weapon/WeaponCombatHandler.java:568-581 — 直接来源是持开光武器的攻击者即按近战走 processDamage（溅射用 playerAttack(attacker)，直接来源就是玩家）",
-        "原版 ServerPlayer.canHarmPlayer — 来源是玩家时 PvP 关闭则不受伤",
-        "item/weapon/SanctiMagistar.java:41-74 — 治疗量 getMagnification(weapon, 伤害×0.05, 0.5)/50，延迟 5 tick 后每 tick 一次共 50 次，每个对象各回一份；范围 15、同类实体（玩家→玩家）且排除被打目标，包括自己",
-        "KuvaWeaponUtil.getMagnification(n,0.5) = n×(1+2L)；L≤−0.5 时 ≤0，LivingEntity.heal 对 ≤0 的量直接 return（Forge onLivingHeal 后判断）",
-        "item/weapon/SanctiMagistar.java:75-81 — 伤害来源不是生物且无直接实体：减去 getMagnification(weapon, 伤害×0.5, 2)；原版中毒 magic()、凋零 wither() 均无实体来源",
-        "item/weapon/PrismaVeritux.java:57-68 — 满蓄力，无护甲目标 × getMagnification(weapon,1.25)",
-        "item/weapon/PrismaVeritux.java:75-113 — BLOCK_REACH 与 ENTITY_REACH 各 +getMagnification(stack,1,2)",
-        "item/weapon/PrismaVeritux.java:127-136 — 攻速、移速用 getMagnification(…) 不带除数；其余重型武器攻速/移速带 ,2（KuvaShildeg.java:68-76 等）",
-        "canDisableShield：KuvaShildeg.java:55-58、ArcaTitron.java:91-94、SanctiMagistar.java:84-87、PrismaVeritux.java:115-118"
+        "module/weapon/WeaponCombatHandler.java onAttackEntity / onWeaponHit 记录原版挥击的主手、主目标和攻击冷却。LivingDamageEvent.Pre 护甲与吸收后只判定一次正伤害主击。",
+        "item/weapon/WeaponTrait.java ready / onHit 规定主击冷却阈值 0.9，DestrezaPrime 为 0.66。友方不触发。",
+        "item/weapon/MeleeHit.java nearby / around / ahead 限制次要目标数量、视线与敌我关系。module/weapon/WeaponCombatHandler.java secondaryHit 共享 splashMaxTargets 名额，不重复叠加武器面板与元素。",
+        "item/weapon/KuvaShildeg.java strike 挂 PUNCTURE 80 tick，护甲每点 +0.02，上限 0.5，下落另加 0.4，3.5 格内至多 5 个附伤 0.5。dynamicattribute/DynamicAttributes.java PUNCTURE_BASE_REDUCTION = 0.4。",
+        "item/weapon/Paracesis.java strike 判断 AbstractKuva 与 Enemy 移除抗性提升，两项各加 0.5；目标是 KuvaMasterEntity 时调 resetAdaptation 清空全部适应层数。",
+        "item/weapon/ArcaTitron.java onLivingDeath / chargesOnKill 主手持锤的击杀充能，附伤（isApplyingSplash，含放电、右键重击、下坠重击）和本刻放电主目标除外；时长 Integer.MAX_VALUE，最多 5 层，dynamicattribute/DynamicAttributeManager.java 死亡和离开世界时 clearAll。strike 下落或潜行时全耗，增伤 0.25n，范围 2.5+0.5n，至多 5 个附伤 0.3+0.1n，麻痹 20 tick。",
+        "item/weapon/Vitrica.java strike 首击 VITRICA 140 tick、等级 3。dynamicattribute/DynamicAttributes.java VITRICA 五项各 −0.075×4。再击移除并增伤 75%，3 格（下落时 5 格）至多 4 个附伤 0.5。",
+        "item/weapon/GramPrime.java strike 前方 4 格，至多 5 人，每次附伤 0.65，主击每个命中数增伤 0.1。",
+        "item/weapon/SanctiMagistar.java strike 治疗 min(目标剩余生命, 主击伤害)×0.1，上限为受疗者最大生命×0.2，半径 8 格，最多 5 名额外友方。onLivingDamage 主手无来源减伤 50%，排除虚空与 genericKill。",
+        "item/weapon/PrismaVeritux.java strike 超出两格的距离每格额外 +25%，上限 75%。getAttributeModifiers 主手方块和实体交互距离各加 1×(1+L/2)，getAttackSpeedAmount / getMovementSpeedAmount 均用完整等级系数。",
+        "item/weapon/KuvaShildeg.java、ArcaTitron.java、SanctiMagistar.java、PrismaVeritux.java canDisableShield。Fabric 对照 mixin/logic/combat/PlayerShieldMixin.java。",
+        "utils/KuvaWeaponUtil.java getMagnification 定义等级系数。"
       ]
     },
     {
       "id": "light_weapons",
       "title": "轻型武器详解",
       "icon": "kuvalich:pennant",
-      "summary": "6 把轻型武器的被动与具体数值",
+      "summary": "7 把轻型武器的被动与具体数值",
       "items": [
         "kuvalich:pennant",
         "kuvalich:guandao_prime",
         "kuvalich:reaper_prime",
         "kuvalich:destreza_prime",
         "kuvalich:machete",
-        "kuvalich:caustacyst"
+        "kuvalich:caustacyst",
+        "kuvalich:kuva_ghoulsaw"
       ],
       "blocks": [
         {
           "type": "p",
-          "text": "6 把轻型武器的被动同样用 L、×(1+L) 这些记号，含义见[[weapons/heavy_weapons]]。除非特别说明，被动都要<em>满蓄力攻击</em>才会触发，等攻击冷却条走满再出手。"
+          "text": "主手近战命中并造成伤害时触发命中特效。除另有说明外，攻击冷却条须恢复至 <t>90%</t>。范围伤害与等级系数 L 的说明见[[weapons/heavy_weapons]]。"
         },
         {
           "type": "h",
@@ -1623,12 +1646,9 @@
         {
           "type": "list",
           "items": [
-            "32% 概率本次伤害 ×2.4",
-            "<hl>右键蓄力技</hl>：按住右键至少 1 秒再松开，朝视线方向冲刺，移速越快冲得越远",
-            "松手的同时，以你为中心 12×(1+L/4) 格内的所有生物立刻受到一次魔法伤害，无视护甲，基数是目标<em>当前生命的 20%</em>",
-            "这一下算作你的攻击，照常经过武器面板结算，也能触发上面的 32% 重击，所以实际伤害通常不止 20%",
-            "被打中的目标随后 5 秒内按<em>已损失生命</em>持续掉血，越往后越重",
-            "冷却 10 秒，<b>不分敌我</b>，只排除你自己，其他玩家只在允许 PvP 时受伤"
+            "回旋击杀敌人时获得<g>急迫 V</g>，攻击速度提高 50%。持续 2 秒，每击杀 1 名敌人再延长 4 秒",
+            "主手持有时，按住右键 1 秒后松开，原地<hl>回旋一周</hl>。冷却 6 秒，并重置普通攻击冷却",
+            "攻击周围 4 格内至多 8 名未被遮挡的敌人。每次命中必定触发{lang:kuvaweapon.type.slash}"
           ]
         },
         {
@@ -1638,9 +1658,9 @@
         {
           "type": "list",
           "items": [
-            "命中后你的攻击速度 +11%，持续期间再命中变为 +16%，持续 5×(1+L) 秒",
-            "同时给目标挂上持续伤害，5 秒内分 20 跳直接扣血，总量 =（本次伤害 + 目标最大生命 2.5%）×(1+L)",
-            "攻击力只吃一半等级加成 (1+L/2)，攻速和移速吃满 (1+L)"
+            "每次命中使攻速提高 8%，最多提高 <g>40%</g>。持续 5 秒，再次命中刷新时间",
+            "命中额外造成目标最大生命 2% 的伤害，附加值最多为主击基础伤害的 50%",
+            "攻击力的等级倍率为 ×(1+L/2)，攻速和移速为 ×(1+L)"
           ]
         },
         {
@@ -1650,10 +1670,8 @@
         {
           "type": "list",
           "items": [
-            "命中时回血，回复量是本次伤害 ×10%×(1+L)",
-            "这里的伤害是武器面板和模组加成<em>之前</em>的数值，模组堆得再高，回血也不会跟着涨",
-            "<hl>右键冲刺</hl>：按住右键至少 0.25 秒再松开，朝视线方向冲刺，按得越久力度越大，从 0.5 倍增加到按满 1 秒时的 1.5 倍",
-            "冲刺距离还随你的移速和 (1+L/3) 变化，冷却 1.5~4.5 秒，力度越大冷却越久，冲刺本身不造成伤害"
+            "命中恢复有效伤害的 10%。目标生命不高于一半时，恢复比例提高至 <g>20%</g>",
+            "超出目标剩余生命的伤害不计入治疗。单次最多恢复自身最大生命的 15%"
           ]
         },
         {
@@ -1663,9 +1681,10 @@
         {
           "type": "list",
           "items": [
-            "蓄力 ≥66% 的每次攻击都会先追加一击，不看概率",
-            "追加的一击 = 你的攻击力 ×33.3%×蓄力进度，攻击力算上锋利等附魔加成，同样照常经过武器面板结算",
-            "攻速和移速随等级完全缩放"
+            "攻击冷却条恢复至 <t>66%</t> 即可触发增伤",
+            "从目标背后命中时，伤害提高 <g>75%</g>。从其他方向命中时提高 25%",
+            "攻速和移速的等级倍率均为 ×(1+L)",
+            "主手按住右键 0.5 秒后松开，直刺前方 5 格内至多 3 名敌人。首名目标受到攻击力 220% 的伤害，其余为 135%。冷却 1.6 秒"
           ]
         },
         {
@@ -1675,9 +1694,10 @@
         {
           "type": "list",
           "items": [
-            "手持时击杀<t>动物或怪物</t>，每一组掉落物的数量随机 ×1、×2 或 ×3，不要求蓄力",
-            "盔甲，以及剑、镐、斧、锹、锄不翻倍",
-            "{lang:entity.kuvalich.kuva_slave}和{lang:entity.kuvalich.kuva_master}的赤毒、裂罅碎块、模组等专属掉落是另外生成的，不会翻倍"
+            "攻击生命不高于一半的目标时，伤害提高 <g>50%</g>",
+            "手持时击杀动物或怪物，每组掉落物的数量随机变为 1~3 倍。掉落加成无攻击冷却要求",
+            "盔甲、剑、镐、斧、锹、锄，以及{lang:entity.kuvalich.kuva_slave}和{lang:entity.kuvalich.kuva_master}的专属掉落不参与倍率计算",
+            "目标生前携带或捡起的物品不参与倍率计算。翻倍后每组数量不超过堆叠上限"
           ]
         },
         {
@@ -1687,10 +1707,21 @@
         {
           "type": "list",
           "items": [
-            "自带元素是{lang:kuvaweapon.type.poison}时，命中会直接给目标挂满 10 层{lang:kuvaweapon.type.virus}，使其最大生命 <g>−50%</g>，持续 7.5×(1+L) 秒，伤害不变",
-            "自带其它元素时，本次伤害 <b>×0.75×(1+L)</b>，只给 1 层病毒",
-            "攻速和移速随等级完全缩放",
-            "要换成毒素，把一把毒素元素的赤毒武器放在融合的中格，见[[weapons/requiem_evolve]]，病毒的效果见[[combat/element_status]]"
+            "命中施加 5 秒{lang:kuvaweapon.type.corrosion}，目标护甲降低 44%。自带元素为{lang:kuvaweapon.type.poison}时，护甲降低 62%",
+            "主手持有时，按住右键 1 秒后松开，向前挥出一道宽 3 格的<hl>腐蚀波</hl>，至多穿过 12 格内 8 名未被遮挡的敌人。冷却 5 秒，并重置普通攻击冷却",
+            "腐蚀波对首名敌人造成攻击力 180% 的伤害，每穿过一名敌人伤害降低 20%，受伤的敌人同样受到腐蚀",
+            "腐蚀波停下的位置留下半径 2.5 格的腐蚀池，持续 5 秒。池中的敌人持续受到腐蚀并失明，首领以外的怪物会丢失攻击目标",
+            "更换自带元素见[[weapons/requiem_evolve]]，腐蚀效果见[[combat/element_status]]"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:kuva_ghoulsaw}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "攻击冷却恢复至 90% 时，命中敌人必定触发切割。"
           ]
         },
         {
@@ -1700,38 +1731,24 @@
         {
           "type": "list",
           "items": [
-            "{item:kuvalich:pennant}的后续掉血每 0.25 秒一跳，每跳约为已损失生命的 0.46%，逐跳增加到 2.1%，再乘 (1+L)",
-            "{item:kuvalich:destreza_prime}追加一击后，会缩短目标的受击无敌时间，这次正常攻击照样打得进去",
+            "{item:kuvalich:pennant}回旋造成攻击力 150% 的伤害，另加目标已损失生命的 20%，额外伤害上限为攻击力的 100%。重复切割会刷新持续时间",
+            "{item:kuvalich:destreza_prime}的背刺以目标朝向为准，站在目标背后即可触发",
             "{item:kuvalich:machete}对史莱姆、岩浆怪、恶魂、幻翼、潜影贝、鱿鱼、村民、铁傀儡<b>不翻倍</b>，它们在游戏里既不算动物也不算怪物",
             "{item:kuvalich:machete}对凋灵、末影龙这类不能穿越维度的 Boss 同样不生效"
           ]
         }
       ],
       "_src": [
-        "item/weapon/Pennant.java:51-62 — 满蓄力，percentageChance(32) 时 ×2.4",
-        "item/weapon/Pennant.java:64-79 — 右键 startUsingItem，弓的动作，使用时长 72000",
-        "item/weapon/Pennant.java:86-88 — chargeTime = 已用 tick×2 ≥ 40，即按住 ≥20 tick（1 秒）",
-        "item/weapon/Pennant.java:89-95 — push 视线水平方向 × 移速属性 × 42.5",
-        "item/weapon/Pennant.java:97-107 — 范围 getMagnification(stack,12,4)，只排除玩家自己；indirectMagic(player,player) 伤害 = 当前生命×0.2",
-        "module/weapon/WeaponCombatHandler.java:568-581,778-781 — 直接来源是玩家 → 按近战 processDamage，物理 = 原伤害×面板倍率×暴击×克制，另加元素部分；Pennant.java:51-62 的 32%×2.4 同样对这次 hurt 生效（松手时攻击冷却通常已满）",
-        "原版 ServerPlayer.canHarmPlayer — PvP 关闭时玩家不受来自玩家的伤害",
-        "item/weapon/Pennant.java:109-142 — SynchronizationTask(5,5) 共 20 跳；每跳 (最大−当前)×0.25/20×(1+L)×(0.3+0.07×跳数)，直接扣血",
-        "item/weapon/Pennant.java:146-147 — 冷却 200 tick",
-        "item/weapon/GuandaoPrime.java:51-65 — 满蓄力；攻击者已有 GUANDAO_PRIME 则 amplifier 15，否则 10；持续 getMagnification(weapon,100) tick",
-        "dynamicattribute/DynamicAttributes.java:263-264 + DynamicAttribute.java:183-188 — 攻速 +0.01×(amplifier+1)：10→11%，15→16%",
-        "item/weapon/GuandaoPrime.java:67-99 — dot = (伤害 + 最大生命×0.025)/20×(1+L)，SynchronizationTask(5,5) 共 20 跳，直接扣血",
-        "item/weapon/GuandaoPrime.java:103-119 — 攻击力 getMagnification(…,2)，攻速、移速不带除数",
-        "item/weapon/ReaperPrime.java:46-58 — 满蓄力，heal(getMagnification(weapon, 伤害×0.1))；监听器是默认 NORMAL 优先级，早于 WeaponCombatHandler.onLivingHurt（LOWEST，:543）的面板结算，读到的是面板加成前的伤害",
-        "item/weapon/ReaperPrime.java:77-107 — chargeTime≥10（≥5 tick），力度 clamp((chargeTime−10)/20, 0.5, 1.5)；速度 getMagnification(stack, 移速, 3)×21.25×力度；冷却 (int)(60×力度) tick；无伤害代码",
-        "item/weapon/DestrezaPrime.java:47-57 — 蓄力阈值 0.66；额外伤害 = PlayerUtil.getAttackDamage（攻击力属性 + 附魔加成，PlayerUtil.java:29-73）×0.333×蓄力进度；命中后 invulnerableTime = invulnerableDuration/2（=10，原版 hurt 只在 >10 时才按差值结算）",
-        "module/weapon/WeaponCombatHandler.java:568-581 — 追加一击 playerAttack(attacker)，直接来源是玩家 → 走 processDamage",
-        "item/weapon/DestrezaPrime.java:66-76 — 攻速、移速 getMagnification 不带除数",
-        "item/weapon/Machete.java:42-63 — LivingDrops；击杀者是玩家、手持 Machete（无蓄力要求）；目标是 Animal 或 Monster 且 canChangeDimensions()；每组 ×getInt(1,3)，排除 ArmorItem/SwordItem/TieredItem（TieredItem = 剑与镐斧锹锄；弓、弩、三叉戟不是）",
-        "原版类层级：Slime extends Mob、Ghast/Phantom extends FlyingMob、Shulker/IronGolem extends AbstractGolem、Squid extends WaterAnimal、Villager 是 AgeableMob —— 都不是 Animal/Monster；Hoglin extends Animal 算在内；WitherBoss/EnderDragon 覆写 canChangeDimensions=false",
-        "entity/KuvaSlaveEntity.java:230-235,342-349 / entity/KuvaMasterEntity.java:1068-1076,1257-1264 — 专属掉落用 addFreshEntity 直接生成，不进 LivingDropsEvent（奴仆被处决、玄骸三刀全对时同样走这条）",
-        "item/weapon/Caustacyst.java:46-70 — 满蓄力；元素 poison → VIRUS amplifier 9，持续 getMagnification(weapon,150) tick，伤害不改；否则伤害 = getMagnification(weapon, 伤害×0.75) 并上 VIRUS amplifier 0",
-        "dynamicattribute/DynamicAttributes.java:272-283 — VIRUS amplifier ≥9 时最大生命 −50%",
-        "item/weapon/Caustacyst.java:80-90 — 攻速、移速 getMagnification 不带除数"
+        "module/weapon/WeaponCombatHandler.java onAttackEntity / onWeaponHit 记录原版挥击的主手、主目标和攻击冷却。LivingDamageEvent.Pre 护甲与吸收后只判定一次正伤害主击。",
+        "item/weapon/WeaponTrait.java ready / onHit 规定主击冷却阈值 0.9，DestrezaPrime 为 0.66。友方不触发。",
+        "item/weapon/MeleeHit.java nearby / around / ahead 限制次要目标数量、视线与敌我关系。module/weapon/WeaponCombatHandler.java secondaryHit 共享 splashMaxTargets 名额，不重复叠加武器面板与元素。",
+        "item/weapon/Pennant.java、ChargedKuvaWeapon.java。主手蓄力 20 刻，原地回旋 4 格，至多 8 名可见敌人。切割走 WeaponElementSystem.applySlash。回旋击杀 k 名给急迫 V，时长 MeleeRules.pennantHasteTicks = 40 + 80k tick；普通挥击击杀不给。",
+        "item/weapon/GuandaoPrime.java strike 攻速每次 +8%，最高 40%，持续 100 tick，伤害附加 min(生命上限×0.02, 主击伤害×0.5)。dynamicattribute/DynamicAttributes.java GUANDAO_PRIME 每级 +0.01。",
+        "item/weapon/ReaperPrime.java strike 按有效伤害 10% 或 20% 治疗，单次上限自身生命 15%。",
+        "item/weapon/DestrezaPrime.java strike 目标水平朝向与目标到攻击者的向量点积为负即背刺 +75%，其余 +25%。heavy 蓄力 WINDUP 10 刻、冷却 32 刻。",
+        "item/weapon/Machete.java strike 半血及以下 +50%。onLivingDrops 持有时击杀可跨维度的 Animal 或 Monster，排除 ArmorItem、TieredItem、SwordItem，每堆独立乘随机整数 1 至 3，MeleeRules.macheteCount 不超过堆叠上限。onLivingDeath 用 saveWithoutId 收集目标身上所有物品，onLivingDrops 跳过与之同物品同标签的掉落。entity/KuvaSlaveEntity.java 与 KuvaMasterEntity.java 专属额外奖励另行发放。",
+        "item/weapon/Caustacyst.java strike 只腐蚀主目标，CORROSION 100 tick、默认等级 3，毒素等级 6。heavy 蓄力 20 刻、冷却 100 刻，前方 12 格、半宽 1.5 格内至多 8 名可见敌人，倍率 1.8×0.8^n。pool 半径 2.5 格、100 刻，每 10 刻给池内敌人 60 刻腐蚀和失明（失明不超过池子剩余刻数）并清掉仇恨，KuvaMasterEntity 和不能跨维度的生物不清。dynamicattribute/DynamicAttributes.java CORROSION 减甲 = 0.26+等级×0.06。",
+        "item/weapon/*.java getAttackDamageAmount / getAttackSpeedAmount / getMovementSpeedAmount，等级系数见 utils/KuvaWeaponUtil.java getMagnification。"
       ]
     }
   ]

@@ -343,12 +343,12 @@
           "rows": [
             [
               "赤毒武器",
-              "解密成功时掉落的专属武器，共 13 种，自带一种元素，拿到手就能装模组",
+              "击溃玄骸可获得带有元素与等级的专属武器。",
               "[[weapons/kuva_weapons|详情]]"
             ],
             [
               "武器等级",
-              "赤毒武器的强度，决定攻击、攻速和被动",
+              "赤毒武器的等级会影响攻击力和攻速",
               "[[weapons/weapon_level|详情]]"
             ],
             [
@@ -560,7 +560,7 @@
         "nemesis/LichDirector.java:192-223,455-490 — 怒气：处决奴仆、进度、揭示、在线时间上涨，满了来找主人",
         "client/KuvaKeyMappings.java:35-36 — 档案键默认 K；client/lich/LichArchiveScreen.java — 名字、等级、怒气、处决记录（:896-900）",
         "init/KuvaLichItems.java:86-175 — 13 把赤毒武器；utils/KuvaWeaponUtil.java:22-32 — 自带元素 7 选 1；base/item/AbstractKuvaWeapon.java:173-188 — 天生开光",
-        "utils/KuvaWeaponUtil.java:219-233 — 武器等级影响攻击、攻速、被动倍率",
+        "utils/KuvaWeaponUtil.java:219-233 — 武器等级影响攻击与攻速",
         "world/inventory/RequiemWeaponTableMenu.java:326-410 — 模组装卸无消耗；item/module/weapon/WeaponCommonModule.java:621-641 — 未揭示模组主手右键揭示",
         "utils/KuvaPalette.java:96-102 — 五档品质；entity/KuvaMasterEntity.java computeAndApplySuccess — Prime / 裂罅只在解密成功时掉；item/module/weapon/WeaponPrimeModule.java:98-99 — Prime 版与普通版同 type",
         "item/module/weapon/WeaponRivenModule.java:285-315 + world/inventory/RequiemEvolveMenu.java:205-210 — 裂罅随机词条、赤毒循环",
@@ -1244,7 +1244,7 @@
           "rows": [
             [
               "赤毒武器",
-              "1 把，就是玄骸手里那一把（13 种之一），等级、元素在幼体倒地时就亮出来了"
+              "击溃玄骸可获得带有元素与等级的专属武器。"
             ],
             [
               "{item:kuvalich:lich_reliquary}",
@@ -1321,7 +1321,7 @@
           "rows": [
             [
               "武器等级",
-              "物品名下方那行末尾的数字，决定攻击、攻速和被动的强弱"
+              "物品名下方一行末尾的数字，影响攻击力和攻速"
             ],
             [
               "自带元素",
@@ -1423,7 +1423,7 @@
         "entity/KuvaMasterEntity.java:1064-1076 SuccessResult.deliver — 除幸存卡外奖励都 spawnItem 在死亡点（怜悯之击开着时，坐标在定案那一刻记下，就是它倒地的位置；处决只推迟掉落的时刻）",
         "item/module/weapon/WeaponCommonModule.java:62-67,621-641 — 掉落的是未揭示模组，主手右键揭示，新模组掉在脚下",
         "event/ConfiscationHandler.java:53 — 没有玄骸（!hasLich）就不没收；成功后 endLichRound 清空玄骸，下一只诞生以前捡东西不会被没收（段落 if 同没收开关）",
-        "utils/KuvaWeaponUtil.java:137-148,189-233 — 等级显示在 tooltip「类型 元素 等级」行，影响攻击 / 攻速 / 被动",
+        "utils/KuvaWeaponUtil.java:137-148,189-233 — 等级显示在 tooltip「类型 元素 等级」行，影响攻击 / 攻速",
         "utils/KuvaWeaponUtil.java:22-32 + module/weapon/WeaponElementSystem.java:81-87 — 元素 7 选 1；自带元素伤害 = 等级 / 100",
         "base/item/AbstractKuvaWeapon.java:173-188 — 天生开光；client/tooltip/TooltipView.java:56-67 — SHIFT / CTRL / ALT 视图",
         "capability/RequiemCard.java:90-98 构造函数 — 武器等级区间初值 baseMinimumLevel ~ max(baseMinimumLevel, baseMaximumLevel)；entity/KuvaMasterEntity.java:1019-1023 — 第一把按这个区间 KuvaWeaponUtil.getItem(min,max)；:1139 upgradeWeaponLevelCap — 每次成功提高区间（晚于生成武器）",

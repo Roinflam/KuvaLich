@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_ayanga.name",
+  "type": "kuva_mg",
+  "display": "kuvalich:kuva_ayanga_display",
+  "data": "kuvalich:kuva_ayanga_data",
+  "tooltip": "kuvalich.gun.kuva_ayanga.desc"
+}

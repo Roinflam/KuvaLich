@@ -1,0 +1,241 @@
+{
+  "zarr.cannon": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:zarr/cannon/1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kuvalich_audio:zarr/cannon/2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kuvalich_audio:zarr/cannon/3",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.zarr.cannon"
+  },
+  "zarr.barrage": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:zarr/barrage/1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kuvalich_audio:zarr/barrage/2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kuvalich_audio:zarr/barrage/3",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.zarr.barrage"
+  },
+  "zarr.impact": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:zarr/impact/1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kuvalich_audio:zarr/impact/2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kuvalich_audio:zarr/impact/3",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.zarr.impact"
+  },
+  "zarr.cluster": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:zarr/cluster/1",
+        "attenuation_distance": 46
+      },
+      {
+        "name": "kuvalich_audio:zarr/cluster/2",
+        "attenuation_distance": 46
+      },
+      {
+        "name": "kuvalich_audio:zarr/cluster/3",
+        "attenuation_distance": 46
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.zarr.cluster"
+  },
+  "zarr.scatter": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:zarr/scatter/1",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kuvalich_audio:zarr/scatter/2",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kuvalich_audio:zarr/scatter/3",
+        "attenuation_distance": 36
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.zarr.scatter"
+  },
+  "zarr.insert": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:zarr/insert/1",
+        "attenuation_distance": 15
+      },
+      {
+        "name": "kuvalich_audio:zarr/insert/2",
+        "attenuation_distance": 15
+      },
+      {
+        "name": "kuvalich_audio:zarr/insert/3",
+        "attenuation_distance": 15
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.zarr.insert"
+  },
+  "nukor.start": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:nukor/start/1",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.nukor.start"
+  },
+  "nukor.beam": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:nukor/beam/1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "nukor.stop": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:nukor/stop/1",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.nukor.stop"
+  },
+  "nukor.arc": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:nukor/arc/1",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.nukor.arc"
+  },
+  "blast.bow": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:blast/bow/1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kuvalich_audio:blast/bow/2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kuvalich_audio:blast/bow/3",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.zarr.impact"
+  },
+  "blast.shard": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:blast/shard/1",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kuvalich_audio:blast/shard/2",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kuvalich_audio:blast/shard/3",
+        "attenuation_distance": 36
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.zarr.cluster"
+  },
+  "blast.rocket": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:blast/rocket/1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kuvalich_audio:blast/rocket/2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kuvalich_audio:blast/rocket/3",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.zarr.impact"
+  },
+  "blast.grenade": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:blast/grenade/1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kuvalich_audio:blast/grenade/2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kuvalich_audio:blast/grenade/3",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.zarr.impact"
+  },
+  "blast.slug": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:blast/slug/1",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kuvalich_audio:blast/slug/2",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kuvalich_audio:blast/slug/3",
+        "attenuation_distance": 36
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.zarr.impact"
+  },
+  "blast.flak": {
+    "sounds": [
+      {
+        "name": "kuvalich_audio:blast/flak/1",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kuvalich_audio:blast/flak/2",
+        "attenuation_distance": 36
+      },
+      {
+        "name": "kuvalich_audio:blast/flak/3",
+        "attenuation_distance": 36
+      }
+    ],
+    "subtitle": "subtitles.kuvalich_audio.zarr.impact"
+  }
+}

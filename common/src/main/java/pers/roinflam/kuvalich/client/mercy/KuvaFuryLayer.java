@@ -13,6 +13,7 @@ import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.renderer.AbstractKuvaRenderer;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
+import pers.roinflam.kuvalich.nemesis.KuvaAppearance;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -22,7 +23,7 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 /**
  * 战斗增幅的渲染层：交战越久，玄骸身上原本那几道赤毒红纹路越亮
  *
- * <p>遮罩 {@code kuva_master_furymask.png}（tools/fx/make_furymask.py 从本体贴图按画纹路用的四种赤毒色原样挑出像素生成）整只自发光再画一遍。
+ * <p>用与本体共用 UV 的遮罩 {@code kuva_master_furymask.png} 再画一遍自发光纹路。
  * 亮度按怒意档位：1 档 0.12、2 档 0.45、3 档 0.75（按 1.2 Hz 在 ±15% 之间呼吸）、4 档 0.9（1.6 Hz、±25%，冲过 1 的部分封顶），
  * 档位变了 1 s 内过渡过去，
  * 值由 {@link KuvaStateFx#furyLayerLevel} 给（倒地、死了、关掉状态特效时是 0）。特效强度「最少」时整层不画。</p>
@@ -36,8 +37,6 @@ public class KuvaFuryLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
     public static final ResourceLocation FURY_MASK = KuvaIds.of(Reference.MOD_ID,
             "textures/entity/kuva_master_furymask.png");
 
-    private final RenderType additive = RenderType.eyes(FURY_MASK);
-    private final RenderType translucent = RenderType.entityTranslucentEmissive(FURY_MASK);
 
     public KuvaFuryLayer(GeoRenderer<T> renderer) {
         super(renderer);
@@ -65,19 +64,22 @@ public class KuvaFuryLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
         if (body <= 0.01F) {
             return;
         }
+        ResourceLocation mask = KuvaAppearance.of(animatable).fury;
         if (EffectsDisplayConfig.additiveGlow()) {
+            RenderType additive = RenderType.eyes(mask);
             float k = Math.min(1.0F, level) * Math.min(1.0F, body)
                     * KuvaFxDirector.additiveScale(animatable.getX(), animatable.getY(0.6D), animatable.getZ());
             if (k <= 0.004F) {
                 return;
             }
-            getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, this.additive,
-                    bufferSource.getBuffer(this.additive), partialTick, LightTexture.FULL_BRIGHT,
+            getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, additive,
+                    bufferSource.getBuffer(additive), partialTick, LightTexture.FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY, k, k, k, 1.0F);
         } else {
             float a = Math.min(1.0F, level * 0.6F * body);
-            getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, this.translucent,
-                    bufferSource.getBuffer(this.translucent), partialTick, LightTexture.FULL_BRIGHT,
+            RenderType translucent = RenderType.entityTranslucentEmissive(mask);
+            getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, translucent,
+                    bufferSource.getBuffer(translucent), partialTick, LightTexture.FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, a);
         }
     }

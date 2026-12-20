@@ -1,0 +1,63 @@
+{
+  "model": "kuvalich:gun/kuva_twin_stubbas_geo",
+  "texture": "kuvalich:gun/uv/kuva_twin_stubbas",
+  "hud": "kuvalich:gun/hud/kuva_twin_stubbas",
+  "slot": "kuvalich:gun/slot/kuva_twin_stubbas",
+  "animation": "kuvalich:kuva_twin_stubbas",
+  "use_default_animation": "pistol",
+  "player_animator_3rd": "kuvalich:kuva_akimbo.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.54,
+        0.54,
+        0.54
+      ],
+      "ground": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "fixed": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "kuvalich:flash/kuva_zarr",
+    "scale": 0.358
+  },
+  "sounds": {
+    "shoot": "kuvalich:kuva_twin_stubbas/pulse",
+    "shoot_3p": "kuvalich:kuva_twin_stubbas/distant",
+    "draw": "kuvalich:kuva_twin_stubbas/draw",
+    "put_away": "kuvalich:kuva_twin_stubbas/away",
+    "reload_empty": "kuvalich:kuva_twin_stubbas/reload",
+    "reload_tactical": "kuvalich:kuva_twin_stubbas/reload",
+    "inspect": "kuvalich:kuva_twin_stubbas/inspect",
+    "inspect_empty": "kuvalich:kuva_twin_stubbas/inspect",
+    "fire_select": "kuvalich:kuva_twin_stubbas/select"
+  },
+  "iron_zoom": 1.09,
+  "show_crosshair": true,
+  "offhand_show": {
+    "pos": [
+      3,
+      14,
+      -1
+    ],
+    "rotate": [
+      -90,
+      -25,
+      85
+    ],
+    "scale": [
+      0.48,
+      0.48,
+      0.48
+    ]
+  },
+  "state_machine": "kuvalich:kuva_twins_states"
+}

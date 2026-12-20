@@ -29,6 +29,7 @@ import pers.roinflam.kuvalich.ephemera.EphemeraItem;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.mercy.MercyVariant;
+import pers.roinflam.kuvalich.nemesis.KuvaArmory;
 import pers.roinflam.kuvalich.nemesis.Finale;
 import pers.roinflam.kuvalich.nemesis.FinaleSettlement;
 import pers.roinflam.kuvalich.nemesis.Inbox;
@@ -351,7 +352,7 @@ public final class FinaleTests {
             card.addConfiscatedItem(new ItemStack(Items.DIAMOND, 5));
             card.addConfiscatedItem(new ItemStack(Items.APPLE, 3));
             int gen = card.getLichGeneration();
-            Item weapon = KuvaLichItems.KUVA_WEAPONS.get(card.getLichWeapon());
+            int weapon = card.getLichWeapon();
             int weaponLevel = card.getLichWeaponLevel();
             String weaponType = card.getLichWeaponType();
             String ephemera = card.getLichEphemera();
@@ -389,14 +390,14 @@ public final class FinaleTests {
                 if (s.isEmpty()) {
                     continue;
                 }
-                if (KuvaLichItems.KUVA_WEAPONS.contains(s.getItem())) {
+                if (KuvaArmory.index(s) >= 0) {
                     h.assertTrue(gotWeapon.isEmpty(), "只该有一把武器");
                     gotWeapon = s;
                 } else if (!known.contains(s.getItem())) {
                     others += s.getCount();
                 }
             }
-            h.assertTrue(gotWeapon.is(weapon) && KuvaWeaponUtil.getNumber(gotWeapon) == weaponLevel
+            h.assertTrue(!gotWeapon.isEmpty() && KuvaArmory.index(gotWeapon) == weapon && KuvaWeaponUtil.getNumber(gotWeapon) == weaponLevel
                     && weaponType.equals(KuvaWeaponUtil.getType(gotWeapon)), "武器是诞生时定下的那把");
             h.assertTrue(owned(p, KuvaLichItems.LICH_RELIQUARY.get()) == 1, "圣骸匣 1");
             h.assertTrue(owned(p, KuvaLichItems.RIVEN_SLIVER.get()) == 3, "裂罅碎片按配置 3");

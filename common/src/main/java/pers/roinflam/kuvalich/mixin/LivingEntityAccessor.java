@@ -21,6 +21,9 @@ public interface LivingEntityAccessor {
     @Accessor("useItemRemaining")
     void kuvalich$setUseItemRemaining(int ticks);
 
+    @Accessor("lastHurt")
+    float kuvalich$getLastHurt();
+
     @Invoker("updatingUsingItem")
     void kuvalich$updatingUsingItem();
 }

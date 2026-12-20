@@ -19,7 +19,7 @@
         },
         {
           "type": "p",
-          "text": "Consagrar un arma primero y mod it second; el orden nunca cambia. Con TACZ (Timeless y Classics Zero) instalado, sus armas pueden tomar <hl>arma mods</hl> para todo tipo de bonificaciones."
+          "text": "Las armas Kuva ya tienen estadísticas base y admiten <hl>mods de arma</hl> directamente. Las demás armas de TaCZ requieren consagración."
         },
         {
           "type": "h",
@@ -162,6 +162,145 @@
           "style": "good",
           "title": "Más fuerte sin consagración",
           "text": "Otra ruta no necesita ninguna consagración en absoluto. Dar el arma <hl>Lich Enhancement</hl> con un {item:kuvalich:lich_reliquary} para elevar su daño permanentemente; ver [[tacz/tacz_enhance]]."
+        }
+      ]
+    },
+    {
+      "id": "kuva_guns",
+      "title": "Armas de fuego Kuva",
+      "icon": "kuvalich:kuva",
+      "summary": "Derrotar a un Lich para obtener un arma Kuva elemental",
+      "if": "resource:kuvalich:gunpack_info.json",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Al eliminar a un Lich se obtiene el arma mostrada por el Larvling, con el elemento y el nivel del Lich. La mesa de TaCZ solo fabrica munición primaria y secundaria."
+        },
+        {
+          "type": "p",
+          "text": "Al matar con cualquier arma de TaCZ, los siervos y las larvas tienen un 25 % de probabilidad de soltar munición. Los Liches siempre la sueltan. También cuenta rematar a un enemigo derribado de un disparo."
+        },
+        {
+          "type": "p",
+          "text": "Cada lote contiene al azar de 4 a 8 cartuchos primarios o de 12 a 24 celdas secundarias."
+        },
+        {
+          "type": "p",
+          "text": "El paquete incluye 19 armas a distancia. Las primarias y pesadas usan munición primaria y las 5 secundarias usan munición secundaria. El panel indica los valores críticos, el estado, el multidisparo y el radio de explosión del modo seleccionado."
+        },
+        {
+          "type": "p",
+          "text": "18 armas admiten accesorios del paquete básico de TaCZ. Las ranuras disponibles se muestran en el menú de modificación. La Zarr conserva 5 cargas y la Bramma no admite accesorios. Ampliar la capacidad no otorga munición."
+        },
+        {
+          "type": "h",
+          "text": "Bramma Kuva"
+        },
+        {
+          "type": "p",
+          "text": "Mantén pulsado el botón de disparo para tensar el arco. El tiempo base de 0,4 s se reduce con las bonificaciones de cadencia, que cuentan el doble. Mantén pulsado para conservar la carga completa y suelta para disparar. Soltar antes de tiempo o cambiar de arma cancela la carga sin gastar munición. Apuntar solo cambia la vista."
+        },
+        {
+          "type": "h",
+          "text": "Zarr Kuva"
+        },
+        {
+          "type": "p",
+          "text": "El cañón produce tres explosiones sucesivas. Las bonificaciones de alcance aumentan los radios de todas las explosiones y la dispersión. La descarga lanza diez proyectiles de base. El multidisparo afecta a ambos modos."
+        },
+        {
+          "type": "h",
+          "text": "Nukor Kuva"
+        },
+        {
+          "type": "p",
+          "text": "El fuego continuo aumenta el daño del 30 % al 100 % en 0,6 s. El calor se mantiene 0,8 s y se disipa durante 2 s. El haz salta hasta a los dos enemigos visibles más cercanos en un radio de 9 bloques del objetivo. Cada salto inflige el 50 % del daño."
+        },
+        {
+          "type": "h",
+          "text": "Munición primaria"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Bramma Kuva",
+              "Cada flecha libera tres cargas. El alcance afecta a ambas explosiones y a la dispersión."
+            ],
+            [
+              "Chakkhurr Kuva",
+              "Alta probabilidad crítica y explosión de 2,9 bloques de radio. Los disparos directos a la cabeza causan daño adicional."
+            ],
+            [
+              "Drakgoon Kuva",
+              "Diez perdigones que rebotan una vez en el terreno. Dispersión o disparo concentrado; los concentrados vuelan más rápido, tienen más probabilidad crítica y perforan."
+            ],
+            [
+              "Hek Kuva",
+              "Siete perdigones por disparo. El modo andanada dispara los cuatro cañones a la vez y gasta cuatro balas; con menos de cuatro en el cargador, dispara las que queden."
+            ],
+            [
+              "Hind Kuva",
+              "Ráfagas de cinco, disparo único o fuego automático. El disparo único hace más daño y gasta tres balas."
+            ],
+            [
+              "Karak Kuva",
+              "Fuego automático con penetración."
+            ],
+            [
+              "Kohm Kuva",
+              "El fuego continuo aumenta la cadencia con cada disparo, al máximo desde el duodécimo, y pasa de uno a doce perdigones. Más perdigones consumen más munición. Los perdigones atraviesan un objetivo. Si se interrumpe el fuego, ambos vuelven a empezar."
+            ],
+            [
+              "Ogris Kuva",
+              "Alta probabilidad de estado y explosión de 7,9 bloques de radio."
+            ],
+            [
+              "Quartakk Kuva",
+              "Modo automático o andanada simultánea de cuatro disparos con mayor probabilidad crítica y perforación."
+            ],
+            [
+              "Sobek Kuva",
+              "Cinco perdigones por disparo en modo automático."
+            ],
+            [
+              "Tonkor Kuva",
+              "Una granada con un radio de explosión de 7 bloques."
+            ],
+            [
+              "Ayanga Kuva",
+              "Lanzador pesado con 6 bloques de radio. Usa munición primaria."
+            ],
+            [
+              "Grattler Kuva",
+              "Cañón automático pesado con 9 bloques de radio. Usa munición primaria."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Munición secundaria"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Brakk Kuva",
+              "Diez perdigones perforantes a corta distancia."
+            ],
+            [
+              "Kraken Kuva",
+              "Ráfagas de tres o fuego automático rápido."
+            ],
+            [
+              "Seer Kuva",
+              "Gran aumento y una pequeña explosión al impactar."
+            ],
+            [
+              "Twin Stubbas Kuva",
+              "Dos pistolas que alternan el disparo y comparten 114 cargas."
+            ]
+          ]
         }
       ]
     },

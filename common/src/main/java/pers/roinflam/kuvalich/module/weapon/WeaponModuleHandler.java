@@ -6,6 +6,7 @@ import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.base.item.AbstractModule;
 import pers.roinflam.kuvalich.config.ModuleConfig;
 import pers.roinflam.kuvalich.module.level.ModuleLevelHelper;
+import pers.roinflam.kuvalich.nemesis.KuvaGun;
 import pers.roinflam.kuvalich.utils.KuvaItemData;
 import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.utils.RandomUtil;
@@ -202,11 +203,24 @@ public class WeaponModuleHandler {
     }
 
     public static double getBaseAttribute(ItemStack itemStack, String attributeType) {
-        return KuvaItemData.getDouble(itemStack, WEAPON_MODULES_KEY, attributeType, 0);
+        KuvaGun gun = KuvaGun.of(itemStack);
+        double rolled = KuvaItemData.getDouble(itemStack, WEAPON_MODULES_KEY, attributeType, gun == null ? 0 : Double.NaN);
+        return gun == null ? rolled : gun.value(itemStack, attributeType, rolled);
+    }
+
+    public static double damageScale(ItemStack stack) {
+        double rolled = getBaseAttribute(stack, "damage");
+        if (!(rolled > 0)) return 1;
+        return rolled < 1 ? rolled * rolled : rolled;
     }
 
     public static void setBaseAttribute(ItemStack itemStack) {
-        KuvaItemData.updateSub(itemStack, WEAPON_MODULES_KEY, weaponModule -> rollBaseAttribute(weaponModule));
+        KuvaGun gun = KuvaGun.of(itemStack);
+        if (gun != null && !hasBase(itemStack)) {
+            KuvaItemData.updateSub(itemStack, WEAPON_MODULES_KEY, gun.base::apply);
+        } else {
+            KuvaItemData.updateSub(itemStack, WEAPON_MODULES_KEY, WeaponModuleHandler::rollBaseAttribute);
+        }
         KuvaItemData.reattach(itemStack);
     }
 

@@ -29,7 +29,7 @@ import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import java.util.Map;
 
 /**
- * 战甲与武器的几个小时刻：模组揭示、死亡抵抗、护盾破碎、处决、溅射、净化、冲刺武器
+ * 战甲与武器的几个小时刻：模组揭示、死亡抵抗、护盾破碎、处决、溅射、净化、蓄力重击
  *
  * <p>都是「亲手做了一件事、要有个回应」的时刻，分量比安魂演出小得多：单次粒子 20 个以内、几何至多 1 个，
  * 屏幕效果（四角括号、闪金）只给本人。</p>
@@ -273,12 +273,7 @@ public final class WarframeFx {
         });
     }
 
-    // ==================== V31 冲刺武器 ====================
 
-    /**
-     * 冲刺：身后拖尾火花 + 起点地面环；打中了（b &gt; 0）再加一道冲击环和 8 个火花。
-     * a = 0 旗帜 / 1 收割者·Prime，b = 这次冲刺打中的个数；实体是冲刺的玩家
-     */
     static void dash(KuvaFxPacket p) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
@@ -286,56 +281,24 @@ public final class WarframeFx {
         }
         Entity who = p.entityId() >= 0 ? mc.level.getEntity(p.entityId()) : null;
         Vec3 start = who != null ? who.position() : p.pos().subtract(0.0D, 0.9D, 0.0D);
-        int color = weaponColor(who);
         boolean local = who != null && mc.player == who;
         double d = KuvaFxDirector.camDist(start);
-        FxTimeline tl = KuvaFxDirector.start("V31 dash", start, FxTier.B);
-        float pitch = p.a == 1 ? 0.94F : 1.0F;
+        FxTimeline tl = KuvaFxDirector.start("weapon heavy", start, FxTier.B);
+        float pitch = KuvaSoundPlayer.jitter(0.94F, 0.04F);
         tl.sound(0, KuvaLichSounds.WEAPON_DASH.get(), SoundSource.PLAYERS, 1.0F, pitch);
         if (p.b > 0) {
             Vec3 c = start.add(0.0D, 0.9D, 0.0D);
             float hitPitch = KuvaSoundPlayer.jitter(1.0F, 0.03F);
             if (local) {
-                // 自己的冲刺命中：定位但不随距离衰减
+                // 自己的重击命中：定位但不随距离衰减
                 tl.at(0, () -> CombatFx.playCombat(KuvaLichSounds.WEAPON_DASH_HIT.get(), c, d, true,
                         0.9F / CombatFx.LOCAL_GAIN, hitPitch, FxTier.B));
             } else {
                 tl.sound(0, KuvaLichSounds.WEAPON_DASH_HIT.get(), SoundSource.PLAYERS, 0.9F, hitPitch);
             }
         }
-        if (d > KuvaFxDirector.LOD_CULL_DIST) {
-            return;
-        }
-        tl.at(0, () -> {
-            Vec3 f = start.add(0.0D, 0.05D, 0.0D);
-            KuvaFxGeometry.ring(f).normal(KuvaFxGeometry.Normal.UP).radius(0.3F, 1.2F, FxCurve.OUT_QUART)
-                    .thick(0.07F, 0.02F).color(color).alpha(0.85F, FxCurve.FADE_SQ).life(300).add();
-            if (p.b > 0) {
-                KuvaParticles.ring(start.x, start.y + 0.9D, start.z).color(color).alpha(0.85F).size(0.3F, 0.9F)
-                        .sizeCurve(FxCurve.OUT_QUART).life(8).spawn();
-                for (int i = 0; i < 8; i++) {
-                    double a = Math.PI * 2.0D * i / 8.0D;
-                    KuvaParticles.spark(start.x, start.y + 0.9D, start.z).vel(Math.cos(a) * 0.22D, rnd(0.05D),
-                                    Math.sin(a) * 0.22D).drag(0.82F).color(FxPalette.WHITE).color2(color)
-                            .size(0.3F, 0.08F).orient(KuvaParticles.Orient.VELOCITY).life(6 + RANDOM.nextInt(3)).spawn();
-                }
-            }
-        });
-        // 冲出去的 300 ms 里在身后留 6 个拖尾火花
-        tl.every(40, 290, 50, ms -> {
-            if (who == null || who.isRemoved()) {
-                return;
-            }
-            Vec3 v = who.getDeltaMovement();
-            Vec3 back = v.lengthSqr() > 1.0E-4D ? v.normalize().scale(-0.5D) : who.getLookAngle().scale(-0.5D);
-            Vec3 at = who.position().add(back.x, 0.7D + rnd(0.3D), back.z);
-            KuvaParticles.spark(at.x, at.y, at.z).vel(back.x * 0.3D, 0.0D, back.z * 0.3D).drag(0.7F)
-                    .color(FxPalette.WHITE).color2(color).size(0.45F, 0.12F).orient(KuvaParticles.Orient.VELOCITY)
-                    .life(6).spawn();
-        });
     }
 
-    /** 冲刺武器蓄满（只给本人）：手前一个小光环 + 4 个光点 + 提示音 */
     static void chargeReady(LivingEntity who) {
         Vec3 at = handFront(who);
         KuvaSoundPlayer.play(KuvaSoundPlayer.ui(KuvaLichSounds.WEAPON_CHARGE_READY.get(), 0.8F, 1.0F));

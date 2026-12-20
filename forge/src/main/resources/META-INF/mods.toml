@@ -46,7 +46,8 @@ modId="tacz"
 # 注意：改这里必须同步改 kuvalich.tacz.mixins.json 的 "required"：
 #    那份配置若为 true，TACZ 缺席时 mixin 应用失败会直接崩，比缺前置提示屏更糟。
 mandatory=false
-versionRange="[1.0.0,)"
+# 枪包脚本用了 modify_property 钩子，这个钩子 1.1.7 才有。
+versionRange="[1.1.7,)"
 ordering="AFTER"
 side="BOTH"
 

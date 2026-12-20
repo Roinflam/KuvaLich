@@ -25,6 +25,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.LogicalSide;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.mixin.tacz.EntityKineticBulletAccessor;
 import pers.roinflam.kuvalich.module.KillStackManager;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -112,7 +113,10 @@ public class TaczCompatEventHandler {
             return;
         }
 
-        WarframeTaczBridge.setSuppressBurstRadius(checkTaczGunHasExplosion(iGun, gunStack, shooter));
+        // 同一把枪能按模式切换爆炸属性，优先看该次命中实际产生的弹体。
+        boolean explosive = event.getSource().getDirectEntity() instanceof EntityKineticBulletAccessor bullet
+                ? bullet.kuvalich$isExplosive() : checkTaczGunHasExplosion(iGun, gunStack, shooter);
+        WarframeTaczBridge.setSuppressBurstRadius(explosive);
     }
 
     /**

@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_drakgoon.name",
+  "type": "kuva_shotgun",
+  "display": "kuvalich:kuva_drakgoon_display",
+  "data": "kuvalich:kuva_drakgoon_data",
+  "tooltip": "kuvalich.gun.kuva_drakgoon.desc"
+}

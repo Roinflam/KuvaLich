@@ -59,6 +59,16 @@ public class KuvaLich {
         pers.roinflam.kuvalich.inventory.KuvaItemHandler.setCapsCompatibility((a, b) -> a.areCapsCompatible(b));
         // 引用 TACZ / Curios 类型的类留在这边，没装对应模组时不注入，那几个类连加载都不会发生
         if (ModList.get().isLoaded("tacz")) {
+            // TaCZ 首次扫描早于普通配置加载。
+            if (pers.roinflam.kuvalich.compat.tacz.KuvaPackInstaller.install()) {
+                pers.roinflam.kuvalich.nemesis.KuvaArmory.bind(
+                        pers.roinflam.kuvalich.compat.tacz.KuvaGunItems::loaded);
+                MinecraftForge.EVENT_BUS.register(new pers.roinflam.kuvalich.compat.tacz.KuvaEnergyEvents());
+                modEventBus.addListener(pers.roinflam.kuvalich.compat.tacz.KuvaGunItems::hideAmmo);
+                if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+                    pers.roinflam.kuvalich.compat.tacz.client.KuvaBeamOrigin.register();
+                }
+            }
             pers.roinflam.kuvalich.compat.tacz.TaczGunEnhanceUtil.setGunProbe(
                     pers.roinflam.kuvalich.compat.tacz.TaczTypeProbe::isGun);
         }

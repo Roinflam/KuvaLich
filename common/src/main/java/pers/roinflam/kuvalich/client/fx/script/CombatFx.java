@@ -13,6 +13,7 @@ import pers.roinflam.kuvalich.client.fx.FxTier;
 import pers.roinflam.kuvalich.client.fx.FxTimeline;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.fx.KuvaParticles;
+import pers.roinflam.kuvalich.client.motion.FirstPersonMelee;
 import pers.roinflam.kuvalich.client.sound.KuvaMixer;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundInstance;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundPlayer;
@@ -48,6 +49,14 @@ public final class CombatFx {
     public static void crit(KuvaFxPacket p) {
         int tier = Math.max(1, Math.min(3, p.a));
         HitBus.post(p.b - 1, p.entityId(), HitBus.Kind.CRIT, tier, p);
+    }
+
+    public static void weaponHit(KuvaFxPacket p) {
+        HitBus.post(p.b - 1, p.entityId(), HitBus.Kind.WEAPON, p.a & 0xFF, p);
+    }
+
+    public static void kuvaEnergy(KuvaFxPacket p) {
+        KuvaEnergyFx.play(p);
     }
 
     /** 自己打出的命中（本地玩家是攻击者） */
@@ -144,6 +153,11 @@ public final class CombatFx {
      * 音量 × 0.63 × 距离插值；别人打的按普通世界声衰减，× 0.4
      */
     static void playCombat(SoundEvent ev, Vec3 hit, double d, boolean local, float vol, float pitch, FxTier tier) {
+        playCombat(ev, hit, d, local, vol, pitch, tier, 0);
+    }
+
+    static void playCombat(SoundEvent ev, Vec3 hit, double d, boolean local, float vol, float pitch, FxTier tier,
+                           int variant) {
         KuvaSoundInstance s;
         if (local) {
             s = KuvaSoundPlayer.atFixed(ev, SoundSource.PLAYERS, hit,
@@ -151,7 +165,7 @@ public final class CombatFx {
         } else {
             s = KuvaSoundPlayer.at(ev, SoundSource.PLAYERS, hit, vol * OTHER_GAIN, pitch);
         }
-        KuvaSoundPlayer.play(s.tier(tier));
+        KuvaSoundPlayer.play(s.variant(variant).tier(tier));
     }
 
     /** 三档的小闪：白芯 0.2 格、2 tick，加相机平面里四道短星芒（白热 → 暴击红，长 0.25，3 tick）；5 个粒子，无几何 */
@@ -196,6 +210,7 @@ public final class CombatFx {
 
     /** 冲刺武器 */
     public static void dash(KuvaFxPacket p) {
+        FirstPersonMelee.onHeavy(p.entityId(), p.a);
         WarframeFx.dash(p);
     }
 }

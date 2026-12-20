@@ -260,7 +260,8 @@ public final class ElementFx {
             SoundEvent ev = chained ? KuvaLichSounds.ELEMENT_EXPLOSION_TAIL.get() : KuvaLichSounds.elementProc(idx);
             float vol = idx == EXPLOSION && !chained ? 0.9F : 0.6F;
             float pitch = KuvaSoundPlayer.jitter(1.0F, chained ? 0.05F : 0.06F);
-            float gain = h.soundGain;
+            // 努寇同时给三个目标上状态，叠起来会盖过束流的持续声。
+            float gain = h.soundGain * (local && KuvaEnergyFx.localBeamHit(h.victimId) ? 0.16F : 1.0F);
             tl.at(h.soundDelayMs, () -> CombatFx.playCombat(ev, center, d, local, vol * gain, pitch, FxTier.B));
         }
         if (d > KuvaFxDirector.LOD_CULL_DIST) {

@@ -10,10 +10,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pers.roinflam.kuvalich.compat.tacz.WarframeTaczBridge;
+import pers.roinflam.kuvalich.compat.tacz.ZarrShell;
+import pers.roinflam.kuvalich.module.weapon.KuvaShot;
+import pers.roinflam.kuvalich.nemesis.KuvaGun;
+import pers.roinflam.kuvalich.nemesis.KuvaArmory;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 /**
@@ -35,7 +40,25 @@ import pers.roinflam.kuvalich.utils.LogUtil;
  * 不在此处处理。
  */
 @Mixin(targets = "com.tacz.guns.entity.EntityKineticBullet", remap = false)
-public class MixinBulletModifiers {
+public class MixinBulletModifiers implements KuvaShot, ZarrShell {
+    @Unique private ZarrShell.Salvo kuvalich$salvo;
+
+    @Override
+    public ZarrShell.Salvo kuvalich$salvo() {
+        return kuvalich$salvo;
+    }
+
+    @Override
+    public void kuvalich$setVolley(ZarrShell.Salvo salvo) {
+        this.kuvalich$salvo = salvo;
+    }
+
+    @Unique private ItemStack kuvalich$weapon = ItemStack.EMPTY;
+
+    @Override
+    public ItemStack kuvalich$weapon() {
+        return kuvalich$weapon;
+    }
 
     /** 子弹是否具有爆炸的标志 */
     @Shadow
@@ -44,6 +67,9 @@ public class MixinBulletModifiers {
     /** 爆炸半径字段 */
     @Shadow
     private float explosionRadius;
+
+    @Shadow
+    private float explosionDamage;
 
     /**
      * 在 EntityKineticBullet 完整构造器末尾注入。
@@ -67,6 +93,9 @@ public class MixinBulletModifiers {
             BulletData bulletData,
             CallbackInfo ci
     ) {
+        if (!worldIn.isClientSide && KuvaGun.of(gunItem) != null && KuvaArmory.gunsEnabled()) {
+            kuvalich$weapon = gunItem.copy();
+        }
         // ========== 功能一：爆炸半径放大 ==========
         if (this.explosion) {
             float burstingRadius = WarframeTaczBridge.getBurstingRadiusMod(gunItem, throwerIn);
@@ -109,6 +138,10 @@ public class MixinBulletModifiers {
 
         // ========== 功能四：玄骸强化独立乘区 ==========
         double enhanceMultiplier = WarframeTaczBridge.getGunEnhanceMultiplier();
+        if (this.explosion && !kuvalich$weapon.isEmpty()) {
+            this.explosionDamage *= (float) ((1F + Math.max(0F, firstBulletBonus))
+                    * (1F + Math.max(0F, gunDamageBonus)) * enhanceMultiplier);
+        }
         if (enhanceMultiplier != 1.0) {
             float currentModifier = accessor.getDamageModifier();
             float newModifier = (float) (currentModifier * enhanceMultiplier);

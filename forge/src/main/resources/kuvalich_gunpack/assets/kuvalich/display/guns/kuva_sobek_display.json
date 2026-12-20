@@ -1,0 +1,63 @@
+{
+  "model": "kuvalich:gun/kuva_sobek_geo",
+  "texture": "kuvalich:gun/uv/kuva_sobek",
+  "hud": "kuvalich:gun/hud/kuva_sobek",
+  "slot": "kuvalich:gun/slot/kuva_sobek",
+  "animation": "kuvalich:kuva_sobek",
+  "use_default_animation": "rifle",
+  "player_animator_3rd": "kuvalich:kuva_scatter.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "fixed": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "kuvalich:flash/kuva_zarr",
+    "scale": 0.601
+  },
+  "sounds": {
+    "shoot": "kuvalich:kuva_sobek/pulse",
+    "shoot_3p": "kuvalich:kuva_sobek/distant",
+    "draw": "kuvalich:kuva_sobek/draw",
+    "put_away": "kuvalich:kuva_sobek/away",
+    "reload_empty": "kuvalich:kuva_sobek/reload",
+    "reload_tactical": "kuvalich:kuva_sobek/reload",
+    "inspect": "kuvalich:kuva_sobek/inspect",
+    "inspect_empty": "kuvalich:kuva_sobek/inspect",
+    "fire_select": "kuvalich:kuva_sobek/select"
+  },
+  "iron_zoom": 1.19,
+  "show_crosshair": true,
+  "offhand_show": {
+    "pos": [
+      1,
+      17,
+      1
+    ],
+    "rotate": [
+      0,
+      0,
+      45
+    ],
+    "scale": [
+      0.48,
+      0.48,
+      0.48
+    ]
+  },
+  "state_machine": "kuvalich:kuva_cycle_states"
+}

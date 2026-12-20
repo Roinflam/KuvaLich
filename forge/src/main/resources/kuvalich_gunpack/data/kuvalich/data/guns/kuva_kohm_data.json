@@ -1,0 +1,130 @@
+{
+  "ammo": "kuvalich:kuva_zarr_charge",
+  "ammo_amount": 209,
+  "bolt": "open_bolt",
+  "rpm": 250,
+  "bullet": {
+    "damage": 4.56,
+    "life": 0.468,
+    "speed": 385,
+    "bullet_amount": 1,
+    "gravity": 0,
+    "friction": 0,
+    "knockback": 0.05,
+    "pierce": 2,
+    "extra_damage": {
+      "armor_ignore": 0,
+      "head_shot_multiplier": 2.0,
+      "damage_adjust": [
+        {
+          "distance": 13,
+          "damage": 4.56
+        },
+        {
+          "distance": 17.33,
+          "damage": 3.88
+        },
+        {
+          "distance": 21.67,
+          "damage": 2.5
+        },
+        {
+          "distance": 26.0,
+          "damage": 1.14
+        },
+        {
+          "distance": "infinite",
+          "damage": 0.46
+        }
+      ]
+    }
+  },
+  "reload": {
+    "type": "magazine",
+    "feed": {
+      "empty": 1.8,
+      "tactical": 1.52
+    },
+    "cooldown": {
+      "empty": 2.5,
+      "tactical": 2.0
+    }
+  },
+  "draw_time": 0.62,
+  "put_away_time": 0.4,
+  "aim_time": 0.28,
+  "sprint_time": 0.18,
+  "weight": 3.25,
+  "fire_mode": [
+    "auto"
+  ],
+  "recoil": {
+    "pitch": [
+      {
+        "time": 0,
+        "value": [
+          0.61,
+          0.61
+        ]
+      },
+      {
+        "time": 0.067,
+        "value": [
+          -0.2562,
+          -0.2135
+        ]
+      },
+      {
+        "time": 0.18,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ],
+    "yaw": [
+      {
+        "time": 0,
+        "value": [
+          -0.0793,
+          0.0793
+        ]
+      },
+      {
+        "time": 0.18,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "inaccuracy": {
+    "stand": 5.9,
+    "move": 7.965,
+    "sneak": 4.897,
+    "lie": 3.304,
+    "aim": 3.363
+  },
+  "script": "kuvalich:kuva_kohm",
+  "extended_mag_ammo_amount": [
+    225,
+    246,
+    270
+  ],
+  "allow_attachment_types": [
+    "scope",
+    "extended_mag"
+  ],
+  "heat": {
+    "max": 11,
+    "per_shot": 1,
+    "cooling_multiplier": 10,
+    "cooling_delay": 800,
+    "over_heat_time": 0,
+    "min_inaccuracy": 1,
+    "max_inaccuracy": 1,
+    "min_rpm_mod": 0.2,
+    "max_rpm_mod": 1
+  }
+}

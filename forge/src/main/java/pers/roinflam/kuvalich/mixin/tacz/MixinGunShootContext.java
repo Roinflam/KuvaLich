@@ -39,6 +39,8 @@ import pers.roinflam.kuvalich.compat.tacz.WarframeTaczBridge;
  * 有热量数据的枪连第一发也吃不到。写死描述符后，编号错位就是「0 处匹配」，才真正退回上面说的兜底。
  * 换 TACZ 版本后 lambda 编号可能变，仍要用 {@code javap -p} 看 {@code ModernKineticGunScriptAPI} 核对。</p>
  *
+ * 1.1.7-hotfix2 将实际生成弹体的内部回调改为装箱 Boolean，外层只作调度。两个描述符都指向内层。
+ *
  * <h3>已知的小漏洞：异常路径不清除</h3>
  * <p>HEAD 设、RETURN 清之间没有 finally（{@code @Inject} 做不到）。这一发里抛异常时（GunFireEvent 的别的监听、
  * Lua 热量脚本、生成子弹时别的模组的事件），加成会留在服务端主线程上，直到下一次任何人开枪在 HEAD 重置。
@@ -79,7 +81,11 @@ public abstract class MixinGunShootContext {
     /**
      * 每一发开火前（含多连发排在后面 tick 里的那几发）重新设置射击期间的加成
      */
-    @Inject(method = "lambda$shootOnce$2(ZLcom/tacz/guns/resource/pojo/data/gun/GunData;ILcom/tacz/guns/resource/pojo/data/gun/BulletData;Lcom/tacz/guns/api/entity/IGunOperator;FFIZ)Z", at = @At("HEAD"), require = 0)
+    @Inject(method = {
+            "lambda$shootOnce$2(ZLcom/tacz/guns/resource/pojo/data/gun/GunData;ILcom/tacz/guns/resource/pojo/data/gun/BulletData;Lcom/tacz/guns/api/entity/IGunOperator;FFIZ)Z",
+            "lambda$shootOnce$2(ZLcom/tacz/guns/resource/pojo/data/gun/GunData;ILcom/tacz/guns/resource/pojo/data/gun/BulletData;Lcom/tacz/guns/api/entity/IGunOperator;FFIZ)Ljava/lang/Boolean;",
+            "lambda$shootOnce$2(ZLcom/tacz/guns/resource/modifier/AttachmentCacheProperty;ILcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/pojo/data/gun/BulletData;Lcom/tacz/guns/api/entity/IGunOperator;FFFIZ)Ljava/lang/Boolean;"
+    }, at = @At("HEAD"), require = 0)
     private void kuvalich$setupEachShot(CallbackInfoReturnable<Boolean> cir) {
         kuvalich$setupShot();
     }
@@ -87,7 +93,11 @@ public abstract class MixinGunShootContext {
     /**
      * 每一发打完就清掉，免得漏到同一 tick 里别的射手身上
      */
-    @Inject(method = "lambda$shootOnce$2(ZLcom/tacz/guns/resource/pojo/data/gun/GunData;ILcom/tacz/guns/resource/pojo/data/gun/BulletData;Lcom/tacz/guns/api/entity/IGunOperator;FFIZ)Z", at = @At("RETURN"), require = 0)
+    @Inject(method = {
+            "lambda$shootOnce$2(ZLcom/tacz/guns/resource/pojo/data/gun/GunData;ILcom/tacz/guns/resource/pojo/data/gun/BulletData;Lcom/tacz/guns/api/entity/IGunOperator;FFIZ)Z",
+            "lambda$shootOnce$2(ZLcom/tacz/guns/resource/pojo/data/gun/GunData;ILcom/tacz/guns/resource/pojo/data/gun/BulletData;Lcom/tacz/guns/api/entity/IGunOperator;FFIZ)Ljava/lang/Boolean;",
+            "lambda$shootOnce$2(ZLcom/tacz/guns/resource/modifier/AttachmentCacheProperty;ILcom/tacz/guns/resource/pojo/data/gun/GunData;Lcom/tacz/guns/resource/pojo/data/gun/BulletData;Lcom/tacz/guns/api/entity/IGunOperator;FFFIZ)Ljava/lang/Boolean;"
+    }, at = @At("RETURN"), require = 0)
     private void kuvalich$clearEachShot(CallbackInfoReturnable<Boolean> cir) {
         kuvalich$clearShot();
     }

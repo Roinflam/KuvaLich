@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_brakk.name",
+  "type": "kuva_pistol",
+  "display": "kuvalich:kuva_brakk_display",
+  "data": "kuvalich:kuva_brakk_data",
+  "tooltip": "kuvalich.gun.kuva_brakk.desc"
+}

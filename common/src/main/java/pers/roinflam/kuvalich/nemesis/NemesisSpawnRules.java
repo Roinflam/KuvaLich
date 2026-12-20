@@ -14,9 +14,9 @@ import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 import java.util.EnumSet;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 玄骸从哪儿来：只有玄骸导演生成的才是某个玩家的专属玄骸，其余一律是「无主」的野生玄骸。
@@ -49,7 +49,7 @@ public final class NemesisSpawnRules {
             MobSpawnType.BUCKET, MobSpawnType.CONVERSION);
 
     /** 这一 tick 读档时拦下的老玄骸，按区块合并成一行日志 */
-    private static final Map<ChunkPos, Integer> PURGED = new LinkedHashMap<>();
+    private static final Map<ChunkPos, Integer> PURGED = new ConcurrentHashMap<>();
 
     private NemesisSpawnRules() {
     }

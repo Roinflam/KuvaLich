@@ -2,6 +2,7 @@ package pers.roinflam.kuvalich.module.weapon.panel;
 
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.module.KillStackManager.StackType;
+import pers.roinflam.kuvalich.nemesis.KuvaArmory;
 
 import java.util.*;
 
@@ -17,6 +18,9 @@ import java.util.*;
  * @author RoinFlam
  */
 public final class WeaponPanelData {
+    // TaCZ 按基础半径乘百分比。普通近战的 1 + 2v 仍由原规格处理。
+    private static final AttributeSpec GUN_RADIUS = AttributeSpec.pct("bursting_radius", PanelGroup.PANEL)
+            .stacked(StackType.BURSTING_RADIUS, StackFunction.add("killStackBurstingRadius"));
 
     /**
      * 按描述表收集这把武器的所有面板 chip
@@ -41,8 +45,10 @@ public final class WeaponPanelData {
     public static List<PanelChip> collect(ItemStack stack, Map<String, Double> attrs, StackCounts stacks,
                                           boolean applyGates) {
         List<PanelChip> out = new ArrayList<>(WeaponPanelCatalog.SPECS.size());
+        boolean kuvaGun = stack != null && KuvaArmory.ranged(KuvaArmory.index(stack));
 
         for (AttributeSpec spec : WeaponPanelCatalog.SPECS) {
+            if (kuvaGun && "bursting_radius".equals(spec.key())) spec = GUN_RADIUS;
             // 门控：近战武器不生成枪械词条，这是压掉大半行数的关键一步
             if (applyGates && !spec.gate().accepts(stack)) {
                 continue;
@@ -59,6 +65,9 @@ public final class WeaponPanelData {
                 }
             }
 
+            if (kuvaGun && spec.always() && base == 0 && (second == null || second == 0) && withStacks == 0) {
+                continue;
+            }
             if (!isVisible(spec, attrs, base, second, withStacks)) {
                 continue;
             }

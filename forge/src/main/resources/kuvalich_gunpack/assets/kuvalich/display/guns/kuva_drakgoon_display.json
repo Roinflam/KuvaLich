@@ -1,0 +1,63 @@
+{
+  "model": "kuvalich:gun/kuva_drakgoon_geo",
+  "texture": "kuvalich:gun/uv/kuva_drakgoon",
+  "hud": "kuvalich:gun/hud/kuva_drakgoon",
+  "slot": "kuvalich:gun/slot/kuva_drakgoon",
+  "animation": "kuvalich:kuva_drakgoon",
+  "use_default_animation": "rifle",
+  "player_animator_3rd": "kuvalich:kuva_scatter.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "fixed": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "kuvalich:flash/kuva_zarr",
+    "scale": 0.59
+  },
+  "sounds": {
+    "shoot": "kuvalich:kuva_drakgoon/pulse",
+    "shoot_3p": "kuvalich:kuva_drakgoon/distant",
+    "draw": "kuvalich:kuva_drakgoon/draw",
+    "put_away": "kuvalich:kuva_drakgoon/away",
+    "reload_empty": "kuvalich:kuva_drakgoon/reload",
+    "reload_tactical": "kuvalich:kuva_drakgoon/reload",
+    "inspect": "kuvalich:kuva_drakgoon/inspect",
+    "inspect_empty": "kuvalich:kuva_drakgoon/inspect",
+    "fire_select": "kuvalich:kuva_drakgoon/select"
+  },
+  "iron_zoom": 1.19,
+  "show_crosshair": true,
+  "offhand_show": {
+    "pos": [
+      1,
+      17,
+      1
+    ],
+    "rotate": [
+      0,
+      0,
+      45
+    ],
+    "scale": [
+      0.48,
+      0.48,
+      0.48
+    ]
+  },
+  "state_machine": "kuvalich:kuva_cycle_states"
+}

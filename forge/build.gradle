@@ -188,7 +188,19 @@ afterEvaluate {
     }
 }
 
+// 在构建期打包，游戏启动时只需核对和释放一个文件。
+def kuvaGunPack = tasks.register('kuvaGunPack', Zip) {
+    includeEmptyDirs = false
+    from 'src/main/resources/kuvalich_gunpack'
+    archiveFileName = 'kuvalich-tacz.pack'
+    destinationDirectory = layout.buildDirectory.dir('bundled')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
 processResources {
+    exclude 'kuvalich_gunpack/**'
+    from(kuvaGunPack)
     inputs.property 'mod_id', rootProject.mod_id
     inputs.property 'mod_name', rootProject.mod_name
     inputs.property 'version', project.version

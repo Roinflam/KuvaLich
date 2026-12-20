@@ -7,6 +7,9 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.ModelEvent;
+import pers.roinflam.kuvalich.client.gui.WeaponIcons;
+import pers.roinflam.kuvalich.client.renderer.MeleeParts;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
@@ -45,6 +48,12 @@ public final class ForgeClientEntry {
         KuvaConfigs.setClientListener((fileName, type) -> KuvaClient.onConfigEvent());
         modBus.register(ForgeClientEntry.class);
         KuvaClientPackets.register();
+    }
+
+    @SubscribeEvent
+    public static void onAdditionalModels(ModelEvent.RegisterAdditional event) {
+        WeaponIcons.registerModels(event::register);
+        MeleeParts.registerModels(event::register);
     }
 
     @SubscribeEvent
@@ -111,6 +120,8 @@ public final class ForgeClientEntry {
     @SubscribeEvent
     public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
         KuvaClient.reloadListeners((id, listener) -> event.registerReloadListener(listener));
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                manager -> pers.roinflam.kuvalich.compat.tacz.client.KuvaGunMaterials.clear());
     }
 
     @SubscribeEvent

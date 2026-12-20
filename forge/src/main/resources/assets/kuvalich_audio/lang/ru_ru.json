@@ -1,0 +1,11 @@
+{
+  "subtitles.kuvalich_audio.zarr.cannon": "Гремит Кува Зарр",
+  "subtitles.kuvalich_audio.zarr.barrage": "Залп Кува Зарр",
+  "subtitles.kuvalich_audio.zarr.impact": "Взрыв снаряда",
+  "subtitles.kuvalich_audio.zarr.cluster": "Взрывы кассетных зарядов",
+  "subtitles.kuvalich_audio.zarr.scatter": "Попадание залпа",
+  "subtitles.kuvalich_audio.zarr.insert": "Перезарядка Кува Зарр",
+  "subtitles.kuvalich_audio.nukor.start": "Кува Нукор включается",
+  "subtitles.kuvalich_audio.nukor.stop": "Кува Нукор затихает",
+  "subtitles.kuvalich_audio.nukor.arc": "Проскакивает разряд"
+}

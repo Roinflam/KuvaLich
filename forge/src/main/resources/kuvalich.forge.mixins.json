@@ -10,7 +10,8 @@
     "MixinPlayerSweep"
   ],
   "client": [
-    "client.MixinGuiGraphicsHoverCard"
+    "client.MixinGuiGraphicsHoverCard",
+    "client.MixinKuvaExplosion"
   ],
   "server": [
   ],

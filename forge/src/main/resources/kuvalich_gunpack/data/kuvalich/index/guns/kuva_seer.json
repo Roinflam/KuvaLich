@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_seer.name",
+  "type": "kuva_pistol",
+  "display": "kuvalich:kuva_seer_display",
+  "data": "kuvalich:kuva_seer_data",
+  "tooltip": "kuvalich.gun.kuva_seer.desc"
+}

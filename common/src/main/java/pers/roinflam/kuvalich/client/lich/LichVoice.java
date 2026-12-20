@@ -12,6 +12,7 @@ import pers.roinflam.kuvalich.client.sound.KuvaSoundInstance;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundPlayer;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.init.KuvaLichSounds;
+import pers.roinflam.kuvalich.nemesis.KuvaAppearance;
 import pers.roinflam.kuvalich.nemesis.LichProfile;
 
 import java.util.ArrayList;
@@ -23,9 +24,9 @@ import java.util.SplittableRandom;
  * <p>排法：</p>
  * <ul>
  *   <li>音节数：汉字 c 个折 {@code ceil(c × 0.75)}，拉丁词 w 个折 {@code ceil(w × 1.3)}，两者相加，夹到 2~16；</li>
- *   <li>每个音节 150~190 ms，相邻两个音节的起点相隔 180~230 ms；</li>
+ *   <li>音节长短按实际文件时长和音高计算，轻读时把前一个字的气尾接到下一字；</li>
  *   <li>标点按它在原文里的位置比例落到音节序列上：逗号一类后面停 260 ms，句号一类后面停 380 ms；</li>
- *   <li>音高以 {@link LichProfile#voicePitch} 为基准，逐音节随机游走 ±1.2 半音（夹到 ±3），句末一个音节落到 −3 半音，
+ *   <li>形象决定声线，{@link LichProfile#voicePitch} 在声线内微调音高，逐音节随机游走 ±1.2 半音（夹到 ±3），句末一个音节落到 −3 半音，
  *       感叹号结尾的句末改成 +2 半音、音量 ×1.15；</li>
  *   <li>每只玄骸只用 {@link LichProfile#voiceAccent} 给的 7 个音节文件，随机挑，不连着用同一个。</li>
  * </ul>
@@ -71,6 +72,9 @@ public final class LichVoice {
     /** 音节数上下限 */
     public static final int MIN_SYLLABLES = 2;
     public static final int MAX_SYLLABLES = 16;
+
+    /** 两套声线同一口型等长，按文件序号排列。 */
+    private static final int[] SYLLABLE_MS = {204, 162, 218, 147, 189, 164, 203, 151, 230, 145, 228, 192};
 
     /** 嘟囔的代码音量 */
     private static final float VOLUME = 0.8F;
@@ -298,7 +302,13 @@ public final class LichVoice {
         boolean shout = endsWithBang(text);
         SplittableRandom rng = new SplittableRandom(((long) seed << 32) ^ (text.hashCode() & 0xFFFFFFFFL) ^ SALT);
         int[] accent = LichProfile.voiceAccent(seed);
-        float p0 = LichProfile.voicePitch(seed);
+        KuvaAppearance appearance = KuvaAppearance.lich(seed);
+        int offset = appearance.femaleVoice() ? LichProfile.VOICE_VARIANTS : 0;
+        float register = switch (appearance) {
+            case MATRON, BASTION -> 0.96F;
+            default -> 1.02F;
+        };
+        float p0 = register + (LichProfile.voicePitch(seed) - 1.025F) * 0.28F;
 
         int[] onset = new int[n];
         int[] dur = new int[n];
@@ -308,17 +318,24 @@ public final class LichVoice {
         int t = 0;
         double semi = 0.0D;
         int lastPick = -1;
+        int phrase = 0;
         for (int k = 0; k < n; k++) {
             onset[k] = t;
-            dur[k] = 150 + rng.nextInt(41);
-            t += 180 + rng.nextInt(51) + pauseAfter[k];
+            if (k > 0 && pauseAfter[k - 1] != 0) {
+                phrase = 0;
+                semi = 0.0D;
+            }
+            int breath = rng.nextInt(41);
+            int space = rng.nextInt(51);
 
             if (k > 0) {
                 semi = Math.max(-3.0D, Math.min(3.0D, semi + (rng.nextDouble() * 2.4D - 1.2D)));
             }
             double s = k == n - 1 ? (shout ? 2.0D : -3.0D) : semi;
             pitch[k] = (float) Math.max(0.5D, Math.min(2.0D, p0 * Math.pow(2.0D, s / 12.0D)));
-            volume[k] = VOLUME * (k == n - 1 && shout ? SHOUT_VOLUME : 1.0F);
+            boolean stressed = phrase == 0 || k == n - 1;
+            float accentGain = stressed ? 1.0F : 0.69F + 0.005F * breath;
+            volume[k] = VOLUME * accentGain * (k == n - 1 && shout ? SHOUT_VOLUME : 1.0F);
 
             int pick;
             if (lastPick < 0) {
@@ -330,7 +347,15 @@ public final class LichVoice {
                 }
             }
             lastPick = pick;
-            variant[k] = accent[pick];
+            variant[k] = offset + accent[pick];
+            dur[k] = Math.round(SYLLABLE_MS[accent[pick] - 1] / pitch[k]);
+            // 只让气尾相叠，连读几字后留一个换气口。标点完整保留。
+            boolean rest = ++phrase >= 4 && breath >= 16;
+            int gap = pauseAfter[k] > 0 ? pauseAfter[k] : rest ? 40 + space : space - 29;
+            t += Math.max(125, dur[k] + gap);
+            if (rest) {
+                phrase = 0;
+            }
         }
         long end = startMs + onset[n - 1] + dur[n - 1];
         return new Plan(new Schedule(startMs, onset, dur, end), variant, pitch, volume);

@@ -2123,7 +2123,7 @@
               "if": "!cfg:kuva_lich.mercyEnabled",
               "text": "Die statistiken \"{lang:item.module.execute_threshold}\" und \"{lang:item.module.execute_chance}\" töten das ziel direkt, wenn sie auslösen, und das funktioniert auch auf dem lich (siehe [[reference/weapon_attr_special]])."
             },
-            "{lang:kuvaweapon.type.slash} Elementarschäden im Laufe der Zeit und die Schadens-Über-Zeit-Effekte von einigen [[weapons/weapon_list|Kuva-Waffen]] entfernen Gesundheit direkt, überspringen jede Schicht und fügen keine Stapel oder Burst-Hits hinzu"
+            "Schaden über Zeit durch {lang:kuvaweapon.type.slash} zieht direkt Leben ab, ohne Stapel oder Treffer für die Schadensspitze zu zählen."
           ]
         },
         {
