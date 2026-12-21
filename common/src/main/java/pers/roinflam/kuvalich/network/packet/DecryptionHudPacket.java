@@ -231,7 +231,7 @@ public class DecryptionHudPacket {
     /**
      * 发送最终解密成功包，带上终结那一刻的快照。
      *
-     * <p>调用方在 {@code reset()} 之前取好快照：{@code riddles} 是卡上三枚密语的显示顺序，{@code lichName}
+     * <p>调用方在 {@code reset()} 之前取好快照：{@code riddles} 是扉上三格的答案，{@code lichName}
      * 是刚终结的那只玄骸的名字。包在延时任务里发出时卡已经重置，所以阶段和进度按重置后的初始值写。</p>
      *
      * @param player   目标玩家

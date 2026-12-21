@@ -551,7 +551,8 @@ public final class MercyTests {
             MercyServer.setNextVariant(p, MercyVariant.LICH_A);
             h.assertTrue(MercyServer.executeNow(p, lich) == null, "应当能开始处决");
             AABB area = settleArea(lich, p);
-            clearItems(h, area);
+            // 旧掉落物可在这 20 刻内滑进边界。只扩大开场清理区，断言仍覆盖原现场。
+            clearItems(h, area.inflate(6.0D));
             h.runAfterDelay(20, () -> {
                 h.assertTrue(lich.isAlive(), "tick 20 还活着：" + aliveDetail(lich));
                 h.assertTrue(itemsIn(h, area) == 0, "tick 20 还没有掉落：" + itemNames(h, area) + "；玄骸 " + aliveDetail(lich));
@@ -921,7 +922,8 @@ public final class MercyTests {
             MercyServer.setNextVariant(p, MercyVariant.LICH_A);
             h.assertTrue(MercyServer.executeNow(p, lich) == null, "应当能开始处决");
             AABB area = settleArea(lich, p);
-            clearItems(h, area);
+            // 旧掉落物可在这 20 刻内滑进边界。只扩大开场清理区，断言仍覆盖原现场。
+            clearItems(h, area.inflate(6.0D));
             h.runAfterDelay(20, () -> {
                 h.assertTrue(lich.isAlive(), "tick 20 还活着：" + aliveDetail(lich));
                 h.assertTrue(itemsIn(h, area) == 0, "tick 20 还没有掉落：" + itemNames(h, area) + "；玄骸 " + aliveDetail(lich));

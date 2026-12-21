@@ -1,0 +1,64 @@
+{
+  "model": "kuvalich:gun/kuva_hek_geo",
+  "texture": "kuvalich:gun/uv/kuva_hek",
+  "hud": "kuvalich:gun/hud/kuva_hek",
+  "slot": "kuvalich:gun/slot/kuva_hek",
+  "animation": "kuvalich:kuva_hek",
+  "use_default_animation": "rifle",
+  "player_animator_3rd": "kuvalich:kuva_scatter.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "fixed": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "kuvalich:flash/kuva_zarr",
+    "scale": 0.628
+  },
+  "sounds": {
+    "shoot": "kuvalich:kuva_hek/pulse",
+    "shoot_3p": "kuvalich:kuva_hek/distant",
+    "draw": "kuvalich:kuva_hek/draw",
+    "put_away": "kuvalich:kuva_hek/away",
+    "reload_empty": "kuvalich:kuva_hek/reload_empty",
+    "reload_tactical": "kuvalich:kuva_hek/reload",
+    "inspect": "kuvalich:kuva_hek/inspect",
+    "inspect_empty": "kuvalich:kuva_hek/inspect",
+    "fire_select": "kuvalich:kuva_hek/select"
+  },
+  "iron_zoom": 1.19,
+  "show_crosshair": true,
+  "offhand_show": {
+    "pos": [
+      1,
+      17,
+      1
+    ],
+    "rotate": [
+      0,
+      0,
+      45
+    ],
+    "scale": [
+      0.48,
+      0.48,
+      0.48
+    ]
+  },
+  "state_machine_param": { "play_select": true },
+  "state_machine": "kuvalich:kuva_cycle_states"
+}

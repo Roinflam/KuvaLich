@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_sobek.name",
+  "type": "kuva_shotgun",
+  "display": "kuvalich:kuva_sobek_display",
+  "data": "kuvalich:kuva_sobek_data",
+  "tooltip": "kuvalich.gun.kuva_sobek.desc"
+}

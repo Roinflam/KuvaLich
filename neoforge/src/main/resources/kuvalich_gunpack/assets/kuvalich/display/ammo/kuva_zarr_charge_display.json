@@ -1,0 +1,16 @@
+{
+  "model": "kuvalich:ammo/kuva_zarr_charge",
+  "texture": "kuvalich:ammo/uv/kuva_zarr_charge",
+  "slot": "kuvalich:ammo/slot/kuva_zarr_charge",
+  "tracer_color": "#FF7848",
+  "entity": {
+    "model": "kuvalich:ammo_entity/kuva_spark",
+    "texture": "kuvalich:ammo_entity/uv/kuva_spark"
+  },
+  "particle": {
+    "name": "minecraft:flame",
+    "count": 2,
+    "speed": 0,
+    "life_time": 4
+  }
+}

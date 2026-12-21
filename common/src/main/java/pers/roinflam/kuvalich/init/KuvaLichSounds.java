@@ -4,6 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.SoundType;
+import pers.roinflam.kuvalich.item.weapon.WeaponTrait;
 import pers.roinflam.kuvalich.platform.Services;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -12,7 +13,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * 本模组的声音事件（共 110 个）
+ * 本模组的声音事件
  *
  * <p>常量名 = 事件 id 转大写、点换下划线：{@code entity.lich.alert} → {@link #ENTITY_LICH_ALERT}。
  * 事件 id 同时也是 {@code sounds.json} 的键、{@code subtitles.kuvalich.*} 字幕键的来源。
@@ -41,11 +42,15 @@ public final class KuvaLichSounds {
     public static final Supplier<SoundEvent> ENTITY_LARVLING_ALERT = reg("entity.larvling.alert");
     public static final Supplier<SoundEvent> ENTITY_LICH_SUMMON = reg("entity.lich.summon");
     public static final Supplier<SoundEvent> ENTITY_LICH_AMBIENT = reg("entity.lich.ambient");
+    public static final Supplier<SoundEvent> ENTITY_LICH_FEMALE_AMBIENT = reg("entity.lich.female.ambient");
     public static final Supplier<SoundEvent> ENTITY_THRALL_AMBIENT = reg("entity.thrall.ambient");
     public static final Supplier<SoundEvent> ENTITY_LARVLING_AMBIENT = reg("entity.larvling.ambient");
+    public static final Supplier<SoundEvent> ENTITY_LARVLING_FEMALE_AMBIENT = reg("entity.larvling.female.ambient");
     public static final Supplier<SoundEvent> ENTITY_LICH_HURT = reg("entity.lich.hurt");
+    public static final Supplier<SoundEvent> ENTITY_LICH_FEMALE_HURT = reg("entity.lich.female.hurt");
     public static final Supplier<SoundEvent> ENTITY_THRALL_HURT = reg("entity.thrall.hurt");
     public static final Supplier<SoundEvent> ENTITY_LARVLING_HURT = reg("entity.larvling.hurt");
+    public static final Supplier<SoundEvent> ENTITY_LARVLING_FEMALE_HURT = reg("entity.larvling.female.hurt");
     public static final Supplier<SoundEvent> ENTITY_LICH_DEATH = reg("entity.lich.death");
     public static final Supplier<SoundEvent> ENTITY_THRALL_DEATH = reg("entity.thrall.death");
     public static final Supplier<SoundEvent> ENTITY_LARVLING_DEATH = reg("entity.larvling.death");
@@ -54,6 +59,8 @@ public final class KuvaLichSounds {
     public static final Supplier<SoundEvent> ENTITY_THRALL_STRIKE = reg("entity.thrall.strike");
     public static final Supplier<SoundEvent> ENTITY_LARVLING_STRIKE = reg("entity.larvling.strike");
     public static final Supplier<SoundEvent> ENTITY_KUVA_STEP = reg("entity.kuva.step");
+    public static final Supplier<SoundEvent> ENTITY_KUVA_STEP_HEAVY = reg("entity.kuva.step.heavy");
+    public static final Supplier<SoundEvent> ENTITY_KUVA_STEP_LIGHT = reg("entity.kuva.step.light");
     public static final Supplier<SoundEvent> ENTITY_LICH_RESIST = reg("entity.lich.resist");
     public static final Supplier<SoundEvent> ENTITY_LICH_CONFISCATE = reg("entity.lich.confiscate");
 
@@ -104,6 +111,54 @@ public final class KuvaLichSounds {
     public static final Supplier<SoundEvent> WEAPON_CHARGE_READY = reg("weapon.charge.ready");
     public static final Supplier<SoundEvent> WEAPON_DASH = reg("weapon.dash");
     public static final Supplier<SoundEvent> WEAPON_DASH_HIT = reg("weapon.dash.hit");
+    public static final Supplier<SoundEvent> WEAPON_STRIKE_SLAM = reg("weapon.strike.slam");
+    public static final Supplier<SoundEvent> WEAPON_STRIKE_SWEEP = reg("weapon.strike.sweep");
+    public static final Supplier<SoundEvent> WEAPON_STRIKE_EDGE = reg("weapon.strike.edge");
+    public static final Supplier<SoundEvent> WEAPON_STRIKE_FINE = reg("weapon.strike.fine");
+
+    public record MeleeVoice(Supplier<SoundEvent> swing, Supplier<SoundEvent> hit, int offset) {
+        private MeleeVoice(String item) {
+            this(reg("weapon." + item + ".swing"), reg("weapon." + item + ".hit"), 0);
+        }
+
+        // 原有四个材质事件供资源包替换，每件武器在组里连续占三段。
+        private MeleeVoice(String item, Supplier<SoundEvent> group, int bank) {
+            this(reg("weapon." + item + ".swing"), group, bank * 3);
+        }
+    }
+
+    private static final MeleeVoice GHOULSAW = new MeleeVoice("kuva_ghoulsaw");
+    private static final MeleeVoice SHILDEG = new MeleeVoice("kuva_shildeg");
+    private static final MeleeVoice TITRON = new MeleeVoice("arca_titron");
+    private static final MeleeVoice REAPER = new MeleeVoice("reaper_prime");
+    private static final MeleeVoice CAUSTACYST = new MeleeVoice("caustacyst");
+    private static final MeleeVoice MAGISTAR = new MeleeVoice("sancti_magistar", WEAPON_STRIKE_SLAM, 2);
+    private static final MeleeVoice GUANDAO = new MeleeVoice("guandao_prime", WEAPON_STRIKE_SWEEP, 0);
+    private static final MeleeVoice GRAM = new MeleeVoice("gram_prime", WEAPON_STRIKE_EDGE, 0);
+    private static final MeleeVoice PARACESIS = new MeleeVoice("paracesis", WEAPON_STRIKE_EDGE, 1);
+    private static final MeleeVoice PENNANT = new MeleeVoice("pennant", WEAPON_STRIKE_EDGE, 2);
+    private static final MeleeVoice VERITUX = new MeleeVoice("prisma_veritux", WEAPON_STRIKE_EDGE, 3);
+    private static final MeleeVoice DESTREZA = new MeleeVoice("destreza_prime", WEAPON_STRIKE_FINE, 0);
+    private static final MeleeVoice MACHETE = new MeleeVoice("machete", WEAPON_STRIKE_FINE, 1);
+    private static final MeleeVoice VITRICA = new MeleeVoice("vitrica", WEAPON_STRIKE_FINE, 2);
+
+    public static MeleeVoice melee(WeaponTrait trait, boolean saw) {
+        return switch (trait) {
+            case MACHETE -> saw ? GHOULSAW : MACHETE;
+            case KUVA_SHILDEG -> SHILDEG;
+            case ARCA_TITRON -> TITRON;
+            case REAPER_PRIME -> REAPER;
+            case CAUSTACYST -> CAUSTACYST;
+            case SANCTI_MAGISTAR -> MAGISTAR;
+            case GUANDAO_PRIME -> GUANDAO;
+            case GRAM_PRIME -> GRAM;
+            case PARACESIS -> PARACESIS;
+            case PENNANT -> PENNANT;
+            case PRISMA_VERITUX -> VERITUX;
+            case DESTREZA_PRIME -> DESTREZA;
+            case VITRICA -> VITRICA;
+        };
+    }
 
     // ==================== 战甲与玩家 ====================
     public static final Supplier<SoundEvent> WARFRAME_SHIELD_BREAK = reg("warframe.shield.break");
@@ -169,6 +224,7 @@ public final class KuvaLichSounds {
     // 处决每一刀的叠层（时刻表在 mercy/MercySoundCues）
     public static final Supplier<SoundEvent> MERCY_SWING = reg("mercy.swing");
     public static final Supplier<SoundEvent> MERCY_PIERCE = reg("mercy.pierce");
+    public static final Supplier<SoundEvent> MERCY_EXTRACT = reg("mercy.extract");
     public static final Supplier<SoundEvent> MERCY_THUD = reg("mercy.thud");
     public static final Supplier<SoundEvent> MERCY_TAIL = reg("mercy.tail");
     public static final Supplier<SoundEvent> MERCY_TAIL_WRONG = reg("mercy.tail.wrong");

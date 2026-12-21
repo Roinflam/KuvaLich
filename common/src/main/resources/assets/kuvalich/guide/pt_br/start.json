@@ -326,12 +326,12 @@
           "rows": [
             [
               "Armas de Kuva",
-              "Armas únicas, 13 tipos no total, que caem em uma decodificação bem sucedida.",
+              "Todas as armas disponíveis têm a mesma chance. O Larvling mostra a arma, o nível e o elemento.",
               "[[weapons/kuva_weapons|Mais]]"
             ],
             [
               "Nível da arma",
-              "A força de uma arma Kuva; define ataque, velocidade de ataque e passivos",
+              "O nível da arma abaixo do nome define o dano e a velocidade de ataque.",
               "[[weapons/weapon_level|Mais]]"
             ],
             [
@@ -1129,7 +1129,7 @@
           "rows": [
             [
               "Arma de Kuva",
-              "1, a própria arma que o Lich carregava (um de 13), no nível e elemento que o Larvling revelou"
+              "Todas as armas disponíveis têm a mesma chance. O Larvling mostra a arma, o nível e o elemento."
             ],
             [
               "{item:kuvalich:lich_reliquary}",
@@ -1206,7 +1206,7 @@
           "rows": [
             [
               "Nível da arma",
-              "O número no final da linha sob o nome do item, define ataque, velocidade de ataque e força passiva."
+              "O nível da arma abaixo do nome define o dano e a velocidade de ataque."
             ],
             [
               "Elemento embutido",

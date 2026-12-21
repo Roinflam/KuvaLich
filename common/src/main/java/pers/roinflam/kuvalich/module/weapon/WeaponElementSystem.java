@@ -522,6 +522,34 @@ public class WeaponElementSystem {
 
     // ========== 元素效果触发 / Element Effect Trigger ==========
 
+    public static void applySlash(LivingEntity hurter, LivingEntity attacker, double coreDamage,
+                                  double triggerTime, double baneMultiplier) {
+        float dotDamage = (float) (0.35 * coreDamage * baneMultiplier
+                * ModConfig.KUVA_LICH.elementSlashDamageMultiplier.get());
+        if (DynamicAttributeManager.has(hurter, DynamicAttributes.VIRUS)) {
+            int virusLevel = DynamicAttributeManager.getAmplifier(hurter, DynamicAttributes.VIRUS);
+            double virusMultiplier = 1.0 + (1.0 + Math.min(virusLevel, 9) * 0.25);
+            dotDamage *= (float) virusMultiplier;
+        }
+        int bleedRounds = dotDamage > 0 ? (int) Math.ceil(6 * triggerTime) : 0;
+        ElementParticleEffects.proc(hurter, attacker, ElementParticleEffects.SLASH, 0, bleedRounds);
+        if (dotDamage > 0) {
+            float finalDotDamage = dotDamage;
+            final LivingEntity dotAttacker = attacker;
+            final DamageSource attackSource = getAttackDamageSource(attacker);
+            WeaponCombatHandler.ElementDotRegistry.apply(hurter, "slash", finalDotDamage,
+                    bleedRounds, (t, d) -> {
+                        float healthBefore = t.getHealth();
+                        boolean lethal = !(healthBefore - d > 0.01f);
+                        if (lethal) { LivingEntityUtil.kill(t, attackSource); }
+                        else { LivingEntityUtil.damageHealthDirectly(t, d); }
+                        sendElementDirect(t, DamageDisplayTracker.resolveDirectLoss(t, healthBefore, d),
+                                dotAttacker, "slash");
+                        return !lethal;
+                    });
+        }
+    }
+
     /**
      * 触发一次元素效果
      *
@@ -655,34 +683,7 @@ public class WeaponElementSystem {
                 return type;
             }
             case "slash": {
-                float dotDamage = (float) (0.35 * coreDamage * baneMultiplier
-                        * ModConfig.KUVA_LICH.elementSlashDamageMultiplier.get());
-                if (DynamicAttributeManager.has(hurter, DynamicAttributes.VIRUS)) {
-                    int virusLevel = DynamicAttributeManager.getAmplifier(hurter, DynamicAttributes.VIRUS);
-                    double virusMultiplier = 1.0 + (1.0 + Math.min(virusLevel, 9) * 0.25);
-                    dotDamage *= (float) virusMultiplier;
-                }
-                int bleedRounds = dotDamage > 0 ? (int) Math.ceil(6 * triggerTime) : 0;
-                // 流血轮数跟着效果包下去，客户端按它滴血；每轮不再单独发东西
-                ElementParticleEffects.proc(hurter, attacker, ElementParticleEffects.SLASH, 0, bleedRounds);
-                if (dotDamage > 0) {
-                    float finalDotDamage = dotDamage;
-                    final LivingEntity dotAttacker = attacker;
-                    final DamageSource attackSource = getAttackDamageSource(attacker);
-                    // 走去重注册表：切割走 damageHealthDirectly 绕过无敌帧，
-                    //    不去重的话一次命中触发六次就是六份同时扣血，直接秒杀。
-                    WeaponCombatHandler.ElementDotRegistry.apply(hurter, "slash", finalDotDamage,
-                            bleedRounds, (t, d) -> {
-                                // 切割直接扣血：先扣、再显示「扣之前 − 扣之后」的实际掉血
-                                float healthBefore = t.getHealth();
-                                boolean lethal = !(healthBefore - d > 0.01f);
-                                if (lethal) { LivingEntityUtil.kill(t, attackSource); }
-                                else { LivingEntityUtil.damageHealthDirectly(t, d); }
-                                sendElementDirect(t, DamageDisplayTracker.resolveDirectLoss(t, healthBefore, d),
-                                        dotAttacker, "slash");
-                                return !lethal;
-                            });
-                }
+                applySlash(hurter, attacker, coreDamage, triggerTime, baneMultiplier);
                 return type;
             }
             case "puncture": {

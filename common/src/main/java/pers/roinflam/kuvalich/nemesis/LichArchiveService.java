@@ -2,14 +2,11 @@ package pers.roinflam.kuvalich.nemesis;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.base.item.AbstractRequiemCard;
 import pers.roinflam.kuvalich.capability.RequiemCard;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
-import pers.roinflam.kuvalich.init.KuvaLichItems;
-import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.network.packet.LichArchivePacket;
 import pers.roinflam.kuvalich.network.packet.LichStatePacket;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
@@ -54,10 +51,9 @@ public final class LichArchiveService {
         int weaponIndex = card.getLichWeapon();
         // 诞生时定下了等级和元素：档案里给的就是打赢后会掉的那一把（带元素和等级），等级一栏只写这一个数
         boolean fixed = hasLich && card.getLichWeaponLevel() > 0 && !card.getLichWeaponType().isEmpty();
-        if (hasLich && weaponIndex >= 0 && weaponIndex < KuvaLichItems.KUVA_WEAPONS.size()) {
-            Item item = KuvaLichItems.KUVA_WEAPONS.get(weaponIndex);
-            weapon = fixed ? KuvaWeaponUtil.getItem(item, card.getLichWeaponType(), card.getLichWeaponLevel())
-                    : new ItemStack(item);
+        if (hasLich && weaponIndex >= 0 && weaponIndex < KuvaArmory.size()) {
+            weapon = fixed ? KuvaArmory.reward(weaponIndex, card.getLichWeaponType(), card.getLichWeaponLevel())
+                    : KuvaArmory.stack(weaponIndex);
         }
         int lvMin = fixed ? card.getLichWeaponLevel() : card.getMinimumLevelWeapon();
         int lvMax = fixed ? card.getLichWeaponLevel() : card.getMaximumLevelWeapon();

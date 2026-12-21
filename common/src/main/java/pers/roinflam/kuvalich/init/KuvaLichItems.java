@@ -93,6 +93,9 @@ public class KuvaLichItems {
                 return weapon;
             });
 
+    public static final Supplier<Item> KUVA_GHOULSAW = register("kuva_ghoulsaw",
+            () -> new KuvaGhoulsaw(new Item.Properties()));
+
     public static final Supplier<Item> PENNANT = register("pennant",
             () -> {
                 Item weapon = new Pennant(new Item.Properties());

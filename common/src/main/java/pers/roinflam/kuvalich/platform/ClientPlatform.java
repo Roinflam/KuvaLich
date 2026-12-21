@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceProvider;
@@ -94,6 +95,12 @@ public interface ClientPlatform {
 
     /** 界面绘制的远裁剪面。 */
     float guiFarPlane();
+
+    /**
+     * 取客户端入口额外登记、没有方块状态或物品对应的模型。两边烘焙后的键不同：
+     * NeoForge 是 {@code standalone} 变体，Fabric 走它自己的变体，所以经平台取。没烘出来时返回缺失模型。
+     */
+    BakedModel extraModel(ResourceLocation id);
 
     /** 画物品提示框，带上物品本身（别的模组改提示框外观时认得出是哪个物品）。 */
     void renderItemTooltip(GuiGraphics graphics, Font font, List<Component> lines, Optional<TooltipComponent> image,

@@ -15,6 +15,7 @@ import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
 import pers.roinflam.kuvalich.network.packet.LichArchivePacket;
 import pers.roinflam.kuvalich.network.packet.LichArchiveRequestPacket;
 import pers.roinflam.kuvalich.network.packet.LichStatePacket;
+import pers.roinflam.kuvalich.network.packet.MeleeSlamPacket;
 import pers.roinflam.kuvalich.network.packet.MercyChoiceOpenPacket;
 import pers.roinflam.kuvalich.network.packet.MercyChoicePacket;
 import pers.roinflam.kuvalich.network.packet.MercyRequestPacket;
@@ -42,9 +43,10 @@ public final class KuvaPackets {
      * 新加的包旧客户端用不上的不必提。
      * <ul>
      * <li>"1"：1.21.1 版第一版，包表和各包的字段同 1.20.1 版的 "18"，文字和物品改用 1.21.1 原版的编码</li>
+     * <li>"2"：主通道末尾增加下坠重击请求，旧服务端不认识该包（同 1.20.1 版的 "19"）。</li>
      * </ul>
      */
-    public static final String PROTOCOL_VERSION = "1";
+    public static final String PROTOCOL_VERSION = "2";
 
     public static final PacketTable MAIN = PacketTable.builder("main", PROTOCOL_VERSION, "m")
             .toClient(DamagePacket.class, DamagePacket::encode, DamagePacket::decode)
@@ -79,6 +81,7 @@ public final class KuvaPackets {
             .toClient(EphemeraStatePacket.class, EphemeraStatePacket::encode, EphemeraStatePacket::decode)
             .toServer(EphemeraTunePacket.class, EphemeraTunePacket::encode, EphemeraTunePacket::decode,
                     EphemeraTunePacket::handle)
+            .toServer(MeleeSlamPacket.class, MeleeSlamPacket::encode, MeleeSlamPacket::decode, MeleeSlamPacket::handle)
             .build();
 
     public static final String ELEMENT_PROTOCOL_VERSION = "1";

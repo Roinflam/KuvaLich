@@ -16,7 +16,7 @@ import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.gui.requiem.GuiShapes;
 import pers.roinflam.kuvalich.client.larvling.LarvlingTag;
 import pers.roinflam.kuvalich.ephemera.EphemeraType;
-import pers.roinflam.kuvalich.init.KuvaLichItems;
+import pers.roinflam.kuvalich.nemesis.KuvaArmory;
 import pers.roinflam.kuvalich.network.packet.AllyCommandPacket;
 import pers.roinflam.kuvalich.nemesis.LichPersona;
 import pers.roinflam.kuvalich.nemesis.LichState;
@@ -970,8 +970,8 @@ final class ArchiveDossier {
         lines.add(Component.literal(name));
         lines.add(Component.translatable("kuvalich.archive.roster.meta", al.generation(), al.rank())
                 .withStyle(ChatFormatting.GRAY));
-        if (al.weapon() >= 0 && al.weapon() < KuvaLichItems.KUVA_WEAPONS.size()) {
-            String weapon = new ItemStack(KuvaLichItems.KUVA_WEAPONS.get(al.weapon())).getHoverName().getString();
+        if (al.weapon() >= 0 && al.weapon() < KuvaArmory.size()) {
+            String weapon = KuvaArmory.name(KuvaArmory.available(al.weapon())).getString();
             String el = al.element();
             lines.add(Component.literal(el.isEmpty() ? weapon : weapon + " · " + I18n.get("kuvaweapon.type." + el))
                     .withStyle(ChatFormatting.GRAY));

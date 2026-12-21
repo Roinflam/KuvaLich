@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_hek.name",
+  "type": "kuva_shotgun",
+  "display": "kuvalich:kuva_hek_display",
+  "data": "kuvalich:kuva_hek_data",
+  "tooltip": "kuvalich.gun.kuva_hek.desc"
+}

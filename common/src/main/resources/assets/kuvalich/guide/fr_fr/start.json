@@ -326,12 +326,12 @@
           "rows": [
             [
               "Armes Kuva",
-              "Armes uniques, 13 types en tout, qui tombent sur un déchiffrement réussi. Chacun a un élément intégré et prend des mods immédiatement",
+              "Toutes les armes disponibles ont la même probabilité. Le Larvling révèle l’arme, son niveau et son élément.",
               "[[weapons/kuva_weapons|Plus]]"
             ],
             [
               "Niveau d'armes",
-              "La force d'une arme de Kuva; elle déclenche l'attaque, la vitesse d'attaque et les passifs",
+              "Le niveau indiqué sous le nom détermine les dégâts et la vitesse d’attaque.",
               "[[weapons/weapon_level|Plus]]"
             ],
             [
@@ -1129,7 +1129,7 @@
           "rows": [
             [
               "Arme Kuva",
-              "1, l'arme même que le Lich portait (l'un des 13), au niveau et à l'élément révélé par le Larvling"
+              "Toutes les armes disponibles ont la même probabilité. Le Larvling révèle l’arme, son niveau et son élément."
             ],
             [
               "{item:kuvalich:lich_reliquary}",
@@ -1206,7 +1206,7 @@
           "rows": [
             [
               "Niveau d'armes",
-              "Le numéro à la fin de la ligne sous le nom de l'élément; il définit l'attaque, la vitesse d'attaque et la force passive"
+              "Le niveau indiqué sous le nom détermine les dégâts et la vitesse d’attaque."
             ],
             [
               "Élément intégré",

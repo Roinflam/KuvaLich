@@ -16,6 +16,8 @@ import pers.roinflam.kuvalich.module.weapon.WeaponElementSystem;
 import pers.roinflam.kuvalich.module.weapon.WeaponModuleHandler;
 import pers.roinflam.kuvalich.module.weapon.panel.*;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
+import pers.roinflam.kuvalich.nemesis.KuvaArmory;
+import pers.roinflam.kuvalich.nemesis.KuvaGun;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -73,8 +75,13 @@ public final class WeaponPanelComposer {
     public static PanelResult compose(ItemStack stack, @Nullable Player viewer, TooltipView view) {
         List<Component> out = new ArrayList<>();
 
-        if (!WeaponModuleHandler.hasBase(stack) || !TooltipConfig.PANEL.enabled.get()) {
+        if (!TooltipConfig.PANEL.enabled.get()) {
             return PanelResult.EMPTY;
+        }
+        // 箱子和配方预览中的旧枪还没经过背包补齐，按当前模式只读显示。
+        if (!WeaponModuleHandler.hasBase(stack)) {
+            return KuvaGun.of(stack) != null && KuvaArmory.gunsEnabled()
+                    ? PanelResult.grid(buildBaseGrid(stack)) : PanelResult.EMPTY;
         }
 
         List<ItemStack> modules = WeaponModuleHandler.getModules(stack);
@@ -157,7 +164,11 @@ public final class WeaponPanelComposer {
 
         // ---- 成对词条的各组 ----
         EnumMap<PanelGroup, List<PanelGridTooltip.Cell>> byGroup = new EnumMap<>(PanelGroup.class);
+        KuvaGun kind = KuvaGun.of(stack);
+        boolean bundled = useStackedValues && kind != null && KuvaArmory.gunsEnabled();
         for (PanelChip chip : WeaponPanelData.collect(stack, attrs, stacks, applyGates)) {
+            // 爆炸半径已按当前射击模式写入 TaCZ 的主面板。Shift 仍显示卡片明细。
+            if (bundled && "bursting_radius".equals(chip.spec().key()) && kind.explosive(stack)) continue;
             byGroup.computeIfAbsent(chip.spec().group(), g -> new ArrayList<>())
                     .add(pairCell(chip, useStackedValues));
         }
@@ -193,7 +204,8 @@ public final class WeaponPanelComposer {
         }
 
         // ---- 元素：与其它分组一样的对齐网格 ----
-        if (isGroupEnabled(PanelGroup.ELEMENT)) {
+        if (isGroupEnabled(PanelGroup.ELEMENT) && (!bundled || WeaponPanelCatalog.ELEMENTS.stream()
+                .anyMatch(key -> Math.abs(attrs.getOrDefault(key, 0.0)) >= 1.0e-3))) {
             List<PanelGridTooltip.Cell> cells = elementCells(stack, modules, attrs);
             if (!cells.isEmpty()) {
                 sections.add(new PanelGridTooltip.Pairs(header(PanelGroup.ELEMENT), cells));

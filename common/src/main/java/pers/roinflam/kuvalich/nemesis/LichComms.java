@@ -14,14 +14,13 @@ import pers.roinflam.kuvalich.comm.KuvaComm;
 import pers.roinflam.kuvalich.comm.LichLook;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
-import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 玄骸和 Lotus 的台词层：挑哪一句、限流、要不要同时进聊天栏，最后交给 {@link KuvaComm} 发出去
@@ -57,8 +56,8 @@ public final class LichComms {
     private static final int FAIL_MERCY_ONLY = 4;
     private static final int FAIL_NO_MERCY_ONLY = 5;
 
-    /** 每个玩家的通讯记录，只在服务端主线程读写；下线删、关服清空 */
-    private static final Map<UUID, Memory> MEMORY = new HashMap<>();
+    /** 每个玩家的通讯记录；盟友击杀、倒地这些路径会在各维度线程上写；下线删、关服清空 */
+    private static final Map<UUID, Memory> MEMORY = new ConcurrentHashMap<>();
 
     private static final class Memory {
         long lastLich = Long.MIN_VALUE / 4;
@@ -271,7 +270,7 @@ public final class LichComms {
         if (given instanceof KuvaMasterEntity lich && !lich.getLichName().isEmpty()) {
             String owner = lich.getOwnerName();
             return new Speaker(lich.getLichName(), owner.isEmpty() ? to.getGameProfile().getName() : owner,
-                    new LichLook(lich.getLichSeed(), lich.getLichWeaponIndex(), (byte) -1, lich.getId()));
+                    new LichLook(KuvaAppearance.identity(lich), lich.getLichWeaponIndex(), (byte) -1, lich.getId()));
         }
         RequiemCard card = KuvaPlayerData.get().card(to);
         if (card == null || !card.hasLich()) {
@@ -292,8 +291,7 @@ public final class LichComms {
     /** 台词里的 {@code %3$s}：这只玄骸拿的赤毒武器，传物品名的翻译键，客户端按自己的语言显示；下标无效时空着 */
     private static Component weaponName(LichLook look) {
         int i = look.weapon();
-        return i >= 0 && i < KuvaLichItems.KUVA_WEAPONS.size() ? KuvaLichItems.KUVA_WEAPONS.get(i).getDescription()
-                : Component.empty();
+        return KuvaArmory.name(KuvaArmory.available(i));
     }
 
     private static String cut(String s) {

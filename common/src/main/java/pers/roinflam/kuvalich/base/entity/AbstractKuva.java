@@ -48,6 +48,7 @@ import pers.roinflam.kuvalich.mercy.MercyAnimSelector;
 import pers.roinflam.kuvalich.mercy.MercyRules;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.mercy.MercyState;
+import pers.roinflam.kuvalich.nemesis.KuvaAppearance;
 import pers.roinflam.kuvalich.module.weapon.MagicDamageClassifier;
 import pers.roinflam.kuvalich.module.weapon.WeaponCombatHandler;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
@@ -122,6 +123,10 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
     /** 起势：下一刀快出手了，客户端摆蓄力姿势（{@link KuvaMeleeGoal} 写） */
     private static final EntityDataAccessor<Boolean> STRIKE_READY =
             SynchedEntityData.defineId(AbstractKuva.class, EntityDataSerializers.BOOLEAN);
+    /** 持枪架势，由 {@link KuvaRangedGoal} 写 */
+    private static final EntityDataAccessor<Byte> GUN_STANCE =
+            SynchedEntityData.defineId(AbstractKuva.class, EntityDataSerializers.BYTE);
+    public static final int GUN_NONE = 0, GUN_READY = 1, GUN_RELOAD = 2;
 
     // ==================== 动画 ====================
 
@@ -169,6 +174,7 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
     private UUID mercyQualified;
     /** 处决走完的那次死亡：怜悯之击开着时只有它给奖励。服务端 */
     private boolean mercyFinishing;
+    private boolean downedByGun;
     /** 正在结算 /kill 命令或真掉出世界的那一下（见 {@link #isHardDeath}）：倒地保护和血量下限这时都让开。服务端 */
     private boolean hardDeathBlow;
     /** 死亡后至少留多少 tick（给离场演出），取各方要求的最大值 */
@@ -492,7 +498,7 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<AbstractKuva> main = new AnimationController<>(this, "controller", 0, state -> {
+        AnimationController<AbstractKuva> main = new KuvaBodyAnim.Main(this, state -> {
             // 怜悯之击的片段之间不插值；走、跑、待机的过渡在 locomotion 里另设
             state.getController().transitionLength(0);
             // 倒地、处决、消散期间由怜悯之击挑片段；不在这些状态时返回 null，照原来的走路 / 待机
@@ -503,7 +509,7 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
                 state.getController().transitionLength(MercyAnimSelector.blendTicks(mercy));
                 return state.setAndContinue(mercy);
             }
-            return this.bodyAnim.locomotion(state, this.entityData.get(HAS_TARGET));
+            return this.bodyAnim.locomotion(state);
         });
         // 顿帧时玄骸跟着停：速度按比值给（见 MercyHitstop.clipSpeed），不在处决里是 1
         main.setAnimationSpeedHandler(MercyAnimSelector::speed);
@@ -541,6 +547,14 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
         this.entityData.set(STRIKE_READY, ready);
     }
 
+    public int getGunStance() {
+        return this.entityData.get(GUN_STANCE);
+    }
+
+    void setGunStance(int stance) {
+        this.entityData.set(GUN_STANCE, (byte) stance);
+    }
+
     @Override
     public void swing(@NotNull InteractionHand hand, boolean updateSelf) {
         super.swing(hand, updateSelf);
@@ -563,11 +577,12 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
     protected void registerGoals() {
         // 近战排在闲逛、张望前面：闲逛的优先级要是更高，打着打着会被它抢走移动权，停下来溜达几秒
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new KuvaMeleeGoal(this, 1.0, true));
-        this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.7));
-        this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Monster.class, 32.0F));
-        this.goalSelector.addGoal(4, new RandomStrollGoal(this, 0.7));
-        this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
+        if (!(this instanceof KuvaLarvlingEntity)) this.goalSelector.addGoal(1, new KuvaRangedGoal(this));
+        this.goalSelector.addGoal(2, new KuvaMeleeGoal(this, 1.0, true));
+        this.goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.7));
+        this.goalSelector.addGoal(4, new LookAtPlayerGoal(this, Monster.class, 32.0F));
+        this.goalSelector.addGoal(5, new RandomStrollGoal(this, 0.7));
+        this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(0, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
@@ -643,6 +658,7 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
         builder.define(ADAPT_PACKED, 0);
         builder.define(FURY_PERMILLE, 0);
         builder.define(STRIKE_READY, false);
+        builder.define(GUN_STANCE, (byte) GUN_NONE);
     }
 
     @Override
@@ -764,6 +780,7 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
     }
 
     public void setMercyState(MercyState state) {
+        if (state != MercyState.DOWNED && state != MercyState.EXECUTING) downedByGun = false;
         this.entityData.set(DATA_MERCY_STATE, (byte) state.ordinal());
     }
 
@@ -869,6 +886,14 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
     /** 这次死亡是处决走完的那一下（只有它给奖励） */
     public boolean isMercyFinishing() {
         return this.mercyFinishing;
+    }
+
+    public boolean wasDownedByGun() {
+        return downedByGun;
+    }
+
+    public void setDownedByGun(boolean byGun) {
+        downedByGun = byGun;
     }
 
     public void setMercyFinishing(boolean finishing) {
@@ -1529,7 +1554,14 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
     @Override
     protected void playStepSound(@NotNull BlockPos pos, @NotNull BlockState state) {
         super.playStepSound(pos, state);
-        this.playSound(KuvaLichSounds.ENTITY_KUVA_STEP.get(), 0.5F, 1.0F);
+        float pitch = 0.955F + this.getRandom().nextFloat() * 0.09F;
+        switch (KuvaAppearance.of(this)) {
+            case COMMANDER, BASTION, MATRON, HEAVY ->
+                    this.playSound(KuvaLichSounds.ENTITY_KUVA_STEP_HEAVY.get(), 0.52F, pitch);
+            case RAIDER, PRISONER, SCORPION, HUNTRESS ->
+                    this.playSound(KuvaLichSounds.ENTITY_KUVA_STEP_LIGHT.get(), 0.42F, pitch);
+            case TROOPER -> this.playSound(KuvaLichSounds.ENTITY_KUVA_STEP.get(), 0.46F, pitch);
+        }
     }
 
     // ==================== NBT存档 ====================
@@ -1547,6 +1579,7 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
             CompoundTag mercy = new CompoundTag();
             mercy.putByte("State", (byte) MercyState.DOWNED.ordinal());
             mercy.putInt("Remaining", Math.max(1, this.mercyRemaining));
+            if (downedByGun) mercy.putBoolean("DownedByGun", true);
             if (this.mercyQualified != null) {
                 mercy.putUUID("ActorUUID", this.mercyQualified);
             }
@@ -1559,8 +1592,10 @@ public abstract class AbstractKuva extends Monster implements GeoEntity {
         super.readAdditionalSaveData(compound);
         this.battleTick = compound.getInt("BattleTick");
         this.arrivalShown = compound.getBoolean("KuvaArrivalShown");
+        this.downedByGun = false;
         if (compound.contains("Mercy", Tag.TAG_COMPOUND)) {
             CompoundTag mercy = compound.getCompound("Mercy");
+            this.downedByGun = mercy.getBoolean("DownedByGun");
             this.mercyQualified = mercy.hasUUID("ActorUUID") ? mercy.getUUID("ActorUUID") : null;
             this.mercyRemaining = Math.max(1, mercy.getInt("Remaining"));
             setMercyActorId(-1);

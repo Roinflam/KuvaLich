@@ -274,6 +274,13 @@ public final class MercyHud {
         drawCenter(g, plan, t, k, judged, cx, H, lwPx);
     }
 
+    /** 成功后底部的三格会挡住原版聊天，通讯窗可照常显示。 */
+    public static boolean coversChat() {
+        MercyClient.View view = MercyClient.view();
+        return view != null && view.cinematic() && view.plan().success() && drawsFor(view.plan())
+                && !Minecraft.getInstance().options.hideGui && groupAlpha(view.plan(), view.elapsedMs()) > 0.002F;
+    }
+
     /** 托架、三格、小点这一组的整体透明度 */
     static float groupAlpha(MercyPlan.Plan plan, float t) {
         return groupAlpha(plan, t, EffectsDisplayConfig.mercyCamera());

@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -21,12 +22,13 @@ import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
 import pers.roinflam.kuvalich.init.KuvaLichEntities;
-import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.init.KuvaLichSounds;
 import pers.roinflam.kuvalich.mercy.MercyRules;
 import pers.roinflam.kuvalich.mercy.MercyState;
 import pers.roinflam.kuvalich.nemesis.LichDirector;
+import pers.roinflam.kuvalich.nemesis.KuvaArmory;
 import pers.roinflam.kuvalich.nemesis.LichProfile;
+import pers.roinflam.kuvalich.nemesis.LichPersona;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
@@ -67,6 +69,9 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
     /** 那把武器定下的元素在 {@link KuvaWeaponUtil#LICH_ELEMENTS} 里的下标，-1 = 还没掷 */
     private static final EntityDataAccessor<Integer> DATA_WEAPON_TYPE =
             SynchedEntityData.defineId(KuvaLarvlingEntity.class, EntityDataSerializers.INT);
+    // 只同步体型。不下发决定掉落和词条的完整种子。
+    private static final EntityDataAccessor<Boolean> DATA_SCORPION =
+            SynchedEntityData.defineId(KuvaLarvlingEntity.class, EntityDataSerializers.BOOLEAN);
 
     /** 为谁刷的（导演刷的才有；刷怪蛋、命令造的没有）。服务端 */
     @Nullable
@@ -100,6 +105,7 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
         builder.define(DATA_WEAPON, -1);
         builder.define(DATA_WEAPON_LEVEL, 0);
         builder.define(DATA_WEAPON_TYPE, -1);
+        builder.define(DATA_SCORPION, false);
     }
 
     // ==================== 种子与武器 ====================
@@ -112,7 +118,8 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
         this.owner = owner;
         this.seed = seed;
         this.seeded = true;
-        this.entityData.set(DATA_WEAPON, LichProfile.weaponIndex(seed, KuvaLichItems.KUVA_WEAPONS.size()));
+        this.entityData.set(DATA_SCORPION, LichPersona.of((int) seed) == LichPersona.LOGICAL);
+        this.entityData.set(DATA_WEAPON, KuvaArmory.pick(seed));
         int min = ModConfig.KUVA_LICH.baseMinimumLevel.get();
         int max = ModConfig.KUVA_LICH.baseMaximumLevel.get();
         if (owner != null && this.level() instanceof ServerLevel server) {
@@ -151,6 +158,10 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
         return this.seed;
     }
 
+    public boolean isScorpion() {
+        return this.entityData.get(DATA_SCORPION);
+    }
+
     /** 手里那把（也是将来玄骸的那把）在武器列表里的下标，-1 = 没有。两端都能读 */
     public int getWeaponIndex() {
         return this.entityData.get(DATA_WEAPON);
@@ -170,8 +181,8 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
     /** 武器物品，下标无效返回 null */
     @Nullable
     public Item getRolledWeapon() {
-        int i = getWeaponIndex();
-        return i >= 0 && i < KuvaLichItems.KUVA_WEAPONS.size() ? KuvaLichItems.KUVA_WEAPONS.get(i) : null;
+        ItemStack stack = KuvaArmory.stack(getWeaponIndex());
+        return stack.isEmpty() ? null : stack.getItem();
     }
 
     public boolean wasEverDowned() {
@@ -215,15 +226,14 @@ public class KuvaLarvlingEntity extends KuvaSlaveEntity {
         return ModConfig.KUVA_LICH.larvlingDownedSeconds.get();
     }
 
-    /** 声音同奴仆，事件分开只为字幕写「幼体」 */
     @Override
     protected SoundEvent getAmbientSound() {
-        return KuvaLichSounds.ENTITY_LARVLING_AMBIENT.get();
+        return (isScorpion() ? KuvaLichSounds.ENTITY_LARVLING_FEMALE_AMBIENT : KuvaLichSounds.ENTITY_LARVLING_AMBIENT).get();
     }
 
     @Override
     protected SoundEvent getHurtSound(@NotNull DamageSource damageSource) {
-        return KuvaLichSounds.ENTITY_LARVLING_HURT.get();
+        return (isScorpion() ? KuvaLichSounds.ENTITY_LARVLING_FEMALE_HURT : KuvaLichSounds.ENTITY_LARVLING_HURT).get();
     }
 
     /** 处决用奴仆那几套，处决者的刀位、跳起的高度照模型的缩放一起缩 */

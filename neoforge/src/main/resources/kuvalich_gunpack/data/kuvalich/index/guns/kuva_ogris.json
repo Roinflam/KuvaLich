@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_ogris.name",
+  "type": "kuva_rpg",
+  "display": "kuvalich:kuva_ogris_display",
+  "data": "kuvalich:kuva_ogris_data",
+  "tooltip": "kuvalich.gun.kuva_ogris.desc"
+}

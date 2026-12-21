@@ -27,11 +27,14 @@ import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.mercy.MercyVariant;
 import pers.roinflam.kuvalich.nemesis.AllyRoster;
 import pers.roinflam.kuvalich.nemesis.Finale;
+import pers.roinflam.kuvalich.nemesis.KuvaArmory;
 import pers.roinflam.kuvalich.nemesis.LichDirector;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.network.packet.MercyChoicePacket;
+import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
@@ -68,12 +71,18 @@ public final class ChoiceTests {
         return n;
     }
 
-    private static int ownedWeapons(ServerPlayer p) {
-        int n = 0;
-        for (Item w : KuvaLichItems.KUVA_WEAPONS) {
-            n += owned(p, w);
+    private static List<ItemStack> weaponRewards(ServerPlayer p) {
+        // 两件远程奖励共用 TaCZ 物品，需要按每个物品栈的 GunId 辨认。
+        List<ItemStack> stacks = new ArrayList<>(PlayerLedger.getInbox(p));
+        for (int i = 0; i < p.getInventory().getContainerSize(); ++i) {
+            stacks.add(p.getInventory().getItem(i));
         }
-        return n;
+        stacks.removeIf(stack -> KuvaArmory.index(stack) < 0);
+        return stacks;
+    }
+
+    private static int ownedWeapons(ServerPlayer p) {
+        return weaponRewards(p).stream().mapToInt(ItemStack::getCount).sum();
     }
 
     private static void waitUntil(GameTestHelper h, BooleanSupplier cond, int left, String what, Runnable then) {
@@ -88,10 +97,21 @@ public final class ChoiceTests {
 
     /** 三刀全对开一场（第一套、带一件没收物品），定案后第 {@code earlyAt} tick 先做 {@code early}，开窗时做 {@code opened} */
     private static void execute(GameTestHelper h, int earlyAt, Opened early, Opened opened) {
+        execute(h, earlyAt, early, opened, -1);
+    }
+
+    private static void execute(GameTestHelper h, int earlyAt, Opened early, Opened opened, int weapon) {
         ServerPlayer p = KuvaTestKit.player(h);
         KuvaTestKit.override(ModConfig.KUVA_LICH.convertEnabled, true);
         RequiemCard card = card(p);
-        MercyCoreTests.bornByProgress(p, card);
+        if (weapon < 0) {
+            MercyCoreTests.bornByProgress(p, card);
+        } else {
+            h.assertTrue(LichDirector.birthFromLarvling(p, 13052L + weapon, weapon, 17, "impact")
+                    && card.getLichWeapon() == weapon, "应当保留幼体的指定武器");
+            card.addPotion(ModConfig.KUVA_LICH.firstStage.get());
+            h.assertTrue(card.getUnlockedCardStatus() > 0, "首次揭示后才能验证安魂序列");
+        }
         KuvaMasterEntity lich = MercyCoreTests.summonFront(h, p);
         p.setGameMode(GameType.CREATIVE);
         h.runAfterDelay(2, () -> {
@@ -122,7 +142,8 @@ public final class ChoiceTests {
         h.assertTrue(lich.getMercyChoice() == AbstractKuva.CHOICE_VANQUISH, when + "：结果应当是消灭，实际 " + lich.getMercyChoice());
         h.assertTrue(owned(p, KuvaLichItems.LICH_RELIQUARY.get()) == 1, when + "：圣骸匣只有一个，实际 "
                 + owned(p, KuvaLichItems.LICH_RELIQUARY.get()));
-        h.assertTrue(ownedWeapons(p) == 1, when + "：武器一把");
+        int count = ownedWeapons(p);
+        h.assertTrue(count == 1, when + "：应当只有一件武器，实际 " + count);
         h.assertTrue(owned(p, Items.DIAMOND) == 5, when + "：没收的东西还回来");
         h.assertTrue(PlayerLedger.getAllies(p).isEmpty(), when + "：名册不该多东西");
     }
@@ -214,6 +235,20 @@ public final class ChoiceTests {
 
     @GameTest(template = "empty", batch = MAIN, timeoutTicks = 500)
     public static void choicePacketsOutsideRulesIgnored(GameTestHelper h) {
+        checkRepeatedChoice(h, -1);
+    }
+
+    @GameTest(template = "empty", batch = MAIN, timeoutTicks = 500)
+    public static void zarrOrFallbackAwardedOnce(GameTestHelper h) {
+        checkRepeatedChoice(h, KuvaArmory.available(KuvaArmory.ZARR));
+    }
+
+    @GameTest(template = "empty", batch = MAIN, timeoutTicks = 500)
+    public static void nukorOrFallbackAwardedOnce(GameTestHelper h) {
+        checkRepeatedChoice(h, KuvaArmory.available(KuvaArmory.NUKOR));
+    }
+
+    private static void checkRepeatedChoice(GameTestHelper h, int weapon) {
         ServerPlayer other = KuvaTestKit.player(h);
         execute(h, 20, (p, card, lich) -> {
             MercyServer.handleChoice(p, MercyChoicePacket.CONVERT);
@@ -230,9 +265,14 @@ public final class ChoiceTests {
             waitUntil(h, () -> !lich.isAlive(), 120, "消灭后玄骸死亡", () -> {
                 MercyServer.handleChoice(p, MercyChoicePacket.CONVERT);
                 assertVanquishedOnce(h, p, lich, "窗口之后再发");
+                if (weapon >= 0) {
+                    ItemStack item = weaponRewards(p).get(0);
+                    h.assertTrue(KuvaArmory.index(item) == weapon && KuvaWeaponUtil.getNumber(item) == 17
+                            && "impact".equals(KuvaWeaponUtil.getType(item)), "结算应保留武器、等级和元素");
+                }
                 h.succeed();
             });
-        });
+        }, weapon);
     }
 
     // ==================== 打断 ====================

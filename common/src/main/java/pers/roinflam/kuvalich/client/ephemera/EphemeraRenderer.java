@@ -39,6 +39,7 @@ import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.client.LevelStageShim;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.fx.KuvaParticleShaders;
+import pers.roinflam.kuvalich.client.fx.ShaderPackPass;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.ephemera.EphemeraLook;
 import pers.roinflam.kuvalich.ephemera.EphemeraStateTable;
@@ -115,9 +116,12 @@ public final class EphemeraRenderer {
 
     @SubscribeEvent(order = 8, stage = EventStage.AFTER_PARTICLES)
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
-            return;
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES && !ShaderPackPass.active()) {
+            draw(event);
         }
+    }
+
+    public static void draw(RenderLevelStageEvent event) {
         EphemeraStateTable table = EphemeraStateTable.CLIENT;
         if (table.revision() != seenRevision) {
             seenRevision = table.revision();

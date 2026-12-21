@@ -39,6 +39,7 @@ import pers.roinflam.kuvalich.network.packet.LichArchiveRequestPacket;
 import pers.roinflam.kuvalich.network.packet.LichStatePacket;
 import pers.roinflam.kuvalich.network.packet.MercyChoiceOpenPacket;
 import pers.roinflam.kuvalich.network.packet.MercyChoicePacket;
+import pers.roinflam.kuvalich.network.packet.MeleeSlamPacket;
 import pers.roinflam.kuvalich.network.packet.MercyRequestPacket;
 import pers.roinflam.kuvalich.network.packet.ModuleDiscoveryPacket;
 import pers.roinflam.kuvalich.network.packet.NoticePacket;
@@ -96,7 +97,8 @@ class PacketTableRoundTripTest {
             new Object[]{MercyChoiceOpenPacket.class, C},
             new Object[]{AllyCommandPacket.class, S},
             new Object[]{EphemeraStatePacket.class, C},
-            new Object[]{EphemeraTunePacket.class, S}
+            new Object[]{EphemeraTunePacket.class, S},
+            new Object[]{MeleeSlamPacket.class, S}
     );
 
     private static RegistryAccess registries;
@@ -349,6 +351,9 @@ class PacketTableRoundTripTest {
                 new EphemeraTunePacket(3, EphemeraTunePacket.SET, 0xFF4400, 0x00AAFF, EphemeraItem.GRADIENT_RADIAL,
                         1.25F, 0.5F),
                 EphemeraTunePacket.reset(3)));
+
+        m.put(MeleeSlamPacket.class, List.of(
+                new MeleeSlamPacket(1), new MeleeSlamPacket(13), new MeleeSlamPacket(255)));
 
         m.put(ElementDebuffPacket.class, List.of(
                 new ElementDebuffPacket(1234, "heat", 100, 1),

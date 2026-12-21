@@ -29,14 +29,14 @@
 | 1.20.1 | Fabric Loader 0.16.14 or newer, Java 17 | Client and server | Fabric API 0.92.6 or newer (GeckoLib, Cloth Config API and Forge Config API Port are bundled) |
 | 1.12.2 | Forge 14.23.5.2855 or newer, Java 8 | Client and server | MixinBooter 11.18 or newer (12.4 recommended), GeckoLib 3.0.31 |
 
-This branch holds the 1.21.1 version. The 1.20.1 and 1.12.2 versions are on their own branches. All cards and screenshots on this page are from the 1.20.1 version. The 1.21.1 version has the same content.
+This branch holds the 1.21.1 version. The 1.20.1 and 1.12.2 versions are on their own branches. All cards and screenshots on this page are from the 1.20.1 version. The 1.21.1 version has the same content, and the Kuva ranged weapons are available on NeoForge only.
 
-On NeoForge 1.21.1 and Forge 1.20.1, TACZ and Curios are optional. Without them, the gun stats and the Curios slot bonuses do not appear. The NeoForge integration targets TACZ 1.2.0 and Curios 9.5.1.
+On NeoForge 1.21.1 and Forge 1.20.1, TACZ and Curios are optional. Without TACZ, the gun stats and the Kuva ranged weapons are not available. Without Curios, the Curios slot bonuses do not appear. On NeoForge, only TACZ 1.2.0-hotfix2 is supported, and Curios must be 9.5.1 or newer.
 
 ### 1.21.1 version
 
 - Gameplay, values, config files, language files, the Field Guide, commands and key bindings are the same as in the 1.20.1 version.
-- The Fabric version requires Fabric API. GeckoLib, Cloth Config API and Forge Config API Port, which reads the config files, are bundled and need no separate installation. It does not include the TACZ and Curios integrations, and guide entries about them are hidden.
+- The Fabric version requires Fabric API. GeckoLib, Cloth Config API and Forge Config API Port, which reads the config files, are bundled and need no separate installation. It does not include the TACZ and Curios integrations or the Kuva ranged weapons, and guide entries about them are hidden.
 - The config files have the same names, keys and values on NeoForge and Fabric, so a config folder can be moved between them.
 - NeoForge and Fabric cannot connect to each other, and neither can connect to 1.20.1. Clients and servers must use the same Minecraft version and loader.
 - Player data of this mod is stored in the same place on both loaders, so a world can be opened with either one.
@@ -68,6 +68,12 @@ Any item that receives a base panel at the Requiem Forge accepts weapon mods. Th
 
 ![Weapon tooltip panels](https://cdn.modrinth.com/data/cached_images/b694207f55c7d5c31e92aeda560bba0973cedaa4.png)
 *Left: Kuva Shildeg with eight mods. Right: a diamond sword with three.*
+
+### Kuva weapons
+
+The mod includes 14 melee weapons, each with its own three-hit combo, passive and ground slam. Six of them also have a charged attack.
+
+With TACZ installed, the 1.20.1 Forge and 1.21.1 NeoForge versions add 19 Kuva ranged weapons. Liches can carry them in battle, and vanquishing a Lich grants its weapon. The Fabric and 1.12.2 versions include the melee weapons only.
 
 ### A personal Lich
 
@@ -132,7 +138,7 @@ compileOnly files("libs/${rootProject.tacz_jar}")
 If the file is missing, the build fails with `package com.tacz does not exist`.
 
 1. Get the TACZ NeoForge jar for 1.21.1 from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/tacz) or [Modrinth](https://modrinth.com/mod/tacz).
-2. Put it into `neoforge/libs/`. This repository is built against `tacz-neoforge-1.21.1-1.2.0-hotfix.jar`; the file name is set by `tacz_jar` in `gradle.properties`.
+2. Put it into `neoforge/libs/`. This repository is built against `tacz-neoforge-1.21.1-1.2.0-hotfix2.jar`; the file name is set by `tacz_jar` in `gradle.properties`.
 3. Build with a local Gradle **8.12.1** (the version in `gradle/wrapper/gradle-wrapper.properties`; the repository ships no `gradlew` script):
    ```bash
    gradle build
@@ -170,14 +176,14 @@ Everything else (NeoForge, ModDevGradle, Fabric Loader, Fabric Loom, Fabric API,
 | 1.20.1 | Fabric Loader 0.16.14 及以上，Java 17 | 客户端和服务端 | Fabric API 0.92.6 及以上（已内置 GeckoLib、Cloth Config API 与 Forge Config API Port） |
 | 1.12.2 | Forge 14.23.5.2855 及以上，Java 8 | 客户端和服务端 | MixinBooter 11.18 及以上（推荐 12.4）、GeckoLib 3.0.31 |
 
-本分支为 1.21.1 版，1.20.1 版和 1.12.2 版各在其分支中。页面中的卡片和截图均来自 1.20.1 版，1.21.1 版内容相同。
+本分支为 1.21.1 版，1.20.1 版和 1.12.2 版各在其分支中。页面中的卡片和截图均来自 1.20.1 版。1.21.1 版内容相同，其中赤毒远程武器仅限 NeoForge 版。
 
-1.21.1 NeoForge 版和 1.20.1 Forge 版中，TACZ 和 Curios 为可选联动，未安装时不显示枪械词条和饰品栏加成。NeoForge 版的联动对应 TACZ 1.2.0 与 Curios 9.5.1。
+1.21.1 NeoForge 版和 1.20.1 Forge 版中，TACZ 和 Curios 为可选联动，未安装 TACZ 时没有枪械词条和赤毒远程武器，未安装 Curios 时没有饰品栏加成。NeoForge 版仅支持 TACZ 1.2.0-hotfix2，Curios 需为 9.5.1 或更高版本。
 
 ### 1.21.1 版
 
 - 玩法、数值、配置文件、语言文件、冒险指南、指令和按键与 1.20.1 版相同。
-- Fabric 版必须安装 Fabric API。GeckoLib、Cloth Config API 以及读取配置文件用的 Forge Config API Port 均已内置，无需另装。Fabric 版不含 TACZ 与 Curios 联动，冒险指南中的相关条目不显示。
+- Fabric 版必须安装 Fabric API。GeckoLib、Cloth Config API 以及读取配置文件用的 Forge Config API Port 均已内置，无需另装。Fabric 版不含 TACZ 与 Curios 联动和赤毒远程武器，冒险指南中的相关条目不显示。
 - 配置文件的文件名、键和取值在 NeoForge 版与 Fabric 版之间相同，配置文件夹可以互相使用。
 - NeoForge 版与 Fabric 版不能互相联机，也不能与 1.20.1 版联机，客户端与服务端须使用同一游戏版本和同一加载器。
 - 本模组的玩家数据在两个加载器上保存在同一位置，同一存档可以换用另一加载器打开。
@@ -209,6 +215,12 @@ Everything else (NeoForge, ModDevGradle, Fabric Loader, Fabric Loom, Fabric API,
 
 ![武器悬浮面板](https://cdn.modrinth.com/data/cached_images/4f587ce050a8859f4e6b860e2392f04a811441ae.png)
 *左：赤毒希尔德，装满八张模组；右：装了三张模组的钻石剑*
+
+### 赤毒武器
+
+模组包含 14 件近战武器，每件都有三段连击、被动效果和下坠重击，其中六件可以蓄力攻击。
+
+安装 TACZ 后，1.20.1 Forge 版和 1.21.1 NeoForge 版会加入 19 件赤毒远程武器。玄骸可以持有这些武器作战，消灭玄骸后获得其武器。Fabric 版和 1.12.2 版只有近战武器。
 
 ### 专属玄骸
 
@@ -275,7 +287,7 @@ compileOnly files("libs/${rootProject.tacz_jar}")
 文件缺失时构建会报 `package com.tacz does not exist`。
 
 1. 从 [CurseForge](https://www.curseforge.com/minecraft/mc-mods/tacz) 或 [Modrinth](https://modrinth.com/mod/tacz) 获取 1.21.1 的 TACZ NeoForge 版 jar。
-2. 放进 `neoforge/libs/` 目录。本仓库对应的版本是 `tacz-neoforge-1.21.1-1.2.0-hotfix.jar`，文件名由 `gradle.properties` 的 `tacz_jar` 指定。
+2. 放进 `neoforge/libs/` 目录。本仓库对应的版本是 `tacz-neoforge-1.21.1-1.2.0-hotfix2.jar`，文件名由 `gradle.properties` 的 `tacz_jar` 指定。
 3. 用本机 Gradle **8.12.1**（`gradle/wrapper/gradle-wrapper.properties` 里写的版本；仓库内没有 `gradlew` 脚本）构建：
    ```bash
    gradle build

@@ -20,6 +20,7 @@ import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.client.LevelStageShim;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
+import pers.roinflam.kuvalich.client.fx.ShaderPackPass;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 
 /**
@@ -69,8 +70,12 @@ public final class ElementGeometryRenderer {
 
     @SubscribeEvent(order = 1, stage = EventStage.AFTER_PARTICLES)
     public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES && !ShaderPackPass.active()) {
+            draw(event);
+        }
+    }
 
+    public static void draw(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
 

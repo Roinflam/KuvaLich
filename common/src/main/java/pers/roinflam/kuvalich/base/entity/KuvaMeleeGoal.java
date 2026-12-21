@@ -12,29 +12,27 @@ import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
  * <ol>
  *   <li><b>起势</b>：冷却快好了、目标进了「够得着的距离 + {@value #READY_MARGIN} 格」，同步数据 STRIKE_READY 置上，
  *   客户端摆出蓄力姿势（追上来的路上就摆好）；</li>
- *   <li><b>挥臂</b>：起势至少摆了 {@code minReady} tick、冷却好了、目标够得着，发挥臂包，客户端从这一刻起播出手动画；</li>
- *   <li><b>落刀</b>：挥臂后隔 {@value #STRIKE_DELAY} tick 才结算伤害。出手动画的刀在 133 ms 到正前方，
- *   受击变红、击退、命中声都落在 150 ms 左右，看起来是刀到了才挨打。</li>
+ *   <li><b>挥臂</b>：起势摆到位了（玄骸通用动作 11 tick，奴仆 8 tick，重武器更久）、冷却好了、目标够得着，发挥臂包，客户端从这一刻起播出手动画；</li>
+ *   <li><b>落刀</b>：挥臂后隔几 tick 才结算伤害，受击变红、击退、命中声落在刀到的那一帧。
+ *   通用动作 3 tick；玄骸按手里的武器分（{@link KuvaArms}），锤 6 tick、双手大剑 5 tick。</li>
  * </ol>
  *
- * <p>原版挥臂和伤害在同一 tick，客户端先看到目标变红、刀后到。出手节奏不变：冷却还是 20 tick，挥臂就在原版出手的那一 tick。
+ * <p>原版挥臂和伤害在同一 tick，客户端先看到目标变红、刀后到。通用动作的冷却还是 20 tick；重武器收招慢，
+ * 冷却按 {@link KuvaArms#interval} 拉长，单下伤害同比例加。
  * 落刀时目标已经退出范围（比原版多宽容 {@value #HIT_SLACK} 格）就算砍空，冷却照算。</p>
  */
 public class KuvaMeleeGoal extends MeleeAttackGoal {
 
-    /** 挥臂到结算伤害隔几 tick：出手帧在 133 ms，3 tick = 150 ms */
-    static final int STRIKE_DELAY = 3;
     /** 落刀时比原版够得着的距离多宽容几格（挥臂那一 tick 还够得着，这 3 tick 里被挤开一点不算躲开） */
     private static final double HIT_SLACK = 0.5D;
     /** 够得着的距离外再加几格就开始起势 */
     private static final double READY_MARGIN = 1.5D;
 
     private final AbstractKuva kuva;
-    /** 冷却还剩几 tick 时开始起势 */
-    private final int readyLead;
-    /** 起势至少摆几 tick 才挥臂：客户端的蓄力片段要这么久才摆到位 */
-    private final int minReady;
+    private final boolean lich;
     private int readyTicks;
+    /** 原版冷却只有 20 tick，重武器多出来的那几 tick 记在这里，原版的走完了再走它 */
+    private int rest;
     /** 挥臂后还剩几 tick 落刀，0 = 没有挥出去的刀 */
     private int strikeIn;
     @Nullable
@@ -43,10 +41,13 @@ public class KuvaMeleeGoal extends MeleeAttackGoal {
     public KuvaMeleeGoal(AbstractKuva kuva, double speedModifier, boolean followingTargetEvenIfNotSeen) {
         super(kuva, speedModifier, followingTargetEvenIfNotSeen);
         this.kuva = kuva;
-        // 玄骸的蓄力片段 0.29 s，奴仆 0.2 s，各留一两 tick 的余量
-        boolean lich = kuva instanceof KuvaMasterEntity;
-        this.readyLead = lich ? 8 : 6;
-        this.minReady = lich ? 7 : 5;
+        this.lich = kuva instanceof KuvaMasterEntity;
+    }
+
+    @Override
+    public void start() {
+        super.start();
+        this.rest = 0;
     }
 
     @Override
@@ -69,17 +70,26 @@ public class KuvaMeleeGoal extends MeleeAttackGoal {
             return;
         }
         double distSqr = this.mob.distanceToSqr(target.position());
+        if (this.rest > 0 && this.isTimeToAttack()) {
+            this.rest--;
+        }
+        KuvaArms arms = KuvaArms.of(this.kuva);
+        // 冷却还剩这么多 tick 时开始起势，至少摆够少一 tick 才挥：客户端的蓄力片段要这么久才摆到位。
+        // 奴仆、幼体的蓄力片段 0.38～0.41 s，比玄骸的通用动作短
+        int readyLead = this.lich ? arms.readyLead() : 9;
         double reachSqr = reachSqr(target);
         double near = Math.sqrt(reachSqr) + READY_MARGIN;
-        boolean ready = distSqr <= near * near && this.getTicksUntilNextAttack() <= this.readyLead;
+        int cooldown = this.getTicksUntilNextAttack() + this.rest;
+        boolean ready = distSqr <= near * near && cooldown <= readyLead;
         this.readyTicks = ready ? this.readyTicks + 1 : 0;
         this.kuva.setStrikeReady(ready);
-        if (ready && this.readyTicks >= this.minReady && distSqr <= reachSqr && this.isTimeToAttack()) {
+        if (ready && this.readyTicks >= readyLead - 1 && distSqr <= reachSqr && cooldown <= 0) {
             this.resetAttackCooldown();
+            this.rest = Math.max(0, arms.interval - 20);
             this.mob.swing(InteractionHand.MAIN_HAND);
             this.kuva.setStrikeReady(false);
             this.readyTicks = 0;
-            this.strikeIn = STRIKE_DELAY;
+            this.strikeIn = arms.strikeDelay;
             this.strikeTarget = target;
         }
     }

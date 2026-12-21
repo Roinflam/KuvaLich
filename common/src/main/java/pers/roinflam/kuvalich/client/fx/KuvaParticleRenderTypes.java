@@ -3,14 +3,23 @@ package pers.roinflam.kuvalich.client.fx;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
+import org.joml.Matrix4fStack;
+import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 自制粒子的两种渲染方式（原版的六种里没有加法混合）
@@ -37,6 +46,10 @@ public final class KuvaParticleRenderTypes {
     public static final ParticleRenderType ADDITIVE = new Additive();
     public static final ParticleRenderType SOFT = makeSoftBefore(ADDITIVE);
 
+    private static final List<KuvaParticle> HELD_SOFT = new ArrayList<>();
+    private static final List<KuvaParticle> HELD_ADDITIVE = new ArrayList<>();
+    private static boolean holding;
+
     private static ParticleRenderType makeSoftBefore(ParticleRenderType other) {
         int target = System.identityHashCode(other);
         Soft s = new Soft();
@@ -61,9 +74,65 @@ public final class KuvaParticleRenderTypes {
         return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
     }
 
+    // 光影模组可能一帧把同一类型画两遍，每次 begin 重记，只留最后一遍的
+    private static void beginHold(List<KuvaParticle> held) {
+        held.clear();
+        holding = ShaderPackPass.active();
+    }
+
+    /** 开着光影包时先记下，返回 true */
+    static boolean hold(KuvaParticle particle, ParticleRenderType type) {
+        if (!holding || type != ADDITIVE && type != SOFT) {
+            return false;
+        }
+        (type == SOFT ? HELD_SOFT : HELD_ADDITIVE).add(particle);
+        return true;
+    }
+
+    static void drawHeld(RenderLevelStageEvent event) {
+        if (HELD_SOFT.isEmpty() && HELD_ADDITIVE.isEmpty()) {
+            return;
+        }
+        LightTexture light = Minecraft.getInstance().gameRenderer.lightTexture();
+        Matrix4fStack mv = RenderSystem.getModelViewStack();
+        mv.pushMatrix();
+        mv.set(event.getPoseStack().last().pose());
+        RenderSystem.applyModelViewMatrix();
+        light.turnOnLightLayer();
+        RenderSystem.enableDepthTest();
+        try {
+            drawHeld(HELD_SOFT, KuvaParticleShaders.soft(), false, event);
+            drawHeld(HELD_ADDITIVE, KuvaParticleShaders.additive(), true, event);
+        } finally {
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableBlend();
+            RenderSystem.depthMask(true);
+            light.turnOffLightLayer();
+            mv.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+        }
+    }
+
+    private static void drawHeld(List<KuvaParticle> held, ShaderInstance shader, boolean additive,
+                                 RenderLevelStageEvent event) {
+        if (held.isEmpty()) {
+            return;
+        }
+        BufferBuilder buffer = begin(Tesselator.getInstance(), shader, additive);
+        for (KuvaParticle p : held) {
+            p.draw(buffer, event.getCamera(), event.getPartialTick());
+        }
+        held.clear();
+        MeshData mesh = buffer.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
+    }
+
     private static final class Additive implements ParticleRenderType {
         @Override
         public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
+            beginHold(HELD_ADDITIVE);
             return KuvaParticleRenderTypes.begin(tesselator, KuvaParticleShaders.additive(), true);
         }
 
@@ -76,6 +145,7 @@ public final class KuvaParticleRenderTypes {
     private static final class Soft implements ParticleRenderType {
         @Override
         public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
+            beginHold(HELD_SOFT);
             return KuvaParticleRenderTypes.begin(tesselator, KuvaParticleShaders.soft(), false);
         }
 

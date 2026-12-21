@@ -2123,7 +2123,7 @@
               "if": "!cfg:kuva_lich.mercyEnabled",
               "text": "「{lang:item.module.execute_threshold}」と「{lang:item.module.execute_chance}」のステータスは、ターゲットをトリガーしたときに外立して殺します。また、Lich上でも動作する([[reference/weapon_attr_special]])"
             },
-            "{lang:kuvaweapon.type.slash} 要素のダメージは、時間とともに、[[weapons/weapon_list|クバ武器]] のダメージオーバータイム効果は、健康を直接削除し、すべてのレイヤーをスキップし、スタックやバーストがヒットしません。"
+            "{lang:kuvaweapon.type.slash} の継続ダメージは防御を無視して直接体力を削ります。累積や瞬間ダメージの判定には含まれません。"
           ]
         },
         {

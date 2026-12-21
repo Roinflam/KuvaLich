@@ -23,6 +23,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
@@ -265,6 +266,47 @@ public class ParazonLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
                                 MultiBufferSource buffers, int light, MercyClient.Exec e, long t, boolean right,
                                 boolean slim, float ext) {
         MercyPose.firstPerson(e, t, right, ARM);
+        drawAligned(renderer, player, ps, buffers, light, e, t, right, slim, ext, false, null, 0, null);
+    }
+
+    public static void drawGrip(PlayerRenderer renderer, AbstractClientPlayer player, PoseStack ps,
+                                MultiBufferSource buffers, int light, boolean right, Vector3f fist, float roll) {
+        drawGrip(renderer, player, ps, buffers, light, right, fist, roll, false, null, 0);
+    }
+
+    public static void drawGrip(PlayerRenderer renderer, AbstractClientPlayer player, PoseStack ps,
+                                MultiBufferSource buffers, int light, boolean right, Vector3f fist, float roll, boolean palm) {
+        drawGrip(renderer, player, ps, buffers, light, right, fist, roll, palm, null, 0);
+    }
+
+    public static void drawGrip(PlayerRenderer renderer, AbstractClientPlayer player, PoseStack ps,
+                                MultiBufferSource buffers, int light, boolean right, Vector3f fist, float roll, boolean palm,
+                                @Nullable Vector3f shaft, float center) {
+        drawGrip(renderer, player, ps, buffers, light, right, fist, roll, palm, shaft, center, null);
+    }
+
+    public static void drawGrip(PlayerRenderer renderer, AbstractClientPlayer player, PoseStack ps,
+                                MultiBufferSource buffers, int light, boolean right, Vector3f fist, float roll, boolean palm,
+                                @Nullable Vector3f shaft, float center, @Nullable Vector3f forearm) {
+        boolean old = MercyPose.firstPersonPass;
+        MercyPose.firstPersonPass = true;
+        try {
+            ARM.x = fist.x;
+            ARM.y = fist.y;
+            ARM.z = -fist.z;
+            ARM.pitchDown = 0;
+            ARM.roll = roll;
+            drawAligned(renderer, player, ps, buffers, light, null, 0, right, player.getSkin().model() == PlayerSkin.Model.SLIM, 0,
+                    palm, shaft, center, forearm);
+        } finally {
+            MercyPose.firstPersonPass = old;
+        }
+    }
+
+    private static void drawAligned(PlayerRenderer renderer, AbstractClientPlayer player, PoseStack ps,
+                                    MultiBufferSource buffers, int light, MercyClient.Exec e, long t,
+                                    boolean right, boolean slim, float ext, boolean palm, @Nullable Vector3f shaft, float center,
+                                    @Nullable Vector3f forearm) {
         PlayerModel<AbstractClientPlayer> model = renderer.getModel();
         // 原版画第一人称手时会用全零参数摆一次模型，先照样摆一次，拿到那时手臂部件的位置和朝向
         model.attackTime = 0.0F;
@@ -277,13 +319,40 @@ public class ParazonLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
         PART.rotationZYX(arm.zRot, arm.yRot, arm.xRot);
         AXIS.set(0.0F, 1.0F, 0.0F).rotate(PART);
         TOP.set(0.0F, 0.0F, -1.0F).rotate(PART);
-        FIST.set(armCenterX(right, slim) / 16.0F, FIST_Y / 16.0F, 0.0F).rotate(PART)
+        boolean main = shaft != null && right == (player.getMainArm() == HumanoidArm.RIGHT);
+        float handY = palm ? FIST_Y - 1.9F : FIST_Y;
+        if (shaft != null) handY += main ? .25F : .58F;
+        FIST.set(armCenterX(right, slim) / 16.0F, handY / 16.0F, 0.0F).rotate(PART)
                 .add(arm.x / 16.0F, arm.y / 16.0F, arm.z / 16.0F);
 
         // 视角空间里朝前是 −z
         float px = (float) ARM.x, py = (float) ARM.y, pz = (float) -ARM.z;
-        float sx = right ? SHOULDER_X : -SHOULDER_X;
-        DIR.set(px - sx, py - SHOULDER_Y, pz + SHOULDER_Z).normalize();
+        float sx = (right ? 1 : -1) * (palm ? .48F : SHOULDER_X);
+        boolean grip = e == null;
+        float shoulderY = palm ? -.65F : grip ? -1.04F : SHOULDER_Y;
+        if (forearm != null) {
+            DIR.set(forearm);
+        } else if (shaft != null) {
+            // 换到身体另一侧时收肘，避免整截袖子横过准星。
+            float cross = Mth.clamp(((right ? -px : px) + .015F) * 1.75F, 0, 1);
+            cross = cross * cross * (3 - 2 * cross);
+            float side = main ? 1.08F - .56F * cross : .77F - .32F * cross;
+            float down = main ? 1.16F + .32F * cross : 1.4F + .08F * cross;
+            // 回斩时柄尾在主臂前面，收肘给副手留出位置。
+            float tuck = Mth.clamp(((right == main ? -shaft.x : shaft.x) - .07F) * 2.7F, 0, 1)
+                    * Mth.clamp(-shaft.z * 2.55F, 0, 1);
+            tuck = tuck * tuck * (3 - 2 * tuck);
+            side -= (main ? .86F : .14F) * tuck;
+            down += (main ? .39F : .12F) * tuck;
+            // 向正下方落时让两臂从下沿进入，袖子不横在准星前面。
+            side = Mth.lerp(center, side, main ? .9F : 1.04F);
+            down = Mth.lerp(center, down, 1.63F);
+            float align = Mth.lerp(center, main ? .53F - .24F * cross + .17F * tuck : .4F, .26F);
+            DIR.set(px - (right ? side : -side), py + down, pz - .07F).normalize();
+            DIR.fma(-align * DIR.dot(shaft), shaft).normalize();
+        } else {
+            DIR.set(px - sx, py - shoulderY, pz + (palm ? -.09F : SHOULDER_Z)).normalize();
+        }
         if (ARM.pitchDown != 0.0F) {
             CROSS.set(DIR).cross(0.0F, 1.0F, 0.0F);
             if (CROSS.lengthSquared() > 1.0E-6F) {
@@ -292,7 +361,12 @@ public class ParazonLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
             }
         }
         UP.set(0.0F, 1.0F, 0.0F).fma(-DIR.y, DIR).normalize();
-        if (ARM.roll != 0.0F) {
+        if (shaft != null) {
+            // 两个手腕按同一条柄轴转，避免换向时掌面与剑柄各转各的。
+            CROSS.set(DIR).cross(UP);
+            UP.mul(.62F).fma(.38F, shaft).fma(right ? -.075F : .075F, CROSS);
+            UP.fma(-UP.dot(DIR), DIR).normalize();
+        } else if (ARM.roll != 0.0F) {
             // 拧刀：前臂背面绕着前臂转
             UP.rotateAxis((float) Math.toRadians(ARM.roll), DIR.x, DIR.y, DIR.z);
         }

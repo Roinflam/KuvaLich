@@ -279,6 +279,12 @@ public class KuvaParticle extends TextureSheetParticle {
 
     @Override
     public void render(VertexConsumer vc, Camera camera, float partialTick) {
+        if (!KuvaParticleRenderTypes.hold(this, renderType)) {
+            draw(vc, camera, partialTick);
+        }
+    }
+
+    void draw(VertexConsumer vc, Camera camera, float partialTick) {
         float ageMs = (age + partialTick) * MS_PER_TICK;
         setColorAt(ageMs);
         if (alpha <= 0.002F) {

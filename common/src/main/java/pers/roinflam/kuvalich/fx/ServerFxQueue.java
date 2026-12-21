@@ -12,7 +12,9 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Queue;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
  * 服务端延时队列：让奖励、聊天这些「结果」落在客户端演出的高潮之后
@@ -26,8 +28,9 @@ public final class ServerFxQueue {
     private record Task(long runAt, @Nullable UUID owner, Runnable action) {
     }
 
-    private static final List<Task> TASKS = new ArrayList<>();
-    private static long ticks;
+    // schedule 会从各维度的并行线程上调进来，执行只在服务端 tick 末尾
+    private static final Queue<Task> TASKS = new ConcurrentLinkedQueue<>();
+    private static volatile long ticks;
 
     private ServerFxQueue() {
     }

@@ -1,0 +1,6 @@
+{
+  "model": "kuvalich:ammo/kuva_nukor_cell",
+  "texture": "kuvalich:ammo/uv/kuva_nukor_cell",
+  "slot": "kuvalich:ammo/slot/kuva_nukor_cell",
+  "tracer_color": "#6CFFFE"
+}

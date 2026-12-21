@@ -1,0 +1,120 @@
+{
+  "ammo": "kuvalich:kuva_nukor_cell",
+  "ammo_amount": 77,
+  "bolt": "open_bolt",
+  "rpm": 600,
+  "bullet": {
+    "damage": 10.0,
+    "life": 0.1,
+    "speed": 580,
+    "bullet_amount": 1,
+    "gravity": 0,
+    "friction": 0,
+    "knockback": 0,
+    "pierce": 1,
+    "extra_damage": {
+      "armor_ignore": 0,
+      "head_shot_multiplier": 2.0,
+      "damage_adjust": [
+        {
+          "distance": 29,
+          "damage": 7.0
+        },
+        {
+          "distance": "infinite",
+          "damage": 0
+        }
+      ]
+    }
+  },
+  "reload": {
+    "type": "magazine",
+    "feed": {
+      "empty": 1.862,
+      "tactical": 1.52
+    },
+    "cooldown": {
+      "empty": 2.45,
+      "tactical": 2.0
+    }
+  },
+  "draw_time": 0.4,
+  "put_away_time": 0.3,
+  "aim_time": 0.13,
+  "sprint_time": 0.08,
+  "weight": 1.25,
+  "fire_mode": [
+    "auto"
+  ],
+  "recoil": {
+    "pitch": [
+      {
+        "time": 0.0,
+        "value": [
+          0.055,
+          0.055
+        ]
+      },
+      {
+        "time": 0.02,
+        "value": [
+          0.033,
+          0.033
+        ]
+      },
+      {
+        "time": 0.045,
+        "value": [
+          0.0132,
+          0.0132
+        ]
+      },
+      {
+        "time": 0.07,
+        "value": [
+          0.0039,
+          0.0039
+        ]
+      },
+      {
+        "time": 0.1,
+        "value": [
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "yaw": [
+      {
+        "time": 0,
+        "value": [
+          -0.005775,
+          0.005775
+        ]
+      },
+      {
+        "time": 0.1,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "inaccuracy": {
+    "stand": 0,
+    "move": 0,
+    "sneak": 0,
+    "lie": 0,
+    "aim": 0
+  },
+  "extended_mag_ammo_amount": [
+    88,
+    99,
+    110
+  ],
+  "allow_attachment_types": [
+    "laser",
+    "extended_mag"
+  ]
+}

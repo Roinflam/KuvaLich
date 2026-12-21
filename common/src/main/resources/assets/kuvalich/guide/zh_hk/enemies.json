@@ -2123,7 +2123,7 @@
               "if": "!cfg:kuva_lich.mercyEnabled",
               "text": "「{lang:item.module.execute_threshold}」「{lang:item.module.execute_chance}」詞條觸發時直接擊殺，對玄骸同樣有效，見[[reference/weapon_attr_special]]"
             },
-            "{lang:kuvaweapon.type.slash}元素的持續傷害和部分[[weapons/weapon_list|赤毒武器]]特效的持續傷害會直接扣血，不過任何一關，也不疊層、不佔連擊計數"
+            "{lang:kuvaweapon.type.slash}的持續傷害直接扣除生命，跳過上述防護，不疊層，也不計入連擊"
           ]
         },
         {

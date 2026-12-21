@@ -2,30 +2,20 @@ package pers.roinflam.kuvalich.item.weapon;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import pers.roinflam.kuvalich.bus.event.AttackEntityEvent;
-import pers.roinflam.kuvalich.bus.EventBusSubscriber;
-import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.utils.AttributesUtil;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.RandomUtil;
-import pers.roinflam.kuvalich.utils.AttributesUtil;
-import pers.roinflam.kuvalich.utils.LivingEntityUtil;
-import pers.roinflam.kuvalich.utils.PlayerUtil;
-import pers.roinflam.kuvalich.utils.EntityUtil;
-import pers.roinflam.kuvalich.utils.WeaponEventUtil;
 
 import javax.annotation.Nonnull;
-import java.util.List;
 
 /**
  * 巨剑Prime
  * Gram Prime
  */
-@EventBusSubscriber
 public class GramPrime extends AbstractKuvaWeapon {
 
     public GramPrime(@Nonnull Item.Properties properties) {
@@ -38,32 +28,13 @@ public class GramPrime extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.32, 2.6, 0.32);
     }
 
-    @SubscribeEvent(order = 2)
-    public static void onAttackEntity(AttackEntityEvent event) {
-        if (event.getEntity().level().isClientSide) return;
-        if (!(event.getTarget() instanceof LivingEntity)) return;
-
-        LivingEntity hurter = (LivingEntity) event.getTarget();
-        Player attacker = event.getEntity();
-
-        ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, GramPrime.class, 0.75);
-
-        if (weapon != null) {
-            float cooldownProgress = attacker.getAttackStrengthScale(0.5F);
-
-            @Nonnull List<LivingEntity> entities = EntityUtil.getNearbyEntities(
-                    LivingEntity.class, hurter,
-                    KuvaWeaponUtil.getMagnification(weapon, 4, 6),
-                    e -> !e.equals(hurter) && !e.equals(attacker)
-            );
-
-            for (@Nonnull LivingEntity nearbyEnemy : entities) {
-                float mainTargetDamage = PlayerUtil.getAttackDamage(attacker, nearbyEnemy);
-                float aoeDamage = mainTargetDamage * 0.66f * cooldownProgress;
-
-                nearbyEnemy.hurt(attacker.level().damageSources().playerAttack(attacker), aoeDamage);
-            }
+    static boolean strike(MeleeHit hit) {
+        int swept = 0;
+        for (LivingEntity e : MeleeHit.ahead(hit.player(), hit.target(), 4, 4, 5)) {
+            if (hit.secondary(e, 0.65F)) swept++;
         }
+        hit.bonus(0.1F * swept);
+        return swept > 0;
     }
 
     @Override

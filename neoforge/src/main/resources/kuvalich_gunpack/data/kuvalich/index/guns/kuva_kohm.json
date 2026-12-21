@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_kohm.name",
+  "type": "kuva_shotgun",
+  "display": "kuvalich:kuva_kohm_display",
+  "data": "kuvalich:kuva_kohm_data",
+  "tooltip": "kuvalich.gun.kuva_kohm.desc"
+}

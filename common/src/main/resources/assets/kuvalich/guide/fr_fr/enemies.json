@@ -2123,7 +2123,7 @@
               "if": "!cfg:kuva_lich.mercyEnabled",
               "text": "Les{lang:item.module.execute_threshold}» et «{lang:item.module.execute_chance}- Les statistiques tuent la cible dès qu'elles déclenchent, et cela fonctionne aussi sur le Lich (voir [[reference/weapon_attr_special]])"
             },
-            "{lang:kuvaweapon.type.slash} dommages élémentaires au fil du temps et les effets de dommages-sur-temps d'environ [[weapons/weapon_list|Armes Kuva]] supprimer la santé directement, sauter chaque couche et ajouter aucune pile ou éclats"
+            "Les dégâts périodiques de {lang:kuvaweapon.type.slash} retirent directement de la vie, sans ajouter de cumul ni compter comme des dégâts instantanés."
           ]
         },
         {

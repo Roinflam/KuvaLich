@@ -1,14 +1,17 @@
 package pers.roinflam.kuvalich.client.fx;
 
+import pers.roinflam.kuvalich.client.fx.script.CausticFx;
 import pers.roinflam.kuvalich.client.fx.script.CombatFx;
 import pers.roinflam.kuvalich.client.fx.script.ElementFx;
 import pers.roinflam.kuvalich.client.fx.script.ItemFx;
 import pers.roinflam.kuvalich.client.fx.script.LichFx;
+import pers.roinflam.kuvalich.client.fx.script.MeleeSlamFx;
 import pers.roinflam.kuvalich.client.fx.script.RequiemFx;
 import pers.roinflam.kuvalich.client.mercy.KuvaStateFx;
 import pers.roinflam.kuvalich.client.mercy.MercyClient;
 import pers.roinflam.kuvalich.client.mercy.MercyFx;
 import pers.roinflam.kuvalich.client.mercy.RankUpBanner;
+import pers.roinflam.kuvalich.client.motion.MeleeSlamInput;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
 import pers.roinflam.kuvalich.utils.LogUtil;
@@ -57,6 +60,13 @@ public final class KuvaFxClient {
                 case KUVA_STATE -> KuvaStateFx.onPacket(p);
                 case RANK_UP -> RankUpBanner.onPacket(p);
                 case WEAPON_DASH -> CombatFx.dash(p);
+                case WEAPON_SLAM -> {
+                    MeleeSlamInput.onPhase(p);
+                    MeleeSlamFx.play(p);
+                }
+                case CAUSTIC_WAVE -> CausticFx.wave(p);
+                case WEAPON_HIT -> CombatFx.weaponHit(p);
+                case KUVA_ENERGY, ZARR_SPLIT -> CombatFx.kuvaEnergy(p);
                 case RIDDLE_SOLVED -> RequiemFx.riddleSolved(p);
                 case DEV_SHOWCASE -> FxShowcase.play(p);
             }

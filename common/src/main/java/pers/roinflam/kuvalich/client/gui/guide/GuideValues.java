@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.locale.Language;
 import net.minecraft.resources.ResourceLocation;
@@ -408,6 +409,10 @@ public final class GuideValues {
         }
         if (s.startsWith("mod:")) {
             return Services.platform().isModLoaded(s.substring(4).trim());
+        }
+        if (s.startsWith("resource:")) {
+            ResourceLocation id = ResourceLocation.tryParse(s.substring(9).trim());
+            return id != null && Minecraft.getInstance().getResourceManager().getResource(id).isPresent();
         }
         if (s.startsWith("module:")) {
             return !disabledModuleTypes.contains(s.substring(7).trim());

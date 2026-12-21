@@ -1,0 +1,6 @@
+{
+  "namespace": "kuvalich",
+  "dependencies": {
+    "minecraft": "[1.21.1]"
+  }
+}

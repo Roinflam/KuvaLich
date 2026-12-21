@@ -1,11 +1,16 @@
 package pers.roinflam.kuvalich.mixin.client.world;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -14,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pers.roinflam.kuvalich.fabric.event.client.FabricClientEvents;
+import pers.roinflam.kuvalich.fabric.event.client.FabricLevelStages;
 
 /**
  * 视野和相机角度（NeoForge 的 ViewportEvent）。
@@ -23,6 +29,7 @@ import pers.roinflam.kuvalich.fabric.event.client.FabricClientEvents;
  *     <li>相机角度：注在 {@code renderLevel} 里 {@code Camera#setup} 返回后。1.21.1 的视图矩阵紧接着由
  *     {@code camera.rotation()} 生成，原版相机没有滚转；这里不改相机自己的四元数和朝向向量，只把生成视图矩阵读的那个
  *     四元数换成按事件角度和滚转算的，和 1.20.1 只转姿态栈是一个效果：画面跟着晃，朝着相机的贴片不跟。</li>
+ *     <li>整个世界画完：和 NeoForge 发 {@code AFTER_LEVEL} 同一处，画手之前。</li>
  * </ul>
  */
 @Mixin(GameRenderer.class)
@@ -57,5 +64,15 @@ public abstract class MixinGameRendererViewport {
                                               @Share("kuvalich$view") LocalRef<Quaternionf> view) {
         Quaternionf q = view.get();
         return q != null ? q : original;
+    }
+
+    @WrapOperation(method = "renderLevel(Lnet/minecraft/client/DeltaTracker;)V",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/LevelRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V"))
+    private void kuvalich$afterLevel(LevelRenderer renderer, DeltaTracker deltaTracker, boolean outline, Camera camera,
+                                     GameRenderer self, LightTexture light, Matrix4f modelView, Matrix4f projection,
+                                     Operation<Void> original) {
+        original.call(renderer, deltaTracker, outline, camera, self, light, modelView, projection);
+        FabricLevelStages.afterLevel(modelView, projection, camera);
     }
 }

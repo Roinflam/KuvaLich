@@ -11,7 +11,8 @@
     "damage.MixinPlayerDamageStages"
   ],
   "client": [
-    "client.MixinGuiGraphicsHoverCard"
+    "client.MixinGuiGraphicsHoverCard",
+    "client.MixinKuvaExplosion"
   ],
   "server": [
   ],

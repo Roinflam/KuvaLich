@@ -274,7 +274,8 @@ public final class LichNameplates {
         ps.pushPose();
         ps.translate(0.0F, anchor, 0.0F);
         ps.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-        ps.scale(-LICH_SCALE, -LICH_SCALE, LICH_SCALE);
+        // 1.21 的镜头朝向比 1.20.1 多转半圈，x、z 都取反才正对镜头，否则文字背过去被剔除
+        ps.scale(LICH_SCALE, -LICH_SCALE, -LICH_SCALE);
         shadowedLine(ps, buffer, font, p.line1, -w1 * 0.5F, y1, ally ? FxPalette.ALLY : FxPalette.KUVA_PALE,
                 0.95F * a, Font.DisplayMode.NORMAL);
         if (!p.line2.isEmpty()) {
@@ -347,7 +348,7 @@ public final class LichNameplates {
         ps.pushPose();
         ps.translate(0.0F, top, 0.0F);
         ps.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-        ps.scale(-THRALL_SCALE, -THRALL_SCALE, THRALL_SCALE);
+        ps.scale(THRALL_SCALE, -THRALL_SCALE, -THRALL_SCALE);
         shadowedLine(ps, buffer, font, p.line1, -w * 0.5F, 0.0F, FxPalette.BONE, a, mode);
         ps.popPose();
         return true;

@@ -2123,7 +2123,7 @@
               "if": "!cfg:kuva_lich.mercyEnabled",
               "text": "\"{lang:item.module.execute_threshold}\"과 \"{lang:item.module.execute_chance}\"기사들은 트리거 할 때 대상이 뛰고 Lich에서도 작동합니다 ([[reference/weapon_attr_special]])"
             },
-            "{lang:kuvaweapon.type.slash} 요소 손상 시간 이상 및 일부 [[weapons/weapon_list|쿠바 무기]]의 손상 시간 효과는 직접 건강을 제거하고 모든 층을 건너 뛰고 스택이나 파열을 추가하지 않습니다."
+            "{lang:kuvaweapon.type.slash} 지속 피해는 방어를 무시하고 체력을 직접 깎습니다. 중첩이나 순간 피해 횟수에는 포함되지 않습니다."
           ]
         },
         {

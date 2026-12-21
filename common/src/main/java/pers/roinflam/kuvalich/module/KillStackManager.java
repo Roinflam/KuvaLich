@@ -8,7 +8,6 @@ import pers.roinflam.kuvalich.bus.event.PlayerEvent;
 import pers.roinflam.kuvalich.bus.event.PlayerTickEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -224,7 +223,7 @@ public class KillStackManager {
 
         Map<StackType, StackData> playerData = PLAYER_STACKS.computeIfAbsent(
                 playerUUID,
-                k -> new HashMap<>()
+                k -> new ConcurrentHashMap<>()
         );
 
         StackData stackData = playerData.computeIfAbsent(

@@ -2123,7 +2123,7 @@
               "if": "!cfg:kuva_lich.mercyEnabled",
               "text": "As estatísticas \"{lang:item.module.execute_threshold}\" e \"{lang:item.module.execute_chance}\" matam o alvo logo quando disparam, e isso também funciona no Lich (ver [[reference/weapon_attr_special]])"
             },
-            "{lang:kuvaweapon.type.slash} danos elementares ao longo do tempo e os efeitos de danos ao longo do tempo de cerca de [[weapons/weapon_list|Armas de Kuva]] remover a saúde diretamente, pulando cada camada e adicionando nenhuma pilha ou estouro golpes"
+            "O dano periódico de {lang:kuvaweapon.type.slash} reduz a vida diretamente, sem gerar acúmulos nem contar como dano instantâneo."
           ]
         },
         {

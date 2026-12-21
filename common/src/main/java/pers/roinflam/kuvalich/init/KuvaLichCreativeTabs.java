@@ -5,6 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.nemesis.KuvaArmory;
 import pers.roinflam.kuvalich.item.module.weapon.*;
 import pers.roinflam.kuvalich.item.module.warframe.*;
 import pers.roinflam.kuvalich.platform.Services;
@@ -71,6 +72,7 @@ public class KuvaLichCreativeTabs {
                         int maxLevel = ModConfig.KUVA_LICH.baseMaximumLevel.get();
 
                         output.accept(KuvaWeaponUtil.getItem(KuvaLichItems.KUVA_SHILDEG.get(), minLevel, maxLevel));
+                        output.accept(KuvaWeaponUtil.getItem(KuvaLichItems.KUVA_GHOULSAW.get(), minLevel, maxLevel));
                         output.accept(KuvaWeaponUtil.getItem(KuvaLichItems.PENNANT.get(), minLevel, maxLevel));
                         output.accept(KuvaWeaponUtil.getItem(KuvaLichItems.GUANDAO_PRIME.get(), minLevel, maxLevel));
                         output.accept(KuvaWeaponUtil.getItem(KuvaLichItems.PARACESIS.get(), minLevel, maxLevel));
@@ -83,6 +85,7 @@ public class KuvaLichCreativeTabs {
                         output.accept(KuvaWeaponUtil.getItem(KuvaLichItems.PRISMA_VERITUX.get(), minLevel, maxLevel));
                         output.accept(KuvaWeaponUtil.getItem(KuvaLichItems.MACHETE.get(), minLevel, maxLevel));
                         output.accept(KuvaWeaponUtil.getItem(KuvaLichItems.CAUSTACYST.get(), minLevel, maxLevel));
+                        KuvaArmory.creativeEntries(output::accept);
 
                         // ========== 方块 / Blocks ==========
                         output.accept(KuvaLichBlocks.REQUIEM_ORE.get());

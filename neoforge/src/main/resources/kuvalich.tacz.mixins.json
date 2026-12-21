@@ -13,11 +13,28 @@
     "MixinGunShootInterval",
     "MixinGunShootOnce",
     "MixinBulletModifiers",
+    "MixinKuvaExplosion",
+    "MixinExplosionKnockback",
     "MixinDamageDisplay"
   ],
   "client": [
+    "MixinKuvaReload",
+    "MixinShellParticle",
+    "MixinSobekDisplay",
+    "MixinBrammaInput",
+    "MixinTwinAim",
+    "MixinTwinAimKey",
+    "MixinTwinPlayerAnimation",
+    "MixinBrammaInspect",
+    "MixinKuvaGunTooltip",
     "MixinCameraRecoil",
-    "MixinObjectAnimationRunner"
+    "MixinObjectAnimationRunner",
+    "MixinKuvaArmSource",
+    "MixinKuvaArmSourceBuffered",
+    "MixinKuvaArmHand",
+    "MixinKuvaGunModel",
+    "MixinKuvaGunModelBuffered",
+    "MixinKuvaAkimboLayer"
   ],
   "server": [],
   "injectors": {

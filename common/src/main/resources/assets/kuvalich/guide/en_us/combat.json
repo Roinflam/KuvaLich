@@ -138,7 +138,11 @@
               "text": "Spell damage from other magic mods is recognized as magic too."
             },
             "The base-damage kill stack bonus is added to the melee and ranged bonuses.",
-            "Splash never procs elements and never builds weapon kill stacks."
+            "Splash never procs elements and never builds weapon kill stacks.",
+            {
+              "if": "cfg:kuva_lich.splashMaxTargets>0",
+              "text": "Your splash hits at most {cfg:kuva_lich.splashMaxTargets} mobs at any one moment, nearest to the struck target first."
+            }
           ]
         },
         {

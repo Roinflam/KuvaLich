@@ -17,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -551,13 +550,13 @@ public final class NemesisCommand {
         if (larvling == null) {
             return fail(ctx, "no room for a larvling near " + p.getGameProfile().getName());
         }
-        Item weapon = larvling.getRolledWeapon();
+        Component weapon = KuvaArmory.name(larvling.getWeaponIndex());
         RequiemCard card = card(p);
         String warn = card != null && card.hasLich() ? " (warning: " + p.getGameProfile().getName()
                 + " already has a lich and cannot execute it)" : "";
         return ok(ctx, "larvling #" + larvling.getId() + " at " + larvling.blockPosition().toShortString()
                 + ", seed=" + Long.toHexString(larvling.getLichSeed()) + ", weapon=" + larvling.getWeaponIndex()
-                + (weapon == null ? "" : " " + new ItemStack(weapon).getHoverName().getString()) + warn);
+                + " " + weapon.getString() + warn);
     }
 
     private static int larvlingDue(CommandContext<CommandSourceStack> ctx, int seconds) throws CommandSyntaxException {

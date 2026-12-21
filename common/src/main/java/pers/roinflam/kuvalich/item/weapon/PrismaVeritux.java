@@ -7,16 +7,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
-import pers.roinflam.kuvalich.bus.EventBusSubscriber;
-import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.utils.AttributesUtil;
 import pers.roinflam.kuvalich.utils.KuvaAttrs;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.RandomUtil;
-import pers.roinflam.kuvalich.utils.AttributesUtil;
-import pers.roinflam.kuvalich.utils.WeaponEventUtil;
 
 import javax.annotation.Nonnull;
 import java.util.function.BiConsumer;
@@ -25,7 +21,6 @@ import java.util.function.BiConsumer;
  * 棱晶维利图（1.20.1版本，修复攻击距离问题）
  * Prisma Veritux (1.20.1 version, fixed reach distance issue)
  */
-@EventBusSubscriber
 public class PrismaVeritux extends AbstractKuvaWeapon {
 
     public PrismaVeritux(@Nonnull Item.Properties properties) {
@@ -38,26 +33,10 @@ public class PrismaVeritux extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.30, 2.0, 0.20);
     }
 
-    @SubscribeEvent(order = 2)
-    public static void onLivingHurt(LivingHurtEvent event) {
-        if (event.getEntity().level().isClientSide) return;
-        if (!(event.getSource().getEntity() instanceof LivingEntity)) return;
-
-        LivingEntity hurter = event.getEntity();
-        LivingEntity attacker = (LivingEntity) event.getSource().getEntity();
-
-        ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, PrismaVeritux.class);
-
-        if (weapon != null) {
-            if (hurter.getArmorValue() > 0) {
-                // 目标有护甲时不额外增伤
-                // No extra damage when target has armor
-            } else {
-                // 目标无护甲时增加25%伤害
-                // +25% damage when target has no armor
-                event.setAmount(event.getAmount() * KuvaWeaponUtil.getMagnification(weapon, 1.25f));
-            }
-        }
+    static boolean strike(MeleeHit hit) {
+        float distance = hit.player().distanceTo(hit.target());
+        hit.bonus(Math.max(0, Math.min(0.75F, (distance - 2) * 0.25F)));
+        return distance > 2;
     }
 
     /**

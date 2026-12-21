@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceProvider;
@@ -248,6 +249,11 @@ public final class FabricClientPlatform implements ClientPlatform {
     @Override
     public float guiFarPlane() {
         return GUI_FAR_PLANE;
+    }
+
+    @Override
+    public BakedModel extraModel(ResourceLocation id) {
+        return Minecraft.getInstance().getModelManager().getModel(id);
     }
 
     @Override

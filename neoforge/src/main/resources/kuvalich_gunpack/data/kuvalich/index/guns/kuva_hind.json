@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_hind.name",
+  "type": "kuva_rifle",
+  "display": "kuvalich:kuva_hind_display",
+  "data": "kuvalich:kuva_hind_data",
+  "tooltip": "kuvalich.gun.kuva_hind.desc"
+}

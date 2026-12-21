@@ -1,0 +1,7 @@
+{
+  "name": "kuvalich.gun.kuva_twin_stubbas.name",
+  "type": "kuva_pistol",
+  "display": "kuvalich:kuva_twin_stubbas_display",
+  "data": "kuvalich:kuva_twin_stubbas_data",
+  "tooltip": "kuvalich.gun.kuva_twin_stubbas.desc"
+}

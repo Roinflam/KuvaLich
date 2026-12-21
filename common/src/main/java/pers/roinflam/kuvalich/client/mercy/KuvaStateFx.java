@@ -42,6 +42,7 @@ import pers.roinflam.kuvalich.client.fx.KuvaGlow;
 import pers.roinflam.kuvalich.client.fx.KuvaParticleShaders;
 import pers.roinflam.kuvalich.client.fx.KuvaParticles;
 import pers.roinflam.kuvalich.client.fx.KuvaThrallRim;
+import pers.roinflam.kuvalich.client.fx.ShaderPackPass;
 import pers.roinflam.kuvalich.client.renderer.AbstractKuvaRenderer;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundPlayer;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
@@ -869,9 +870,12 @@ public final class KuvaStateFx {
 
     @SubscribeEvent(order = 4, stage = EventStage.AFTER_PARTICLES)
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
-            return;
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES && !ShaderPackPass.active()) {
+            draw(event);
         }
+    }
+
+    public static void draw(RenderLevelStageEvent event) {
         boolean auras = furyAuraShown();
         if (SHIELDS.isEmpty() && MARKS.isEmpty() && !auras) {
             return;

@@ -1,0 +1,64 @@
+{
+  "model": "kuvalich:gun/kuva_quartakk_geo",
+  "texture": "kuvalich:gun/uv/kuva_quartakk",
+  "hud": "kuvalich:gun/hud/kuva_quartakk",
+  "slot": "kuvalich:gun/slot/kuva_quartakk",
+  "animation": "kuvalich:kuva_quartakk",
+  "use_default_animation": "rifle",
+  "player_animator_3rd": "kuvalich:kuva_rifle.player_animation",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "fixed": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "kuvalich:flash/kuva_nukor",
+    "scale": 0.468
+  },
+  "sounds": {
+    "shoot": "kuvalich:kuva_quartakk/pulse",
+    "shoot_3p": "kuvalich:kuva_quartakk/distant",
+    "draw": "kuvalich:kuva_quartakk/draw",
+    "put_away": "kuvalich:kuva_quartakk/away",
+    "reload_empty": "kuvalich:kuva_quartakk/reload_empty",
+    "reload_tactical": "kuvalich:kuva_quartakk/reload",
+    "inspect": "kuvalich:kuva_quartakk/inspect",
+    "inspect_empty": "kuvalich:kuva_quartakk/inspect",
+    "fire_select": "kuvalich:kuva_quartakk/select"
+  },
+  "iron_zoom": 1.19,
+  "show_crosshair": true,
+  "offhand_show": {
+    "pos": [
+      1,
+      17,
+      1
+    ],
+    "rotate": [
+      0,
+      0,
+      45
+    ],
+    "scale": [
+      0.48,
+      0.48,
+      0.48
+    ]
+  },
+  "state_machine_param": { "play_select": true },
+  "state_machine": "kuvalich:kuva_cycle_states"
+}

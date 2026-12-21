@@ -56,6 +56,16 @@ public class KuvaLich {
 
         // 引用 TACZ / Curios 类型的类留在这边，没装对应模组时不注入，那几个类连加载都不会发生
         if (ModList.get().isLoaded("tacz")) {
+            // 枪包要赶在 TaCZ 第一次扫描之前放好
+            if (pers.roinflam.kuvalich.compat.tacz.KuvaPackInstaller.install()) {
+                pers.roinflam.kuvalich.nemesis.KuvaArmory.bind(
+                        pers.roinflam.kuvalich.compat.tacz.KuvaGunItems::loaded);
+                NeoForge.EVENT_BUS.register(new pers.roinflam.kuvalich.compat.tacz.KuvaEnergyEvents());
+                modEventBus.addListener(pers.roinflam.kuvalich.compat.tacz.KuvaGunItems::hideAmmo);
+                if (FMLEnvironment.dist.isClient()) {
+                    pers.roinflam.kuvalich.compat.tacz.client.KuvaBeamOrigin.register();
+                }
+            }
             pers.roinflam.kuvalich.compat.tacz.TaczGunEnhanceUtil.setGunProbe(
                     pers.roinflam.kuvalich.compat.tacz.TaczTypeProbe::isGun);
         }

@@ -216,9 +216,12 @@ public final class KuvaFxDirector {
      */
     @SubscribeEvent(order = 7, stage = EventStage.AFTER_WEATHER)
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) {
-            return;
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_WEATHER && !ShaderPackPass.active()) {
+            draw(event);
         }
+    }
+
+    static void draw(RenderLevelStageEvent event) {
         if (Minecraft.getInstance().level == null) {
             return;
         }

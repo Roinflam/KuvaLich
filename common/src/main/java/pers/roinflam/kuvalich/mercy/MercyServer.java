@@ -44,9 +44,11 @@ import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
+import pers.roinflam.kuvalich.module.weapon.KuvaShot;
 import pers.roinflam.kuvalich.fx.ServerFxQueue;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.item.card.OULL;
+import pers.roinflam.kuvalich.module.weapon.KuvaShot;
 import pers.roinflam.kuvalich.nemesis.AllyRoster;
 import pers.roinflam.kuvalich.nemesis.EncounterEnd;
 import pers.roinflam.kuvalich.nemesis.FinaleSettlement;
@@ -72,6 +74,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -144,12 +148,13 @@ public final class MercyServer {
 
     // ==================== 状态 ====================
 
+    // 这三张表在实体死亡、离开世界、盟友 Goal 里也会读写，世界并行时跑在各维度线程上
     /** 进行中的处决（含已经解锁、还有收尾任务没走完的） */
-    private static final List<Exec> ACTIVE = new ArrayList<>();
+    private static final List<Exec> ACTIVE = new CopyOnWriteArrayList<>();
     /** 处决者 → 锁定着他的那一场 */
-    private static final Map<UUID, Exec> LOCKED = new HashMap<>();
+    private static final Map<UUID, Exec> LOCKED = new ConcurrentHashMap<>();
     /** 处决者 → 无敌余量到哪一 tick 为止 */
-    private static final Map<UUID, Long> GRACE = new HashMap<>();
+    private static final Map<UUID, Long> GRACE = new ConcurrentHashMap<>();
     /** 玩家上一次请求的 tick */
     private static final Map<UUID, Long> LAST_REQUEST = new HashMap<>();
     /** 玩家上一次收到被拒提示的 tick */
@@ -164,7 +169,7 @@ public final class MercyServer {
     /** 倒地计时冻结着的世界（演示用，不存盘） */
     private static final Set<ResourceKey<Level>> FROZEN = new HashSet<>();
     /** 自己数的服务端 tick */
-    private static long serverTicks;
+    private static volatile long serverTicks;
     /** GameTest 用：不为 null 时每场处决每 tick 推进前调一下，在里面抛异常就是「推进出错」 */
     @Nullable
     public static volatile Runnable faultOnTick;
@@ -427,7 +432,7 @@ public final class MercyServer {
 
     /** 致命伤拦下来、或者这段血打空之后（实体已经把血量压到这段的底）：进倒地 */
     public static void enterDowned(AbstractKuva target, DamageSource source) {
-        beginDowned(target, qualifiedFor(target, source));
+        beginDowned(target, qualifiedFor(target, source), KuvaShot.fromPlayer(source));
     }
 
     /** 管理命令直接打倒：奴仆和演示目标的资格人就是下命令的人，有主玄骸永远是主人 */
@@ -445,10 +450,11 @@ public final class MercyServer {
             }
         }
         target.setHealth(target.downedHealth());
-        beginDowned(target, q);
+        beginDowned(target, q, false);
     }
 
-    private static void beginDowned(AbstractKuva target, @Nullable UUID qualified) {
+    private static void beginDowned(AbstractKuva target, @Nullable UUID qualified, boolean byGun) {
+        target.setDownedByGun(byGun);
         target.setMercyQualified(qualified);
         target.setTarget(null);
         target.getNavigation().stop();
@@ -1530,9 +1536,7 @@ public final class MercyServer {
             return;
         }
         e.locked = false;
-        if (LOCKED.get(e.executorId) == e) {
-            LOCKED.remove(e.executorId);
-        }
+        LOCKED.remove(e.executorId, e);
         GRACE.put(e.executorId, serverTicks + GRACE_TICKS);
     }
 

@@ -6,6 +6,7 @@ import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.resources.ResourceLocation;
@@ -14,6 +15,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
@@ -23,7 +25,9 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import pers.roinflam.kuvalich.client.KuvaClient;
+import pers.roinflam.kuvalich.client.gui.WeaponIcons;
 import pers.roinflam.kuvalich.client.network.KuvaClientPackets;
+import pers.roinflam.kuvalich.client.renderer.MeleeParts;
 import pers.roinflam.kuvalich.client.KuvaHudLayers;
 import pers.roinflam.kuvalich.client.KuvaKeyMappings;
 import pers.roinflam.kuvalich.config.KuvaConfigs;
@@ -49,6 +53,12 @@ public final class ForgeClientEntry {
         KuvaConfigs.setClientListener((fileName, type) -> KuvaClient.onConfigEvent());
         modBus.register(ForgeClientEntry.class);
         KuvaClientPackets.register();
+    }
+
+    @SubscribeEvent
+    public static void onAdditionalModels(ModelEvent.RegisterAdditional event) {
+        WeaponIcons.registerModels(id -> event.register(ModelResourceLocation.standalone(id)));
+        MeleeParts.registerModels(id -> event.register(ModelResourceLocation.standalone(id)));
     }
 
     @SubscribeEvent
@@ -120,6 +130,8 @@ public final class ForgeClientEntry {
     @SubscribeEvent
     public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
         KuvaClient.reloadListeners((id, listener) -> event.registerReloadListener(listener));
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                manager -> pers.roinflam.kuvalich.compat.tacz.client.KuvaGunMaterials.clear());
     }
 
     @SubscribeEvent

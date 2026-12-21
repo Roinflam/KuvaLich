@@ -83,8 +83,20 @@ tasks.matching { it.name.startsWith('prepare') && it.name.endsWith('Run') }.conf
     dependsOn 'classes'
 }
 
+// 枪包在构建期打成一个包，游戏启动时只需核对和释放一个文件
+def kuvaGunPack = tasks.register('kuvaGunPack', Zip) {
+    includeEmptyDirs = false
+    from 'src/main/resources/kuvalich_gunpack'
+    archiveFileName = 'kuvalich-tacz.pack'
+    destinationDirectory = layout.buildDirectory.dir('bundled')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
 // 只对 neoforge.mods.toml 做占位符替换
 processResources {
+    exclude 'kuvalich_gunpack/**'
+    from(kuvaGunPack)
     var props = [
             mod_id                 : rootProject.mod_id,
             mod_name               : rootProject.mod_name,

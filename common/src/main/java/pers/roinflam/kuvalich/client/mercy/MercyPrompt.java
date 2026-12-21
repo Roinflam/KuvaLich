@@ -107,6 +107,9 @@ public final class MercyPrompt {
     private static final double OTHER_CARD_RANGE = 8.0D;
     /** 视线夹角上限 */
     private static final double MAX_ANGLE_COS = Math.cos(Math.toRadians(30.0D));
+    // 贴脸时锚点常落在视线 30° 以外（低头看倒地的身体），近处放宽到 60°
+    private static final double CLOSE_RANGE = 1.6D;
+    private static final double CLOSE_ANGLE_COS = Math.cos(Math.toRadians(60.0D));
     /** 选中的那只要被别的超过这么多（余弦）才换，免得两只差不多时小牌来回跳 */
     private static final double SWITCH_MARGIN = 0.006D;
     /** 扫倒地实体的半径 */
@@ -135,6 +138,7 @@ public final class MercyPrompt {
     private static final long ANCHOR_STALE_MS = 250L;
     /** 隔墙那一遍的透明度系数 */
     private static final float XRAY = 0.35F;
+    private static final int PASS_NORMAL = 0, PASS_XRAY = 1, PASS_FIRE_BACK = 2, PASS_FIRE = 3;
 
     /** 小牌：淡入 / 淡出时长 */
     private static final float CARD_IN_MS = 80.0F;
@@ -383,7 +387,7 @@ public final class MercyPrompt {
                 if (k == aimed) {
                     // 准星正指着的那只排第一
                     cos = 2.0D;
-                } else if (cos < MAX_ANGLE_COS) {
+                } else if (cos < (d < CLOSE_RANGE ? CLOSE_ANGLE_COS : MAX_ANGLE_COS)) {
                     continue;
                 }
                 if (k.getId() == selectedId) {
@@ -532,9 +536,18 @@ public final class MercyPrompt {
             RenderSystem.disableCull();
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             // 第一遍照常被方块挡；第二遍关深度测试只画标记、淡一些，隔着墙也认得出在哪
-            drawAll(m, mc.player, pt, additive, false);
+            drawAll(m, mc.player, pt, additive, PASS_NORMAL);
             RenderSystem.disableDepthTest();
-            drawAll(m, mc.player, pt, additive, true);
+            drawAll(m, mc.player, pt, additive, PASS_XRAY);
+            if (anyBurning()) {
+                // 着火时火焰贴图会挡住圆环，亮焰上的红白圈也认不出；先垫一圈暗底，再不经深度测试重画圆环
+                RenderSystem.defaultBlendFunc();
+                drawAll(m, mc.player, pt, additive, PASS_FIRE_BACK);
+                if (additive) {
+                    RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+                }
+                drawAll(m, mc.player, pt, additive, PASS_FIRE);
+            }
             RenderSystem.enableDepthTest();
         } finally {
             RenderSystem.depthMask(true);
@@ -546,12 +559,24 @@ public final class MercyPrompt {
         }
     }
 
-    private static void drawAll(Matrix4f m, LocalPlayer player, float pt, boolean additive, boolean xray) {
+    private static boolean anyBurning() {
+        for (int i = 0, n = DOWNED.size(); i < n; i++) {
+            if (DOWNED.get(i).displayFireAnimation()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void drawAll(Matrix4f m, LocalPlayer player, float pt, boolean additive, int pass) {
+        boolean xray = pass == PASS_XRAY;
+        boolean fire = pass >= PASS_FIRE_BACK;
         BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         for (int i = 0, n = DOWNED.size(); i < n; i++) {
             AbstractKuva k = DOWNED.get(i);
             // 幼体的标记在屏幕标注里（LarvlingTag），世界里不画晶体、光束和圆环
-            if (k.isRemoved() || k.getMercyState() != MercyState.DOWNED || k instanceof KuvaLarvlingEntity) {
+            if (k.isRemoved() || k.getMercyState() != MercyState.DOWNED || k instanceof KuvaLarvlingEntity
+                    || fire && !k.displayFireAnimation()) {
                 continue;
             }
             boolean own = isOwn(k, player);
@@ -577,7 +602,9 @@ public final class MercyPrompt {
             float scale = markerScale(fx, fy, fz);
             // 放大时以底部为基准往上长（沿相机的上方向挪中心），不往实体身上压
             float shift = MARK_BOTTOM * (1.0F - scale);
-            drawMarker(buf, m, fx + UP.x() * shift, fy + UP.y() * shift, fz + UP.z() * shift, scale, markRgb, markA, own);
+            if (!fire) {
+                drawMarker(buf, m, fx + UP.x() * shift, fy + UP.y() * shift, fz + UP.z() * shift, scale, markRgb, markA, own);
+            }
             if (!xray && claimed) {
                 // 锚点在身体里面，圆环往相机方向挪出身体表面，免得被模型挡住
                 anchorWorld(k, pt, AW);
@@ -598,8 +625,14 @@ public final class MercyPrompt {
                     sz = fz;
                 }
                 float ex = ax + UP.x() * RING_R, ey = ay + UP.y() * RING_R, ez = az + UP.z() * RING_R;
-                int beamRgb = own ? FxPalette.KUVA_PALE : FxPalette.ASH;
-                beam(buf, m, sx, sy, sz, ex, ey, ez, beamRgb, (own ? 0.45F : 0.3F) * add);
+                if (pass == PASS_FIRE_BACK) {
+                    arc(buf, m, ax, ay, az, 0.0F, Mth.TWO_PI, 0x140002, 0.6F, RING_HW * 4.0F);
+                    continue;
+                }
+                if (!fire) {
+                    int beamRgb = own ? FxPalette.KUVA_PALE : FxPalette.ASH;
+                    beam(buf, m, sx, sy, sz, ex, ey, ez, beamRgb, (own ? 0.45F : 0.3F) * add);
+                }
                 float total = k.getMercyTotalSeconds() * 20.0F;
                 float left = total > 0.0F ? Mth.clamp(k.getMercyRemainingTicks(pt) / total, 0.0F, 1.0F) : 1.0F;
                 float leftA = 0.9F;
@@ -749,11 +782,16 @@ public final class MercyPrompt {
 
     private static void arc(BufferBuilder buf, Matrix4f m, float x, float y, float z, float a0, float a1, int rgb,
                             float a) {
+        arc(buf, m, x, y, z, a0, a1, rgb, a, RING_HW);
+    }
+
+    private static void arc(BufferBuilder buf, Matrix4f m, float x, float y, float z, float a0, float a1, int rgb,
+                            float a, float hw) {
         if (a1 - a0 < 1.0E-4F || a <= 0.002F) {
             return;
         }
         int n = Math.max(2, Mth.ceil(RING_SEGMENTS * (a1 - a0) / Mth.TWO_PI));
-        float r0 = RING_R - RING_HW, r1 = RING_R + RING_HW;
+        float r0 = RING_R - hw, r1 = RING_R + hw;
         float prevS = Mth.sin(a0), prevC = Mth.cos(a0);
         for (int i = 1; i <= n; i++) {
             float ang = a0 + (a1 - a0) * i / n;

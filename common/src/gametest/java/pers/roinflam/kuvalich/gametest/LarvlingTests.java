@@ -23,6 +23,7 @@ import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.mercy.MercyState;
+import pers.roinflam.kuvalich.nemesis.KuvaArmory;
 import pers.roinflam.kuvalich.nemesis.LarvlingDirector;
 import pers.roinflam.kuvalich.nemesis.LichDirector;
 import pers.roinflam.kuvalich.nemesis.LichNames;
@@ -57,6 +58,13 @@ public final class LarvlingTests {
     private static final String CFG_SQUAD_RESUME = "kl_cfg_thrallResumeDelay";
 
     private LarvlingTests() {
+    }
+
+    @GameTest(template = "empty", batch = "kl_iso_rangedWeapons")
+    public static void rangedWeaponsFollowLoadedPack(GameTestHelper h) {
+        KuvaTestKit.openArena(h, 0, 10, 0, 3, 0);
+        pers.roinflam.kuvalich.base.entity.RangedChecks.run(h);
+        h.succeed();
     }
 
     // ==================== 什么时候出幼体 ====================
@@ -104,7 +112,7 @@ public final class LarvlingTests {
         h.assertTrue(l != null, "到点应当出一只幼体（场地 " + p.blockPosition() + "）");
         h.assertTrue(p.getUUID().equals(l.getOwnerUUID()), "幼体应当记成他的");
         h.assertTrue(l.getTarget() == p, "出场时应当追附近触发这次生成的生存玩家");
-        h.assertTrue(l.getWeaponIndex() == LichProfile.weaponIndex(l.getLichSeed(), KuvaLichItems.KUVA_WEAPONS.size()),
+        h.assertTrue(l.getWeaponIndex() == KuvaArmory.pick(l.getLichSeed()),
                 "武器应当按种子算");
         double d = Math.sqrt(l.distanceToSqr(p));
         h.assertTrue(d >= 9.5D && d <= 29.0D, "应当出在 10~28 格外，实际 " + d);
@@ -151,7 +159,7 @@ public final class LarvlingTests {
 
         KuvaLarvlingEntity l = spawnLarvling(h, p.getUUID(), seed, p.position().add(0.0D, 0.0D, 2.0D));
         int weapon = l.getWeaponIndex();
-        h.assertTrue(weapon >= 0 && weapon == LichProfile.weaponIndex(seed, KuvaLichItems.KUVA_WEAPONS.size()),
+        h.assertTrue(weapon >= 0 && weapon == KuvaArmory.pick(seed),
                 "幼体的武器应当按种子定：" + weapon);
         // 等级、元素出现时就定死：等级在主人的武器等级范围里按种子取，元素是赤毒武器那 7 种之一
         int shownLevel = l.getWeaponLevel();
