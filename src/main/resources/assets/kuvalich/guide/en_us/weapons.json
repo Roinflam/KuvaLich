@@ -2,7 +2,7 @@
   "id": "weapons",
   "order": 40,
   "title": "Kuva Weapons",
-  "subtitle": "13 Kuva weapons and their workbenches",
+  "subtitle": "14 Kuva weapons and their workbenches",
   "icon": "kuvalich:kuva_shildeg",
   "entries": [
     {
@@ -18,7 +18,7 @@
         },
         {
           "type": "p",
-          "text": "These 13 <hl>Kuva weapons</hl> come only from a successful hunt on the {lang:entity.kuvalich.kuva_master} boss. They are special melee weapons, Tenno, each with its own passive, and each rolls a random <t>weapon level</t> and <t>innate element</t>."
+          "text": "Vanquish a Lich to claim a weapon with its level and element. The list below covers 14 melee weapons. The bundled TaCZ pack adds 19 ranged weapons."
         },
         {
           "type": "items",
@@ -35,9 +35,10 @@
             "kuvalich:reaper_prime",
             "kuvalich:destreza_prime",
             "kuvalich:machete",
-            "kuvalich:caustacyst"
+            "kuvalich:caustacyst",
+            "kuvalich:kuva_ghoulsaw"
           ],
-          "caption": "All 13 of them; see [[weapons/weapon_list]] for each one"
+          "caption": "All 14 of them; see [[weapons/weapon_list]] for each one"
         },
         {
           "type": "h",
@@ -49,7 +50,7 @@
             "Finish off a {lang:entity.kuvalich.kuva_larvling} and your {lang:entity.kuvalich.kuva_master} is born; then build decryption progress from {lang:entity.kuvalich.kuva_slave}s and unlock the three Requiem cards of the answer. See [[requiem/decryption]]",
             "Place the three cards in the right order in a {item:kuvalich:requiem_gate}; see [[requiem/requiem_gate]]",
             "Hunt down your {lang:entity.kuvalich.kuva_master}. Only a fully correct card order counts as a success, and a success drops the Kuva weapon in its hand, along with a {item:kuvalich:lich_reliquary} and other rewards",
-            "The weapon type, level and element are all settled when the Larvling appears: the type picked from the 13 at <em>equal odds</em>, the level inside your current personal level range, the element one of 7. The downed Larvling reveals them, and once your Lich is born the [[requiem/lich_archive|Lich Profile]] shows them too. The range only rises after the drop; see [[weapons/weapon_level]]"
+            "Each available weapon is equally likely. The Larvling reveals the reward, level and element before the Lich is born.  [[requiem/lich_archive|Lich Profile]]  [[weapons/weapon_level]]"
           ]
         },
         {
@@ -142,11 +143,11 @@
       "id": "weapon_list",
       "title": "Weapon List",
       "icon": "kuvalich:gram_prime",
-      "summary": "Passives and stats of all 13",
+      "summary": "Passives and stats of all 14",
       "blocks": [
         {
           "type": "p",
-          "text": "The 13 Kuva weapons come in two types. The 7 <t>heavy</t> ones hit hard, swing slowly and slow you down while held; the 6 <t>light</t> ones hit softer, swing faster and speed you up."
+          "text": "The 14 melee weapons include seven heavy and seven light types. Heavy weapons hit harder. Light weapons swing faster and increase movement speed."
         },
         {
           "type": "table",
@@ -164,69 +165,80 @@
             [
               "{item:kuvalich:kuva_shildeg}",
               "Heavy",
-              "Bonus damage against targets with 0 armor"
+              "Puncture on hit and a shockwave on slams"
             ],
             [
               "{item:kuvalich:paracesis}",
               "Heavy",
-              "Chance of a heavy hit; most damage becomes a 5 s DoT"
+              "Counters Kuva enemies, dispels Resistance and adaptation"
             ],
             [
               "{item:kuvalich:arca_titron}",
               "Heavy",
-              "Kills build charge that empowers jump crits"
+              "Stores charge on kills and releases it as a shock"
             ],
             [
               "{item:kuvalich:vitrica}",
               "Heavy",
-              "Hits stack a weakening debuff and deal more damage"
+              "Glasses the target, then shatters it"
             ],
             [
               "{item:kuvalich:gram_prime}",
               "Heavy",
-              "Attacks splash nearby creatures"
+              "Each enemy swept boosts the main hit"
             ],
             [
               "{item:kuvalich:sancti_magistar}",
               "Heavy",
-              "Group heal on hit; less environmental damage while held"
+              "Heals allies and reduces environmental damage"
             ],
             [
               "{item:kuvalich:prisma_veritux}",
               "Heavy",
-              "Bonus damage against 0-armor targets; longer reach"
+              "Longer reach and more damage at range"
             ],
             [
               "{item:kuvalich:pennant}",
               "Light",
-              "Chance of a heavy hit; charged right-click dash that wrecks everything around"
+              "Spin to inflict Slash"
             ],
             [
               "{item:kuvalich:guandao_prime}",
               "Light",
-              "Hits raise attack speed and add a DoT"
+              "Stacks attack speed and scales with enemy health"
             ],
             [
               "{item:kuvalich:reaper_prime}",
               "Light",
-              "Lifesteal on hit; charged right-click dash"
+              "Lifesteal doubles against wounded targets"
             ],
             [
               "{item:kuvalich:destreza_prime}",
               "Light",
-              "Every swing lands an extra hit first"
+              "Stronger backstabs and a shorter charge time"
             ],
             [
               "{item:kuvalich:machete}",
               "Light",
-              "Animal and monster drops ×1–3"
+              "Extra damage at half health and more loot"
             ],
             [
               "{item:kuvalich:caustacyst}",
               "Light",
-              "Full Viral with a Toxin element; other elements actually lose damage"
+              "Strips armor; charged attack sends a corrosive wave"
+            ],
+            [
+              "{item:kuvalich:kuva_ghoulsaw}",
+              "Light",
+              "Hits on enemies inflict Slash at 90% attack recovery or higher."
             ]
           ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Ground slam",
+          "text": "With any of the 14 melee weapons, aim at least 25° downward while airborne and tap Attack to dive. Landing strikes nearby enemies. Damage and radius increase with the distance fallen, up to 8 blocks. Switching weapons or using an item cancels the dive. Wait 0.5 seconds after landing or canceling before diving again."
         },
         {
           "type": "p",
@@ -235,8 +247,8 @@
         {
           "type": "tip",
           "style": "good",
-          "title": "Picking one",
-          "text": "No single weapon does it all. For crowds, use the {item:kuvalich:gram_prime} or the {item:kuvalich:pennant}'s charged skill; for high-health targets, the {item:kuvalich:guandao_prime} and the {item:kuvalich:pennant}. For sustain, take the {item:kuvalich:sancti_magistar} or the {item:kuvalich:reaper_prime}, and for farming, the {item:kuvalich:machete}."
+          "title": "Choosing a weapon",
+          "text": "Use {item:kuvalich:kuva_shildeg} against heavy armor or {item:kuvalich:guandao_prime} against high health. In a crowd, {item:kuvalich:gram_prime} sweeps enemies ahead while {item:kuvalich:sancti_magistar} heals allies."
         },
         {
           "type": "tip",
@@ -343,6 +355,12 @@
               "{cfg:kuva_weapon.attackDamageCaustacyst}",
               "{cfg:kuva_weapon.attackSpeedCaustacyst}",
               "{cfg:kuva_weapon.movementSpeedCaustacyst|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:kuva_ghoulsaw}",
+              "{cfg:kuva_weapon.attackDamageKuvaGhoulsaw}",
+              "{cfg:kuva_weapon.attackSpeedKuvaGhoulsaw}",
+              "{cfg:kuva_weapon.movementSpeedKuvaGhoulsaw|mul:10|sign|pct}"
             ]
           ]
         },
@@ -463,6 +481,12 @@
               "9%",
               "2.0×",
               "37%"
+            ],
+            [
+              "{item:kuvalich:kuva_ghoulsaw}",
+              "25%",
+              "2.1×",
+              "32%"
             ]
           ]
         },
@@ -519,7 +543,7 @@
             ],
             [
               "Passive",
-              "Most multipliers, radii and durations are multiplied by (1+L) or part of it; see [[weapons/heavy_weapons]] and [[weapons/light_weapons]]"
+              "Hit effects have fixed percentages and durations. Damage-based healing and secondary damage rise with attack damage. See [[weapons/heavy_weapons]] and [[weapons/light_weapons]]."
             ],
             [
               "Innate element damage",
@@ -530,7 +554,7 @@
         {
           "type": "tip",
           "style": "warn",
-          "text": "Below level {cfg:kuva_lich.benchmarkLevel}, L is negative, so attack, speed and passives are all discounted, and a passive that says “damage ×1.25” can even end up reducing damage. The lower the level, the worse it gets. Check the level before you pick your main weapon, Tenno."
+          "text": "Below level {cfg:kuva_lich.benchmarkLevel}, L is negative. Attack damage and speed fall below their benchmark values. The conditions for triggering weapon effects stay the same."
         },
         {
           "type": "h",
@@ -1300,26 +1324,26 @@
       "blocks": [
         {
           "type": "p",
-          "text": "Learn the notation below first, Tenno. All 7 heavy weapon passives are written with it."
+          "text": "A damaging main-hand melee hit triggers effects on the <hl>primary target</hl>. Sweeps and secondary hits cannot trigger them again."
         },
         {
           "type": "kv",
           "rows": [
             [
-              "Full charge",
-              "Swing only once the attack cooldown bar is full. Unless stated otherwise, passives need a fully charged attack"
+              "Attack cooldown",
+              "Unless specified otherwise, the attack indicator must reach <t>90%</t> before the swing"
+            ],
+            [
+              "Slam",
+              "Jump and strike while falling. Climbing, swimming, riding or flying prevents a slam"
+            ],
+            [
+              "Area damage",
+              "Weapon effects only spread to visible hostile mobs. Players, teammates, pets and allied Liches are safe"
             ],
             [
               "L",
-              "Level factor, positive above the benchmark level and negative below; see [[weapons/weapon_level]]"
-            ],
-            [
-              "×(1+L)",
-              "Scales fully with level"
-            ],
-            [
-              "×(1+L/2)",
-              "Gets only half the level scaling"
+              "Weapon level factor, explained in [[weapons/weapon_level]]"
             ]
           ]
         },
@@ -1330,8 +1354,9 @@
         {
           "type": "list",
           "items": [
-            "Against targets with <t>0 armor</t>, damage ×1.25×(1+L); a single point of armor cancels the bonus",
-            "Breaks shields"
+            "Inflicts {lang:kuvaweapon.type.puncture} for 4 s, reducing damage dealt by the target by 40%. Each point of armor on the target increases hit damage by 2%, up to 50%",
+            "A slam adds another <g>40%</g> damage. Its shockwave knocks back up to 5 enemies within 3.5 blocks of the target for 50% of base hit damage each. Can disable shields",
+            "In the main hand, hold right-click for 0.9 s and release to slam up to 4 blocks ahead. Knocks enemies back and inflicts {lang:kuvaweapon.type.puncture} for 5 s. Higher armor increases damage. Cooldown 3 s"
           ]
         },
         {
@@ -1341,9 +1366,10 @@
         {
           "type": "list",
           "items": [
-            "31% chance for this hit to deal ×2.6",
-            "×2 more damage against players",
-            "Only <w>30%</w> of the damage lands immediately; the other 70% is multiplied by (1+L) and becomes a 5 s DoT"
+            "Deals <g>50%</g> more damage to Kuva enemies",
+            "Hitting a hostile mob with Resistance removes the effect and adds 50% damage to the hit",
+            "The two bonuses stack for double damage",
+            "Hitting a {lang:entity.kuvalich.kuva_master} clears all its [[enemies/lich_resistance|adaptive resistance]] stacks"
           ]
         },
         {
@@ -1353,10 +1379,11 @@
         {
           "type": "list",
           "items": [
-            "Each kill while holding it adds 1 charge, up to 10, lasting 20×(1+L) s; every kill refreshes the timer, and kills need no full charge",
-            "Charge only empowers vanilla <em>jump crits</em>, with crit multiplier ×(1 + stacks×5%×(1+L)). At the benchmark level, 10 stacks turn 1.5 into 2.25",
-            "This is separate from the Crit Chance on your panel; ground attacks gain nothing from charge",
-            "Breaks shields"
+            "Each kill with the weapon in the main hand grants 1 charge, up to <t>5</t>. Charges do not expire and are lost on death, logout or dimension change. Kills by the discharge, the right-click charged attack or a ground slam grant no charge",
+            "Slam or attack while sneaking to spend all charges. Each charge adds 25% damage to the primary hit",
+            "The discharge strikes up to 5 nearby enemies. One charge grants a 3-block radius and 40% of base hit damage. Each extra charge adds 0.5 blocks and 10 percentage points",
+            "The target and enemies struck by the discharge are immobilized for 1 s. Can disable shields",
+            "In the main hand, hold right-click for 0.8 s and release to discharge forward. Hits consume stored charges. Each charge increases damage, range and paralysis duration. Cooldown 3.2 s"
           ]
         },
         {
@@ -1366,9 +1393,9 @@
         {
           "type": "list",
           "items": [
-            "Every hit stacks a debuff on the target, up to 8 stacks, lasting 10×(1+L) s and refreshed on every hit",
-            "Each stack gives the target <g>−7.5%</g> attack damage, attack speed, armor, armor toughness and movement speed, for −60% at 8 stacks",
-            "This hit deals ×1.25×(1+L/2). The debuff is applied before damage is settled, so even the first hit benefits"
+            "The first hit turns the target to <hl>glass</hl> for 7 s, reducing attack damage, attack speed, armor, armor toughness and movement speed by 30%",
+            "Hitting a glassed target shatters the glass, removing the debuff and dealing <g>75%</g> more damage",
+            "Shards strike up to 4 enemies within 3 blocks of the target for 50% of base hit damage each. Shattering with a slam extends the radius to 5 blocks"
           ]
         },
         {
@@ -1378,10 +1405,10 @@
         {
           "type": "list",
           "items": [
-            "Attacks at ≥75% charge splash other creatures within about 4×(1+L/6) blocks of the target",
-            "Each takes your attack damage ×66%×charge, counting Sharpness-type enchantment bonuses",
-            "The splash counts as your melee attack and goes through the weapon panel as usual, so mods, crits and elements all apply",
-            "<b>The splash does not pick sides</b>. Pets and villagers standing nearby get hit too, and so do other players when PvP is allowed"
+            "Sweeps a semicircle 4 blocks ahead and hits up to 5 other enemies",
+            "Each secondary hit deals 65% of base hit damage",
+            "Each extra enemy hit boosts damage to the primary target by 10%, up to <g>50%</g>",
+            "Secondary hits do not roll additional critical hits or elemental effects"
           ]
         },
         {
@@ -1391,10 +1418,11 @@
         {
           "type": "list",
           "items": [
-            "After a hit, heals <em>you and every other player within 15 blocks</em> over 2.5 s, each for a total of this hit's damage ×5%×(1+2L)",
-            "<w>On very low-level weapons, once L drops to −0.5 or lower</w>, 1+2L ≤ 0 and nobody is healed at all",
-            "While held, <t>damage with no source</t> is reduced by 50%×(1+L/2): falling, burning, lava, drowning, suffocation, Poison and Wither effects and so on",
-            "Breaks shields"
+            "Immediately restores <g>10%</g> of effective damage as health. Damage beyond the target’s remaining health does not count",
+            "Also heals up to 5 wounded teammates, owned pets or allied Liches within 8 blocks. Healing is capped at 20% of each recipient’s max health per hit",
+            "In the main hand, halves damage from sources without an attacker, such as falls, fire and drowning. Void damage is unaffected",
+            "Can disable shields",
+            "In the main hand, hold right-click for 1 s and release to strike up to 4 blocks ahead. Restores 15% of the health lost by enemies to the wielder and nearby allies, up to 20% of each recipient’s max health. Cooldown 4 s"
           ]
         },
         {
@@ -1404,10 +1432,10 @@
         {
           "type": "list",
           "items": [
-            "Against targets with 0 armor, damage ×1.25×(1+L)",
-            "While held, block reach and attack reach each +1×(1+L/2) blocks",
-            "Attack speed and movement scale fully with level, while other heavy weapons only get half",
-            "Breaks shields"
+            "Beyond 2 blocks, each additional block adds 25% damage, up to <g>75%</g>",
+            "In the main hand, extends block interaction and attack reach by <t>1×(1+L/2)</t> blocks each",
+            "Attack and movement speed use the full level factor L",
+            "Can disable shields"
           ]
         },
         {
@@ -1417,9 +1445,12 @@
         {
           "type": "list",
           "items": [
-            "The {item:kuvalich:paracesis} DoT starts after 0.25 s and ticks every game tick, straight off the target's health",
-            "A jump crit for the {item:kuvalich:arca_titron} means swinging while falling, over 90% charged, and not sprinting",
-            "The {item:kuvalich:vitrica} hit deals ×0.75 only when the target has none of the debuff"
+            "Base hit damage is measured after armor and absorption but before the weapon’s special bonus",
+            "Armor and damage immunity on each secondary target still apply",
+            {
+              "if": "cfg:kuva_lich.splashMaxTargets>0",
+              "text": "Secondary hits and splash damage share a limit of {cfg:kuva_lich.splashMaxTargets} additional targets per tick"
+            }
           ]
         }
       ]
@@ -1428,19 +1459,20 @@
       "id": "light_weapons",
       "title": "Light Weapons in Detail",
       "icon": "kuvalich:pennant",
-      "summary": "Passives and numbers of the 6 light weapons",
+      "summary": "Passives and numbers of the 7 light weapons",
       "items": [
         "kuvalich:pennant",
         "kuvalich:guandao_prime",
         "kuvalich:reaper_prime",
         "kuvalich:destreza_prime",
         "kuvalich:machete",
-        "kuvalich:caustacyst"
+        "kuvalich:caustacyst",
+        "kuvalich:kuva_ghoulsaw"
       ],
       "blocks": [
         {
           "type": "p",
-          "text": "The 6 light weapon passives use the same notation, L, ×(1+L) and the rest, explained in [[weapons/heavy_weapons]]. Unless stated otherwise, passives need a <em>fully charged attack</em>, so let the attack cooldown bar fill before you swing."
+          "text": "Main-hand melee hits must deal damage to trigger hit effects. Unless specified otherwise, the attack indicator must reach <t>90%</t>. For area damage and level factor L, see [[weapons/heavy_weapons]]."
         },
         {
           "type": "h",
@@ -1449,12 +1481,9 @@
         {
           "type": "list",
           "items": [
-            "32% chance for this hit to deal ×2.4",
-            "<hl>Charged right-click</hl>: hold right-click for at least 1 s, then release to dash where you are looking; faster movement means a longer dash",
-            "On release, every creature within 12×(1+L/4) blocks of you instantly takes a hit of magic damage that ignores armor, based on <em>20% of its current health</em>",
-            "That hit counts as your attack, goes through the weapon panel as usual and can also roll the 32% heavy hit above, so it usually ends up above 20%",
-            "Everything hit then keeps losing health for 5 s based on its <em>missing health</em>, growing heavier as it goes",
-            "10 s cooldown. It <b>hits friend and foe alike</b> and only spares you; other players only take damage when PvP is allowed"
+            "Spin kills grant <g>Haste V</g>, increasing attack speed by 50%. The effect lasts 2 s plus 4 s per enemy killed",
+            "In the main hand, hold right-click for 1 s and release to <hl>spin in place</hl>. This resets the attack meter and has a 6 s cooldown",
+            "Hits up to 8 visible enemies within 4 blocks in all directions. Every hit inflicts {lang:kuvaweapon.type.slash}"
           ]
         },
         {
@@ -1464,9 +1493,9 @@
         {
           "type": "list",
           "items": [
-            "On hit your attack speed +11%, becoming +16% if you hit again while it lasts; lasts 5×(1+L) s",
-            "It also applies a DoT of 20 ticks over 5 s straight off the target's health, totalling (this hit's damage + 2.5% of the target's max health)×(1+L)",
-            "Attack damage only gets half the level scaling (1+L/2); attack speed and movement get all of it (1+L)"
+            "Each hit raises attack speed by 8%, up to <g>40%</g>. Hits refresh the 5 s duration",
+            "Adds 2% of the target’s max health as damage, capped at 50% of base hit damage",
+            "Attack damage scales by ×(1+L/2). Attack and movement speed scale by ×(1+L)"
           ]
         },
         {
@@ -1476,10 +1505,8 @@
         {
           "type": "list",
           "items": [
-            "Lifesteal on hit, healing this hit's damage ×10%×(1+L)",
-            "The damage used here is the value <em>before</em> the weapon panel and mods are applied, so stacking damage mods does not raise the heal",
-            "<hl>Right-click dash</hl>: hold right-click for at least 0.25 s and release to dash where you look. The longer you hold, the stronger the dash, from 0.5× up to 1.5× at a full 1 s",
-            "Distance also scales with your movement speed and (1+L/3). Cooldown is 1.5–4.5 s, longer for stronger dashes, and the dash itself deals no damage"
+            "Restores 10% of effective damage as health, rising to <g>20%</g> against targets at or below half health",
+            "Overkill damage does not count. Each hit restores at most 15% of the wielder’s max health"
           ]
         },
         {
@@ -1489,9 +1516,10 @@
         {
           "type": "list",
           "items": [
-            "Every attack at ≥66% charge first lands an extra hit, every time, with no chance roll",
-            "The extra hit = your attack damage ×33.3%×charge, counting Sharpness-type enchantment bonuses; it also goes through the weapon panel as usual",
-            "Attack speed and movement scale fully with level"
+            "The damage bonus activates at <t>66%</t> on the attack indicator",
+            "Hits from behind deal <g>75%</g> more damage. Other hits deal 25% more",
+            "Attack and movement speed both scale by ×(1+L)",
+            "In the main hand, hold right-click for 0.5 s and release to thrust through up to 3 enemies in a 5-block line. The first takes 220% attack damage and the rest take 135%. Cooldown 1.6 s"
           ]
         },
         {
@@ -1501,9 +1529,10 @@
         {
           "type": "list",
           "items": [
-            "Killing an <t>animal or monster</t> while holding it multiplies each drop stack by a random ×1, ×2 or ×3; no full charge needed",
-            "Armor, swords, pickaxes, axes, shovels and hoes are not multiplied",
-            "Special drops of the {lang:entity.kuvalich.kuva_slave} and the {lang:entity.kuvalich.kuva_master}, such as Kuva, Riven Slivers and mods, are spawned separately and never multiplied"
+            "Deals <g>50%</g> more damage to targets at or below half health",
+            "Killing an animal or monster while holding the weapon multiplies each drop stack by 1, 2 or 3 at random, regardless of attack cooldown",
+            "Excludes armor, swords, pickaxes, axes, shovels, hoes and special drops from {lang:entity.kuvalich.kuva_slave} and {lang:entity.kuvalich.kuva_master}",
+            "Items the target carried or picked up are not multiplied. A multiplied stack never exceeds the maximum stack size"
           ]
         },
         {
@@ -1513,10 +1542,21 @@
         {
           "type": "list",
           "items": [
-            "With a {lang:kuvaweapon.type.poison} innate element, hits apply a full 10 stacks of {lang:kuvaweapon.type.virus}, max health <g>−50%</g>, for 7.5×(1+L) s; damage is unchanged",
-            "With any other element, this hit deals <b>×0.75×(1+L)</b> and applies only 1 Viral stack",
-            "Attack speed and movement scale fully with level",
-            "To switch to Toxin, put a Toxin Kuva weapon in the middle slot of a fusion ([[weapons/requiem_evolve]]); for Viral effects, see [[combat/element_status]]"
+            "Applies {lang:kuvaweapon.type.corrosion} for 5 s, reducing armor by 44%. An innate {lang:kuvaweapon.type.poison} element increases the reduction to 62%",
+            "In the main hand, hold right-click for 1 s and release to send a 3-block-wide <hl>corrosive wave</hl> forward through up to 8 visible enemies within 12 blocks. This resets the attack meter and has a 5 s cooldown",
+            "The wave deals 180% attack damage to the first enemy and 20% less for each enemy it passes through, and applies Corrosion to enemies damaged",
+            "Where the wave stops, it leaves a corrosive pool with a 2.5-block radius for 5 s. Enemies inside suffer Corrosion and Blindness, and mobs other than bosses lose their target",
+            "For innate element changes, see [[weapons/requiem_evolve]]. For status effects, see [[combat/element_status]]"
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:kuva_ghoulsaw}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Hits on enemies inflict Slash at 90% attack recovery or higher."
           ]
         },
         {
@@ -1526,8 +1566,8 @@
         {
           "type": "list",
           "items": [
-            "The {item:kuvalich:pennant}'s follow-up damage ticks every 0.25 s, each tick about 0.46% of missing health at first and up to 2.1% later, ×(1+L)",
-            "After the {item:kuvalich:destreza_prime}'s extra hit, the target's hit-immunity window is shortened so your normal attack still connects",
+            "The {item:kuvalich:pennant} spin deals 150% attack damage plus 20% of the target’s missing health. The bonus is capped at 100% attack damage. Reapplying Slash refreshes its duration",
+            "Backstabs with {item:kuvalich:destreza_prime} depend on which way the target faces. Strike from behind to trigger the bonus",
             "The {item:kuvalich:machete} does <b>not multiply</b> drops from Slimes, Magma Cubes, Ghasts, Phantoms, Shulkers, Squid, Villagers and Iron Golems, which count as neither animals nor monsters in game code",
             "The {item:kuvalich:machete} also skips bosses that cannot change dimensions, such as the Wither and the Ender Dragon"
           ]

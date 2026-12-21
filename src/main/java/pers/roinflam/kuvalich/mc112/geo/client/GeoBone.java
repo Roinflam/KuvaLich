@@ -53,8 +53,9 @@ public final class GeoBone implements CoreGeoBone, IBone {
         return Collections.unmodifiableList(this.children);
     }
 
+    /** 和 4 一样可以原地换立方体（玄骸板甲烘焙后收圆角）。 */
     public List<GeoCube> getCubes() {
-        return Collections.unmodifiableList(this.cubes);
+        return this.cubes;
     }
 
     @Override

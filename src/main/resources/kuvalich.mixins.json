@@ -9,8 +9,10 @@
   },
   "mixins": [
     "MixinForgeHooksFinalDamage",
+    "MixinKuvaSweepParticles",
     "MixinPlayerAttackStrength",
-    "MixinPlayerSweep"
+    "MixinPlayerSweep",
+    "MixinSlamTeleport"
   ],
   "client": [],
   "server": []

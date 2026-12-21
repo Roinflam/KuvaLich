@@ -21,9 +21,10 @@ final class MercyConvertCam {
      * {时刻, 侧角（0 = 处决者起始那一侧，+90 = 它右手边，180 = 它身后）, 俯仰, 离注视点多远, 注视点离地多高}
      */
     private static final float[][] KEYS = {
-            {0, 60, -6, 4.8F, 1.5F}, {620, 62, -6, 4.8F, 1.5F}, {1320, 80, -6, 5.4F, 1.6F},
-            {2580, 100, -6, 6.4F, 1.7F}, {3560, 106, -6, 6.4F, 1.7F}, {5700, 106, -7, 6.2F, 1.7F}};
-    private static final float FOV = 60.0F;
+            {0, 63, 1, 4.18F, 1.38F}, {620, 66, 1, 4.18F, 1.38F}, {1320, 80, 0, 4.64F, 1.50F},
+            {2360, 97, -1, 5.24F, 1.58F}, {2860, 102, -1, 5.12F, 1.59F},
+            {3500, 106, -2, 4.93F, 1.54F}, {5700, 106, -2, 5.08F, 1.47F}};
+    private static final float FOV = 58.0F;
     /** 静态档 / 减弱档的侧角 */
     private static final float FIXED_AZ = 92.0F;
     private static final float STATIC_DIST = 6.3F, STATIC_LOOK_H = 1.6F;
@@ -94,7 +95,7 @@ final class MercyConvertCam {
         Vec3d look;
         if (mo == MercyCameraPath.Motion.STATIC) {
             az = FIXED_AZ;
-            el = -6.0F;
+            el = -2.0F;
             dist = STATIC_DIST;
             lh = STATIC_LOOK_H;
         } else {

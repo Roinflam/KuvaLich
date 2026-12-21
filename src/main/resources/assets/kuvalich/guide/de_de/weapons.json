@@ -2,7 +2,7 @@
   "id": "weapons",
   "order": 40,
   "title": "Kuva-Waffen",
-  "subtitle": "13 Kuva Waffen und ihre Werkbänke",
+  "subtitle": "14 Kuva Waffen und ihre Werkbänke",
   "icon": "kuvalich:kuva_shildeg",
   "entries": [
     {
@@ -18,7 +18,7 @@
         },
         {
           "type": "p",
-          "text": "Diese 13 <hl>Kuva-Waffen</hl> stammen nur von einer erfolgreichen Jagd auf den {lang:entity.kuvalich.kuva_master}-Boss. Sie sind spezielle Nahkampfwaffen, Tenno, jede mit ihrer eigenen Passiv, und jede rollt eine zufällige <t>-Waffe Level</t> und <t>innate Element</t>."
+          "text": "Besiegte Liches hinterlassen eine Waffe mit Stufe und Element. Hier stehen 14 Nahkampfwaffen. Das TaCZ-Paket ergänzt 19 Fernkampfwaffen."
         },
         {
           "type": "items",
@@ -35,9 +35,10 @@
             "kuvalich:reaper_prime",
             "kuvalich:destreza_prime",
             "kuvalich:machete",
-            "kuvalich:caustacyst"
+            "kuvalich:caustacyst",
+            "kuvalich:kuva_ghoulsaw"
           ],
-          "caption": "Alle 13; siehe [[weapons/weapon_list]] für jeden"
+          "caption": "Alle 14; siehe [[weapons/weapon_list]] für jeden"
         },
         {
           "type": "h",
@@ -49,7 +50,7 @@
             "Abschließen a {lang:entity.kuvalich.kuva_larvling} und deine {lang:entity.kuvalich.kuva_master} ist geboren; dann bauen Sie Entschlüsselungsfortschritt von {lang:entity.kuvalich.kuva_slave}s und entsperren Sie die drei Requiem-Karten der Antwort. [[requiem/decryption]]",
             "Legen Sie die drei Karten in der richtigen Reihenfolge in einem {item:kuvalich:requiem_gate}; siehe [[requiem/requiem_gate]]",
             "Jagd auf dich {lang:entity.kuvalich.kuva_master}Nur eine völlig korrekte Kartenbestellung zählt als Erfolg, und ein Erfolg lässt die Kuva Waffe in der Hand, zusammen mit einer {item:kuvalich:lich_reliquary} und andere Belohnungen",
-            "Der Waffentyp, das Level und das Element werden alle festgelegt, wenn der Larvling erscheint: der Typ, der aus dem 13 bei <em>gleiche Quoten</em>, die Ebene innerhalb Ihres aktuellen persönlichen Levelbereichs, das Element eins von 7Der niedergeschlagene Larvling offenbart sie, und sobald dein Lich geboren ist, [[requiem/lich_archive|Lich-Profil]] Die Reichweite steigt erst nach dem Tropfen an; siehe [[weapons/weapon_level]]"
+            "Alle verfügbaren Waffen sind gleich wahrscheinlich. Der Larvling zeigt Waffe, Stufe und Element an.  [[requiem/lich_archive|Lich-Profil]]  [[weapons/weapon_level]]"
           ]
         },
         {
@@ -142,11 +143,11 @@
       "id": "weapon_list",
       "title": "Waffenliste",
       "icon": "kuvalich:gram_prime",
-      "summary": "Passive und Stats aller 13",
+      "summary": "Passive und Stats aller 14",
       "blocks": [
         {
           "type": "p",
-          "text": "Die 13 Kuva-Waffen gibt es in zwei Typen. Die 7 <t>heavy</t> treffen hart, schwingen langsam und verlangsamen dich, während du gehalten wirst; die 6 <t>light</t> schlagen weicher, schwingen schneller und beschleunigen dich."
+          "text": "Unter den 14 Nahkampfwaffen sind sieben schwere und sieben leichte. Schwere Waffen treffen härter. Leichte sind schneller und erhöhen das Lauftempo."
         },
         {
           "type": "table",
@@ -164,69 +165,80 @@
             [
               "{item:kuvalich:kuva_shildeg}",
               "Schwer",
-              "Bonusschaden gegen Ziele mit 0 Panzerung"
+              "Durchschlag und Schockwelle"
             ],
             [
               "{item:kuvalich:paracesis}",
               "Schwer",
-              "Wahrscheinlichkeit eines schweren Treffers; der größte Schaden wird zu einem 5 s DoT"
+              "Kuva-Bonus, Resistenz- und Anpassungsentzug"
             ],
             [
               "{item:kuvalich:arca_titron}",
               "Schwer",
-              "Tötet Aufbauladung, die Sprungkritten ermöglicht"
+              "Aufladen und Entladen"
             ],
             [
               "{item:kuvalich:vitrica}",
               "Schwer",
-              "Hits stapeln einen schwächenden Debuff und verursachen mehr Schaden"
+              "Verglasen und Zersplittern"
             ],
             [
               "{item:kuvalich:gram_prime}",
               "Schwer",
-              "Angriffe spritzen nahegelegene Kreaturen"
+              "Rundumschlag verstärkt Haupttreffer"
             ],
             [
               "{item:kuvalich:sancti_magistar}",
               "Schwer",
-              "Gruppenheilung beim Treffer; weniger Umweltschäden während des Haltens"
+              "Heilung und Umweltschutz"
             ],
             [
               "{item:kuvalich:prisma_veritux}",
               "Schwer",
-              "Bonusschaden gegen 0-Panzerziele; längere Reichweite"
+              "Reichweite und Distanzbonus"
             ],
             [
               "{item:kuvalich:pennant}",
               "Licht",
-              "Wahrscheinlichkeit eines schweren Treffers; aufgeladener Rechtsklick-Schlag, der alles um sich herum zerstört"
+              "Rundumschlag mit Schnitt"
             ],
             [
               "{item:kuvalich:guandao_prime}",
               "Licht",
-              "Hits erhöhen die Angriffsgeschwindigkeit und fügen einen DoT hinzu"
+              "Schneller schlagen und Leben kontern"
             ],
             [
               "{item:kuvalich:reaper_prime}",
               "Licht",
-              "Lifesteal beim Treffer; aufgeladener Rechtsklick-Dash"
+              "Lebensraub bei Treffern"
             ],
             [
               "{item:kuvalich:destreza_prime}",
               "Licht",
-              "Jeder Swing landet zuerst einen zusätzlichen Hit"
+              "Schnelle Rückenangriffe"
             ],
             [
               "{item:kuvalich:machete}",
               "Licht",
-              "Tier- und Monstertropfen ×1–3"
+              "Mehr Beute und Todesstöße"
             ],
             [
               "{item:kuvalich:caustacyst}",
               "Licht",
-              "Full Viral mit einem Toxin-Element; andere Elemente verlieren tatsächlich Schaden"
+              "Korrosionswelle"
+            ],
+            [
+              "{item:kuvalich:kuva_ghoulsaw}",
+              "Licht",
+              "Ab 90 % Angriffsaufladung lösen Treffer auf Gegner Schnittschaden aus."
             ]
           ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Sturzangriff",
+          "text": "Mit allen 14 Nahkampfwaffen möglich. Blicke in der Luft mindestens 25° nach unten und drücke einmal die Angriffstaste. Du stürzt zu Boden und triffst Gegner in der Nähe. Schaden und Radius steigen bis zu einer Fallhöhe von 8 Blöcken. Ein Waffenwechsel oder das Benutzen eines Gegenstands bricht den Sturzangriff ab. Nach der Landung oder einem Abbruch kannst du ihn nach 0,5 Sekunden erneut ausführen."
         },
         {
           "type": "p",
@@ -235,8 +247,8 @@
         {
           "type": "tip",
           "style": "good",
-          "title": "Einen auswählen",
-          "text": "Keine einzige Waffe macht alles. Für Menschenmengen, benutze die {item:kuvalich:gram_prime} oder die {item:kuvalich:pennant} aufgeladene Fertigkeit; für hochgesundheitliche Ziele, die {item:kuvalich:guandao_prime} und die {item:kuvalich:pennant}. Für den Erhalt, nimm die {item:kuvalich:sancti_magistar} oder die {item:kuvalich:reaper_prime} und für die Landwirtschaft die {item:kuvalich:machete}."
+          "title": "Waffenwahl",
+          "text": "{item:kuvalich:kuva_shildeg} hilft bei starker Rüstung, {item:kuvalich:guandao_prime} bei vielen Lebenspunkten. {item:kuvalich:gram_prime} trifft Gruppen vor dir und {item:kuvalich:sancti_magistar} heilt Verbündete."
         },
         {
           "type": "tip",
@@ -343,6 +355,12 @@
               "{cfg:kuva_weapon.attackDamageCaustacyst}",
               "{cfg:kuva_weapon.attackSpeedCaustacyst}",
               "{cfg:kuva_weapon.movementSpeedCaustacyst|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:kuva_ghoulsaw}",
+              "{cfg:kuva_weapon.attackDamageKuvaGhoulsaw}",
+              "{cfg:kuva_weapon.attackSpeedKuvaGhoulsaw}",
+              "{cfg:kuva_weapon.movementSpeedKuvaGhoulsaw|mul:10|sign|pct}"
             ]
           ]
         },
@@ -463,6 +481,12 @@
               "9%",
               "2.0×",
               "37%"
+            ],
+            [
+              "{item:kuvalich:kuva_ghoulsaw}",
+              "25%",
+              "2.1×",
+              "32%"
             ]
           ]
         },
@@ -519,7 +543,7 @@
             ],
             [
               "Passiv",
-              "Die meisten Multiplikatoren, Radien und Dauern werden mit (1+L) oder einem Teil davon multipliziert; siehe [[weapons/heavy_weapons]] und [[weapons/light_weapons]]"
+              "Prozentsätze und Dauer sind fest. Heilung und Folgeschaden skalieren mit dem verursachten Schaden. [[weapons/heavy_weapons]] · [[weapons/light_weapons]]"
             ],
             [
               "Schaden angeborener Elemente",
@@ -530,7 +554,7 @@
         {
           "type": "tip",
           "style": "warn",
-          "text": "Unterhalb von Level {cfg:kuva_lich.benchmarkLevel} ist L negativ, so dass Angriff, Geschwindigkeit und Passive alle diskontiert werden, und ein Passiv, das \"Schaden x 1,25\" sagt, kann sogar dazu führen, dass der Schaden reduziert wird. Je niedriger das Level, desto schlechter wird es. Überprüfen Sie das Level, bevor Sie Ihre Hauptwaffe Tenno auswählen."
+          "text": "Unter Stufe {cfg:kuva_lich.benchmarkLevel} ist L negativ. Schaden und Angriffsgeschwindigkeit sinken unter den Richtwert. Die Auslöser bleiben gleich."
         },
         {
           "type": "h",
@@ -1300,26 +1324,26 @@
       "blocks": [
         {
           "type": "p",
-          "text": "Lernt zuerst die Notation unten, Tenno. Alle 7 Passiven schwerer Waffen sind damit geschrieben."
+          "text": "Effekte erfordern einen schädigenden Nahkampftreffer mit der Haupthand am Hauptziel. Flächen- und Folgetreffer lösen sie nicht erneut aus."
         },
         {
           "type": "kv",
           "rows": [
             [
-              "Volle Aufladung",
-              "Schwingen Sie nur, wenn der Angriffs-Cooldown-Balken voll ist. Wenn nicht anders angegeben, benötigen Passive einen voll aufgeladenen Angriff."
+              "Aufladung",
+              "Sofern nicht anders angegeben, vor dem Schlag mindestens <t>90 %</t>."
+            ],
+            [
+              "Schmetterschlag",
+              "Nach einem Sprung im Fallen zuschlagen. Beim Klettern, Schwimmen, Reiten und Fliegen nicht möglich."
+            ],
+            [
+              "Flächeneffekt",
+              "Nur sichtbare feindliche Kreaturen. Spieler, Verbündete, Haustiere und verbündete Liches sind ausgenommen."
             ],
             [
               "L",
-              "Levelfaktor, positiv über dem Benchmark-Niveau und negativ unten; siehe [[weapons/weapon_level]]"
-            ],
-            [
-              "×(1+L",
-              "Skalieren Sie vollständig mit Ebene"
-            ],
-            [
-              "×(1+L/2)",
-              "Bekommt nur die Hälfte der Level-Skalierung"
+              "[[weapons/weapon_level]]"
             ]
           ]
         },
@@ -1330,8 +1354,9 @@
         {
           "type": "list",
           "items": [
-            "Gegen Ziele mit <t>0 Panzer</t>, Schaden × 1,25 × (1 + L); ein einzelner Panzerungspunkt bricht den Bonus ab",
-            "Brüche gegen Schilde"
+            "{lang:kuvaweapon.type.puncture} senkt den Schaden des Ziels 4 s lang um 40 %. Pro Rüstungspunkt des Gegners steigt dein Schaden um 2 %, höchstens 50 %.",
+            "Schmetterschläge verursachen weitere 40 % Schaden und stoßen bis zu 5 Gegner in 3,5 Blöcken mit je 50 % Grundschaden zurück. Kann Schilde deaktivieren.",
+            "In der Haupthand die rechte Maustaste 0,9 s halten und loslassen. Der Schlag stößt Gegner bis 4 Blöcke voraus zurück und verursacht 5 s {lang:kuvaweapon.type.puncture}. Mehr Rüstung erhöht den Schaden. Abklingzeit 3 s."
           ]
         },
         {
@@ -1341,9 +1366,9 @@
         {
           "type": "list",
           "items": [
-            "31% Chance für diesen Treffer zu handeln × 2,6",
-            "x2 mehr Schaden gegen Spieler",
-            "Nur <w>30%</w> des Schadens wirken sofort. Die übrigen 70% werden mit (1+L) multipliziert und über 5 s verteilt"
+            "+50 % Schaden gegen Kuva-Gegner. Entfernt Resistenz bei feindlichen Kreaturen und gewährt dafür weitere 50 %.",
+            "Beide Boni zusammen verdoppeln den Schaden.",
+            "Treffer gegen {lang:entity.kuvalich.kuva_master} entfernen alle Stufen seines [[enemies/lich_resistance|Anpassungswiderstands]]."
           ]
         },
         {
@@ -1353,10 +1378,10 @@
         {
           "type": "list",
           "items": [
-            "Jede Tötung, während sie es hält, fügt 1 Ladung hinzu, bis zu 10, die 20 × (1 + l) s dauern; jede Tötung aktualisiert den Timer und tötet brauchen keine volle Ladung.",
-            "Ladung ermöglicht nur Vanille <em>Jump Crits</em>, mit Krit-Multiplikator ×()1 + Stapel x5%×(1+L) auf der Benchmark-Ebene, 10 Stapel drehen sich 1.5 in 2.25",
-            "Dies ist getrennt von der Crit Chance auf Ihrem Panel; Bodenangriffe gewinnen nichts von Ladung",
-            "Brüche gegen Schilde"
+            "Jeder Sieg mit der Waffe in der Haupthand gibt eine Ladung, maximal 5. Ladungen verfallen nicht mit der Zeit und gehen bei Tod, Abmelden oder Dimensionswechsel verloren. Siege durch Entladung, aufgeladenen Angriff oder Sturzangriff geben keine Ladung.",
+            "Ein Schmetter- oder Schleichangriff verbraucht alle Ladungen. Jede erhöht den Hauptschaden um 25 %.",
+            "Die Entladung trifft bis zu 5 Gegner. Anfangs 3 Blöcke und 40 % Grundschaden, dann je +0,5 Blöcke und +10 Prozentpunkte. Alle getroffenen Gegner inklusive Hauptziel werden 1 s festgehalten. Kann Schilde deaktivieren.",
+            "In der Haupthand die rechte Maustaste 0,8 s halten und loslassen. Die Entladung verbraucht bei einem Treffer alle Ladungen. Jede erhöht Schaden, Reichweite und Lähmungsdauer. Abklingzeit 3,2 s."
           ]
         },
         {
@@ -1366,9 +1391,8 @@
         {
           "type": "list",
           "items": [
-            "Jeder Treffer stapelt einen Debuff auf dem Ziel, bis zu 8 Stapel, die 10 × (1 + L) s dauern und bei jedem Treffer aktualisiert werden",
-            "Pro Stapel erhält das Ziel <g>−7.5%</g> auf Angriffsschaden, Angriffsgeschwindigkeit, Rüstung, Rüstungshärte und Bewegungsgeschwindigkeit, insgesamt −60% bei 8 Stapeln",
-            "Dieser Treffer ist x 1,25 x (1 + L/2). Der Debuff wird angewendet, bevor der Schaden behoben wird, so dass sogar der erste Treffer Vorteile bringt."
+            "Die Verglasung verringert Schaden, Angriffsgeschwindigkeit, Rüstung, Rüstungshärte und Bewegungsgeschwindigkeit für 7 s um 30 %.",
+            "Der nächste Treffer zersplittert das Glas, beendet den Effekt und macht 75 % mehr Schaden. Splitter treffen bis zu 4 Gegner im Umkreis von 3 Blöcken mit je 50 % Grundschaden. Zerbricht ein Schmetterschlag das Glas, wächst der Umkreis auf 5 Blöcke."
           ]
         },
         {
@@ -1378,10 +1402,8 @@
         {
           "type": "list",
           "items": [
-            "Angriffe bei ≥75% Ladung spritzen andere Kreaturen innerhalb von etwa 4 × (1 + L / 6) Blöcke des Ziels",
-            "Jeder nimmt deinen Angriffsschaden x 66% x Ladung, zähle Sharpness-Typ Verzauberungsboni",
-            "Der Splash zählt als Nahkampfangriff und geht wie gewohnt durch das Waffenfeld, so dass Mods, Crits und Elemente alle gelten.",
-            "<b>Der Spritzer nimmt keine Seiten</b>. Haustiere und Dorfbewohner, die in der Nähe stehen, werden ebenfalls getroffen, ebenso wie andere Spieler, wenn PvP erlaubt ist."
+            "Trifft im vorderen Halbkreis von 4 Blöcken bis zu 5 weitere Gegner mit je 65 % Grundschaden. Keine zusätzlichen kritischen Treffer oder Elementeffekte.",
+            "Jeder weitere Treffer erhöht den Schaden am Hauptziel um 10 %, maximal 50 %."
           ]
         },
         {
@@ -1391,10 +1413,9 @@
         {
           "type": "list",
           "items": [
-            "Nach einem Treffer, heilt <em>you und jeder andere Spieler innerhalb von 15 Blöcken</em> über 2,5 s, jeweils für eine Summe von diesem Treffer Schaden ×5% × (1 + 2L)",
-            "<w>Auf sehr niedrigen Waffen, sobald L auf -0,5 oder niedriger fällt</w>, 1 + 2L ≤ 0 und niemand wird geheilt",
-            "<t>Schaden ohne Quelle</t> wird um 50% reduziert (1+L/2): Fallen, Brennen, Lava, Ertrinken, Ersticken, Gift- und Withereffekte und so weiter.",
-            "Brüche gegen Schilde"
+            "Heilt 10 % des tatsächlichen Schadens ohne überschüssigen Schaden. Bis zu 5 verletzte Teammitglieder, eigene Tiere oder verbündete Liches in 8 Blöcken werden mitgeheilt. Höchstens 20 % des jeweiligen maximalen Lebens pro Treffer.",
+            "In der Haupthand halbiert sich Schaden ohne Angreifer, etwa durch Stürze, Feuer oder Ertrinken. Die Leere bleibt ausgenommen. Kann Schilde deaktivieren.",
+            "In der Haupthand die rechte Maustaste 1 s halten und loslassen. Trifft bis 4 Blöcke voraus. Heilt Träger und nahe Verbündete um 15 % des Lebensverlusts der Gegner, höchstens 20 % des jeweiligen maximalen Lebens. Abklingzeit 4 s."
           ]
         },
         {
@@ -1404,10 +1425,8 @@
         {
           "type": "list",
           "items": [
-            "Gegen Ziele mit 0 Panzerung, Schaden × 1,25 × (1 + L)",
-            "Während des Haltens erreichen Block-Reichweite und Angriff jeden +1 × (1 + L / 2) Block",
-            "Angriffsgeschwindigkeit und Bewegungsskala vollständig mit dem Level, während andere schwere Waffen nur die Hälfte bekommen",
-            "Brüche gegen Schilde"
+            "Über 2 Blöcke hinaus +25 % Schaden je Block, höchstens 75 %.",
+            "In der Haupthand verlängert sich die Reichweite für Angriffe und Blöcke um 1×(1+L/2) Blöcke. Angriffs- und Bewegungsgeschwindigkeit nutzen (1+L). Kann Schilde deaktivieren."
           ]
         },
         {
@@ -1417,9 +1436,11 @@
         {
           "type": "list",
           "items": [
-            "Der {item:kuvalich:paracesis} DoT startet nach 0,25 s und tickt jeden Spiel-Tick, direkt aus dem Ziel Gesundheit",
-            "Eine Sprungkritte für den {item:kuvalich:arca_titron} bedeutet Schwingen beim Fallen, über 90% geladen und nicht Sprinten",
-            "Die {item:kuvalich:vitrica} Treffer Deals ×0.75 nur, wenn das Ziel keine der Debuff hat"
+            "Der Grundschaden gilt nach Rüstung und Absorption, vor Waffenboni. Rüstung und Unverwundbarkeit jedes weiteren Ziels bleiben wirksam.",
+            {
+              "text": "Folge- und Flächentreffer teilen sich das Limit von {cfg:kuva_lich.splashMaxTargets} Zusatzzielen pro Tick.",
+              "if": "cfg:kuva_lich.splashMaxTargets>0"
+            }
           ]
         }
       ]
@@ -1428,19 +1449,20 @@
       "id": "light_weapons",
       "title": "Leichte Waffen im Detail",
       "icon": "kuvalich:pennant",
-      "summary": "Passive und Nummern der 6 leichten Waffen",
+      "summary": "Passive und Nummern der 7 leichten Waffen",
       "items": [
         "kuvalich:pennant",
         "kuvalich:guandao_prime",
         "kuvalich:reaper_prime",
         "kuvalich:destreza_prime",
         "kuvalich:machete",
-        "kuvalich:caustacyst"
+        "kuvalich:caustacyst",
+        "kuvalich:kuva_ghoulsaw"
       ],
       "blocks": [
         {
           "type": "p",
-          "text": "Die 6 leichten Waffen-Passiva verwenden die gleiche Notation, L, x (1 + L) und den Rest, erklärt in [[weapons/heavy_weapons]]. Wenn nicht anders angegeben, benötigen Passive einen <em>voll aufgeladenen Angriff</em>, also lassen Sie den Angriffs-Cooldown-Balken füllen, bevor Sie schwingen."
+          "text": "Nahkampfschaden mit der Haupthand ist nötig. Die Angriffsanzeige muss in der Regel <t>90 %</t> erreichen. [[weapons/heavy_weapons]]"
         },
         {
           "type": "h",
@@ -1449,12 +1471,9 @@
         {
           "type": "list",
           "items": [
-            "32% Chance für diesen Treffer zu handeln × 2,4",
-            "<hl>Charged right-click</hl>: Halten Sie den Rechtsklick mindestens 1 s lang und lassen Sie ihn dann in das Dash frei, wo Sie suchen; schnellere Bewegung bedeutet einen längeren Dash",
-            "Beim Loslassen erleidet jede Kreatur im Umkreis von 12×(1+L/4) Blöcken sofort magischen Schaden, der die Rüstung umgeht. Er basiert auf <em>20% ihrer aktuellen Lebenspunkte</em>",
-            "Dieser Treffer zählt als Angriff, geht wie gewohnt durch das Waffenfeld und kann auch den 32% schweren Treffer oben rollen, so dass er normalerweise über 20% endet.",
-            "Alles, was getroffen wird, verliert dann 5 s lang die Gesundheit, basierend auf seiner <em>fehlenden Gesundheit</em>, die schwerer wird, während sie geht.",
-            "10 S Cooldown. Es <b>Freund und Feind gleichermaßen treffen</b> und schont dich nur; andere Spieler nehmen nur Schaden, wenn PvP erlaubt ist"
+            "Siege mit dem Rundumschlag gewähren Eile V und 50 % mehr Angriffsgeschwindigkeit. Die Wirkung hält 2 s plus 4 s je besiegtem Gegner.",
+            "In der Haupthand die rechte Maustaste 1 s halten und loslassen. Der Rundumschlag setzt die Angriffsanzeige zurück. Abklingzeit 6 s.",
+            "Trifft bis zu 8 sichtbare Gegner im Umkreis von 4 Blöcken. Jeder Treffer verursacht {lang:kuvaweapon.type.slash}."
           ]
         },
         {
@@ -1464,9 +1483,8 @@
         {
           "type": "list",
           "items": [
-            "Bei einem Treffer steigt deine Angriffsgeschwindigkeit um +11%, bei einem weiteren Treffer während der Laufzeit auf +16%. Dauer: 5×(1+L) s",
-            "Zusätzlich verliert das Ziel in 20 Schadensimpulsen über 5 s direkt Lebenspunkte. Der Gesamtschaden beträgt (Schaden dieses Treffers + 2.5% der maximalen Lebenspunkte des Ziels)×(1+L)",
-            "Angriffsschaden erhält nur die Hälfte der Skalierung (1+L/2); Angriffsgeschwindigkeit und -bewegung erhalten alles (1+L)"
+            "Jeder Treffer erhöht die Angriffsgeschwindigkeit um 8 %, höchstens 40 %, und erneuert die Dauer von 5 s.",
+            "Zusätzlich 2 % des maximalen Ziellebens, höchstens 50 % Grundschaden. Schadensfaktor (1+L/2), Angriffs- und Bewegungsgeschwindigkeit (1+L)."
           ]
         },
         {
@@ -1476,10 +1494,7 @@
         {
           "type": "list",
           "items": [
-            "Lifesteal auf Treffer, Heilung dieses Treffers Schaden ×10% × (1 + L)",
-            "Der hier verwendete Schaden ist der Wert <em>before</em> das Waffenfeld und die Mods werden angewendet, so dass das Stapeln von Schadensmods die Heilung nicht erhöht.",
-            "<hl>Rechtsklick-Dash</hl>: Halten Sie den Rechtsklick mindestens 0,25 s lang und lassen Sie ihn dort frei, wo Sie hinschauen. Je länger Sie halten, desto stärker ist der Dash von 0,5 x bis 1,5 x bei vollem 1 s",
-            "Der Abstand skaliert sich auch mit der Bewegungsgeschwindigkeit und (1+L/3). Die Abklingzeit beträgt 1,5-4,5 s, länger für stärkere Bindestriche, und der Bindestrich selbst verursacht keinen Schaden."
+            "Heilt 10 % des tatsächlichen Schadens, bei höchstens halbem Zielleben 20 %. Überschüssiger Schaden zählt nicht. Höchstens 15 % des eigenen maximalen Lebens."
           ]
         },
         {
@@ -1489,9 +1504,9 @@
         {
           "type": "list",
           "items": [
-            "Jeder Angriff bei ≥66% Ladung landet zuerst einen zusätzlichen Treffer, jedes Mal, ohne Chance zu rollen",
-            "Der zusätzliche Treffer = Angriffsschaden × 33,3% × Ladung, wobei die Verzauberungsboni vom Typ Sharpness gezählt werden; es geht auch wie gewohnt durch das Waffenfeld",
-            "Angriffsgeschwindigkeit und Bewegungsskala vollständig mit Level"
+            "Ab 66 % Aufladung +75 % Schaden von hinten und +25 % aus anderen Richtungen.",
+            "Angriffs- und Bewegungsgeschwindigkeit nutzen (1+L).",
+            "In der Haupthand die rechte Maustaste 0,5 s halten und loslassen. Der Stoß trifft in gerader Linie bis zu 3 Gegner in 5 Blöcken. Der erste erleidet 220 % Angriffsschaden, weitere je 135 %. Abklingzeit 1,6 s."
           ]
         },
         {
@@ -1501,9 +1516,9 @@
         {
           "type": "list",
           "items": [
-            "Das Töten eines <t>-Tier- oder Monster</t> beim Halten multipliziert jeden Tropfenstapel mit einem Zufallsfaktor ×1, ×2 oder ×3; keine volle Ladung erforderlich",
-            "Rüstungen, Schwerter, Spitzhacken, Äxte, Schaufeln und Hacken werden nicht multipliziert",
-            "Spezielle Tropfen des {lang:entity.kuvalich.kuva_slave} und des {lang:entity.kuvalich.kuva_master}, wie Kuva, Riven Slivers und Mods, werden separat erzeugt und nie multipliziert."
+            "+50 % Schaden gegen Ziele mit höchstens halbem Leben. Beim Töten von Tieren oder Monstern mit der ausgerüsteten Waffe wird jeder Beutestapel unabhängig vom Ladestand zufällig mit 1, 2 oder 3 multipliziert.",
+            "Ausgenommen sind Rüstung, Schwerter, Werkzeuge und besondere Beute von {lang:entity.kuvalich.kuva_slave} und {lang:entity.kuvalich.kuva_master}.",
+            "Gegenstände, die das Ziel getragen oder aufgehoben hat, werden nicht vervielfacht. Ein vervielfachter Stapel überschreitet nie die maximale Stapelgröße."
           ]
         },
         {
@@ -1513,10 +1528,19 @@
         {
           "type": "list",
           "items": [
-            "Mit einem {lang:kuvaweapon.type.poison} angeborenen Element, tragen Treffer eine volle 10 Stapel von {lang:kuvaweapon.type.virus}, max Gesundheit <g>−50%</g>, für 7,5 × (1 + L) s; Schaden ist unverändert",
-            "Mit jedem anderen Element behandelt dieser Treffer <b>× 0,75 × (1 + L)</b> und wendet nur 1 Viral Stack an.",
-            "Angriffsgeschwindigkeit und Bewegungsskala vollständig mit Level",
-            "Um zu Toxin zu wechseln, legen Sie eine Toxin Kuva Waffe in den mittleren Schlitz einer Fusion ([[weapons/requiem_evolve]]); für virale Effekte, siehe [[combat/element_status]]"
+            "{lang:kuvaweapon.type.corrosion} senkt die Rüstung für 5 s um 44 %. Mit angeborenem {lang:kuvaweapon.type.poison} beträgt die Senkung 62 %.",
+            "In der Haupthand die rechte Maustaste 1 s halten und loslassen. Die 3 Blöcke breite Korrosionswelle durchdringt bis zu 8 sichtbare Gegner in 12 Blöcken. Der erste erleidet 180 % Angriffsschaden, jeder weitere 20 % weniger als der vorherige. Verletzte Gegner erleiden Korrosion. Abklingzeit 5 s.",
+            "Am Ende der Welle bleibt 5 s lang ein Korrosionsbecken mit 2,5 Blöcken Radius. Gegner darin erleiden Korrosion und Blindheit. Kreaturen, die keine Bosse sind, verlieren ihr Ziel."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:kuva_ghoulsaw}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Ab 90 % Angriffsaufladung lösen Treffer auf Gegner Schnittschaden aus."
           ]
         },
         {
@@ -1526,10 +1550,9 @@
         {
           "type": "list",
           "items": [
-            "Der Folgeschaden von {item:kuvalich:pennant} wirkt alle 0.25 s. Anfangs beträgt er pro Impuls etwa 0.46% der fehlenden Lebenspunkte, später bis zu 2.1%, jeweils ×(1+L)",
-            "Nach dem zusätzlichen Treffer des {item:kuvalich:destreza_prime} wird das Fenster der Ziel-Immunität verkürzt, so dass Ihr normaler Angriff immer noch verbunden ist.",
-            "Der {item:kuvalich:machete} macht <b>nicht multipliziert</b> Tropfen von Slimes, Magma Cubes, Ghasts, Phantoms, Shulkers, Squid, Villagers und Iron Golems, die weder Tiere noch Monster im Spielcode zählen",
-            "Der {item:kuvalich:machete} überspringt auch Bosse, die die Dimensionen nicht ändern können, wie der Wither und der Ender Dragon"
+            "Der Rundumschlag mit {item:kuvalich:pennant} verursacht 150 % Angriffsschaden plus 20 % des fehlenden Lebens des Ziels. Der Bonus ist auf 100 % Angriffsschaden begrenzt. Ein erneuter Schnitt erneuert die Dauer. Bei {item:kuvalich:destreza_prime} zählt die Blickrichtung des Gegners.",
+            "{item:kuvalich:machete} vervielfacht keine Beute von Schleimen, Magmawürfeln, Ghasts, Phantomen, Shulkern, Tintenfischen, Dorfbewohnern, Eisengolems und Bossen, die keine Dimension wechseln können.",
+            "[[weapons/requiem_evolve]] · [[combat/element_status]]"
           ]
         }
       ]

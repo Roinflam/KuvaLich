@@ -8,31 +8,31 @@ block.kuvalich.requiem_recast=Requiem-Umschmiedung
 block.kuvalich.requiem_warframe_table=Requiem-Arsenal für Warframes
 block.kuvalich.requiem_weapon_table=Requiem-Waffenarsenal
 config.kuvalich.attackDamageArcaTitron=Arca Titron – Angriffsschaden
-config.kuvalich.attackDamageArcaTitron.tooltip=Grundschaden von Arca Titron\n§738.0§r = 38 Schaden (Standard)
+config.kuvalich.attackDamageArcaTitron.tooltip=Grundschaden von Arca Titron\n§776.0§r = 76 Schaden (Standard)
 config.kuvalich.attackDamageCaustacyst=Caustacyst – Angriffsschaden
-config.kuvalich.attackDamageCaustacyst.tooltip=Grundschaden von Caustacyst\n§728.0§r = 28 Schaden (Standard)
+config.kuvalich.attackDamageCaustacyst.tooltip=Grundschaden von Caustacyst\n§756.0§r = 56 Schaden (Standard)
 config.kuvalich.attackDamageDestrezaPrime=Destreza Prime – Angriffsschaden
-config.kuvalich.attackDamageDestrezaPrime.tooltip=Grundschaden von Destreza Prime\n§724.0§r = 24 Schaden (Standard)
+config.kuvalich.attackDamageDestrezaPrime.tooltip=Grundschaden von Destreza Prime\n§748.0§r = 48 Schaden (Standard)
 config.kuvalich.attackDamageGramPrime=Gram Prime – Angriffsschaden
-config.kuvalich.attackDamageGramPrime.tooltip=Grundschaden von Gram Prime\n§746.0§r = 46 Schaden (Standard)
+config.kuvalich.attackDamageGramPrime.tooltip=Grundschaden von Gram Prime\n§792.0§r = 92 Schaden (Standard)
 config.kuvalich.attackDamageGuandaoPrime=Guandao Prime – Angriffsschaden
-config.kuvalich.attackDamageGuandaoPrime.tooltip=Grundschaden von Guandao Prime\n§716.0§r = 16 Schaden (Standard)
+config.kuvalich.attackDamageGuandaoPrime.tooltip=Grundschaden von Guandao Prime\n§732.0§r = 32 Schaden (Standard)
 config.kuvalich.attackDamageKuvaShildeg=Kuva Shildeg – Angriffsschaden
-config.kuvalich.attackDamageKuvaShildeg.tooltip=Grundschaden von Kuva Shildeg\n§744.0§r = 44 Schaden (Standard)
+config.kuvalich.attackDamageKuvaShildeg.tooltip=Grundschaden von Kuva Shildeg\n§788.0§r = 88 Schaden (Standard)
 config.kuvalich.attackDamageMachete=Machete – Angriffsschaden
-config.kuvalich.attackDamageMachete.tooltip=Grundschaden von Machete\n§732.0§r = 32 Schaden (Standard)
+config.kuvalich.attackDamageMachete.tooltip=Grundschaden von Machete\n§764.0§r = 64 Schaden (Standard)
 config.kuvalich.attackDamageParacesis=Paracesis – Angriffsschaden
-config.kuvalich.attackDamageParacesis.tooltip=Grundschaden von Paracesis\n§734.0§r = 34 Schaden (Standard)
+config.kuvalich.attackDamageParacesis.tooltip=Grundschaden von Paracesis\n§768.0§r = 68 Schaden (Standard)
 config.kuvalich.attackDamagePennant=Pennant – Angriffsschaden
-config.kuvalich.attackDamagePennant.tooltip=Grundschaden von Pennant\n§728.0§r = 28 Schaden (Standard)
+config.kuvalich.attackDamagePennant.tooltip=Grundschaden von Pennant\n§756.0§r = 56 Schaden (Standard)
 config.kuvalich.attackDamagePrismaVeritux=Prisma Veritux – Angriffsschaden
-config.kuvalich.attackDamagePrismaVeritux.tooltip=Grundschaden von Prisma Veritux\n§7100.0§r = 100 Schaden (Standard)
+config.kuvalich.attackDamagePrismaVeritux.tooltip=Grundschaden von Prisma Veritux\n§7200.0§r = 200 Schaden (Standard)
 config.kuvalich.attackDamageReaperPrime=Reaper Prime – Angriffsschaden
-config.kuvalich.attackDamageReaperPrime.tooltip=Grundschaden von Reaper Prime\n§718.0§r = 18 Schaden (Standard)
+config.kuvalich.attackDamageReaperPrime.tooltip=Grundschaden von Reaper Prime\n§736.0§r = 36 Schaden (Standard)
 config.kuvalich.attackDamageSanctiMagistar=Sancti Magistar – Angriffsschaden
-config.kuvalich.attackDamageSanctiMagistar.tooltip=Grundschaden von Sancti Magistar\n§736.0§r = 36 Schaden (Standard)
+config.kuvalich.attackDamageSanctiMagistar.tooltip=Grundschaden von Sancti Magistar\n§772.0§r = 72 Schaden (Standard)
 config.kuvalich.attackDamageVitrica=Vitrica – Angriffsschaden
-config.kuvalich.attackDamageVitrica.tooltip=Grundschaden von Vitrica\n§750.0§r = 50 Schaden (Standard)
+config.kuvalich.attackDamageVitrica.tooltip=Grundschaden von Vitrica\n§7100.0§r = 100 Schaden (Standard)
 config.kuvalich.attackSpeedArcaTitron=Arca Titron – Angriffsgeschwindigkeit
 config.kuvalich.attackSpeedArcaTitron.tooltip=Grundangriffsgeschwindigkeit von Arca Titron\n§70.75§r = 0.75-fache Geschwindigkeit (Standard)
 config.kuvalich.attackSpeedCaustacyst=Caustacyst – Angriffsgeschwindigkeit
@@ -1857,6 +1857,8 @@ kuvalich.attr.short.killStackAttackSpeed=Angriffsgeschwindigkeit
 kuvalich.attr.short.killStackBurstingRadius=Explosionsradius
 kuvalich.attr.short.killStackFiringRate=Feuerrate
 config.kuvalich.category.panel=Infobereich
+config.kuvalich.category.hover_card=Mod-Kartenvorschau
+config.kuvalich.category.effects=Effekte und Geräusche
 config.kuvalich.panel.density=Panel-Dichte
 config.kuvalich.panel.density.tooltip=COMPACT: Gruppen teilen sich Zeilen. Unwichtige Gruppen sind ausgeblendet\nCLASSIC: Ein Attribut pro Zeile, wie im alten Layout
 config.kuvalich.panel.maxLines=Maximale Zeilenanzahl
@@ -2016,6 +2018,7 @@ subtitles.kuvalich.combat.crit.red=Kritischer Treffer
 subtitles.kuvalich.combat.execute=Hinrichtung
 subtitles.kuvalich.element.proc=Statuseffekt ausgelöst
 subtitles.kuvalich.entity.kuva.step=Schwere Schritte
+subtitles.kuvalich.entity.kuva.step.light=Leichte Schritte
 subtitles.kuvalich.entity.kuva.swing=Kuva-Waffe schwingt
 subtitles.kuvalich.entity.lich.alert=Kuva-Lich nähert sich
 subtitles.kuvalich.entity.lich.ambient=Kuva-Lich atmet
@@ -2043,6 +2046,7 @@ subtitles.kuvalich.mercy.downed.larvling=Larvling am Boden
 subtitles.kuvalich.mercy.draw=Parazon packt zu
 subtitles.kuvalich.mercy.expire=Kuva-Lich löst sich auf
 subtitles.kuvalich.mercy.stab=Parazon trifft
+subtitles.kuvalich.mercy.extract=Parazon wird herausgezogen
 subtitles.kuvalich.requiem.glyph.lock=Requiem-Glyphe rastet ein
 subtitles.kuvalich.requiem.glyph.reject=Requiem-Glyphe zerbricht
 subtitles.kuvalich.requiem.return=Beschlagnahmte Gegenstände zurückgegeben
@@ -2055,7 +2059,13 @@ subtitles.kuvalich.ui.decrypt.complete=Entschlüsselung abgeschlossen
 subtitles.kuvalich.ui.decrypt.reveal=Hinweis enthüllt
 subtitles.kuvalich.warframe.last_stand=Letztes Aufbäumen
 subtitles.kuvalich.warframe.shield.break=Schilde ausgefallen
-subtitles.kuvalich.weapon.dash=Sprintangriff
+subtitles.kuvalich.weapon.dash=Schwerer Schlag
+subtitles.kuvalich.weapon.swing=Waffe saust
+subtitles.kuvalich.weapon.saw=Säge kreischt
+subtitles.kuvalich.weapon.strike.slam=Hammer schlägt ein
+subtitles.kuvalich.weapon.strike.sweep=Stangenwaffe schwingt
+subtitles.kuvalich.weapon.strike.edge=Schwere Klinge spaltet
+subtitles.kuvalich.weapon.strike.fine=Klinge trifft
 kuvalich.guide.comm.lotus=Lotus
 kuvalich.guide.comm.ordis=Ordis
 kuvalich.guide.comm.label=Übertragung
@@ -2434,6 +2444,54 @@ kuvalich.hover_card.type.veiled=Verhüllt
 kuvalich.hover_card.veiled_hint.1=Halten Sie in der Haupthand und
 kuvalich.hover_card.veiled_hint.2=Rechtsklick, um es zu enthüllen.
 kuvalich.hover_card.veiled_hint.short=Rechtsklick in der Haupthand, um zu enthüllen
+config.kuvalich.splashMaxTargets=Sprengzielbegrenzung
+config.kuvalich.splashMaxTargets.tooltip=Maximale Anzahl von Mobs, die ein Angriffsradiusspritzer pro Tick treffen kann; Mobs, welche dem getroffenen Ziel am nächsten sind, werden zuerst ausgewählt.\nMobs in verletzter Abklingzeit, die der Spritzer sowieso nicht beschädigen konnte, werden übersprungen und nicht gezählt. 0 bedeutet kein Limit\n§7Standard 16, Bereich 0~1024
+config.kuvalich.firstStrikeMaxMultiplier=Erster Schlag Max Schaden Multiplikator
+config.kuvalich.firstStrikeMaxMultiplier.tooltip=Maximaler Schadensmultiplikator der First Strike Verzauberung gegen Ziele bei voller Gesundheit. Level 1 ist x2, +0,5 pro Level\nPegel über dem bezaubernden Tabellenmaximum erhöhen den Multiplikator. 0 bedeutet kein Limit\n§7Standard 0, Bereich 0~1000
+kuvalich.gun.kuva_zarr.name=Kuva Zarr
+kuvalich.gun.kuva_nukor.name=Kuva Nukor
+kuvalich.arsenal.mode.cannon=Kanonenmodus
+kuvalich.arsenal.mode.barrage=Salvenmodus
+kuvalich.arsenal.mode.beam=Dauerstrahl
+kuvalich.arsenal.cannon=Treffer %s  ·  Explosion %s
+kuvalich.arsenal.barrage=Schaden %s  ×  %s Geschosse
+kuvalich.arsenal.beam=Strahlschaden %s → %s
+kuvalich.arsenal.radius=Radius %s Blöcke · %s × %s Schaden, Radius %s
+kuvalich.arsenal.multi=Mehrfachschuss %s
+kuvalich.arsenal.reach=Streuung bis %s Blöcke
+kuvalich.arsenal.chain=%s Ziele · %s Blöcke · %s%%
+kuvalich.arsenal.blast=Explosionsradius %s Blöcke
+kuvalich.arsenal.mode.semi=Halbautomatik
+kuvalich.arsenal.mode.auto=Automatik
+kuvalich.arsenal.mode.burst=Feuerstoß
+kuvalich.arsenal.mode.volley=Gleichzeitige Salve
+kuvalich.arsenal.mode.scatter=Streuung
+kuvalich.arsenal.mode.focus=Gebündelt
+subtitles.kuvalich.ui.decrypt.progress=Requiem-Geflüster wird deutlicher
+kuvalich.gun.kuva_bramma.name=Kuva Bramma
+kuvalich.gun.kuva_chakkhurr.name=Kuva Chakkhurr
+kuvalich.gun.kuva_drakgoon.name=Kuva Drakgoon
+kuvalich.gun.kuva_hek.name=Kuva Hek
+kuvalich.gun.kuva_hind.name=Kuva Hind
+kuvalich.gun.kuva_karak.name=Kuva Karak
+kuvalich.gun.kuva_kohm.name=Kuva Kohm
+kuvalich.gun.kuva_ogris.name=Kuva Ogris
+kuvalich.gun.kuva_quartakk.name=Kuva Quartakk
+kuvalich.gun.kuva_sobek.name=Kuva Sobek
+kuvalich.gun.kuva_tonkor.name=Kuva Tonkor
+kuvalich.gun.kuva_brakk.name=Kuva Brakk
+kuvalich.gun.kuva_kraken.name=Kuva Kraken
+kuvalich.gun.kuva_seer.name=Kuva Seer
+kuvalich.gun.kuva_twin_stubbas.name=Kuva Twin Stubbas
+kuvalich.gun.kuva_ayanga.name=Kuva Ayanga
+kuvalich.gun.kuva_grattler.name=Kuva Grattler
+item.kuvalich.kuva_ghoulsaw=Kuva Ghoulsaw
+config.kuvalich.attackDamageKuvaGhoulsaw=Kuva Ghoulsaw – Angriffsschaden
+config.kuvalich.attackDamageKuvaGhoulsaw.tooltip=Grundschaden von Kuva Ghoulsaw\n§776.0§r = 76 Schaden (Standard)
+config.kuvalich.attackSpeedKuvaGhoulsaw=Kuva Ghoulsaw – Angriffsgeschwindigkeit
+config.kuvalich.attackSpeedKuvaGhoulsaw.tooltip=Grundangriffsgeschwindigkeit von Kuva Ghoulsaw\n§71.2§r = 1.2-fache Geschwindigkeit (Standard)
+config.kuvalich.movementSpeedKuvaGhoulsaw=Kuva Ghoulsaw – Bewegungsgeschwindigkeit
+config.kuvalich.movementSpeedKuvaGhoulsaw.tooltip=Änderung der Bewegungsgeschwindigkeit durch Kuva Ghoulsaw\n§70.015§r = +1.5%% Bewegungsgeschwindigkeit (Standard)
 kuvaweapon.item_module.chaotic_hindrance=§6Chaotische Störung
 kuvaweapon.item_module.critical_rebuild=§6Kritische Wiederaufbau
 kuvaweapon.item_module.destruction_attrition=§6Vernichtungszerstörung
@@ -2450,8 +2508,6 @@ kuvaweapon.warframe_module.kovas_elegance=§6Kuvas Eleganz
 kuvaweapon.warframe_module.parasitic_armor=§9Parasitäre Rüstung
 config.kuvalich.panel.placeholderRows=Platzhalterzeilen für das Panel
 config.kuvalich.panel.placeholderRows.tooltip=Schalten Sie dies ein, wenn ein anderer Mod, der Tooltips übernimmt, verhindert, dass das Waffenfeld angezeigt wird. Das Panel lässt möglicherweise einen kleinen leeren Raum darunter und der farbige Tooltip-Text fällt auf die 16 Standardfarben zurück.
-config.kuvalich.category.effects=Effekte und Geräusche
-config.kuvalich.category.hover_card=Mod-Kartenvorschau
 kuvalich.biome.minecraft.ocean=Ozean
 kuvalich.biome.minecraft.plains=Ebene
 kuvalich.biome.minecraft.desert=Wüste

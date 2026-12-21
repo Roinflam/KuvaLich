@@ -2,7 +2,7 @@
   "id": "weapons",
   "order": 40,
   "title": "Armas de Kuva",
-  "subtitle": "13 armas Kuva e suas bancadas de trabalho",
+  "subtitle": "14 armas Kuva e suas bancadas de trabalho",
   "icon": "kuvalich:kuva_shildeg",
   "entries": [
     {
@@ -18,7 +18,7 @@
         },
         {
           "type": "p",
-          "text": "Estas armas 13 <hl>Kuva</hl> vêm apenas de uma caçada bem sucedida no chefe {lang:entity.kuvalich.kuva_master}, são armas especiais, Tenno, cada uma com seu próprio passivo, e cada uma roda um nível aleatório de armas <t></t> e <t>elemento inato</t>."
+          "text": "Derrotar um Lich concede a arma com seu nível e elemento. A lista mostra as 14 armas brancas. O pacote TaCZ adiciona 19 armas de longo alcance."
         },
         {
           "type": "items",
@@ -35,9 +35,10 @@
             "kuvalich:reaper_prime",
             "kuvalich:destreza_prime",
             "kuvalich:machete",
-            "kuvalich:caustacyst"
+            "kuvalich:caustacyst",
+            "kuvalich:kuva_ghoulsaw"
           ],
-          "caption": "Todos os 13, veja [[weapons/weapon_list]] para cada um"
+          "caption": "Todos os 14, veja [[weapons/weapon_list]] para cada um"
         },
         {
           "type": "h",
@@ -49,7 +50,7 @@
             "Termine um {lang:entity.kuvalich.kuva_larvling} e seu {lang:entity.kuvalich.kuva_master} Nasceu, e depois construiu o progresso da descriptografia {lang:entity.kuvalich.kuva_slave}E destranque as três cartas Requiem da resposta. [[requiem/decryption]]",
             "Coloque as três cartas na ordem certa em um {item:kuvalich:requiem_gate}; veja [[requiem/requiem_gate]]",
             "Cacem o seu {lang:entity.kuvalich.kuva_master}Só uma ordem de cartão totalmente correta conta como um sucesso, e um sucesso deixa o Kuva arma em sua mão, junto com um {item:kuvalich:lich_reliquary} e outras recompensas",
-            "O tipo de arma, nível e elemento são todos estabelecidos quando o Larvling aparece: o tipo escolhido do 13 Em <em>Odds iguais</em>O nível dentro do seu alcance pessoal atual, o elemento um de 7O Lavling abatido revela-los, e uma vez que seu Lich nasce o [[requiem/lich_archive|Perfil do Lich]] O alcance só sobe depois da queda. [[weapons/weapon_level]]"
+            "Todas as armas disponíveis têm a mesma chance. O Larvling mostra a arma, o nível e o elemento.  [[requiem/lich_archive|Perfil do Lich]]  [[weapons/weapon_level]]"
           ]
         },
         {
@@ -142,11 +143,11 @@
       "id": "weapon_list",
       "title": "Lista de Armas",
       "icon": "kuvalich:gram_prime",
-      "summary": "Passivos e estatísticas de todos os 13",
+      "summary": "Passivos e estatísticas de todos os 14",
       "blocks": [
         {
           "type": "p",
-          "text": "As armas 13 Kuva vêm em dois tipos, as 7 <t>heavy</t> batem forte, balançam lentamente e desaceleram enquanto seguram, as 6 <t>light</t> batem mais suave, balançam mais rápido e aceleram."
+          "text": "As 7 armas pesadas causam mais dano. As 7 leves atacam mais rápido e aumentam a velocidade de movimento."
         },
         {
           "type": "table",
@@ -164,69 +165,80 @@
             [
               "{item:kuvalich:kuva_shildeg}",
               "Pesado",
-              "Dano bônus contra alvos com armadura 0"
+              "Perfuração e onda de choque"
             ],
             [
               "{item:kuvalich:paracesis}",
               "Pesado",
-              "Possibilidade de um golpe pesado, a maioria dos danos torna-se 5 s DoT"
+              "Bônus Kuva, dissipa Resistência e adaptação"
             ],
             [
               "{item:kuvalich:arca_titron}",
               "Pesado",
-              "Mata a carga de construção que dá poder aos críticos de salto"
+              "Acúmulo e descarga"
             ],
             [
               "{item:kuvalich:vitrica}",
               "Pesado",
-              "Bate empilhar um debuff enfraquecendo e lidar com mais danos"
+              "Vitrificação e estilhaços"
             ],
             [
               "{item:kuvalich:gram_prime}",
               "Pesado",
-              "Ataques borrifam criaturas próximas"
+              "Varredura reforça o golpe principal"
             ],
             [
               "{item:kuvalich:sancti_magistar}",
               "Pesado",
-              "O grupo se cura com o ataque, menos danos ambientais enquanto está preso"
+              "Cura e proteção ambiental"
             ],
             [
               "{item:kuvalich:prisma_veritux}",
               "Pesado",
-              "Dano de bônus contra alvos 0-armadores"
+              "Alcance e dano por distância"
             ],
             [
               "{item:kuvalich:pennant}",
               "Luz",
-              "Possibilidade de um golpe pesado, carregado com o botão direito que destrói tudo ao redor."
+              "Giro com Corte garantido"
             ],
             [
               "{item:kuvalich:guandao_prime}",
               "Luz",
-              "Ataques aumentam a velocidade de ataque e adicionam um DoT"
+              "Velocidade acumulável e vida máxima"
             ],
             [
               "{item:kuvalich:reaper_prime}",
               "Luz",
-              "Roubo de vida no hit, clique com o botão direito carregado"
+              "Roubo de vida ao acertar"
             ],
             [
               "{item:kuvalich:destreza_prime}",
               "Luz",
-              "Cada balanço atinge um sucesso extra primeiro"
+              "Ataques rápidos pelas costas"
             ],
             [
               "{item:kuvalich:machete}",
               "Luz",
-              "Animais e monstros caem ×1–3"
+              "Finalização e saque"
             ],
             [
               "{item:kuvalich:caustacyst}",
               "Luz",
-              "Viral completo com um elemento Toxin; outros elementos realmente perdem danos"
+              "Onda corrosiva"
+            ],
+            [
+              "{item:kuvalich:kuva_ghoulsaw}",
+              "Luz",
+              "A partir de 90% de recuperação do ataque, acertos aplicam Corte."
             ]
           ]
+        },
+        {
+          "type": "tip",
+          "style": "good",
+          "title": "Ataque em mergulho",
+          "text": "Com qualquer uma das 14 armas corpo a corpo, mire pelo menos 25° para baixo no ar e pressione o botão de ataque uma vez. Você mergulha e atinge os inimigos próximos ao tocar o chão. O dano e o raio aumentam com a queda, até o limite de 8 blocos. Trocar de arma ou usar um item interrompe o mergulho. Aguarde 0,5 segundo após a aterrissagem ou a interrupção para usar o ataque novamente."
         },
         {
           "type": "p",
@@ -235,8 +247,8 @@
         {
           "type": "tip",
           "style": "good",
-          "title": "Escolhendo uma",
-          "text": "Para multidões, use a habilidade {item:kuvalich:gram_prime} ou {item:kuvalich:pennant}, para alvos de alta saúde, {item:kuvalich:guandao_prime} e {item:kuvalich:pennant}, para sustentar, tomar o {item:kuvalich:sancti_magistar} ou o {item:kuvalich:reaper_prime}, e para a agricultura, o {item:kuvalich:machete}."
+          "title": "Escolha da arma",
+          "text": "Use {item:kuvalich:kuva_shildeg} contra armadura alta e {item:kuvalich:guandao_prime} contra muita vida. {item:kuvalich:gram_prime} varre grupos à frente e {item:kuvalich:sancti_magistar} cura aliados."
         },
         {
           "type": "tip",
@@ -343,6 +355,12 @@
               "{cfg:kuva_weapon.attackDamageCaustacyst}",
               "{cfg:kuva_weapon.attackSpeedCaustacyst}",
               "{cfg:kuva_weapon.movementSpeedCaustacyst|sign|pct}"
+            ],
+            [
+              "{item:kuvalich:kuva_ghoulsaw}",
+              "{cfg:kuva_weapon.attackDamageKuvaGhoulsaw}",
+              "{cfg:kuva_weapon.attackSpeedKuvaGhoulsaw}",
+              "{cfg:kuva_weapon.movementSpeedKuvaGhoulsaw|mul:10|sign|pct}"
             ]
           ]
         },
@@ -463,6 +481,12 @@
               "9%",
               "2.0×",
               "37%"
+            ],
+            [
+              "{item:kuvalich:kuva_ghoulsaw}",
+              "25%",
+              "2.1×",
+              "32%"
             ]
           ]
         },
@@ -519,7 +543,7 @@
             ],
             [
               "Passivo",
-              "A maioria dos multiplicadores, raios e durações são multiplicados por (1+L) ou parte dele; veja [[weapons/heavy_weapons]] e [[weapons/light_weapons]]"
+              "As porcentagens e durações são fixas. A cura e o dano secundário proporcionais ao dano causado crescem com ele. [[weapons/heavy_weapons]] · [[weapons/light_weapons]]"
             ],
             [
               "Dano do elemento inato",
@@ -530,7 +554,7 @@
         {
           "type": "tip",
           "style": "warn",
-          "text": "Abaixo do nível {cfg:kuva_lich.benchmarkLevel}, L é negativo, então ataque, velocidade e passivos são todos descontados, e um passivo que diz \"danos ×1.25\" pode até acabar reduzindo os danos."
+          "text": "Abaixo do nível {cfg:kuva_lich.benchmarkLevel}, L é negativo. O dano e a velocidade de ataque ficam abaixo dos valores de referência. As condições de ativação permanecem iguais."
         },
         {
           "type": "h",
@@ -1300,26 +1324,26 @@
       "blocks": [
         {
           "type": "p",
-          "text": "Aprenda a notação abaixo primeiro, Tenno, todas as 7 armas passivas estão escritas com ela."
+          "text": "Os efeitos exigem dano corpo a corpo ao alvo principal com a mão principal. Varreduras e acertos secundários não os reativam."
         },
         {
           "type": "kv",
           "rows": [
             [
-              "Carga total",
-              "A menos que seja dito o contrário, os passivos precisam de um ataque totalmente carregado."
+              "Recarga",
+              "Salvo indicação contrária, o indicador precisa chegar a <t>90%</t> antes do golpe."
+            ],
+            [
+              "Golpe no chão",
+              "Ataque ao cair depois de pular. Não funciona ao escalar, nadar, montar ou voar."
+            ],
+            [
+              "Área",
+              "Só atinge criaturas hostis visíveis. Ignora jogadores, aliados, animais domesticados e Liches aliados."
             ],
             [
               "L",
-              "Fator de nível, positivo acima do nível de referência e negativo abaixo; ver [[weapons/weapon_level]]"
-            ],
-            [
-              "×(1+L)",
-              "Escalas completas com nível"
-            ],
-            [
-              "×(1+L/2)",
-              "Só tem metade do escalonamento"
+              "[[weapons/weapon_level]]"
             ]
           ]
         },
@@ -1330,8 +1354,9 @@
         {
           "type": "list",
           "items": [
-            "Contra alvos com <t>0 armadura</t>, dano ×1.25×(1+L); um único ponto de armadura cancela o bônus",
-            "Quebra escudos"
+            "{lang:kuvaweapon.type.puncture} reduz o dano do alvo em 40% por 4 s. Cada ponto de armadura do inimigo aumenta seu dano em 2%, até 50%.",
+            "O golpe no chão soma mais 40% e empurra até 5 inimigos a 3,5 blocos, causando 50% do dano base em cada um. Pode desativar escudos.",
+            "Na mão principal, segure o botão direito por 0,9 s e solte. Repele inimigos até 4 blocos à frente e aplica {lang:kuvaweapon.type.puncture} por 5 s. Quanto maior a armadura do alvo, maior o dano. Recarga de 3 s."
           ]
         },
         {
@@ -1341,9 +1366,9 @@
         {
           "type": "list",
           "items": [
-            "31% de chance para esse sucesso para lidar com ×2.6",
-            "Mais 2 danos contra os jogadores",
-            "Só <w>30%</w> do dano é aplicado na hora. Os outros 70% são multiplicados por (1+L) e viram dano contínuo durante 5 s"
+            "+50% contra inimigos Kuva. Remover Resistência de uma criatura hostil soma mais 50%.",
+            "Os dois bônus juntos dobram o dano.",
+            "Acertar {lang:entity.kuvalich.kuva_master} remove todos os acúmulos de [[enemies/lich_resistance|resistência adaptativa]]."
           ]
         },
         {
@@ -1353,10 +1378,10 @@
         {
           "type": "list",
           "items": [
-            "Cada morte enquanto segura, adiciona 1 carga, até 10, durando 20×(1+L) s; cada morte refresca o temporizador, e mata não precisa de carga total",
-            "A carga só dá poder à baunilha <em>críticos de salto</em>, com multiplicador de crit × (1 + acúmulos ×5%×(1+L)). No nível de referência, 10 acúmulos tornam 1.5 em 2.25",
-            "É independente da chance de crítico do painel. Ataques no chão não recebem bônus por carregamento",
-            "Quebra escudos"
+            "Cada abate com a arma na mão principal concede uma carga. Máximo de 5. As cargas não expiram e se perdem ao morrer, sair do jogo ou mudar de dimensão. Abates pela descarga, pelo ataque carregado ou pelo ataque em mergulho não concedem cargas.",
+            "Atacar ao cair ou agachado consome todas as cargas. Cada uma soma 25% ao dano principal.",
+            "A descarga atinge até 5 inimigos. Uma carga dá raio de 3 blocos e 40% do dano base. Cada carga extra soma 0,5 bloco e 10 pontos percentuais. Imobiliza o alvo principal e os atingidos por 1 s. Pode desativar escudos.",
+            "Na mão principal, segure o botão direito por 0,8 s e solte para descarregar à frente. Ao acertar, consome as cargas. Cada carga aumenta o dano, o alcance e a duração da paralisia. Recarga de 3,2 s."
           ]
         },
         {
@@ -1366,9 +1391,8 @@
         {
           "type": "list",
           "items": [
-            "Cada hit empilha um debuff no alvo, até 8 pilhas, durando 10×(1+L) s e refrescado em cada hit",
-            "Cada pilha dá ao alvo <g>-7.5%</g> danos de ataque, velocidade de ataque, armadura, resistência à armadura e velocidade de movimento, por −60% em 8 pilhas",
-            "Este golpe causa ×1.25×(1+L/2) de dano. O efeito negativo é aplicado antes do cálculo do dano, portanto até o primeiro golpe se beneficia dele."
+            "Vitrifica por 7 s, reduzindo em 30% o dano, a velocidade de ataque, a armadura, a resistência da armadura e a velocidade de movimento.",
+            "O golpe seguinte quebra o vidro, encerra o efeito e causa 75% a mais de dano. Estilhaços atingem até 4 inimigos em 3 blocos com 50% do dano base. Se um golpe no chão quebrar o vidro, o raio aumenta para 5 blocos."
           ]
         },
         {
@@ -1378,10 +1402,8 @@
         {
           "type": "list",
           "items": [
-            "Ataques a ≥75% de carga espirram outras criaturas em cerca de 4x(1+L/6) blocos do alvo",
-            "Cada um leva seu dano de ataque × 66% de carga, contando bônus de encantamento do tipo Sharpness",
-            "O respingo conta como seu ataque e passa pelo painel de armas como de costume, então mods, crits e elementos todos se aplicam",
-            "<b>O respingo não escolhe lados</b>Animais de estimação e aldeões parados nas proximidades também são atingidos, assim como outros jogadores quando é permitido o PvP."
+            "Atinge até 5 outros inimigos em um semicírculo de 4 blocos à frente com 65% do dano base, sem críticos ou efeitos elementais extras.",
+            "Cada inimigo adicional atingido aumenta o dano principal em 10%, até 50%."
           ]
         },
         {
@@ -1391,10 +1413,9 @@
         {
           "type": "list",
           "items": [
-            "Depois de um sucesso, cura <em>você e todos os outros jogadores em 15 blocos</em> mais de 2,5 s, cada um por um total de danos deste sucesso ×5%×(1+2L)",
-            "<w>Em armas de nível muito baixo, uma vez que L cai para -0,5 ou inferior</w>, 1+2L ≤ 0 e ninguém é curado em tudo",
-            "Enquanto realizada, <t>danos sem fonte</t> é reduzido em 50%×(1+L/2): queda, queima, lava, afogamento, sufocação, veneno e efeitos definhantes e assim por diante",
-            "Quebra escudos"
+            "Recupera 10% do dano efetivo, sem contar o excedente. Também cura até 5 colegas feridos, animais próprios ou Liches aliados em 8 blocos. Limite de 20% da vida máxima de cada um por golpe.",
+            "Na mão principal, reduz pela metade o dano sem agressor, como quedas, fogo e afogamento. O vazio é exceção. Pode desativar escudos.",
+            "Na mão principal, segure o botão direito por 1 s e solte. Atinge até 4 blocos à frente e cura o portador e os aliados próximos em 15% da vida perdida pelos inimigos, até 20% da vida máxima de cada um. Recarga de 4 s."
           ]
         },
         {
@@ -1404,10 +1425,8 @@
         {
           "type": "list",
           "items": [
-            "Contra alvos com 0 armaduras, danos ×1.25×(1+L)",
-            "Enquanto segura, bloqueie o alcance e ataque alcance cada bloco +1×(1+L/2)",
-            "Velocidade e movimento de ataque escalam totalmente com nível, enquanto outras armas pesadas só recebem metade",
-            "Quebra escudos"
+            "Além de 2 blocos, cada bloco soma 25% ao dano, até 75%.",
+            "Na mão principal, aumenta em 1×(1+L/2) blocos o alcance de ataques e interações. Velocidades de ataque e movimento multiplicadas por (1+L). Pode desativar escudos."
           ]
         },
         {
@@ -1417,9 +1436,11 @@
         {
           "type": "list",
           "items": [
-            "O {item:kuvalich:paracesis} DoT começa depois de 0,25 s e marca cada tique de jogo, direto da saúde do alvo",
-            "Uma crítica de salto para o {item:kuvalich:arca_titron} significa balançar enquanto cai, mais de 90% carregado, e não correr",
-            "O número {item:kuvalich:vitrica} é de $0,75 quando o alvo não tem nenhum debufo."
+            "O dano base é calculado após a armadura e a absorção e antes dos bônus da arma. Cada alvo secundário conserva a armadura e o tempo de invulnerabilidade.",
+            {
+              "text": "Acertos secundários e dano em área compartilham o limite de {cfg:kuva_lich.splashMaxTargets} alvos adicionais por tick.",
+              "if": "cfg:kuva_lich.splashMaxTargets>0"
+            }
           ]
         }
       ]
@@ -1428,19 +1449,20 @@
       "id": "light_weapons",
       "title": "Armas ligeiras em detalhes",
       "icon": "kuvalich:pennant",
-      "summary": "Passivos e números das 6 armas leves",
+      "summary": "Passivos e números das 7 armas leves",
       "items": [
         "kuvalich:pennant",
         "kuvalich:guandao_prime",
         "kuvalich:reaper_prime",
         "kuvalich:destreza_prime",
         "kuvalich:machete",
-        "kuvalich:caustacyst"
+        "kuvalich:caustacyst",
+        "kuvalich:kuva_ghoulsaw"
       ],
       "blocks": [
         {
           "type": "p",
-          "text": "As 6 armas leves passivas usam a mesma notação, L, ×(1+L) e o resto, explicado em [[weapons/heavy_weapons]], salvo indicação em contrário, as passivas precisam de um ataque <em>carregado</em>, então deixe a barra de resfriamento do ataque encher antes de você balançar."
+          "text": "É preciso causar dano corpo a corpo com a mão principal. Salvo indicação contrária, a recarga deve chegar a <t>90%</t>. [[weapons/heavy_weapons]]"
         },
         {
           "type": "h",
@@ -1449,12 +1471,9 @@
         {
           "type": "list",
           "items": [
-            "32% de chance para este sucesso para lidar ×2.4",
-            "<hl>Carregado com o botão direito do mouse</hl>: mantenha o botão direito do rato por pelo menos 1 s, então solte para correr onde você está olhando; movimento mais rápido significa um traço mais longo",
-            "Ao soltar, cada criatura a até 12×(1+L/4) blocos de você recebe imediatamente dano mágico que ignora a armadura, calculado sobre <em>20% da vida atual dela</em>",
-            "Esse golpe conta como seu ataque, passa pelo painel de armas como de costume e também pode rolar o 32% pesado acima, então geralmente termina acima de 20%",
-            "Tudo o que atingiu então continua perdendo saúde por 5 s baseado em sua <em>saúde perdida</em>, crescendo mais pesado como vai",
-            "10 -Refrigerar <b>Acerta em amigos e inimigos</b> E só te poupa, outros jogadores só se ferem quando é permitido."
+            "Abater inimigos com o giro concede Pressa V, aumentando a velocidade de ataque em 50%. O efeito dura 2 s, mais 4 s por inimigo abatido.",
+            "Na mão principal, segure o botão direito por 1 s e solte para girar no lugar. Reinicia o medidor de ataque. Recarga de 6 s.",
+            "Atinge até 8 inimigos visíveis em um raio de 4 blocos. Cada acerto aplica {lang:kuvaweapon.type.slash}."
           ]
         },
         {
@@ -1464,9 +1483,8 @@
         {
           "type": "list",
           "items": [
-            "Ao acertar, você ganha +11% de velocidade de ataque. Se acertar novamente durante o efeito, o bônus sobe para +16%. Dura 5×(1+L) s",
-            "Também se aplica uma DoT de 20 Ticks over 5 É direto da saúde do alvo, totalizando (o dano desse golpe) 2.5% \"A saúde máxima do alvo\"1+L)",
-            "Os danos de ataque só recebem metade do escalonamento de nível (1+L/2); velocidade e movimento de ataque obtêm tudo isso (1+L)"
+            "Cada acerto aumenta a velocidade de ataque em 8%, até 40%, e renova os 5 s de duração.",
+            "Adiciona 2% da vida máxima do alvo, até 50% do dano base. Dano multiplicado por (1+L/2) e velocidades de ataque e movimento por (1+L)."
           ]
         },
         {
@@ -1476,10 +1494,7 @@
         {
           "type": "list",
           "items": [
-            "Roubo de vida no golpe, curando os danos desse golpe ×10%×(1+L)",
-            "O dano usado aqui é o valor <em>antes de</em> o painel de armas e mods são aplicados, então empilhar mods não aumenta a cura",
-            "<hl>Botão direito do mouse</hl>Segure o botão direito, pelo menos 0.25 Quanto mais você segura, mais forte o traço, de onde você olha. 0.5× até 1.5× em um cheio 1 s",
-            "Distância também escala com sua velocidade de movimento e (1+L/3). A recarga é de 1.5–4.5 S, mais tempo para traços mais fortes, e o próprio traço não causa danos."
+            "Cura 10% do dano efetivo, ou 20% se o alvo tiver metade da vida ou menos. Sem excedente, no máximo 15% da sua vida máxima por acerto."
           ]
         },
         {
@@ -1489,9 +1504,9 @@
         {
           "type": "list",
           "items": [
-            "Cada ataque em ≥66% de carga primeiro atinge um sucesso extra, toda vez, sem chance de rolar",
-            "A batida extra = seu ataque de dano ×33,3% ×carga, contando bônus de encantamento do tipo Sharpness; ele também passa pelo painel de armas como de costume",
-            "A velocidade de ataque e a de movimento aumentam proporcionalmente ao nível"
+            "A partir de 66% de recarga, ataques pelas costas causam 75% a mais de dano e os demais 25% a mais.",
+            "Velocidades de ataque e movimento multiplicadas por (1+L).",
+            "Na mão principal, segure o botão direito por 0,5 s e solte. A estocada atravessa até 3 inimigos em linha reta por 5 blocos. O primeiro recebe 220% do dano de ataque e os demais recebem 135%. Recarga de 1,6 s."
           ]
         },
         {
@@ -1501,9 +1516,9 @@
         {
           "type": "list",
           "items": [
-            "Matando um <t>animal ou monstro</t> enquanto o segura multiplica cada pilha de gotas por um aleatório ×1, ×2 ou ×3; nenhuma carga total necessária",
-            "Armaduras, espadas, picaretas, machados, pás e enxadas não se multiplicam",
-            "As gotas especiais do {lang:entity.kuvalich.kuva_slave} e do {lang:entity.kuvalich.kuva_master}, como Kuva, Riven Slivers e mods, são geradas separadamente e nunca se multiplicam."
+            "+50% de dano contra alvos com metade da vida ou menos. Com a arma equipada, abater um animal ou monstro multiplica cada pilha de saque por 1, 2 ou 3 aleatoriamente, independentemente da recarga.",
+            "Exclui armaduras, espadas, ferramentas e saques especiais de {lang:entity.kuvalich.kuva_slave} e {lang:entity.kuvalich.kuva_master}.",
+            "Itens que o alvo carregava ou havia apanhado não são multiplicados. Uma pilha multiplicada nunca passa do tamanho máximo da pilha."
           ]
         },
         {
@@ -1513,10 +1528,19 @@
         {
           "type": "list",
           "items": [
-            "Com um elemento inato {lang:kuvaweapon.type.poison}, golpes aplicam 10 pilhas de {lang:kuvaweapon.type.virus}, saúde máxima <g>a 50%</g>, para 7,5x(1+L) s; danos são inalterados",
-            "Com qualquer outro elemento, este sucesso lida com <b>×0.75×(1+L)</b> e aplica apenas 1 pilha Viral",
-            "A velocidade de ataque e a de movimento aumentam proporcionalmente ao nível",
-            "Para mudar para Toxina, coloque uma Toxina Kuva Arma no meio de uma fusão[[weapons/requiem_evolve]]); para efeitos virais, veja [[combat/element_status]]"
+            "{lang:kuvaweapon.type.corrosion} reduz a armadura em 44% por 5 s. Com {lang:kuvaweapon.type.poison} inato a redução sobe para 62%.",
+            "Na mão principal, segure o botão direito por 1 s e solte. A onda corrosiva tem 3 blocos de largura e atravessa até 8 inimigos visíveis em 12 blocos. O primeiro recebe 180% do dano de ataque e cada um dos seguintes recebe 20% a menos que o anterior. Aplica corrosão aos que sofrerem dano. Recarga de 5 s.",
+            "Onde a onda para, fica por 5 s uma poça corrosiva com raio de 2,5 blocos. Os inimigos dentro dela sofrem corrosão e cegueira. Criaturas que não são chefes perdem o alvo."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "{item:kuvalich:kuva_ghoulsaw}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "A partir de 90% de recuperação do ataque, acertos aplicam Corte."
           ]
         },
         {
@@ -1526,10 +1550,9 @@
         {
           "type": "list",
           "items": [
-            "O dano adicional de {item:kuvalich:pennant} é aplicado a cada 0.25 s. Cada aplicação começa em cerca de 0.46% da vida perdida e chega a 2.1% mais tarde, ×(1+L)",
-            "Após o ataque extra do {item:kuvalich:destreza_prime}, a janela de imunidade do alvo está encurtada, então seu ataque normal ainda se conecta.",
-            "O {item:kuvalich:machete} não multiplica <b></b> gotas de Slimes, Magma Cubes, Ghasts, Phantoms, Shulkers, Squid, Villagers e Iron Golems, que não contam como animais nem monstros em código de jogo",
-            "O {item:kuvalich:machete} também ignora chefes que não podem mudar dimensões, como o Wither e o Dragão Ender."
+            "O giro de {item:kuvalich:pennant} causa 150% do dano de ataque mais 20% da vida perdida pelo alvo. O bônus é limitado a 100% do dano de ataque. Reaplicar Corte renova a duração. Para {item:kuvalich:destreza_prime}, a posição das costas depende da direção em que o alvo olha.",
+            "{item:kuvalich:machete} não multiplica saques de slimes, cubos de magma, ghasts, phantoms, shulkers, lulas, aldeões, golens de ferro ou chefes que não podem mudar de dimensão.",
+            "[[weapons/requiem_evolve]] · [[combat/element_status]]"
           ]
         }
       ]

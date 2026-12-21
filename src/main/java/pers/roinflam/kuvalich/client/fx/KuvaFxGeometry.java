@@ -33,7 +33,7 @@ import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
  * 不用贴图，近看没有像素阶梯。渲染类型是位置 + 颜色、四边形、加法混合、不写深度、不剔背面，深度测试照常（会被方块挡住）；
  * 关掉加法发光时改普通透明混合。由导演在 {@code AFTER_WEATHER}（云和雨雪之后）推进完时间轴后同一帧调 {@link #render}，相机相对坐标，64 格外不画。</p>
  *
- * <p>九种图元：环、弧、光柱、闪光、电弧、连线、大光晕、横向光晕、扫描环。加法混合时每个图元的透明度再乘
+ * <p>加法混合时每个图元的透明度再乘
  * {@link KuvaFxDirector#additiveScale}（加进场景时按位置算一次，白天露天压暗），脚本不用自己乘。</p>
  */
 public final class KuvaFxGeometry {
@@ -104,6 +104,33 @@ public final class KuvaFxGeometry {
     }
 
     /** 当前活跃的图元数 */
+    public static Burst burst(Vec3d center, float radius, int count) {
+        return new Burst(center, radius, count);
+    }
+
+    public static Wave wave(Vec3d from, Vec3d to, float halfWidth, int travelMs) {
+        return new Wave(from, to, halfWidth, travelMs);
+    }
+
+    public static Puddle puddle(Vec3d center, float radius) {
+        return new Puddle(center, radius);
+    }
+
+    /** 击中处的短刃光。切向和弯曲方向是世界坐标，镜头移动时不会跟着平转。 */
+    public static MeleeEdge meleeEdge(Vec3d hit, Vec3d tangent, Vec3d across, float span, float curve,
+                                      float width, int hot) {
+        return new MeleeEdge(hit, tangent, across, span, curve, width, hot);
+    }
+
+    /** 从落点分叉的地裂，裂缝走到外圈之后才迸出尖芒。 */
+    public static GroundSplit groundSplit(Vec3d feet, float radius, boolean charged, int hot) {
+        return new GroundSplit(feet, radius, charged, hot);
+    }
+
+    public static Coil coil(Vec3d a, Vec3d b, float heat) {
+        return new Coil(a, b, heat);
+    }
+
     public static int activeCount() {
         return ACTIVE.size();
     }
@@ -182,6 +209,13 @@ public final class KuvaFxGeometry {
                 Vec3d pos = p.posAt(ctx.pt);
                 if (pos.squareDistanceTo(cp) > cull2) {
                     continue;
+                }
+                if (p.surfaceOffset > 0) {
+                    double distance = pos.distanceTo(cp);
+                    if (distance > 0.001D) {
+                        double t = Math.min(0.24D, p.surfaceOffset / distance);
+                        pos = pos.add(cp.subtract(pos).scale(t));
+                    }
                 }
                 ctx.alphaMul = additive ? p.addScale : 1.3F;
                 p.draw(ctx, Math.max(0.0F, age), pos);
@@ -364,6 +398,7 @@ public final class KuvaFxGeometry {
         /** 加法混合时额外乘的系数（白天露天压暗，加进场景时按位置算一次） */
         float addScale = 1.0F;
         boolean rawAdditive;
+        float surfaceOffset;
 
         Prim(Vec3d pos) {
             this.pos = pos;
@@ -422,7 +457,13 @@ public final class KuvaFxGeometry {
             return self();
         }
 
-        /** 加法混合时不乘白天补偿（只给对比演示用） */
+        /** 贴着厚甲外沿显示，沿相机射线修正深度，保留实体接触点的屏幕位置。 */
+        public T surface(float offset) {
+            this.surfaceOffset = offset;
+            return self();
+        }
+
+        /** 加法混合时不乘白天补偿 */
         public T rawAdditive(boolean raw) {
             this.rawAdditive = raw;
             return self();
@@ -1178,6 +1219,378 @@ public final class KuvaFxGeometry {
                 Vec3d m1 = c.addVector(Math.cos(t1) * radius, 0.0D, Math.sin(t1) * radius);
                 ctx.quad(m0.subtract(up), rgb, 0.0F, m1.subtract(up), rgb, 0.0F, m1, white(rgb, 0.3F), a, m0, white(rgb, 0.3F), a);
                 ctx.quad(m0, white(rgb, 0.3F), a, m1, white(rgb, 0.3F), a, m1.add(up), rgb, 0.0F, m0.add(up), rgb, 0.0F);
+            }
+        }
+    }
+
+    public static final class MeleeEdge extends Prim<MeleeEdge> {
+        private final Vec3d tangent, across, depth;
+        private final float span, curve, width;
+        private final int hot;
+        // 两个相邻的菱形截面，只有投影到屏幕上的亮丝需要随相机调整。
+        private final double[] a = new double[12], b = new double[12];
+
+        private MeleeEdge(Vec3d p, Vec3d tangent, Vec3d across, float span, float curve, float width, int hot) {
+            super(p);
+            this.tangent = tangent.normalize();
+            this.depth = tangent.crossProduct(across).normalize();
+            this.across = depth.crossProduct(this.tangent);
+            this.span = span;
+            this.curve = curve;
+            this.width = width;
+            this.hot = hot;
+        }
+
+        @Override
+        void draw(Ctx ctx, float age, Vec3d p) {
+            float t = FxCurve.clamp01(age / lifeMs);
+            float alpha = alphaAt(age);
+            if (alpha < 0.005F) {
+                return;
+            }
+            // 第一帧锋线已经碰到目标。前沿先伸出去，后沿迟一些追上。
+            double lead = 0.62 + 0.38 * FxCurve.easeOutCubic(Math.min(1.0F, t * 3.6F));
+            double tail = t * t * 0.84;
+            int steps = Math.abs(curve) < 0.12F ? 10 : 18;
+            int hue = colorAt(age);
+            double[] prev = a, next = b;
+            float old = 0, oldTip = 0;
+            for (int i = 0; i <= steps; i++) {
+                double f = (double) i / steps;
+                double u = tail + (lead - tail) * f;
+                double q = u * 2 - 1;
+                double arc = curve * q * q;
+                double x = p.x + tangent.x * (q * span * 0.5) + across.x * arc;
+                double y = p.y + tangent.y * (q * span * 0.5) + across.y * arc;
+                double z = p.z + tangent.z * (q * span * 0.5) + across.z * arc;
+                double slope = 4 * curve * q / span;
+                double k = 1 / Math.sqrt(1 + slope * slope);
+                double nx = (across.x - tangent.x * slope) * k;
+                double ny = (across.y - tangent.y * slope) * k;
+                double nz = (across.z - tangent.z * slope) * k;
+                float shape = (float) Math.sqrt(4 * f * (1 - f));
+                float flow = Mth.sin((float) (u * 19 - t * 14));
+                double r = width * shape * (1 - t * 0.58) * (1 + flow * 0.13);
+                double lift = r * (0.33 + 0.13 * Mth.sin((float) (u * 9 - t * 8)));
+                next[0] = x;
+                next[1] = y;
+                next[2] = z;
+                next[3] = x - nx * r * 0.38 + depth.x * lift;
+                next[4] = y - ny * r * 0.38 + depth.y * lift;
+                next[5] = z - nz * r * 0.38 + depth.z * lift;
+                next[6] = x - nx * r;
+                next[7] = y - ny * r;
+                next[8] = z - nz * r;
+                next[9] = x - nx * r * 0.63 - depth.x * lift;
+                next[10] = y - ny * r * 0.63 - depth.y * lift;
+                next[11] = z - nz * r * 0.63 - depth.z * lift;
+                float bright = shape * alpha * (0.82F + flow * 0.18F);
+                float tip = shape * alpha * (0.61F + 0.39F * Math.max(0, 1 - 5 * (float) Math.abs(u - t * 1.48)));
+                if (i != 0) {
+                    facet(ctx, prev, next, 0, 3, hue, old, bright, 0.28F, 0.43F);
+                    facet(ctx, prev, next, 3, 6, hue, old, bright, 0.43F, 0.0F);
+                    facet(ctx, prev, next, 6, 9, hue, old, bright, 0.0F, 0.21F);
+                    facet(ctx, prev, next, 9, 0, hue, old, bright, 0.21F, 0.10F);
+                    softLineD(ctx, prev[0], prev[1], prev[2], x, y, z, width * 0.69F,
+                            hue, old * 0.54F, hue, bright * 0.54F);
+                    softLineD(ctx, prev[0], prev[1], prev[2], x, y, z, width * 0.19F,
+                            hot, oldTip, hot, tip);
+                    softLineD(ctx, prev[3], prev[4], prev[5], next[3], next[4], next[5],
+                            width * 0.076F, hue, old * 0.55F, hot, bright * 0.45F);
+                }
+                old = bright;
+                oldTip = tip;
+                double[] swap = prev;
+                prev = next;
+                next = swap;
+            }
+        }
+
+        private static void facet(Ctx ctx, double[] prev, double[] next, int i, int j, int hue,
+                                  float old, float bright, float inner, float outer) {
+            ctx.v(prev[i], prev[i + 1], prev[i + 2], hue, old * inner);
+            ctx.v(next[i], next[i + 1], next[i + 2], hue, bright * inner);
+            ctx.v(next[j], next[j + 1], next[j + 2], hue, bright * outer);
+            ctx.v(prev[j], prev[j + 1], prev[j + 2], hue, old * outer);
+        }
+    }
+
+    public static final class GroundSplit extends Prim<GroundSplit> {
+        private final float radius;
+        private final boolean charged;
+        private final int hot;
+        private final Vec3d[] spokes;
+
+        private GroundSplit(Vec3d feet, float radius, boolean charged, int hot) {
+            super(feet);
+            this.radius = radius;
+            this.charged = charged;
+            this.hot = hot;
+            this.spokes = new Vec3d[charged ? 10 : 7];
+            double phase = (KuvaFxDirector.clockMs() % 641L) * 0.009D;
+            for (int i = 0; i < spokes.length; i++) {
+                double a = phase + i * Math.PI * 2 / spokes.length + 0.13 * Math.sin(i * 4.3);
+                double r = radius * (0.88 + 0.12 * Math.sin(i * 1.74 + phase));
+                spokes[i] = new Vec3d(Math.cos(a) * r, r * (0.48 + 0.27 * Math.cos(i * 3.86)), Math.sin(a) * r);
+            }
+        }
+
+        @Override
+        void draw(Ctx ctx, float age, Vec3d p) {
+            float t = FxCurve.clamp01(age / lifeMs);
+            float a = alphaAt(age);
+            if (a < 0.005F) {
+                return;
+            }
+            int hue = colorAt(age);
+            double y = p.y;
+            for (int i = 0; i < spokes.length; i++) {
+                Vec3d v = spokes[i];
+                float phase = FxCurve.clamp01(t - 0.027F * (i % 3));
+                float k = FxCurve.easeOutCubic(Math.min(1, phase * 2.7F));
+                if (k < 0.02F) {
+                    continue;
+                }
+                double x = v.x * k, z = v.z * k;
+                double bend = (i % 2 == 0 ? 0.125 : -0.105);
+                double jx = p.x + x * 0.54 - z * bend, jz = p.z + z * 0.54 + x * bend;
+                double ex = p.x + x, ez = p.z + z;
+                float width = radius * (0.084F - 0.053F * t);
+                softLineD(ctx, p.x + x * 0.17, y, p.z + z * 0.17, jx, y, jz,
+                        width, hot, a * 0.55F, hue, a);
+                softLineD(ctx, jx, y, jz, ex, y, ez, width * 0.68F, hue, a, hot, 0);
+                softLineD(ctx, jx, y, jz, p.x + x * 0.79 - z * bend * 2.5, y, p.z + z * 0.79 + x * bend * 2.5,
+                        width * 0.4F, hot, a * 0.8F, hue, 0);
+                float rise = FxCurve.clamp01((phase - 0.08F) * 1.45F);
+                if (rise <= 0 || rise >= 1 || (!charged && (i & 1) != 0)) {
+                    continue;
+                }
+                double h = v.y * (charged ? 1.35 : 0.85) * FxCurve.easeOutCubic(rise);
+                double tx = ex + x * (rise * 0.34), tz = ez + z * (rise * 0.34);
+                double sy = y + h * rise * rise;
+                float glow = a * (1 - rise);
+                softLineD(ctx, jx, sy, jz, tx, y + h, tz, radius * 0.14F, hue, glow, hue, 0);
+                softLineD(ctx, jx, sy, jz, tx, y + h, tz, radius * 0.042F, hot, glow, hot, 0);
+            }
+        }
+    }
+
+    /** 一束飞散的火丝共用一次预算。方向只算一次，细尖端先飞出，尾部随后追上。 */
+    public static final class Burst extends Prim<Burst> {
+        private final Vec3d[] rays;
+        private final float size;
+
+        Burst(Vec3d p, float size, int count) {
+            super(p);
+            this.size = size;
+            rays = new Vec3d[Mth.clamp(count, 1, 32)];
+            double phase = (p.x + p.z + KuvaFxDirector.clockMs() * 0.01) % (2 * Math.PI);
+            for (int i = 0; i < rays.length; i++) {
+                double angle = phase + i * 2.399963;
+                double h = (i + 0.5) / rays.length * 1.62 - 0.63;
+                double radius = Math.sqrt(1 - h * h);
+                double reach = size * (0.74 + 0.26 * Math.cos(i * 4.7 + phase));
+                rays[i] = new Vec3d(Math.cos(angle) * radius, h, Math.sin(angle) * radius).scale(reach);
+            }
+        }
+
+        @Override
+        void draw(Ctx ctx, float age, Vec3d p) {
+            float t = Mth.clamp(age / lifeMs, 0, 1);
+            float head = 1 - (1 - t) * (1 - t);
+            float tail = head * (0.09F + t * 0.91F);
+            float alpha = alphaAt(age);
+            int hue = colorAt(age);
+            for (int i = 0; i < rays.length; i++) {
+                Vec3d ray = rays[i];
+                float width = (0.028F + size * (i % 4 == 0 ? 0.049F : 0.022F)) * (1 - t * 0.72F);
+                double x = p.x + ray.x * head, z = p.z + ray.z * head;
+                double y = p.y + ray.y * head - size * t * t * 0.20;
+                double bx = p.x + ray.x * tail, bz = p.z + ray.z * tail;
+                double by = p.y + ray.y * tail - size * tail * tail * 0.085;
+                softLineD(ctx, bx, by, bz, x, y, z, width, FxPalette.KUVA, 0, hue, alpha);
+                softLineD(ctx, bx, by, bz, x, y, z, width * 0.26F, hue, 0, FxPalette.HEAT_CORE, alpha);
+            }
+        }
+    }
+
+    /** 贴地往前推的一道月牙形波墙，中间领先、两翼拖后，走到终点就塌下去。 */
+    public static final class Wave extends Prim<Wave> {
+        private static final int SPAN = 10;
+        private final Vec3d path;
+        private final double length, sideX, sideZ;
+        private final float half;
+        private final int travelMs;
+        private float tall = 1.4F;
+        private int crest = 0xFFFFFF;
+
+        Wave(Vec3d from, Vec3d to, float halfWidth, int travelMs) {
+            super(from);
+            path = to.subtract(from);
+            length = Math.max(1.0E-4, path.lengthVector());
+            double flat = Math.max(1.0E-4, Math.hypot(path.x, path.z));
+            sideX = -path.z / flat;
+            sideZ = path.x / flat;
+            half = halfWidth;
+            this.travelMs = Math.max(1, travelMs);
+        }
+
+        public Wave tall(float height) {
+            tall = height;
+            return this;
+        }
+
+        public Wave crest(int rgb) {
+            crest = rgb;
+            return this;
+        }
+
+        @Override
+        void draw(Ctx ctx, float age, Vec3d p) {
+            float a = alphaAt(age);
+            if (a <= 0.002F) return;
+            float k = Math.min(1, age / travelMs);
+            float rise = Math.min(1, age / 90F);
+            float sink = age <= travelMs ? 1 : Math.max(0, 1 - (age - travelMs) / Math.max(1F, lifeMs - travelMs));
+            int rgb = colorAt(age);
+            double fx = path.x / length, fy = path.y / length, fz = path.z / length;
+            double hx = p.x + path.x * k, hy = p.y + path.y * k + 0.05, hz = p.z + path.z * k;
+            double tail = Math.min(length * k, 3.4);
+            double px = 0, py = 0, pz = 0;
+            float ph = 0, pa = 0;
+            for (int i = 0; i <= SPAN; i++) {
+                float s = i * 2F / SPAN - 1;
+                double back = 0.6 * half * s * s;
+                double x = hx + sideX * s * half - fx * back, y = hy - fy * back, z = hz + sideZ * s * half - fz * back;
+                float h = tall * rise * sink * (1 - 0.5F * s * s) * (0.82F + 0.18F * (float) Math.sin(age * 0.021 + i * 1.7));
+                float glow = a * (1 - 0.55F * s * s);
+                if (i > 0) {
+                    ctx.v(px, py, pz, crest, pa);
+                    ctx.v(x, y, z, crest, glow);
+                    ctx.v(x, y + h * 0.4, z, rgb, glow * 0.75F);
+                    ctx.v(px, py + ph * 0.4, pz, rgb, pa * 0.75F);
+                    ctx.v(px, py + ph * 0.4, pz, rgb, pa * 0.75F);
+                    ctx.v(x, y + h * 0.4, z, rgb, glow * 0.75F);
+                    ctx.v(x, y + h, z, rgb, 0);
+                    ctx.v(px, py + ph, pz, rgb, 0);
+                }
+                if ((i & 1) == 1) {
+                    // 波墙从侧面看只有一条线，沿着墙补几团朝相机的光才有厚度
+                    disc(ctx, new Vec3d(x, y + h * 0.42, z), ctx.left, ctx.up, h * 0.62F,
+                            crest, glow * 0.5F, 0.42F, rgb, glow * 0.3F, rgb);
+                    if (tail > 0.3) {
+                        softLineD(ctx, x, y + 0.03, z, x - fx * tail, y + 0.03 - fy * tail, z - fz * tail,
+                                0.46F, rgb, glow * 0.6F * sink, rgb, 0);
+                    }
+                }
+                px = x;
+                py = y;
+                pz = z;
+                ph = h;
+                pa = glow;
+            }
+        }
+    }
+
+    /** 贴地的一摊，边缘不规则、慢慢蠕动，外沿停在给定半径上。 */
+    public static final class Puddle extends Prim<Puddle> {
+        private static final int SEGS = 28;
+        private final float radius;
+        private final double seed;
+        private int rim = 0xFFFFFF;
+
+        Puddle(Vec3d center, float radius) {
+            super(center);
+            this.radius = radius;
+            seed = (center.x * 1.3 + center.z * 2.1) % (Math.PI * 2);
+        }
+
+        public Puddle rim(int rgb) {
+            rim = rgb;
+            return this;
+        }
+
+        @Override
+        void draw(Ctx ctx, float age, Vec3d c) {
+            float a = alphaAt(age);
+            if (a <= 0.002F) return;
+            float grow = FxCurve.OUT_QUART.eval(FxCurve.clamp01(age / 320F));
+            float pulse = 0.85F + 0.15F * (float) Math.sin(age * 0.006);
+            int rgb = colorAt(age);
+            double y = c.y + 0.04;
+            double pc = 0, ps = 0, pr = 0;
+            for (int i = 0; i <= SEGS; i++) {
+                double t = i * Math.PI * 2 / SEGS;
+                double r = radius * grow * (0.9 + 0.07 * Math.sin(3 * t + seed + age * 0.0012)
+                        + 0.03 * Math.sin(7 * t - seed * 2 - age * 0.002));
+                double cos = Math.cos(t), sin = Math.sin(t);
+                if (i > 0) {
+                    double pm = pr * 0.76, m = r * 0.76, po = pr * 1.05, o = r * 1.05;
+                    ctx.v(c.x, y, c.z, rgb, a * 0.3F);
+                    ctx.v(c.x, y, c.z, rgb, a * 0.3F);
+                    ctx.v(c.x + cos * m, y, c.z + sin * m, rgb, a * 0.42F);
+                    ctx.v(c.x + pc * pm, y, c.z + ps * pm, rgb, a * 0.42F);
+                    ctx.v(c.x + pc * pm, y, c.z + ps * pm, rgb, a * 0.42F);
+                    ctx.v(c.x + cos * m, y, c.z + sin * m, rgb, a * 0.42F);
+                    ctx.v(c.x + cos * r, y, c.z + sin * r, rim, a * pulse);
+                    ctx.v(c.x + pc * pr, y, c.z + ps * pr, rim, a * pulse);
+                    ctx.v(c.x + pc * pr, y, c.z + ps * pr, rim, a * pulse);
+                    ctx.v(c.x + cos * r, y, c.z + sin * r, rim, a * pulse);
+                    ctx.v(c.x + cos * o, y, c.z + sin * o, rim, 0);
+                    ctx.v(c.x + pc * po, y, c.z + ps * po, rim, 0);
+                }
+                pc = cos;
+                ps = sin;
+                pr = r;
+            }
+        }
+    }
+
+    public static final class Coil extends Prim<Coil> {
+        private final Vec3d delta;
+        private final Vec3d u, v;
+        private final double turns;
+        private final int steps;
+
+        Coil(Vec3d from, Vec3d to, float heat) {
+            super(from);
+            delta = to.subtract(from);
+            Vec3d[] axes = basis(delta.normalize());
+            double radius = Math.min(delta.lengthVector() * 0.029, 0.057 + heat * 0.069);
+            u = axes[0].scale(radius);
+            v = axes[1].scale(radius);
+            turns = Mth.clamp(delta.lengthVector() * 0.21, 0.92, 2.25);
+            steps = (int) Math.ceil(turns * 8);
+        }
+
+        @Override
+        void draw(Ctx ctx, float age, Vec3d start) {
+            double phase = -(ctx.now % 320L) * (Math.PI * 2.0 / 320.0);
+            int hue = colorAt(age);
+            float alpha = alphaAt(age);
+            if (alpha < 0.005F) return;
+            double x = start.x, y = start.y, z = start.z;
+            double bx = x, by = y, bz = z;
+            float prev = 0, back = 0;
+            for (int i = 1; i <= steps; i++) {
+                double t = (double) i / steps;
+                double angle = phase + t * turns * Math.PI * 2;
+                double size = 4 * t * (1 - t);
+                double ca = Math.cos(angle) * size, sa = Math.sin(angle) * size;
+                double cx = start.x + t * delta.x, cy = start.y + t * delta.y, cz = start.z + t * delta.z;
+                double dx = ca * u.x + sa * v.x, dy = ca * u.y + sa * v.y, dz = ca * u.z + sa * v.z;
+                float bright = (float) (alpha * (size * 0.64 + ca * 0.34));
+                float reflected = (float) (alpha * (size * 0.57 - ca * 0.28));
+                softLineD(ctx, x, y, z, cx + dx, cy + dy, cz + dz, 0.032F, hue, prev, hue, bright);
+                softLineD(ctx, bx, by, bz, cx - dx, cy - dy, cz - dz, 0.023F, hue, back, hue, reflected);
+                x = cx + dx;
+                y = cy + dy;
+                z = cz + dz;
+                bx = cx - dx;
+                by = cy - dy;
+                bz = cz - dz;
+                prev = bright;
+                back = reflected;
             }
         }
     }

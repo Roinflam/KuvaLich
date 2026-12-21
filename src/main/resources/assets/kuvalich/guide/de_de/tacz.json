@@ -19,7 +19,7 @@
         },
         {
           "type": "p",
-          "text": "Wenn TACZ (Timeless and Classics Zero) installiert ist, können seine Geschütze <hl>Weapon mods</hl> für alle Arten von Boni nehmen."
+          "text": "Kuva-Waffen haben bereits Grundwerte und nehmen sofort <hl>Waffenmods</hl> auf. Andere TaCZ-Waffen müssen zuerst geweiht werden."
         },
         {
           "type": "h",
@@ -162,6 +162,145 @@
           "style": "good",
           "title": "Stärker ohne Weihe",
           "text": "Geben Sie der Waffe <hl>Lich Enhancement</hl> mit einer {item:kuvalich:lich_reliquary}, um ihren Schaden dauerhaft zu erhöhen; siehe [[tacz/tacz_enhance]]."
+        }
+      ]
+    },
+    {
+      "id": "kuva_guns",
+      "title": "Kuva-Schusswaffen",
+      "icon": "kuvalich:kuva",
+      "summary": "Kuva-Waffen mit Elementarbonus von besiegten Lichs",
+      "if": "resource:kuvalich:gunpack_info.json",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ein besiegter Lich hinterlässt die vom Larvling angezeigte Waffe. Sie übernimmt Element und Stufe des Lichs. An der TaCZ-Werkbank lässt sich nur Primär- und Sekundärmunition herstellen."
+        },
+        {
+          "type": "p",
+          "text": "Bei Abschüssen mit einer beliebigen TaCZ-Waffe hinterlassen Diener und Larvlinge mit 25 % Wahrscheinlichkeit Munition, Liche immer. Ein Gnadenstoß zählt, wenn der Schuss das Ziel zu Boden gebracht hat."
+        },
+        {
+          "type": "p",
+          "text": "Jeder Fund enthält zufällig 4–8 Primärpatronen oder 12–24 Sekundärzellen."
+        },
+        {
+          "type": "p",
+          "text": "19 Fernkampfwaffen sind enthalten. Primärwaffen und schwere Waffen teilen sich Primärmunition. Fünf Nebenwaffen nutzen Sekundärmunition. Die Anzeige enthält kritische Werte, Status, Mehrfachschuss und Explosionsradius des gewählten Modus."
+        },
+        {
+          "type": "p",
+          "text": "18 Waffen sind mit ausgewähltem Zubehör aus dem TaCZ-Standardpaket kompatibel. Die verfügbaren Plätze stehen im Umbau-Menü. Die Zarr behält fünf Ladungen. Die Bramma hat keine Plätze. Kapazitätserweiterungen geben keine Munition."
+        },
+        {
+          "type": "h",
+          "text": "Kuva Bramma"
+        },
+        {
+          "type": "p",
+          "text": "Zum Spannen die Feuertaste halten. Die Grunddauer von 0,4 s sinkt mit steigender Feuerrate, wobei Feuerratenboni doppelt zählen. Der Bogen bleibt bis zum Loslassen gespannt. Zu frühes Loslassen oder ein Waffenwechsel bricht den Vorgang ohne Munitionsverbrauch ab. Zielen ändert nur die Ansicht."
+        },
+        {
+          "type": "h",
+          "text": "Kuva Zarr"
+        },
+        {
+          "type": "p",
+          "text": "Der Kanonenschuss löst drei zeitversetzte Folgeexplosionen aus. Reichweitenboni erhöhen alle Explosionsradien und die Streuweite. Das Sperrfeuer umfasst zunächst zehn Geschosse. Mehrfachschuss wirkt in beiden Modi."
+        },
+        {
+          "type": "h",
+          "text": "Kuva Nukor"
+        },
+        {
+          "type": "p",
+          "text": "Beim Dauerfeuer wächst der Schaden in 0,6 s von 30 % auf 100 %. Die Wärme bleibt 0,8 s erhalten und fällt dann über 2 s ab. Der Strahl springt auf die zwei nächsten sichtbaren Gegner im Umkreis von 9 Blöcken um das Ziel über. Jeder Sprung verursacht 50 % Schaden."
+        },
+        {
+          "type": "h",
+          "text": "Primärmunition"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Kuva Bramma",
+              "Pfeile setzen drei Sprengladungen frei. Reichweite vergrößert beide Explosionen und die Streuung."
+            ],
+            [
+              "Kuva Chakkhurr",
+              "Hohe kritische Chance und ein Explosionsradius von 2,9 Blöcken. Direkte Kopftreffer verursachen zusätzlichen Schaden."
+            ],
+            [
+              "Kuva Drakgoon",
+              "Zehn Projektile, die einmal vom Gelände abprallen. Streuung oder gebündelter Schuss; gebündelte Projektile fliegen schneller, treffen öfter kritisch und durchschlagen Ziele."
+            ],
+            [
+              "Kuva Hek",
+              "Sieben Projektile pro Schuss. Im Salvenmodus feuern alle vier Läufe gleichzeitig und verbrauchen vier Patronen; mit weniger Munition im Magazin wird der Rest abgefeuert."
+            ],
+            [
+              "Kuva Hind",
+              "Fünferschuss, Einzelfeuer oder Dauerfeuer. Einzelschüsse treffen härter und verbrauchen je drei Patronen."
+            ],
+            [
+              "Kuva Karak",
+              "Dauerfeuer mit Durchschlag."
+            ],
+            [
+              "Kuva Kohm",
+              "Dauerfeuer erhöht mit jedem Schuss die Feuerrate, ab dem zwölften Schuss auf das Maximum, und steigert die Projektile von eins auf zwölf. Mehr Projektile verbrauchen mehr Munition. Die Projektile durchschlagen ein Ziel. Wird das Feuer unterbrochen, beginnt beides von vorn."
+            ],
+            [
+              "Kuva Ogris",
+              "Hohe Statuschance und ein Explosionsradius von 7,9 Blöcken."
+            ],
+            [
+              "Kuva Quartakk",
+              "Dauerfeuer oder eine gleichzeitige Salve aus vier Schüssen mit erhöhter kritischer Chance und Durchschlag."
+            ],
+            [
+              "Kuva Sobek",
+              "Fünf Projektile pro Schuss im Dauerfeuer."
+            ],
+            [
+              "Kuva Tonkor",
+              "Eine Granate mit einem Explosionsradius von 7 Blöcken."
+            ],
+            [
+              "Kuva Ayanga",
+              "Schwerer Werfer mit 6 Blöcken Radius. Verbraucht Primärmunition."
+            ],
+            [
+              "Kuva Grattler",
+              "Schwere Maschinenkanone mit 9 Blöcken Radius. Verbraucht Primärmunition."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Sekundärmunition"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Kuva Brakk",
+              "Zehn durchschlagende Projektile auf kurze Distanz."
+            ],
+            [
+              "Kuva Kraken",
+              "Drei Schüsse in Folge oder schnelles Dauerfeuer."
+            ],
+            [
+              "Kuva Seer",
+              "Starke Vergrößerung und eine kleine Explosion beim Treffer."
+            ],
+            [
+              "Kuva Twin Stubbas",
+              "Beide Pistolen feuern abwechselnd und teilen 114 Schuss."
+            ]
+          ]
         }
       ]
     },

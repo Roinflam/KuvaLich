@@ -27,6 +27,7 @@ import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.init.KuvaLichSounds;
 import pers.roinflam.kuvalich.mercy.KuvaStateServer;
 import pers.roinflam.kuvalich.mercy.MercyRules;
+import pers.roinflam.kuvalich.nemesis.KuvaAppearance;
 import pers.roinflam.kuvalich.nemesis.LichDirector;
 import pers.roinflam.kuvalich.item.module.weapon.*;
 import pers.roinflam.kuvalich.item.module.warframe.*;
@@ -434,5 +435,15 @@ public class KuvaSlaveEntity extends AbstractKuva {
     @Override
     protected SoundEvent getHurtSound(@Nonnull DamageSource damageSource) {
         return KuvaLichSounds.ENTITY_THRALL_HURT.get();
+    }
+
+    @Override
+    protected float getSoundPitch() {
+        float pitch = super.getSoundPitch();
+        return switch (KuvaAppearance.of(this)) {
+            case HEAVY -> pitch * 0.88F;
+            case RAIDER -> pitch * 1.10F;
+            default -> pitch;
+        };
     }
 }

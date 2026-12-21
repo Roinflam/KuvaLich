@@ -19,7 +19,7 @@
         },
         {
           "type": "p",
-          "text": "Consacrez une arme d'abord et mod it second; l'ordre ne change jamais. Avec TACZ (Timeless et Classics Zero) installé, ses armes peuvent prendre <hl>armes mods</hl> pour toutes sortes de bonus."
+          "text": "Les armes Kuva possèdent déjà des statistiques de base et acceptent directement les <hl>mods d’arme</hl>. Les autres armes TaCZ doivent d’abord être consacrées."
         },
         {
           "type": "h",
@@ -162,6 +162,145 @@
           "style": "good",
           "title": "Plus fort sans consécration",
           "text": "Une autre route n'a pas besoin du tout de consécration. Donnez au canon <hl>Lich Enhancement</hl> avec un {item:kuvalich:lich_reliquary} pour soulever ses dégâts de façon permanente; voir [[tacz/tacz_enhance]]."
+        }
+      ]
+    },
+    {
+      "id": "kuva_guns",
+      "title": "Armes à feu Kuva",
+      "icon": "kuvalich:kuva",
+      "summary": "Obtenir une arme Kuva élémentaire en éliminant une Liche",
+      "if": "resource:kuvalich:gunpack_info.json",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Éliminer une Liche confère l’arme affichée par le Larvling. Elle hérite de l’élément et du niveau de la Liche. L’établi TaCZ ne fabrique que les munitions principales et secondaires."
+        },
+        {
+          "type": "p",
+          "text": "Avec toute arme TaCZ, les Serviteurs et les Larvlings ont 25 % de chances de laisser des munitions. Les Liches en laissent toujours. Les éliminations par Miséricorde comptent si un tir a mis la cible à terre."
+        },
+        {
+          "type": "p",
+          "text": "Chaque lot contient au hasard 4 à 8 cartouches principales ou 12 à 24 cellules secondaires."
+        },
+        {
+          "type": "p",
+          "text": "Le pack contient 19 armes à distance. Les armes principales et lourdes partagent leurs munitions. Les 5 armes secondaires ont les leurs. Le panneau indique les critiques, le statut, le tir multiple et le rayon d’explosion du mode choisi."
+        },
+        {
+          "type": "p",
+          "text": "18 armes acceptent certains accessoires du pack de base TaCZ. Les emplacements disponibles figurent dans le menu de modification. Le Zarr conserve 5 charges et le Bramma n’a aucun emplacement. Augmenter la capacité ne fournit pas de munitions."
+        },
+        {
+          "type": "h",
+          "text": "Bramma Kuva"
+        },
+        {
+          "type": "p",
+          "text": "Maintenir la commande de tir pour bander l’arc. Les bonus de cadence réduisent la durée de base de 0,4 s et comptent double. L’arc reste tendu jusqu’au relâchement. Relâcher trop tôt ou changer d’arme annule la charge sans consommer de munitions. La visée change uniquement la vue."
+        },
+        {
+          "type": "h",
+          "text": "Zarr Kuva"
+        },
+        {
+          "type": "p",
+          "text": "Le mode canon déclenche trois explosions successives. Les bonus de rayon augmentent le rayon de chaque explosion et la dispersion des fragments. Le barrage tire dix projectiles de base. Le tir multiple agit sur les deux modes."
+        },
+        {
+          "type": "h",
+          "text": "Nukor Kuva"
+        },
+        {
+          "type": "p",
+          "text": "En tir continu, les dégâts passent de 30 % à 100 % en 0,6 s. La chaleur se maintient 0,8 s puis diminue pendant 2 s. Le rayon rebondit vers les deux ennemis visibles les plus proches dans un rayon de 9 blocs autour de la cible, à 50 % des dégâts chacun."
+        },
+        {
+          "type": "h",
+          "text": "Munitions principales"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Bramma Kuva",
+              "Les flèches libèrent trois charges. La portée augmente les deux explosions et la dispersion."
+            ],
+            [
+              "Chakkhurr Kuva",
+              "Forte chance de critique et explosion de 2,9 blocs de rayon. Les tirs directs à la tête infligent des dégâts supplémentaires."
+            ],
+            [
+              "Drakgoon Kuva",
+              "Dix projectiles qui rebondissent une fois sur le terrain. Tir dispersé ou concentré ; les projectiles concentrés vont plus vite, sont plus souvent critiques et traversent les cibles."
+            ],
+            [
+              "Hek Kuva",
+              "Sept projectiles par tir. En mode salve, les quatre canons tirent ensemble et consomment quatre munitions ; s'il en reste moins de quatre, l'arme tire ce qui reste."
+            ],
+            [
+              "Hind Kuva",
+              "Rafale de cinq coups, tir simple ou tir automatique. Le tir simple frappe plus fort et consomme trois munitions."
+            ],
+            [
+              "Karak Kuva",
+              "Tir automatique perforant."
+            ],
+            [
+              "Kohm Kuva",
+              "Le tir continu augmente la cadence à chaque coup, au maximum dès le douzième, et passe de un à douze projectiles. Plus de projectiles consomment plus de munitions. Les projectiles traversent une cible. Si le tir s'interrompt, les deux repartent de zéro."
+            ],
+            [
+              "Ogris Kuva",
+              "Forte chance de statut et explosion de 7,9 blocs de rayon."
+            ],
+            [
+              "Quartakk Kuva",
+              "Tir automatique ou salve simultanée de quatre coups, avec une chance de critique accrue et une pénétration."
+            ],
+            [
+              "Sobek Kuva",
+              "Cinq projectiles par tir en mode automatique."
+            ],
+            [
+              "Tonkor Kuva",
+              "Une grenade avec une explosion de 7 blocs de rayon."
+            ],
+            [
+              "Ayanga Kuva",
+              "Lanceur lourd de 6 blocs de rayon. Consomme des munitions principales."
+            ],
+            [
+              "Grattler Kuva",
+              "Canon automatique lourd de 9 blocs de rayon. Consomme des munitions principales."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Munitions secondaires"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Brakk Kuva",
+              "Dix projectiles perforants à courte portée."
+            ],
+            [
+              "Kraken Kuva",
+              "Rafale de trois coups ou tir automatique rapide."
+            ],
+            [
+              "Seer Kuva",
+              "Zoom puissant et petite explosion à l’impact."
+            ],
+            [
+              "Twin Stubbas Kuva",
+              "Les deux pistolets tirent en alternance et partagent 114 charges."
+            ]
+          ]
         }
       ]
     },

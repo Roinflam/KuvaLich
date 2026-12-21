@@ -238,9 +238,15 @@ public final class NemesisCoreTests {
 
         // ③ 两个刷玄骸的刷怪笼：一个普通、一个带自定义生成条件（亮度 0~15），旁边站一个玩家，跑 400 tick
         EntityPlayerMP p = KuvaTestKit.player(h);
+        // 保持生存模式激活刷怪笼，避免附近普通僵尸在观察期内杀死测试玩家。
+        p.setEntityInvulnerable(true);
         placeSpawner(h, new BlockPos(1, 1, 1), false);
         placeSpawner(h, new BlockPos(3, 1, 3), true);
         h.failIfEver(() -> {
+            if (!p.isEntityAlive() || p.isSpectator()
+                    || p.getDistanceSq(center.getX() + 0.5D, center.getY(), center.getZ() + 0.5D) > 24.0D * 24.0D) {
+                h.fail("测试玩家离开了刷怪笼的激活范围");
+            }
             if (!liches(level, center, 24.0D).isEmpty()) {
                 h.fail("刷怪笼刷出了玄骸");
             }

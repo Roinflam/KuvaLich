@@ -19,7 +19,7 @@
         },
         {
           "type": "p",
-          "text": "Consecrate a gun first and mod it second; the order never changes. With TACZ (Timeless and Classics Zero) installed, its guns can take <hl>weapon mods</hl> for all kinds of bonuses."
+          "text": "Kuva guns come with base stats and accept <hl>weapon mods</hl> immediately. Consecrate other TaCZ guns first."
         },
         {
           "type": "h",
@@ -162,6 +162,145 @@
           "style": "good",
           "title": "Stronger without consecration",
           "text": "Another route needs no consecration at all. Give the gun <hl>Lich Enhancement</hl> with a {item:kuvalich:lich_reliquary} to raise its damage permanently; see [[tacz/tacz_enhance]]."
+        }
+      ]
+    },
+    {
+      "id": "kuva_guns",
+      "title": "Kuva Guns",
+      "icon": "kuvalich:kuva",
+      "summary": "Defeat a Lich for a Kuva weapon with an elemental bonus",
+      "if": "resource:kuvalich:gunpack_info.json",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Vanquishing a Lich grants the weapon previewed by the Larvling. It inherits the Lich’s element and level. The TaCZ Gun Smith Table only crafts primary and secondary ammunition."
+        },
+        {
+          "type": "p",
+          "text": "Kills with any TaCZ gun have a 25% chance to drop ammo from a Thrall or Larvling. Liches always drop ammo. A Mercy Kill counts if a gun downed the target."
+        },
+        {
+          "type": "p",
+          "text": "Each drop contains either 4–8 primary rounds or 12–24 secondary cells at random."
+        },
+        {
+          "type": "p",
+          "text": "The pack contains 19 ranged weapons. Primary and heavy weapons share primary ammo. Five sidearms use secondary ammo. The panel shows critical stats, status, multishot and blast range for the selected mode."
+        },
+        {
+          "type": "p",
+          "text": "18 weapons accept selected accessories from the default TaCZ pack. Available slots appear in the modification screen. The Zarr retains its five-round capacity. The Bramma has no slots. Capacity upgrades do not grant ammo."
+        },
+        {
+          "type": "h",
+          "text": "Kuva Bramma"
+        },
+        {
+          "type": "p",
+          "text": "Hold fire to draw the bow. Base charge time is 0.4 s; fire rate bonuses count double toward shortening it. Keep holding to stay at full draw and release to fire. Releasing early or switching weapons cancels the draw without consuming ammo. Aiming only changes the view."
+        },
+        {
+          "type": "h",
+          "text": "Kuva Zarr"
+        },
+        {
+          "type": "p",
+          "text": "Cannon shots split into three staggered blasts. Range bonuses increase the main radius, the smaller blast radii and the distance between impacts. Barrage fires ten pellets by default. Multishot applies to both modes."
+        },
+        {
+          "type": "h",
+          "text": "Kuva Nukor"
+        },
+        {
+          "type": "p",
+          "text": "Sustained fire raises damage from 30% to 100% in 0.6 seconds. Heat holds for 0.8 seconds after you stop firing, then fades over 2 seconds. The beam arcs to the two nearest visible enemies within 9 blocks of the target. Each arc deals 50% of the main beam’s damage and stops at solid cover."
+        },
+        {
+          "type": "h",
+          "text": "Primary Ammo"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Kuva Bramma",
+              "Explosive arrows split into three bomblets. Range scales both blasts and the spread."
+            ],
+            [
+              "Kuva Chakkhurr",
+              "High critical chance. Each hit explodes in a 2.9-block radius. Direct headshots deal extra damage."
+            ],
+            [
+              "Kuva Drakgoon",
+              "Ten pellets that bounce off terrain once. Switch between scatter and focused shots; focused pellets fly faster, crit more often and pierce."
+            ],
+            [
+              "Kuva Hek",
+              "Seven pellets per shot. Volley mode fires all four barrels at once for four rounds; with fewer than four rounds loaded, it fires what remains."
+            ],
+            [
+              "Kuva Hind",
+              "Select a five-shot burst, single shot or full auto. Single shots hit harder and use three rounds each."
+            ],
+            [
+              "Kuva Karak",
+              "Automatic fire with punch through."
+            ],
+            [
+              "Kuva Kohm",
+              "Sustained fire raises the fire rate with each shot, reaching full speed on the twelfth, and adds pellets from one up to twelve. More pellets cost more ammo. Pellets pierce one target. Breaking the stream resets both."
+            ],
+            [
+              "Kuva Ogris",
+              "High status chance and a base blast radius of 7.9 blocks."
+            ],
+            [
+              "Kuva Quartakk",
+              "Switch between full auto and a four-round volley that fires all at once, with a higher critical chance and piercing."
+            ],
+            [
+              "Kuva Sobek",
+              "Five pellets per shot in full auto."
+            ],
+            [
+              "Kuva Tonkor",
+              "A single grenade explodes in a 7-block radius."
+            ],
+            [
+              "Kuva Ayanga",
+              "Heavy launcher with a 6-block blast radius. Uses primary ammo."
+            ],
+            [
+              "Kuva Grattler",
+              "Heavy autocannon with a 9-block blast radius. Uses primary ammo."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Secondary Ammo"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Kuva Brakk",
+              "Ten piercing pellets per shot at close range."
+            ],
+            [
+              "Kuva Kraken",
+              "Select a three-shot burst or rapid automatic fire."
+            ],
+            [
+              "Kuva Seer",
+              "High zoom and a small explosion on impact."
+            ],
+            [
+              "Kuva Twin Stubbas",
+              "Alternating fire from two pistols with a shared capacity of 114."
+            ]
+          ]
         }
       ]
     },

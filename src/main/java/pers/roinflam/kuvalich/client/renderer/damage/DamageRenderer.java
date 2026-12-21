@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManagerReloadListener;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.math.Vec3d;
 import org.lwjgl.opengl.GL11;
 import pers.roinflam.kuvalich.mc112.gui.Font;
@@ -29,6 +30,7 @@ import pers.roinflam.kuvalich.mc112.text.TextColor;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.mercy.MercyClient;
+import pers.roinflam.kuvalich.client.motion.FirstPersonMelee;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.network.packet.DamageInfo;
@@ -191,15 +193,14 @@ public class DamageRenderer {
 
         DamageInfo info = new DamageInfo(amount, colorCode, prefix, suffix, hitShield,
                 position, now, key, mergeGroup, windowMs, EffectsDisplayConfig.damageNumberPop());
-        scatter(info);
+        scatter(info, entityId);
         addDamageInfo(info);
         if (key != null) {
             mergeSlots.put(key, info);
         }
     }
 
-    /** 新建时在相机平面内随机偏 ±0.25 格 */
-    private void scatter(DamageInfo info) {
+    private void scatter(DamageInfo info, int entityId) {
         Camera cam = KuvaFxDirector.camera();
         if (cam == null) {
             return;
@@ -208,6 +209,25 @@ public class DamageRenderer {
         Vector3f up = cam.getUpVector();
         double a = (random.nextDouble() * 2.0D - 1.0D) * SPREAD;
         double b = (random.nextDouble() * 2.0D - 1.0D) * SPREAD;
+        // 咬合时机身横过画面中央，数字出生在副手一侧，之后仍跟随世界坐标上浮。
+        if (FirstPersonMelee.sawTarget(entityId)) {
+            Minecraft mc = Minecraft.getMinecraft();
+            Vec3d delta = info.position.subtract(cam.getPosition());
+            Vector3f look = cam.getLookVector();
+            double depth = delta.x * look.x() + delta.y * look.y() + delta.z * look.z();
+            double side = delta.x * left.x() + delta.y * left.y() + delta.z * left.z();
+            if (depth > 0 && Math.abs(side) < .4 * depth) {
+                double sign = mc.player.getPrimaryHand() == EnumHandSide.RIGHT ? 1 : -1;
+                double halfHeight = depth * Math.tan(Math.toRadians(mc.gameSettings.fovSetting * .5));
+                boolean down = FirstPersonMelee.sawDownstroke();
+                double gap = down && !info.isDot() ? .92 : .79;
+                a = sign * halfHeight * gap - side + a * .30;
+                // 下压时上一击还没淡完，两种数字分别往上下两侧让开。
+                double height = delta.x * up.x() + delta.y * up.y() + delta.z * up.z();
+                double row = info.isDot() ? (down ? -.25 : -.03) : (down ? .60 : .25);
+                b = halfHeight * row - height + b * .30;
+            }
+        }
         info.offX = left.x() * a + up.x() * b;
         info.offY = left.y() * a + up.y() * b;
         info.offZ = left.z() * a + up.z() * b;

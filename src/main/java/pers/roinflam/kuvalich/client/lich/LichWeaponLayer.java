@@ -6,13 +6,12 @@ import pers.roinflam.kuvalich.mc112.math.Axis;
 import pers.roinflam.kuvalich.mc112.render.MultiBufferSource;
 import pers.roinflam.kuvalich.mc112.render.RenderType;
 import pers.roinflam.kuvalich.mc112.math.Mth;
-import net.minecraft.item.Item;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType;
 import net.minecraft.item.ItemStack;
 import pers.roinflam.kuvalich.mc112.math.Quaternionf;
 import pers.roinflam.kuvalich.client.mercy.MercyCamera;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
-import pers.roinflam.kuvalich.init.KuvaLichItems;
+import pers.roinflam.kuvalich.nemesis.KuvaArmory;
 import pers.roinflam.kuvalich.mc112.geo.client.GeoBone;
 import pers.roinflam.kuvalich.mc112.geo.client.GeoRenderer;
 import pers.roinflam.kuvalich.mc112.geo.client.BlockAndItemGeoLayer;
@@ -21,7 +20,7 @@ import pers.roinflam.kuvalich.mc112.geo.client.RenderUtils;
 /**
  * 玄骸手里的赤毒武器（只画出来，不真的装备，免得武器的攻击属性叠到怪身上）
  *
- * <p>挂在右前臂 {@code RArmF} 上，物品取 {@code KUVA_WEAPONS} 里这只玄骸的武器下标，下标无效就不画。
+ * <p>挂在右前臂 {@code RArmF} 上，物品按档案下标从赤毒武器池读取，下标无效就不画。
  * 世界里的玄骸、通讯肖像、档案里的模型都走这一层，所以肖像「一侧斜着露出手里的武器」不用另做。</p>
  *
  * <p>没用 GeckoLib 自带的 {@code renderForBone}：调到这里时矩阵已经带着骨骼自己的旋转，它又转一遍，
@@ -54,8 +53,8 @@ public class LichWeaponLayer extends BlockAndItemGeoLayer<KuvaMasterEntity> {
     static final int WORLD = 0, PORTRAIT = 1, BUST = 2;
     /**
      * 拳心离肘部枢轴多远（格，GeckoLib 的骨骼坐标：x 朝玄骸的右手外侧，y 朝上，z 朝后），三种摆法共用。
-     * 取 {@code kuva_master.geo.json} 里 RArmF 下面手的六块方块（旋转后）的包围盒中心 (-16.70, 21.5, 0.74)，
-     * 减去枢轴 (-14.46, 31.525, 0.74)，x 取反、除以 16
+     * 取 {@code kuva_master.geo.json} 里 RArmF 的拳心 (-12.45, 21.5, 0.74)，
+     * 减去枢轴 (-10.21, 31.525, 0.74)，x 取反、除以 16
      */
     static float gripX = 0.140F;
     static float gripY = -0.627F;
@@ -116,7 +115,8 @@ public class LichWeaponLayer extends BlockAndItemGeoLayer<KuvaMasterEntity> {
         }
         int index = animatable.getLichWeaponIndex();
         // 立绘本来空着手（档案空状态的剪影）就不换，免得胳膊没抬、手里却多出一把刀
-        ItemStack stack = stackOf(forceWeapon >= 0 && (animatable.getEntityId() >= 0 || index >= 0) ? forceWeapon : index);
+        int shown = forceWeapon >= 0 && (animatable.getEntityId() >= 0 || index >= 0) ? forceWeapon : index;
+        ItemStack stack = stackOf(shown);
         if (stack == null) {
             return;
         }
@@ -130,13 +130,17 @@ public class LichWeaponLayer extends BlockAndItemGeoLayer<KuvaMasterEntity> {
         RenderUtils.translateToPivotPoint(poseStack, bone);
         int mode = animatable.getEntityId() >= 0 ? WORLD : LichPuppet.drawingBust() ? BUST : PORTRAIT;
         float[] hold = HOLD[mode];
+        boolean saw = mode == WORLD && shown == KuvaArmory.GHOULSAW;
         poseStack.translate(gripX, gripY, gripZ);
         // 转到原版手臂的坐标（y 朝手臂末端、-z 朝前），顺着看得见的前臂摆正
         poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F + FOREARM_TILT));
         poseStack.mulPose(Axis.YP.rotationDegrees(hold[1]));
-        poseStack.mulPose(Axis.XP.rotationDegrees(hold[0]));
-        if (hold[2] != 0.0F) {
-            poseStack.mulPose(ROLL.rotationAxis(hold[2] * Mth.DEG_TO_RAD, 0.0F, HANDLE_AXIS_Y, HANDLE_AXIS_Z));
+        // 锯盘在柄的另一侧，沿柄翻面后略抬手腕，免得机身拖地。
+        float wrist = saw ? -19 : hold[0];
+        poseStack.mulPose(Axis.XP.rotationDegrees(wrist));
+        float roll = saw ? 180 : hold[2];
+        if (roll != 0.0F) {
+            poseStack.mulPose(ROLL.rotationAxis(roll * Mth.DEG_TO_RAD, 0.0F, HANDLE_AXIS_Y, HANDLE_AXIS_Z));
         }
         // 原版手持的原点在拳心往手臂末端 2 像素、往前 2 像素，跟着刀一起放大
         poseStack.translate(0.0F, scale * 2.0F / 16.0F, -scale * 2.0F / 16.0F);
@@ -157,7 +161,8 @@ public class LichWeaponLayer extends BlockAndItemGeoLayer<KuvaMasterEntity> {
 
     /** 武器下标对应的物品；下标无效返回 null。每种武器只建一个物品堆，渲染时不分配 */
     private static ItemStack stackOf(int index) {
-        int n = KuvaLichItems.KUVA_WEAPONS.size();
+        int n = KuvaArmory.size();
+        index = KuvaArmory.available(index);
         if (index < 0 || index >= n) {
             return null;
         }
@@ -166,8 +171,8 @@ public class LichWeaponLayer extends BlockAndItemGeoLayer<KuvaMasterEntity> {
         }
         ItemStack s = stacks[index];
         if (s == null) {
-            Item item = KuvaLichItems.KUVA_WEAPONS.get(index);
-            s = new ItemStack(item);
+            s = KuvaArmory.stack(index);
+            if (s.isEmpty()) return null;
             stacks[index] = s;
         }
         return s;

@@ -1116,6 +1116,7 @@ cues THRALL 3: LEAP@250/3f4ccccd/3f800000/-1/false LAND@590/3f666666/3f800000/-1
 bladeGone 2050
 death 1500
 deathTick 30
+drawOut 1380
 end 2200
 land -1
 landTick -1
@@ -1147,6 +1148,7 @@ cues THRALL 3: GRAB@280/3f19999a/3f866666/-1/false GRAB@560/3f19999a/3f866666/-1
 bladeGone 2050
 death 1500
 deathTick 30
+drawOut 1380
 end 2200
 land -1
 landTick -1
@@ -1178,6 +1180,7 @@ cues THRALL 3: GRAB@300/3f19999a/3f866666/-1/false GRAB@620/3f19999a/3f866666/-1
 bladeGone 2050
 death 1500
 deathTick 30
+drawOut 1440
 end 2200
 land -1
 landTick -1
@@ -1209,6 +1212,7 @@ cues THRALL 3: GRAB@300/3f19999a/3f866666/-1/false GRAB@680/3f19999a/3f866666/-1
 bladeGone 2050
 death 1500
 deathTick 30
+drawOut 880
 end 2200
 land 1640
 landTick 33
@@ -1240,6 +1244,7 @@ cues THRALL 3: GRAB@270/3f19999a/3f866666/-1/false SWING@800/3f000000/3f933333/0
 bladeGone 2050
 death 1500
 deathTick 30
+drawOut 850
 end 2200
 land 1620
 landTick 33

@@ -53,6 +53,7 @@ import pers.roinflam.kuvalich.mercy.MercyPlan;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.mercy.MercyState;
 import pers.roinflam.kuvalich.mercy.MercyVariant;
+import pers.roinflam.kuvalich.nemesis.KuvaArmory;
 import pers.roinflam.kuvalich.nemesis.LichDirector;
 import pers.roinflam.kuvalich.nemesis.PlayerLedger;
 import pers.roinflam.kuvalich.nemesis.LichTraits;
@@ -247,11 +248,11 @@ public final class MercyCoreTests {
                         List<ItemStack> owned = new ArrayList<>(p.inventory.mainInventory);
                         owned.addAll(PlayerLedger.getInbox(p));
                         for (ItemStack s : owned) {
-                            if (KuvaLichItems.KUVA_WEAPONS.contains(s.getItem())) {
+                            if (KuvaArmory.index(s) >= 0) {
                                 got = s;
                             }
                         }
-                        h.assertTrue(!got.isEmpty() && got.getItem() == KuvaLichItems.KUVA_WEAPONS.get(weaponIndex),
+                        h.assertTrue(!got.isEmpty() && KuvaArmory.index(got) == weaponIndex,
                                 "成功：应当拿到它手里那把武器：" + owned);
                         h.assertTrue(KuvaWeaponUtil.getNumber(got) == weaponLevel
                                         && weaponType.equals(KuvaWeaponUtil.getType(got)),
@@ -1239,9 +1240,9 @@ public final class MercyCoreTests {
         attributes.put("killStackBaseDamage", 1.0D);
         try {
             Method m = WeaponCombatHandler.class.getDeclaredMethod("applyExecuteEffects",
-                    EntityLivingBase.class, EntityLivingBase.class, HashMap.class, boolean.class, float.class);
+                    EntityLivingBase.class, EntityLivingBase.class, HashMap.class, boolean.class, float.class, DamageSource.class);
             m.setAccessible(true);
-            m.invoke(null, p, target, attributes, true, 0.0F);
+            m.invoke(null, p, target, attributes, true, 0.0F, DamageSource.causePlayerDamage(p));
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("调不到处决词条的结算", e);
         }

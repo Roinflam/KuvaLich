@@ -8,31 +8,31 @@ block.kuvalich.requiem_recast=Перековка Реквиема
 block.kuvalich.requiem_warframe_table=Арсенал варфреймов Реквиема
 block.kuvalich.requiem_weapon_table=Арсенал оружия Реквиема
 config.kuvalich.attackDamageArcaTitron=Arca Titron: Ущерб от атаки
-config.kuvalich.attackDamageArcaTitron.tooltip=Ущерб от атаки на базу Arca Titron\n§738.0§r = 38 повреждений (по умолчанию)
+config.kuvalich.attackDamageArcaTitron.tooltip=Ущерб от атаки на базу Arca Titron\n§776.0§r = 76 повреждений (по умолчанию)
 config.kuvalich.attackDamageCaustacyst=Caustacyst - Повреждение от атаки
-config.kuvalich.attackDamageCaustacyst.tooltip=Ущерб от нападения на базу для Caustacyst\n§728.0§r = 28 повреждений (по умолчанию)
+config.kuvalich.attackDamageCaustacyst.tooltip=Ущерб от нападения на базу для Caustacyst\n§756.0§r = 56 повреждений (по умолчанию)
 config.kuvalich.attackDamageDestrezaPrime=Destreza Prime - Ущерб от атаки
-config.kuvalich.attackDamageDestrezaPrime.tooltip=Ущерб от атаки на базу Destreza Prime\n§724.0§r = 24 повреждения (по умолчанию)
+config.kuvalich.attackDamageDestrezaPrime.tooltip=Ущерб от атаки на базу Destreza Prime\n§748.0§r = 48 повреждений (по умолчанию)
 config.kuvalich.attackDamageGramPrime=Gram Prime - Повреждение от атаки
-config.kuvalich.attackDamageGramPrime.tooltip=Ущерб от атаки на базу для Gram Prime\n§746.0§r = 46 повреждений (по умолчанию)
+config.kuvalich.attackDamageGramPrime.tooltip=Ущерб от атаки на базу для Gram Prime\n§792.0§r = 92 повреждения (по умолчанию)
 config.kuvalich.attackDamageGuandaoPrime=Guandao Prime: Ущерб от атаки
-config.kuvalich.attackDamageGuandaoPrime.tooltip=Ущерб от нападения на базу в Гуандао Прайм\n§716.0§r = 16 повреждений (по умолчанию)
+config.kuvalich.attackDamageGuandaoPrime.tooltip=Ущерб от нападения на базу в Гуандао Прайм\n§732.0§r = 32 повреждения (по умолчанию)
 config.kuvalich.attackDamageKuvaShildeg=Kuva Шилдег - Ущерб от атаки
-config.kuvalich.attackDamageKuvaShildeg.tooltip=Ущерб от атаки на базу Кува Шилдег\n§744.0§r = 44 повреждения (по умолчанию)
+config.kuvalich.attackDamageKuvaShildeg.tooltip=Ущерб от атаки на базу Кува Шилдег\n§788.0§r = 88 повреждений (по умолчанию)
 config.kuvalich.attackDamageMachete=Мачете - Ущерб от атаки
-config.kuvalich.attackDamageMachete.tooltip=Ущерб от нападения на базу в Мачете\n§732.0§r = 32 повреждения (по умолчанию)
+config.kuvalich.attackDamageMachete.tooltip=Ущерб от нападения на базу в Мачете\n§764.0§r = 64 повреждения (по умолчанию)
 config.kuvalich.attackDamageParacesis=Парацез - повреждение атаки
-config.kuvalich.attackDamageParacesis.tooltip=Ущерб от атаки на базу для парацеза\n§734.0§r = 34 повреждения (по умолчанию)
+config.kuvalich.attackDamageParacesis.tooltip=Ущерб от атаки на базу для парацеза\n§768.0§r = 68 повреждений (по умолчанию)
 config.kuvalich.attackDamagePennant=Пеннат - Ущерб от атаки
-config.kuvalich.attackDamagePennant.tooltip=Ущерб от нападения на базу для Пеннана\n§728.0§r = 28 повреждений (по умолчанию)
+config.kuvalich.attackDamagePennant.tooltip=Ущерб от нападения на базу для Пеннана\n§756.0§r = 56 повреждений (по умолчанию)
 config.kuvalich.attackDamagePrismaVeritux=Prisma Veritux - Ущерб от атак
-config.kuvalich.attackDamagePrismaVeritux.tooltip=Ущерб от атаки Prisma Veritux\n§7100.0§r = 100 повреждений (по умолчанию)
+config.kuvalich.attackDamagePrismaVeritux.tooltip=Ущерб от атаки Prisma Veritux\n§7200.0§r = 200 повреждений (по умолчанию)
 config.kuvalich.attackDamageReaperPrime=Reaper Prime - Ущерб от атаки
-config.kuvalich.attackDamageReaperPrime.tooltip=Ущерб от атаки на базу для Reaper Prime\n§718.0§r = 18 повреждений (по умолчанию)
+config.kuvalich.attackDamageReaperPrime.tooltip=Ущерб от атаки на базу для Reaper Prime\n§736.0§r = 36 повреждений (по умолчанию)
 config.kuvalich.attackDamageSanctiMagistar=Sancti Magistar - Ущерб от атаки
-config.kuvalich.attackDamageSanctiMagistar.tooltip=Повреждение базы для Sancti Magistar\n§736.0§r = 36 повреждений (по умолчанию)
+config.kuvalich.attackDamageSanctiMagistar.tooltip=Повреждение базы для Sancti Magistar\n§772.0§r = 72 повреждения (по умолчанию)
 config.kuvalich.attackDamageVitrica=Vitrica - Attack Damage (Ущерб от атаки)
-config.kuvalich.attackDamageVitrica.tooltip=Ущерб от нападения на базу для Vitrica\n§750.0§r = 50 повреждений (по умолчанию)
+config.kuvalich.attackDamageVitrica.tooltip=Ущерб от нападения на базу для Vitrica\n§7100.0§r = 100 повреждений (по умолчанию)
 config.kuvalich.attackSpeedArcaTitron=Arca Titron - Скорость атаки
 config.kuvalich.attackSpeedArcaTitron.tooltip=Скорость атаки Arca Titron\n§70.75§r = 0,75x скорость (по умолчанию)
 config.kuvalich.attackSpeedCaustacyst=Caustacyst - Скорость атаки
@@ -1857,6 +1857,8 @@ kuvalich.attr.short.killStackAttackSpeed=Скорость атаки
 kuvalich.attr.short.killStackBurstingRadius=Радиус взрыва
 kuvalich.attr.short.killStackFiringRate=Скорострельность
 config.kuvalich.category.panel=Панель подсказок
+config.kuvalich.category.hover_card=Карточка мода при наведении
+config.kuvalich.category.effects=Эффекты и звуки
 config.kuvalich.panel.density=Плотность панели
 config.kuvalich.panel.density.tooltip=КОМПАКТ: сгруппированы, упакованы в общие строки, нерелевантные группы опущены\nКлассика: один атрибут на линию, тот же, что и старая компоновка
 config.kuvalich.panel.maxLines=Максимальное количество строк
@@ -2016,6 +2018,7 @@ subtitles.kuvalich.combat.crit.red=Критический удар
 subtitles.kuvalich.combat.execute=Выполнение
 subtitles.kuvalich.element.proc=Процесс элемента
 subtitles.kuvalich.entity.kuva.step=Тяжелые шаги
+subtitles.kuvalich.entity.kuva.step.light=Лёгкие шаги
 subtitles.kuvalich.entity.kuva.swing=Удар Лича Кувы
 subtitles.kuvalich.entity.lich.alert=Лич Кувы приближается
 subtitles.kuvalich.entity.lich.ambient=Лич Кувы дышит
@@ -2043,6 +2046,7 @@ subtitles.kuvalich.mercy.downed.larvling=Личлинг повержен
 subtitles.kuvalich.mercy.draw=Паразон захватывает
 subtitles.kuvalich.mercy.expire=Лич Кувы исчезает
 subtitles.kuvalich.mercy.stab=Удары Паразона
+subtitles.kuvalich.mercy.extract=Извлечение Паразона
 subtitles.kuvalich.requiem.glyph.lock=Закреплены иконы Реквиема
 subtitles.kuvalich.requiem.glyph.reject=Разрушены иконы Реквиема
 subtitles.kuvalich.requiem.return=Возвращены захваченные предметы
@@ -2055,7 +2059,13 @@ subtitles.kuvalich.ui.decrypt.complete=Расшифровка завершена
 subtitles.kuvalich.ui.decrypt.reveal=Раскрыта подсказка
 subtitles.kuvalich.warframe.last_stand=Последняя защита
 subtitles.kuvalich.warframe.shield.break=Щиты сняты
-subtitles.kuvalich.weapon.dash=Удар с прыжком
+subtitles.kuvalich.weapon.dash=Тяжёлый удар
+subtitles.kuvalich.weapon.swing=Свист оружия
+subtitles.kuvalich.weapon.saw=Скрежет пилы
+subtitles.kuvalich.weapon.strike.slam=Удар молотом
+subtitles.kuvalich.weapon.strike.sweep=Взмах древковым оружием
+subtitles.kuvalich.weapon.strike.edge=Удар тяжёлым клинком
+subtitles.kuvalich.weapon.strike.fine=Удар клинком
 kuvalich.guide.comm.lotus=Lotus
 kuvalich.guide.comm.ordis=Ordis
 kuvalich.guide.comm.label=Сообщение
@@ -2434,6 +2444,54 @@ kuvalich.hover_card.type.veiled=Скрытый
 kuvalich.hover_card.veiled_hint.1=Держитесь за главную руку и
 kuvalich.hover_card.veiled_hint.2=Правый клик, чтобы раскрыть его.
 kuvalich.hover_card.veiled_hint.short=Правый клик в главной руке, чтобы раскрыть
+config.kuvalich.splashMaxTargets=Ограничение цели для броска
+config.kuvalich.splashMaxTargets.tooltip=Максимальное количество толпы одного нападающего может ударить по клещам; толпы, ближайшие к пораженной цели, выбираются первыми.\nТолпы в больном охлаждении, что всплеск не может повредить в любом случае пропущены и не подсчитаны. 0 означает отсутствие предела\n§7По умолчанию 16, диапазон 0~1024
+config.kuvalich.firstStrikeMaxMultiplier=Умножитель повреждений Max Damage Multiplier
+config.kuvalich.firstStrikeMaxMultiplier.tooltip=Максимальный умножитель ущерба от очарования Первого удара по целям при полном здоровье. Уровень 1 × 2, +0,5 на уровень\nУровни выше завораживающей таблицы максимальны, продолжайте поднимать множитель. 0 означает отсутствие предела\n§7По умолчанию 0, диапазон 0~1000
+kuvalich.gun.kuva_zarr.name=Зарр Кува
+kuvalich.gun.kuva_nukor.name=Нукор Кува
+kuvalich.arsenal.mode.cannon=Режим пушки
+kuvalich.arsenal.mode.barrage=Режим залпа
+kuvalich.arsenal.mode.beam=Непрерывный луч
+kuvalich.arsenal.cannon=Попадание %s  ·  Взрыв %s
+kuvalich.arsenal.barrage=Урон %s  ×  %s дробин
+kuvalich.arsenal.beam=Урон луча %s → %s
+kuvalich.arsenal.radius=Радиус %s бл. · %s × %s урона, радиус %s бл.
+kuvalich.arsenal.multi=Мультивыстрел %s
+kuvalich.arsenal.reach=Разлёт до %s бл.
+kuvalich.arsenal.chain=Целей %s · %s бл. · %s%%
+kuvalich.arsenal.blast=Радиус взрыва %s бл.
+kuvalich.arsenal.mode.semi=Полуавтомат
+kuvalich.arsenal.mode.auto=Автомат
+kuvalich.arsenal.mode.burst=Очередь
+kuvalich.arsenal.mode.volley=Одновременный залп
+kuvalich.arsenal.mode.scatter=Рассеивание
+kuvalich.arsenal.mode.focus=Фокус
+subtitles.kuvalich.ui.decrypt.progress=Шёпот Реквиема становится яснее
+kuvalich.gun.kuva_bramma.name=Брамма Кува
+kuvalich.gun.kuva_chakkhurr.name=Чаккхарр Кува
+kuvalich.gun.kuva_drakgoon.name=Дракгун Кува
+kuvalich.gun.kuva_hek.name=Хек Кува
+kuvalich.gun.kuva_hind.name=Хинд Кува
+kuvalich.gun.kuva_karak.name=Карак Кува
+kuvalich.gun.kuva_kohm.name=Ком Кува
+kuvalich.gun.kuva_ogris.name=Огрис Кува
+kuvalich.gun.kuva_quartakk.name=Квартакк Кува
+kuvalich.gun.kuva_sobek.name=Собек Кува
+kuvalich.gun.kuva_tonkor.name=Тонкор Кува
+kuvalich.gun.kuva_brakk.name=Бракк Кува
+kuvalich.gun.kuva_kraken.name=Кракен Кува
+kuvalich.gun.kuva_seer.name=Провидец Кува
+kuvalich.gun.kuva_twin_stubbas.name=Парные Стаббы Кува
+kuvalich.gun.kuva_ayanga.name=Аянга Кува
+kuvalich.gun.kuva_grattler.name=Грэттлер Кува
+item.kuvalich.kuva_ghoulsaw=Гулесоу Кува
+config.kuvalich.attackDamageKuvaGhoulsaw=Гулесоу Кува - Ущерб от атаки
+config.kuvalich.attackDamageKuvaGhoulsaw.tooltip=Ущерб от нападения на базу в Гулесоу Кува\n§776.0§r = 76 повреждений (по умолчанию)
+config.kuvalich.attackSpeedKuvaGhoulsaw=Гулесоу Кува - Скорость атаки
+config.kuvalich.attackSpeedKuvaGhoulsaw.tooltip=Скорость атаки для Гулесоу Кува\n§71.2§r = скорость 1.2x (по умолчанию)
+config.kuvalich.movementSpeedKuvaGhoulsaw=Гулесоу Кува - Скорость движения
+config.kuvalich.movementSpeedKuvaGhoulsaw.tooltip=Модификатор скорости движения для Гулесоу Кува\n§70.015§r = +1.5%% скорость движения (по умолчанию)
 kuvaweapon.item_module.chaotic_hindrance=§6Хаотическое препятствие
 kuvaweapon.item_module.critical_rebuild=§6Критическая реконструкция
 kuvaweapon.item_module.destruction_attrition=§6Уничтожение
@@ -2450,8 +2508,6 @@ kuvaweapon.warframe_module.kovas_elegance=§6Элегантность Кува
 kuvaweapon.warframe_module.parasitic_armor=§9Параситическая броня
 config.kuvalich.panel.placeholderRows=Строки для панели Placeholder
 config.kuvalich.panel.placeholderRows.tooltip=Включите это, если другой мод, который берет на себя наконечники инструментов, не позволяет панели оружия показывать. Панель может оставить немного пустого пространства под ней, а цветной текст наконечника инструментов возвращается к 16 стандартным цветам.
-config.kuvalich.category.effects=Эффекты и звуки
-config.kuvalich.category.hover_card=Карточка мода при наведении
 kuvalich.biome.minecraft.ocean=Океан
 kuvalich.biome.minecraft.plains=Равнины
 kuvalich.biome.minecraft.desert=Пустыня

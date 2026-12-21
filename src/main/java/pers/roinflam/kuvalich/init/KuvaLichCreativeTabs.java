@@ -71,6 +71,7 @@ public class KuvaLichCreativeTabs {
                         int maxLevel = ModConfig.KUVA_LICH.baseMaximumLevel.get();
 
                         output.accept(KuvaWeaponUtil.getItem(KuvaLichItems.KUVA_SHILDEG.get(), minLevel, maxLevel));
+                        output.accept(KuvaWeaponUtil.getItem(KuvaLichItems.KUVA_GHOULSAW.get(), minLevel, maxLevel));
                         output.accept(KuvaWeaponUtil.getItem(KuvaLichItems.PENNANT.get(), minLevel, maxLevel));
                         output.accept(KuvaWeaponUtil.getItem(KuvaLichItems.GUANDAO_PRIME.get(), minLevel, maxLevel));
                         output.accept(KuvaWeaponUtil.getItem(KuvaLichItems.PARACESIS.get(), minLevel, maxLevel));

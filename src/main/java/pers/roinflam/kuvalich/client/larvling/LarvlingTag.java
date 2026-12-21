@@ -8,21 +8,23 @@ import net.minecraft.client.Minecraft;
 import pers.roinflam.kuvalich.mc112.gui.Font;
 import pers.roinflam.kuvalich.mc112.gui.GuiGraphics;
 import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.client.renderer.block.model.IBakedModel;
+import net.minecraft.client.resources.IResource;
 import net.minecraft.util.ResourceLocation;
 import pers.roinflam.kuvalich.mc112.math.Mth;
 import net.minecraft.entity.Entity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.mc112.render.Camera;
 import javax.annotation.Nullable;
+import java.io.IOException;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientPlayerNetworkEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
+import pers.roinflam.kuvalich.client.gui.WeaponIcons;
 import pers.roinflam.kuvalich.client.gui.requiem.GuiShapes;
 import pers.roinflam.kuvalich.client.gui.requiem.HoloShapes;
 import pers.roinflam.kuvalich.client.lich.ClientLichState;
@@ -30,8 +32,8 @@ import pers.roinflam.kuvalich.client.lich.LichRenderState;
 import pers.roinflam.kuvalich.client.mercy.MercyClient;
 import pers.roinflam.kuvalich.client.mercy.MercyPrompt;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
-import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.mercy.MercyState;
+import pers.roinflam.kuvalich.nemesis.KuvaArmory;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -118,7 +120,8 @@ public final class LarvlingTag {
     private static String[] weaponNames = new String[0];
     private static final Map<String, String> ELEMENT_NAMES = new HashMap<>();
     private static final Int2ObjectOpenHashMap<String> LEVEL_TEXT = new Int2ObjectOpenHashMap<>();
-    private static ItemStack[] stacks = new ItemStack[0];
+    private static ResourceLocation[] weaponIcons = new ResourceLocation[0];
+    private static IBakedModel modelsKey;
 
     private static final double[] AW = new double[3];
     private static final float[] SP = new float[3];
@@ -233,9 +236,9 @@ public final class LarvlingTag {
 
     private static void draw(GuiGraphics g, Minecraft mc, EntityPlayerSP player, KuvaLarvlingEntity l, Slot s, float pt,
                              long now) {
-        ItemStack stack = stackOf(l.getWeaponIndex());
+        int weapon = l.getWeaponIndex();
         int[] mask = GLYPHS.get(l.getWeaponType());
-        if (stack == null || mask == null) {
+        if (weapon < 0 || weapon >= weaponIcons.length || mask == null) {
             return;
         }
         Window win = Window.get();
@@ -281,11 +284,9 @@ public final class LarvlingTag {
         f.own = actor >= 0 && actor == player.getEntityId();
         f.show = s.show;
         f.now = now;
-        f.stack = stack;
-        f.sprite = mc.getRenderItem().getItemModelWithOverrides(stack, mc.world, null).getParticleTexture();
-        int tex = Math.max(1, f.sprite.getIconWidth());
-        f.icon = tex * Math.max(1, (16 * f.p) / tex);
-        f.name = weaponName(l.getWeaponIndex(), stack);
+        f.texture = weaponIcons[weapon];
+        f.icon = f.texture == null ? 0 : 16 * f.p;
+        f.name = weaponName(weapon);
         f.lv = levelText(l.getWeaponLevel());
         String type = l.getWeaponType();
         f.elName = elementName(type);
@@ -386,8 +387,8 @@ public final class LarvlingTag {
         boolean own;
         float show;
         long now;
-        ItemStack stack;
-        TextureAtlasSprite sprite;
+        @Nullable
+        ResourceLocation texture;
         int icon;
         String name;
         String lv;
@@ -440,8 +441,8 @@ public final class LarvlingTag {
         int lvW = f.w(f.lv);
         int elW = 7 * p + 2 * p + f.w(f.elName);
         int metaW = compact ? lvW + 3 * p + 7 * p : lvW + 4 * p + elW;
-        int rowsH = compact ? icon : Math.max(icon, 19 * p);
-        int colGap = 4 * p;
+        int rowsH = Math.max(icon, (compact ? 7 : 19) * p);
+        int colGap = icon == 0 ? 0 : 4 * p;
         int textColW = compact ? metaW : Math.max(f.w(f.name), metaW);
         int promptW = 0;
         int keyBoxW = 0;
@@ -556,14 +557,14 @@ public final class LarvlingTag {
             GuiShapes.end();
         }
 
-        // 武器贴图：贴图像素的整数倍
+        // 手持模型的粒子贴图可能是整张 UV 图集。这里仅画独立图标，尺寸不随资源包分辨率变化。
         int rowsTop = uy - 3 * p - rowsH;
         int iy = rowsTop + (rowsH - icon) / 2;
-        if (ta > 0.003F) {
+        if (f.texture != null && ta > 0.003F) {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             g.setColor(1.0F, 1.0F, 1.0F, ta);
-            g.blit(left, iy - lift, 0, icon, icon, f.sprite);
+            g.blit(f.texture, left, iy - lift, icon, icon, 0.0F, 0.0F, 16, 16, 16, 16);
             g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.disableBlend();
         }
@@ -664,25 +665,31 @@ public final class LarvlingTag {
 
     private static void refreshTexts(Minecraft mc) {
         String code = mc.gameSettings.language;
-        if (code.equals(lang)) {
+        IBakedModel missing = mc.getRenderItem().getItemModelMesher().getModelManager().getMissingModel();
+        if (code.equals(lang) && modelsKey == missing && weaponIcons.length == KuvaArmory.size()) {
             return;
         }
         lang = code;
         caption = I18n.format("kuvalich.larvling.overhead.caption");
         hasLichText = I18n.format("kuvalich.mercy.prompt.has_lich");
-        weaponNames = new String[0];
+        modelsKey = missing;
+        weaponNames = new String[KuvaArmory.size()];
+        weaponIcons = new ResourceLocation[weaponNames.length];
+        for (int i = 0; i < weaponIcons.length; i++) {
+            ResourceLocation icon = WeaponIcons.texture(KuvaArmory.id(i));
+            try (IResource res = mc.getResourceManager().getResource(icon)) {
+                weaponIcons[i] = icon;
+            } catch (IOException ignored) {
+            }
+        }
         ELEMENT_NAMES.clear();
         LEVEL_TEXT.clear();
     }
 
-    private static String weaponName(int index, ItemStack stack) {
-        int n = KuvaLichItems.KUVA_WEAPONS.size();
-        if (weaponNames.length != n) {
-            weaponNames = new String[n];
-        }
+    private static String weaponName(int index) {
         String s = weaponNames[index];
         if (s == null) {
-            s = stack.getDisplayName();
+            s = KuvaArmory.name(index).getString();
             weaponNames[index] = s;
         }
         return s;
@@ -699,24 +706,6 @@ public final class LarvlingTag {
 
     private static String elementName(String type) {
         return ELEMENT_NAMES.computeIfAbsent(type, t -> I18n.format("kuvaweapon.type." + t));
-    }
-
-    /** 武器下标对应的物品堆；下标无效返回 null */
-    @Nullable
-    private static ItemStack stackOf(int index) {
-        int n = KuvaLichItems.KUVA_WEAPONS.size();
-        if (index < 0 || index >= n) {
-            return null;
-        }
-        if (stacks.length != n) {
-            stacks = new ItemStack[n];
-        }
-        ItemStack s = stacks[index];
-        if (s == null) {
-            s = new ItemStack(KuvaLichItems.KUVA_WEAPONS.get(index));
-            stacks[index] = s;
-        }
-        return s;
     }
 
     private static void prune(long now) {

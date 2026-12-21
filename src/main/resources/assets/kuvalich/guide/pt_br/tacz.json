@@ -19,7 +19,7 @@
         },
         {
           "type": "p",
-          "text": "Consagre uma arma primeiro e modifique-a em segundo, a ordem nunca muda, com TACZ (Timeless e Classics Zero) instalada, suas armas podem levar <hl>armas mods</hl> para todo tipo de bônus."
+          "text": "As armas Kuva já têm atributos básicos e aceitam <hl>Mods de Arma</hl> diretamente. As outras armas do TaCZ exigem consagração."
         },
         {
           "type": "h",
@@ -162,6 +162,145 @@
           "style": "good",
           "title": "Mais forte sem consagração",
           "text": "Outra rota não precisa de consagração. <hl>Aprimoramento do Lich</hl> com um {item:kuvalich:lich_reliquary} para aumentar seus danos permanentemente; veja [[tacz/tacz_enhance]]."
+        }
+      ]
+    },
+    {
+      "id": "kuva_guns",
+      "title": "Armas de fogo Kuva",
+      "icon": "kuvalich:kuva",
+      "summary": "Derrote um Lich para obter uma arma Kuva elemental",
+      "if": "resource:kuvalich:gunpack_info.json",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Ao derrotar um Lich, a arma exibida pelo Larvling é concedida com o elemento e o nível do Lich. A bancada do TaCZ só produz munições primárias e secundárias."
+        },
+        {
+          "type": "p",
+          "text": "Ao abater com qualquer arma do TaCZ, Servos e Larvlings têm 25% de chance de soltar munição. Liches sempre soltam munição. Finalizações também contam se o alvo foi derrubado por um disparo."
+        },
+        {
+          "type": "p",
+          "text": "Cada pacote contém aleatoriamente 4 a 8 cartuchos primários ou 12 a 24 células secundárias."
+        },
+        {
+          "type": "p",
+          "text": "O pacote inclui 19 armas de longo alcance. Armas primárias e pesadas usam munição primária. As 5 secundárias usam munição secundária. O painel mostra os críticos, o status, o multidisparo e o raio de explosão do modo selecionado."
+        },
+        {
+          "type": "p",
+          "text": "18 armas aceitam acessórios selecionados do pacote padrão do TaCZ. O menu de modificação mostra os espaços disponíveis. A Zarr mantém 5 cargas e a Bramma não aceita acessórios. Aumentar a capacidade não fornece munição."
+        },
+        {
+          "type": "h",
+          "text": "Bramma Kuva"
+        },
+        {
+          "type": "p",
+          "text": "Segure o botão de disparo para tensionar o arco. O tempo base de 0,4 s diminui com bônus de cadência, que contam em dobro. Continue segurando para manter a carga completa e solte para disparar. Soltar antes da hora ou trocar de arma cancela a carga sem consumir munição. Mirar só altera a visão."
+        },
+        {
+          "type": "h",
+          "text": "Zarr Kuva"
+        },
+        {
+          "type": "p",
+          "text": "O canhão gera três explosões em sequência. Os bônus de alcance aumentam o raio de cada explosão e a dispersão. O modo de barragem dispara dez projéteis por padrão. O multidisparo vale nos dois modos."
+        },
+        {
+          "type": "h",
+          "text": "Nukor Kuva"
+        },
+        {
+          "type": "p",
+          "text": "O disparo contínuo eleva o dano de 30% para 100% em 0,6 s. O calor dura mais 0,8 s e se dissipa em 2 s. O feixe atinge até os dois inimigos visíveis mais próximos em um raio de 9 blocos do alvo. Cada ramificação causa 50% do dano."
+        },
+        {
+          "type": "h",
+          "text": "Munição primária"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Bramma Kuva",
+              "As flechas liberam três cargas. O alcance amplia as duas explosões e a dispersão."
+            ],
+            [
+              "Chakkhurr Kuva",
+              "Alta chance de crítico e explosão com 2,9 blocos de raio. Tiros diretos na cabeça causam dano extra."
+            ],
+            [
+              "Drakgoon Kuva",
+              "Dez projéteis que ricocheteiam uma vez no terreno. Dispersão ou tiro concentrado; os concentrados voam mais rápido, têm mais chance de crítico e perfuram."
+            ],
+            [
+              "Hek Kuva",
+              "Sete projéteis por disparo. No modo salva, os quatro canos disparam juntos e gastam quatro munições; com menos de quatro no carregador, dispara o que restar."
+            ],
+            [
+              "Hind Kuva",
+              "Rajada de cinco, disparo único ou fogo automático. O disparo único causa mais dano e gasta três balas."
+            ],
+            [
+              "Karak Kuva",
+              "Fogo automático com perfuração."
+            ],
+            [
+              "Kohm Kuva",
+              "O disparo contínuo aumenta a cadência a cada tiro, no máximo a partir do décimo segundo, e passa de um para doze projéteis. Mais projéteis gastam mais munição. Os projéteis atravessam um alvo. Se o disparo for interrompido, ambos recomeçam."
+            ],
+            [
+              "Ogris Kuva",
+              "Alta chance de status e explosão com 7,9 blocos de raio."
+            ],
+            [
+              "Quartakk Kuva",
+              "Modo automático ou salva simultânea de quatro tiros com maior chance de crítico e perfuração."
+            ],
+            [
+              "Sobek Kuva",
+              "Cinco projéteis por disparo no modo automático."
+            ],
+            [
+              "Tonkor Kuva",
+              "Uma granada com explosão de 7 blocos de raio."
+            ],
+            [
+              "Ayanga Kuva",
+              "Lançador pesado com 6 blocos de raio. Usa munição primária."
+            ],
+            [
+              "Grattler Kuva",
+              "Canhão automático pesado com 9 blocos de raio. Usa munição primária."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Munição secundária"
+        },
+        {
+          "type": "kv",
+          "rows": [
+            [
+              "Brakk Kuva",
+              "Dez projéteis perfurantes a curta distância."
+            ],
+            [
+              "Kraken Kuva",
+              "Rajada de três ou fogo automático rápido."
+            ],
+            [
+              "Seer Kuva",
+              "Zoom elevado e pequena explosão no impacto."
+            ],
+            [
+              "Twin Stubbas Kuva",
+              "As duas pistolas se alternam e compartilham 114 cargas."
+            ]
+          ]
         }
       ]
     },

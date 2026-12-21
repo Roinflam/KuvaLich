@@ -19,11 +19,12 @@ import pers.roinflam.kuvalich.utils.Reference;
  */
 public class KuvaMasterRenderer extends AbstractKuvaRenderer<KuvaMasterEntity> {
 
-    /** 发光遮罩：只点胸口晶体和两只眼睛（tools/fx/make_glowmask.py 生成） */
+    /** 发光遮罩与本体共用 UV，只点亮胸口晶体和两只眼睛。 */
     public static final ResourceLocation GLOW_MASK = KuvaIds.of(Reference.MOD_ID,
             "textures/entity/kuva_master_glowmask.png");
     /** 遮罩上有亮点的骨骼，其余骨骼发光层不画 */
-    private static final String[] GLOW_BONES = {"Body", "Head"};
+    private static final String[] GLOW_BONES = {"Body", "Head", "neck", "pauldronL", "pauldronR",
+            "skirtF", "skirtB", "tasset"};
 
     public KuvaMasterRenderer(RenderManager renderManager) {
         super(renderManager, new KuvaMasterModel());

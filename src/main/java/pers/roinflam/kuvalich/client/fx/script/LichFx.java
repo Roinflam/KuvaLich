@@ -545,7 +545,8 @@ public final class LichFx {
             KuvaGlow.mode(id, KuvaGlow.Mode.DISSOLVE);
             if (s.sound != null && d <= 48.0D) {
                 KuvaSoundPlayer.play(KuvaSoundPlayer.at(s.sound, SoundCategory.HOSTILE, chest(e), s.vol,
-                        KuvaSoundPlayer.jitter(1.0F, s.kind == Kind.THRALL ? 0.07F : 0.0F)).tier(s.tier));
+                        KuvaSoundPlayer.jitter(1.0F, s.kind == Kind.THRALL ? 0.045F : 0.0F))
+                        .variant(KuvaAnimFx.voiceVariant(e, s.sound)).tier(s.tier));
             }
             if (s.kind == Kind.DEPART && d <= 64.0D) {
                 departSound(chest(e), d);
@@ -821,7 +822,7 @@ public final class LichFx {
         SoundEvent alert = e instanceof KuvaLarvlingEntity ? KuvaLichSounds.ENTITY_LARVLING_ALERT.get()
                 : KuvaLichSounds.ENTITY_THRALL_ALERT.get();
         KuvaSoundPlayer.play(KuvaSoundPlayer.atFixed(alert, SoundCategory.HOSTILE, c, vol, 1.0F)
-                .tier(FxTier.A));
+                .variant(KuvaAnimFx.voiceVariant(e, alert)).tier(FxTier.A));
     }
 
     // ==================== 死亡第 20 tick 的小消散（替掉原版白烟） ====================

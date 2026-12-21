@@ -26,7 +26,7 @@ import pers.roinflam.kuvalich.mc112.geo.client.GeoRenderLayer;
  * 身上前后叠着的小块之间就不会冒出线来。深度测试照常，隔着墙看不见（不用原版的发光轮廓就是这个原因）。</p>
  *
  * <ul>
- *   <li>颜色 {@link FxPalette#THRALL_RIM}，透明度 1.6 s 一个周期在 0.45~0.6 之间轻轻呼吸；</li>
+ *   <li>颜色 {@link FxPalette#THRALL_RIM}，透明度 1.6 s 一个周期在 0.23~0.37 之间轻轻呼吸；</li>
  *   <li>挨到固定减伤时 {@link KuvaThrallRim#flash} 把透明度抬到 0.9；</li>
  *   <li>只在 24 格内画；关掉「加法发光」时透明度再乘 {@link KuvaRenderTypes#rimAlphaScale()}，退成淡淡一圈；</li>
  *   <li>跟着本体透明度一起淡；倒地时照留；选项 {@code thrall_outline} 关掉就不画。</li>
@@ -35,7 +35,7 @@ import pers.roinflam.kuvalich.mc112.geo.client.GeoRenderLayer;
 public class KuvaThrallRimLayer extends GeoRenderLayer<KuvaSlaveEntity> {
 
     /** 每个立方体往外撑多少格 */
-    public static final float HULL = 0.03F;
+    public static final float HULL = 0.015F;
     /**
      * 壳沿视线往后推多少格：前面的小块那圈壳会压在后面的本体上画出线来，推远以后被本体挡住；
      * 奴仆前后最厚（连背包）约半格，推这么多身上就不再有线，只剩外轮廓
@@ -44,8 +44,8 @@ public class KuvaThrallRimLayer extends GeoRenderLayer<KuvaSlaveEntity> {
     /** 多远以内画 */
     public static final double MAX_DIST = 24.0D;
     private static final float BREATH_MS = 1600.0F;
-    private static final float ALPHA_MID = 0.525F;
-    private static final float ALPHA_SWING = 0.075F;
+    private static final float ALPHA_MID = 0.30F;
+    private static final float ALPHA_SWING = 0.07F;
 
     private final AbstractKuvaRenderer<KuvaSlaveEntity> kuvaRenderer;
 

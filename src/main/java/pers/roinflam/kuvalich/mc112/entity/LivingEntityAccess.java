@@ -7,16 +7,22 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
-// 1.20.1 用访问器读写的三个 LivingEntity 私有成员：noJumpDelay、useItemRemaining、updatingUsingItem()
+// 1.20.1 用访问器读写的 LivingEntity 私有成员：noJumpDelay、useItemRemaining、lastHurt、updatingUsingItem()
 public final class LivingEntityAccess {
 
     private static final Field JUMP_TICKS = Reflect.field(EntityLivingBase.class, "jumpTicks", "field_70773_bE");
     private static final Field USE_COUNT =
             Reflect.field(EntityLivingBase.class, "activeItemStackUseCount", "field_184628_bn");
+    private static final Field LAST_DAMAGE = Reflect.field(EntityLivingBase.class, "lastDamage", "field_110153_bc");
     private static final Method UPDATE_ACTIVE_HAND =
             Reflect.method(EntityLivingBase.class, "updateActiveHand", "func_184608_ct");
 
     private LivingEntityAccess() {
+    }
+
+    public static float getLastHurt(EntityLivingBase entity) {
+        Float v = Reflect.get(LAST_DAMAGE, entity);
+        return v == null ? 0 : v;
     }
 
     public static void setNoJumpDelay(EntityLivingBase entity, int ticks) {

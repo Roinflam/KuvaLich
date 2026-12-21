@@ -178,14 +178,15 @@ def build_models(plan):
     tex_refs = set()
     for sub in ('item', 'block', 'mercy'):
         d = os.path.join(root, sub)
-        for f in sorted(os.listdir(d)):
+        # 3.0 起 item 下有子目录（kuva_gui/ 界面图标）
+        for f in walk_files(d):
             if not f.endswith('.json'):
                 fail('models 里有非 json：%s/%s' % (sub, f))
             data = norm(f, read_bytes(os.path.join(d, f)))
             models['%s/%s' % (sub, f[:-5])] = (data, load_json(data, sub + '/' + f))
     n_changed = 0
     for key, (data, model) in models.items():
-        sub, name = key.split('/')
+        sub, name = key.split('/', 1)
         where = 'models/' + key
         if sub == 'mercy':
             plan.put('models/%s.json' % key, data, identical=True)

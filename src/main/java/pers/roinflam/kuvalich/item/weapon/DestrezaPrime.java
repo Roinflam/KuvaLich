@@ -10,13 +10,11 @@ import pers.roinflam.kuvalich.bus.event.AttackEntityEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
+import net.minecraft.util.math.Vec3d;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.utils.AttributesUtil;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.RandomUtil;
-import pers.roinflam.kuvalich.utils.AttributesUtil;
-import pers.roinflam.kuvalich.utils.LivingEntityUtil;
-import pers.roinflam.kuvalich.utils.PlayerUtil;
-import pers.roinflam.kuvalich.utils.WeaponEventUtil;
 
 import javax.annotation.Nonnull;
 import pers.roinflam.kuvalich.mc112.attr.Operation;
@@ -25,10 +23,12 @@ import pers.roinflam.kuvalich.mc112.attr.Operation;
  * 德斯特拉Prime
  * Destreza Prime
  */
-@EventBusSubscriber
-public class DestrezaPrime extends AbstractKuvaWeapon {
+public class DestrezaPrime extends ChargedKuvaWeapon {
+    /** 右键直刺要按住的刻数，第一人称的预备动作按同一个数排。 */
+    public static final int WINDUP = 10;
 
     public DestrezaPrime() {
+        super(WINDUP, 32);
     }
 
     @Override
@@ -37,25 +37,21 @@ public class DestrezaPrime extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.32, 3.0, 0.20);
     }
 
-    @SubscribeEvent(order = 3)
-    public static void onAttackEntity(AttackEntityEvent event) {
-        if (event.getEntity().world.isRemote) return;
-        if (!(event.getTarget() instanceof EntityLivingBase)) return;
+    static boolean strike(MeleeHit hit) {
+        Vec3d facing = Vec3d.fromPitchYaw(0, hit.target().rotationYaw);
+        Vec3d from = hit.player().getPositionVector().subtract(hit.target().getPositionVector());
+        boolean behind = from.dotProduct(facing) < 0;
+        hit.bonus(behind ? 0.75F : 0.25F);
+        return behind;
+    }
 
-        EntityLivingBase hurter = (EntityLivingBase) event.getTarget();
-        EntityPlayer attacker = event.getEntity();
-
-        ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, DestrezaPrime.class, 0.66);
-
-        if (weapon != null) {
-            float cooldownProgress = attacker.getCooledAttackStrength(0.5F);
-            float mainDamage = PlayerUtil.getAttackDamage(attacker, hurter);
-            float extraDamage = mainDamage * 0.333f * cooldownProgress;
-
-            if (hurter.attackEntityFrom(DamageSource.causePlayerDamage(attacker), extraDamage)) {
-                hurter.hurtResistantTime = hurter.maxHurtResistantTime / 2;
-            }
+    @Override
+    int heavy(EntityPlayer player, float power) {
+        int hits = 0;
+        for (EntityLivingBase target : MeleeHit.ahead(player, null, 5, .72, 3)) {
+            if (connect(player, target, power * (hits == 0 ? 2.2F : 1.35F))) hits++;
         }
+        return hits;
     }
 
     @Override

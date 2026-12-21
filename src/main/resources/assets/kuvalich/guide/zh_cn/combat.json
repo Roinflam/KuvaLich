@@ -138,7 +138,11 @@
               "text": "其它魔法模组的法术伤害也认作魔法。"
             },
             "击杀叠层的基础伤害加成会并入近战和远程加成。",
-            "溅射不触发元素，也不叠武器击杀叠层。"
+            "溅射不触发元素，也不叠武器击杀叠层。",
+            {
+              "if": "cfg:kuva_lich.splashMaxTargets>0",
+              "text": "同一时刻你的溅射最多波及 {cfg:kuva_lich.splashMaxTargets} 个生物，离被命中目标近的优先。"
+            }
           ]
         },
         {
@@ -218,7 +222,8 @@
         "module/weapon/WeaponCombatHandler.java:696-712 + 364-413 — 溅射半径来自合并后的 attributes（武器 + 额外槽位 + 叠层），所以写「带有爆炸半径」而不是「武器有」",
         "base/entity/AbstractKuva.java:106-134 — 赤毒实体受伤时的 applyResistance 在 NORMAL 优先级执行（先于 processDamage）",
         "entity/KuvaMasterEntity.java:532,541 + mercy/KuvaStateServer.java:89-134 + client/mercy/KuvaStateFx.java:274-323,365-393 — 只有玄骸发：适应性抗性每次挨打发 ADAPT，命中点、朝攻击者那一面画六边形护壁，亮 1 + 层数格、边线 α 随层数升高（「格子越多、越实」）；连击递减（按玄骸身上 2 秒内所有人的命中算）+ 软上限合起来削掉 ≥10% 时发 GUARD，命中处画一道亮白横向偏转光（KUVA_PALE，α 0.55，宽 0.7 / 1.1 格），外加 4 / 7 粒火星朝攻击者那面弹回（特效强度「最少」时不画火星）",
-        "client/mercy/KuvaStateFx.java:228-236,395-414 + base/entity/AbstractKuva.java:330-344 — 另一种横向闪：箭以外的弹射物、魔法打在玄骸或奴仆身上（classifyDamage 为 PROJECTILE / MAGIC）时，只给打它的人看一道灰色小闪（ASH，α 0.35，宽 0.4 格，70 ms，没有火星），所以正文写偏转光时带上「亮光、火星」和它区分"
+        "client/mercy/KuvaStateFx.java:228-236,395-414 + base/entity/AbstractKuva.java:330-344 — 另一种横向闪：箭以外的弹射物、魔法打在玄骸或奴仆身上（classifyDamage 为 PROJECTILE / MAGIC）时，只给打它的人看一道灰色小闪（ASH，α 0.35，宽 0.4 格，70 ms，没有火星），所以正文写偏转光时带上「亮光、火星」和它区分",
+        "module/weapon/WeaponCombatHandler.java applySplashDamage / splashBudgetLeft — 同一攻击者同一刻（服务端 tick）的所有溅射共用 splashMaxTargets 个名额，超出按与主目标距离取最近的；已死或受击无敌中伤害不超过上次的目标原版 hurt 本就打不进，直接跳过、不占名额"
       ]
     },
     {

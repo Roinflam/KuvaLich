@@ -32,7 +32,6 @@ import pers.roinflam.kuvalich.entity.KuvaSlaveEntity;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
 import pers.roinflam.kuvalich.fx.ServerFxQueue;
-import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.network.packet.LichStatePacket;
 import pers.roinflam.kuvalich.utils.KuvaPalette;
@@ -718,9 +717,8 @@ public final class LichDirector {
             // 躲不开重名时就用最后一个名字：名字只是显示，种子才是这一只的身份
             name = LichNames.generate(nameSeed);
         }
-        int weaponCount = KuvaLichItems.KUVA_WEAPONS.size();
-        if (weapon < 0 || weapon >= weaponCount) {
-            weapon = LichProfile.weaponIndex(seed, weaponCount);
+        if (weapon < 0 || weapon >= KuvaArmory.size()) {
+            weapon = KuvaArmory.pick(seed);
         }
         // 等级和元素一出生就定死，打赢时掉的就是这一把；不经幼体诞生的（管理命令、老存档补生）按种子在自己的范围里取
         if (weaponLevel <= 0) {

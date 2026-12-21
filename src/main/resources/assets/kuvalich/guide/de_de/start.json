@@ -326,12 +326,12 @@
           "rows": [
             [
               "Kuva-Waffen",
-              "Einzigartige Waffen, insgesamt 13 Arten, die auf eine erfolgreiche Entschlüsselung fallen. Jede hat ein eingebautes Element und nimmt sofort Mods",
+              "Alle verfügbaren Waffen sind gleich wahrscheinlich. Der Larvling zeigt Waffe, Stufe und Element an.",
               "[[weapons/kuva_weapons|Mehr]]"
             ],
             [
               "Waffenebene",
-              "Die Stärke einer Kuva-Waffe; sie setzt Angriff, Angriffsgeschwindigkeit und Passive ein",
+              "Die Waffenstufe unter dem Namen bestimmt Angriffsschaden und Angriffsgeschwindigkeit.",
               "[[weapons/weapon_level|Mehr]]"
             ],
             [
@@ -1129,7 +1129,7 @@
           "rows": [
             [
               "Kuva-Waffe",
-              "1, die sehr Waffe, die der Lich trug (eine von 13), auf der Ebene und dem Element, das der Larvling enthüllte"
+              "Alle verfügbaren Waffen sind gleich wahrscheinlich. Der Larvling zeigt Waffe, Stufe und Element an."
             ],
             [
               "{item:kuvalich:lich_reliquary}",
@@ -1206,7 +1206,7 @@
           "rows": [
             [
               "Waffenebene",
-              "Die Zahl am Ende der Zeile unter dem Artikelnamen; sie setzt Angriff, Angriffsgeschwindigkeit und passive Stärke ein"
+              "Die Waffenstufe unter dem Namen bestimmt Angriffsschaden und Angriffsgeschwindigkeit."
             ],
             [
               "Einbauelement",

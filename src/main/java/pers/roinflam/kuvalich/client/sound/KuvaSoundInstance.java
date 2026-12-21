@@ -52,7 +52,7 @@ public class KuvaSoundInstance extends MovingSound {
     private int fadeTicks;
     /** 淡入用多少个 tick；0 = 不淡入 */
     private int fadeInTicks;
-    /** 指定嘟囔文件的下标（从 1 起）；0 = 照 sounds.json 抽 */
+    /** 声音变体从 1 起，0 表示按 sounds.json 抽取。 */
     private int variantIndex;
     private int hitstopGroup = -1;
 
@@ -190,7 +190,7 @@ public class KuvaSoundInstance extends MovingSound {
     }
 
     /**
-     * 指定播 {@code ui/comm/lich/mutter/} 下的第 {@code index} 个文件（1~12）。
+     * 指定当前事件目录下的第 {@code index} 个声音文件。
      * 声音管理器里同一个事件的几个文件挂在一张私有的权重表里，取不到某一个，
      * 所以这里在解析完事件之后直接换成指定文件。{@code index} 不大于 0 时照常按 sounds.json 抽
      */
@@ -202,9 +202,14 @@ public class KuvaSoundInstance extends MovingSound {
     @Override
     public SoundEventAccessor createAccessor(SoundHandler manager) {
         SoundEventAccessor events = super.createAccessor(manager);
-        if (events != null && variantIndex > 0) {
-            this.sound = new Sound("kuvalich:ui/comm/lich/mutter/" + variantIndex, 1.0F, 1.0F, 1,
-                    Sound.Type.FILE, false);
+        if (events != null && variantIndex > 0 && sound != SoundHandler.MISSING_SOUND) {
+            String dir = positionedSoundLocation.getResourceDomain() + ":"
+                    + positionedSoundLocation.getResourcePath().replace('.', '/') + "/";
+            // 尊重资源包重定向，同时保留原事件的音量和流式设置。
+            if (sound.getSoundLocation().toString().startsWith(dir)) {
+                this.sound = new Sound(dir + variantIndex, sound.getVolume(), sound.getPitch(), sound.getWeight(),
+                        Sound.Type.FILE, sound.isStreaming());
+            }
         }
         // 声音管理器解析完事件紧接着读一次音量算衰减距离，再读一次才是真正的音量
         reportRange = events != null;

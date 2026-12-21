@@ -51,6 +51,7 @@ import pers.roinflam.kuvalich.network.packet.KuvaCommPacket;
 import pers.roinflam.kuvalich.network.packet.KuvaFxPacket;
 import pers.roinflam.kuvalich.network.packet.LichArchivePacket;
 import pers.roinflam.kuvalich.network.packet.LichArchiveRequestPacket;
+import pers.roinflam.kuvalich.network.packet.MeleeSlamPacket;
 import pers.roinflam.kuvalich.network.packet.LichStatePacket;
 import pers.roinflam.kuvalich.network.packet.MercyChoiceOpenPacket;
 import pers.roinflam.kuvalich.network.packet.MercyChoicePacket;
@@ -124,6 +125,7 @@ public final class PacketGoldenTests {
             new Entry(MAIN, 20, AllyCommandPacket.class, S),
             new Entry(MAIN, 21, EphemeraStatePacket.class, C),
             new Entry(MAIN, 22, EphemeraTunePacket.class, S),
+            new Entry(MAIN, 23, MeleeSlamPacket.class, S),
             new Entry(ELEMENT, 0, ElementDebuffPacket.class, C)
     );
 
@@ -363,6 +365,9 @@ public final class PacketGoldenTests {
                 new EphemeraTunePacket(3, EphemeraTunePacket.SET, 0xFF4400, 0x00AAFF, EphemeraItem.GRADIENT_RADIAL,
                         1.25F, 0.5F),
                 EphemeraTunePacket.reset(3)));
+
+        sample(r, MeleeSlamPacket.class, MeleeSlamPacket::decode, Compat.listOf(
+                new MeleeSlamPacket(1), new MeleeSlamPacket(13), new MeleeSlamPacket(255)));
 
         sample(r, ElementDebuffPacket.class, ElementDebuffPacket::decode, Compat.listOf(
                 new ElementDebuffPacket(1234, "heat", 100, 1),

@@ -326,12 +326,12 @@
           "rows": [
             [
               "Kuva weapons",
-              "Unique weapons, 13 kinds in all, that drop on a successful decryption. Each has a built-in element and takes mods right away",
+              "Each available weapon is equally likely. The Larvling reveals the reward, level and element before the Lich is born.",
               "[[weapons/kuva_weapons|More]]"
             ],
             [
               "Weapon level",
-              "A Kuva weapon's strength; it sets attack, attack speed and passives",
+              "A Kuva weapon’s level affects its damage and attack speed",
               "[[weapons/weapon_level|More]]"
             ],
             [
@@ -1129,7 +1129,7 @@
           "rows": [
             [
               "Kuva weapon",
-              "1, the very weapon the Lich carried (one of 13), at the level and element the Larvling revealed"
+              "Each available weapon is equally likely. The Larvling reveals the reward, level and element before the Lich is born."
             ],
             [
               "{item:kuvalich:lich_reliquary}",
@@ -1206,7 +1206,7 @@
           "rows": [
             [
               "Weapon level",
-              "The number at the end of the line under the item name; it sets attack, attack speed and passive strength"
+              "The number at the end of the line below the item name affects damage and attack speed"
             ],
             [
               "Built-in element",

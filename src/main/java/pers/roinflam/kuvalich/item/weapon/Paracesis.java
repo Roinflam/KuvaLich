@@ -1,23 +1,24 @@
 package pers.roinflam.kuvalich.item.weapon;
 
+import net.minecraft.init.MobEffects;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
+import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DamageSource;
 import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
 import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
+import pers.roinflam.kuvalich.base.entity.AbstractKuva;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
-import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
-import pers.roinflam.kuvalich.utils.SynchronizationTask;
-import pers.roinflam.kuvalich.utils.RandomUtil;
+import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.utils.AttributesUtil;
-import pers.roinflam.kuvalich.utils.LivingEntityUtil;
-import pers.roinflam.kuvalich.utils.WeaponEventUtil;
+import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
+import pers.roinflam.kuvalich.utils.RandomUtil;
 
 import javax.annotation.Nonnull;
 import pers.roinflam.kuvalich.mc112.attr.Operation;
@@ -27,7 +28,6 @@ import static pers.roinflam.kuvalich.mc112.entity.Entities.isRemoved;
  * 帕拉西斯
  * Paracesis
  */
-@EventBusSubscriber
 public class Paracesis extends AbstractKuvaWeapon {
 
     public Paracesis() {
@@ -39,61 +39,27 @@ public class Paracesis extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.31, 2.6, 0.22);
     }
 
-    @SubscribeEvent(order = 4)
-    public static void onLivingHurt(LivingHurtEvent event) {
-        if (event.getEntity().world.isRemote) return;
-        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
-
-        EntityLivingBase hurter = event.getEntity();
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
-
-        ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, Paracesis.class);
-
-        if (weapon != null) {
-            if (hurter instanceof EntityPlayer) {
-                event.setAmount(event.getAmount() * 2);
-            }
-
-            if (RandomUtil.percentageChance(31)) {
-                event.setAmount(event.getAmount() * 2.6f);
-            }
-        }
+    // 原作满级后能重置 Sentient 的伤害适应，这里对应玄骸的适应抗性。
+    static boolean strike(MeleeHit hit) {
+        boolean kuva = hit.target() instanceof AbstractKuva;
+        boolean stripped = hit.target() instanceof IMob && strip(hit.target());
+        boolean adapted = hit.target() instanceof KuvaMasterEntity lich && lich.resetAdaptation();
+        hit.bonus((kuva ? 0.5F : 0) + (stripped ? 0.5F : 0));
+        return kuva || stripped || adapted;
     }
 
-    @SubscribeEvent(order = 3)
-    public static void onLivingDamage(LivingDamageEvent.Pre event) {
-        if (event.getEntity().world.isRemote) return;
-        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
+    private static boolean strip(EntityLivingBase target) {
+        if (!target.isPotionActive(MobEffects.RESISTANCE)) return false;
+        target.removePotionEffect(MobEffects.RESISTANCE);
+        return true;
+    }
 
-        EntityLivingBase hurter = event.getEntity();
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
-
-        ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, Paracesis.class);
-
-        if (weapon != null) {
-            float totalDamage = event.getAmount();
-            float dotDamage = KuvaWeaponUtil.getMagnification(weapon, totalDamage * 0.7f / 100);
-            event.setAmount(totalDamage * 0.3f);
-
-            new SynchronizationTask(5, 1) {
-                private int tick = 0;
-
-                @Override
-                public void run() {
-                    // 实体被移除（卸载 / 消失 / 传送走）时也停止，不再对脱离世界的实体扣血（与其他 DoT 一致）
-                    if (++tick > 100 || hurter.getHealth() <= 0.0F || isRemoved(hurter)) {
-                        this.cancel();
-                        return;
-                    }
-
-                    if (hurter.getHealth() - dotDamage > 0.01f) {
-                        LivingEntityUtil.damageHealthDirectly(hurter, dotDamage);
-                    } else {
-                        LivingEntityUtil.kill(hurter, DamageSource.causeIndirectMagicDamage(attacker, attacker));
-                        this.cancel();
-                    }
-                }
-            }.start();
+    // 玄骸护盾会把这一刀吃成 0 伤害，命中事件不触发，所以挥中时先清一次
+    public static void onSwing(EntityPlayer player, Entity target) {
+        if (target instanceof KuvaMasterEntity lich && !MeleeHit.friendly(player, lich)
+                && WeaponTrait.of(player.getHeldItemMainhand().getItem()) == WeaponTrait.PARACESIS
+                && WeaponTrait.PARACESIS.ready(player.getCooledAttackStrength(0.5F))) {
+            lich.resetAdaptation();
         }
     }
 

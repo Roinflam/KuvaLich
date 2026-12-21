@@ -28,14 +28,14 @@
 | 1.20.1 | Fabric Loader 0.16.14 or newer, Java 17 | Client and server | Fabric API 0.92.6 or newer (GeckoLib, Cloth Config API and Forge Config API Port are bundled) |
 | 1.12.2 | Forge 14.23.5.2855 or newer, Java 8 | Client and server | MixinBooter 11.18 or newer (12.4 recommended), GeckoLib 3.0.31 |
 
-This branch holds the 1.12.2 version. The 1.21.1 and 1.20.1 versions are on their own branches and have the same content. All cards and screenshots on this page are from the 1.20.1 version.
+This branch holds the 1.12.2 version. The 1.21.1 and 1.20.1 versions are on their own branches and have the same content, except that they also offer the Kuva ranged weapons on Forge and NeoForge. All cards and screenshots on this page are from the 1.20.1 version.
 
-On 1.12.2, Baubles is optional and provides the trinket slot bonuses. The 1.12.2 version has no TACZ integration.
+On 1.12.2, Baubles is optional and provides the trinket slot bonuses. The 1.12.2 version has no TACZ integration and does not include the Kuva ranged weapons.
 
 ### 1.12.2 version
 
 - Requires MixinBooter 11.18 or newer (12.4 recommended) and GeckoLib 3.0.31. MixinBooter 12.5 crashes on Forge 14.23.5.2855 and should not be used.
-- Gameplay, values, config options, commands and key bindings are the same as in the 1.20.1 version.
+- Gameplay, values, config options, commands and key bindings are the same as in the 1.20.1 version without TACZ.
 - The config files are `kuvalich-common.cfg`, `kuvalich-modules.cfg` and the client-side `kuvalich-tooltip.cfg`, with the same keys as 1.20.1. The config screen is opened from the Mods list.
 - Worlds saved by 2.0.0 are upgraded when opened. Open and save a 1.0.x world once with 2.0.0 first. Back up the world and the config folder before upgrading.
 - The remaining differences from the 1.20.1 version are listed in the changelog.
@@ -65,6 +65,12 @@ Any item that receives a base panel at the Requiem Forge accepts weapon mods. Th
 
 ![Weapon tooltip panels](https://cdn.modrinth.com/data/cached_images/b694207f55c7d5c31e92aeda560bba0973cedaa4.png)
 *Left: Kuva Shildeg with eight mods. Right: a diamond sword with three.*
+
+### Kuva weapons
+
+The mod includes 14 melee weapons, each with its own three-hit combo, passive and ground slam. Six of them also have a charged attack.
+
+With TACZ installed, the 1.20.1 Forge and 1.21.1 NeoForge versions add 19 Kuva ranged weapons. Liches can carry them in battle, and vanquishing a Lich grants its weapon. The Fabric and 1.12.2 versions include the melee weapons only.
 
 ### A personal Lich
 
@@ -146,14 +152,14 @@ The 1.12.2 version is a single Gradle project built with ForgeGradle 3 and Gradl
 | 1.20.1 | Fabric Loader 0.16.14 及以上，Java 17 | 客户端和服务端 | Fabric API 0.92.6 及以上（已内置 GeckoLib、Cloth Config API 与 Forge Config API Port） |
 | 1.12.2 | Forge 14.23.5.2855 及以上，Java 8 | 客户端和服务端 | MixinBooter 11.18 及以上（推荐 12.4）、GeckoLib 3.0.31 |
 
-本分支为 1.12.2 版，1.21.1 版与 1.20.1 版在各自的分支上，内容相同。页面中的卡片和截图均来自 1.20.1 版。
+本分支为 1.12.2 版，1.21.1 版与 1.20.1 版在各自的分支上。除这两个版本的 Forge 版和 NeoForge 版另有赤毒远程武器外，内容相同。页面中的卡片和截图均来自 1.20.1 版。
 
-1.12.2 版中，Baubles 为可选联动，提供饰品栏加成；1.12.2 版不含 TACZ 联动。
+1.12.2 版中，Baubles 为可选联动，提供饰品栏加成；1.12.2 版不含 TACZ 联动和赤毒远程武器。
 
 ### 1.12.2 版
 
 - 需要 MixinBooter 11.18 及以上（推荐 12.4）和 GeckoLib 3.0.31。MixinBooter 12.5 在 Forge 14.23.5.2855 上会导致崩溃，不要使用。
-- 玩法、数值、配置项、指令和按键与 1.20.1 版相同。
+- 玩法、数值、配置项、指令和按键与未安装 TACZ 的 1.20.1 版相同。
 - 配置文件为 `kuvalich-common.cfg`、`kuvalich-modules.cfg` 和客户端的 `kuvalich-tooltip.cfg`，键名与 1.20.1 相同，配置界面从「模组」列表打开。
 - 2.0.0 保存的存档打开时自动升级；1.0.x 的存档先用 2.0.0 打开并保存一次。升级前先备份存档和 config 文件夹。
 - 与 1.20.1 版的其余差异见更新日志。
@@ -183,6 +189,12 @@ The 1.12.2 version is a single Gradle project built with ForgeGradle 3 and Gradl
 
 ![武器悬浮面板](https://cdn.modrinth.com/data/cached_images/4f587ce050a8859f4e6b860e2392f04a811441ae.png)
 *左：赤毒希尔德，装满八张模组；右：装了三张模组的钻石剑*
+
+### 赤毒武器
+
+模组包含 14 件近战武器，每件都有三段连击、被动效果和下坠重击，其中六件可以蓄力攻击。
+
+安装 TACZ 后，1.20.1 Forge 版和 1.21.1 NeoForge 版会加入 19 件赤毒远程武器。玄骸可以持有这些武器作战，消灭玄骸后获得其武器。Fabric 版和 1.12.2 版只有近战武器。
 
 ### 专属玄骸
 

@@ -5,21 +5,20 @@ import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
-import pers.roinflam.kuvalich.bus.event.CriticalHitEvent;
-import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
+import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
-import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
+import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributeManager;
 import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributes;
+import pers.roinflam.kuvalich.module.weapon.WeaponCombatHandler;
+import pers.roinflam.kuvalich.utils.AttributesUtil;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.RandomUtil;
-import pers.roinflam.kuvalich.utils.AttributesUtil;
-import pers.roinflam.kuvalich.utils.WeaponEventUtil;
 
 import javax.annotation.Nonnull;
+import com.github.bsideup.jabel.Desugar;
 import pers.roinflam.kuvalich.mc112.attr.Operation;
 
 /**
@@ -27,14 +26,14 @@ import pers.roinflam.kuvalich.mc112.attr.Operation;
  * Arca Titron (1.20.1 version, using dynamic attribute system)
  */
 @EventBusSubscriber
-public class ArcaTitron extends AbstractKuvaWeapon {
+public class ArcaTitron extends ChargedKuvaWeapon {
+    private static final ThreadLocal<Discharge> DISCHARGED = new ThreadLocal<>();
 
-    /** 击杀叠层上限（amplifier 从 0 起算，9 即第 10 层） */
-    private static final int MAX_AMPLIFIER = 9;
-    /** 每层给暴击伤害倍率的加成 */
-    private static final float CRIT_BONUS_PER_STACK = 0.05f;
+    private @Desugar record Discharge(int target, long tick) {
+    }
 
     public ArcaTitron() {
+        super(16, 64);
     }
 
     @Override
@@ -43,54 +42,61 @@ public class ArcaTitron extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.24, 2.0, 0.38);
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST, order = 6)
-    public static void onLivingDeath(LivingDeathEvent event) {
-        if (event.getEntity().world.isRemote) return;
-        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
-
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
-        ItemStack weapon = WeaponEventUtil.getActiveWeapon(attacker);
-
-        if (weapon != null && weapon.getItem() instanceof ArcaTitron) {
-            // 修复叠层：原来首杀直接 5 层、之后永远 6 层。现在每次击杀 +1 层，最高 9（共 10 层）；
-            //    到顶后只刷新持续时间
-            int current = DynamicAttributeManager.getAmplifier(attacker, DynamicAttributes.ARCA_TITRON);
-            int newAmplifier = current < 0 ? 0 : Math.min(MAX_AMPLIFIER, current + 1);
-
-            DynamicAttributeManager.apply(
-                    attacker,
-                    DynamicAttributes.ARCA_TITRON.createInstance(
-                            (int) KuvaWeaponUtil.getMagnification(weapon, 400),
-                            newAmplifier
-                    )
-            );
-        }
+    // 原作充能不随时间流失，只在死亡、下线、换维度时随动态属性一起清掉。
+    static void charge(EntityPlayer player) {
+        int next = Math.min(4, DynamicAttributeManager.getAmplifier(player, DynamicAttributes.ARCA_TITRON) + 1);
+        DynamicAttributeManager.apply(player, DynamicAttributes.ARCA_TITRON.createInstance(Integer.MAX_VALUE, next));
     }
 
-    @SubscribeEvent(order = 1)
-    public static void onCriticalHit(@Nonnull CriticalHitEvent event) {
-        if (event.getEntity().world.isRemote) return;
-        if (!(event.getTarget() instanceof EntityLivingBase)) return;
+    /** 主手持锤时的击杀都算，放电、重击和下坠重击打死的不算。 */
+    static boolean chargesOnKill(EntityPlayer player, EntityLivingBase victim) {
+        if (victim == player || !(player.getHeldItemMainhand().getItem() instanceof ArcaTitron)
+                || WeaponCombatHandler.isApplyingSplash() || MeleeHit.friendly(player, victim)) return false;
+        Discharge discharge = DISCHARGED.get();
+        return discharge == null || discharge.target() != victim.getEntityId() || discharge.tick() != victim.world.getTotalWorldTime();
+    }
 
-        EntityPlayer attacker = event.getEntity();
-        ItemStack weapon = WeaponEventUtil.getActiveWeapon(attacker);
+    @SubscribeEvent(priority = EventPriority.LOWEST, order = 6)
+    public static void onLivingDeath(LivingDeathEvent event) {
+        EntityLivingBase victim = event.getEntity();
+        if (victim.world.isRemote || !(event.getSource().getTrueSource() instanceof EntityPlayer player)) return;
+        if (chargesOnKill(player, victim)) charge(player);
+        DISCHARGED.remove();
+    }
 
-        if (weapon != null && weapon.getItem() instanceof ArcaTitron) {
-            // 修复叠层：暴击加成按实际层数算（原来写死 6 层）。每层 +5%，10 层 +50%
-            int amplifier = DynamicAttributeManager.getAmplifier(attacker, DynamicAttributes.ARCA_TITRON);
-            if (amplifier >= 0) {
-                int level = amplifier + 1;
-                float bonusDamage = KuvaWeaponUtil.getMagnification(weapon,
-                        event.getDamageModifier() * level * CRIT_BONUS_PER_STACK);
-
-                event.setDamageModifier(event.getDamageModifier() + bonusDamage);
+    static boolean strike(MeleeHit hit) {
+        int charges = Math.min(5, DynamicAttributeManager.getAmplifier(hit.player(), DynamicAttributes.ARCA_TITRON) + 1);
+        if (charges == 0 || !(hit.descending() || hit.player().isSneaking())) return false;
+        DynamicAttributeManager.remove(hit.player(), DynamicAttributes.ARCA_TITRON);
+        DISCHARGED.set(new Discharge(hit.target().getEntityId(), hit.target().world.getTotalWorldTime()));
+        DynamicAttributeManager.apply(hit.target(), DynamicAttributes.ELECTRICITY_PARALYSIS.createInstance(20, 0));
+        for (EntityLivingBase nearby : hit.around(2.5 + charges * 0.5, 5)) {
+            if (hit.secondary(nearby, 0.3F + charges * 0.1F) && nearby.isEntityAlive()) {
+                DynamicAttributeManager.apply(nearby, DynamicAttributes.ELECTRICITY_PARALYSIS.createInstance(20, 0));
             }
         }
+        hit.bonus(charges * 0.25F);
+        return true;
     }
 
     // Forge 加在 Item 上的方法，故意不写 @Override：Forge 上照样是覆写，别的加载器上由平台那边转调
     public boolean canDisableShield(ItemStack stack, ItemStack shield, EntityLivingBase entity, EntityLivingBase attacker) {
         return true;
+    }
+
+    @Override
+    int heavy(EntityPlayer player, float power) {
+        int charges = Math.max(0, Math.min(5, DynamicAttributeManager.getAmplifier(player, DynamicAttributes.ARCA_TITRON) + 1));
+        int hits = 0;
+        for (EntityLivingBase target : MeleeHit.ahead(player, null, 3.75 + charges * .4, 1.7 + charges * .35, 6)) {
+            if (!connect(player, target, power * (1.45F + charges * .25F))) continue;
+            if (hits == 0 && charges > 0) DynamicAttributeManager.remove(player, DynamicAttributes.ARCA_TITRON);
+            hits++;
+            if (target.isEntityAlive() && MeleeHit.enemy(player, target)) {
+                DynamicAttributeManager.apply(target, DynamicAttributes.ELECTRICITY_PARALYSIS.createInstance(12 + charges * 5, 0));
+            }
+        }
+        return hits;
     }
 
     @Override

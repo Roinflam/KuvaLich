@@ -201,18 +201,6 @@
       "zh_hk": "與其他接管提示框的模組衝突、武器面板不顯示時啓用。啓用後面板下方可能多出少量空白，提示框中的彩色文字按 16 色顯示"
     },
     "_comment_config_sections": "1.12.2 的配置界面按配置文件的小节分组，1.20.1 的配置界面不按小节分；能找到同义原文的小节在 alias 里",
-    "config.kuvalich.category.effects": {
-      "en_us": "Effects and Sounds",
-      "zh_cn": "特效与音效",
-      "zh_tw": "特效與音效",
-      "zh_hk": "特效與音效"
-    },
-    "config.kuvalich.category.hover_card": {
-      "en_us": "Module Card Hover View",
-      "zh_cn": "模组卡悬停展开卡",
-      "zh_tw": "模組卡懸停展開卡",
-      "zh_hk": "模組卡懸停展開卡"
-    },
     "_comment_biomes": "1.12.2 原版没有群系译名，档案里的出生地按 1.12.2 的群系注册名取下面的名字；中文取原版 1.16.5 同一群系的译名，英文取 1.12.2 自带的显示名",
     "kuvalich.biome.minecraft.ocean": {
       "en_us": "Ocean",

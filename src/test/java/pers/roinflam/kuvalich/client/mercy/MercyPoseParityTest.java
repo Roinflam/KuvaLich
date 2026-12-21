@@ -113,7 +113,7 @@ class MercyPoseParityTest {
             return;
         }
         float[] v = SCRATCH;
-        call("pose", new Class<?>[]{tr.getClass(), long.class, float[].class}, tr, t, v);
+        Object a = call("pose", new Class<?>[]{tr.getClass(), long.class, float[].class}, tr, t, v);
         boolean v2 = this_(tr, "v2", Boolean.class);
         float mix = v2 ? (Float) call("vanillaMix", new Class<?>[]{tr.getClass(), long.class}, tr, t) : 1.0F;
         if (mix < 1.0F) {
@@ -150,8 +150,16 @@ class MercyPoseParityTest {
         model.leftArm.z = -sin * 5.0F + dz;
         model.leftArm.x = cos * 5.0F;
 
-        Object a = call0(tr, "anchorsAt", new Class<?>[]{long.class}, t);
         float reach = v[REACH];
+        float leftPress = f(a, "leftPress");
+        if (leftPress > 0.0F) {
+            float dx = f(a, "gx") - model.leftArm.x, dy = f(a, "gy") - model.leftArm.y,
+                    dzAim = f(a, "gz") - reach - model.leftArm.z;
+            float k = leftPress / Math.max(1.0F, Mth.sqrt(dx * dx + dy * dy + dzAim * dzAim));
+            model.leftArm.x += dx * k;
+            model.leftArm.y += dy * k;
+            model.leftArm.z += dzAim * k;
+        }
         poseArm(model.rightArm, true, v[R_RAISE], v[R_YAW], v[R_ROLL], v[R_AIM], f(a, "sx"), f(a, "sy"),
                 f(a, "sz") - reach, bodyY, v2);
         poseArm(model.leftArm, false, v[L_RAISE], v[L_YAW], v[L_ROLL], v[L_GRIP], f(a, "gx"), f(a, "gy"),
@@ -207,11 +215,34 @@ class MercyPoseParityTest {
         model.head.yRot = headYaw * DEG;
         model.head.xRot = Mth.clamp(headPitch + v[NOD], -60.0F, 60.0F) * DEG;
         model.head.zRot = v[TILT] * DEG;
+        if (moved) {
+            refPlant(model, BODY, e.pe.y);
+        }
         if (mix < 1.0F) {
             mixVanilla(model, mix);
         }
         model.hat.copyFrom(model.head);
         model.shifted = true;
+    }
+
+    private static void refPlant(Model model, MercyPose.Body body, double ground) {
+        float lift = (float) (body.y - ground);
+        float turn = Math.max(Math.abs(body.flip), Math.abs(body.roll));
+        if (Math.abs(lift) >= 0.22F || turn >= 20.0F) return;
+        float strength = Mth.clamp((0.22F - Math.abs(lift)) / 0.10F, 0, 1)
+                * Mth.clamp((20.0F - turn) / 15.0F, 0, 1);
+        float reach = Math.max(sole(model.rightLeg), sole(model.leftLeg));
+        float dy = strength * Mth.clamp(24.016F + lift * (16.0F / 0.9375F) - reach, -1.4F, 1.6F);
+        model.body.y += dy;
+        model.head.y += dy;
+        model.rightArm.y += dy;
+        model.leftArm.y += dy;
+        model.rightLeg.y += dy;
+        model.leftLeg.y += dy;
+    }
+
+    private static float sole(Part leg) {
+        return leg.y + 12.0F * Mth.cos(leg.xRot) + 2.0F * Math.abs(Mth.sin(leg.xRot));
     }
 
     private static Part[] parts(Model m) {

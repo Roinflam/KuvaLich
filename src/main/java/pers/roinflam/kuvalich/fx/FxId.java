@@ -27,12 +27,15 @@ import javax.annotation.Nullable;
  *  17  MERCY_BEGIN      目标（坐标=处决者脚底站位）  处决者 id+1                     计划位：bit0~1 刀数 / bit2~3 前缀长度 / bit4~7 套路 / bit8~19 三张卡 / bit20~25 各卡处决前剩余次数 / bit26 有没收物品归还 / bit27~28 用完消失的卡数 / bit29 演示
  *  18  MERCY_STAB       （保留不用）         —                                       —          编号不回收，客户端空分支
  *  19  LICH_EXPIRE      目标                 0 奴仆倒地超时消散                      消散 tick 数
- *  20  WEAPON_DASH      玩家                 武器 0 旗帜 / 1 收割者·Prime            命中个数
+ *  20  WEAPON_DASH      玩家                 重击标记 + 武器编号            命中个数
  *  21  RIDDLE_SOLVED    无                   0                                       0
  *  22  LICH_ARRIVE      玄骸                 0 到场 / 1 重定位                       0
  *  23  LICH_DEPART      玄骸                 离场原因（EncounterEnd 序号）/ 99 重定位  0
  *  24  KUVA_STATE       目标（坐标=命中点）  种类 | 参数 1 &lt;&lt; 8（0 适应 / 1 挡住 / 2 命中反馈 / 3 弱点）  参数 2（多为攻击者 id+1）
  *  25  RANK_UP          玄骸（可为 0）       新的玄骸等级                            bit0 来自怜悯之击 / bit1~2 判错的是第几刀
+ *  26  WEAPON_HIT       受击者               武器编号 | 满蓄力 0x100 | 被动 0x200     攻击者 id+1
+ *  28  WEAPON_SLAM      玩家（坐标=脚底）    武器编号 | 阶段 &lt;&lt; 8（0 俯冲 / 1 落地 / 2 中断）    半径 × 100
+ *  29  CAUSTIC_WAVE     出手的玩家（坐标=波停下的地面）  腐蚀池半径 × 100                 腐蚀池持续 tick
  *  99  DEV_SHOWCASE     无                   展示项序号                              0   （只由开发环境的调试命令发）
  * </pre>
  * <p>元素序号（{@code a & 0xFF}）：0 fire / 1 ice / 2 poison / 3 electricity / 4 slash / 5 puncture / 6 impact /
@@ -64,6 +67,9 @@ public enum FxId {
     LICH_DEPART(23),
     KUVA_STATE(24),
     RANK_UP(25),
+    WEAPON_HIT(26),
+    WEAPON_SLAM(28),
+    CAUSTIC_WAVE(29),
     /** 只在开发环境由调试命令发，用来单独看特效引擎 */
     DEV_SHOWCASE(99);
 

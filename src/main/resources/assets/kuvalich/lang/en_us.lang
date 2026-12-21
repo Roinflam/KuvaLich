@@ -8,31 +8,31 @@ block.kuvalich.requiem_recast=Requiem Recast
 block.kuvalich.requiem_warframe_table=Requiem Warframe Arsenal
 block.kuvalich.requiem_weapon_table=Requiem Weapon Arsenal
 config.kuvalich.attackDamageArcaTitron=Arca Titron - Attack Damage
-config.kuvalich.attackDamageArcaTitron.tooltip=Base attack damage for Arca Titron\n§738.0§r = 38 damage (default)
+config.kuvalich.attackDamageArcaTitron.tooltip=Base attack damage for Arca Titron\n§776.0§r = 76 damage (default)
 config.kuvalich.attackDamageCaustacyst=Caustacyst - Attack Damage
-config.kuvalich.attackDamageCaustacyst.tooltip=Base attack damage for Caustacyst\n§728.0§r = 28 damage (default)
+config.kuvalich.attackDamageCaustacyst.tooltip=Base attack damage for Caustacyst\n§756.0§r = 56 damage (default)
 config.kuvalich.attackDamageDestrezaPrime=Destreza Prime - Attack Damage
-config.kuvalich.attackDamageDestrezaPrime.tooltip=Base attack damage for Destreza Prime\n§724.0§r = 24 damage (default)
+config.kuvalich.attackDamageDestrezaPrime.tooltip=Base attack damage for Destreza Prime\n§748.0§r = 48 damage (default)
 config.kuvalich.attackDamageGramPrime=Gram Prime - Attack Damage
-config.kuvalich.attackDamageGramPrime.tooltip=Base attack damage for Gram Prime\n§746.0§r = 46 damage (default)
+config.kuvalich.attackDamageGramPrime.tooltip=Base attack damage for Gram Prime\n§792.0§r = 92 damage (default)
 config.kuvalich.attackDamageGuandaoPrime=Guandao Prime - Attack Damage
-config.kuvalich.attackDamageGuandaoPrime.tooltip=Base attack damage for Guandao Prime\n§716.0§r = 16 damage (default)
+config.kuvalich.attackDamageGuandaoPrime.tooltip=Base attack damage for Guandao Prime\n§732.0§r = 32 damage (default)
 config.kuvalich.attackDamageKuvaShildeg=Kuva Shildeg - Attack Damage
-config.kuvalich.attackDamageKuvaShildeg.tooltip=Base attack damage for Kuva Shildeg\n§744.0§r = 44 damage (default)
+config.kuvalich.attackDamageKuvaShildeg.tooltip=Base attack damage for Kuva Shildeg\n§788.0§r = 88 damage (default)
 config.kuvalich.attackDamageMachete=Machete - Attack Damage
-config.kuvalich.attackDamageMachete.tooltip=Base attack damage for Machete\n§732.0§r = 32 damage (default)
+config.kuvalich.attackDamageMachete.tooltip=Base attack damage for Machete\n§764.0§r = 64 damage (default)
 config.kuvalich.attackDamageParacesis=Paracesis - Attack Damage
-config.kuvalich.attackDamageParacesis.tooltip=Base attack damage for Paracesis\n§734.0§r = 34 damage (default)
+config.kuvalich.attackDamageParacesis.tooltip=Base attack damage for Paracesis\n§768.0§r = 68 damage (default)
 config.kuvalich.attackDamagePennant=Pennant - Attack Damage
-config.kuvalich.attackDamagePennant.tooltip=Base attack damage for Pennant\n§728.0§r = 28 damage (default)
+config.kuvalich.attackDamagePennant.tooltip=Base attack damage for Pennant\n§756.0§r = 56 damage (default)
 config.kuvalich.attackDamagePrismaVeritux=Prisma Veritux - Attack Damage
-config.kuvalich.attackDamagePrismaVeritux.tooltip=Base attack damage for Prisma Veritux\n§7100.0§r = 100 damage (default)
+config.kuvalich.attackDamagePrismaVeritux.tooltip=Base attack damage for Prisma Veritux\n§7200.0§r = 200 damage (default)
 config.kuvalich.attackDamageReaperPrime=Reaper Prime - Attack Damage
-config.kuvalich.attackDamageReaperPrime.tooltip=Base attack damage for Reaper Prime\n§718.0§r = 18 damage (default)
+config.kuvalich.attackDamageReaperPrime.tooltip=Base attack damage for Reaper Prime\n§736.0§r = 36 damage (default)
 config.kuvalich.attackDamageSanctiMagistar=Sancti Magistar - Attack Damage
-config.kuvalich.attackDamageSanctiMagistar.tooltip=Base attack damage for Sancti Magistar\n§736.0§r = 36 damage (default)
+config.kuvalich.attackDamageSanctiMagistar.tooltip=Base attack damage for Sancti Magistar\n§772.0§r = 72 damage (default)
 config.kuvalich.attackDamageVitrica=Vitrica - Attack Damage
-config.kuvalich.attackDamageVitrica.tooltip=Base attack damage for Vitrica\n§750.0§r = 50 damage (default)
+config.kuvalich.attackDamageVitrica.tooltip=Base attack damage for Vitrica\n§7100.0§r = 100 damage (default)
 config.kuvalich.attackSpeedArcaTitron=Arca Titron - Attack Speed
 config.kuvalich.attackSpeedArcaTitron.tooltip=Base attack speed for Arca Titron\n§70.75§r = 0.75x speed (default)
 config.kuvalich.attackSpeedCaustacyst=Caustacyst - Attack Speed
@@ -203,6 +203,8 @@ config.kuvalich.firstStage=First Stage Decryption Points
 config.kuvalich.firstStage.tooltip=Total points required for first stage decryption\n§760§r = Requires 60 points (default)\nUnlocks the first Requiem card answer when reached
 config.kuvalich.increaseDamage=Failed Decryption Enemy Damage Increase
 config.kuvalich.increaseDamage.tooltip=Damage you take from Kuva enemies (Thralls, Liches) increases after each failed decryption\n§70.25§r = +25%% damage per failure (default)\n3 failures = +75%% damage from Kuva enemies
+config.kuvalich.splashMaxTargets=Splash Target Limit
+config.kuvalich.splashMaxTargets.tooltip=Maximum number of mobs one attacker's Bursting Radius splash can hit per tick; mobs nearest to the struck target are chosen first\nMobs in hurt cooldown that the splash could not damage anyway are skipped and not counted. 0 means no limit\n§7Default 16, range 0~1024
 config.kuvalich.kuvaLichMaxSpawnCount=Kuva Lich Maximum Spawn Count
 config.kuvalich.kuvaLichMaxSpawnCount.tooltip=Unused: Kuva Liches no longer spawn naturally\nMaximum spawn count for Kuva Lich\n§71§r = At most 1 (default)
 config.kuvalich.kuvaLichMinSpawnCount=Kuva Lich Minimum Spawn Count
@@ -347,6 +349,8 @@ config.kuvalich.reducedDamage=Failed Decryption Damage Reduction
 config.kuvalich.reducedDamage.tooltip=Your damage to Kuva enemies (Thralls, Liches) is reduced after each failed decryption\n§70§r = No reduction (default)\nAt 0.1: -10%% per failure, 3 failures = -30%%
 config.kuvalich.requiemUltimatumDropChance=Requiem Ultimatum Drop Chance (%%)
 config.kuvalich.requiemUltimatumDropChance.tooltip=Chance to drop Requiem Ultimatum after successfully decrypting a Kuva Lich\n§725.0§r = 25%% chance (default)\n§7100.0§r = Always drops\n§70.0§r = Never drops
+config.kuvalich.firstStrikeMaxMultiplier=First Strike Max Damage Multiplier
+config.kuvalich.firstStrikeMaxMultiplier.tooltip=Maximum damage multiplier of the First Strike enchantment against targets at full health. Level 1 is ×2, +0.5 per level\nLevels above the enchanting table maximum keep raising the multiplier. 0 means no limit\n§7Default 0, range 0~1000
 config.kuvalich.secondStage=Second Stage Decryption Points
 config.kuvalich.secondStage.tooltip=Total points required for second stage decryption\n§784§r = Requires 84 points (default)\nUnlocks the second Requiem card answer when reached
 config.kuvalich.thirdStage=Third Stage Decryption Points
@@ -1857,6 +1861,8 @@ kuvalich.attr.short.killStackAttackSpeed=Attack Speed
 kuvalich.attr.short.killStackBurstingRadius=Blast Radius
 kuvalich.attr.short.killStackFiringRate=Fire Rate
 config.kuvalich.category.panel=Tooltip Panel
+config.kuvalich.category.hover_card=Module Card Hover View
+config.kuvalich.category.effects=Effects and Sounds
 config.kuvalich.panel.density=Panel density
 config.kuvalich.panel.density.tooltip=COMPACT: grouped, packed onto shared lines, irrelevant groups omitted\nCLASSIC: one attribute per line, same as the old layout
 config.kuvalich.panel.maxLines=Max lines
@@ -2016,6 +2022,7 @@ subtitles.kuvalich.combat.crit.red=Critical strike
 subtitles.kuvalich.combat.execute=Execution
 subtitles.kuvalich.element.proc=Elemental proc
 subtitles.kuvalich.entity.kuva.step=Heavy footsteps
+subtitles.kuvalich.entity.kuva.step.light=Light footsteps
 subtitles.kuvalich.entity.kuva.swing=Kuva swing
 subtitles.kuvalich.entity.lich.alert=Kuva Lich closes in
 subtitles.kuvalich.entity.lich.ambient=Kuva Lich breathes
@@ -2043,6 +2050,7 @@ subtitles.kuvalich.mercy.downed.larvling=Larvling is down
 subtitles.kuvalich.mercy.draw=Parazon seizes
 subtitles.kuvalich.mercy.expire=Kuva Lich dissipates
 subtitles.kuvalich.mercy.stab=Parazon strikes
+subtitles.kuvalich.mercy.extract=Parazon pulls free
 subtitles.kuvalich.requiem.glyph.lock=Requiem glyph locks
 subtitles.kuvalich.requiem.glyph.reject=Requiem glyph breaks
 subtitles.kuvalich.requiem.return=Seized items returned
@@ -2055,7 +2063,13 @@ subtitles.kuvalich.ui.decrypt.complete=Decryption complete
 subtitles.kuvalich.ui.decrypt.reveal=Clue revealed
 subtitles.kuvalich.warframe.last_stand=Last stand
 subtitles.kuvalich.warframe.shield.break=Shields down
-subtitles.kuvalich.weapon.dash=Dash strike
+subtitles.kuvalich.weapon.dash=Heavy swing
+subtitles.kuvalich.weapon.swing=Weapon swishes
+subtitles.kuvalich.weapon.saw=Saw grinds
+subtitles.kuvalich.weapon.strike.slam=Hammer slams
+subtitles.kuvalich.weapon.strike.sweep=Polearm sweeps
+subtitles.kuvalich.weapon.strike.edge=Heavy blade cleaves
+subtitles.kuvalich.weapon.strike.fine=Blade strikes
 kuvalich.guide.comm.lotus=Lotus
 kuvalich.guide.comm.ordis=Ordis
 kuvalich.guide.comm.label=Transmission
@@ -2434,6 +2448,50 @@ kuvalich.hover_card.type.veiled=Veiled
 kuvalich.hover_card.veiled_hint.1=Hold in the main hand and
 kuvalich.hover_card.veiled_hint.2=right-click to reveal it.
 kuvalich.hover_card.veiled_hint.short=Right-click in the main hand to reveal
+kuvalich.gun.kuva_zarr.name=Kuva Zarr
+kuvalich.gun.kuva_nukor.name=Kuva Nukor
+kuvalich.arsenal.mode.cannon=Cannon mode
+kuvalich.arsenal.mode.barrage=Barrage mode
+kuvalich.arsenal.mode.beam=Continuous beam
+kuvalich.arsenal.cannon=Impact %s  ·  Blast %s
+kuvalich.arsenal.barrage=Damage %s  ×  %s pellets
+kuvalich.arsenal.beam=Beam damage %s → %s
+kuvalich.arsenal.radius=Radius %s blocks  ·  %s × %s cluster damage, radius %s
+kuvalich.arsenal.multi=Multishot %s
+kuvalich.arsenal.reach=Spread up to %s blocks
+kuvalich.arsenal.chain=Arcs to %s · %s blocks · %s%%
+kuvalich.arsenal.blast=Blast radius %s blocks
+kuvalich.arsenal.mode.semi=Semi-auto
+kuvalich.arsenal.mode.auto=Automatic
+kuvalich.arsenal.mode.burst=Burst
+kuvalich.arsenal.mode.volley=Volley
+kuvalich.arsenal.mode.scatter=Scatter
+kuvalich.arsenal.mode.focus=Focused
+subtitles.kuvalich.ui.decrypt.progress=Requiem Murmurs grow clearer
+kuvalich.gun.kuva_bramma.name=Kuva Bramma
+kuvalich.gun.kuva_chakkhurr.name=Kuva Chakkhurr
+kuvalich.gun.kuva_drakgoon.name=Kuva Drakgoon
+kuvalich.gun.kuva_hek.name=Kuva Hek
+kuvalich.gun.kuva_hind.name=Kuva Hind
+kuvalich.gun.kuva_karak.name=Kuva Karak
+kuvalich.gun.kuva_kohm.name=Kuva Kohm
+kuvalich.gun.kuva_ogris.name=Kuva Ogris
+kuvalich.gun.kuva_quartakk.name=Kuva Quartakk
+kuvalich.gun.kuva_sobek.name=Kuva Sobek
+kuvalich.gun.kuva_tonkor.name=Kuva Tonkor
+kuvalich.gun.kuva_brakk.name=Kuva Brakk
+kuvalich.gun.kuva_kraken.name=Kuva Kraken
+kuvalich.gun.kuva_seer.name=Kuva Seer
+kuvalich.gun.kuva_twin_stubbas.name=Kuva Twin Stubbas
+kuvalich.gun.kuva_ayanga.name=Kuva Ayanga
+kuvalich.gun.kuva_grattler.name=Kuva Grattler
+item.kuvalich.kuva_ghoulsaw=Kuva Ghoulsaw
+config.kuvalich.attackDamageKuvaGhoulsaw=Kuva Ghoulsaw - Attack Damage
+config.kuvalich.attackDamageKuvaGhoulsaw.tooltip=Base attack damage for Kuva Ghoulsaw\n§776.0§r = 76 damage (default)
+config.kuvalich.attackSpeedKuvaGhoulsaw=Kuva Ghoulsaw - Attack Speed
+config.kuvalich.attackSpeedKuvaGhoulsaw.tooltip=Base attack speed for Kuva Ghoulsaw\n§71.2§r = 1.2x speed (default)
+config.kuvalich.movementSpeedKuvaGhoulsaw=Kuva Ghoulsaw - Movement Speed
+config.kuvalich.movementSpeedKuvaGhoulsaw.tooltip=Movement speed modifier for Kuva Ghoulsaw\n§70.015§r = +1.5%% movement speed (default)
 kuvaweapon.item_module.chaotic_hindrance=§6Chaotic Hindrance
 kuvaweapon.item_module.critical_rebuild=§6Critical Rebuild
 kuvaweapon.item_module.destruction_attrition=§6Destruction Attrition
@@ -2450,8 +2508,6 @@ kuvaweapon.warframe_module.kovas_elegance=§6Kuva's Elegance
 kuvaweapon.warframe_module.parasitic_armor=§9Parasitic Armor
 config.kuvalich.panel.placeholderRows=Placeholder rows for the panel
 config.kuvalich.panel.placeholderRows.tooltip=Turn this on if another mod that takes over tooltips keeps the weapon panel from showing. The panel may leave a little blank space below it, and colored tooltip text falls back to the 16 standard colors
-config.kuvalich.category.effects=Effects and Sounds
-config.kuvalich.category.hover_card=Module Card Hover View
 kuvalich.biome.minecraft.ocean=Ocean
 kuvalich.biome.minecraft.plains=Plains
 kuvalich.biome.minecraft.desert=Desert

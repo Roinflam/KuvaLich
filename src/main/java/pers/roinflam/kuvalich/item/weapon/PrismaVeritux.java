@@ -7,18 +7,14 @@ import net.minecraft.entity.ai.attributes.IAttribute;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
-import pers.roinflam.kuvalich.bus.EventBusSubscriber;
-import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import javax.annotation.Nonnull;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.platform.Services;
-import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
-import pers.roinflam.kuvalich.utils.Reference;
-import pers.roinflam.kuvalich.utils.RandomUtil;
 import pers.roinflam.kuvalich.utils.AttributesUtil;
-import pers.roinflam.kuvalich.utils.WeaponEventUtil;
+import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
+import pers.roinflam.kuvalich.utils.RandomUtil;
+import pers.roinflam.kuvalich.utils.Reference;
 
 import java.util.UUID;
 import pers.roinflam.kuvalich.mc112.attr.Operation;
@@ -27,7 +23,6 @@ import pers.roinflam.kuvalich.mc112.attr.Operation;
  * 棱晶维利图（1.20.1版本，修复攻击距离问题）
  * Prisma Veritux (1.20.1 version, fixed reach distance issue)
  */
-@EventBusSubscriber
 public class PrismaVeritux extends AbstractKuvaWeapon {
 
     /**
@@ -45,26 +40,10 @@ public class PrismaVeritux extends AbstractKuvaWeapon {
         return setBaseWeaponAttribute(itemStack, damage, 0.30, 2.0, 0.20);
     }
 
-    @SubscribeEvent(order = 2)
-    public static void onLivingHurt(LivingHurtEvent event) {
-        if (event.getEntity().world.isRemote) return;
-        if (!(event.getSource().getTrueSource() instanceof EntityLivingBase)) return;
-
-        EntityLivingBase hurter = event.getEntity();
-        EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
-
-        ItemStack weapon = WeaponEventUtil.checkWeaponAttack(attacker, PrismaVeritux.class);
-
-        if (weapon != null) {
-            if (hurter.getTotalArmorValue() > 0) {
-                // 目标有护甲时不额外增伤
-                // No extra damage when target has armor
-            } else {
-                // 目标无护甲时增加25%伤害
-                // +25% damage when target has no armor
-                event.setAmount(event.getAmount() * KuvaWeaponUtil.getMagnification(weapon, 1.25f));
-            }
-        }
+    static boolean strike(MeleeHit hit) {
+        float distance = hit.player().getDistance(hit.target());
+        hit.bonus(Math.max(0, Math.min(0.75F, (distance - 2) * 0.25F)));
+        return distance > 2;
     }
 
     /**

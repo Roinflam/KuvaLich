@@ -13,6 +13,7 @@ import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.fx.KuvaGlow;
 import pers.roinflam.kuvalich.client.renderer.AbstractKuvaRenderer;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
+import pers.roinflam.kuvalich.nemesis.KuvaAppearance;
 import pers.roinflam.kuvalich.mc112.geo.client.BakedGeoModel;
 import pers.roinflam.kuvalich.mc112.geo.client.GeoBone;
 import pers.roinflam.kuvalich.mc112.geo.client.GeoRenderer;
@@ -39,8 +40,9 @@ public class KuvaGlowLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
     private static final float ADD_GAIN = 0.8F;
 
     private final String[] bones;
-    private final RenderType cover;
-    private final RenderType add;
+    private ResourceLocation mask;
+    private RenderType cover;
+    private RenderType add;
 
     // 这一帧算好的值（preRender 里算，同一帧各骨骼共用）
     private boolean frameOn;
@@ -55,6 +57,12 @@ public class KuvaGlowLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
     public KuvaGlowLayer(GeoRenderer<T> renderer, ResourceLocation mask, String... bones) {
         super(renderer);
         this.bones = bones;
+        selectMask(mask);
+    }
+
+    private void selectMask(ResourceLocation mask) {
+        if (this.mask == mask) return;
+        this.mask = mask;
         this.cover = RenderType.entityTranslucentEmissive(mask);
         this.add = RenderType.eyes(mask);
     }
@@ -64,6 +72,7 @@ public class KuvaGlowLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
                           MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight,
                           int packedOverlay) {
         this.frameOn = false;
+        selectMask(KuvaAppearance.of(animatable).glow);
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.player != null && animatable.isInvisibleToPlayer(mc.player)) {
             return;
@@ -74,6 +83,10 @@ public class KuvaGlowLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
             return;
         }
         float m = KuvaGlow.multiplier(animatable, partialTick);
+        // 小镜片在中距离只剩几像素。让暗拍也能看清，倒计时将尽时仍可熄灭。
+        if (KuvaGlow.modeOf(animatable.getEntityId()) == KuvaGlow.Mode.NORMAL) {
+            m = m < 1F ? 0.64F + 0.60F * m : m + 0.24F;
+        }
         this.coverLevel = Math.min(1.0F, m);
         this.coverAlpha = Math.min(1.0F, alpha);
         this.addLevel = 0.0F;

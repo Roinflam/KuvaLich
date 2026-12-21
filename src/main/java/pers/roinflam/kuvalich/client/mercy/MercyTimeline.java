@@ -12,6 +12,7 @@ import pers.roinflam.kuvalich.client.fx.FxTier;
 import pers.roinflam.kuvalich.client.fx.KuvaGlow;
 import pers.roinflam.kuvalich.client.fx.KuvaParticles;
 import pers.roinflam.kuvalich.client.fx.KuvaScreenFx;
+import pers.roinflam.kuvalich.client.fx.script.KuvaAnimFx;
 import pers.roinflam.kuvalich.client.fx.script.LichFx;
 import pers.roinflam.kuvalich.client.fx.script.RequiemFx;
 import pers.roinflam.kuvalich.client.sound.KuvaMixer;
@@ -285,11 +286,14 @@ public final class MercyTimeline {
         scheduleSounds(tl, p);
 
         if (oc == Outcome.THRALL) {
-            int stab = p.variant().stabMs(0);
-            tl.at(stab, x -> {
+            MercyBeats.Thrall b = MercyBeats.thrall(p.variant());
+            tl.sound(0, x -> world(KuvaLichSounds.MERCY_DRAW.get(), x.handPos(), 0.37F, 1.17F));
+            tl.sound(b.drawOut, MercyTimeline::extract);
+            tl.at(b.stab, x -> {
                 Entity t = x.target();
                 if (t != null) {
                     RequiemFx.bladeSpark(t, 1, false);
+                    MercyImpactFx.stab(x, 1, false);
                 }
             });
             return tl.done();
@@ -365,6 +369,7 @@ public final class MercyTimeline {
             });
             if (oc == Outcome.CONVERT) {
                 // 感化的后段是从挂起点换上来的。化雾在本地起（比离场包的那团慢），服务端的离场包随后到、被挡掉
+                tl.sound(b.convertYank, MercyTimeline::extract);
                 tl.at(b.convertYank, x -> {
                     Entity t = x.target();
                     if (t != null) {
@@ -393,6 +398,7 @@ public final class MercyTimeline {
                     KuvaMixer.duck(MercyClient.DUCK_KEY, -4.0F, 150);
                 }
             });
+            tl.sound(b.drawOut, MercyTimeline::extract);
             tl.at(b.drawOut, x -> {
                 Entity t = x.target();
                 if (t != null) {
@@ -590,7 +596,18 @@ public final class MercyTimeline {
         if (c.impact() && c.stab() >= 0) {
             s.hitstopGroup(hitstopGroup(x, c.stab()));
         }
-        KuvaSoundPlayer.play(s.tier(FxTier.S));
+        KuvaSoundPlayer.play(s.variant(KuvaAnimFx.voiceVariant(t, ev)).tier(FxTier.S));
+    }
+
+    private static void extract(MercyClient.Exec x) {
+        Entity target = x.target();
+        if (!x.local && target == null) return;
+        SoundEvent sound = KuvaLichSounds.MERCY_EXTRACT.get();
+        float pitch = KuvaSoundPlayer.jitter(x.variant.thrall ? 1.16F : 1.0F, 0.03F);
+        float volume = x.variant.thrall ? 0.37F : 0.72F;
+        KuvaSoundInstance instance = x.local ? KuvaSoundPlayer.self(sound, SoundCategory.HOSTILE, volume, pitch)
+                : KuvaSoundPlayer.at(sound, SoundCategory.HOSTILE, chest(target), volume, pitch);
+        KuvaSoundPlayer.play(instance.tier(FxTier.S));
     }
 
     private static int hitstopGroup(MercyClient.Exec x, int stab) {

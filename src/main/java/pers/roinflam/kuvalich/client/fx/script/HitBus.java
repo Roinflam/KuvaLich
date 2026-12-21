@@ -10,12 +10,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 命中总线：一刀下去同一 tick 里会同时到暴击、元素两种效果包，各放各的就是一堵噪音墙。
+ * 命中总线：一刀下去同一 tick 里可能同时收到武器、暴击和元素效果包。
  * 这里把同一 tick、同一攻击者打同一目标的事件攒起来，在 tick 末尾合并后再放——一次命中只有一个主音。
  *
  * <ul>
- *   <li>画面：每个事件的画面都照放，但同一次命中里只有排在最前的那个元素能画几何，其余只出粒子
- *       （暴击在世界里只有三档那个小闪，本来就不画几何）。</li>
+ *   <li>同一次命中里只有排在最前的那个元素能画几何，其余只出粒子。
+ *       武器只保留一次，优先显示被动触发，其次是蓄满的攻击。</li>
  *   <li>主音：三档暴击 &gt; 爆炸 / 电 &gt; 其它元素；开了「战斗声增强」时后面还排着二档、一档。</li>
  *   <li>次音：主音是暴击、另有元素（或主音是爆炸 / 电、另有暴击）时，留一个不同家族的次音，−8 dB、晚 40 ms；
  *       一档暴击永远不当次音；别人的命中不叠次音。</li>
@@ -38,7 +38,7 @@ public final class HitBus {
 
     /** 事件种类 */
     public enum Kind {
-        CRIT, ELEMENT
+        CRIT, ELEMENT, WEAPON
     }
 
     /** 元素序号里的爆炸和电（它们的声音排在其它元素前面） */
@@ -51,7 +51,7 @@ public final class HitBus {
         public final int victimId;
         public final Kind kind;
         public final KuvaFxPacket packet;
-        /** 暴击：1 / 2 / 3；元素：元素序号 */
+        /** 暴击档位、元素序号或武器编号 */
         public int variant;
         /** 合并后：要不要放声音、增益、延后 */
         public boolean sound;
@@ -73,6 +73,9 @@ public final class HitBus {
 
         /** 声音的优先级；0 表示这次不出声（一档、二档没开增强） */
         int priority() {
+            if (kind == Kind.WEAPON) {
+                return 0;
+            }
             if (kind == Kind.CRIT) {
                 return switch (variant) {
                     case 3 -> 10;
@@ -107,6 +110,7 @@ public final class HitBus {
             return;
         }
         int crits = 0;
+        WeaponHitFx.beginTick();
         for (int i = 0, n = PENDING.size(); i < n; i++) {
             Hit first = PENDING.get(i);
             if (first.grouped) {
@@ -140,13 +144,17 @@ public final class HitBus {
         }
         Hit main = g.get(0).priority() > 0 ? g.get(0) : null;
         boolean local = CombatFx.isLocal(g.get(0).attackerId);
-        boolean geometryTaken = false;
+        Hit weapon = null;
+        boolean elementPicked = false;
         for (int i = 0; i < g.size(); i++) {
             Hit h = g.get(i);
             h.sound = false;
-            if (h.kind == Kind.ELEMENT && !geometryTaken) {
+            if (h.kind == Kind.WEAPON && (weapon == null || h.packet.a > weapon.packet.a)) {
+                weapon = h;
+            }
+            if (h.kind == Kind.ELEMENT && !elementPicked) {
                 h.geometry = true;
-                geometryTaken = true;
+                elementPicked = true;
             }
         }
         if (main != null) {
@@ -167,9 +175,14 @@ public final class HitBus {
                     h.visuals = false;
                 }
                 CombatFx.playCrit(h);
-            } else {
+            } else if (h.kind == Kind.ELEMENT) {
                 ElementFx.playProc(h);
             }
+        }
+        if (weapon != null) {
+            // 有元素或暴击主音时让出普通材质声。
+            weapon.sound = main == null;
+            WeaponHitFx.play(weapon, local);
         }
         return crits;
     }

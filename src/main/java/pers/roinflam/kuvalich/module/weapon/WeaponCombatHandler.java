@@ -3,11 +3,13 @@ package pers.roinflam.kuvalich.module.weapon;
 import net.minecraft.entity.player.EntityPlayerMP;
 import pers.roinflam.kuvalich.mc112.damage.DamageTags;
 import pers.roinflam.kuvalich.mc112.damage.DamageTypes;
+import pers.roinflam.kuvalich.mc112.entity.Entities;
 import pers.roinflam.kuvalich.mc112.damage.MobType;
 import net.minecraft.util.DamageSource;
 import net.minecraft.potion.Potion;
 import pers.roinflam.kuvalich.mc112.util.Reflect;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.entity.Entity;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -27,6 +29,7 @@ import pers.roinflam.kuvalich.bus.event.ArrowLooseEvent;
 import pers.roinflam.kuvalich.bus.event.AttackEntityEvent;
 import pers.roinflam.kuvalich.bus.event.EntityLeaveLevelEvent;
 import pers.roinflam.kuvalich.bus.event.EntityTickEvent;
+import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
 import pers.roinflam.kuvalich.bus.event.LivingDeathEvent;
 import pers.roinflam.kuvalich.bus.event.LivingEntityUseItemEvent;
 import pers.roinflam.kuvalich.bus.event.LivingHurtEvent;
@@ -38,6 +41,9 @@ import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributes;
 import pers.roinflam.kuvalich.fx.CritFxGate;
 import pers.roinflam.kuvalich.fx.FxId;
 import pers.roinflam.kuvalich.fx.KuvaFx;
+import pers.roinflam.kuvalich.item.weapon.Paracesis;
+import pers.roinflam.kuvalich.item.weapon.WeaponTrait;
+import pers.roinflam.kuvalich.mc112.entity.LivingEntityAccess;
 import pers.roinflam.kuvalich.module.KillStackManager;
 import pers.roinflam.kuvalich.module.KillStackManager.StackType;
 import pers.roinflam.kuvalich.network.packet.DamagePacket;
@@ -53,6 +59,8 @@ import java.lang.reflect.Field;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import com.github.bsideup.jabel.Desugar;
+import net.minecraft.client.util.ITooltipFlag;
+import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemArrow;
 import net.minecraft.item.ItemBow;
@@ -244,11 +252,8 @@ public class WeaponCombatHandler {
      * 原版会在 {@code target.hurt(...)} 之前重置攻击冷却，因此必须在
      * {@code AttackEntityEvent} 阶段捕获，不能等到伤害事件里现读。</p>
      *
-     * <p><b>为什么不再「取用一次就清」</b>：格拉姆 Prime 的溅射、技巧之剑 Prime 的额外一击都在
-     * {@code AttackEntityEvent} 里先造成一次近战伤害，会把值先取走，
-     * 主击随后拿到默认的 1.0 —— 连点也能吃满面板。现在同一攻击者的这次挥击
-     * （主击、横扫、上述附加伤害）共用同一个比例；记下攻击者是为了别让这段时间里
-     * 另一个实体的近战伤害误用它。</p>
+     * <p>原版横扫和主击共用蓄力，武器特性只认本次主目标。事件内再次调用 attack 时，
+     * 内层结束要恢复外层挥击，不能把内层的目标和冷却留给外层。</p>
      *
      * <p><b>寿命</b>：只在原版 {@code Player.attack} 执行期间有效，返回时清掉（{@link #endVanillaAttack}），
      * tick END 再兜底清一次。不走 {@code Player.attack} 的近战（拔刀剑连段等）不记、按满蓄力 1.0 算——
@@ -256,8 +261,25 @@ public class WeaponCombatHandler {
      */
     private static final ThreadLocal<Swing> MELEE_ATTACK_STRENGTH = new ThreadLocal<>();
 
-    /** 一次挥击：攻击者 + 蓄力比例 */
-    private @Desugar record Swing(EntityLivingBase attacker, float strength) {}
+    private static final class Swing {
+        final EntityPlayer attacker;
+        final Entity target;
+        final ItemStack stack;
+        final float strength;
+        final int depth;
+        final Swing previous;
+        DamageSource primarySource;
+        boolean hitEffect;
+
+        Swing(EntityPlayer attacker, Entity target, int depth, Swing previous) {
+            this.attacker = attacker;
+            this.target = target;
+            this.stack = attacker.getHeldItemMainhand();
+            this.strength = attacker.getCooledAttackStrength(0.5F);
+            this.depth = depth;
+            this.previous = previous;
+        }
+    }
 
     // ========== 多槽位属性缓存 / Multi-Slot Attribute Cache ==========
 
@@ -495,7 +517,7 @@ public class WeaponCombatHandler {
      * @param attacker 攻击者实体
      * @return 对应类型的伤害源
      */
-    private static DamageSource getAttackDamageSource(EntityLivingBase attacker) {
+    private static DamageSource getAttackDamageSource(EntityLivingBase attacker, DamageSource original) {
         if (attacker instanceof EntityPlayer player) {
             return DamageSource.causePlayerDamage(player);
         } else if (attacker instanceof EntityLiving mob) {
@@ -575,10 +597,15 @@ public class WeaponCombatHandler {
         }
         // 只记原版挥击。拔刀剑等自带连段的武器也发这个事件，但不走 Player.attack、不受原版冷却约束，
         // 读到的是刚重置的冷却（0.0 几），乘进面板后开光反而几乎没伤害（见 MixinPlayerAttackStrength）
-        if (VANILLA_ATTACK_DEPTH.get()[0] <= 0) {
+        int depth = VANILLA_ATTACK_DEPTH.get()[0];
+        if (depth <= 0) {
             return;
         }
-        MELEE_ATTACK_STRENGTH.set(new Swing(player, player.getCooledAttackStrength(0.5F)));
+        Swing previous = MELEE_ATTACK_STRENGTH.get();
+        if (previous == null || previous.depth < depth) {
+            MELEE_ATTACK_STRENGTH.set(new Swing(player, evt.getTarget(), depth, previous));
+        }
+        Paracesis.onSwing(player, evt.getTarget());
     }
 
     /**
@@ -596,13 +623,19 @@ public class WeaponCombatHandler {
     /**
      * {@code Player.attack} 返回时调用：最外层返回后清掉记下的挥击
      *
-     * <p>主击、横扫、格拉姆 / 技巧之剑在攻击事件里打出的附加伤害都在 {@code attack} 之内，
+     * <p>主击和横扫都在 {@code attack} 之内，
      * 出了 {@code attack} 再来的近战伤害（拔刀剑连段等）一律按满蓄力算。</p>
      */
     public static void endVanillaAttack() {
         int[] depth = VANILLA_ATTACK_DEPTH.get();
-        if (depth[0] > 0 && --depth[0] == 0) {
+        if (depth[0] <= 0) return;
+        if (--depth[0] == 0) {
             MELEE_ATTACK_STRENGTH.remove();
+        } else {
+            Swing current = MELEE_ATTACK_STRENGTH.get();
+            if (current != null && current.depth > depth[0]) {
+                MELEE_ATTACK_STRENGTH.set(current.previous);
+            }
         }
     }
 
@@ -634,7 +667,31 @@ public class WeaponCombatHandler {
             return 1.0f;
         }
         Swing swing = MELEE_ATTACK_STRENGTH.get();
-        return swing != null && swing.attacker() == attacker ? swing.strength() : 1.0f;
+        return swing != null && swing.attacker == attacker && swing.depth == VANILLA_ATTACK_DEPTH.get()[0]
+                ? swing.strength : 1.0f;
+    }
+
+    /** 在护甲和吸收之后、击杀叠层和死亡抵抗之前处理主击。 */
+    @SubscribeEvent(priority = EventPriority.LOW, order = 2)
+    public static void onWeaponHit(LivingDamageEvent.Pre event) {
+        EntityLivingBase target = event.getEntity();
+        DamageSource source = event.getSource();
+        if (target.world.isRemote || !(event.getAmount() > 0) || !Float.isFinite(event.getAmount())
+                || !DamageTags.isType(source, DamageTypes.PLAYER_ATTACK) || SPLASH_REENTRY.get()) return;
+        Swing swing = MELEE_ATTACK_STRENGTH.get();
+        if (swing == null || swing.primarySource != null || swing.depth != VANILLA_ATTACK_DEPTH.get()[0]
+                || swing.target != target || source.getImmediateSource() != swing.attacker || source.getTrueSource() != swing.attacker
+                || swing.stack != swing.attacker.getHeldItemMainhand()) return;
+        WeaponTrait trait = WeaponTrait.of(swing.stack.getItem());
+        if (trait == null) return;
+        swing.primarySource = source;
+        swing.hitEffect = trait.onHit(event, swing.attacker, swing.strength);
+    }
+
+    public static boolean hasWeaponHitEffect(EntityPlayer player) {
+        Swing swing = MELEE_ATTACK_STRENGTH.get();
+        return swing != null && swing.hitEffect && swing.attacker == player
+                && swing.depth == VANILLA_ATTACK_DEPTH.get()[0];
     }
 
     // ========== 伤害事件 / Damage Events ==========
@@ -829,15 +886,9 @@ public class WeaponCombatHandler {
         elementDamage += attributes.getOrDefault("virus", 0.0);
 
         // ========== 基础面板倍率 ==========
-        if (WeaponModuleHandler.getBaseAttribute(weapon, "damage") > 0) {
-            if (WeaponModuleHandler.getBaseAttribute(weapon, "damage") >= 1) {
-                baseDamage *= WeaponModuleHandler.getBaseAttribute(weapon, "damage");
-                elementDamage *= WeaponModuleHandler.getBaseAttribute(weapon, "damage");
-            } else {
-                baseDamage *= Math.pow(WeaponModuleHandler.getBaseAttribute(weapon, "damage"), 2);
-                elementDamage *= Math.pow(WeaponModuleHandler.getBaseAttribute(weapon, "damage"), 2);
-            }
-        }
+        double scale = WeaponModuleHandler.damageScale(weapon);
+        baseDamage *= scale;
+        elementDamage *= scale;
 
         // ========== 蓄力折算（近战） ==========
         // 基础倍率再乘本次挥击的蓄力比例：满蓄力才吃满面板（见类注释第四点）。
@@ -966,7 +1017,7 @@ public class WeaponCombatHandler {
         EntityPlayerMP displayTarget = findDamageDisplayTarget(attacker);
 
         // 爆炸半径溅射：以主目标最终伤害为基数，自动继承远程面板与暴击结果
-        applySplashDamage(attacker, hurter, splashRange, totalDamage, colorCode, displayTarget);
+        applySplashDamage(attacker, hurter, splashRange, totalDamage, colorCode, displayTarget, damageSource);
 
         // 真实伤害：普通伤害结算后额外结算真伤
         applyTrueBulletDamage(attacker, hurter, damageSource, attributes, originalDamage, trueBulletBaseDamage, baneMultiplier);
@@ -980,7 +1031,7 @@ public class WeaponCombatHandler {
         }
 
         // 处决：处决阈值 + 秒杀概率，延迟1tick执行
-        applyExecuteEffects(attacker, hurter, attributes, isPlayer, totalDamage);
+        applyExecuteEffects(attacker, hurter, attributes, isPlayer, totalDamage, damageSource);
 
         // 登记伤害数字，以本次 DamageSource 对象作为配对凭据。
         //    最终伤害 ≤ 0 时原版会在 actuallyHurt 里提前返回、根本走不到最终伤害回调，登记了只会白白作废，故跳过
@@ -1010,6 +1061,8 @@ public class WeaponCombatHandler {
      * 伤害数字复用主目标的暴击颜色码，故溅射数字与主目标同色；
      * 因不触发元素，数字后不带元素图标。</p>
      *
+     * <p>目标数受 {@code splashMaxTargets} 限制：同一攻击者同一刻的所有溅射共用这些名额，超出时离主目标近的优先。</p>
+     *
      * <p>每个溅射目标都走 {@link DamageDisplayTracker#hurtWithDisplay}：登记 → {@code hurt} → 未消费即撤回。
      * 连射时溅射目标大多处于受击无敌，{@code hurt} 会直接作废；
      * 旧实现在这里留下残留条目，导致该目标之后的数字整体错位，现已杜绝。</p>
@@ -1023,7 +1076,7 @@ public class WeaponCombatHandler {
      */
     private static void applySplashDamage(EntityLivingBase attacker, EntityLivingBase hurter, double range,
                                           float mainDamage, String colorCode,
-                                          @Nullable EntityPlayerMP displayTarget) {
+                                          @Nullable EntityPlayerMP displayTarget, DamageSource original) {
         if (range <= 1 || mainDamage <= 0) {
             return;
         }
@@ -1036,13 +1089,28 @@ public class WeaponCombatHandler {
         // 溅射范围的地面细环：半径跟着溅射半径走，旁边没有别的怪也画，玩家能看出溅射有多大
         KuvaFx.tracking(hurter, FxId.SPLASH, (int) Math.round(Math.min(range, 300.0) * 10.0), attacker.getEntityId() + 1);
 
-        List<EntityLivingBase> entities = EntityUtil.getNearbyEntities(EntityLivingBase.class, hurter, range,
-                e -> !e.equals(hurter) && !e.equals(attacker));
-        if (entities.isEmpty()) {
+        int cap = ModConfig.KUVA_LICH.splashMaxTargets.get();
+        int left = cap > 0 ? splashBudgetLeft(attacker, cap) : Integer.MAX_VALUE;
+        if (left <= 0) {
             return;
         }
 
-        DamageSource splashSource = getAttackDamageSource(attacker);
+        List<EntityLivingBase> entities = EntityUtil.getNearbyEntities(EntityLivingBase.class, hurter, range,
+                e -> !e.equals(hurter) && !e.equals(attacker) && !splashWouldMiss(e, splashDamage));
+        if (entities.isEmpty()) {
+            return;
+        }
+        // 怪堆里每只都走一遍完整的 hurt（各模组监听全跑），一次溅射打一大群能卡上一秒多
+        if (entities.size() > left) {
+            entities = new ArrayList<>(entities);
+            entities.sort(Comparator.comparingDouble(e -> e.getDistanceSq(hurter)));
+            entities = entities.subList(0, left);
+        }
+        if (cap > 0) {
+            SPLASH_HITS.merge(attacker.getUniqueID(), entities.size(), Integer::sum);
+        }
+
+        DamageSource splashSource = getAttackDamageSource(attacker, original);
         String prefix = getDamageDisplayPrefix(attacker);
 
         SPLASH_REENTRY.set(Boolean.TRUE);
@@ -1059,6 +1127,54 @@ public class WeaponCombatHandler {
             SPLASH_REENTRY.set(Boolean.FALSE);
             SPLASH_MAIN.remove();
         }
+    }
+
+    public static boolean secondaryHit(EntityPlayer attacker, EntityLivingBase target, float damage) {
+        return secondaryHit(attacker, null, target, damage);
+    }
+
+    /** 武器附伤沿用溅射名额与重入保护，不再叠一次面板、元素和范围效果。 */
+    public static boolean secondaryHit(EntityPlayer attacker, @Nullable EntityLivingBase primary, EntityLivingBase target, float damage) {
+        if (attacker.world.isRemote || target.world != attacker.world || target == attacker
+                || target == primary || SPLASH_REENTRY.get() || !Float.isFinite(damage) || damage <= 0
+                || Entities.isRemoved(target) || target.getHealth() <= 0 || splashWouldMiss(target, damage)) return false;
+        int cap = ModConfig.KUVA_LICH.splashMaxTargets.get();
+        if (cap > 0) {
+            if (splashBudgetLeft(attacker, cap) <= 0) return false;
+            SPLASH_HITS.merge(attacker.getUniqueID(), 1, Integer::sum);
+        }
+        SPLASH_REENTRY.set(Boolean.TRUE);
+        SPLASH_MAIN.set(primary);
+        try {
+            return DamageDisplayTracker.hurtWithDisplay(target, DamageSource.causePlayerDamage(attacker),
+                    damage, findDamageDisplayTarget(attacker), "§f", getDamageDisplayPrefix(attacker), "",
+                    DamagePacket.Channel.SECONDARY);
+        } finally {
+            SPLASH_REENTRY.set(Boolean.FALSE);
+            SPLASH_MAIN.remove();
+        }
+    }
+
+    /** 本刻每名攻击者已经溅射打到的目标数，换刻清空 */
+    private static final Map<UUID, Integer> SPLASH_HITS = new HashMap<>();
+    private static long splashHitsTick = Long.MIN_VALUE;
+
+    private static int splashBudgetLeft(EntityLivingBase attacker, int cap) {
+        long now = attacker.getServer() != null ? attacker.getServer().getTickCounter() : attacker.world.getTotalWorldTime();
+        if (now != splashHitsTick) {
+            splashHitsTick = now;
+            SPLASH_HITS.clear();
+        }
+        return cap - SPLASH_HITS.getOrDefault(attacker.getUniqueID(), 0);
+    }
+
+    /**
+     * 原版 hurt 对这一下一定是空操作：已死，或还在受击无敌里且伤害不超过上次那一下。
+     * 跳过它只省掉攻击事件那一圈监听，结果和真打一下一样；不占溅射名额，连射时名额留给还能打进去的
+     */
+    private static boolean splashWouldMiss(EntityLivingBase e, float amount) {
+        return e.getHealth() <= 0
+                || (e.hurtResistantTime > e.maxHurtResistantTime / 2.0F && amount <= LivingEntityAccess.getLastHurt(e));
     }
 
     // ========== 击杀叠层效果 / Kill Stack Effects ==========
@@ -1191,7 +1307,7 @@ public class WeaponCombatHandler {
 
         final float finalTrueDamage = trueDamage;
         final EntityLivingBase trueAttacker = attacker;
-        final DamageSource trueSource = getAttackDamageSource(attacker);
+        final DamageSource trueSource = getAttackDamageSource(attacker, damageSource);
 
         new SynchronizationTask(1, 1) {
             @Override
@@ -1280,7 +1396,8 @@ public class WeaponCombatHandler {
      * @param totalDamage 本次攻击的最终伤害（用于叠层去重）
      */
     private static void applyExecuteEffects(EntityLivingBase attacker, EntityLivingBase hurter,
-                                            HashMap<String, Double> attributes, boolean isPlayer, float totalDamage) {
+                                            HashMap<String, Double> attributes, boolean isPlayer,
+                                            float totalDamage, DamageSource original) {
         double thresholdValue = attributes.getOrDefault("execute_threshold", 0.0);
         double chanceValue = attributes.getOrDefault("execute_chance", 0.0);
         if (thresholdValue <= 0 && chanceValue <= 0) { return; }
@@ -1313,7 +1430,7 @@ public class WeaponCombatHandler {
         // 竖直一刀的画面和处决声由客户端放（a：0 收割 / 1 斩杀）
         KuvaFx.tracking(hurter, FxId.EXECUTE, byChance ? 1 : 0, attacker.getEntityId() + 1);
 
-        final DamageSource exSource = getAttackDamageSource(attacker);
+        final DamageSource exSource = getAttackDamageSource(attacker, original);
 
         new SynchronizationTask(1, 1) {
             @Override

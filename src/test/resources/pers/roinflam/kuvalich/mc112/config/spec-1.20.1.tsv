@@ -5,6 +5,7 @@ common	kuva_lich.confiscationChance	DOUBLE	1.0	0.0	100.0	\n═══ Item Confis
 common	kuva_lich.maxConfiscatedItems	INT	128	0	1024	Maximum number of items a Kuva Lich can confiscate per riddle cycle\n每个解密周期中赤毒玄骸最多没收的物品数量\n0 = disable confiscation regardless of chance\n0 = 无论概率如何都禁用没收\nRange: 0 ~ 1024
 common	kuva_lich.inboxLoginDelayTicks	INT	200	20	6000	Ticks after login before pending items (finale rewards, returned confiscations) are first placed into the inventory (20 ticks = 1 second)\nRaise this if the server runs a plugin that restores player inventories some time after login, so delivered items are not overwritten\n玩家登录后，待领取物品（终结奖励、归还的没收物品）首次放入背包前的等待时间（tick，20 tick 为 1 秒）\n服务器装有在登录后一段时间才恢复玩家背包的插件时，可调大此值，避免放入的物品被恢复的背包覆盖\nRange: 20 ~ 6000
 common	kuva_lich.requiemUltimatumDropChance	DOUBLE	25.0	0.0	100.0	Requiem Ultimatum drop chance after successful decryption (%)\n成功破解后安魂通牒掉落几率(%)\nRange: 0.0 ~ 100.0
+common	kuva_lich.firstStrikeMaxMultiplier	DOUBLE	0.0	0.0	1000.0	\n═══ First Strike / 先攻附魔 ═══\nMaximum damage multiplier of the First Strike enchantment (level 1 = x2, +0.5 per level)\n0 = no limit; levels above the enchanting table maximum keep raising the multiplier\n先攻附魔的伤害倍率上限（1 级 ×2，每级 +0.5）\n0 = 不限制；超过附魔台上限的等级会继续提高倍率\nRange: 0.0 ~ 1000.0
 common	kuva_lich.minDecryptionProgress	INT	6	0	2147483647	\n═══ Decryption Progress / 解密进度 ═══\nMinimum decryption progress for executing a Kuva Thrall (or killing it when Thralls don't go down); a Lich gives this times masterPotionMultiplier\n每处决一只奴仆获得的最小解密进度（奴仆不用处决时就是击杀一只）；玄骸给的是这个乘以 masterPotionMultiplier\nDefaults are 25% higher than before; existing config files are not changed\n默认值比旧版多 25%；已经生成的配置文件不会自动改\nRange: > 0
 common	kuva_lich.maxDecryptionProgress	INT	19	0	2147483647	Maximum decryption progress for executing a Kuva Thrall (or killing it when Thralls don't go down); a Lich gives this times masterPotionMultiplier\n每处决一只奴仆获得的最大解密进度（奴仆不用处决时就是击杀一只）；玄骸给的是这个乘以 masterPotionMultiplier\nDefaults are 25% higher than before; existing config files are not changed\n默认值比旧版多 25%；已经生成的配置文件不会自动改\nRange: > 0
 common	kuva_lich.firstStage	INT	60	1	2147483647	First stage decryption requirement\n第一阶段解密所需点数\nRange: > 1
@@ -30,6 +31,7 @@ common	kuva_lich.enableTrueDamage	BOOLEAN	true			Enable true damage system (bypa
 common	kuva_lich.battleBoost	DOUBLE	0.075	0.0	1.7976931348623157E308	Battle damage boost per second\n战斗中每秒伤害提升\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_lich.reducedDamage	DOUBLE	0.0	0.0	1.7976931348623157E308	Your damage to Kuva enemies is reduced by this per failed decryption (Lich rank)\n每次解密失败（玄骸等级 +1）你对赤毒敌人造成的伤害削减\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_lich.increaseDamage	DOUBLE	0.25	0.0	1.7976931348623157E308	Damage you take from Kuva enemies is increased by this per failed decryption (Lich rank)\n每次解密失败（玄骸等级 +1）赤毒敌人对你造成的伤害提升\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_lich.splashMaxTargets	INT	16	0	1024	Maximum number of mobs one attacker's bursting radius splash can hit per tick, nearest to the struck target first\nMobs still in their hurt cooldown that this splash could not damage anyway are skipped and not counted\n0 = no limit\n每名攻击者每刻（1/20 秒）的爆炸半径溅射最多波及的生物数量，按与被命中目标的距离由近及远选取\n处于受击无敌、本次溅射本就无法造成伤害的生物会被跳过，不计入数量\n0 = 不限制\nRange: 0 ~ 1024
 common	kuva_lich.elementFireDamageMultiplier	DOUBLE	1.0	0.0	100.0	\n═══ Element Damage Multipliers / 元素伤害倍率 ═══\nIndependent multipliers for each damage-dealing element's triggered effect.\n各造成伤害的元素触发效果的独立倍率，仅影响元素触发时产生的额外伤害。\nDoes NOT affect the element's contribution to total weapon damage calculation.\n不影响元素对武器总伤害计算的贡献，仅影响触发后的DOT/瞬发伤害。\nFire element triggered DOT damage multiplier\n火焰元素触发的持续伤害倍率\nRange: 0.0 ~ 100.0
 common	kuva_lich.elementPoisonDamageMultiplier	DOUBLE	1.0	0.0	100.0	Poison element triggered DOT damage multiplier\n毒素元素触发的持续伤害倍率\nRange: 0.0 ~ 100.0
 common	kuva_lich.elementSlashDamageMultiplier	DOUBLE	1.0	0.0	100.0	Slash element triggered DOT damage multiplier\n切割元素触发的持续伤害倍率\nRange: 0.0 ~ 100.0
@@ -208,43 +210,46 @@ common	ore_gen.experienceOreVeinSize	INT	4	1	64	Maximum blocks per Experience Or
 common	ore_gen.experienceOreMinHeight	INT	-64	-64	320	Minimum Y level for Experience Ore generation\n经验矿石生成的最低Y坐标\nRange: -64 ~ 320
 common	ore_gen.experienceOreMaxHeight	INT	128	-64	320	Maximum Y level for Experience Ore generation\n经验矿石生成的最高Y坐标\nRange: -64 ~ 320
 common	kuva_weapon.attributeMultiplier	DOUBLE	1.5	0.0	1.7976931348623157E308	Weapon attribute multiplier\n武器属性倍率\nRange: 0.0 ~ 1.7976931348623157E308
-common	kuva_weapon.attackDamageKuvaShildeg	DOUBLE	44.0	0.0	1.7976931348623157E308	\nKuva Shildeg / 赤毒希尔德\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamageKuvaShildeg	DOUBLE	88.0	0.0	1.7976931348623157E308	\nKuva Shildeg / 赤毒希尔德\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.attackSpeedKuvaShildeg	DOUBLE	0.7	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.movementSpeedKuvaShildeg	DOUBLE	-0.2	-1.0	1.0	Range: -1.0 ~ 1.0
-common	kuva_weapon.attackDamagePennant	DOUBLE	28.0	0.0	1.7976931348623157E308	\nPennant / 尖幡\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamagePennant	DOUBLE	56.0	0.0	1.7976931348623157E308	\nPennant / 尖幡\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.attackSpeedPennant	DOUBLE	1.1	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.movementSpeedPennant	DOUBLE	0.025	-1.0	1.0	Range: -1.0 ~ 1.0
-common	kuva_weapon.attackDamageGuandaoPrime	DOUBLE	16.0	0.0	1.7976931348623157E308	\nGuandao Prime / 关刀Prime\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamageGuandaoPrime	DOUBLE	32.0	0.0	1.7976931348623157E308	\nGuandao Prime / 关刀Prime\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.attackSpeedGuandaoPrime	DOUBLE	2.0	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.movementSpeedGuandaoPrime	DOUBLE	0.075	-1.0	1.0	Range: -1.0 ~ 1.0
-common	kuva_weapon.attackDamageParacesis	DOUBLE	34.0	0.0	1.7976931348623157E308	\nParacesis / 心智之殁\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamageParacesis	DOUBLE	68.0	0.0	1.7976931348623157E308	\nParacesis / 心智之殁\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.attackSpeedParacesis	DOUBLE	0.9	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.movementSpeedParacesis	DOUBLE	-0.1	-1.0	1.0	Range: -1.0 ~ 1.0
-common	kuva_weapon.attackDamageArcaTitron	DOUBLE	38.0	0.0	1.7976931348623157E308	\nArca Titron / 弧电振子锤\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamageArcaTitron	DOUBLE	76.0	0.0	1.7976931348623157E308	\nArca Titron / 弧电振子锤\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.attackSpeedArcaTitron	DOUBLE	0.75	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.movementSpeedArcaTitron	DOUBLE	-0.15	-1.0	1.0	Range: -1.0 ~ 1.0
-common	kuva_weapon.attackDamageReaperPrime	DOUBLE	18.0	0.0	1.7976931348623157E308	\nReaper Prime / 收割者Prime\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamageReaperPrime	DOUBLE	36.0	0.0	1.7976931348623157E308	\nReaper Prime / 收割者Prime\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.attackSpeedReaperPrime	DOUBLE	1.75	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.movementSpeedReaperPrime	DOUBLE	0.05	-1.0	1.0	Range: -1.0 ~ 1.0
-common	kuva_weapon.attackDamageVitrica	DOUBLE	50.0	0.0	1.7976931348623157E308	\nVitrica / 金璃剑\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamageVitrica	DOUBLE	100.0	0.0	1.7976931348623157E308	\nVitrica / 金璃剑\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.attackSpeedVitrica	DOUBLE	0.65	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.movementSpeedVitrica	DOUBLE	-0.2	-1.0	1.0	Range: -1.0 ~ 1.0
-common	kuva_weapon.attackDamageGramPrime	DOUBLE	46.0	0.0	1.7976931348623157E308	\nGram Prime / 格拉姆Prime\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamageGramPrime	DOUBLE	92.0	0.0	1.7976931348623157E308	\nGram Prime / 格拉姆Prime\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.attackSpeedGramPrime	DOUBLE	0.7	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.movementSpeedGramPrime	DOUBLE	-0.15	-1.0	1.0	Range: -1.0 ~ 1.0
-common	kuva_weapon.attackDamageSanctiMagistar	DOUBLE	36.0	0.0	1.7976931348623157E308	\nSancti Magistar / 圣洁执法者\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamageSanctiMagistar	DOUBLE	72.0	0.0	1.7976931348623157E308	\nSancti Magistar / 圣洁执法者\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.attackSpeedSanctiMagistar	DOUBLE	0.85	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.movementSpeedSanctiMagistar	DOUBLE	-0.075	-1.0	1.0	Range: -1.0 ~ 1.0
-common	kuva_weapon.attackDamageDestrezaPrime	DOUBLE	24.0	0.0	1.7976931348623157E308	\nDestreza Prime / 技巧之剑Prime\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamageDestrezaPrime	DOUBLE	48.0	0.0	1.7976931348623157E308	\nDestreza Prime / 技巧之剑Prime\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.attackSpeedDestrezaPrime	DOUBLE	1.4	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.movementSpeedDestrezaPrime	DOUBLE	0.125	-1.0	1.0	Range: -1.0 ~ 1.0
-common	kuva_weapon.attackDamagePrismaVeritux	DOUBLE	100.0	0.0	1.7976931348623157E308	\nPrisma Veritux / 棱晶真理巨剑\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamagePrismaVeritux	DOUBLE	200.0	0.0	1.7976931348623157E308	\nPrisma Veritux / 棱晶真理巨剑\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.attackSpeedPrismaVeritux	DOUBLE	0.45	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.movementSpeedPrismaVeritux	DOUBLE	-0.6	-1.0	1.0	Range: -1.0 ~ 1.0
-common	kuva_weapon.attackDamageMachete	DOUBLE	32.0	0.0	1.7976931348623157E308	\nMachete / 马谢特砍刀\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamageMachete	DOUBLE	64.0	0.0	1.7976931348623157E308	\nMachete / 马谢特砍刀\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.attackSpeedMachete	DOUBLE	1.55	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.movementSpeedMachete	DOUBLE	0.025	-1.0	1.0	Range: -1.0 ~ 1.0
-common	kuva_weapon.attackDamageCaustacyst	DOUBLE	28.0	0.0	1.7976931348623157E308	\nCaustacyst / 灼蚀变体镰\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackDamageKuvaGhoulsaw	DOUBLE	76.0	0.0	1.7976931348623157E308	\nKuva Ghoulsaw / 赤毒尸鬼电锯\nRange: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.attackSpeedKuvaGhoulsaw	DOUBLE	1.2	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
+common	kuva_weapon.movementSpeedKuvaGhoulsaw	DOUBLE	0.015	-1.0	1.0	Range: -1.0 ~ 1.0
+common	kuva_weapon.attackDamageCaustacyst	DOUBLE	56.0	0.0	1.7976931348623157E308	\nCaustacyst / 灼蚀变体镰\nRange: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.attackSpeedCaustacyst	DOUBLE	1.3	0.0	1.7976931348623157E308	Range: 0.0 ~ 1.7976931348623157E308
 common	kuva_weapon.movementSpeedCaustacyst	DOUBLE	0.125	-1.0	1.0	Range: -1.0 ~ 1.0
 modules	modules.disabledModuleTypes	LIST	[]			Disabled module type list\n禁用的模组Type列表\nFill in the module's type value to disable all modules of that type\n填入模组的type值即可禁止该类型的所有模组(包括普通版、Prime版、执刑官版)\nDisabled modules will: not appear in creative tab, cannot be obtained from random modules\n被禁用的模组将: 不出现在创造物品栏、无法通过随机模组获取、无法通过合成获取\nExample: ["vitality", "split_chamber", "treasure_hunter"]\n示例: ["vitality", "split_chamber", "treasure_hunter"]

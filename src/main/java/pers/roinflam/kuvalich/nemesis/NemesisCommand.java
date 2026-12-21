@@ -18,7 +18,6 @@ import net.minecraft.util.math.BlockPos;
 import pers.roinflam.kuvalich.mc112.text.Component;
 import net.minecraft.entity.player.EntityPlayerMP;
 import pers.roinflam.kuvalich.mc112.math.Mth;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
@@ -557,14 +556,13 @@ public final class NemesisCommand {
         if (larvling == null) {
             return fail(ctx, "no room for a larvling near " + p.getGameProfile().getName());
         }
-        Item weapon = larvling.getWeaponItem();
+        Component weapon = KuvaArmory.name(larvling.getWeaponIndex());
         RequiemCard card = card(p);
         String warn = card != null && card.hasLich() ? " (warning: " + p.getGameProfile().getName()
                 + " already has a lich and cannot execute it)" : "";
         return ok(ctx, "larvling #" + larvling.getEntityId() + " at " + shortString(new BlockPos(larvling))
                 + ", seed=" + Long.toHexString(larvling.getLichSeed()) + ", weapon=" + larvling.getWeaponIndex()
-                // 1.20.1 的 ItemStack.getDisplayName 自带方括号，1.12.2 只有名字
-                + (weapon == null ? "" : " [" + new ItemStack(weapon).getDisplayName() + "]") + warn);
+                + " " + weapon.getString() + warn);
     }
 
     private static int larvlingDue(CommandContext<CommandSourceStack> ctx, int seconds) throws CommandSyntaxException {

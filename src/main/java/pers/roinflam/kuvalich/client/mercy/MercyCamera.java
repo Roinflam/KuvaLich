@@ -60,7 +60,7 @@ import com.github.bsideup.jabel.Desugar;
  *
  * <p>{@code mercy_camera_motion} 不是静态档时，排过轨迹的套路在本套机位上叠 {@link MercyCameraPath} 的推拉、绕、升降、
  * 滚转，注视点跟着处决者的整身位移走；轨迹各段的两头和中点切进来时查一遍遮挡，有一处过不了整段退回固定机位。
- * 从玩家视角进机位改成 250 ms 推出去（排过轨迹的套路是 300 ms 绕注视点的弧线），失败和挣开站起切宽镜头改成 350 ms
+ * 宽甲入场时镜头从双人景推近，小体型背向时从玩家视角沿弧线推出去，失败和挣开站起切宽镜头用 350 ms
  * 移过去（路上被方块挡住时照旧硬切）；
  * 刀点上的切换、换到另一侧的特写和第三人称照旧硬切。静态档和没有这一层时逐帧一样。</p>
  *
@@ -96,7 +96,7 @@ public final class MercyCamera {
         H,
         /** 成功：跪地特写 */
         CLOSEUP,
-        /** 成功：膝盖高度第三人称 */
+        /** 成功：腰际侧拍抽离 */
         THIRD,
         /** 感化收尾：双人侧面，跟着走开的人绕（{@link MercyConvertCam}） */
         CONVERT,
@@ -131,44 +131,44 @@ public final class MercyCamera {
     /**
      * 各机位，按 {@link Shot} 的顺序（GAME、WIDE 不查表）。
      * <ul>
-     *   <li>A 侧面中近景：离目标 2.9 格、胸口偏上的高度平拍，两人都在画里；</li>
+     *   <li>A 侧面中近景：从处决者的右肩外侧看，两人都在画里；</li>
      *   <li>B 过肩：处决者右肩后上方，越过他的肩看背对着的目标的后颈；</li>
      *   <li>C 贴身仰拍：斜前方低机位往上看，目标整个头盔在画里；</li>
      *   <li>D 绕背：和 A 同一侧，离目标 3.8 格。处决者从镜头和目标之间翻过去，放在绕背的那一侧才看得到，
      *       放在另一侧翻滚全被目标挡住；</li>
-     *   <li>E 踏背：正侧面、离目标 3.3 格，注视点在目标身体中心稍高处。处决者先在它背后、再蹲到它背上、最后闪到它正面，
+     *   <li>E 踏背：正侧面、离目标 3.7 格，注视点在目标身体中心稍高处。处决者先在它背后、再蹲到它背上、最后闪到它正面，
      *       三处连同背上那一下的高度都在画里；</li>
      *   <li>F 折翼：在 {@code −S} 一侧、目标右前方离它 5 格的低机位。目标偏开站，处决者先在它右前方，荡到它右后方、
      *       再窜到它右手边，三处都在这一侧；机位放在 {@code +S} 一侧开场就被它挡住。注视点在目标往处决者站位挪 0.5 格，
      *       轨迹的跟人把它带到两人中间；</li>
      *   <li>G 断膝三方：在它身后偏左（{@code +S} 一侧）离注视点 4 格、略高。处决者先滑到它右后方，再从背上翻到左后方，
      *       最后滚到它右前方，三处从背后都看得到，侧翻那一圈的平面也差不多正对镜头；放在它正面会被它扑过来的身子挡住。
-     *       进机位从它左边绕过去，不从它举起的右手那边过；</li>
-     *   <li>H 三掠：在 {@code +S} 一侧、目标左前方离它 5 格出头，比注视点高 1.15 格往下看。处决者开场在它左前方，
+     *       从它左侧入画，避开举起的右手；</li>
+     *   <li>H 三掠：在 {@code +S} 一侧、目标左前方先平视再升高。处决者开场在它左前方，
      *       掠到它左手边、扑到它背后、腾空越过头顶落到它右前方，第二刀扎的是折下去的后背，机位低了看不见入点。
      *       注视点往镜头这侧挪 0.5 格：放在中轴上时视线擦着处决者站位的头，整条轨迹都过不了遮挡检测、退回固定机位；</li>
-     *   <li>跪地特写：正侧面（{@code −S} 一侧，目标的右手边、处决者的左手边），在两人中间、离中轴约 3 格，腰的高度略往上看：
+     *   <li>跪地特写：正侧面（{@code −S} 一侧，目标的右手边、处决者的左手边），在两人中间、离中轴约 3.5 格，留出盔顶和肩甲的空间：
      *       跪着的目标和处决者都是侧身入画，处决者的头、两条胳膊和扎进目标身体的刀连成一个人。
      *       原先机位偏到处决者身后，只拍得到他的后脑勺和从目标肩甲两边伸出来的两只手，看着像拼了两个人；
      *       {@code +S} 一侧拍不到脸：目标搭在膝上的左臂和大肩甲正好挡在脸和刀前面（这一段也不画目标手里的武器，
      *       见 {@link #hidesTargetWeapon}）；</li>
-     *   <li>膝盖高度第三人称：同样在 {@code −S} 一侧，处决者左手边外侧 1.8 格，低机位仰拍。位置和注视点都以处决者为原点，
+     *   <li>腰际第三人称：同样在 {@code −S} 一侧，处决者左手边外侧 2.7 格，稍微仰拍。位置和注视点都以处决者为原点，
      *       各套路站距不同（0.95~1.25 格）时处决者在画里的位置不变。{@code +S} 一侧拍不全处决者：收尾时目标两臂环着他，
      *       那一侧低垂的头盔和胳膊正好挡在他的头和胸前面。</li>
      * </ul>
      */
     static final Rig[] RIGS = {
             null,
-            new Rig(false, false, 0.45D, 2.85D, 1.6D, 0.5D, 0.0D, 1.7D, 70.0F),
-            new Rig(true, false, 1.25D, 0.9D, 2.15D, -0.6D, 0.0D, 1.7D, 70.0F),
-            new Rig(false, false, 1.9D, 1.9D, 0.85D, 0.3D, 0.0D, 2.5D, 74.0F),
-            new Rig(false, false, 0.2D, 3.8D, 1.35D, 0.0D, 0.0D, 1.45D, 64.0F),
-            new Rig(false, false, -0.15D, 3.3D, 1.5D, -0.15D, 0.0D, 1.8D, 68.0F),
-            new Rig(false, false, 4.4D, -2.95D, 2.05D, 0.5D, 0.0D, 1.2D, 62.0F),
-            new Rig(false, false, -4.05D, 1.05D, 1.9D, -0.2D, 0.0D, 1.1D, 62.0F),
-            new Rig(false, false, 5.03D, 1.58D, 2.55D, 0.7D, 0.5D, 1.4D, 60.0F),
-            new Rig(false, false, 0.55D, -2.75D, 1.2D, 0.5D, 0.0D, 1.7D, 55.0F),
-            new Rig(true, true, 0.6D, -1.8D, 0.55D, -0.65D, 0.0D, 1.55D, 70.0F),
+            new Rig(false, false, 1.18D, 3.53D, 2.10D, 0.12D, 0.0D, 1.55D, 67.0F),
+            new Rig(true, false, 1.32D, 1.72D, 2.14D, -0.25D, 0.0D, 1.38D, 69.0F),
+            new Rig(false, false, 1.97D, 2.96D, 1.59D, 0.09D, 0.0D, 2.17D, 73.0F),
+            new Rig(false, false, 0.31D, 3.94D, 1.95D, 0.0D, 0.0D, 1.49D, 67.0F),
+            new Rig(false, false, -0.16D, 3.71D, 1.93D, -0.15D, 0.0D, 1.72D, 69.0F),
+            new Rig(false, false, 3.27D, -3.72D, 2.10D, 0.48D, 0.0D, 1.48D, 60.0F),
+            new Rig(false, false, -4.28D, 1.48D, 2.12D, -0.2D, 0.0D, 1.52D, 62.0F),
+            new Rig(false, false, 4.50D, 2.05D, 2.19D, 0.64D, 0.56D, 1.64D, 60.0F),
+            new Rig(false, false, 0.90D, -3.54D, 1.94D, 0.42D, 0.0D, 1.66D, 58.0F),
+            new Rig(true, true, 0.47D, -2.71D, 1.26D, -0.65D, 0.0D, 1.51D, 67.0F),
             null,
             null
     };
@@ -280,34 +280,10 @@ public final class MercyCamera {
         return e == null ? Shot.GAME : shotAt(e, e.elapsed());
     }
 
-    /**
-     * 跪地特写这一段不画目标手里的武器：特写只能放在目标持武器的那一侧（另一侧被它搭在膝上的胳膊挡着），
-     * 各把武器长短不一，长柄的会横在镜头前、占掉小半个画面。切镜头的那一下看不出少了东西，第三人称收尾时照常画。
-     * 断膝三方整场都不画：它攥腕、侧倒时右手一直贴着处决者，刀会横穿过他的身子；特写本来就藏着，接着藏到交还
-     */
+    /** 贴身演出期间收起目标武器，防止长柄遮住接触位置。旁观者与处决者看到同一套动作。 */
     public static boolean hidesTargetWeapon(int entityId) {
-        MercyClient.Exec e = MercyClient.local();
-        if (e != null && e.targetId == entityId && !e.handedBack) {
-            Shot s = shotAt(e, e.elapsed());
-            if (s == Shot.CLOSEUP || s == Shot.CONVERT) {
-                return true;
-            }
-        }
-        // 断膝三方和折翼按目标查，旁观者看到的也一样
-        MercyClient.Exec f = MercyClient.byTarget(entityId);
-        if (f == null || f.handedBack) {
-            return false;
-        }
-        if (f.variant == MercyVariant.LICH_G) {
-            return true;
-        }
-        // 折翼整场攥着它拿武器的那只手腕，武器跟着胳膊甩会横穿处决者；判错、挣开藏到切宽镜头，成功藏到交还
-        if (f.variant != MercyVariant.LICH_F) {
-            return false;
-        }
-        MercyTimeline.Outcome oc = MercyTimeline.outcome(f.plan);
-        boolean freed = oc == MercyTimeline.Outcome.FAIL || oc == MercyTimeline.Outcome.ADVANCE;
-        return f.elapsed() < (freed ? MercyTimeline.wideFromMs(f.plan) : f.handbackMs);
+        MercyClient.Exec scene = MercyClient.byTarget(entityId);
+        return scene != null && !scene.handedBack && !scene.variant.thrall;
     }
 
     static Shot shotAt(MercyClient.Exec e, long t) {
@@ -323,7 +299,16 @@ public final class MercyCamera {
     }
 
     private static Shot plannedShot(MercyClient.Exec e, long t) {
-        return takesOver(e) ? plannedShot(e.plan, e.handbackMs, t) : Shot.GAME;
+        if (!takesOver(e)) return Shot.GAME;
+        if (t >= 0 && !e.variant.thrall && t < MercyBeats.lich(e.variant).cutIn && startsInFrame(e)) {
+            return own(e.variant);
+        }
+        return plannedShot(e.plan, e.handbackMs, t);
+    }
+
+    /** 贴身时视线会扎进正面的护肩或背面的气囊。这两种开场都直接给双人景。 */
+    private static boolean startsInFrame(MercyClient.Exec e) {
+        return e.variant.facing == MercyVariant.Facing.TOWARD || e.shots.targetWidth >= 1.5D;
     }
 
     /** 照计划这一刻该用哪个机位（不看地形放不放得下） */
@@ -332,7 +317,8 @@ public final class MercyCamera {
             return Shot.GAME;
         }
         MercyBeats.Lich b = MercyBeats.lich(plan.variant());
-        if (t < b.cutIn || t >= handbackMs) {
+        // 正面时玩家的眼睛几乎埋在护肩里，从起手就用双人机位。腕刃、界面仍按 cutIn 出现。
+        if (t < 0 || t >= handbackMs || (t < b.cutIn && plan.variant().facing != MercyVariant.Facing.TOWARD)) {
             return Shot.GAME;
         }
         Shot own = own(plan.variant());
@@ -594,15 +580,36 @@ public final class MercyCamera {
             double side = pos.subtract(look).dotProduct(e.s) >= 0.0D ? 1.0D : -1.0D;
             look = look.add(e.s.scale(side * shift * e.shots.unit));
         }
-        if (m[MercyCameraPath.ORBIT] != 0.0F) {
+        // 贴身时从手腕一侧看过去，避开背甲。折翼第二拍两人贴近地面，从侧面看才不会叠在一起。
+        float orbit = m[MercyCameraPath.ORBIT];
+        float rise = m[MercyCameraPath.RISE];
+        float dolly = m[MercyCameraPath.DOLLY];
+        if (e.variant == MercyVariant.LICH_A) {
+            if (orbit < 0.0F) orbit *= -0.74F;
+            if (rise < 0.0F) rise *= 0.31F;
+            dolly *= 0.78F;
+        } else if (e.variant == MercyVariant.LICH_C) {
+            orbit *= 0.21F;
+            dolly *= 0.84F;
+        } else if (e.variant == MercyVariant.LICH_D && orbit < 0.0F && rise < 0.0F) {
+            orbit += 1.46F * -orbit * Mth.clamp(-rise * 2.0F, 0.0F, 1.0F);
+            rise *= 0.42F;
+        } else if (e.variant == MercyVariant.LICH_F) {
+            orbit *= -0.88F;
+            rise *= 0.71F;
+            dolly *= 0.68F;
+        } else if (e.variant == MercyVariant.LICH_H) {
+            rise *= 0.66F;
+        }
+        if (orbit != 0.0F) {
             int side = pos.subtract(look).dotProduct(e.s) >= 0.0D ? 1 : -1;
-            pos = swing(e, pos, look, side, -m[MercyCameraPath.ORBIT]);
+            pos = swing(e, pos, look, side, -orbit);
         }
-        if (m[MercyCameraPath.RISE] != 0.0F) {
-            pos = pos.addVector(0.0D, m[MercyCameraPath.RISE] * e.shots.unit, 0.0D);
+        if (rise != 0.0F) {
+            pos = pos.addVector(0.0D, rise * e.shots.unit, 0.0D);
         }
-        if (m[MercyCameraPath.DOLLY] != 0.0F) {
-            pos = look.add(pos.subtract(look).scale(1.0D - m[MercyCameraPath.DOLLY]));
+        if (dolly != 0.0F) {
+            pos = look.add(pos.subtract(look).scale(1.0D - dolly));
         }
         return new ShotPose(pos, look, base.fov(), true);
     }
@@ -698,6 +705,7 @@ public final class MercyCamera {
 
     /** 从玩家视角推出去进机位走到几成（已缓动）；不在这一段是 −1 */
     private static float entryProgress(MercyClient.Exec e, long t) {
+        if (startsInFrame(e)) return -1.0F;
         long since = t - MercyBeats.lich(e.variant).cutIn;
         boolean arc = entryArc(e);
         int ms = arc ? MercyCameraPath.ENTRY_ARC_MS : MercyCameraPath.ENTRY_MS;
@@ -823,6 +831,11 @@ public final class MercyCamera {
             return fov;
         }
         if (s == own(e.variant)) {
+            int cut = MercyBeats.lich(e.variant).cutIn;
+            if (t < cut && startsInFrame(e)) {
+                float wide = e.shots.motion == MercyCameraPath.Motion.FULL ? 6.0F : 2.5F;
+                return fov + wide * (1.0F - sine(t / (float) cut));
+            }
             float x = entryProgress(e, t);
             if (x >= 0.0F && e.shots.entryState >= 0) {
                 return Mth.lerp(x, gameFov, fov);
@@ -1466,17 +1479,17 @@ public final class MercyCamera {
 
     // ==================== 跪地特写的压暗 ====================
 
-    /** 跪地特写这一段：全屏压暗 35% + 一圈深红暗角，只有晶体在发光 */
+    /** 保留盔甲上的反光和两手轮廓，暗角避开中间的选择提示。 */
     public static void renderShade(GuiGraphics g, float partialTick, int width, int height) {
         MercyClient.Exec e = MercyClient.local();
         if (e == null || !EffectsDisplayConfig.screenEffects() || shotAt(e, e.elapsed()) != Shot.CLOSEUP) {
             return;
         }
-        g.fill(0, 0, width, height, Math.round(0.35F * 255.0F) << 24);
+        g.fill(0, 0, width, height, Math.round(0.20F * 255.0F) << 24);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         int rgb = FxPalette.KUVA_DEEP;
-        g.setColor(((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F, 0.25F);
+        g.setColor(((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F, 0.20F);
         g.blit(VIGNETTE, 0, 0, width, height, 0.0F, 0.0F, 256, 256, 256, 256);
         g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableBlend();

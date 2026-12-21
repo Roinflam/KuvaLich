@@ -50,6 +50,7 @@ import pers.roinflam.kuvalich.mercy.MercyAnimSelector;
 import pers.roinflam.kuvalich.mercy.MercyRules;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.mercy.MercyState;
+import pers.roinflam.kuvalich.nemesis.KuvaAppearance;
 import pers.roinflam.kuvalich.module.weapon.MagicDamageClassifier;
 import pers.roinflam.kuvalich.module.weapon.WeaponCombatHandler;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
@@ -510,7 +511,7 @@ public abstract class AbstractKuva extends EntityMob implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<AbstractKuva> main = new AnimationController<>(this, "controller", 0, state -> {
+        AnimationController<AbstractKuva> main = new KuvaBodyAnim.Main(this, state -> {
             // 怜悯之击的片段之间不插值；走、跑、待机的过渡在 locomotion 里另设
             state.getController().transitionLength(0);
             // 倒地、处决、消散期间由怜悯之击挑片段；不在这些状态时返回 null，照原来的走路 / 待机
@@ -521,7 +522,7 @@ public abstract class AbstractKuva extends EntityMob implements GeoEntity {
                 state.getController().transitionLength(MercyAnimSelector.blendTicks(mercy));
                 return state.setAndContinue(mercy);
             }
-            return this.bodyAnim.locomotion(state, this.dataManager.get(HAS_TARGET));
+            return this.bodyAnim.locomotion(state);
         });
         // 顿帧时玄骸跟着停：速度按比值给（见 MercyHitstop.clipSpeed），不在处决里是 1
         main.setAnimationSpeedHandler(MercyAnimSelector::speed);
@@ -1623,7 +1624,14 @@ public abstract class AbstractKuva extends EntityMob implements GeoEntity {
     @Override
     protected void playStepSound(@Nonnull BlockPos pos, @Nonnull Block block) {
         super.playStepSound(pos, block);
-        this.playSound(KuvaLichSounds.ENTITY_KUVA_STEP.get(), 0.5F, 1.0F);
+        float pitch = 0.955F + this.getRNG().nextFloat() * 0.09F;
+        switch (KuvaAppearance.of(this)) {
+            case COMMANDER, BASTION, MATRON, HEAVY ->
+                    this.playSound(KuvaLichSounds.ENTITY_KUVA_STEP_HEAVY.get(), 0.52F, pitch);
+            case RAIDER, PRISONER, SCORPION, HUNTRESS ->
+                    this.playSound(KuvaLichSounds.ENTITY_KUVA_STEP_LIGHT.get(), 0.42F, pitch);
+            case TROOPER -> this.playSound(KuvaLichSounds.ENTITY_KUVA_STEP.get(), 0.46F, pitch);
+        }
     }
 
     // ==================== NBT存档 ====================

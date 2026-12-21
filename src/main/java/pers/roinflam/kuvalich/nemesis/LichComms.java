@@ -14,7 +14,6 @@ import pers.roinflam.kuvalich.comm.KuvaComm;
 import pers.roinflam.kuvalich.comm.LichLook;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
-import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.utils.LogUtil;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
 
@@ -272,7 +271,7 @@ public final class LichComms {
         if (given instanceof KuvaMasterEntity lich && !lich.getLichName().isEmpty()) {
             String owner = lich.getOwnerName();
             return new Speaker(lich.getLichName(), owner.isEmpty() ? to.getGameProfile().getName() : owner,
-                    new LichLook(lich.getLichSeed(), lich.getLichWeaponIndex(), (byte) -1, lich.getEntityId()));
+                    new LichLook(KuvaAppearance.identity(lich), lich.getLichWeaponIndex(), (byte) -1, lich.getEntityId()));
         }
         RequiemCard card = KuvaPlayerData.get().card(to);
         if (card == null || !card.hasLich()) {
@@ -293,8 +292,7 @@ public final class LichComms {
     /** 台词里的 {@code %3$s}：这只玄骸拿的赤毒武器，传物品名的翻译键，客户端按自己的语言显示；下标无效时空着 */
     private static Component weaponName(LichLook look) {
         int i = look.weapon();
-        return i >= 0 && i < KuvaLichItems.KUVA_WEAPONS.size() ? Component.translatable(KuvaLichItems.KUVA_WEAPONS.get(i).getUnlocalizedName())
-                : Component.empty();
+        return KuvaArmory.name(KuvaArmory.available(i));
     }
 
     private static String cut(String s) {

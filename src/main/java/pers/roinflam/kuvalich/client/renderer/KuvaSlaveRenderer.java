@@ -18,7 +18,7 @@ import pers.roinflam.kuvalich.utils.Reference;
  */
 public class KuvaSlaveRenderer extends AbstractKuvaRenderer<KuvaSlaveEntity> {
 
-    /** 发光遮罩：胸前罐窗、镜片和瞳点、背包罐两头（tools/fx/make_glowmask.py 生成） */
+    /** 发光遮罩与本体共用 UV，仅点亮胸灯、双眼和背包罐。 */
     public static final ResourceLocation GLOW_MASK = KuvaIds.of(Reference.MOD_ID,
             "textures/entity/kuva_slave_glowmask.png");
     /** 遮罩上有亮点的骨骼，其余骨骼发光层不画 */

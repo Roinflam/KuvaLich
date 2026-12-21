@@ -51,7 +51,7 @@ class ConfigSpecBaselineTest {
 
     @Test
     void keyCounts() {
-        assertEquals(248, spec("common").allValues().size());
+        assertEquals(253, spec("common").allValues().size());
         assertEquals(3, spec("modules").allValues().size());
         assertEquals(62, export(spec("tooltip")).size());
     }
@@ -183,6 +183,9 @@ class ConfigSpecBaselineTest {
         assertEquals(3, scale.get());
         scale.save();
         assertTrue(ConfigTestSupport.read(new File(dir, "kuvalich-tooltip.cfg")).contains("I:gui_scale=3"));
+        // 载入和保存可能落在同一毫秒，文件大小又没变
+        File file = new File(dir, "kuvalich-tooltip.cfg");
+        file.setLastModified(file.lastModified() + 5000);
         // 1.20.1 存完由文件监视发重载，这里下一次轮询会重读
         assertTrue(ConfigTestSupport.TOOLTIP.reloadIfChanged());
         assertEquals(3, scale.get());

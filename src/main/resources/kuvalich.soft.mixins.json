@@ -15,7 +15,9 @@
   "client": [
     "client.MixinCameraMercy",
     "client.MixinEntityRendererReach",
-    "client.MixinHumanoidModelMercy"
+    "client.MixinHumanoidModelMercy",
+    "client.MixinMeleeSlamInput",
+    "client.MixinMeleeStrike"
   ],
   "server": []
 }

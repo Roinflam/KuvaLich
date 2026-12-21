@@ -217,6 +217,12 @@ public class WeaponModuleHandler {
         return KuvaItemData.getDouble(itemStack, WEAPON_MODULES_KEY, attributeType, 0);
     }
 
+    public static double damageScale(ItemStack stack) {
+        double rolled = getBaseAttribute(stack, "damage");
+        if (!(rolled > 0)) return 1;
+        return rolled < 1 ? rolled * rolled : rolled;
+    }
+
     public static void setBaseAttribute(ItemStack itemStack) {
         KuvaItemData.updateSub(itemStack, WEAPON_MODULES_KEY, weaponModule -> rollBaseAttribute(weaponModule));
         KuvaItemData.reattach(itemStack);

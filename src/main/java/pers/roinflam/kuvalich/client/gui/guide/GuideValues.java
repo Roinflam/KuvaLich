@@ -4,6 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import net.minecraft.util.text.TextFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.IResource;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -14,6 +16,7 @@ import pers.roinflam.kuvalich.utils.KuvaIds;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -409,6 +412,14 @@ public final class GuideValues {
         }
         if (s.startsWith("mod:")) {
             return Services.platform().isModLoaded(s.substring(4).trim());
+        }
+        if (s.startsWith("resource:")) {
+            try (IResource ignored = Minecraft.getMinecraft().getResourceManager()
+                    .getResource(KuvaIds.parse(s.substring(9).trim()))) {
+                return true;
+            } catch (IOException | RuntimeException e) {
+                return false;
+            }
         }
         if (s.startsWith("module:")) {
             return !disabledModuleTypes.contains(s.substring(7).trim());

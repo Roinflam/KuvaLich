@@ -33,6 +33,8 @@ public final class SoftMixinPlugin implements IMixinConfigPlugin {
         FALLBACKS.put("MixinEntityRendererReach", "客户端按原版 3 格选中实体，实体攻击距离属性不生效");
         FALLBACKS.put("MixinHumanoidModelMercy", "处决时玩家不摆处决姿势");
         FALLBACKS.put("MixinCameraMercy", "处决镜头只转角度、不移机位");
+        FALLBACKS.put("MixinMeleeSlamInput", "空中点击照常普攻，发不出下坠重击");
+        FALLBACKS.put("MixinMeleeStrike", "第一人称近战的伤害不跟着动作走，点击当场结算");
     }
 
     @Override

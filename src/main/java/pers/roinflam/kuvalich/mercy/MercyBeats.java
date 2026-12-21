@@ -449,7 +449,7 @@ public final class MercyBeats {
 
     public static final class Thrall {
         public final MercyVariant variant;
-        public final int stab;
+        public final int stab, drawOut;
         public final int death = THRALL_DEATH, bladeGone = THRALL_BLADE_GONE, end = THRALL_END;
         /** 整身轨道走到身后的时刻；不换站位的套路是 −1 */
         public final int land;
@@ -462,6 +462,15 @@ public final class MercyBeats {
         private Thrall(MercyVariant variant, int stab, int land) {
             this.variant = variant;
             this.stab = stab;
+            // 前三式短暂压住目标，翻身与飞跃在落地前已经抽离。
+            this.drawOut = stab + switch (variant) {
+                case THRALL_1 -> 480;
+                case THRALL_2 -> 430;
+                case THRALL_3 -> 440;
+                case THRALL_4 -> 80;
+                case THRALL_5 -> 50;
+                default -> throw new IllegalArgumentException(variant.name());
+            };
             this.land = land;
             settleTick = Math.max(1, roundTicks(stab));
             deathTick = roundTicks(death);
