@@ -5,6 +5,7 @@
   "refmap": "kuvalich.refmap.json",
   "mixins": [
     "MixinEntityWorldHooks",
+    "MixinExplosionKnockback",
     "MixinForgeHooksFinalDamage",
     "MixinPlayerAttackStrength",
     "MixinPlayerSweep"

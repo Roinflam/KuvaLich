@@ -29,14 +29,14 @@
 | 1.20.1 | Fabric Loader 0.16.14 or newer, Java 17 | Client and server | Fabric API 0.92.6 or newer (GeckoLib, Cloth Config API and Forge Config API Port are bundled) |
 | 1.12.2 | Forge 14.23.5.2855 or newer, Java 8 | Client and server | MixinBooter 11.18 or newer (12.4 recommended), GeckoLib 3.0.31 |
 
-This branch holds the 1.20.1 version. The 1.21.1 and 1.12.2 versions are on their own branches and have the same content. All cards and screenshots on this page are from the 1.20.1 version.
+This branch holds the 1.20.1 version. The 1.21.1 and 1.12.2 versions are on their own branches and have the same content, except that the Kuva ranged weapons are not available on 1.12.2 and Fabric. All cards and screenshots on this page are from the 1.20.1 version.
 
-On 1.20.1 Forge, TACZ and Curios are optional. Without them, the gun stats and the Curios slot bonuses do not appear.
+On 1.20.1 Forge, TACZ and Curios are optional. TACZ 1.1.7-hotfix and 1.2.0-hotfix2 are supported. Without TACZ, the gun stats and the Kuva ranged weapons are not available. Without Curios, the Curios slot bonuses do not appear.
 
 ### Fabric version
 
 - Requires Fabric API. GeckoLib, Cloth Config API and Forge Config API Port, which reads the config files, are bundled and need no separate installation.
-- The TACZ and Curios integrations are not included in the first Fabric release. Guide entries about them are hidden.
+- The TACZ and Curios integrations and the Kuva ranged weapons are not included in the Fabric version. Guide entries about them are hidden.
 - The config files have the same names, keys and values as on Forge, so an existing Forge config folder can be used directly.
 - Fabric and Forge cannot connect to each other. Clients and servers must use the same loader.
 - Player data of this mod (decryption progress, Warframe mods, pending items and the ally roster) is stored differently on the two loaders and is not carried over when a world is opened with the other one. Items and entities are not affected.
@@ -67,6 +67,12 @@ Any item that receives a base panel at the Requiem Forge accepts weapon mods. Th
 
 ![Weapon tooltip panels](https://cdn.modrinth.com/data/cached_images/b694207f55c7d5c31e92aeda560bba0973cedaa4.png)
 *Left: Kuva Shildeg with eight mods. Right: a diamond sword with three.*
+
+### Kuva weapons
+
+The mod includes 14 melee weapons, each with its own three-hit combo, passive and ground slam. Six of them also have a charged attack.
+
+With TACZ installed, the 1.20.1 Forge and 1.21.1 NeoForge versions add 19 Kuva ranged weapons. Liches can carry them in battle, and vanquishing a Lich grants its weapon. The Fabric and 1.12.2 versions include the melee weapons only.
 
 ### A personal Lich
 
@@ -172,14 +178,14 @@ Everything else (Forge, Fabric Loader, Fabric API, Architectury Loom, GeckoLib, 
 | 1.20.1 | Fabric Loader 0.16.14 及以上，Java 17 | 客户端和服务端 | Fabric API 0.92.6 及以上（已内置 GeckoLib、Cloth Config API 与 Forge Config API Port） |
 | 1.12.2 | Forge 14.23.5.2855 及以上，Java 8 | 客户端和服务端 | MixinBooter 11.18 及以上（推荐 12.4）、GeckoLib 3.0.31 |
 
-本分支为 1.20.1 版，1.21.1 版与 1.12.2 版在各自的分支上，内容相同。页面中的卡片和截图均来自 1.20.1 版。
+本分支为 1.20.1 版，1.21.1 版与 1.12.2 版在各自的分支上。除 1.12.2 版和 Fabric 版不含赤毒远程武器外，内容相同。页面中的卡片和截图均来自 1.20.1 版。
 
-1.20.1 Forge 版中，TACZ 和 Curios 为可选联动，未安装时不显示枪械词条和饰品栏加成。
+1.20.1 Forge 版中，TACZ 和 Curios 为可选联动，支持 TACZ 1.1.7-hotfix 和 1.2.0-hotfix2。未安装 TACZ 时没有枪械词条和赤毒远程武器，未安装 Curios 时没有饰品栏加成。
 
 ### Fabric 版
 
 - 必须安装 Fabric API。GeckoLib、Cloth Config API 以及读取配置文件用的 Forge Config API Port 均已内置，无需另装。
-- Fabric 首个版本不含 TACZ 与 Curios 联动，冒险指南中的相关条目不显示。
+- Fabric 版不含 TACZ 与 Curios 联动和赤毒远程武器，冒险指南中的相关条目不显示。
 - 配置文件的文件名、键和取值与 Forge 版相同，现有的 Forge 版配置文件夹可直接使用。
 - Fabric 版与 Forge 版不能互相联机，客户端与服务端须使用同一加载器。
 - 本模组的玩家数据（解密进度、战甲模组、待领取物品、盟友名册）在两个加载器上的存储位置不同，同一存档换用另一加载器打开时不会保留。物品和实体不受影响。
@@ -210,6 +216,12 @@ Everything else (Forge, Fabric Loader, Fabric API, Architectury Loom, GeckoLib, 
 
 ![武器悬浮面板](https://cdn.modrinth.com/data/cached_images/4f587ce050a8859f4e6b860e2392f04a811441ae.png)
 *左：赤毒希尔德，装满八张模组；右：装了三张模组的钻石剑*
+
+### 赤毒武器
+
+模组包含 14 件近战武器，每件都有三段连击、被动效果和下坠重击，其中六件可以蓄力攻击。
+
+安装 TACZ 后，1.20.1 Forge 版和 1.21.1 NeoForge 版会加入 19 件赤毒远程武器。玄骸可以持有这些武器作战，消灭玄骸后获得其武器。Fabric 版和 1.12.2 版只有近战武器。
 
 ### 专属玄骸
 

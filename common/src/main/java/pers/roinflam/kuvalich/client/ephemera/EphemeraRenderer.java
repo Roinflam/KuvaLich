@@ -37,6 +37,7 @@ import pers.roinflam.kuvalich.bus.event.client.LevelEvent;
 import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.client.fx.KuvaFxDirector;
 import pers.roinflam.kuvalich.client.fx.KuvaParticleShaders;
+import pers.roinflam.kuvalich.client.fx.ShaderPackPass;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.ephemera.EphemeraLook;
 import pers.roinflam.kuvalich.ephemera.EphemeraStateTable;
@@ -113,9 +114,12 @@ public final class EphemeraRenderer {
 
     @SubscribeEvent(order = 8, stage = EventStage.AFTER_PARTICLES)
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
-            return;
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES && !ShaderPackPass.active()) {
+            draw(event);
         }
+    }
+
+    public static void draw(RenderLevelStageEvent event) {
         EphemeraStateTable table = EphemeraStateTable.CLIENT;
         if (table.revision() != seenRevision) {
             seenRevision = table.revision();
@@ -263,7 +267,7 @@ public final class EphemeraRenderer {
         }
         Arrays.fill(candidates, 0, n, null);
 
-        submit(event.getPoseStack(), mc, additive);
+        submit(event.getPoseStack(), additive);
         dropStale(now);
         lastDrawn = limit;
         lastQuads = kept;
@@ -292,13 +296,13 @@ public final class EphemeraRenderer {
         };
     }
 
-    private static void submit(PoseStack poseStack, Minecraft mc, boolean additive) {
+    private static void submit(PoseStack poseStack, boolean additive) {
         EphemeraStaging.Layer trans = STAGING.layer(EphemeraStaging.TRANSLUCENT);
         EphemeraStaging.Layer add = STAGING.layer(EphemeraStaging.ADDITIVE);
         if (trans.quads() == 0 && add.quads() == 0) {
             return;
         }
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buffers = ShaderPackPass.buffers();
         Matrix4f m = poseStack.last().pose();
         // 同 KuvaStateFx：粒子阶段全局模型视图矩阵里可能已经乘了相机旋转，临时换成单位阵，免得转两次
         PoseStack mv = RenderSystem.getModelViewStack();
@@ -476,7 +480,7 @@ public final class EphemeraRenderer {
         return typeTranslucent;
     }
 
-    /** 借 RenderType 的子类拿到受保护的渲染状态；写法同 KuvaStateFx，光影包下加法批也照它的方式提交 */
+    /** 借 RenderType 的子类拿到受保护的渲染状态；写法同 KuvaStateFx */
     private static final class Types extends RenderType {
         private Types(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
                       boolean affectsCrumbling, boolean sortOnUpload, Runnable setup, Runnable clear) {

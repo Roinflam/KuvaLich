@@ -31,6 +31,7 @@ import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.core.object.Color;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.util.RenderUtils;
 
 import java.util.Map;
@@ -118,6 +119,11 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
     /** 这一帧实体原点的矩阵（相机的转动 + 平移），把记下的点换回世界方向 */
     private final Matrix4f origin = new Matrix4f();
 
+    // GeckoLib 往子骨骼一路传的是开头拿到的那份缓冲。层里换过缓冲后不一定还能用：
+    // Oculus 开光影时每种渲染类型各有一份缓冲，TaCZ 画枪会把整个缓冲源交掉，再要本体的类型拿到的是另一份
+    @Nullable
+    private VertexConsumer bodyBuffer;
+
     protected AbstractKuvaRenderer(EntityRendererProvider.Context context, GeoModel<T> model) {
         super(context, model);
     }
@@ -144,6 +150,14 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
     public void setHull(float inflate, float push) {
         this.hullInflate = inflate;
         this.hullPush = push;
+    }
+
+    /** 层里画完自己的东西后调：按本体的渲染类型重新要缓冲，剩下的骨骼都画进这一份 */
+    public static void resumeBody(GeoRenderer<?> renderer, MultiBufferSource bufferSource, RenderType renderType) {
+        VertexConsumer buffer = bufferSource.getBuffer(renderType);
+        if (renderer instanceof AbstractKuvaRenderer<?> r) {
+            r.bodyBuffer = buffer;
+        }
     }
 
     /** 本体此刻的透明度：淡入淡出状态，再加上死了很久还没被删时的兜底淡出 */
@@ -265,6 +279,9 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
             poseStack.popPose();
             this.anchorSeen = true;
         }
+        if (!isReRender && this.bodyBuffer != null) {
+            buffer = this.bodyBuffer;
+        }
         boolean handheld = "fieldKit".equals(bone.getName());
         if (handheld) {
             poseStack.pushPose();
@@ -339,6 +356,7 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight,
                 packedOverlay, red, green, blue, alpha);
         if (!isReRender) {
+            this.bodyBuffer = null;
             if (model != this.headOf) {
                 this.headOf = model;
                 this.head = model.getBone("Head").orElse(null);
@@ -361,6 +379,9 @@ public abstract class AbstractKuvaRenderer<T extends AbstractKuva> extends GeoEn
                            float red, float green, float blue, float alpha) {
         super.postRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight,
                 packedOverlay, red, green, blue, alpha);
+        if (!isReRender) {
+            this.bodyBuffer = null;
+        }
         if (!isReRender && this.helmetHiddenByUs) {
             // 烘焙模型是共用的，藏了就得在这一只画完时放回去
             if (this.helmet != null) {

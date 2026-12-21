@@ -274,6 +274,104 @@ public final class KuvaPackTests {
         h.succeed();
     }
 
+    // 真开枪要先让射手拿枪初始化 TaCZ 缓存，这里只要子弹记着是哪把赤毒枪
+    private static com.tacz.guns.entity.EntityKineticBullet kuvaBullet(ServerLevel level, LivingEntity owner,
+                                                                     net.minecraft.world.item.ItemStack gun) {
+        var bullet = ModEntities.BULLET.get().create(level);
+        bullet.setOwner(owner);
+        try {
+            var field = bullet.getClass().getDeclaredField("kuvalich$weapon");
+            field.setAccessible(true);
+            field.set(bullet, gun.copy());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return bullet;
+    }
+
+    @GameTest(template = "empty", batch = "kl_tacz_pack")
+    public static void ownBlastSparesShooterAndMount(GameTestHelper h) {
+        if (!KuvaArmory.gunsEnabled()) {
+            h.succeed();
+            return;
+        }
+        ServerLevel level = h.getLevel();
+        ServerPlayer player = KuvaTestKit.player(h);
+        player.setInvulnerable(true);
+        Vec3 start = player.position();
+        Vec3 center = start.add(1.2, 0.6, 0);
+        var mount = EntityType.HORSE.create(level);
+        mount.moveTo(player.getX(), player.getY(), player.getZ(), 0, 0);
+        mount.setNoAi(true);
+        mount.setNoGravity(true);
+        level.addFreshEntity(mount);
+        player.startRiding(mount, true);
+        Husk husk = dummy(level, center.add(1.2, -0.6, 0));
+
+        var gun = KuvaArmory.reward(KuvaArmory.ZARR, "impact", 1);
+        var bullet = kuvaBullet(level, player, gun);
+        h.assertTrue(KuvaGun.of(KuvaShot.weapon(bullet)) == KuvaGun.ZARR, "子弹没有记下赤毒沙皇");
+
+        player.setDeltaMovement(Vec3.ZERO);
+        mount.setDeltaMovement(Vec3.ZERO);
+        husk.setDeltaMovement(Vec3.ZERO);
+        float hp = husk.getHealth();
+        com.tacz.guns.util.ExplodeUtil.createExplosion(player, bullet, 10, 6, true, false, center);
+        h.assertTrue(player.getDeltaMovement().equals(Vec3.ZERO), "射手被自己的爆炸击退");
+        h.assertTrue(mount.getDeltaMovement().equals(Vec3.ZERO), "坐骑被射手的爆炸击退");
+        h.assertTrue(husk.getDeltaMovement().horizontalDistance() > 0.05, "旁边的怪没有被击退");
+        h.assertTrue(husk.getHealth() < hp, "旁边的怪没有受伤");
+
+        // 换成别人的爆炸，同样站位的射手照常被掀开
+        player.stopRiding();
+        player.moveTo(start.x, start.y, start.z, 0, 0);
+        player.setDeltaMovement(Vec3.ZERO);
+        var other = kuvaBullet(level, husk, gun);
+        com.tacz.guns.util.ExplodeUtil.createExplosion(husk, other, 10, 6, true, false, center);
+        h.assertTrue(player.getDeltaMovement().length() > 0.05, "别人的爆炸也不击退这名玩家了");
+        h.succeed();
+    }
+
+    // 数据包把枪伤害放大很多倍时，击退不能跟着放大
+    @GameTest(template = "empty", batch = "kl_tacz_pack")
+    public static void blastPushIgnoresDamage(GameTestHelper h) {
+        if (!KuvaArmory.gunsEnabled()) {
+            h.succeed();
+            return;
+        }
+        ServerLevel level = h.getLevel();
+        ServerPlayer player = KuvaTestKit.player(h);
+        player.setInvulnerable(true);
+        Vec3 center = player.position().add(3, 0.6, 0);
+        var gun = KuvaArmory.reward(KuvaArmory.ZARR, "impact", 1);
+        float[] damage = {112.6F, 11260F};
+        double[] speed = new double[damage.length];
+        for (int i = 0; i < damage.length; i++) {
+            Husk husk = dummy(level, center.add(2.5, -0.6, 0));
+            husk.setInvulnerable(true);
+            husk.setDeltaMovement(Vec3.ZERO);
+            var bullet = kuvaBullet(level, player, gun);
+            try {
+                var type = com.tacz.guns.entity.EntityKineticBullet.class;
+                var dmg = type.getDeclaredField("explosionDamage");
+                dmg.setAccessible(true);
+                dmg.setFloat(bullet, damage[i]);
+                var radius = type.getDeclaredField("explosionRadius");
+                radius.setAccessible(true);
+                radius.setFloat(bullet, 7F);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+            com.tacz.guns.util.ExplodeUtil.createExplosion(player, bullet, damage[i], 7, true, false, center);
+            speed[i] = husk.getDeltaMovement().length();
+            husk.discard();
+        }
+        h.assertTrue(speed[0] > 0.05, "默认伤害的爆炸没有击退");
+        h.assertTrue(Math.abs(speed[1] - speed[0]) < 1e-3 * speed[0],
+                "击退随伤害变了：" + speed[0] + " → " + speed[1]);
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "kl_tacz_pack")
     public static void multishotAndBlastScale(GameTestHelper h) {
         h.assertTrue(Math.abs(KuvaCluster.childDamage(46) - 6.9F) < 1e-4F && Math.abs(KuvaCluster.childDamage(69) - 10.35F) < 1e-4F,
@@ -563,6 +661,31 @@ public final class KuvaPackTests {
         h.succeed();
     }
 
+    // 下一发开火时 TaCZ 不还回当前偏移，曲线低于零的话连射会一路往下掉
+    @GameTest(template = "empty", batch = "kl_tacz_pack")
+    public static void recoilNeverPullsDown(GameTestHelper h) throws ReflectiveOperationException {
+        if (!ModList.get().isLoaded("tacz")) {
+            h.succeed();
+            return;
+        }
+        for (KuvaGun model : KuvaGun.values()) {
+            var weapon = KuvaArmory.reward(model.index, "fire", 23);
+            var data = TimelessAPI.getCommonGunIndex(IGun.getIGunOrNull(weapon).getGunId(weapon)).orElseThrow().getGunData();
+            // 样条类来自 TaCZ 内嵌的 commons-math，编译期没有
+            Object pitch = data.getRecoil().getClass().getMethod("genPitchSplineFunction", float.class).invoke(data.getRecoil(), 1F);
+            var at = pitch.getClass().getMethod("value", double.class);
+            double[] knots = (double[]) pitch.getClass().getMethod("getKnots").invoke(pitch);
+            double top = 0;
+            for (double t = 0; t <= knots[knots.length - 1]; t++) {
+                double value = (double) at.invoke(pitch, t);
+                top = Math.max(top, value);
+                h.assertTrue(value > -0.005, model + " 后坐力在 " + t + " 毫秒压到了 " + value);
+            }
+            h.assertTrue(top > 0.04, model + " 没有后坐力");
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "kl_tacz_pack")
     public static void stockAccessoriesRoundTrip(GameTestHelper h) {
         if (!ModList.get().isLoaded("tacz")) {
@@ -635,9 +758,12 @@ public final class KuvaPackTests {
                 h.assertTrue(WeaponModuleHandler.hasBase(gun) && WeaponModuleHandler.hasBase(KuvaArmory.stack(i)),
                         "奖励和创造栏均应自带基础面板 " + i);
                 if (i == KuvaArmory.ZARR) {
-                    var panel = WeaponPanelData.collect(gun, java.util.Map.of("bursting_radius", .5D), StackCounts.NONE);
+                    var panel = WeaponPanelData.collect(gun, java.util.Map.of("bursting_radius", .5D, "multishot", 1.18D),
+                            StackCounts.NONE);
                     h.assertTrue(panel.stream().anyMatch(row -> row.spec().key().equals("bursting_radius")
                             && row.baseText().equals("+50%")), "赤毒枪械不应套用近战的固定爆炸半径");
+                    h.assertTrue(panel.stream().anyMatch(row -> row.spec().key().equals("multishot")
+                            && row.baseText().equals("x2.2")), "赤毒枪械的多重射击应按倍数显示在最终数值里");
                     h.assertTrue(panel.stream().noneMatch(row -> row.spec().always() && row.base() == 0),
                             "武器未配置的基础值不应显示为零");
                 }

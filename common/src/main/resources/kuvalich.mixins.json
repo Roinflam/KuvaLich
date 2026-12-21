@@ -14,6 +14,7 @@
     "client.MixinSoundEngineMixer",
     "client.MixinHumanoidModelMercy",
     "client.MixinItemInHandLayerMercy",
+    "client.MixinLivingEntityTint",
     "client.MixinFirstPersonMelee",
     "client.MixinMeleeCamera",
     "client.MixinItemGuiIcon",

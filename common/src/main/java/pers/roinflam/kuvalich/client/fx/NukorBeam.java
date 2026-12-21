@@ -166,7 +166,6 @@ final class NukorBeam extends KuvaFxGeometry.Prim<NukorBeam> {
             if (!fork) ring(ctx, at, ru, rv, r * .55F, r * .3F, 0xFFC0A8, power * .6F);
         }
         if (!fork) {
-            // 枪口的光团随热度变大。
             float m = PATH[0].width * (2.8F + heat * 1.6F);
             KuvaFxGeometry.discAt(ctx, first.x, first.y, first.z, m, 0xFFE2D6, a0 * .85F, .4F, 0xFF2A2A, a0 * .5F, FxPalette.KUVA_DEEP);
         }

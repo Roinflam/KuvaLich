@@ -30,8 +30,7 @@ import java.util.UUID;
  * 弹丸数在 shootOnce 里只经过一次 {@code modifyProperty("bullet_amount", Integer.class, 基础数)}，
  * 这里挂在那个私有方法的返回处：入参是数据里的基础弹丸数（伤害按它均分），返回值已经过配件和枪包脚本
  * （寇恩逐发加弹丸、沙皇弹幕十枚、海克和夸塔克齐射四份），多重射击按返回值放大。
- * 不再按 shootOnce 字节码里的字符串常量切片定位，TaCZ 调整那段写法也不会失效；万一这个方法改名或改签名，
- * 第一次开枪时会在日志里报一次。
+ * TaCZ 把这个方法改名或改签名时，第一次开枪会在日志里报一次。
  */
 @Mixin(targets = "com.tacz.guns.item.ModernKineticGunScriptAPI", remap = false)
 public class MixinGunShootOnce {

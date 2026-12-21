@@ -1379,7 +1379,11 @@ public class KuvaMasterEntity extends AbstractKuva {
 
         int wornOut = countCardsWornOut(card);
         // 完成提示要显示三枚密语和名字，卡马上要重置，先取快照
-        byte[] riddles = {(byte) card.getOneRiddle(), (byte) card.getTwoRiddle(), (byte) card.getThreeRiddle()};
+        // 按扉上三格的答案排，和处决时三张卡的先后一致；答案还没生成（只放万能卡也能过）时用已揭示的
+        byte[] riddles = {(byte) card.getOneAnswer(), (byte) card.getTwoAnswer(), (byte) card.getThreeAnswer()};
+        if (riddles[0] < 0 || riddles[1] < 0 || riddles[2] < 0) {
+            riddles = new byte[]{(byte) card.getOneRiddle(), (byte) card.getTwoRiddle(), (byte) card.getThreeRiddle()};
+        }
         String lichName = getLichName();
         int generation = card.getLichGeneration();
         long seed = card.getLichSeed();
@@ -1441,7 +1445,7 @@ public class KuvaMasterEntity extends AbstractKuva {
         // 主人开着灭骸之扉（玄骸被同伴 / 别的东西打死时可能开着）：先关，不然卡槽会把扣掉的卡写回去
         RequiemGateMenu.closeBeforeCardsChange(player);
         this.mercySuccessApplied = true;
-        // 卡原地扣一次、留在扉上原来那一格，用完的消失；不再退回背包。完成提示要按密语的显示顺序画每张卡剩几次，
+        // 卡原地扣一次、留在扉上原来那一格，用完的消失；不再退回背包。完成提示要按上面取的三枚密语画每张卡剩几次，
         // 答案马上要随 resetKeepingCards 清掉，先按「这一格的答案是哪枚密语」对好
         int[] answers = {card.getOneAnswer(), card.getTwoAnswer(), card.getThreeAnswer()};
         int[] usesByGate = card.wearPlacedCards();
@@ -1456,7 +1460,7 @@ public class KuvaMasterEntity extends AbstractKuva {
     }
 
     /**
-     * 把按扉上位置排的「扣完剩几次」换成按密语显示顺序排：显示第 i 枚的密语是第 j 格的答案，就取第 j 格的卡
+     * 把按扉上位置排的「扣完剩几次」换成按 riddles 的顺序排：第 i 枚的密语是第 j 格的答案，就取第 j 格的卡
      * （放的是 Oull 也一样，那张 Oull 就是顶这一枚的卡）。对不上的记 {@link RequiemCard#USES_NO_CARD}
      */
     private static byte[] usesByRiddle(byte[] riddles, int[] answers, int[] usesByGate) {

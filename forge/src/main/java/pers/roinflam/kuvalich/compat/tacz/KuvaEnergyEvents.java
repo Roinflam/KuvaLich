@@ -140,15 +140,18 @@ public final class KuvaEnergyEvents {
 
     @SubscribeEvent
     public void onDetonate(ExplosionEvent.Detonate event) {
+        KuvaBlastGuard.clear();
         if (event.getLevel() instanceof ServerLevel level
                 && event.getExplosion().getDirectSourceEntity() instanceof EntityKineticBullet bullet
                 && bullet.getOwner() instanceof ServerPlayer player && player.level() == level) {
             var weapon = KuvaShot.weapon(bullet);
             KuvaGun kind = KuvaGun.of(weapon);
-            if (kind == null || !kind.explosive(weapon)) return;
+            if (kind == null) return;
+            var properties = (EntityKineticBulletAccessor) bullet;
+            KuvaBlastGuard.arm(player, kind, properties.kuvalich$blastDamage(), properties.kuvalich$radius());
+            if (!kind.explosive(weapon)) return;
             // 使用 TaCZ 最终确认的爆心。实体、方块和空中引爆只走这一个入口，取消的爆炸不再分裂。
             Vec3 point = event.getExplosion().getPosition();
-            var properties = (EntityKineticBulletAccessor) bullet;
             float radius = properties.kuvalich$radius();
             if (radius > 0 && Float.isFinite(radius)) {
                 if (kind == KuvaGun.ZARR) ZarrShell.excludeSiblings(bullet, event.getAffectedEntities());

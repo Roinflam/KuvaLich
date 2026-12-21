@@ -167,9 +167,8 @@ public final class WeaponPanelComposer {
         KuvaGun kind = KuvaGun.of(stack);
         boolean bundled = useStackedValues && kind != null && KuvaArmory.gunsEnabled();
         for (PanelChip chip : WeaponPanelData.collect(stack, attrs, stacks, applyGates)) {
-            // 这些数值已按当前射击模式写入 TaCZ 的主面板。Shift 仍显示卡片明细。
-            if (bundled && ("multishot".equals(chip.spec().key())
-                    || "bursting_radius".equals(chip.spec().key()) && kind.explosive(stack))) continue;
+            // 爆炸半径已按当前射击模式写入 TaCZ 的主面板。Shift 仍显示卡片明细。
+            if (bundled && "bursting_radius".equals(chip.spec().key()) && kind.explosive(stack)) continue;
             byGroup.computeIfAbsent(chip.spec().group(), g -> new ArrayList<>())
                     .add(pairCell(chip, useStackedValues));
         }

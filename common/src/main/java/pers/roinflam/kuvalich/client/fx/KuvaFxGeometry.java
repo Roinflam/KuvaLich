@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
@@ -195,11 +194,10 @@ public final class KuvaFxGeometry {
         if (ACTIVE.isEmpty()) {
             return;
         }
-        Minecraft mc = Minecraft.getInstance();
         Camera cam = event.getCamera();
         boolean additive = EffectsDisplayConfig.additiveGlow() && KuvaParticleShaders.geometry() != null;
         RenderType type = additive ? typeAdd() : typeTranslucent();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buffers = ShaderPackPass.buffers();
 
         Ctx ctx = CTX;
         ctx.vc = buffers.getBuffer(type);
@@ -1084,7 +1082,6 @@ public final class KuvaFxGeometry {
             return this;
         }
 
-        /** 贴地那一道亮边的颜色 */
         public Wave crest(int rgb) {
             crest = rgb;
             return this;
@@ -1215,7 +1212,6 @@ public final class KuvaFxGeometry {
             int rgb = colorAt(age);
             for (int i = 0; i < roots.length; i++) {
                 Vec3 root = roots[i];
-                // 外圈先灭
                 float left = FxCurve.clamp01((1 - t) * 1.6F - 0.6F * (i + 1F) / roots.length);
                 float grow = Math.min(1, age / (90F + i * 22F));
                 if (left <= 0) continue;

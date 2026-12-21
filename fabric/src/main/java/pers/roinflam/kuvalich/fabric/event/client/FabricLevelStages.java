@@ -14,7 +14,7 @@ import pers.roinflam.kuvalich.fabric.event.client.ClientEventImpls.LevelStage;
 import pers.roinflam.kuvalich.utils.LogUtil;
 
 /**
- * 世界渲染的四个阶段。主发出点在 {@code MixinLevelRendererStages}，位置和 Forge 发这几个阶段是同一句；
+ * 世界渲染的五个阶段。主发出点在 {@code MixinLevelRendererStages}，位置和 Forge 发这几个阶段是同一句；
  * Fabric API 的 {@code WorldRenderEvents} 时机对不上（极佳画质下半透明之后那一刻在粒子目标解绑之后），只拿来兜底。
  * <p>
  * 兜底：每帧开头清记号，半透明阶段（Fabric API 的）时天空、实心方块、粒子三个还没发过就补发，
@@ -28,13 +28,16 @@ public final class FabricLevelStages {
     private static final int SOLID = 1;
     private static final int PARTICLES = 2;
     private static final int WEATHER = 3;
+    private static final int LEVEL = 4;
     private static final EventStage[] STAGES = {
-            EventStage.AFTER_SKY, EventStage.AFTER_SOLID_BLOCKS, EventStage.AFTER_PARTICLES, EventStage.AFTER_WEATHER};
+            EventStage.AFTER_SKY, EventStage.AFTER_SOLID_BLOCKS, EventStage.AFTER_PARTICLES, EventStage.AFTER_WEATHER,
+            EventStage.AFTER_LEVEL};
 
     private static final boolean[] firedThisFrame = new boolean[STAGES.length];
     private static final boolean[] fallbackLogged = new boolean[STAGES.length];
 
     private static float partialTick;
+    private static Frustum frustum;
     private static int solidCallDepth;
     private static boolean solidFiredInCall;
     private static boolean solidWrapLogged;
@@ -72,6 +75,11 @@ public final class FabricLevelStages {
     public static void afterWeather(PoseStack poseStack, Matrix4f projection, float partialTick, Camera camera,
                                     Frustum frustum) {
         fire(WEATHER, poseStack, projection, partialTick, camera, frustum);
+    }
+
+    /** 整个世界画完、画手之前，光影这时已经合成完 */
+    public static void afterLevel(PoseStack poseStack, Matrix4f projection, float partialTick, Camera camera) {
+        fire(LEVEL, poseStack, projection, partialTick, camera, frustum);
     }
 
     /**
@@ -124,6 +132,7 @@ public final class FabricLevelStages {
     private static void fire(int stage, PoseStack poseStack, Matrix4f projection, float partialTick, Camera camera,
                              Frustum frustum) {
         firedThisFrame[stage] = true;
+        FabricLevelStages.frustum = frustum;
         if (KuvaBus.hasListeners(LevelStage.class)) {
             KuvaBus.post(new LevelStage(STAGES[stage], poseStack, projection, partialTick, camera, frustum));
         }

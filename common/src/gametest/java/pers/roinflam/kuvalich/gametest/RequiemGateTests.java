@@ -35,6 +35,8 @@ import pers.roinflam.kuvalich.utils.Reference;
 import pers.roinflam.kuvalich.world.inventory.RequiemGateMenu;
 import pers.roinflam.kuvalich.world.inventory.RequiemMenuLogoutGuard;
 
+import java.util.Arrays;
+
 /**
  * 灭骸之扉的卡槽：放进 / 拿走 / 换卡 / 关了再开 / 断线重连都不丢卡、不多卡；同一种卡只能放一张，
  * 每个入口（光标点、Shift、数字键、副手键、拖放）都拦；存档里已有的重复卡登录、开扉时退还；
@@ -323,6 +325,9 @@ public final class RequiemGateTests {
             card.setOneAnswer(KHRA);
             card.setTwoAnswer(JAHU);
             card.setThreeAnswer(NETRA);
+            card.setOneRiddle(NETRA);
+            card.setTwoRiddle(KHRA);
+            card.setThreeRiddle(JAHU);
             card.setOneCard(new ItemStack(cardItem(KHRA)));
             ItemStack lastUse = new ItemStack(cardItem(JAHU));
             lastUse.setDamageValue(lastUse.getMaxDamage() - 1);
@@ -332,7 +337,10 @@ public final class RequiemGateTests {
             RequiemGateMenu menu = open(p, 7);
             p.containerMenu = menu;
 
-            lich.computeAndApplySuccess(p, card, lich.blockPosition());
+            KuvaMasterEntity.SuccessResult result = lich.computeAndApplySuccess(p, card, lich.blockPosition());
+            h.assertTrue(Arrays.equals(result.riddles(), new byte[]{(byte) KHRA, (byte) JAHU, (byte) NETRA})
+                            && result.usesAfter()[0] > 0 && result.usesAfter()[1] == 0 && result.usesAfter()[2] > 0,
+                    "完成提示应当按扉上三格的顺序排：" + Arrays.toString(result.riddles()) + Arrays.toString(result.usesAfter()));
             // 下一 tick 原版照常调 broadcastChanges
             menu.broadcastChanges();
             p.containerMenu.broadcastChanges();

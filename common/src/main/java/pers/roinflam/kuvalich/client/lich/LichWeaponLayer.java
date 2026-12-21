@@ -15,6 +15,7 @@ import pers.roinflam.kuvalich.client.model.KuvaRangedPose;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.nemesis.KuvaArmory;
 import software.bernie.geckolib.cache.object.GeoBone;
+import pers.roinflam.kuvalich.client.renderer.AbstractKuvaRenderer;
 import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.BlockAndItemGeoLayer;
 import software.bernie.geckolib.util.RenderUtils;
@@ -155,8 +156,8 @@ public class LichWeaponLayer extends BlockAndItemGeoLayer<KuvaMasterEntity> {
                 ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, poseStack, bufferSource, animatable.level(),
                 packedLight, packedOverlay, animatable.getId());
         poseStack.popPose();
-        // 物品可能换过缓冲，接着画剩下的骨骼前把实体自己的那份要回来
-        bufferSource.getBuffer(renderType);
+        // 物品可能换过缓冲（TaCZ 的枪在光影下会把整个缓冲源交掉），接着画剩下的骨骼前把实体自己的那份要回来
+        AbstractKuvaRenderer.resumeBody(getRenderer(), bufferSource, renderType);
     }
 
     /** 立绘（实体 id 为负）手里有武器：模型据此把拿武器的胳膊抬起来（{@link #PUPPET_ARM}、{@link #PUPPET_FOREARM}） */

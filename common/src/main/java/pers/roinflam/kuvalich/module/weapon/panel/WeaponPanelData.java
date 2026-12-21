@@ -21,6 +21,10 @@ public final class WeaponPanelData {
     // TaCZ 按基础半径乘百分比。普通近战的 1 + 2v 仍由原规格处理。
     private static final AttributeSpec GUN_RADIUS = AttributeSpec.pct("bursting_radius", PanelGroup.PANEL)
             .stacked(StackType.BURSTING_RADIUS, StackFunction.add("killStackBurstingRadius"));
+    // 赤毒枪按每次扣扳机的倍数显示，和 TaCZ 主面板「× N 枚」同一口径。
+    private static final AttributeSpec GUN_MULTISHOT = AttributeSpec.of("multishot", PanelGroup.PANEL, ValueFormat.MULTIPLIER)
+            .withProviderInternal(ValueProvider.onePlus("multishot"))
+            .stacked(StackType.MULTISHOT, StackFunction.add("killStackMultishot"));
 
     /**
      * 按描述表收集这把武器的所有面板 chip
@@ -49,6 +53,7 @@ public final class WeaponPanelData {
 
         for (AttributeSpec spec : WeaponPanelCatalog.SPECS) {
             if (kuvaGun && "bursting_radius".equals(spec.key())) spec = GUN_RADIUS;
+            if (kuvaGun && "multishot".equals(spec.key())) spec = GUN_MULTISHOT;
             // 门控：近战武器不生成枪械词条，这是压掉大半行数的关键一步
             if (applyGates && !spec.gate().accepts(stack)) {
                 continue;

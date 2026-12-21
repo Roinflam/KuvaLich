@@ -81,11 +81,11 @@ public abstract class MixinKuvaGunTooltip {
         double mod = (1 + Math.max(0, WarframeTaczBridge.getGunDamageMod(gun, mc.player))) * stats.scale();
         double direct = AttachmentDataUtils.getDamageWithAttachment(gun, gunIndex.getGunData()) * mod / pellets;
         Component area = null;
-        MutableComponent salvo = Component.translatable("kuvalich.arsenal.multi", shots)
-                .withStyle(ChatFormatting.AQUA);
+        // 多重射击本身在模组面板「最终数值」里，这一行只放各枪特有的信息，没有就不显示。
+        List<Component> extra = new ArrayList<>();
         if (kind == KuvaGun.NUKOR) {
             damage = Component.translatable("kuvalich.arsenal.beam", kuvalich$n(direct * .3), kuvalich$n(direct));
-            salvo.append(Component.literal("   ")).append(Component.translatable("kuvalich.arsenal.chain", 2, 9, 50)
+            extra.add(Component.translatable("kuvalich.arsenal.chain", 2, 9, 50)
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         } else if (blast != null && blast.isExplode() && !barrage) {
             double power = blast.getDamage() * SyncConfig.DAMAGE_BASE_MULTIPLIER.get()
@@ -96,7 +96,7 @@ public abstract class MixinKuvaGunTooltip {
                 area = Component.translatable("kuvalich.arsenal.radius", kuvalich$n(radius),
                         KuvaCluster.COUNT, kuvalich$n(KuvaCluster.childDamage((float) power)),
                         kuvalich$n(KuvaCluster.childRadius(radius, kind == KuvaGun.BRAMMA))).withStyle(ChatFormatting.GOLD);
-                salvo.append(Component.literal("   ")).append(Component.translatable("kuvalich.arsenal.reach",
+                extra.add(Component.translatable("kuvalich.arsenal.reach",
                         kuvalich$n(kind == KuvaGun.ZARR ? ZarrPattern.spread(0, radius) : KuvaCluster.spread(0, radius))).withStyle(ChatFormatting.GOLD));
             } else {
                 area = Component.translatable("kuvalich.arsenal.blast", kuvalich$n(radius)).withStyle(ChatFormatting.GOLD);
@@ -106,7 +106,7 @@ public abstract class MixinKuvaGunTooltip {
         }
         if (!barrage && kind.volley(gun) == 1 && iGun.getFireMode(gun) == FireMode.BURST) {
             int group = gunIndex.getGunData().getBurstData().getCount();
-            if (group > 1) salvo.append(Component.literal("   ")).append(Component.translatable(
+            if (group > 1) extra.add(Component.translatable(
                     "kuvalich.arsenal.mode.burst").append(" ×" + group).withStyle(ChatFormatting.GOLD));
         }
         damage.withStyle(ChatFormatting.AQUA);
@@ -122,7 +122,14 @@ public abstract class MixinKuvaGunTooltip {
                     .append(Component.literal(" " + kuvalich$n(stats.status() * 100) + "%").withStyle(ChatFormatting.AQUA));
             lines.addAll(font.split(critical, width));
         }
-        lines.addAll(font.split(salvo, width));
+        if (!extra.isEmpty()) {
+            MutableComponent row = Component.empty();
+            for (int i = 0; i < extra.size(); i++) {
+                if (i > 0) row.append(Component.literal("   "));
+                row.append(extra.get(i));
+            }
+            lines.addAll(font.split(row, width));
+        }
         if (area != null) lines.addAll(font.split(area, width));
         desc = lines;
         for (var line : lines) maxWidth = Math.max(maxWidth, font.width(line));

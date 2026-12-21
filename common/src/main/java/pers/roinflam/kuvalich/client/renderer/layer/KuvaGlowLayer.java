@@ -115,7 +115,7 @@ public class KuvaGlowLayer<T extends AbstractKuva> extends GeoRenderLayer<T> {
                     OverlayTexture.NO_OVERLAY, a, a, a, 1.0F);
         }
         // 立即模式的缓冲源换渲染类型时会把共用的缓冲交掉，接着画本体之前要按本体的类型再要一次
-        bufferSource.getBuffer(renderType);
+        AbstractKuvaRenderer.resumeBody(getRenderer(), bufferSource, renderType);
     }
 
     private boolean wanted(String name) {
