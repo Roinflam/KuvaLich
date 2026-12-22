@@ -683,7 +683,7 @@
               "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
               "cells": [
                 "<c:8296FF>{lang:kuvaweapon.item_attribute_type.electricity}</c>",
-                "Um choque que paralisa o alvo por 0,5 s, quase congelando-o no lugar; os arcos nele são visuais apenas",
+                "Um choque que paralisa o alvo por 0,5 s e quase o imobiliza. Para a cadeia até inimigos próximos, veja [[combat/element_status]]",
                 "×1.5 Vs mortos-vivos; ×0.5 Se o alvo tiver um escudo"
               ]
             },

@@ -37,6 +37,9 @@ common	kuva_lich.elementPoisonDamageMultiplier	DOUBLE	1.0	0.0	100.0	Poison eleme
 common	kuva_lich.elementSlashDamageMultiplier	DOUBLE	1.0	0.0	100.0	Slash element triggered DOT damage multiplier\n切割元素触发的持续伤害倍率\nRange: 0.0 ~ 100.0
 common	kuva_lich.elementGasDamageMultiplier	DOUBLE	1.0	0.0	100.0	Gas element triggered AOE DOT damage multiplier\n毒气元素触发的范围持续伤害倍率\nRange: 0.0 ~ 100.0
 common	kuva_lich.elementElectricityDamageMultiplier	DOUBLE	1.0	0.0	100.0	Electricity element triggered instant damage multiplier\n电击元素触发的瞬发伤害倍率\nRange: 0.0 ~ 100.0
+common	kuva_lich.electricChainTargets	INT	6	0	16	Maximum number of extra enemies a player's electricity proc chains to, 0 = no chain\nChain hits also count towards splashMaxTargets\n玩家的电击触发最多再连到几个敌人，0 = 不连锁；同时占用 splashMaxTargets 的名额\nRange: 0 ~ 16
+common	kuva_lich.electricChainRadius	DOUBLE	3.0	0.0	16.0	Chain range in blocks, measured from the struck target\n电击连锁的范围（格），从被命中的目标算起\nRange: 0.0 ~ 16.0
+common	kuva_lich.electricChainDamage	DOUBLE	0.5	0.0	1.0	Chain damage as a fraction of the electricity proc damage, never above what the struck target takes\n连锁伤害占电击触发伤害的比例，不会高于被命中目标受到的电击伤害\nRange: 0.0 ~ 1.0
 common	kuva_lich.elementExplosionDamageMultiplier	DOUBLE	1.0	0.0	100.0	Explosion element triggered AOE damage multiplier\n爆炸元素触发的范围伤害倍率\nRange: 0.0 ~ 100.0
 common	kuva_lich.benchmarkLevel	INT	45	0	2147483647	\n═══ Weapon Level System / 武器等级系统 ═══\nWeapon level benchmark\n武器等级基准\nRange: > 0
 common	kuva_lich.baseMinimumLevel	INT	10	0	2147483647	Base minimum weapon level\n基础最低武器等级\nRange: > 0

@@ -834,8 +834,25 @@
             "{lang:kuvaweapon.type.fire}: the target burns for 6 s; the armor strip deepens about every 0.5 s (15% → 30% → 40% → 50%) and lasts 6t s.",
             "{lang:kuvaweapon.type.poison}: without a shield it is magic damage; with a shield it goes straight to health, also ignoring armor and i-frames.",
             {
-              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
-              "text": "{lang:kuvaweapon.type.electricity}: only hits the struck target. When several paralyzed targets stand close together, arcs may link them, but that is visual only: it ignites nothing and carries no damage across."
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "When a player procs {lang:kuvaweapon.type.electricity}, arcs run straight from the struck target to enemies within {cfg:kuva_lich.electricChainRadius} blocks, nearest first, up to {cfg:kuva_lich.electricChainTargets} of them. Blocks in the way stop an arc. Chain hits deal {cfg:kuva_lich.electricChainDamage|pct} of the shock damage, never more than the struck target takes. Enemies hit by the chain only take damage and are not paralyzed."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "The chain only hits hostile mobs. Teammates, pets, villagers and neutral mobs that have not been provoked are left alone, and chain hits never proc elements, crit, lifesteal or start another chain. Each player can chain the same target only once every half second."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets==0"
+              ],
+              "text": "{lang:kuvaweapon.type.electricity} only hits the struck target."
             },
             "{lang:kuvaweapon.type.slash}: its damage does not depend on the size of your Slash attributes.",
             "{lang:kuvaweapon.type.gas}: the cloud stays where it was placed and does not follow the target; it is tied to the struck mob and fades at most one pulse after it dies. A new proc moves the cloud to the latest hit point.",

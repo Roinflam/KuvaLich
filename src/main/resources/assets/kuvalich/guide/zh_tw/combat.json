@@ -834,8 +834,25 @@
             "{lang:kuvaweapon.type.fire}讓目標著火 6 秒，削甲約每 0.5 秒加深一檔，依次是 15%、30%、40%、50%，持續 6t 秒。",
             "{lang:kuvaweapon.type.poison}在目標沒有護盾時按魔法傷害結算，有護盾時直接扣血，同時無視護甲和無敵幀。",
             {
-              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
-              "text": "{lang:kuvaweapon.type.electricity}只打被命中的那一隻。幾隻被麻痺的目標捱得近時，電弧會在它們之間連起來，那只是畫面，不會引雷，傷害也不會順著傳過去。"
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "玩家觸發{lang:kuvaweapon.type.electricity}時，電弧從被命中的目標直接連到周圍 {cfg:kuva_lich.electricChainRadius} 格內的敵人，近的優先，最多連 {cfg:kuva_lich.electricChainTargets} 個，被方塊擋住的連不到。連鎖傷害是電擊傷害的 {cfg:kuva_lich.electricChainDamage|pct}，不會高於被命中的目標。被連到的敵人只受傷害，不會麻痺。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "連鎖只打敵對生物，不會波及隊友、寵物、村民和沒有被激怒的中立生物，也不會再觸發元素、暴擊、吸血或新的連鎖。對同一個目標，每名玩家半秒內只能連鎖一次。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets==0"
+              ],
+              "text": "{lang:kuvaweapon.type.electricity}只打被命中的那一隻。"
             },
             "{lang:kuvaweapon.type.slash}的傷害和切割詞條的大小無關。",
             "{lang:kuvaweapon.type.gas}的毒雲停在命中點，不跟著目標移動，但它和被命中的那一隻綁在一起，那隻死後，毒雲最多再跳一次就散。再次觸發時，雲挪到最新的命中點。",

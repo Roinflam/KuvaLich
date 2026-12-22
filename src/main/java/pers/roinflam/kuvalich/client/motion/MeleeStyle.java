@@ -55,7 +55,7 @@ enum MeleeStyle {
         static final Lean NONE = new Lean(0, 0, 0, 0, 0);
     }
 
-    enum Link { THRUST, POLE_THRUST, HEAVY_THRUST, ARC, HEAVY_ARC, BITE, LAST_BITE }
+    enum Link { THRUST, POLE_THRUST, HEAVY_THRUST, ARC, HEAVY_ARC, SWEEP, HEAVY_SWEEP, BITE, LAST_BITE }
 
     @Desugar record Wind(float first, Pose start, float second, Pose rise) {}
 
@@ -65,17 +65,19 @@ enum MeleeStyle {
         private static final float SAG = .05F;
         private static final float RECOIL = .2F;
         private static final float OVERSWING = .25F;
+        // 抡到头时手上还剩的速度，收势接着它往外多带一点再折回来，中间不停。
+        private static final float COAST = .6F;
 
         final Pose lift, meet, past, guard;
         final float antic, strike, follow, recover, relax;
         final float hit, drift, settle, cancel;
         final float heft, drag;
-        final boolean grinds;
+        final boolean grinds, sweep;
         private final boolean arc;
         final Kick kick;
         final Lean lean;
         private final float power, carry, whip;
-        private final Path approach, withdraw, finish;
+        private final Path approach, withdraw, finish, home;
         private final float[] leave, through, arrive;
 
         Stroke(Link link, float antic, float strike, float follow, float recover, float relax,
@@ -86,6 +88,9 @@ enum MeleeStyle {
             this.withdraw = link == Link.POLE_THRUST
                     ? new Path(new float[]{.39F, 1}, new Pose[]{lift.mix(guard, .18F), guard}) : null;
             this.finish = finish;
+            this.sweep = link == Link.SWEEP || link == Link.HEAVY_SWEEP;
+            this.home = sweep ? new Path(new float[]{recover, recover + finish.at[0] * relax, recover + finish.at[1] * relax,
+                    recover + relax}, new Pose[]{guard, finish.key(0), finish.key(1), Pose.NEUTRAL}) : null;
             this.antic = antic;
             this.strike = strike;
             this.follow = follow;
@@ -96,8 +101,8 @@ enum MeleeStyle {
             this.settle = drift + recover;
             // 咬合时间另计，最后一段等锯盘抽回再接招。
             this.cancel = switch (link) {
-                case THRUST, POLE_THRUST, ARC, BITE -> hit + follow * .6F;
-                case HEAVY_THRUST, HEAVY_ARC -> (float) ((double) antic + strike + follow + recover * .3);
+                case THRUST, POLE_THRUST, ARC, SWEEP, BITE -> hit + follow * .6F;
+                case HEAVY_THRUST, HEAVY_ARC, HEAVY_SWEEP -> (float) ((double) antic + strike + follow + recover * .3);
                 case LAST_BITE -> drift;
             };
             this.lift = lift;
@@ -110,11 +115,11 @@ enum MeleeStyle {
             this.heft = heft;
             this.drag = drag;
             // 横越两侧时整条手臂带动剑身，转角紧跟握点，避免最后一刻才甩腕。
-            this.arc = link == Link.ARC || link == Link.HEAVY_ARC;
+            this.arc = sweep || link == Link.ARC || link == Link.HEAVY_ARC;
             this.whip = arc ? 1.09F : WHIP;
             this.power = switch (link) {
-                case ARC -> 1.5F;
-                case HEAVY_ARC -> 1.68F;
+                case ARC, SWEEP -> 1.5F;
+                case HEAVY_ARC, HEAVY_SWEEP -> 1.68F;
                 default -> 1.7F + .5F * heft;
             };
             this.carry = Math.max(arc ? 1.24F : 2, Math.min(6, power * follow / strike));
@@ -125,7 +130,7 @@ enum MeleeStyle {
             arrive = new float[n];
             for (int i = 0; i < n; i++) {
                 leave[i] = .5F * (b[i] - a[i]);
-                arrive[i] = arc ? 0 : .5F * (d[i] - b[i]);
+                arrive[i] = sweep ? COAST * (d[i] - b[i]) : arc ? 0 : .5F * (d[i] - b[i]);
                 through[i] = shared(b[i] - a[i], d[i] - b[i]);
             }
         }
@@ -166,11 +171,30 @@ enum MeleeStyle {
             return Pose.of(v);
         }
 
+        private static float roll(float t, float speed) {
+            return t * (speed + t * (3 - 2 * speed - COAST + t * (speed + COAST - 2)));
+        }
+
         private Pose swept(float age, boolean solid) {
             float left = 1 - Math.min(1, (age - hit) / follow);
+            if (sweep) {
+                Pose out = curve(meet, past, through, arrive, roll(1 - left, carry), roll(1 - left, carry * whip));
+                return solid ? meet.mix(out, drag) : out;
+            }
             Pose out = curve(meet, past, through, arrive, 1 - (float) Math.pow(left, carry),
                     1 - (float) Math.pow(left, carry * whip));
             return solid ? meet.mix(out, drag) : out;
+        }
+
+        private Pose returned(float age, boolean solid) {
+            float since = age - drift, glide = .6F * recover;
+            Pose back = home.sample(swept(drift, solid), since);
+            if (since >= glide) return back;
+            float left = 1 - since / glide;
+            float carried = COAST * COAST * (solid ? drag : 1) * since * left * left / follow;
+            float[] v = back.values(), a = meet.values(), b = past.values();
+            for (int i = 0; i < v.length; i++) v[i] += carried * (b[i] - a[i]);
+            return Pose.of(v);
         }
 
         Pose sample(Pose from, float age, float hold, boolean solid) {
@@ -189,6 +213,7 @@ enum MeleeStyle {
                 return curve(lift, meet, leave, through, u, (float) Math.pow(u, whip));
             }
             if (age < drift) return swept(age, solid);
+            if (sweep) return age >= settle + relax ? Pose.NEUTRAL : returned(age, solid);
             if (age < settle) {
                 float t = (age - drift) / recover;
                 Pose end = swept(drift, solid);

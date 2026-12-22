@@ -119,12 +119,10 @@ class MeleeTrackTest {
                 assertNotEquals(late, s.lift, move.name());
                 assertTrue(paths.add(Arrays.asList(early, late, s.lift, s.past, s.guard)), move + " " + n);
                 assertEquals(move == KUVA_GHOULSAW, s.grinds, move.name());
-                if (n > 0) {
-                    assertTrue(s.kick.stop() >= move.stroke(n - 1).kick.stop(), move.name());
-                }
                 start = s.guard;
             }
             Stroke end = move.stroke(2);
+            for (int n = 0; n < 2; n++) assertTrue(end.kick.stop() >= move.stroke(n).kick.stop(), move.name());
             Pose halfway = end.sample(REST, end.settle + .5F * end.relax, 0, false);
             assertTrue(returns.add(halfway), move.name());
             assertTrue(gap(halfway, end.guard.mix(REST, .5F)) > .5F, move.name());
@@ -177,16 +175,22 @@ class MeleeTrackTest {
             assertTrue(move.stroke(2).cancel > move.stroke(0).cancel, move.name());
         }
         assertTrue(DESTREZA_PRIME.stroke(0).hit <= 3.5F);
+        // 点击到掉血不超过半秒，重武器也不例外。
+        for (MeleeMove move : values()) {
+            for (int n = 0; n < 3; n++) {
+                assertTrue(move.stroke(n).hit * MeleeTrack.pace(move, n, 20 / move.referenceSpeed()) <= 10, move + " " + n);
+            }
+        }
         for (int i = 0; i < 3; i++) {
             float portion = MACHETE.stroke(i).hit / (20 / 1.55F);
             assertTrue(portion > .54F && portion < .60F);
         }
-        assertTrue(KUVA_SHILDEG.stroke(0).antic >= 5.5F && KUVA_SHILDEG.stroke(2).antic >= 6);
+        assertTrue(KUVA_SHILDEG.stroke(0).antic >= 4 && KUVA_SHILDEG.stroke(2).antic >= 6);
         // 出手段太短就只剩一帧位移，越重的武器挥得越久。
-        assertTrue(MACHETE.stroke(0).strike >= 2 && GRAM_PRIME.stroke(0).strike >= 2.8F);
+        assertTrue(MACHETE.stroke(0).strike >= 2 && GRAM_PRIME.stroke(0).strike >= 2);
         assertTrue(KUVA_SHILDEG.stroke(0).strike > GRAM_PRIME.stroke(0).strike
-                && GRAM_PRIME.stroke(0).strike > MACHETE.stroke(0).strike);
-        assertTrue(KUVA_SHILDEG.stroke(0).antic > MACHETE.stroke(0).antic);
+                && GRAM_PRIME.stroke(0).strike > REAPER_PRIME.stroke(0).strike);
+        assertTrue(KUVA_SHILDEG.stroke(0).antic > GRAM_PRIME.stroke(0).antic);
         assertTrue(KUVA_SHILDEG.stroke(0).heft > GRAM_PRIME.stroke(0).heft
                 && GRAM_PRIME.stroke(0).heft > MACHETE.stroke(0).heft);
     }
@@ -205,8 +209,27 @@ class MeleeTrackTest {
                 // 落点前后速度接得上，之后一路减到停。
                 float leaving = sweep(stroke, stroke.hit, stroke.hit + .1F * stroke.strike);
                 assertTrue(leaving > .5F * landing && leaving < 1.6F * landing, at + " " + leaving + " " + landing);
-                assertTrue(sweep(stroke, stroke.drift - .2F, stroke.drift) < .15F * landing, at);
+                assertTrue(sweep(stroke, stroke.drift - .2F, stroke.drift) < (stroke.sweep ? .3F : .15F) * landing, at);
                 assertEquals(0F, gap(stroke.meet, stroke.sample(REST, stroke.hit, 0, false)), 1e-3F, at);
+            }
+        }
+    }
+
+    @Test
+    void aSweepNeverStandsStillBetweenTheHitAndTheReadyPose() {
+        for (MeleeMove move : values()) {
+            for (int n = 0; n < 3; n++) {
+                Stroke stroke = move.stroke(n);
+                if (!stroke.sweep) continue;
+                String at = move.name() + " " + n;
+                assertEquals(0, move.poise(n), at);
+                float still = 0;
+                for (float age = stroke.hit; age < stroke.settle + .7F * stroke.relax; age += .1F) {
+                    float moved = gap(stroke.sample(REST, age, 0, true), stroke.sample(REST, age + .1F, 0, true));
+                    still = moved < .03F ? still + .1F : 0;
+                    assertTrue(still < .75F, at + " @" + (age - stroke.hit));
+                }
+                assertTrue(stroke.kick.stop() * 50 <= 75, at);
             }
         }
     }
@@ -223,11 +246,12 @@ class MeleeTrackTest {
                 float free = gap(stroke.meet, stroke.sample(REST, stroke.drift, 0, false));
                 float held = gap(stroke.meet, stroke.sample(REST, stroke.drift, 0, true));
                 assertEquals(stroke.drag * free, held, .05F * free, at);
-                // 架势在甩到头和落点之间，回弹是往回走。
+                // 架势在甩到头和落点之间，回弹是往回走。抡出去的不回弹，顺势带过头再折向架势。
                 assertTrue(gap(stroke.guard, stroke.past) > .5F, at);
-                float age = stroke.drift + stroke.recover / 3;
-                assertTrue(gap(stroke.lift, stroke.sample(REST, age, 0, true))
-                        < gap(stroke.lift, stroke.sample(REST, stroke.drift, 0, true)), at);
+                float age = stroke.drift + stroke.recover * (stroke.sweep ? .6F : 1 / 3F);
+                Pose aim = stroke.sweep ? stroke.guard : stroke.lift;
+                assertTrue(gap(aim, stroke.sample(REST, age, 0, true))
+                        < gap(aim, stroke.sample(REST, stroke.drift, 0, true)), at);
             }
         }
         assertTrue(KUVA_SHILDEG.stroke(0).drag < GRAM_PRIME.stroke(0).drag);
@@ -263,9 +287,10 @@ class MeleeTrackTest {
                                 assertTrue(held.y() > -2 && held.y() < 10.5F && held.z() < 1, at);
                             } else if (move == CAUSTACYST) {
                                 Pose held = move.held(frame);
-                                assertTrue(held.y() > -3.85F && held.y() < 6 && held.z() < 0, at);
+                                assertTrue(held.y() > -5 && held.y() < 6 && held.z() < 2.5F, at);
                             } else {
-                                assertTrue(frame.y() > -5 && frame.y() < 8 && frame.z() < 6, at);
+                                // 过顶的第三段砸到画面下沿外面去。
+                                assertTrue(frame.y() > (n == 2 && stroke.sweep ? -11 : -7) && frame.y() < 8 && frame.z() < 10.5F, at);
                             }
                         }
                         previous = frame;
@@ -297,7 +322,7 @@ class MeleeTrackTest {
     }
 
     @Test
-    void theHandRelaxesAfterSevenTicksEvenIfTheNextStrokeIsStillAvailable() {
+    void theHandRelaxesOnItsOwnEvenIfTheNextStrokeIsStillAvailable() {
         for (MeleeMove move : values()) {
             for (float multiplier : new float[]{1, 1.25F, 1.5F, 2}) {
                 float delay = 20 / (move.referenceSpeed() * multiplier);
@@ -305,15 +330,14 @@ class MeleeTrackTest {
                 idle(track, move, 99.5);
                 Stroke s = move.stroke(0);
                 float scale = MeleeTrack.pace(move, 0, delay);
-                double relax = 100 + (s.settle + 7 / move.tempo) * scale;
+                double relax = 100 + (s.settle + move.poise(0) / move.tempo) * scale;
                 double end = relax + s.relax * scale;
                 int id = track.press(move, 100, delay);
                 String at = move + " / " + multiplier;
                 assertEquals(100 + s.hit * scale, track.strikeTime(id), .0001, at);
-                if (multiplier == 1) assertEquals(7, relax - 100 - s.settle * scale, .001, at);
                 for (double t = 100; t < relax; t += .125) track.advance(move, t, -2, -1, delay);
                 Pose held = track.advance(move, relax, -2, -1, delay);
-                assertEquals(0, gap(held, s.guard.mix(REST, .05F)), .001F, at);
+                assertEquals(0, gap(held, s.sweep ? s.guard : s.guard.mix(REST, .05F)), .001F, at);
                 for (double t = relax; t < end; t += .125) track.advance(move, t, -2, -1, delay);
                 assertSame(REST, track.advance(move, end + .01, -2, -1, delay), at);
                 assertEquals(0, track.offGrip(), at);
@@ -380,7 +404,7 @@ class MeleeTrackTest {
                 Stroke s = move.stroke(0);
                 idle(track, move, 99.5);
                 track.press(move, 100, period);
-                double next = 100 + (s.settle + 7 / move.tempo + portion * s.relax) * pace;
+                double next = 100 + (s.settle + move.poise(0) / move.tempo + portion * s.relax) * pace;
                 for (double t = 100; t < next; t += .125) track.advance(move, t, -2, -1, period);
                 Pose pose = track.advance(move, next, -2, -1, period);
                 float hand = track.offGrip();
@@ -504,9 +528,9 @@ class MeleeTrackTest {
                     int swing = tick >= 6 * interval ? -2 : i % (8 * interval) == 0 ? -1 : Math.min(5, tick % interval);
                     Pose frame = track.advance(move, time, swing, -1, interval);
                     String at = move.name() + " /" + interval + " @" + time;
-                    assertTrue(Math.abs(frame.x() - previous.x()) < 4.6F, at);
+                    assertTrue(Math.abs(frame.x() - previous.x()) < 5.5F, at);
                     assertTrue(Math.abs(frame.z() - previous.z()) < 6, at);
-                    assertTrue(Math.abs(frame.roll() - previous.roll()) < 48, at);
+                    assertTrue(Math.abs(frame.roll() - previous.roll()) < 60, at);
                     if (tick > 2 && tick < 6 * interval) {
                         assertTrue(track.grip() > .8F, at);
                         assertEquals(move.twoHanded(), track.offGrip() > .8F, at);
@@ -670,17 +694,17 @@ class MeleeTrackTest {
     @Test
     void paracesisLateClickKeepsItsOriginalStageBoundary() {
         for (boolean solid : new boolean[]{false, true}) {
-            for (int gap = 40; gap <= 43; gap++) {
+            for (int gap = 38; gap <= 41; gap++) {
                 MeleeTrack track = new MeleeTrack();
                 float period = 20 / .9F;
                 track.advance(PARACESIS, 99, -2, -1, period);
                 int id = track.press(PARACESIS, 100, period, true);
                 for (int t = 101; t <= 100 + gap; t++) {
-                    if (solid && t == 107) assertTrue(track.connect(id));
+                    if (solid && t == 105) assertTrue(track.connect(id));
                     track.advance(PARACESIS, t, -2, -1, period);
                 }
                 track.press(PARACESIS, 100 + gap, period, true);
-                assertEquals(gap <= (solid ? 42 : 40) ? 2 : 1, track.swingStage());
+                assertEquals(gap <= (solid ? 39 : 38) ? 2 : 1, track.swingStage());
             }
         }
     }
@@ -762,7 +786,8 @@ class MeleeTrackTest {
         for (int n = 0; n < 3; n++) {
             MeleeStyle.Kick light = MACHETE.stroke(n).kick, mid = GRAM_PRIME.stroke(n).kick;
             MeleeStyle.Kick heavy = KUVA_SHILDEG.stroke(n).kick;
-            assertTrue(light.stop() >= 1 && mid.stop() > light.stop() && heavy.stop() > mid.stop());
+            // 砍刀的顿帧进游戏时再打四八折。
+            assertTrue(mid.stop() > .48F * light.stop() && heavy.stop() > mid.stop());
             assertTrue(Math.abs(heavy.pitch()) > Math.abs(mid.pitch()) && Math.abs(mid.pitch()) > Math.abs(light.pitch()));
         }
         for (MeleeMove move : values()) {
@@ -791,7 +816,7 @@ class MeleeTrackTest {
             Stroke stroke = move.stroke(n);
             float pace = MeleeTrack.pace(move, n, 30);
             float stop = stroke.kick.stop();
-            assertTrue(stop >= 2 && stop <= 3, move.name());
+            assertTrue(stop >= .8F && stop <= 1.5F, move.name());
             idle(solid, move, start - .5);
             idle(whiff, move, start - .5);
             int id = solid.press(move, start, 30);
@@ -799,7 +824,8 @@ class MeleeTrackTest {
             double contact = solid.strikeTime(id);
             assertEquals(start + stroke.hit * pace, contact, 1e-3);
             Pose hit = null, free = null;
-            for (double time = start + .25; time <= contact + stop; time += .25) {
+            // 画面对齐到整刻，顿帧也从那一刻算起。
+            for (double time = start + .25; time <= Math.ceil(contact - 1e-4) + stop; time += .25) {
                 if (time + 1 >= contact) solid.connect(id);
                 hit = solid.advance(move, time, -2, -1, 30);
                 free = whiff.advance(move, time, -2, -1, 30);
@@ -807,7 +833,7 @@ class MeleeTrackTest {
             }
             float frozen = gap(hit, stroke.meet), loose = gap(free, stroke.meet);
             assertTrue(frozen < .4F * loose, move.name() + " " + frozen + " " + loose);
-            double end = start + stroke.whole(7 / move.tempo) * pace;
+            double end = start + stroke.whole(move.poise(n) / move.tempo) * pace;
             for (double time = contact + stop + .25; time <= end + .25; time += .25) {
                 solid.advance(move, time, -2, -1, 30);
                 whiff.advance(move, time, -2, -1, 30);
@@ -891,7 +917,7 @@ class MeleeTrackTest {
             Stroke cut = GUANDAO_PRIME.stroke(n);
             assertTrue(cut.lift.slide() > 0 && cut.meet.slide() < -1 && cut.past.slide() <= cut.meet.slide());
             if (n == 1) assertTrue(cut.meet.z() < cut.lift.z() - 6 && cut.past.z() < cut.meet.z() - 3);
-            else assertTrue(cut.meet.pitch() > -45);
+            else assertTrue(Math.abs(cut.meet.z() - cut.lift.z()) < 3);
         }
         Stroke stab = DESTREZA_PRIME.stroke(0);
         assertTrue(DESTREZA_PRIME.held(stab.meet).pitch() < -60 && stab.meet.z() < -9 && stab.past.z() < stab.meet.z() - 3);

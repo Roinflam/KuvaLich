@@ -172,6 +172,11 @@ public abstract class AbstractKuva extends EntityMob implements GeoEntity {
     /** 资格人的 UUID，重登后实体 id 会变，所以按 UUID 记、定期重新解析。服务端 */
     @Nullable
     private UUID mercyQualified;
+    // 火焰附加 II 要烧 8 秒，原版的 lastHurtByPlayer 只记 5 秒，烧死的奴仆会没人能处决
+    private static final int HITTER_MEMORY_TICKS = 600;
+    @Nullable
+    private UUID lastHitter;
+    private int lastHitterTick;
     /** 处决走完的那次死亡：怜悯之击开着时只有它给奖励。服务端 */
     private boolean mercyFinishing;
     /** 正在结算 /kill 命令或真掉出世界的那一下（见 {@link #isHardDeath}）：倒地保护和血量下限这时都让开。服务端 */
@@ -915,11 +920,17 @@ public abstract class AbstractKuva extends EntityMob implements GeoEntity {
     }
 
     /**
-     * 最近 5 秒内打过它的玩家（原版掉经验用的那份记录），没有为 null。
+     * 最近 30 秒内打过它的玩家（宠物打的算主人），没有为 null。
      * 烧伤、摔进岩浆这类延后的致命伤，资格人按它算
      */
     @Nullable
     public EntityPlayer recentPlayerAttacker() {
+        if (this.lastHitter != null && this.ticksExisted - this.lastHitterTick <= HITTER_MEMORY_TICKS) {
+            EntityPlayer p = this.world.getPlayerEntityByUUID(this.lastHitter);
+            if (p != null) {
+                return p;
+            }
+        }
         return this.recentlyHit > 0 ? this.attackingPlayer : null;
     }
 
@@ -1601,7 +1612,13 @@ public abstract class AbstractKuva extends EntityMob implements GeoEntity {
             return false;
         }
         if (!hard || this.hardDeathBlow) {
-            return super.attackEntityFrom(source, amount);
+            boolean hit = super.attackEntityFrom(source, amount);
+            UUID hitter = hit && !this.world.isRemote ? MercyServer.directHitter(source) : null;
+            if (hitter != null) {
+                this.lastHitter = hitter;
+                this.lastHitterTick = this.ticksExisted;
+            }
+            return hit;
         }
         // 真掉出世界的这一下：结算期间血量下限、死亡兜底都让开（/kill 在 onKillCommand() 里已经标上了）
         this.hardDeathBlow = true;

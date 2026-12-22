@@ -36,7 +36,7 @@ import pers.roinflam.kuvalich.network.packet.DamageInfo;
  * <ul>
  *   <li>火：每 4 tick 在身体下部七成的表面冒 2 个往上飘的火苗（每只每秒 10 个）；</li>
  *   <li>冰：每 6 tick 一片贴身冰晶（4 个 / 秒），解冻那一刻掉 6 片碎冰；整只的冰色调在染色那边；</li>
- *   <li>电：麻痹期间每 6~10 tick 身上一道折线电弧；4 格内还有别的被麻痹的，每 3 道里有 1 道跳过去连成链；</li>
+ *   <li>电：麻痹期间每 6~10 tick 身上一道折线电弧；</li>
  *   <li>磁力：身上 3~5 条横向断续光带（在 {@code ElementGeometryRenderer} 里画，这里不出粒子）；</li>
  *   <li>辐射：每 8 tick 2 团半径 1.5 格内的黄绿光雾（5 个 / 秒）；</li>
  *   <li>病毒：触发那一刻描边闪 120 ms（在 {@code ElementRenderHandler} 里画），持续期间每 8 tick 一个暗色光点贴着表面爬；</li>
@@ -62,7 +62,6 @@ public final class ElementStatusFx {
     /** 身上的电弧同屏上限 */
     private static final int MAX_BOLTS = 8;
     private static final int BOLT_MS = 150;
-    private static final double CHAIN_RANGE = 4.0D;
     private static final int VIRUS_RIM_MS = 120;
     private static final int LOOP_COUNT = 2;
 
@@ -85,9 +84,8 @@ public final class ElementStatusFx {
 
     /** 正在画的身上电弧各自的结束时刻 */
     private static final long[] BOLT_END = new long[MAX_BOLTS];
-    /** 每只麻痹实体自己的下一道电弧时刻、已画道数（决定第几道跳链） */
+    /** 每只麻痹实体自己的下一道电弧时刻 */
     private static final Int2LongOpenHashMap NEXT_ARC = new Int2LongOpenHashMap();
-    private static final Int2LongOpenHashMap ARC_COUNT = new Int2LongOpenHashMap();
 
     /** 电流循环声：挂在哪只实体上 */
     private static final KuvaSoundInstance[] LOOPS = new KuvaSoundInstance[LOOP_COUNT];
@@ -178,7 +176,6 @@ public final class ElementStatusFx {
             pruneBefore(BLEED_UNTIL, now);
             pruneBefore(VIRUS_RIM_UNTIL, KuvaFxDirector.clockMs());
             pruneNotShocked(NEXT_ARC);
-            pruneNotShocked(ARC_COUNT);
         }
         Camera cam = KuvaFxDirector.camera();
         if (cam == null) {
@@ -377,7 +374,7 @@ public final class ElementStatusFx {
         }
     }
 
-    /** 麻痹：每 6~10 tick 一道身上的电弧；每 3 道里 1 道跳到 4 格内另一只被麻痹的实体身上 */
+    /** 麻痹：每 6~10 tick 一道身上的电弧。只在自己身上跳，连到别人身上的弧都是真的连锁 */
     private static void shock(EntityLivingBase e, long now) {
         int id = e.getEntityId();
         long next = NEXT_ARC.get(id);
@@ -385,24 +382,13 @@ public final class ElementStatusFx {
             return;
         }
         NEXT_ARC.put(id, now + 6 + RANDOM.nextInt(5));
-        long count = ARC_COUNT.get(id) + 1;
-        ARC_COUNT.put(id, count);
         int slot = freeBoltSlot();
         if (slot < 0) {
             return;
         }
         Vec3d a = surface(e, 0.2D, 0.9D, 1.0D);
-        Vec3d b = null;
-        if (count % 3 == 0) {
-            EntityLivingBase other = nearestShocked(e, now);
-            if (other != null) {
-                b = other.getPositionVector().addVector(0.0D, other.height * 0.5D, 0.0D);
-            }
-        }
-        if (b == null) {
-            b = surface(e, 0.2D, 0.9D, 1.0D);
-        }
-        boolean added = KuvaFxGeometry.bolt(a, b).segments(b.distanceTo(a) > 1.5D ? 8 : 5).jitter(0.12F).width(0.035F)
+        Vec3d b = surface(e, 0.2D, 0.9D, 1.0D);
+        boolean added = KuvaFxGeometry.bolt(a, b).segments(5).jitter(0.12F).width(0.035F)
                 .rejitter(50).color(FxPalette.ELEC).core(FxPalette.ELEC_CORE).alpha(0.95F, FxCurve.FADE_SQ)
                 .life(BOLT_MS).tier(FxTier.C).add();
         if (added) {
@@ -424,23 +410,6 @@ public final class ElementStatusFx {
             }
         }
         return -1;
-    }
-
-    private static EntityLivingBase nearestShocked(EntityLivingBase self, long now) {
-        EntityLivingBase best = null;
-        double bestD = CHAIN_RANGE * CHAIN_RANGE;
-        for (int i = 0; i < nearCount; i++) {
-            EntityLivingBase o = NEAR[i];
-            if (o == self || SHOCK_UNTIL.get(o.getEntityId()) <= now) {
-                continue;
-            }
-            double d = o.getDistanceSq(self);
-            if (d <= bestD) {
-                bestD = d;
-                best = o;
-            }
-        }
-        return best;
     }
 
     // ==================== 电流循环声 ====================
@@ -499,7 +468,6 @@ public final class ElementStatusFx {
         BLEED_UNTIL.clear();
         VIRUS_RIM_UNTIL.clear();
         NEXT_ARC.clear();
-        ARC_COUNT.clear();
         frozenLast.clear();
         frozenNow.clear();
         for (int s = 0; s < LOOP_COUNT; s++) {

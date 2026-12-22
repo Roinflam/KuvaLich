@@ -1123,6 +1123,12 @@ config.kuvalich.elementGasDamageMultiplier=Умножитель поврежде
 config.kuvalich.elementGasDamageMultiplier.tooltip=Умножитель для газового элемента вызвал повреждение AOE DOT\n§71.0§r = Первоначальный ущерб (по умолчанию)
 config.kuvalich.elementElectricityDamageMultiplier=Умножитель повреждений электрического элемента
 config.kuvalich.elementElectricityDamageMultiplier.tooltip=Умножитель для электрического элемента спровоцировал мгновенное повреждение\n§71.0§r = Первоначальный ущерб (по умолчанию)
+config.kuvalich.electricChainTargets=Цели цепи электричества
+config.kuvalich.electricChainTargets.tooltip=Максимум ближних врагов, на которых переходит электричество игрока, начиная с ближайших. Они получают только урон\n§70§r = без цепи, §76§r = по умолчанию\nЦепь и урон по области делят общий предел целей за такт
+config.kuvalich.electricChainRadius=Дальность цепи электричества
+config.kuvalich.electricChainRadius.tooltip=Враги дальше этого числа блоков от поражённой цели не затрагиваются\n§73.0§r = по умолчанию
+config.kuvalich.electricChainDamage=Доля урона цепи электричества
+config.kuvalich.electricChainDamage.tooltip=Урон цепи как доля урона электричества, не выше урона по поражённой цели\n§70.5§r = половина (по умолчанию)
 config.kuvalich.elementExplosionDamageMultiplier=Умножитель повреждений элемента взрыва
 config.kuvalich.elementExplosionDamageMultiplier.tooltip=Умножитель взрывательного элемента спровоцировал повреждение АОЭ\n§71.0§r = Первоначальный ущерб (по умолчанию)
 config.kuvalich.itemDropEffectMultiplier=Умножитель эффекта падения (%%)

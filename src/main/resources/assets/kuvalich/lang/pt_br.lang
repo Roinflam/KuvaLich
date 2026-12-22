@@ -1123,6 +1123,12 @@ config.kuvalich.elementGasDamageMultiplier=Multiplicador de dano de gás
 config.kuvalich.elementGasDamageMultiplier.tooltip=Multiplicador para elemento de gás desencadeou dano AOE DOT\n§71.0§r = Dano original (padrão)
 config.kuvalich.elementElectricityDamageMultiplier=Multiplicador de dano elétrico
 config.kuvalich.elementElectricityDamageMultiplier.tooltip=Multiplicador para elemento de eletricidade desencadeou danos instantâneos\n§71.0§r = Dano original (padrão)
+config.kuvalich.electricChainTargets=Alvos em cadeia de Eletricidade
+config.kuvalich.electricChainTargets.tooltip=Máximo de inimigos próximos atingidos em cadeia pela Eletricidade de um jogador, dos mais próximos aos mais distantes. Eles só sofrem dano\n§70§r = sem cadeia, §76§r = padrão\nA cadeia compartilha o limite de alvos por tick com o dano em área
+config.kuvalich.electricChainRadius=Alcance da cadeia de Eletricidade
+config.kuvalich.electricChainRadius.tooltip=Inimigos a mais blocos que esta distância do alvo atingido não são encadeados\n§73.0§r = padrão
+config.kuvalich.electricChainDamage=Dano em cadeia de Eletricidade
+config.kuvalich.electricChainDamage.tooltip=Dano em cadeia como fração do dano de Eletricidade, nunca maior que o do alvo atingido\n§70.5§r = metade (padrão)
 config.kuvalich.elementExplosionDamageMultiplier=Multiplicador de dano de explosão
 config.kuvalich.elementExplosionDamageMultiplier.tooltip=Multiplicador para elemento de explosão deflagrou dano AOE\n§71.0§r = Dano original (padrão)
 config.kuvalich.itemDropEffectMultiplier=Multiplicador do efeito de saque (%%)

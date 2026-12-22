@@ -683,7 +683,7 @@
               "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
               "cells": [
                 "<c:8296FF>{lang:kuvaweapon.item_attribute_type.electricity}</c>",
-                "0.5 s의 대상을 퍼레이드 한 충격, 거의 장소에 버려; 그것에 아크는 시각적으로 만",
+                "대상을 한 번 감전시키고 0.5초 동안 마비시켜 거의 움직이지 못하게 합니다. 주변 적에게 이어지는 연쇄는 [[combat/element_status]] 참고",
                 "×1.5 대 undead; ×0.5 대상이 방패가있는 경우"
               ]
             },

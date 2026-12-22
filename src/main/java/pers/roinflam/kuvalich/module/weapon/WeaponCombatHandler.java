@@ -1139,10 +1139,7 @@ public class WeaponCombatHandler {
                 || target == primary || SPLASH_REENTRY.get() || !Float.isFinite(damage) || damage <= 0
                 || Entities.isRemoved(target) || target.getHealth() <= 0 || splashWouldMiss(target, damage)) return false;
         int cap = ModConfig.KUVA_LICH.splashMaxTargets.get();
-        if (cap > 0) {
-            if (splashBudgetLeft(attacker, cap) <= 0) return false;
-            SPLASH_HITS.merge(attacker.getUniqueID(), 1, Integer::sum);
-        }
+        if (!claimSplash(attacker, cap)) return false;
         SPLASH_REENTRY.set(Boolean.TRUE);
         SPLASH_MAIN.set(primary);
         try {
@@ -1155,9 +1152,42 @@ public class WeaponCombatHandler {
         }
     }
 
+    /**
+     * 电击连锁打到旁边的一下：用电击自己的伤害源，和附伤共用名额与重入保护。
+     * 目标还在受击无敌里、打不进去时也算连到了（电弧照画），只是不占名额。
+     *
+     * @return 连没连上；名额用完、目标不能打时为 false
+     */
+    static boolean electricChainHit(EntityPlayer attacker, EntityLivingBase primary, EntityLivingBase target, float damage) {
+        if (target.world != attacker.world || target == attacker || target == primary || SPLASH_REENTRY.get()
+                || Entities.isRemoved(target) || target.getHealth() <= 0) return false;
+        if (!Float.isFinite(damage) || damage <= 0 || splashWouldMiss(target, damage)) return true;
+        if (!claimSplash(attacker, ModConfig.KUVA_LICH.splashMaxTargets.get())) return false;
+        // 闪电伤害不带来源，不记一笔的话被链死的怪不掉经验和玩家战利品
+        LivingEntityAccess.setLastHurtByPlayer(target, attacker);
+        SPLASH_REENTRY.set(Boolean.TRUE);
+        SPLASH_MAIN.set(primary);
+        try {
+            DamageDisplayTracker.hurtWithDisplay(target, DamageSource.LIGHTNING_BOLT, damage,
+                    findDamageDisplayTarget(attacker), "§f", "", WeaponElementSystem.getElementEmoji("electricity"),
+                    DamagePacket.Channel.SECONDARY, "electricity");
+        } finally {
+            SPLASH_REENTRY.set(Boolean.FALSE);
+            SPLASH_MAIN.remove();
+        }
+        return true;
+    }
+
     /** 本刻每名攻击者已经溅射打到的目标数，换刻清空 */
     private static final Map<UUID, Integer> SPLASH_HITS = new HashMap<>();
     private static long splashHitsTick = Long.MIN_VALUE;
+
+    private static boolean claimSplash(EntityLivingBase attacker, int cap) {
+        if (cap <= 0) return true;
+        if (splashBudgetLeft(attacker, cap) <= 0) return false;
+        SPLASH_HITS.merge(attacker.getUniqueID(), 1, Integer::sum);
+        return true;
+    }
 
     private static int splashBudgetLeft(EntityLivingBase attacker, int cap) {
         long now = attacker.getServer() != null ? attacker.getServer().getTickCounter() : attacker.world.getTotalWorldTime();

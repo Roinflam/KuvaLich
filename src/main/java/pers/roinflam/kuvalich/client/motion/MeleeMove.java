@@ -19,7 +19,7 @@ import com.github.bsideup.jabel.Desugar;
 enum MeleeMove {
     KUVA_SHILDEG(MeleeStyle.HAMMER, 1.05F, 2.68F, 7.38F, 8.9F, p(1.97, .74, -4.83, -23, -2, 12, 27.164),
             k(1.094, -1.87, 5.963, -6, 60.542, -28.946, -18.729, .297),
-            arc(.1F, .255F, .42F, .68F,
+            arc(.07F, .16F, .42F, .70F,
                     k(-.254, -1.11, 5.321, -30, 58.225, -37.121, -29.814, .097),
                     k(-2.52, -.515, 4.56, -47.372, 44.69, -29.093, -37.451, -.175),
                     k(-6.385, -3.856, 5.286, -52, 28.65, -2.016, -27.109, -.243),
@@ -27,7 +27,7 @@ enum MeleeMove {
             MeleeCombo.kuvaShildeg()),
     ARCA_TITRON(MeleeStyle.HAMMER, 1, 2.3F, 7.21F, 8.5F, p(1.93, .54, -4.42, -19, -1, 18, 20.6),
             k(-.516, -1.287, 5.197, -14, 34.881, -17.684, 3.884, .19),
-            arc(.1F, .255F, .42F, .68F,
+            arc(.07F, .16F, .42F, .70F,
                     k(-1.399, .121, 5.632, -35, 47.76, -35.325, -27.073, .048),
                     k(-2.788, 1.374, 6.01, -49.77, 41.26, -35.417, -42.023, -.159),
                     k(-4.56, -3.593, 4.397, -56, 16.739, -11.925, -19.768, -.304),
@@ -35,7 +35,7 @@ enum MeleeMove {
             MeleeCombo.arcaTitron()),
     SANCTI_MAGISTAR(MeleeStyle.HAMMER, .95F, 2.49F, 7.9F, 8, p(1.69, 1.65, -2.59, -28, 2, 19, 17.391),
             k(.621, -3.824, 2.906, -7, 51.071, -37.079, -6.481, .079),
-            arc(.1F, .255F, .42F, .68F,
+            arc(.07F, .16F, .42F, .70F,
                     k(-.707, -2.655, 2.868, -29, 51.659, -46.974, -14.6, -.015),
                     k(-2.338, -1.287, 2.515, -43.563, 38.688, -37.76, -24.506, -.235),
                     k(-4.216, -4.05, 2.865, -46.5, 34.227, -11.047, -4.186, -.251),
@@ -71,7 +71,7 @@ enum MeleeMove {
             MeleeCombo.destrezaPrime()),
     GUANDAO_PRIME(MeleeStyle.POLEARM, 1, 2.08F, 7.39F, 7.4F, p(1.48, .91, -4.42, -17, -4, 29, 18.09),
             k(1.33, -2.49, 3.08, 2, -8, -11, 4, -1.45),
-            arc(.12F, .29F, .45F, .69F,
+            arc(.08F, .18F, .45F, .71F,
                     k(-2.4, -2.44, 2.92, -37, 3, 12, -14, -1.38),
                     k(-6.32, -4.14, 2.1, -63, 4, 32, -37, -1.9),
                     k(-6.88, -4.28, 2.19, -64, 6, 31, -36, -1.92),
@@ -79,7 +79,7 @@ enum MeleeMove {
             MeleeCombo.guandaoPrime()),
     REAPER_PRIME(MeleeStyle.SCYTHE, 1, -1.58F, 8.86F, 7.9F, p(1.83, 1.4, -2.69, -18, -1, 14, 20.317),
             k(1.13, -5.16, 2.68, 4, -8, -3, 14, -.29),
-            arc(.12F, .29F, .45F, .69F,
+            arc(.08F, .18F, .45F, .71F,
                     k(-1.34, -4.24, 2.42, -35, -2, 30, 31, -.25),
                     k(-6.17, -4.46, 2.24, -55, 1, 43, 52, -.29),
                     k(-6.38, -4.73, 2.37, -56, 2, 44, 51, -.27),
@@ -87,7 +87,7 @@ enum MeleeMove {
             MeleeCombo.reaperPrime()),
     CAUSTACYST(MeleeStyle.LOW_SCYTHE, 1.05F, -.47F, 10.4F, 7.7F, p(-2.46, 1.42, -1.28, -10, 0, 77, -23.214),
             k(6.26, -2.08, .82, -23, -14, -75, 43.707, -3.24),
-            arc(.12F, .29F, .45F, .69F,
+            arc(.08F, .18F, .45F, .71F,
                     k(-.053, -2.16, -2.52, -53.04, .36, -48.32, 19.947, -3.24),
                     k(-1.461, -3.072, -4.39, -73.92, 7.56, -37.44, -2.373, -3.24),
                     k(-1.094, -2.963, -4.08, -69.272, 6.576, -37.727, .429, -3.24),
@@ -99,9 +99,9 @@ enum MeleeMove {
             MeleeCombo.kuvaGhoulsaw());
 
     static final Pose REST = Pose.NEUTRAL;
-    private static final Path LUNGE = arc(.074F,.235F,.39F,.72F,
-            p(.4,.25,1.7, -48,23,-21,-27), p(-3.61,-.06,-6.5, -66,18,3,-15),
-            p(-5.06,-1.87,-10.1, -65,16,-9,-12), p(-1.9,.64,-1, -54,13,12,23));
+    private static final Path LUNGE = arc(.074F,.235F,.5F,.76F,
+            p(-4.3,-4.85,1.2, -44.5,-14,-23,-1), p(-6.3,-1.1,-10.6, -52.5,2.5,-28,10.5),
+            p(-6.5,-.75,-11.8, -53,3.5,-31,13.5), p(-3.6,-.6,-4, -42,0,-16,3));
     private static final Path REAP = arc(.16F,.37F,.52F,.74F,
             k(5.58, -.94, .48, -8, -13, -107, 105.707, -3.24), k(-.02, -2.26, -2.66, -40, 9, -25, 138.707, -3.24),
             k(-6.52, -2.44, -2.48, -44, 19, 13, 138.707, -3.24), k(-3.52, -1.26, -1.45, -34, 9, -11, 83.707, -3.24));
@@ -152,9 +152,9 @@ enum MeleeMove {
             return;
         }
         Pose fall = heavy.key(1).mix(p(-4.8, -.4, -3.1, -36, -6, 11, -24), .76F);
-        Pose floor = heavy.key(2).mix(p(-4.7, -3.2, -4.65, -60, -7, 12, -42), .66F);
+        Pose floor = heavy.key(2).mix(p(-4.7, -7.4, -2.9, -68, -7, 12, -42), .66F);
         Pose lift = heavy.key(3).mix(p(-2.7, -1.8, -2.9, -26, -18, 18, -21), .57F);
-        this.landing = arc(.12F, .29F, .45F, .69F, fall, floor, floor.mix(lift, .17F), lift);
+        this.landing = arc(.08F, .18F, .45F, .71F, fall, floor, floor.mix(lift, .17F), lift);
     }
 
     private static Pose p(double x, double y, double z, double pitch, double yaw, double roll) {
@@ -264,7 +264,7 @@ enum MeleeMove {
         float z = shaft == null ? 0 : shaft.z;
         if (this == SANCTI_MAGISTAR) {
             return main ? new Vector3f(sign * (-1.22F - .47F * x), 1, -.26F - .47F * x).normalize()
-                    : new Vector3f(sign * (.84F + .9F * x), 1, -.44F + .74F * x).normalize();
+                    : new Vector3f(sign * (.6F + .7F * x), 1, -.5F + .62F * x).normalize();
         }
         if (this == REAPER_PRIME) {
             if (main) return new Vector3f(sign * (-.37F - .23F * x), 1, -.15F - .63F * x).normalize();
@@ -273,11 +273,11 @@ enum MeleeMove {
         }
         if (this == KUVA_SHILDEG) {
             return main ? new Vector3f(sign * (-1.07F - .35F * x), 1, -.34F - .42F * x).normalize()
-                    : new Vector3f(sign * (.78F + .42F * hand + .54F * x), 1, -.69F + .31F * x).normalize();
+                    : new Vector3f(sign * (.58F + .4F * hand + .48F * x), 1, -.62F + .3F * x).normalize();
         }
         if (this == ARCA_TITRON) {
             return main ? new Vector3f(sign * (-1.15F - .4F * x), 1, -.34F - .5F * x).normalize()
-                    : new Vector3f(sign * (.9F + .28F * hand + .68F * x), 1, -.61F + .47F * x).normalize();
+                    : new Vector3f(sign * (.64F + .28F * hand + .55F * x), 1, -.55F + .42F * x).normalize();
         }
 
         float side, depth;
@@ -375,7 +375,7 @@ enum MeleeMove {
         int windup = windup();
         Pose ready = switch (this) {
             case KUVA_SHILDEG, ARCA_TITRON, SANCTI_MAGISTAR -> airborne;
-            case DESTREZA_PRIME -> p(.52,1.6,1.4, -47,21,-14,-25);
+            case DESTREZA_PRIME -> p(-3.7,-5.76,4.2, -41,-23,-22,-5);
             case PENNANT -> p(1.72,.63,-.31, -21,-39,-37,-26);
             case CAUSTACYST -> k(4.48, -1.64, .55, -12, -9, -97, 103.707, -3.24);
             default -> REST;
@@ -408,13 +408,20 @@ enum MeleeMove {
         Pose edge = p(-8.96-10.2*Math.sin(a), 5.07-2.65*sweep, 9.35-11.1*Math.cos(a),
                 -68-24*sweep, angle+20, 5, 96-14*sweep);
         if (t < .20F) return from.mix(edge, ease(t/.20F));
-        if (t > .72F) return new Pose(edge.x,edge.y,edge.z,edge.pitch,edge.yaw-360,edge.roll,edge.twist,0)
-                .mix(REST, ease((t-.72F)/.28F));
+        if (t > .6F) return new Pose(edge.x,edge.y,edge.z,edge.pitch,edge.yaw-360,edge.roll,edge.twist,0)
+                .mix(REST, ease((t-.6F)/.32F));
         return edge;
     }
 
     Stroke stroke(int index) {
         return combo.stroke(index);
+    }
+
+    // 收势到位后撑住架势的刻数。抡出去的那些不撑，一撑就像愣住；连击段数另有窗口，不受它影响。
+    float poise(int index) {
+        if (this == PARACESIS) return 3;
+        if (this == MACHETE || this == KUVA_GHOULSAW) return 7;
+        return stroke(index).sweep ? 0 : 4;
     }
 
     Pose held(Pose pose) {

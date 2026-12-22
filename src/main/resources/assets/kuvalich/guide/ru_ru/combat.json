@@ -830,8 +830,25 @@
             "{lang:kuvaweapon.type.fire}: цель горит в течение 6 с; полоса брони углубляется примерно каждые 0,5 с (15% → 30% → 40% → 50%) и длится 6 т с.",
             "{lang:kuvaweapon.type.poison}: без щита это магическое повреждение; с щитом он идет прямо к здоровью, также игнорируя броню и i-кадры.",
             {
-              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
-              "text": "{lang:kuvaweapon.type.electricity}: поражает только пораженную цель.Когда несколько парализованных целей стоят близко друг к другу, дуги могут связать их, но это только визуально: он ничего не зажигает и не несет повреждений поперек."
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "Когда у игрока срабатывает {lang:kuvaweapon.type.electricity}, дуги идут от поражённой цели прямо к врагам в радиусе {cfg:kuva_lich.electricChainRadius} блоков, начиная с ближайших, не более чем к {cfg:kuva_lich.electricChainTargets}. Блоки на пути останавливают дугу. Удары цепи наносят {cfg:kuva_lich.electricChainDamage|pct} урона разряда, но не больше, чем поражённой цели. Задетые цепью враги получают только урон и не парализуются."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "Цепь бьёт только враждебных мобов. Союзники, питомцы, жители и неразозлённые нейтральные мобы не страдают, а её удары не вызывают стихий, критических ударов, вампиризма или новой цепи. Каждый игрок может пустить цепь через одну и ту же цель лишь раз в полсекунды."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets==0"
+              ],
+              "text": "{lang:kuvaweapon.type.electricity} бьёт только поражённую цель."
             },
             "{lang:kuvaweapon.type.slash}: его повреждение не зависит от размера ваших атрибутов Slash.",
             "{lang:kuvaweapon.type.gas}: облако остается там, где оно было размещено, и не следует за целью; оно привязано к пораженной толпе и исчезает максимум один импульс после того, как оно умирает.Новый прок перемещает облако к последней точке попадания.",

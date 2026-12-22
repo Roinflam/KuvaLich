@@ -830,8 +830,25 @@
             "{lang:kuvaweapon.type.fire}: o alvo queima por 6 segundos; a armadura se aprofunda a cada 0,5 segundos (15% → 30% → 40% → 50%) e dura 6 segundos.",
             "{lang:kuvaweapon.type.poison}Sem um escudo, é um dano mágico, com um escudo vai direto para a saúde, também ignorando armaduras e i-frames.",
             {
-              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
-              "text": "{lang:kuvaweapon.type.electricity}Quando vários alvos paralisados se aproximam, arcos podem ligá-los, mas isso é visual, não inflama nada e não carrega danos."
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "Quando um jogador ativa {lang:kuvaweapon.type.electricity}, os arcos vão direto do alvo atingido até os inimigos em um raio de {cfg:kuva_lich.electricChainRadius} blocos, dos mais próximos aos mais distantes, no máximo {cfg:kuva_lich.electricChainTargets}. Blocos no caminho interrompem o arco. Os golpes em cadeia causam {cfg:kuva_lich.electricChainDamage|pct} do dano do choque, nunca mais do que no alvo atingido. Os inimigos alcançados só sofrem dano e não ficam paralisados."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "A cadeia só atinge criaturas hostis. Aliados, animais de estimação, aldeões e criaturas neutras não provocadas são poupados, e seus golpes não ativam elementos, críticos, roubo de vida nem outra cadeia. Cada jogador só pode encadear o mesmo alvo uma vez a cada meio segundo."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets==0"
+              ],
+              "text": "{lang:kuvaweapon.type.electricity} só atinge o alvo golpeado."
             },
             "{lang:kuvaweapon.type.slash}O dano não depende do tamanho dos seus atributos Slash.",
             "{lang:kuvaweapon.type.gas}: a nuvem fica onde foi colocada e não segue o alvo, está ligada à multidão atingida e desaparece no máximo um pulso após morrer.",

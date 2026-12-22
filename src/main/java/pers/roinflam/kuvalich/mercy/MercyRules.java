@@ -7,6 +7,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.Vec3d;
 import javax.annotation.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
+import pers.roinflam.kuvalich.mc112.math.Vec3s;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
@@ -93,15 +94,22 @@ public final class MercyRules {
         return e.getPositionVector().addVector(0.0D, e.height * k, 0.0D);
     }
 
-    /** 玩家眼睛到锚点的距离在 {@code reach + slack} 以内 */
-    public static boolean inReach(EntityPlayer p, AbstractKuva e, double slack) {
-        double max = reach() + slack;
-        return p.getPositionEyes(1.0F).squareDistanceTo(anchor(e)) <= max * max;
+    /** 眼睛到身体最近处的距离。量到头或胸口的话，趴低的目标要贴得很近才够得着 */
+    public static double distance(Vec3d eye, AbstractKuva e) {
+        return Math.sqrt(Vec3s.distanceToSqr(e.getEntityBoundingBox(), eye));
     }
 
-    /** 玩家看得见它（原版视线判定：眼睛到眼睛之间没有挡视线的方块） */
+    public static boolean inReach(EntityPlayer p, AbstractKuva e, double slack) {
+        return distance(p.getPositionEyes(1.0F), e) <= reach() + slack;
+    }
+
+    /** 眼睛、锚点、身体中心有一处看得见就算，半砖和台阶挡住头时也能处决 */
     public static boolean hasSight(EntityPlayer p, AbstractKuva e) {
-        return p.canEntityBeSeen(e);
+        return p.canEntityBeSeen(e) || clear(p, anchor(e)) || clear(p, Vec3s.center(e.getEntityBoundingBox()));
+    }
+
+    private static boolean clear(EntityPlayer p, Vec3d to) {
+        return p.world.rayTraceBlocks(p.getPositionEyes(1.0F), to, false, true, false) == null;
     }
 
     /** 玩家此刻能不能当处决者：活着、不是旁观、不在载具上、没睡觉 */

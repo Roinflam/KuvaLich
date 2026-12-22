@@ -1123,6 +1123,12 @@ config.kuvalich.elementGasDamageMultiplier=Multiplieur de dommages à l'élémen
 config.kuvalich.elementGasDamageMultiplier.tooltip=Multiplicateur pour élément de gaz déclenché AOE DOT dommages\n§71.0§r = Dommages d'origine (par défaut)
 config.kuvalich.elementElectricityDamageMultiplier=Électricité Élément Dédommager Multiplier
 config.kuvalich.elementElectricityDamageMultiplier.tooltip=Multiplicateur pour élément électrique déclenché des dommages instantanés\n§71.0§r = Dommages d'origine (par défaut)
+config.kuvalich.electricChainTargets=Cibles en chaîne d'Électricité
+config.kuvalich.electricChainTargets.tooltip=Nombre maximal d'ennemis proches atteints par l'Électricité d'un joueur, du plus proche au plus éloigné. Ils ne subissent que des dégâts\n§70§r = pas de chaîne, §76§r = par défaut\nLa chaîne partage la limite de cibles par tick avec les dégâts de zone
+config.kuvalich.electricChainRadius=Portée de la chaîne d'Électricité
+config.kuvalich.electricChainRadius.tooltip=Les ennemis situés à plus de cette distance (en blocs) de la cible touchée ne sont pas atteints\n§73.0§r = par défaut
+config.kuvalich.electricChainDamage=Dégâts en chaîne d'Électricité
+config.kuvalich.electricChainDamage.tooltip=Dégâts en chaîne en fraction des dégâts d'Électricité, jamais supérieurs à ceux de la cible touchée\n§70.5§r = la moitié (par défaut)
 config.kuvalich.elementExplosionDamageMultiplier=Multiplieur de dommages à l'élément d'explosion
 config.kuvalich.elementExplosionDamageMultiplier.tooltip=Multiplicateur pour élément d'explosion déclenché AOE dommages\n§71.0§r = Dommages d'origine (par défaut)
 config.kuvalich.itemDropEffectMultiplier=Élément Multiplieur d'effet de chute (%%)

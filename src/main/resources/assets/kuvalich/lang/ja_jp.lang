@@ -1123,6 +1123,12 @@ config.kuvalich.elementGasDamageMultiplier=ガスエレメントダメージマ�
 config.kuvalich.elementGasDamageMultiplier.tooltip=ガスエレメントのマルチプライヤーがAOE DOTダメージをトリガー\n§71.0§r = 元の損傷(デフォルト)
 config.kuvalich.elementElectricityDamageMultiplier=電力要素ダメージマルチプライヤー
 config.kuvalich.elementElectricityDamageMultiplier.tooltip=電力要素のマルチプライヤーが瞬時のダメージをトリガー\n§71.0§r = 元の損傷(デフォルト)
+config.kuvalich.electricChainTargets=電気の連鎖対象数
+config.kuvalich.electricChainTargets.tooltip=プレイヤーの電気発動が周囲の敵に連鎖する最大数。近い敵を優先し、ダメージだけを与えます\n§70§r = 連鎖なし、§76§r = デフォルト\n連鎖は範囲ダメージと1ティックあたりの対象上限を共有します
+config.kuvalich.electricChainRadius=電気の連鎖範囲
+config.kuvalich.electricChainRadius.tooltip=命中した対象からこの距離（ブロック）を超える敵には連鎖しません\n§73.0§r = デフォルト
+config.kuvalich.electricChainDamage=電気の連鎖ダメージ割合
+config.kuvalich.electricChainDamage.tooltip=電気の発動ダメージに対する連鎖ダメージの割合。命中した対象が受けるダメージを超えません\n§70.5§r = 半分（デフォルト）
 config.kuvalich.elementExplosionDamageMultiplier=爆発性要素ダメージマルチプライヤー
 config.kuvalich.elementExplosionDamageMultiplier.tooltip=爆発要素がAOEダメージをトリガーするマルチプライヤー\n§71.0§r = 元の損傷(デフォルト)
 config.kuvalich.itemDropEffectMultiplier=項目 低下 効果の乗数(%%)

@@ -683,7 +683,7 @@
               "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
               "cells": [
                 "<c:8296FF>{lang:kuvaweapon.item_attribute_type.electricity}</c>",
-                "1回の感電で対象を麻痺させます。持続時間： 0.5 s、ほぼ凍結する場所;それのアークは視覚だけです",
+                "対象を一度感電させ、0.5 秒間麻痺させてほぼ動けなくします。近くの敵への連鎖は[[combat/element_status]]を参照",
                 "×1.5 対 undead; ターゲットがシールドを持っている場合は ×0.5"
               ]
             },

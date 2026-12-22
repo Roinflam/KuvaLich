@@ -177,7 +177,6 @@ public final class KuvaFxGeometry {
         MultiBufferSource.BufferSource buffers = MultiBufferSource.shared();
 
         Ctx ctx = CTX;
-        ctx.vc = buffers.getBuffer(type);
         ctx.m = event.getPoseStack().last().pose();
         Vec3d cp = cam.getPosition();
         ctx.cx = cp.x;
@@ -198,6 +197,8 @@ public final class KuvaFxGeometry {
         RenderSystem.applyModelViewMatrix();
         try {
             double cull2 = KuvaFxDirector.LOD_CULL_DIST * KuvaFxDirector.LOD_CULL_DIST;
+            drawBlasts(ctx, now, cull2);
+            ctx.vc = buffers.getBuffer(type);
             Iterator<Prim<?>> it = ACTIVE.iterator();
             while (it.hasNext()) {
                 Prim<?> p = it.next();
@@ -227,9 +228,24 @@ public final class KuvaFxGeometry {
         }
     }
 
+    // 实心的火团先画，光和火星叠在上面
+    private static void drawBlasts(Ctx ctx, long now, double cull2) {
+        int pieces = 0;
+        for (int i = 0, n = ACTIVE.size(); i < n; i++) {
+            if (!(ACTIVE.get(i) instanceof BlastShapes.Blast blast) || now - blast.startMs >= blast.lifeMs) continue;
+            if (pieces == 0) BlastBatch.begin();
+            pieces += blast.pieces();
+            if (blast.pos.squareDistanceTo(ctx.cx, ctx.cy, ctx.cz) <= cull2) {
+                blast.emit(ctx, Math.max(0, now - blast.startMs));
+            }
+        }
+        BlastShapes.livePieces = pieces;
+        if (pieces > 0) BlastBatch.flush(ctx);
+    }
+
     // ==================== 小工具 ====================
 
-    private static Vec3d lerpPos(Entity e, float pt, float yFrac) {
+    static Vec3d lerpPos(Entity e, float pt, float yFrac) {
         double x = Mth.lerp(pt, e.lastTickPosX, e.posX);
         double y = Mth.lerp(pt, e.lastTickPosY, e.posY) + e.height * yFrac;
         double z = Mth.lerp(pt, e.lastTickPosZ, e.posZ);
@@ -252,6 +268,11 @@ public final class KuvaFxGeometry {
      * 圆盘：中心 → 内圈 → 边缘三圈，按 (半径比例, 颜色, alpha) 给。
      * 每帧都要画，所以直接按分量算顶点、不建 {@link Vec3}；上一段的终点角就是下一段的起点角
      */
+    static void discAt(Ctx ctx, double x, double y, double z, float r,
+                       int cCenter, float aCenter, float midFrac, int cMid, float aMid, int cEdge) {
+        disc(ctx, new Vec3d(x, y, z), ctx.left, ctx.up, r, cCenter, aCenter, midFrac, cMid, aMid, cEdge);
+    }
+
     private static void disc(Ctx ctx, Vec3d c, Vec3d u, Vec3d v, float r,
                              int cCenter, float aCenter, float midFrac, int cMid, float aMid, int cEdge) {
         double step = Math.PI * 2.0D / DISC_SEGMENTS;
@@ -316,7 +337,7 @@ public final class KuvaFxGeometry {
     }
 
     /** 朝相机的软边细带（坐标直接给，不建向量）：两侧 0、中线最亮；两端颜色、透明度可以不同 */
-    private static void softLineD(Ctx ctx, double ax, double ay, double az, double bx, double by, double bz,
+    static void softLineD(Ctx ctx, double ax, double ay, double az, double bx, double by, double bz,
                                   float w, int rgbA, float aA, int rgbB, float aB) {
         double dx = bx - ax, dy = by - ay, dz = bz - az;
         double mx = (ax + bx) * 0.5D - ctx.cx, my = (ay + by) * 0.5D - ctx.cy, mz = (az + bz) * 0.5D - ctx.cz;
@@ -368,7 +389,7 @@ public final class KuvaFxGeometry {
     }
 
     /** 0~1 之间的确定性伪随机（电弧抖动用：同样的输入同样的结果，不建随机数对象） */
-    private static float hash01(int a, int b) {
+    static float hash01(int a, int b) {
         int h = a * 0x9E3779B1 ^ b * 0x85EBCA77;
         h ^= h >>> 15;
         h *= 0x2C1B3C6D;

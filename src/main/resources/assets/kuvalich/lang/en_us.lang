@@ -1127,6 +1127,12 @@ config.kuvalich.elementGasDamageMultiplier=Gas Element Damage Multiplier
 config.kuvalich.elementGasDamageMultiplier.tooltip=Multiplier for gas element triggered AOE DOT damage\n§71.0§r = Original damage (default)
 config.kuvalich.elementElectricityDamageMultiplier=Electricity Element Damage Multiplier
 config.kuvalich.elementElectricityDamageMultiplier.tooltip=Multiplier for electricity element triggered instant damage\n§71.0§r = Original damage (default)
+config.kuvalich.electricChainTargets=Electricity Chain Targets
+config.kuvalich.electricChainTargets.tooltip=Maximum nearby enemies a player's Electricity proc arcs to, nearest first. They only take damage\n§70§r = no chain, §76§r = default\nChain hits share the per-tick target limit with splash damage
+config.kuvalich.electricChainRadius=Electricity Chain Range
+config.kuvalich.electricChainRadius.tooltip=Enemies farther than this many blocks from the struck target are not chained\n§73.0§r = default
+config.kuvalich.electricChainDamage=Electricity Chain Damage Ratio
+config.kuvalich.electricChainDamage.tooltip=Chain damage as a fraction of the Electricity proc damage, never above what the struck target takes\n§70.5§r = half (default)
 config.kuvalich.elementExplosionDamageMultiplier=Explosion Element Damage Multiplier
 config.kuvalich.elementExplosionDamageMultiplier.tooltip=Multiplier for explosion element triggered AOE damage\n§71.0§r = Original damage (default)
 config.kuvalich.itemDropEffectMultiplier=Item Drop Effect Multiplier (%%)

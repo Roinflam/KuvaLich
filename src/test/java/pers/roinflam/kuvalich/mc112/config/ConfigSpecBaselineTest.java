@@ -51,7 +51,7 @@ class ConfigSpecBaselineTest {
 
     @Test
     void keyCounts() {
-        assertEquals(253, spec("common").allValues().size());
+        assertEquals(256, spec("common").allValues().size());
         assertEquals(3, spec("modules").allValues().size());
         assertEquals(62, export(spec("tooltip")).size());
     }
