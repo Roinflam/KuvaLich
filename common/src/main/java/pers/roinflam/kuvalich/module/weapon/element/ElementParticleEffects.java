@@ -61,6 +61,13 @@ public final class ElementParticleEffects {
         KuvaFx.tracking(hurter, FxId.ELEMENT_PROC, a, attacker == null ? 0 : attacker.getId() + 1);
     }
 
+    /** 电击连锁：从主目标到被连到的这只一道弧 */
+    public static void chain(LivingEntity target, LivingEntity main) {
+        if (target.level() instanceof ServerLevel level && ParticleEmissionGuard.tryAcquireChain(level)) {
+            KuvaFx.tracking(target, FxId.ELECTRIC_CHAIN, main.getId() + 1, 0);
+        }
+    }
+
     /**
      * 毒气云：发给云心 32 格内的玩家，客户端在这么多 tick 里自己续雾
      *

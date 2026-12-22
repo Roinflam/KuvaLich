@@ -26,8 +26,8 @@
     }
   },
   "muzzle_flash": {
-    "texture": "kuvalich:flash/kuva_zarr",
-    "scale": 0.685
+    "texture": "kuvalich:flash/kuva_scatter",
+    "scale": 1.0
   },
   "sounds": {
     "shoot": "kuvalich:kuva_brakk/pulse",

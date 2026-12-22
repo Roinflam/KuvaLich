@@ -666,11 +666,9 @@ public class WeaponElementSystem {
                 return "ice";
             }
             case "electricity": {
-                double typeDamageMultiplier = 1.0;
-                if (MobKind.of(hurter) == MobKind.UNDEAD) typeDamageMultiplier = 1.5;
-                if (hurter.getAbsorptionAmount() > 0) typeDamageMultiplier *= 0.5;
-                float lightningDamage = (float) (0.5 * coreDamage * elementValue * baneMultiplier * typeDamageMultiplier
+                float baseLightning = (float) (0.5 * coreDamage * elementValue * baneMultiplier
                         * ModConfig.KUVA_LICH.elementElectricityDamageMultiplier.get());
+                float lightningDamage = (float) (baseLightning * ElectricChain.typeMultiplier(hurter));
                 if (lightningDamage > 0) {
                     // 以前这里召一道只有画面的原版闪电（连带雷声和满屏闪白），现在电弧和声音由客户端按效果包画
                     int paralysisTicks = (int) (10 * triggerTime);
@@ -679,6 +677,9 @@ public class WeaponElementSystem {
                     //    原版此时已给主目标上了受击无敌，电击伤害常被部分或全部吃掉，数字会如实变小或不显示
                     hurtWithElementDisplay(hurter, level.damageSources().lightningBolt(), lightningDamage, attacker, "electricity");
                     DynamicAttributeManager.apply(hurter, DynamicAttributes.ELECTRICITY_PARALYSIS.createInstance(paralysisTicks, 0));
+                    if (attacker instanceof Player player) {
+                        ElectricChain.spread(player, hurter, baseLightning, lightningDamage);
+                    }
                 }
                 return type;
             }

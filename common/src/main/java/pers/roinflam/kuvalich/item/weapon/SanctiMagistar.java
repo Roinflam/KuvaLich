@@ -13,6 +13,7 @@ import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.LivingDamageEvent;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
+import pers.roinflam.kuvalich.module.weapon.CleaveLedger;
 import pers.roinflam.kuvalich.utils.AttributesUtil;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.RandomUtil;
@@ -37,7 +38,8 @@ public class SanctiMagistar extends ChargedKuvaWeapon {
     }
 
     static boolean strike(MeleeHit hit) {
-        return heal(hit.player(), hit.target(), hit.effectiveDamage() * 0.1F);
+        Player player = hit.player();
+        return heal(player, hit.target(), CleaveLedger.heal(player, hit.effectiveDamage() * 0.1F, player.getMaxHealth() * 0.2F));
     }
 
     private static boolean heal(Player player, LivingEntity excluded, float heal) {

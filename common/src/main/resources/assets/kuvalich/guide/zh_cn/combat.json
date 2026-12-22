@@ -917,8 +917,25 @@
             "{lang:kuvaweapon.type.fire}让目标着火 6 秒，削甲约每 0.5 秒加深一档，依次是 15%、30%、40%、50%，持续 6t 秒。",
             "{lang:kuvaweapon.type.poison}在目标没有护盾时按魔法伤害结算，有护盾时直接扣血，同时无视护甲和无敌帧。",
             {
-              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
-              "text": "{lang:kuvaweapon.type.electricity}只打被命中的那一只。几只被麻痹的目标挨得近时，电弧会在它们之间连起来，那只是画面，不会引雷，伤害也不会顺着传过去。"
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "玩家触发{lang:kuvaweapon.type.electricity}时，电弧从被命中的目标直接连到周围 {cfg:kuva_lich.electricChainRadius} 格内的敌人，近的优先，最多连 {cfg:kuva_lich.electricChainTargets} 个，被方块挡住的连不到。连锁伤害是电击伤害的 {cfg:kuva_lich.electricChainDamage|pct}，不会高于被命中的目标。被连到的敌人只受伤害，不会麻痹。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "连锁只打敌对生物，不会波及队友、宠物、村民和没有被激怒的中立生物，也不会再触发元素、暴击、吸血或新的连锁。对同一个目标，每名玩家半秒内只能连锁一次。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets==0"
+              ],
+              "text": "{lang:kuvaweapon.type.electricity}只打被命中的那一只。"
             },
             "{lang:kuvaweapon.type.slash}的伤害和切割词条的大小无关。",
             "{lang:kuvaweapon.type.gas}的毒云停在命中点，不跟着目标移动，但它和被命中的那一只绑在一起，那只死后，毒云最多再跳一次就散。再次触发时，云挪到最新的命中点。",
@@ -949,7 +966,7 @@
         "module/weapon/WeaponElementSystem.java:457-523 — 元素值：普通元素取该词条；复合元素取两种基础元素词条之和（不含复合词条本身）+ 匹配的赤毒自带元素；attributes 已 merge 额外槽位（WeaponCombatHandler.java:653-656,408-413）",
         "module/weapon/WeaponElementSystem.java:559-594 + dynamicattribute/DynamicAttributes.java:96-124 — 火焰：0.5×…×火焰倍率，节肢1.5/亡灵0.5，inFire 伤害源；setSecondsOnFire(6)；削甲 15/30/40/50%，tickInterval 10 升一级；时长 120×t tick；⌈6t⌉ 跳",
         "module/weapon/WeaponElementSystem.java:595-631 — 毒素：0.5×…，灾厄1.5/节肢0.5；有吸收护盾 damageHealthDirectly，否则 magic() 伤害",
-        "module/weapon/WeaponElementSystem.java:641-660 + DynamicAttributes.java:166-168 — 电击：只打 hurter，伤害源 lightningBolt，亡灵1.5，有护盾×0.5；不再生成闪电实体，只发 ELEMENT_PROC 效果包；麻痹 -99% 移速，10×t tick",
+        "module/weapon/WeaponElementSystem.java:641-660 + DynamicAttributes.java:166-168 — 电击：主目标伤害源 lightningBolt；玩家触发时再由 ElectricChain.spread 从主目标直接连到旁边的，只打伤害、不挂麻痹（canChainTo / ChainPath.pick 选目标，INTERVAL_TICKS=10，WeaponCombatHandler.electricChainHit 结算并共用 splashMaxTargets 名额），亡灵1.5，有护盾×0.5；不再生成闪电实体，只发 ELEMENT_PROC 效果包；麻痹 -99% 移速，10×t tick",
         "module/weapon/WeaponElementSystem.java:664-699 — 切割：0.35×core×克制×切割倍率（不乘 elementValue），病毒时 ×(2+0.25×等级)，直接扣血",
         "module/weapon/WeaponElementSystem.java:831-869 — 毒气：半径 3 的云，中心 gasCenter 取触发时目标坐标、之后不动；0.5×…，节肢1.5，有护盾×0.5；打范围内除攻击者外所有 LivingEntity；stopOnDeath=false",
         "module/weapon/WeaponCombatHandler.java:1397-1404,1528-1535 — 毒气虽 stopOnDeath=false，但任务仍在 target.isRemoved() 时结束，EntityLeaveLevelEvent 也会 clear；原版死亡 20 tick 后移除实体 → 锚点死后最多再跳一轮（轮间隔 20 tick）",
@@ -972,7 +989,7 @@
         "config/ModConfig.java:838-841,875-880 + WeaponCombatHandler.java:426-428 — enableOffhandModule（默认 true）且 offhandEffectMultiplier>0 才显示额外槽位那一行（比例为 0 时副手不贡献任何属性）",
         "全仓库无 addEffect；元素状态是 DynamicAttribute 而非 MobEffect，killStackBaseDamage 只数 MobEffectCategory.HARMFUL（WeaponCombatHandler.java:978-981）",
         "星际战甲小知识：原作切割触发为「出血」，真实伤害无视护甲与护盾；磁力克护盾、腐蚀削护甲（原作知识，非本项目代码）",
-        "client/fx/script/ElementStatusFx.java:42,387-440 — 麻痹期间身上的电弧每 3 道有 1 道跳到 4 格内另一只被麻痹的实体身上，纯客户端画面，不经服务端、不造成伤害"
+        "client/fx/script/ElementStatusFx.java:42,387-440 — 麻痹期间身上的残弧，纯客户端画面，不造成伤害；连锁的弧由 ELECTRIC_CHAIN 包驱动"
       ]
     },
     {

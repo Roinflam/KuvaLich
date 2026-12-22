@@ -3,6 +3,7 @@ package pers.roinflam.kuvalich.compat.tacz.client;
 import com.tacz.guns.entity.EntityKineticBullet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -10,6 +11,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import pers.roinflam.kuvalich.client.fx.script.KuvaBlastFx;
 import pers.roinflam.kuvalich.client.fx.script.KuvaEnergyFx;
+import pers.roinflam.kuvalich.client.fx.script.KuvaShotFx;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.mixin.tacz.EntityKineticBulletAccessor;
 import pers.roinflam.kuvalich.utils.Reference;
@@ -24,9 +26,19 @@ public final class KuvaShellFx {
             "kuva_zarr", KuvaBlastFx.Style.CANNON, "kuva_bramma", KuvaBlastFx.Style.BOW,
             "kuva_ogris", KuvaBlastFx.Style.ROCKET, "kuva_tonkor", KuvaBlastFx.Style.GRENADE,
             "kuva_ayanga", KuvaBlastFx.Style.SLUG, "kuva_grattler", KuvaBlastFx.Style.FLAK);
+    private static final Map<String, KuvaShotFx.Shot> SHOTS = Map.ofEntries(
+            Map.entry("kuva_kohm", KuvaShotFx.Shot.KOHM), Map.entry("kuva_hek", KuvaShotFx.Shot.HEK),
+            Map.entry("kuva_sobek", KuvaShotFx.Shot.SOBEK), Map.entry("kuva_brakk", KuvaShotFx.Shot.BRAKK),
+            Map.entry("kuva_drakgoon", KuvaShotFx.Shot.DRAKGOON), Map.entry("kuva_karak", KuvaShotFx.Shot.KARAK),
+            Map.entry("kuva_hind", KuvaShotFx.Shot.HIND), Map.entry("kuva_quartakk", KuvaShotFx.Shot.QUARTAKK),
+            Map.entry("kuva_twin_stubbas", KuvaShotFx.Shot.STUBBAS), Map.entry("kuva_kraken", KuvaShotFx.Shot.KRAKEN),
+            Map.entry("kuva_chakkhurr", KuvaShotFx.Shot.CHAKKHURR), Map.entry("kuva_seer", KuvaShotFx.Shot.SEER));
     // 同屏弹体的上限。多重射击加连射时超出的不挂余迹，爆炸照认。
     private static final int TRAILS = 24;
 
+    private static final int ROUNDS = 32;
+
+    private final List<EntityKineticBullet> rounds = new ArrayList<>();
     private final List<EntityKineticBullet> fresh = new ArrayList<>();
     private final List<Flight> flights = new ArrayList<>();
 
@@ -57,9 +69,13 @@ public final class KuvaShellFx {
         return gun != null && Reference.MOD_ID.equals(gun.getNamespace()) ? STYLES.get(gun.getPath()) : null;
     }
 
-    /** 这颗弹体归这里画。散射弹丸和别的枪照旧用 TaCZ 的粒子。 */
+    static KuvaShotFx.Shot shot(ResourceLocation gun) {
+        return gun != null && Reference.MOD_ID.equals(gun.getNamespace()) ? SHOTS.get(gun.getPath()) : null;
+    }
+
+    /** 这颗弹体归这里画，不要 TaCZ 的粒子。沙皇的散射弹丸除外。 */
     public static boolean tracked(EntityKineticBullet shell) {
-        return style(shell.getGunId()) != null && ((EntityKineticBulletAccessor) shell).kuvalich$isExplosive();
+        return shot(shell.getGunId()) != null || style(shell.getGunId()) != null && ((EntityKineticBulletAccessor) shell).kuvalich$isExplosive();
     }
 
     @SubscribeEvent
@@ -76,10 +92,20 @@ public final class KuvaShellFx {
         if (mc.level == null || mc.player == null) {
             fresh.clear();
             flights.clear();
+            rounds.clear();
             return;
         }
         boolean firstPerson = mc.options.getCameraType().isFirstPerson();
+        rounds.removeIf(Entity::isRemoved);
         for (EntityKineticBullet shell : fresh) {
+            KuvaShotFx.Shot shot = shell.isRemoved() || shell.level() != mc.level ? null : shot(shell.getGunId());
+            if (shot != null) {
+                if (rounds.size() < ROUNDS && EffectsDisplayConfig.intensity() != EffectsDisplayConfig.Intensity.MINIMAL) {
+                    rounds.add(shell);
+                    KuvaShotFx.round(shot, shell, firstPerson && shell.getOwner() == mc.player);
+                }
+                continue;
+            }
             KuvaBlastFx.Style style = shell.isRemoved() || shell.level() != mc.level ? null : style(shell.getGunId());
             // 沙皇的散射模式不带爆炸，弹丸不挂炮弹的余迹。
             if (style == null || !tracked(shell)) continue;

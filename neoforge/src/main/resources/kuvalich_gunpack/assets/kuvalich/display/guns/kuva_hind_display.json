@@ -26,8 +26,8 @@
     }
   },
   "muzzle_flash": {
-    "texture": "kuvalich:flash/kuva_nukor",
-    "scale": 0.362
+    "texture": "kuvalich:flash/kuva_lance",
+    "scale": 0.7
   },
   "sounds": {
     "shoot": "kuvalich:kuva_hind/pulse",
@@ -59,5 +59,6 @@
       0.48
     ]
   },
-  "state_machine": "kuvalich:kuva_cycle_states"
+  "state_machine": "kuvalich:kuva_cycle_states",
+  "state_machine_param": { "spin_shots": 5, "spin_close": 0.35 }
 }

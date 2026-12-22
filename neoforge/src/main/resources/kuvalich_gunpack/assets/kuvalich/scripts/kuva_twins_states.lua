@@ -71,4 +71,4 @@ function machine:initialize(ctx)
     base.initialize(self, ctx)
 end
 
-return machine
+return require("kuvalich_kuva_spin_states").attach(machine)

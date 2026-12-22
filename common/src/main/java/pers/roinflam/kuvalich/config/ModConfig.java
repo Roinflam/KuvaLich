@@ -105,6 +105,9 @@ public final class ModConfig {
         public final ModConfigSpec.DoubleValue elementSlashDamageMultiplier;
         public final ModConfigSpec.DoubleValue elementGasDamageMultiplier;
         public final ModConfigSpec.DoubleValue elementElectricityDamageMultiplier;
+        public final ModConfigSpec.IntValue electricChainTargets;
+        public final ModConfigSpec.DoubleValue electricChainRadius;
+        public final ModConfigSpec.DoubleValue electricChainDamage;
         public final ModConfigSpec.DoubleValue elementExplosionDamageMultiplier;
 
         // ===== 武器等级系统 / Weapon Level System =====
@@ -610,6 +613,22 @@ public final class ModConfig {
                     .comment("Electricity element triggered instant damage multiplier")
                     .comment("电击元素触发的瞬发伤害倍率")
                     .defineInRange("elementElectricityDamageMultiplier", 1.0, 0.0, 100.0);
+
+            electricChainTargets = builder
+                    .comment("Maximum number of extra enemies a player's electricity proc chains to, 0 = no chain")
+                    .comment("Chain hits also count towards splashMaxTargets")
+                    .comment("玩家的电击触发最多再连到几个敌人，0 = 不连锁；同时占用 splashMaxTargets 的名额")
+                    .defineInRange("electricChainTargets", 6, 0, 16);
+
+            electricChainRadius = builder
+                    .comment("Chain range in blocks, measured from the struck target")
+                    .comment("电击连锁的范围（格），从被命中的目标算起")
+                    .defineInRange("electricChainRadius", 3.0, 0.0, 16.0);
+
+            electricChainDamage = builder
+                    .comment("Chain damage as a fraction of the electricity proc damage, never above what the struck target takes")
+                    .comment("连锁伤害占电击触发伤害的比例，不会高于被命中目标受到的电击伤害")
+                    .defineInRange("electricChainDamage", 0.5, 0.0, 1.0);
 
             elementExplosionDamageMultiplier = builder
                     .comment("Explosion element triggered AOE damage multiplier")

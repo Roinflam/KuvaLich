@@ -38,6 +38,7 @@ import javax.annotation.Nullable;
  *  28  WEAPON_SLAM      玩家（坐标=脚底）    武器编号 | 阶段 &lt;&lt; 8（0 俯冲 / 1 落地 / 2 中断）    半径 × 100
  *  29  CAUSTIC_WAVE     出手的玩家（坐标=波停下的地面）  腐蚀池半径 × 100                 腐蚀池持续 tick
  *  30  ZARR_SPLIT       主炮弹体             子弹落差和主爆半径                      方向、可达距离与时序
+ *  31  ELECTRIC_CHAIN   被连到的             主目标 id+1                             0
  *  99  DEV_SHOWCASE     无                   展示项序号                              0   （只由开发环境的调试命令发）
  * </pre>
  * <p>元素序号（{@code a & 0xFF}）：0 fire / 1 ice / 2 poison / 3 electricity / 4 slash / 5 puncture / 6 impact /
@@ -74,6 +75,7 @@ public enum FxId {
     WEAPON_SLAM(28),
     CAUSTIC_WAVE(29),
     ZARR_SPLIT(30),
+    ELECTRIC_CHAIN(31),
     /** 只在开发环境由调试命令发，用来单独看特效引擎 */
     DEV_SHOWCASE(99);
 

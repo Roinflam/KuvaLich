@@ -830,8 +830,25 @@
             "{lang:kuvaweapon.type.fire}: ターゲットは6 sの焼跡; 鎧のストリップは0.5 s(15% → 30% → 40% → 50%)を約深くし、6 t を持続します。",
             "{lang:kuvaweapon.type.poison}:盾なしでは魔法の損傷です。 シールド付きで、それは健康に直進し、また装甲とiフレームを無視します。",
             {
-              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
-              "text": "{lang:kuvaweapon.type.electricity}: 唯一のスタックターゲットを打つ. いくつかのパラリンジターゲットが一緒に立っているとき, アークはそれらをリンクすることができます, しかし、それは視覚のみ: それは何も無視し、損傷を乗り越えることはありません."
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "プレイヤーが{lang:kuvaweapon.type.electricity}を発動させると、命中した対象から {cfg:kuva_lich.electricChainRadius} ブロック以内の敵へ電弧が直接つながります。近い敵を優先し、最大 {cfg:kuva_lich.electricChainTargets} 体まで届き、ブロックに遮られた敵には届きません。連鎖ダメージは電撃ダメージの {cfg:kuva_lich.electricChainDamage|pct} で、命中した対象が受ける量を超えません。連鎖した敵はダメージを受けるだけで、麻痺しません。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "連鎖は敵対モブだけに当たります。味方、ペット、村人、怒っていない中立モブには当たらず、元素、クリティカル、ライフスティール、新たな連鎖も発動しません。同じ対象への連鎖は、プレイヤーごとに 0.5 秒に 1 回までです。"
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets==0"
+              ],
+              "text": "{lang:kuvaweapon.type.electricity}は命中した対象だけに当たります。"
             },
             "{lang:kuvaweapon.type.slash}:そのダメージは、あなたのSlash属性のサイズに依存しません。",
             "{lang:kuvaweapon.type.gas}: クラウドは、配置された場所にあり、ターゲットを従わない場所を留まっています。 投げたモブに縛られ、死ぬとほとんどのパルスでフェードされます。 新しいプロクは、クラウドを最新のヒットポイントに移動します。",

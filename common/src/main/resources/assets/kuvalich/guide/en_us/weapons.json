@@ -241,6 +241,12 @@
           "text": "With any of the 14 melee weapons, aim at least 25° downward while airborne and tap Attack to dive. Landing strikes nearby enemies. Damage and radius increase with the distance fallen, up to 8 blocks. Switching weapons or using an item cancels the dive. Wait 0.5 seconds after landing or canceling before diving again."
         },
         {
+          "type": "tip",
+          "style": "info",
+          "title": "With Better Combat",
+          "text": "Better Combat provides the attack animations and hit detection for left-click combos. Charged attacks and slams stay the same. When one swing strikes several enemies, area damage, life steal, healing and attack speed stacks still count as a single hit."
+        },
+        {
           "type": "p",
           "text": "The {item:kuvalich:kuva_shildeg}, {item:kuvalich:arca_titron}, {item:kuvalich:sancti_magistar} and {item:kuvalich:prisma_veritux} also <t>break shields</t>; hitting a raised shield knocks it out, the way an axe does."
         },

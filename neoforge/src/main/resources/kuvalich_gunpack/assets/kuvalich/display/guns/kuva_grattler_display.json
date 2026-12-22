@@ -59,5 +59,6 @@
       0.48
     ]
   },
-  "state_machine": "kuvalich:kuva_cycle_states"
+  "state_machine": "kuvalich:kuva_cycle_states",
+  "state_machine_param": { "spin_turn": 180, "spin_detent": 90, "spin_coast": 1.1, "spin_shots": 8 }
 }

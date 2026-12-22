@@ -1,10 +1,13 @@
 package pers.roinflam.kuvalich.client.fx;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
@@ -16,6 +19,7 @@ import pers.roinflam.kuvalich.bus.event.client.RenderLevelStageEvent;
 import pers.roinflam.kuvalich.client.LevelStageShim;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -48,6 +52,8 @@ public final class KuvaFxGeometry {
 
     private static RenderType typeAdd;
     private static RenderType typeTranslucent;
+    private static RenderType layeredAdd;
+    private static RenderType layeredTranslucent;
     /** 每帧复用的绘制上下文（只在渲染线程用） */
     private static final Ctx CTX = new Ctx();
 
@@ -96,20 +102,8 @@ public final class KuvaFxGeometry {
         return new Burst(center, radius, count);
     }
 
-    public static Plume plume(Vec3 center, float radius, boolean main) {
-        return new Plume(center, radius, main);
-    }
-
-    public static Fireball fireball(Vec3 center, float radius, int count) {
-        return new Fireball(center, radius, count);
-    }
-
     public static Trail trail(Entity shell) {
         return new Trail(shell);
-    }
-
-    public static Flames flames(Vec3 center, float radius, int count) {
-        return new Flames(center, radius, count);
     }
 
     public static Wave wave(Vec3 from, Vec3 to, float halfWidth, int travelMs) {
@@ -196,11 +190,11 @@ public final class KuvaFxGeometry {
         }
         Camera cam = event.getCamera();
         boolean additive = EffectsDisplayConfig.additiveGlow() && KuvaParticleShaders.geometry() != null;
-        RenderType type = additive ? typeAdd() : typeTranslucent();
+        RenderTarget weather = weatherLayer();
+        RenderType type = additive ? typeAdd(weather != null) : typeTranslucent(weather != null);
         MultiBufferSource.BufferSource buffers = LevelStageShim.buffers();
 
         Ctx ctx = CTX;
-        ctx.vc = buffers.getBuffer(type);
         ctx.m = event.getPoseStack().last().pose();
         Vec3 cp = cam.getPosition();
         ctx.cx = cp.x;
@@ -221,6 +215,8 @@ public final class KuvaFxGeometry {
         RenderSystem.applyModelViewMatrix();
         try {
             double cull2 = KuvaFxDirector.LOD_CULL_DIST * KuvaFxDirector.LOD_CULL_DIST;
+            drawBlasts(ctx, buffers, now, cull2);
+            ctx.vc = buffers.getBuffer(type);
             boolean beams = false;
             Iterator<Prim<?>> it = ACTIVE.iterator();
             while (it.hasNext()) {
@@ -253,9 +249,10 @@ public final class KuvaFxGeometry {
                 p.draw(ctx, Math.max(0.0F, age), pos);
             }
             buffers.endBatch(type);
+            if (weather != null) weather.bindWrite(false);
             // 加法混合无法压暗浅色背景，单独合成微波束以保留深红外沿。
             if (beams) {
-                RenderType red = typeTranslucent();
+                RenderType red = typeTranslucent(weather != null);
                 ctx.vc = buffers.getBuffer(red);
                 ctx.alphaMul = 1;
                 for (Prim<?> p : ACTIVE) {
@@ -266,6 +263,7 @@ public final class KuvaFxGeometry {
                     }
                 }
                 buffers.endBatch(red);
+                if (weather != null) weather.bindWrite(false);
             }
         } finally {
             mv.popMatrix();
@@ -273,18 +271,43 @@ public final class KuvaFxGeometry {
         }
     }
 
-    private static RenderType typeAdd() {
-        if (typeAdd == null) {
-            typeAdd = Types.createAdditive();
+    // 实心的火团先画，光和火星叠在上面
+    private static void drawBlasts(Ctx ctx, MultiBufferSource.BufferSource buffers, long now, double cull2) {
+        int pieces = 0;
+        for (int i = 0, n = ACTIVE.size(); i < n; i++) {
+            if (!(ACTIVE.get(i) instanceof BlastShapes.Blast blast) || now - blast.startMs >= blast.lifeMs) continue;
+            if (pieces == 0) BlastBatch.begin();
+            pieces += blast.pieces();
+            if (blast.pos.distanceToSqr(ctx.cx, ctx.cy, ctx.cz) <= cull2) {
+                blast.emit(ctx, Math.max(0, now - blast.startMs));
+            }
         }
-        return typeAdd;
+        BlastShapes.livePieces = pieces;
+        if (pieces > 0) BlastBatch.flush(ctx, buffers);
     }
 
-    private static RenderType typeTranslucent() {
-        if (typeTranslucent == null) {
-            typeTranslucent = Types.createTranslucent();
+    /**
+     * 正往天气层画就返回它，否则为 null。极佳画质各层分开画、最后按深度合成，
+     * 天气层没有地形的深度，画进去会被地面盖掉，要改画到粒子层并写深度
+     */
+    @Nullable
+    static RenderTarget weatherLayer() {
+        RenderTarget weather = Minecraft.getInstance().levelRenderer.getWeatherTarget();
+        return weather != null && GlStateManager.getBoundFramebuffer() == weather.frameBufferId ? weather : null;
+    }
+
+    private static RenderType typeAdd(boolean layered) {
+        if (layered) {
+            return layeredAdd == null ? layeredAdd = Types.createAdditive(true) : layeredAdd;
         }
-        return typeTranslucent;
+        return typeAdd == null ? typeAdd = Types.createAdditive(false) : typeAdd;
+    }
+
+    private static RenderType typeTranslucent(boolean layered) {
+        if (layered) {
+            return layeredTranslucent == null ? layeredTranslucent = Types.createTranslucent(true) : layeredTranslucent;
+        }
+        return typeTranslucent == null ? typeTranslucent = Types.createTranslucent(false) : typeTranslucent;
     }
 
     /** 借 RenderType 的子类拿到受保护的渲染状态 */
@@ -294,24 +317,26 @@ public final class KuvaFxGeometry {
             super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setup, clear);
         }
 
-        static RenderType createAdditive() {
-            return RenderType.create("kuvalich_fx_add", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS,
-                    8192, false, false,
+        static RenderType createAdditive(boolean layered) {
+            return RenderType.create(layered ? "kuvalich_fx_add_layered" : "kuvalich_fx_add", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS,
+                    8192, false, layered,
                     CompositeState.builder()
                             .setShaderState(new ShaderStateShard(KuvaParticleShaders::geometry))
                             .setTransparencyState(LIGHTNING_TRANSPARENCY)
-                            .setWriteMaskState(COLOR_WRITE)
+                            .setWriteMaskState(layered ? COLOR_DEPTH_WRITE : COLOR_WRITE)
+                            .setOutputState(layered ? PARTICLES_TARGET : MAIN_TARGET)
                             .setCullState(NO_CULL)
                             .createCompositeState(false));
         }
 
-        static RenderType createTranslucent() {
-            return RenderType.create("kuvalich_fx_translucent", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS,
-                    8192, false, false,
+        static RenderType createTranslucent(boolean layered) {
+            return RenderType.create(layered ? "kuvalich_fx_translucent_layered" : "kuvalich_fx_translucent", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS,
+                    8192, false, layered,
                     CompositeState.builder()
                             .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
                             .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                            .setWriteMaskState(COLOR_WRITE)
+                            .setWriteMaskState(layered ? COLOR_DEPTH_WRITE : COLOR_WRITE)
+                            .setOutputState(layered ? PARTICLES_TARGET : MAIN_TARGET)
                             .setCullState(NO_CULL)
                             .createCompositeState(false));
         }
@@ -319,7 +344,7 @@ public final class KuvaFxGeometry {
 
     // ==================== 小工具 ====================
 
-    private static Vec3 lerpPos(Entity e, float pt, float yFrac) {
+    static Vec3 lerpPos(Entity e, float pt, float yFrac) {
         double x = Mth.lerp(pt, e.xOld, e.getX());
         double y = Mth.lerp(pt, e.yOld, e.getY()) + e.getBbHeight() * yFrac;
         double z = Mth.lerp(pt, e.zOld, e.getZ());
@@ -411,7 +436,7 @@ public final class KuvaFxGeometry {
     }
 
     /** 朝相机的软边细带（坐标直接给，不建向量）：两侧 0、中线最亮；两端颜色、透明度可以不同 */
-    private static void softLineD(Ctx ctx, double ax, double ay, double az, double bx, double by, double bz,
+    static void softLineD(Ctx ctx, double ax, double ay, double az, double bx, double by, double bz,
                                   float w, int rgbA, float aA, int rgbB, float aB) {
         double dx = bx - ax, dy = by - ay, dz = bz - az;
         double mx = (ax + bx) * 0.5D - ctx.cx, my = (ay + by) * 0.5D - ctx.cy, mz = (az + bz) * 0.5D - ctx.cz;
@@ -463,7 +488,7 @@ public final class KuvaFxGeometry {
     }
 
     /** 0~1 之间的确定性伪随机（电弧抖动用：同样的输入同样的结果，不建随机数对象） */
-    private static float hash01(int a, int b) {
+    static float hash01(int a, int b) {
         int h = a * 0x9E3779B1 ^ b * 0x85EBCA77;
         h ^= h >>> 15;
         h *= 0x2C1B3C6D;
@@ -784,62 +809,6 @@ public final class KuvaFxGeometry {
         }
     }
 
-    /** 热浪从爆心卷出。先张开，再由根部烧空，最后只留弯曲的金色前沿。 */
-    public static final class Plume extends Prim<Plume> {
-        private final Vec3[] rays;
-        private final float radius;
-        private final double phase;
-
-        Plume(Vec3 point, float radius, boolean main) {
-            super(point);
-            this.radius = radius;
-            phase = (0.011 * KuvaFxDirector.clockMs() + point.x - point.z) % (2 * Math.PI);
-            rays = new Vec3[main ? 13 : 7];
-            for (int i = 0; i < rays.length; i++) {
-                double a = phase + i * Math.PI * 2 / rays.length;
-                double h = 0.12 + 0.33 * Math.sin(3.6 * i - phase) + (i % 3 == 0 ? 0.46 : 0);
-                double r = (0.81 + 0.17 * Math.sin(13.5 * i + phase)) * (1 - 0.38 * h);
-                rays[i] = new Vec3(r * Math.cos(a), h, r * Math.sin(a)).scale(radius);
-            }
-        }
-
-        @Override
-        void draw(Ctx ctx, float age, Vec3 p) {
-            float t = FxCurve.clamp01(age / lifeMs);
-            float alpha = alphaAt(age);
-            int hue = colorAt(age);
-            for (int j = 0; j < rays.length; j++) {
-                Vec3 v = rays[j];
-                float u = FxCurve.clamp01(t * (1.0F + (j % 4) * 0.084F) - (j % 3) * 0.032F);
-                if (u == 0 || u == 1) continue;
-                double front = 0.09 + 0.91 * FxCurve.easeOutCubic(u);
-                double back = u * u * 0.96;
-                double x = 0, y = 0, z = 0;
-                float prev = 0;
-                for (int i = 0; i <= 8; i++) {
-                    float f = i * 0.125F;
-                    double r = back + f * (front - back);
-                    double angle = 5.3 * r - u * 6 + phase + j * 1.75;
-                    double drift = r * (Math.sin(angle) * 0.18 + Math.sin(2.66 * angle) * 0.058);
-                    double nx = p.x + v.x * r - v.z * drift;
-                    double ny = p.y + v.y * r + radius * (0.13 * Math.cos(angle) * r + 0.21 * u * u);
-                    double nz = p.z + v.z * r + v.x * drift;
-                    float bright = (float) (alpha * Math.sqrt(4 * f * (1 - f)) * (0.78 + 0.21 * Math.cos(angle)));
-                    if (i > 0) {
-                        float w = (float) (radius * (1.12 - f * 0.75) * (1 - u * 0.69) * (0.48 + 0.11 * Math.sin(angle)));
-                        softLineD(ctx, x, y, z, nx, ny, nz, w, hue, prev * 0.72F, hue, bright * 0.72F);
-                        softLineD(ctx, x, y, z, nx, ny, nz, w * 0.37F, FxPalette.HEAT_EDGE, prev, FxPalette.ACCENT, bright);
-                        softLineD(ctx, x, y, z, nx, ny, nz, w * 0.084F, FxPalette.ACCENT, prev, FxPalette.HEAT_CORE, bright);
-                    }
-                    x = nx;
-                    y = ny;
-                    z = nz;
-                    prev = bright;
-                }
-            }
-        }
-    }
-
     /** 一束飞散的火丝共用一次预算。方向只算一次，细尖端先飞出，尾部随后追上。 */
     public static final class Burst extends Prim<Burst> {
         private final Vec3[] rays;
@@ -875,78 +844,6 @@ public final class KuvaFxGeometry {
                 double by = p.y + ray.y * tail - size * tail * tail * 0.085;
                 softLineD(ctx, bx, by, bz, x, y, z, width, FxPalette.KUVA, 0, hue, alpha);
                 softLineD(ctx, bx, by, bz, x, y, z, width * 0.26F, hue, 0, FxPalette.HEAT_CORE, alpha);
-            }
-        }
-    }
-
-    /** 火团先沿地面铺开，较热的内层从背面翻上来，边缘散成不连续的卷须。 */
-    public static final class Fireball extends Prim<Fireball> {
-        private final float extent;
-        private final double seed;
-        private final Vec3[] lobes;
-        private float lift;
-        private int hot = 0xFFF2CE, mid = 0xFFA641, rim = 0xF44D11, dark = 0x8A1F08;
-
-        Fireball(Vec3 point, float radius, int count) {
-            super(point);
-            extent = radius;
-            seed = point.z - point.x + KuvaFxDirector.clockMs() * .007;
-            lobes = new Vec3[count];
-            for (int i = 0; i < count; i++) {
-                double a = seed + 2.399963 * i;
-                double r = .44 + .25 * Math.sin(seed + i * 4.13);
-                lobes[i] = new Vec3(r * Math.cos(a), .11 + .09 * Math.cos(1.72 * i + seed), r * Math.sin(a));
-            }
-        }
-
-        /** 0 贴地铺开，1 堆成半球；负值连下半球也铺满，给空中炸开的用。 */
-        public Fireball dome(float k) {
-            float bulge = Math.abs(k);
-            for (int i = 0; i < lobes.length; i++) {
-                Vec3 d = lobes[i];
-                double flat = Math.sqrt(d.x * d.x + d.z * d.z);
-                double top = Math.sqrt(Math.max(0, .62 - flat * flat)) * (k < 0 && i % 2 == 1 ? -1 : 1);
-                double pull = 1 - .35 * bulge;
-                lobes[i] = new Vec3(d.x * pull, d.y + (top - d.y) * bulge, d.z * pull);
-            }
-            return this;
-        }
-
-        public Fireball lift(float rise) {
-            lift = rise;
-            return this;
-        }
-
-        public Fireball palette(int hot, int mid, int rim, int dark) {
-            this.hot = hot;
-            this.mid = mid;
-            this.rim = rim;
-            this.dark = dark;
-            return this;
-        }
-
-        @Override
-        void draw(Ctx ctx, float age, Vec3 origin) {
-            float t = FxCurve.clamp01(age / lifeMs);
-            for (int i = 0; i < lobes.length; i++) {
-                Vec3 d = lobes[i];
-                float u = (t - (i % 4) * .035F) * (1.05F + (i % 3) * .06F);
-                if (u <= 0 || u >= 1) continue;
-                double phase = seed + i * 2.07 + u * 5.8;
-                double curl = Math.sin(phase) * .115 * u;
-                float lead = FxCurve.easeOutCubic(u);
-                double x = (d.x * lead + d.z * curl) * extent;
-                double z = (d.z * lead - d.x * curl) * extent;
-                double y = (.021 + d.y * u + .062 * lead * (1 + Math.sin(phase)) + lift * u * u) * extent;
-                float size = (float) ((.14 + Math.min(.3, Math.abs(d.y)) * .72) * extent * (.42 + lead) * (1 - .53 * u));
-                float power = alphaAt(age) * (1 - u * u) * Math.min(1, 8 * u);
-                Vec3 c = origin.add(x, y, z);
-                disc(ctx, c, ctx.left, ctx.up, size, mid, .89F * power, .44F, rim, .59F * power, dark);
-                double dx = (.35 * d.x + .24 * Math.cos(phase)) * size;
-                double dz = (.35 * d.z + .24 * Math.sin(phase)) * size;
-                Vec3 core = c.add(dx, (.4 - u) * size, dz);
-                disc(ctx, core, ctx.left, ctx.up, size * .68F, hot, power * .79F * (1 - u),
-                        .31F, mid, power * .47F, rim);
             }
         }
     }
@@ -1184,47 +1081,6 @@ public final class KuvaFxGeometry {
                 pc = cos;
                 ps = sin;
                 pr = r;
-            }
-        }
-    }
-
-    /** 爆心周围留在地上的一圈火苗，各自摇晃，从外圈往里熄。 */
-    public static final class Flames extends Prim<Flames> {
-        private final Vec3[] roots;
-        private final float reach;
-
-        Flames(Vec3 center, float radius, int count) {
-            super(center);
-            reach = radius;
-            roots = new Vec3[Mth.clamp(count, 1, 16)];
-            double turn = (center.x * 1.7 + center.z * 2.3 + KuvaFxDirector.clockMs() * 0.003) % (2 * Math.PI);
-            for (int i = 0; i < roots.length; i++) {
-                double a = turn + i * 2.399963;
-                double r = radius * Math.sqrt((i + 0.6) / roots.length);
-                roots[i] = new Vec3(Math.cos(a) * r, 0.55 + 0.45 * Math.sin(i * 3.1 + turn), Math.sin(a) * r);
-            }
-        }
-
-        @Override
-        void draw(Ctx ctx, float age, Vec3 p) {
-            float t = FxCurve.clamp01(age / lifeMs);
-            float a = alphaAt(age);
-            int rgb = colorAt(age);
-            for (int i = 0; i < roots.length; i++) {
-                Vec3 root = roots[i];
-                float left = FxCurve.clamp01((1 - t) * 1.6F - 0.6F * (i + 1F) / roots.length);
-                float grow = Math.min(1, age / (90F + i * 22F));
-                if (left <= 0) continue;
-                double beat = age * 0.013 + i * 1.9;
-                float tall = reach * (float) root.y * 0.32F * grow * left * (0.72F + 0.28F * (float) Math.sin(beat * 1.7));
-                double x = p.x + root.x, z = p.z + root.z;
-                double sway = Math.sin(beat) * tall * 0.2;
-                float glow = a * Math.min(1, left * 2.5F);
-                // 下面一团橙的做火根，上面一团小的黄芯跟着晃
-                disc(ctx, new Vec3(x, p.y + tall * 0.3, z), ctx.left, ctx.up, tall * 0.55F,
-                        FxPalette.EMBER, glow * 0.8F, 0.45F, rgb, glow * 0.5F, FxPalette.KUVA_DEEP);
-                disc(ctx, new Vec3(x + sway, p.y + tall * 0.72, z + sway * 0.6), ctx.left, ctx.up, tall * 0.34F,
-                        FxPalette.HEAT_CORE, glow, 0.4F, FxPalette.EMBER, glow * 0.5F, rgb);
             }
         }
     }

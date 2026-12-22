@@ -683,7 +683,7 @@
               "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
               "cells": [
                 "<c:8296FF>{lang:kuvaweapon.item_attribute_type.electricity}</c>",
-                "Ein Schock, der das Ziel für 0,5 s lähmt und es fast an Ort und Stelle einfriert; die Bögen darauf sind nur visuell",
+                "Ein Schock, der das Ziel 0,5 s lähmt und fast an Ort und Stelle festhält. Zur Kette auf nahe Gegner siehe [[combat/element_status]]",
                 "× 1,5 vs. Untote; × 0,5 wenn das Ziel einen Schild hat"
               ]
             },

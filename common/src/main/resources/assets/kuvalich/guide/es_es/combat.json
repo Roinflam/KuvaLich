@@ -830,8 +830,25 @@
             "{lang:kuvaweapon.type.fire}: el objetivo quema para 6 s; la tira de armadura se profundiza alrededor de cada 0,5 s (15% → 30% → 40% → 50%) y dura 6t s.",
             "{lang:kuvaweapon.type.poison}: sin un escudo es daño mágico; con un escudo va directo a la salud, también ignorando la armadura y los i-frames.",
             {
-              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
-              "text": "{lang:kuvaweapon.type.electricity}: sólo golpea el objetivo alcanzado. Cuando varios objetivos paralizados se mantienen unidos, los arcos pueden vincularlos, pero eso es visual solamente: no inflama nada y no lleva ningún daño a través."
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "Cuando un jugador activa {lang:kuvaweapon.type.electricity}, los arcos van directamente del objetivo golpeado a los enemigos en un radio de {cfg:kuva_lich.electricChainRadius} bloques, primero los más cercanos, hasta un máximo de {cfg:kuva_lich.electricChainTargets}. Los bloques que se interponen detienen el arco. Los impactos en cadena infligen {cfg:kuva_lich.electricChainDamage|pct} del daño de la descarga, nunca más que al objetivo golpeado. Los enemigos alcanzados solo reciben daño y no quedan paralizados."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "La cadena solo golpea a criaturas hostiles. No afecta a compañeros, mascotas, aldeanos ni criaturas neutrales sin provocar, y sus impactos no activan elementos, críticos, robo de vida ni otra cadena. Cada jugador solo puede encadenar el mismo objetivo una vez cada medio segundo."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets==0"
+              ],
+              "text": "{lang:kuvaweapon.type.electricity} solo golpea al objetivo alcanzado."
             },
             "{lang:kuvaweapon.type.slash}: su daño no depende del tamaño de sus atributos Slash.",
             "{lang:kuvaweapon.type.gas}: la nube se queda donde se colocó y no sigue el objetivo; está ligada a la multitud golpeada y se desvanece a la mayoría de un pulso después de que muera. Un nuevo proc mueve la nube al último punto de impacto.",
