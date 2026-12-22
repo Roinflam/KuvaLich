@@ -6,6 +6,7 @@ import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
 import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributeManager;
 import pers.roinflam.kuvalich.dynamicattribute.DynamicAttributes;
+import pers.roinflam.kuvalich.module.weapon.CleaveLedger;
 import pers.roinflam.kuvalich.utils.AttributesUtil;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.RandomUtil;
@@ -29,7 +30,8 @@ public class GuandaoPrime extends AbstractKuvaWeapon {
     }
 
     static boolean strike(MeleeHit hit) {
-        int speed = Math.min(40, DynamicAttributeManager.getAmplifier(hit.player(), DynamicAttributes.GUANDAO_PRIME) + 9);
+        int level = DynamicAttributeManager.getAmplifier(hit.player(), DynamicAttributes.GUANDAO_PRIME);
+        int speed = Math.min(40, level + (level < 0 || CleaveLedger.first(hit.player()) ? 9 : 1));
         DynamicAttributeManager.apply(hit.player(), DynamicAttributes.GUANDAO_PRIME.createInstance(100, speed - 1));
         hit.bonus(Math.min(0.5F, hit.target().getMaxHealth() * 0.02F / hit.damage()));
         return speed == 40;

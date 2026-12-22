@@ -493,9 +493,20 @@ public final class MercyServer {
         return target instanceof KuvaLarvlingEntity larvling ? larvling.pickClaimant(hitter) : hitter;
     }
 
-    /** 这一下算谁打的：玩家本人、宠物 / 召唤物 / 盟友的主人、最近 5 秒打过它的玩家，都不是返回 null */
+    /** 这一下算谁打的：玩家本人、宠物 / 召唤物 / 盟友的主人、不久前打过它的玩家，都不是返回 null */
     @Nullable
     private static UUID hitterOf(AbstractKuva target, DamageSource source) {
+        UUID direct = directHitter(source);
+        if (direct != null) {
+            return direct;
+        }
+        Player recent = target.recentPlayerAttacker();
+        return recent == null ? null : recent.getUUID();
+    }
+
+    /** 伤害来源就是玩家，或者是玩家的宠物、召唤物、盟友 */
+    @Nullable
+    public static UUID directHitter(DamageSource source) {
         Entity e = source.getEntity();
         if (e instanceof Player p) {
             return p.getUUID();
@@ -506,8 +517,7 @@ public final class MercyServer {
         if (e instanceof KuvaMasterEntity ally && ally.isAlly()) {
             return ally.getAllyOwnerUUID();
         }
-        Player recent = target.recentPlayerAttacker();
-        return recent == null ? null : recent.getUUID();
+        return null;
     }
 
     /** 资格人此刻在这个世界里的实体 id，不在为 -1 */

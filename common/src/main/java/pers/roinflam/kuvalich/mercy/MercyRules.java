@@ -4,6 +4,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import pers.roinflam.kuvalich.base.entity.AbstractKuva;
@@ -93,15 +95,23 @@ public final class MercyRules {
         return e.position().add(0.0D, e.getBbHeight() * k, 0.0D);
     }
 
-    /** 玩家眼睛到锚点的距离在 {@code reach + slack} 以内 */
-    public static boolean inReach(Player p, AbstractKuva e, double slack) {
-        double max = reach() + slack;
-        return p.getEyePosition().distanceToSqr(anchor(e)) <= max * max;
+    /** 眼睛到身体最近处的距离。量到头或胸口的话，趴低的目标要贴得很近才够得着 */
+    public static double distance(Vec3 eye, AbstractKuva e) {
+        return Math.sqrt(e.getBoundingBox().distanceToSqr(eye));
     }
 
-    /** 玩家看得见它（原版视线判定：眼睛到眼睛之间没有挡视线的方块） */
+    public static boolean inReach(Player p, AbstractKuva e, double slack) {
+        return distance(p.getEyePosition(), e) <= reach() + slack;
+    }
+
+    /** 眼睛、锚点、身体中心有一处看得见就算，半砖和台阶挡住头时也能处决 */
     public static boolean hasSight(Player p, AbstractKuva e) {
-        return p.hasLineOfSight(e);
+        return p.hasLineOfSight(e) || clear(p, anchor(e)) || clear(p, e.getBoundingBox().getCenter());
+    }
+
+    private static boolean clear(Player p, Vec3 to) {
+        return p.level().clip(new ClipContext(p.getEyePosition(), to, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
     }
 
     /** 玩家此刻能不能当处决者：活着、不是旁观、不在载具上、没睡觉 */

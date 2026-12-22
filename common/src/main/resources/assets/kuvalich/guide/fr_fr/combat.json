@@ -830,8 +830,25 @@
             "{lang:kuvaweapon.type.fire} : la cible brûle pendant 6 s ; la bande d'armure approfondit environ tous les 0,5 s (15% → 30% → 40% → 50%) et dure 6t s.",
             "{lang:kuvaweapon.type.poison}: sans bouclier, c'est des dommages magiques; avec un bouclier, il va droit à la santé, ignorant aussi l'armure et les i-frames.",
             {
-              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
-              "text": "{lang:kuvaweapon.type.electricity}: seulement frappe la cible frappée. Lorsque plusieurs cibles paralysées se tiennent à proximité, les arcs peuvent les lier, mais cela n'est visuel que: il n'enflamme rien et ne porte aucun dommage à travers."
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "Quand un joueur déclenche {lang:kuvaweapon.type.electricity}, des arcs relient directement la cible touchée aux ennemis situés dans un rayon de {cfg:kuva_lich.electricChainRadius} blocs, du plus proche au plus éloigné, {cfg:kuva_lich.electricChainTargets} au maximum. Les blocs sur le trajet arrêtent un arc. Les impacts en chaîne infligent {cfg:kuva_lich.electricChainDamage|pct} des dégâts du choc, jamais plus que sur la cible touchée. Les ennemis ainsi atteints ne subissent que des dégâts et ne sont pas paralysés."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "La chaîne ne touche que les créatures hostiles. Les coéquipiers, animaux de compagnie, villageois et créatures neutres non provoquées sont épargnés, et ses impacts ne déclenchent ni élément, ni critique, ni vol de vie, ni nouvelle chaîne. Chaque joueur ne peut enchaîner la même cible qu'une fois par demi-seconde."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets==0"
+              ],
+              "text": "{lang:kuvaweapon.type.electricity} ne touche que la cible frappée."
             },
             "{lang:kuvaweapon.type.slash} : ses dommages ne dépendent pas de la taille de vos attributs Slash.",
             "{lang:kuvaweapon.type.gas}: le nuage reste là où il a été placé et ne suit pas la cible; il est lié à la mafia frappée et s'estompe au plus un pouls après sa mort.",

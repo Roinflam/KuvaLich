@@ -11,6 +11,8 @@ import net.minecraft.world.phys.Vec3;
 import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.client.ClientTickEvent;
+import pers.roinflam.kuvalich.client.fx.BlastShapes;
+import pers.roinflam.kuvalich.client.fx.ElementShapes;
 import pers.roinflam.kuvalich.client.fx.FxCurve;
 import pers.roinflam.kuvalich.client.fx.FxPalette;
 import pers.roinflam.kuvalich.client.fx.FxTier;
@@ -77,11 +79,11 @@ public final class ElementFx {
      * 计时只在完整爆炸时刷新，对着一只连射也每 400 ms 有一次完整的
      */
     private static final int EXPLOSION_CHAIN_MS = 400;
-    /** 一 tick 里最多这么多处完整爆炸，一发几十颗弹丸扫倒一片时多出来的只出火花（5 × 22 粒子正好在 B 档单 tick 预算里） */
+    /** 一 tick 里最多这么多处完整爆炸，一发几十颗弹丸扫倒一片时多出来的只出火花 */
     private static final int EXPLOSION_FULL_PER_TICK = 5;
-    /** 爆炸的烟：先带火光的橙褐，再褪成暖灰，夜里也看得出轮廓 */
-    private static final int EXPLOSION_SMOKE_LIT = 0xC07A4A;
-    private static final int EXPLOSION_SMOKE = 0x7A6E68;
+    private static final float EXPLOSION_EXTENT = 2.8F;
+
+    private static final int CHAIN_DELAY_MS = 15, CHAIN_MS_PER_BLOCK = 22;
 
     private static final RandomSource RANDOM = RandomSource.create();
     private static final Long2LongOpenHashMap LAST_EXPLOSION = new Long2LongOpenHashMap();
@@ -131,6 +133,16 @@ public final class ElementFx {
         int extra = p.a >>> 16;
         ElementStatusFx.onProc(p.entityId(), idx, amp, extra);
         HitBus.post(p.b - 1, p.entityId(), HitBus.Kind.ELEMENT, idx, p);
+    }
+
+    /** 电击连锁的一道弧。包都是同一刻到的，按距离错开几十毫秒，近的先亮。旁边的不麻痹，身上不留残弧 */
+    public static void chain(KuvaFxPacket p) {
+        Minecraft mc = Minecraft.getInstance();
+        Entity to = mc.level == null ? null : mc.level.getEntity(p.entityId());
+        Entity main = to == null ? null : mc.level.getEntity(p.a - 1);
+        if (main != null) {
+            ElementShapes.chain(main, to, CHAIN_DELAY_MS + (int) (Math.min(8, main.distanceTo(to)) * CHAIN_MS_PER_BLOCK));
+        }
     }
 
     /** 毒气云：原点是云心，a = 持续 tick */
@@ -272,6 +284,8 @@ public final class ElementFx {
         tl.at(0, () -> burst(idx, victim, attacker, center, geo, chain));
         if (idx == VIRUS) {
             virusHelix(victim, center, tl);
+        } else if (idx == POISON || idx == CORROSION) {
+            drip(idx, victim, center, tl);
         }
     }
 
@@ -280,18 +294,19 @@ public final class ElementFx {
         float bw = victim != null ? victim.getBbWidth() : 0.6F;
         float bh = victim != null ? victim.getBbHeight() : 1.8F;
         Vec3 dir = attackDir(victim, attacker);
+        Vec3 feet = victim != null ? victim.position() : c.subtract(0.0D, bh * 0.5D, 0.0D);
         switch (idx) {
-            case FIRE -> fire(c, geo);
-            case ICE -> ice(c);
-            case POISON -> poison(c, dir, bw);
-            case ELECTRICITY -> electricity(c, geo);
+            case FIRE -> fire(victim, feet, c, bw, bh, geo);
+            case ICE -> ice(victim, feet, c, bw, bh, geo);
+            case POISON -> poison(victim, feet, c, dir, bw, bh, geo);
+            case ELECTRICITY -> electricity(victim, feet, c, bw, bh, geo);
             case SLASH -> slash(c, dir, bw, geo);
-            case PUNCTURE -> puncture(c, dir, bw);
+            case PUNCTURE -> puncture(c, dir, bw, geo);
             case IMPACT -> impact(victim, c, geo);
-            case GAS -> gas(c);
+            case GAS -> gas(feet, c, bw);
             case RADIATION -> radiation(victim, c, bw, geo);
-            case MAGNETIC -> magnetic(c);
-            case CORROSION -> corrosion(c, bw);
+            case MAGNETIC -> magnetic(victim, feet, c, bw, bh, geo);
+            case CORROSION -> corrosion(feet, c, bw, geo);
             case EXPLOSION -> explosion(victim, c, geo, chained);
             case VIRUS -> virus(c);
             default -> {
@@ -332,70 +347,106 @@ public final class ElementFx {
 
     // ==================== 13 种爆发 ====================
 
-    /** 火：闪光盘 + 6 个余烬 + 4 道向上火花 + 1 缕烟（11 / 1） */
-    private static void fire(Vec3 c, boolean geo) {
+    /** 火：火舌沿身体往上舔 + 6 个余烬 + 4 道向上火花 + 1 缕烟（11 / 1） */
+    private static void fire(Entity victim, Vec3 feet, Vec3 c, float bw, float bh, boolean geo) {
         if (geo) {
-            KuvaFxGeometry.flash(c).radius(0.5F, 50).core(CORE[FIRE]).color(MAIN[FIRE]).life(170).add();
+            on(new ElementShapes.Tongues(feet, bw, bh), victim).color(MAIN[FIRE]).alpha(0.9F, FxCurve.HOLD_THEN_FADE)
+                    .life(620).add();
+        } else {
+            KuvaParticles.glow(c.x, c.y, c.z).color(CORE[FIRE]).color2(MAIN[FIRE]).alpha(0.9F).size(0.4F, 0.3F).life(3).spawn();
         }
         for (int i = 0, k = n(6); i < k; i++) {
             double a = RANDOM.nextDouble() * Math.PI * 2.0D;
-            KuvaParticles.glow(c.x, c.y, c.z).vel(Math.cos(a) * 0.08D, 0.06D + RANDOM.nextDouble() * 0.03D,
-                            Math.sin(a) * 0.08D).drag(0.88F)
-                    .color(MAIN[FIRE]).color2(DARK[FIRE]).alpha(0.9F).size(0.2F, 0.05F).alphaCurve(FxCurve.FLICKER)
-                    .life(10 + RANDOM.nextInt(6)).spawn();
+            KuvaParticles.glow(c.x + Math.cos(a) * bw * 0.4D, c.y + rnd(bh * 0.3D), c.z + Math.sin(a) * bw * 0.4D)
+                    .vel(Math.cos(a) * 0.05D, 0.07D + RANDOM.nextDouble() * 0.05D, Math.sin(a) * 0.05D).drag(0.92F)
+                    .color(MAIN[FIRE]).color2(DARK[FIRE]).alpha(0.9F).size(0.14F, 0.04F).alphaCurve(FxCurve.FLICKER)
+                    .life(14 + RANDOM.nextInt(8)).spawn();
         }
         for (int i = 0, k = n(4); i < k; i++) {
-            KuvaParticles.spark(c.x + rnd(0.15D), c.y, c.z + rnd(0.15D)).vel(rnd(0.02D), 0.12D + RANDOM.nextDouble() * 0.05D,
-                            rnd(0.02D)).drag(0.85F).color(CORE[FIRE]).color2(MAIN[FIRE]).size(0.22F, 0.08F)
-                    .orient(KuvaParticles.Orient.VELOCITY).life(6 + RANDOM.nextInt(3)).spawn();
+            KuvaParticles.spark(c.x + rnd(0.15D), c.y, c.z + rnd(0.15D)).vel(rnd(0.05D), 0.14D + RANDOM.nextDouble() * 0.07D,
+                            rnd(0.05D)).drag(0.85F).color(CORE[FIRE]).color2(MAIN[FIRE]).size(0.24F, 0.08F)
+                    .orient(KuvaParticles.Orient.VELOCITY).life(6 + RANDOM.nextInt(4)).spawn();
         }
-        KuvaParticles.mist(c.x, c.y + 0.2D, c.z).vel(0.0D, 0.03D, 0.0D).color(SMOKE).alpha(0.3F).size(0.5F, 0.9F)
+        KuvaParticles.mist(c.x, c.y + bh * 0.4D, c.z).vel(0.0D, 0.03D, 0.0D).color(SMOKE).alpha(0.3F).size(0.5F, 0.9F)
                 .life(24).spawn();
     }
 
-    /** 冰：小光环 + 6 片冰晶（自旋、轻微下落）+ 4 个霜光点（11 / 0） */
-    private static void ice(Vec3 c) {
-        KuvaParticles.ring(c.x, c.y, c.z).color(MAIN[ICE]).alpha(0.85F).size(0.2F, 0.45F).sizeCurve(FxCurve.OUT_QUART)
-                .life(6).spawn();
-        for (int i = 0, k = n(6); i < k; i++) {
-            double a = RANDOM.nextDouble() * Math.PI * 2.0D;
-            float s = 0.12F + RANDOM.nextFloat() * 0.06F;
-            KuvaParticles.shard(c.x, c.y, c.z).vel(Math.cos(a) * 0.09D, 0.05D + RANDOM.nextDouble() * 0.04D,
-                            Math.sin(a) * 0.09D).gravity(0.04F).drag(0.92F).spin((RANDOM.nextBoolean() ? 1 : -1) * 0.25F)
-                    .color(CORE[ICE]).color2(MAIN[ICE]).alpha(0.95F).size(s, s * 0.7F).variant(RANDOM.nextInt(2))
-                    .life(14 + RANDOM.nextInt(6)).spawn();
-        }
-        for (int i = 0, k = n(4); i < k; i++) {
-            KuvaParticles.mote(c.x + rnd(0.35D), c.y + rnd(0.4D), c.z + rnd(0.35D)).vel(0.0D, -0.01D, 0.0D)
-                    .color(CORE[ICE]).alpha(0.8F).size(0.06F, 0.03F).life(16 + RANDOM.nextInt(8)).spawn();
-        }
-    }
-
-    /** 毒素：命中处冒 3~4 团黄绿毒雾，约 1 秒散开（4 / 0） */
-    private static void poison(Vec3 c, Vec3 dir, float bw) {
-        Vec3 p = c.subtract(dir.scale(bw * 0.5D));
-        for (int i = 0, k = n(3 + RANDOM.nextInt(2)); i < k; i++) {
-            KuvaParticles.mist(p.x + rnd(0.2D), p.y + rnd(0.25D), p.z + rnd(0.2D))
-                    .vel(rnd(0.012D), 0.008D, rnd(0.012D)).color(MAIN[POISON]).color2(DARK[POISON]).alpha(0.35F)
-                    .size(1.0F, 1.8F).sizeCurve(FxCurve.OUT_CUBIC).life(20).spawn();
-        }
-    }
-
-    /** 电：一道带两个分叉的电弧（芯 + 晕，一个图元）+ 6 个短火花 + 中心一点亮光（7 / 1） */
-    private static void electricity(Vec3 c, boolean geo) {
+    /** 冰：身上顶出一圈冰棱 + 7 片碎冰 + 5 个霜光点（12 / 1） */
+    private static void ice(Entity victim, Vec3 feet, Vec3 c, float bw, float bh, boolean geo) {
         if (geo) {
+            on(new ElementShapes.Frost(feet, bw, bh), victim).color(MAIN[ICE]).alpha(0.9F, FxCurve.HOLD_THEN_FADE)
+                    .life(560).add();
+        } else {
+            KuvaParticles.ring(c.x, c.y, c.z).color(MAIN[ICE]).alpha(0.85F).size(0.2F, 0.45F).sizeCurve(FxCurve.OUT_QUART)
+                    .life(6).spawn();
+        }
+        for (int i = 0, k = n(7); i < k; i++) {
             double a = RANDOM.nextDouble() * Math.PI * 2.0D;
-            double r = 1.0D + RANDOM.nextDouble() * 0.5D;
-            Vec3 end = c.add(Math.cos(a) * r, rnd(0.6D), Math.sin(a) * r);
-            KuvaFxGeometry.bolt(c, end).segments(7).jitter(0.22F).width(0.05F).forks(2).rejitter(60)
-                    .color(FxPalette.ELEC).core(FxPalette.ELEC_CORE).alpha(1.0F, FxCurve.FADE_SQ).life(200).add();
+            float s = 0.1F + RANDOM.nextFloat() * 0.09F;
+            KuvaParticles.shard(c.x + Math.cos(a) * bw * 0.4D, c.y + rnd(bh * 0.35D), c.z + Math.sin(a) * bw * 0.4D)
+                    .vel(Math.cos(a) * 0.1D, 0.05D + RANDOM.nextDouble() * 0.06D, Math.sin(a) * 0.1D).gravity(0.04F)
+                    .drag(0.92F).spin((RANDOM.nextBoolean() ? 1 : -1) * 0.25F).color(CORE[ICE]).color2(MAIN[ICE])
+                    .alpha(0.95F).size(s, s * 0.7F).variant(RANDOM.nextInt(2)).life(14 + RANDOM.nextInt(8)).spawn();
         }
-        for (int i = 0, k = n(6); i < k; i++) {
-            KuvaParticles.spark(c.x, c.y, c.z).vel(rnd(0.18D), rnd(0.18D), rnd(0.18D)).drag(0.7F)
-                    .color(FxPalette.ELEC_CORE).color2(FxPalette.ELEC).size(0.16F, 0.05F)
-                    .orient(KuvaParticles.Orient.VELOCITY).life(3 + RANDOM.nextInt(3)).spawn();
+        for (int i = 0, k = n(5); i < k; i++) {
+            KuvaParticles.mote(c.x + rnd(bw * 0.7D), c.y + rnd(bh * 0.4D), c.z + rnd(bw * 0.7D)).vel(0.0D, -0.012D, 0.0D)
+                    .color(CORE[ICE]).alpha(0.8F).size(0.06F, 0.03F).life(18 + RANDOM.nextInt(10)).spawn();
         }
-        KuvaParticles.glow(c.x, c.y, c.z).color(FxPalette.ELEC).alpha(0.9F).size(0.4F, 0.3F).life(2).spawn();
+    }
+
+    /** 毒素：创口溅出一捧毒液 + 2 团浓雾，毒液顺着身体往下淌、往下滴（{@link #drip}）（10 + 6 / 1） */
+    private static void poison(Entity victim, Vec3 feet, Vec3 c, Vec3 dir, float bw, float bh, boolean geo) {
+        if (geo) {
+            on(new ElementShapes.Runs(feet, bw, bh), victim).color(MAIN[POISON]).alpha(0.95F, FxCurve.LINEAR).life(760).add();
+        }
+        Vec3 p = c.subtract(dir.scale(bw * 0.5D));
+        KuvaParticles.glow(p.x, p.y, p.z).color(CORE[POISON]).color2(MAIN[POISON]).alpha(0.8F).size(0.42F, 0.2F).life(4).spawn();
+        for (int i = 0, k = n(7); i < k; i++) {
+            KuvaParticles.drop(p.x, p.y + rnd(0.15D), p.z).vel(-dir.x * 0.07D + rnd(0.09D), 0.06D + RANDOM.nextDouble() * 0.1D,
+                            -dir.z * 0.07D + rnd(0.09D)).gravity(0.05F).color(CORE[POISON]).color2(MAIN[POISON]).alpha(0.95F)
+                    .size(0.12F, 0.08F).life(12 + RANDOM.nextInt(6)).spawn();
+        }
+        for (int i = 0, k = n(2); i < k; i++) {
+            KuvaParticles.mist(p.x + rnd(0.15D), p.y + rnd(0.2D), p.z + rnd(0.15D))
+                    .vel(rnd(0.015D), 0.01D, rnd(0.015D)).color(MAIN[POISON]).color2(DARK[POISON]).alpha(0.55F)
+                    .size(0.4F, 1.1F).sizeCurve(FxCurve.OUT_CUBIC).spin(0.03F).life(20).spawn();
+        }
+    }
+
+    /** 毒素往下淌、腐蚀冒泡掉渣：爆发之后三拍，一拍比一拍少 */
+    private static void drip(int idx, Entity victim, Vec3 c, FxTimeline tl) {
+        float bw = victim != null ? victim.getBbWidth() : 0.6F, bh = victim != null ? victim.getBbHeight() : 1.8F;
+        tl.every(120, 420, 150, ms -> {
+            Vec3 p = victim != null ? victim.position().add(0.0D, bh * 0.5D, 0.0D) : c;
+            for (int i = 0, k = n(ms < 200 ? 3 : 2); i < k; i++) {
+                double a = RANDOM.nextDouble() * Math.PI * 2.0D, r = bw * 0.55D;
+                double x = p.x + Math.cos(a) * r, y = p.y + rnd(bh * 0.35D), z = p.z + Math.sin(a) * r;
+                if (idx == POISON) {
+                    KuvaParticles.drop(x, y, z).vel(0.0D, -0.01D, 0.0D).gravity(0.035F).color(MAIN[POISON])
+                            .color2(DARK[POISON]).alpha(0.95F).size(0.1F, 0.08F).life(16).spawn();
+                } else {
+                    KuvaParticles.mist(x, y, z).vel(Math.cos(a) * 0.01D, 0.035D, Math.sin(a) * 0.01D).color(CORE[CORROSION])
+                            .color2(DARK[CORROSION]).alpha(0.4F).size(0.16F, 0.5F).spin(0.05F).life(14).spawn();
+                }
+            }
+        });
+    }
+
+    /** 电：电弧在身上乱窜并窜进地面（一个图元）+ 5 个火花（5 / 1）；往旁边连的弧另有包 */
+    private static void electricity(Entity victim, Vec3 feet, Vec3 c, float bw, float bh, boolean geo) {
+        if (!geo || !on(new ElementShapes.Shock(feet, bw, bh), victim).alpha(1.0F, FxCurve.HOLD_THEN_FADE).life(520).add()) {
+            KuvaParticles.glow(c.x, c.y, c.z).color(FxPalette.ELEC_CORE).color2(FxPalette.ELEC).alpha(0.9F).size(0.4F, 0.3F)
+                    .life(3).spawn();
+        }
+        for (int i = 0, k = n(5); i < k; i++) {
+            KuvaParticles.spark(c.x, c.y, c.z).vel(rnd(0.2D), 0.05D + rnd(0.18D), rnd(0.2D)).drag(0.78F).gravity(0.02F)
+                    .color(i % 2 == 0 ? FxPalette.EMBER : FxPalette.ELEC_CORE).color2(i % 2 == 0 ? FxPalette.HEAT_EDGE : FxPalette.ELEC)
+                    .size(0.18F, 0.05F).orient(KuvaParticles.Orient.VELOCITY).life(4 + RANDOM.nextInt(4)).spawn();
+        }
+    }
+
+    private static <T extends KuvaFxGeometry.Prim<T>> T on(T shape, Entity victim) {
+        return victim != null ? shape.follow(victim, 0.0F) : shape;
     }
 
     /** 切割：两条平行的斩痕弧（一个图元）+ 5 个血滴沿切线喷出 + 3 团血雾（8 / 1） */
@@ -419,19 +470,19 @@ public final class ElementFx {
         }
     }
 
-    /** 穿刺：一道长火花沿攻击方向穿过 + 朝攻击者的小环 + 3 片钢色碎片从背面飞出（5 / 0） */
-    private static void puncture(Vec3 c, Vec3 dir, float bw) {
-        Vec3 front = c.subtract(dir.scale(bw * 0.6D));
-        KuvaParticles.spark(front.x, front.y, front.z).vel(dir.x * 0.6D, 0.0D, dir.z * 0.6D).drag(0.5F)
-                .color(CORE[PUNCTURE]).color2(MAIN[PUNCTURE]).size(1.2F, 0.4F).orient(KuvaParticles.Orient.VELOCITY)
-                .life(4).spawn();
-        KuvaParticles.ring(front.x, front.y, front.z).color(MAIN[PUNCTURE]).alpha(0.8F).size(0.1F, 0.45F)
-                .sizeCurve(FxCurve.OUT_QUART).life(5).spawn();
+    /** 穿刺：钢线扎穿目标，入口涟漪、出口撒碎光（一个图元）+ 4 片钢屑从背面飞出（4 / 1） */
+    private static void puncture(Vec3 c, Vec3 dir, float bw, boolean geo) {
+        if (!geo || !new ElementShapes.Lance(c, dir, bw).color(MAIN[PUNCTURE]).alpha(1.0F, FxCurve.FADE_SQ).life(300).add()) {
+            Vec3 front = c.subtract(dir.scale(bw * 0.6D));
+            KuvaParticles.spark(front.x, front.y, front.z).vel(dir.x * 0.6D, 0.0D, dir.z * 0.6D).drag(0.5F)
+                    .color(CORE[PUNCTURE]).color2(MAIN[PUNCTURE]).size(1.2F, 0.4F).orient(KuvaParticles.Orient.VELOCITY)
+                    .life(4).spawn();
+        }
         Vec3 back = c.add(dir.scale(bw * 0.5D));
-        for (int i = 0, k = n(3); i < k; i++) {
-            KuvaParticles.shard(back.x, back.y, back.z).vel(dir.x * 0.15D + rnd(0.05D), 0.05D + rnd(0.03D),
-                            dir.z * 0.15D + rnd(0.05D)).gravity(0.05F).spin(0.3F).color(MAIN[PUNCTURE])
-                    .color2(DARK[PUNCTURE]).size(0.1F, 0.07F).life(12).spawn();
+        for (int i = 0, k = n(4); i < k; i++) {
+            KuvaParticles.shard(back.x, back.y, back.z).vel(dir.x * 0.17D + rnd(0.06D), 0.06D + rnd(0.04D),
+                            dir.z * 0.17D + rnd(0.06D)).gravity(0.05F).spin(0.3F).color(MAIN[PUNCTURE])
+                    .color2(DARK[PUNCTURE]).size(0.11F, 0.07F).life(12 + RANDOM.nextInt(5)).spawn();
         }
     }
 
@@ -451,124 +502,111 @@ public final class ElementFx {
         }
     }
 
-    /** 毒气：6 个泡泡 + 一团青绿的光（7 / 0）；云另外走效果包 */
-    private static void gas(Vec3 c) {
-        for (int i = 0, k = n(6); i < k; i++) {
-            KuvaParticles.bubble(c.x + rnd(0.25D), c.y + rnd(0.3D), c.z + rnd(0.25D)).vel(rnd(0.03D), 0.02D, rnd(0.03D))
-                    .drag(0.94F).color(MAIN[GAS]).alpha(0.85F).size(0.1F, 0.14F).variant(RANDOM.nextInt(4))
+    /** 毒气：贴着脚边往外滚一圈浓雾 + 4 个泡泡 + 起手一闪（12 / 0）；云另外走效果包 */
+    private static void gas(Vec3 feet, Vec3 c, float bw) {
+        KuvaParticles.glow(c.x, c.y, c.z).color(CORE[GAS]).color2(MAIN[GAS]).alpha(0.7F).size(0.44F, 0.25F).life(4).spawn();
+        double off = RANDOM.nextDouble() * Math.PI;
+        for (int i = 0, k = n(7); i < k; i++) {
+            double a = off + Math.PI * 2.0D * i / k, x = Math.cos(a), z = Math.sin(a);
+            KuvaParticles.mist(feet.x + x * bw * 0.4D, feet.y + 0.3D + 0.12D * (i % 3), feet.z + z * bw * 0.4D)
+                    .vel(x * 0.12D, 0.012D, z * 0.12D).drag(0.86F).color(MAIN[GAS]).color2(DARK[GAS]).alpha(0.5F)
+                    .size(0.45F, 1.25F).sizeCurve(FxCurve.OUT_CUBIC).spin(i % 2 == 0 ? 0.05F : -0.04F).life(20 + i).spawn();
+        }
+        for (int i = 0, k = n(4); i < k; i++) {
+            KuvaParticles.bubble(c.x + rnd(0.3D), c.y + rnd(0.4D), c.z + rnd(0.3D)).vel(rnd(0.03D), 0.03D, rnd(0.03D))
+                    .drag(0.94F).color(MAIN[GAS]).alpha(0.85F).size(0.1F, 0.15F).variant(RANDOM.nextInt(4))
                     .life(16 + RANDOM.nextInt(8)).spawn();
         }
-        KuvaParticles.glow(c.x, c.y, c.z).color(DARK[GAS]).alpha(0.35F).size(0.35F, 0.45F).life(8).spawn();
     }
 
-    /** 辐射：一圈倾斜 35° 的细环 + 6 个乱跳的光点（6 / 1） */
+    /** 辐射：三条轨道绕身加速再内缩炸开（一个图元）+ 6 个乱跳的光点（6 / 1） */
     private static void radiation(Entity victim, Vec3 c, float bw, boolean geo) {
         if (geo) {
-            double az = RANDOM.nextDouble() * Math.PI * 2.0D;
-            double tilt = Math.toRadians(35.0D);
-            Vec3 normal = new Vec3(Math.sin(tilt) * Math.cos(az), Math.cos(tilt), Math.sin(tilt) * Math.sin(az));
-            KuvaFxGeometry.Ring ring = KuvaFxGeometry.ring(c).normal(normal)
-                    .radius(Math.max(0.45F, bw * 0.8F), Math.max(0.5F, bw * 0.9F), FxCurve.OUT_CUBIC).thick(0.03F, 0.03F)
-                    .color(MAIN[RADIATION]).alpha(0.9F, FxCurve.HOLD_THEN_FADE).life(420);
+            ElementShapes.Orbits orbits = new ElementShapes.Orbits(c, Math.max(0.62F, bw * 0.95F)).color(MAIN[RADIATION])
+                    .alpha(0.95F, FxCurve.LINEAR).life(620);
             if (victim != null) {
-                ring.follow(victim, 0.5F);
+                orbits.follow(victim, 0.5F);
             }
-            ring.add();
+            orbits.add();
         }
         for (int i = 0, k = n(6); i < k; i++) {
-            KuvaParticles.mote(c.x + rnd(0.3D), c.y + rnd(0.4D), c.z + rnd(0.3D)).vel(rnd(0.05D), rnd(0.05D), rnd(0.05D))
+            KuvaParticles.mote(c.x + rnd(0.3D), c.y + rnd(0.4D), c.z + rnd(0.3D)).vel(rnd(0.06D), rnd(0.06D), rnd(0.06D))
                     .color(MAIN[RADIATION]).color2(CORE[RADIATION]).alpha(0.9F).size(0.07F, 0.04F)
-                    .alphaCurve(FxCurve.FLICKER).life(10 + RANDOM.nextInt(6)).spawn();
+                    .alphaCurve(FxCurve.FLICKER).life(12 + RANDOM.nextInt(8)).spawn();
         }
     }
 
-    /** 磁力：一个青色小环 + 6 道往外旋的火花（7 / 0）；持续期间的横向光带在别处画 */
-    private static void magnetic(Vec3 c) {
-        KuvaParticles.ring(c.x, c.y, c.z).color(FxPalette.MAG).alpha(0.85F).size(0.2F, 0.45F).sizeCurve(FxCurve.OUT_QUART)
-                .life(6).spawn();
+    /** 磁力：断续的磁环从头顶套到脚（一个图元）+ 6 道往里吸的火花（6 / 1）；持续期间的横向光带在别处画 */
+    private static void magnetic(Entity victim, Vec3 feet, Vec3 c, float bw, float bh, boolean geo) {
+        if (geo) {
+            on(new ElementShapes.Bands(feet, bw, bh), victim).color(FxPalette.MAG_EDGE).alpha(0.95F, FxCurve.LINEAR)
+                    .life(700).add();
+        } else {
+            KuvaParticles.ring(c.x, c.y, c.z).color(FxPalette.MAG).alpha(0.85F).size(0.2F, 0.45F)
+                    .sizeCurve(FxCurve.OUT_QUART).life(6).spawn();
+        }
         double off = RANDOM.nextDouble() * Math.PI * 2.0D;
         for (int i = 0, k = n(6); i < k; i++) {
-            double a = off + Math.PI * 2.0D * i / 6.0D;
-            // 径向 + 切向：拉长后看着像往外旋出去
-            double vx = Math.cos(a) * 0.08D - Math.sin(a) * 0.1D;
-            double vz = Math.sin(a) * 0.08D + Math.cos(a) * 0.1D;
-            KuvaParticles.spark(c.x, c.y + rnd(0.2D), c.z).vel(vx, rnd(0.02D), vz).drag(0.82F)
-                    .color(FxPalette.MAG_CORE).color2(FxPalette.MAG).size(0.2F, 0.06F)
+            double a = off + Math.PI * 2.0D * i / k, r = bw * 0.5D + 0.7D;
+            KuvaParticles.spark(c.x + Math.cos(a) * r, c.y + rnd(bh * 0.4D), c.z + Math.sin(a) * r)
+                    .vel(-Math.cos(a) * 0.14D - Math.sin(a) * 0.05D, rnd(0.02D), -Math.sin(a) * 0.14D + Math.cos(a) * 0.05D)
+                    .drag(0.84F).color(FxPalette.MAG_CORE).color2(FxPalette.MAG).size(0.24F, 0.06F)
                     .orient(KuvaParticles.Orient.VELOCITY).life(6 + RANDOM.nextInt(3)).spawn();
         }
     }
 
-    /** 腐蚀：6 个酸液滴下落 + 4 个泡泡 + 1 缕蒸汽（11 / 0） */
-    private static void corrosion(Vec3 c, float bw) {
+    /** 腐蚀：6 滴酸液往下砸 + 4 个泡泡 + 脚下一摊酸（10 + 6 / 1），随后身上冒酸烟（{@link #drip}） */
+    private static void corrosion(Vec3 feet, Vec3 c, float bw, boolean geo) {
+        if (geo) {
+            KuvaFxGeometry.puddle(feet, bw * 0.5F + 0.55F).color(DARK[CORROSION]).rim(MAIN[CORROSION])
+                    .alpha(0.8F, FxCurve.HOLD_THEN_FADE).life(900).add();
+        }
         for (int i = 0, k = n(6); i < k; i++) {
-            KuvaParticles.drop(c.x + rnd(bw * 0.4D), c.y + rnd(0.2D), c.z + rnd(bw * 0.4D))
-                    .vel(rnd(0.04D), 0.03D, rnd(0.04D)).gravity(0.05F).color(MAIN[CORROSION]).color2(DARK[CORROSION])
-                    .size(0.07F, 0.05F).life(14 + RANDOM.nextInt(6)).spawn();
+            KuvaParticles.drop(c.x + rnd(bw * 0.5D), c.y + rnd(0.4D), c.z + rnd(bw * 0.5D))
+                    .vel(rnd(0.06D), 0.05D, rnd(0.06D)).gravity(0.05F).color(CORE[CORROSION]).color2(MAIN[CORROSION])
+                    .size(0.12F, 0.08F).life(14 + RANDOM.nextInt(6)).spawn();
         }
         for (int i = 0, k = n(4); i < k; i++) {
-            KuvaParticles.bubble(c.x + rnd(0.25D), c.y + rnd(0.3D), c.z + rnd(0.25D)).vel(rnd(0.02D), 0.015D, rnd(0.02D))
-                    .color(MAIN[CORROSION]).alpha(0.8F).size(0.08F, 0.11F).variant(RANDOM.nextInt(4)).life(14).spawn();
+            KuvaParticles.bubble(c.x + rnd(bw * 0.6D), c.y + rnd(0.6D), c.z + rnd(bw * 0.6D)).vel(rnd(0.02D), 0.02D, rnd(0.02D))
+                    .color(MAIN[CORROSION]).alpha(0.9F).size(0.1F, 0.16F).variant(RANDOM.nextInt(4)).life(16).spawn();
         }
-        KuvaParticles.mist(c.x, c.y + 0.2D, c.z).vel(0.0D, 0.025D, 0.0D).color(CORE[CORROSION]).alpha(0.2F)
-                .size(0.4F, 0.8F).life(20).spawn();
     }
 
     /**
-     * 爆炸：火球闪光（半径 1.35）+ 朝相机的冲击球壳 + 两圈地面冲击环 + 8 道放射火花 + 6 道贴地火星 + 4 个余烬 + 4 团暖灰烟（22 / 4）。
-     * 13 种元素里只有它是「大」的，所以几何超出其余元素的 1 个；每 tick 的完整爆炸数另有上限。
-     * 同一攻击者打同一目标 400 ms 内再爆：只放尾音和 6 个火花
+     * 爆炸：和武器爆炸同一套火团，缩到一个人那么大，火退了剩一股黑烟往上走。
+     * 同一攻击者打同一目标 400 ms 内再爆：只放一小团火和几个火花
      */
     private static void explosion(Entity victim, Vec3 c, boolean geo, boolean chained) {
-        if (!chained) {
-            Vec3 foot = victim != null ? victim.position().add(0.0D, 0.05D, 0.0D) : c;
-            boolean big = false;
-            if (geo) {
-                big = KuvaFxGeometry.flash(c).radius(1.35F, 70).core(CORE[EXPLOSION]).color(MAIN[EXPLOSION])
-                        .color2(DARK[FIRE]).alpha(1.0F, FxCurve.HOLD_THEN_FADE).life(380).add();
-                // 球体的轮廓永远是一个朝相机的圆，软边粗环扩开看起来就是一层立体的冲击壳
-                KuvaFxGeometry.ring(c).normal(KuvaFxGeometry.Normal.CAMERA).radius(0.35F, 2.1F, FxCurve.OUT_QUART)
-                        .thick(0.55F, 0.05F).color(CORE[EXPLOSION]).color2(MAIN[EXPLOSION])
-                        .alpha(0.75F, FxCurve.FADE_SQ).life(300).add();
-                KuvaFxGeometry.ring(foot).normal(KuvaFxGeometry.Normal.UP).radius(0.5F, 3.2F, FxCurve.OUT_QUART)
-                        .thick(0.4F, 0.04F).color(CORE[EXPLOSION]).color2(MAIN[EXPLOSION])
-                        .alpha(0.95F, FxCurve.FADE_SQ).life(400).add();
-                // 内圈慢一拍（OUT_CUBIC），和外圈拉开成两道
-                KuvaFxGeometry.ring(foot).normal(KuvaFxGeometry.Normal.UP).radius(0.3F, 1.8F, FxCurve.OUT_CUBIC)
-                        .thick(0.28F, 0.03F).color(MAIN[EXPLOSION]).color2(DARK[FIRE])
-                        .alpha(0.85F, FxCurve.FADE_SQ).life(360).add();
-            }
-            if (!big) {
-                KuvaParticles.glow(c.x, c.y, c.z).color(CORE[EXPLOSION]).color2(MAIN[EXPLOSION]).alpha(1.0F)
-                        .size(0.45F, 0.3F).life(3).spawn();
-            }
-            for (int i = 0, k = n(4); i < k; i++) {
-                KuvaParticles.glow(c.x, c.y, c.z).vel(rnd(0.1D), 0.05D + RANDOM.nextDouble() * 0.05D, rnd(0.1D))
-                        .drag(0.9F).color(MAIN[FIRE]).color2(DARK[FIRE]).size(0.2F, 0.05F)
-                        .alphaCurve(FxCurve.FLICKER).life(14).spawn();
-            }
-            for (int i = 0, k = n(6); i < k; i++) {
-                double a = (i + RANDOM.nextDouble() * 0.6D) * Math.PI * 2.0D / 6.0D;
-                double sp = 0.28D + RANDOM.nextDouble() * 0.12D;
-                KuvaParticles.spark(foot.x, foot.y + 0.1D, foot.z).vel(Math.cos(a) * sp, 0.08D + RANDOM.nextDouble() * 0.06D,
-                                Math.sin(a) * sp).gravity(0.06F).drag(0.9F).color(CORE[FIRE]).color2(MAIN[EXPLOSION])
-                        .size(0.55F, 0.12F).orient(KuvaParticles.Orient.VELOCITY).life(10 + RANDOM.nextInt(5)).spawn();
-            }
-            for (int i = 0, k = n(4); i < k; i++) {
-                KuvaParticles.mist(c.x + rnd(0.4D), c.y + 0.2D + rnd(0.3D), c.z + rnd(0.4D)).vel(rnd(0.025D), 0.03D, rnd(0.025D))
-                        .color(EXPLOSION_SMOKE_LIT).color2(EXPLOSION_SMOKE).alpha(0.7F).size(1.3F, 3.0F)
-                        .sizeCurve(FxCurve.OUT_CUBIC).life(45).spawn();
-            }
+        Vec3 foot = victim != null ? victim.position().add(0.0D, 0.09D, 0.0D) : c;
+        double dist = KuvaFxDirector.camDist(c);
+        // 贴脸打的时候收小一点，不然整屏都是火
+        float e = EXPLOSION_EXTENT * (0.68F + 0.32F * Mth.clamp((float) (dist - 2.0D) / 4.0F, 0.0F, 1.0F));
+        // 爆心在身体里，火团会被身体挡掉大半，往镜头这边挪出来
+        Camera cam = KuvaFxDirector.camera();
+        if (victim != null && cam != null) {
+            double out = Math.min(victim.getBbWidth() * 0.5D + 0.35D, dist * 0.3D);
+            c = c.add(cam.getPosition().subtract(c).normalize().scale(out));
         }
-        for (int i = 0, k = n(chained ? 6 : 8); i < k; i++) {
-            Vec3 v = new Vec3(rnd(1.0D), rnd(1.0D), rnd(1.0D));
-            if (v.lengthSqr() < 1.0E-3D) {
-                v = new Vec3(0.0D, 1.0D, 0.0D);
-            }
-            v = v.normalize().scale(0.2D + RANDOM.nextDouble() * 0.12D);
-            float len = 0.4F + RANDOM.nextFloat() * 0.4F;
-            KuvaParticles.spark(c.x, c.y, c.z).vel(v.x, v.y, v.z).drag(0.82F).color(CORE[EXPLOSION])
-                    .color2(MAIN[EXPLOSION]).size(len, len * 0.3F).orient(KuvaParticles.Orient.VELOCITY)
-                    .life(6 + RANDOM.nextInt(4)).spawn();
+        if (chained) {
+            BlastShapes.blast(c, e * 0.6F).fire(4, 0.26F, 0.5F, 0.1F, 0.4F, 250, 0, 25, 0).tongues(3, 0.7F, 0.0F, 0.8F, 0.13F, 140).add();
+        } else if (!geo) {
+            BlastShapes.blast(c, e * 0.8F).core().star(0.45F, 60).fire(5, 0.3F, 0.6F, 0.12F, 0.42F, 310, 0, 30, 0).add();
+        } else {
+            BlastShapes.blast(foot, e).core().scorch(0.36F, 1000, 0.65F)
+                    .ring(300, 0.5F, 0xFFE8D0, MAIN[EXPLOSION], 0.9F)
+                    .dust(10, 0.72F, 0.2F, 340, 0x8A7468, 0.75F).add();
+            BlastShapes.blast(c, e).core().star(0.5F, 70)
+                    .fire(10, 0.42F, 0.7F, 0.14F, 0.4F, 430, 0, 50, 0)
+                    .tongues(9, 0.9F, -0.1F, 0.9F, 0.14F, 220)
+                    .smoke(4, 0.24F, 0.2F, 0.4F, 0.36F, 230, 600, 0x3E3A3E, 0.85F)
+                    .chunks(5, 0.75F, 0.18F, 0x4A464C).add();
+        }
+        for (int i = 0, k = n(chained ? 5 : 9); i < k; i++) {
+            Vec3 v = new Vec3(rnd(1.0D), rnd(1.0D) + 0.35D, rnd(1.0D)).normalize().scale(0.22D + RANDOM.nextDouble() * 0.16D);
+            float len = 0.35F + RANDOM.nextFloat() * 0.35F;
+            KuvaParticles.spark(c.x, c.y, c.z).vel(v.x, v.y, v.z).drag(0.86F).gravity(0.05F).color(CORE[EXPLOSION])
+                    .color2(MAIN[EXPLOSION]).size(len, len * 0.25F).orient(KuvaParticles.Orient.VELOCITY)
+                    .life(7 + RANDOM.nextInt(6)).spawn();
         }
     }
 

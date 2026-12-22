@@ -683,7 +683,7 @@
               "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
               "cells": [
                 "<c:8296FF>{lang:kuvaweapon.item_attribute_type.electricity}</c>",
-                "Un choc qui paralyse la cible pendant 0,5 s, presque le gelant en place; les arcs sur elle sont visuels seulement",
+                "Un choc qui paralyse la cible 0,5 s et l'immobilise presque. Pour la chaîne vers les ennemis proches, voir [[combat/element_status]]",
                 "×1.5 vs non morts; ×0.5 si la cible a un bouclier"
               ]
             },

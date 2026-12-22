@@ -241,6 +241,12 @@
           "text": "14 件近戰武器均可使用。離地後將視線向下壓至少 25°，按一次攻擊鍵即可快速下墜。落地時震擊周圍敵人。落差越大，範圍越廣，傷害越高，最多按 8 格計算。 切換武器或使用物品會中斷俯衝。落地或中斷後需等待 0.5 秒才能再次發動。"
         },
         {
+          "type": "tip",
+          "style": "info",
+          "title": "安裝 Better Combat 時",
+          "text": "左鍵連段改用 Better Combat 的動作與判定，右鍵蓄力和下墜重擊不變。一次揮動打中多名敵人時，附帶的範圍傷害、吸血、治療與攻速疊加仍按一次命中計算。"
+        },
+        {
           "type": "p",
           "text": "{item:kuvalich:kuva_shildeg}、{item:kuvalich:arca_titron}、{item:kuvalich:sancti_magistar}、{item:kuvalich:prisma_veritux}還能<t>破盾</t>，打中舉著盾的目標，會像斧頭一樣把盾打掉。"
         },

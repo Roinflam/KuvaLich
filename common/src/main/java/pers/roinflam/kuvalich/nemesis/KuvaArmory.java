@@ -13,6 +13,7 @@ import pers.roinflam.kuvalich.bus.EventBusSubscriber;
 import pers.roinflam.kuvalich.bus.EventPriority;
 import pers.roinflam.kuvalich.bus.SubscribeEvent;
 import pers.roinflam.kuvalich.bus.event.LivingDropsEvent;
+import pers.roinflam.kuvalich.compat.tacz.TaczGunEnhanceUtil;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
 import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.module.weapon.KuvaShot;
@@ -88,8 +89,9 @@ public final class KuvaArmory {
         return item == null ? Component.empty() : item.getDescription();
     }
 
+    // 匠魂拔刀会把枪换成自己的 ticex:blitz_gun，NBT 原样带着，只比物品编号认不出来。
     static boolean isGun(ItemStack stack) {
-        return GUN.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+        return GUN.equals(BuiltInRegistries.ITEM.getKey(stack.getItem())) || TaczGunEnhanceUtil.isTaczGun(stack);
     }
 
     public static int index(ItemStack stack) {

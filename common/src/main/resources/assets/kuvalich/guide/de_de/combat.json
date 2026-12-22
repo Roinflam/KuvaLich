@@ -830,8 +830,25 @@
             "{lang:kuvaweapon.type.fire}: Das Ziel brennt 6 s lang; der Panzerungsstreifen vertieft sich etwa alle 0,5 s (15% → 30% → 40% → 50%) und dauert 6 t s.",
             "{lang:kuvaweapon.type.poison}: Ohne Schild ist es magischer Schaden; mit einem Schild geht es direkt zur Gesundheit und ignoriert auch Rüstung und i-Frames.",
             {
-              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
-              "text": "{lang:kuvaweapon.type.electricity}: trifft nur das getroffene Ziel. Wenn mehrere gelähmte Ziele dicht beieinander stehen, können Bögen sie verbinden, aber das ist nur visuell: Es entzündet nichts und trägt keinen Schaden durch."
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "Löst ein Spieler {lang:kuvaweapon.type.electricity} aus, springen Lichtbögen vom getroffenen Ziel direkt auf Gegner innerhalb von {cfg:kuva_lich.electricChainRadius} Blöcken über, die nächsten zuerst, höchstens auf {cfg:kuva_lich.electricChainTargets}. Blöcke im Weg halten einen Bogen auf. Kettentreffer verursachen {cfg:kuva_lich.electricChainDamage|pct} des Schockschadens, nie mehr als am getroffenen Ziel. So getroffene Gegner erleiden nur Schaden und werden nicht gelähmt."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "Die Kette trifft nur feindliche Mobs. Mitspieler, Haustiere, Dorfbewohner und nicht gereizte neutrale Mobs bleiben verschont. Kettentreffer lösen keine Elemente, kritischen Treffer, keinen Lebensraub und keine weitere Kette aus. Jeder Spieler kann dasselbe Ziel nur einmal pro halbe Sekunde verketten."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets==0"
+              ],
+              "text": "{lang:kuvaweapon.type.electricity} trifft nur das getroffene Ziel."
             },
             "{lang:kuvaweapon.type.slash}: Der Schaden hängt nicht von der Größe Ihrer Slash-Attribute ab.",
             "{lang:kuvaweapon.type.gas}: Die Wolke bleibt dort, wo sie platziert wurde, und folgt nicht dem Ziel; sie ist an den getroffenen Mob gebunden und verblasst höchstens einen Puls, nachdem sie gestorben ist.",

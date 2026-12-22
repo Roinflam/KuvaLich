@@ -26,6 +26,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import pers.roinflam.kuvalich.platform.KuvaPlayerData;
@@ -47,6 +49,7 @@ import pers.roinflam.kuvalich.mercy.KuvaStateKind;
 import pers.roinflam.kuvalich.mercy.KuvaStateServer;
 import pers.roinflam.kuvalich.mercy.MercyBeats;
 import pers.roinflam.kuvalich.mercy.MercyPlan;
+import pers.roinflam.kuvalich.mercy.MercyRules;
 import pers.roinflam.kuvalich.mercy.MercyServer;
 import pers.roinflam.kuvalich.mercy.MercyState;
 import pers.roinflam.kuvalich.mercy.MercyVariant;
@@ -87,6 +90,8 @@ public final class MercyTests {
     private static final String ISO_WILD = "kl_mercy_iso_wildLichDies";
     private static final String ISO_OWNER = "kl_mercy_iso_onlyOwnerExecutes";
     private static final String ISO_ELIGIBLE = "kl_mercy_iso_thrallEligibility";
+    private static final String ISO_REACH = "kl_mercy_iso_reachAndSight";
+    private static final String ISO_BURN = "kl_mercy_iso_burnedLater";
     private static final String ISO_INTERRUPT = "kl_mercy_iso_interruptBeforeSettle";
     private static final String ISO_AFTER_OK = "kl_mercy_iso_interruptAfterSettle";
     private static final String ISO_AFTER_FAIL = "kl_mercy_iso_interruptAfterSettleFail";
@@ -496,6 +501,101 @@ public final class MercyTests {
     @AfterBatch(batch = ISO_ELIGIBLE)
     public static void afterEligible(ServerLevel level) {
         KuvaTestKit.afterBatch(level);
+    }
+
+    /** 点着以后过了 5 秒才烧死的，还是归点火的人 */
+    @GameTest(template = "empty", batch = ISO_BURN, timeoutTicks = 200)
+    public static void burnedLaterStillClaimed(GameTestHelper h) {
+        clearAround(h);
+        ServerPlayer a = KuvaTestKit.player(h);
+        a.setGameMode(GameType.CREATIVE);
+        KuvaSlaveEntity thrall = spawnThrall(h, a.position().add(2.0D, 0.0D, 0.0D));
+        h.assertTrue(thrall.hurt(a.damageSources().playerAttack(a), 2.0F), "第一下应当打得中");
+        h.runAfterDelay(130, () -> {
+            h.assertTrue(thrall.getMercyState() == MercyState.NONE, "还没到致命伤，不该倒地");
+            thrall.setHealth(1.0F);
+            thrall.hurt(h.getLevel().damageSources().onFire(), 20.0F);
+            h.assertTrue(thrall.getMercyState() == MercyState.DOWNED, "应当倒地：" + downedDetail(h, thrall));
+            h.assertTrue(a.getUUID().equals(thrall.getMercyQualified()) && thrall.getMercyActorId() == a.getId(),
+                    "烧死的：资格人是点火的 a，实际 " + thrall.getMercyQualified());
+            thrall.discard();
+            h.succeed();
+        });
+    }
+
+    @AfterBatch(batch = ISO_BURN)
+    public static void afterBurn(ServerLevel level) {
+        KuvaTestKit.afterBatch(level);
+    }
+
+    // ==================== 处决的距离和遮挡 ====================
+
+    /** 距离量到身体最近处；头被挡住、身体露着能处决，整面墙隔着不行 */
+    @GameTest(template = "empty", batch = ISO_REACH, timeoutTicks = 200)
+    public static void reachAndSight(GameTestHelper h) {
+        clearAround(h);
+        ServerPlayer a = KuvaTestKit.player(h);
+        a.setGameMode(GameType.CREATIVE);
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(KuvaTestKit.center(h)).offset(-3, 0, 0);
+        KuvaSlaveEntity thrall = spawnThrall(h, new Vec3(at.getX() + 0.5D, a.getY(), at.getZ() + 0.5D));
+        thrall.setHealth(1.0F);
+        thrall.hurt(a.damageSources().playerAttack(a), 20.0F);
+        h.assertTrue(thrall.getMercyState() == MercyState.DOWNED, "应当倒地：" + downedDetail(h, thrall));
+
+        double reach = MercyRules.reach();
+        standOff(a, thrall, reach - 0.1D);
+        h.assertTrue(MercyRules.inReach(a, thrall, 0.0D), "离身体差一点到上限：够得着");
+        standOff(a, thrall, reach + 0.1D);
+        h.assertTrue(!MercyRules.inReach(a, thrall, 0.0D), "离身体刚过上限：够不着");
+        standOff(a, thrall, reach + MercyRules.REACH_SLACK + 0.2D);
+        MercyServer.handleRequest(a, thrall.getId());
+        h.assertTrue(thrall.getMercyState() == MercyState.DOWNED, "超出上限加余量的请求应当被拒");
+
+        BlockPos front = BlockPos.containing(at.getX() + 2.5D, a.getY() + 0.01D, at.getZ() + 0.5D);
+        for (int y = 0; y < 4; y++) {
+            for (int z = -2; z <= 2; z++) {
+                level.setBlockAndUpdate(front.offset(0, y, z), Blocks.STONE.defaultBlockState());
+            }
+        }
+        // 请求有 10 tick 的节流
+        h.runAfterDelay(12, () -> {
+            standOff(a, thrall, 2.6D);
+            h.assertTrue(!MercyRules.hasSight(a, thrall), "整面墙隔着：看不见");
+            MercyServer.handleRequest(a, thrall.getId());
+            h.assertTrue(thrall.getMercyState() == MercyState.DOWNED, "整面墙隔着的请求应当被拒");
+            for (int y = 0; y < 4; y++) {
+                for (int z = -2; z <= 2; z++) {
+                    level.setBlockAndUpdate(front.offset(0, y, z), Blocks.AIR.defaultBlockState());
+                }
+            }
+            level.setBlockAndUpdate(front.above(),
+                    Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+            h.runAfterDelay(12, () -> {
+                standOff(a, thrall, 2.6D);
+                h.assertTrue(!a.hasLineOfSight(thrall), "半砖应当正好挡住头");
+                h.assertTrue(MercyRules.hasSight(a, thrall), "身体露着：看得见");
+                MercyServer.handleRequest(a, thrall.getId());
+                h.assertTrue(thrall.getMercyState() == MercyState.EXECUTING, "头被半砖挡住时应当能处决");
+                level.setBlockAndUpdate(front.above(), Blocks.AIR.defaultBlockState());
+                MercyServer.onExecutorGone(a, MercyServer.Gone.LOGOUT);
+                thrall.discard();
+                h.succeed();
+            });
+        });
+    }
+
+    @AfterBatch(batch = ISO_REACH)
+    public static void afterReach(ServerLevel level) {
+        KuvaTestKit.afterBatch(level);
+    }
+
+    /** 站到目标正东，眼睛离身体最近处 {@code gap} 格 */
+    private static void standOff(ServerPlayer p, AbstractKuva target, double gap) {
+        AABB box = target.getBoundingBox();
+        double up = Math.max(0.0D, target.getY() + p.getEyeHeight() - box.maxY);
+        p.teleportTo((ServerLevel) p.level(), box.maxX + Math.sqrt(gap * gap - up * up), target.getY(), target.getZ(),
+                90.0F, 20.0F);
     }
 
     // ==================== #10 定案前被打断：作废、回倒地 ====================

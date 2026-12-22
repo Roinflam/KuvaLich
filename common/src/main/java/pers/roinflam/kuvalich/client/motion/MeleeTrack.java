@@ -14,8 +14,6 @@ final class MeleeTrack {
 
     // 顿帧期间动作只走这么快，完全停住会像卡顿。
     private static final float CRAWL = .12F;
-    // 收势只等约 0.35 秒，连击段数仍记到原来的接招窗口结束。
-    private static final float GUARD = 7;
     private static final float DROP_GRACE = 1.25F;
     private static final float GRACE = 4;
     private static final float CHAIN_LIMIT = 46;
@@ -123,7 +121,7 @@ final class MeleeTrack {
         serial = id;
         double wait = recovered - path.hit * pace - time;
         if (wait > 0 && wait <= 12) start += wait;
-        hold = GUARD / move.tempo;
+        hold = move.poise(stroke) / move.tempo;
         float window = Math.min(CHAIN_LIMIT, path.hit * pace + cooldown + GRACE);
         comboUntil = start + Math.max(window, path.settle * pace) + path.relax * pace;
     }
@@ -131,7 +129,9 @@ final class MeleeTrack {
     // 按出手时的攻速定整段节拍。保留一部分原速动作，让高攻速下仍看得到落点。
     static float pace(MeleeMove move, int stroke, float delay) {
         float ratio = delay * move.referenceSpeed() / 20;
-        float time = ratio < 1 ? .25F + .75F * ratio : 1 + .12F * (1 - 1 / ratio);
+        // 低等级武器攻速慢，但动作不跟着变慢，不然落点会往后错过一整刻。
+        float slow = move == MeleeMove.MACHETE || move == MeleeMove.KUVA_GHOULSAW ? .12F : 0;
+        float time = ratio < 1 ? .25F + .75F * ratio : 1 + slow * (1 - 1 / ratio);
         return Math.max(.15F * move.tempo, Math.min(time * move.tempo, delay / move.stroke(stroke).cancel));
     }
 
@@ -234,7 +234,8 @@ final class MeleeTrack {
         float held = stop / pace;
         if (age <= hit || held <= 0) return age;
         if (move != MeleeMove.KUVA_GHOULSAW) {
-            float width = Math.min(.86F, held * .84F);
+            // 抡砍顿得短，放开也要干脆。
+            float width = move.stroke(stroke).sweep ? .45F * held : Math.min(.86F, held * .84F);
             float u = age - hit - held + width;
             if (u > 0 && u < 2 * width) {
                 return hit + (age - hit) * CRAWL + (1 - CRAWL) * u * u / (4 * width);
@@ -457,7 +458,7 @@ final class MeleeTrack {
         if (phase == Phase.SWING) {
             float joinAt = move == MeleeMove.KUVA_GHOULSAW ? .49F : .82F;
             float join = ease(age / (move.stroke(stroke).antic * pace * joinAt));
-            return (initialOff + (1 - initialOff) * join) * ease((length() - age) / (5 * pace));
+            return (initialOff + (1 - initialOff) * join) * ease((length() - age) / ((move.poise(stroke) < 5 ? 3 : 5) * pace));
         }
         if (phase == Phase.CANCEL) return initialOff * (1 - cancelProgress(age));
         if (phase == Phase.RELEASE && move == MeleeMove.PENNANT) return initialOff * (1 - ease(age / 1.5F));

@@ -20,8 +20,18 @@ public final class KuvaBeamOrigin {
     }
 
     static Vec3 at(Camera camera) {
-        // TaCZ 已校正手持模型与世界视野之差。拷贝后再转到世界坐标，避免改到下一次绘制的偏移。
+        return at(camera, new Vector3f(GunItemRendererWrapper.muzzleRenderOffset));
+    }
+
+    /** 取到的是上一帧的枪口，可能还停在另一把枪上，左右由这一发是谁打的决定 */
+    static Vec3 twin(Camera camera, boolean left) {
         Vector3f offset = new Vector3f(GunItemRendererWrapper.muzzleRenderOffset);
+        offset.x = left ? -Math.abs(offset.x) : Math.abs(offset.x);
+        return at(camera, offset);
+    }
+
+    private static Vec3 at(Camera camera, Vector3f offset) {
+        // TaCZ 已校正手持模型与世界视野之差。拷贝后再转到世界坐标，避免改到下一次绘制的偏移。
         if (!offset.isFinite() || offset.z > -0.09F || offset.lengthSquared() > 16) return null;
         // 手持模型向 -Z 看，屏幕右侧为 +X。1.20.1 的 Camera 以 +Z 为前、+X 为左。
         return camera.getPosition().add(new Vec3(offset.mul(-1F, 1F, -1F).rotate(camera.rotation())));

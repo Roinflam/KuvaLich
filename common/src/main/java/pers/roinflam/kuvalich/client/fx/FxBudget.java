@@ -28,6 +28,8 @@ public final class FxBudget {
     public static final int NEW_PER_TICK_FULL = 220;
     public static final int ACTIVE_PARTICLES_FULL = 1200;
     public static final int ACTIVE_GEOMETRY = 96;
+    /** 爆炸面片同时存在的数量：过了前一个开始减，到后一个减到底 */
+    private static final int PUFFS_EASY = 200, PUFFS_FULL = 560;
     /** B / C 级能用到的比例 */
     private static final float MINOR_SHARE = 0.6F;
 
@@ -98,6 +100,14 @@ public final class FxBudget {
             }
         }
         return KuvaFxGeometry.activeCount() < cap;
+    }
+
+    /** 这次爆炸能用几成面片：远处、场上已经很多、强度选项低时都少给 */
+    public static float puffShare(Vec3 pos, int live) {
+        float far = 1 - .6F * FxCurve.clamp01((float) (KuvaFxDirector.camDist(pos) - 14) / 18);
+        float busy = 1 - .7F * FxCurve.clamp01((live - PUFFS_EASY) / (float) (PUFFS_FULL - PUFFS_EASY));
+        float vanilla = Minecraft.getInstance().options.particles().get() == ParticleStatus.DECREASED ? .6F : 1;
+        return far * busy * vanilla * Math.max(.4F, EffectsDisplayConfig.intensity().budgetScale);
     }
 
     /** 不知道位置时（按在相机处算，不做远近取舍） */

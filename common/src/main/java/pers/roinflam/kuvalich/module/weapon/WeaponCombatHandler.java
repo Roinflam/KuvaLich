@@ -591,6 +591,7 @@ public class WeaponCombatHandler {
         if (previous == null || previous.depth < depth) {
             MELEE_ATTACK_STRENGTH.set(new Swing(player, evt.getTarget(), depth, previous));
         }
+        CleaveLedger.strike(player, evt.getTarget().getUUID());
         Paracesis.onSwing(player, evt.getTarget());
     }
 
@@ -636,6 +637,11 @@ public class WeaponCombatHandler {
     public static void onServerTickEnd(ServerTickEvent.Post evt) {
         MELEE_ATTACK_STRENGTH.remove();
         VANILLA_ATTACK_DEPTH.get()[0] = 0;
+        CleaveLedger.settle();
+    }
+
+    static boolean inVanillaAttack() {
+        return VANILLA_ATTACK_DEPTH.get()[0] > 0;
     }
 
     /**
@@ -1100,12 +1106,26 @@ public class WeaponCombatHandler {
             entities.sort(Comparator.comparingDouble(e -> e.distanceToSqr(hurter)));
             entities = entities.subList(0, left);
         }
+        entities = entities.stream().filter(e -> !CleaveLedger.defer(attacker, e, splashDamage,
+                () -> {
+                    if (claimSplash(attacker, cap)) {
+                        splash(attacker, hurter, List.of(e), splashDamage, colorCode, displayTarget, original);
+                    }
+                })).toList();
+        if (entities.isEmpty()) {
+            return;
+        }
         if (cap > 0) {
             synchronized (SPLASH_HITS) {
                 SPLASH_HITS.merge(attacker.getUUID(), entities.size(), Integer::sum);
             }
         }
+        splash(attacker, hurter, entities, splashDamage, colorCode, displayTarget, original);
+    }
 
+    private static void splash(LivingEntity attacker, LivingEntity hurter, List<LivingEntity> entities,
+                               float splashDamage, String colorCode,
+                               @Nullable ServerPlayer displayTarget, DamageSource original) {
         DamageSource splashSource = getAttackDamageSource(attacker, original);
         String prefix = getDamageDisplayPrefix(attacker);
 
@@ -1139,13 +1159,10 @@ public class WeaponCombatHandler {
         if (attacker.level().isClientSide || target.level() != attacker.level() || target == attacker
                 || target == primary || SPLASH_REENTRY.get() || !Float.isFinite(damage) || damage <= 0
                 || target.isRemoved() || target.isDeadOrDying() || shot == null && splashWouldMiss(target, damage)) return false;
+        if (shot == null && CleaveLedger.defer(attacker, target, damage,
+                () -> secondaryHit(attacker, primary, target, damage))) return true;
         int cap = ModConfig.KUVA_LICH.splashMaxTargets.get();
-        if (cap > 0) {
-            synchronized (SPLASH_HITS) {
-                if (splashBudgetLeft(attacker, cap) <= 0) return false;
-                SPLASH_HITS.merge(attacker.getUUID(), 1, Integer::sum);
-            }
-        }
+        if (!claimSplash(attacker, cap)) return false;
         if (shot != null) return target.hurt(shot, damage);
         SPLASH_REENTRY.set(Boolean.TRUE);
         SPLASH_MAIN.set(primary);
@@ -1159,9 +1176,50 @@ public class WeaponCombatHandler {
         }
     }
 
+    /**
+     * 电击连锁打到旁边的一下：用电击自己的伤害源，和附伤共用名额与重入保护。
+     * 目标还在受击无敌里、打不进去时也算连到了（电弧照画），只是不占名额。
+     *
+     * @return 连没连上；名额用完、目标不能打时为 false
+     */
+    static boolean electricChainHit(Player attacker, LivingEntity primary, LivingEntity target, float damage) {
+        if (target.level() != attacker.level() || target == attacker || target == primary || SPLASH_REENTRY.get()
+                || target.isRemoved() || target.isDeadOrDying()) return false;
+        if (!Float.isFinite(damage) || damage <= 0 || splashWouldMiss(target, damage)) return true;
+        int cap = ModConfig.KUVA_LICH.splashMaxTargets.get();
+        if (cap > 0) {
+            synchronized (SPLASH_HITS) {
+                if (splashBudgetLeft(attacker, cap) <= 0) return false;
+                SPLASH_HITS.merge(attacker.getUUID(), 1, Integer::sum);
+            }
+        }
+        // 闪电伤害不带来源，不记一笔的话被链死的怪不掉经验和玩家战利品
+        target.setLastHurtByPlayer(attacker);
+        SPLASH_REENTRY.set(Boolean.TRUE);
+        SPLASH_MAIN.set(primary);
+        try {
+            DamageDisplayTracker.hurtWithDisplay(target, target.damageSources().lightningBolt(), damage,
+                    findDamageDisplayTarget(attacker), "§f", "", WeaponElementSystem.getElementEmoji("electricity"),
+                    DamagePacket.Channel.SECONDARY, "electricity");
+        } finally {
+            SPLASH_REENTRY.set(Boolean.FALSE);
+            SPLASH_MAIN.remove();
+        }
+        return true;
+    }
+
     /** 本刻每名攻击者已经溅射打到的目标数，换刻清空；世界并行时几个维度线程会同时进来，读写都锁住它 */
     private static final Map<UUID, Integer> SPLASH_HITS = new HashMap<>();
     private static long splashHitsTick = Long.MIN_VALUE;
+
+    private static boolean claimSplash(LivingEntity attacker, int cap) {
+        if (cap <= 0) return true;
+        synchronized (SPLASH_HITS) {
+            if (splashBudgetLeft(attacker, cap) <= 0) return false;
+            SPLASH_HITS.merge(attacker.getUUID(), 1, Integer::sum);
+            return true;
+        }
+    }
 
     private static int splashBudgetLeft(LivingEntity attacker, int cap) {
         long now = attacker.getServer() != null ? attacker.getServer().getTickCount() : attacker.level().getGameTime();

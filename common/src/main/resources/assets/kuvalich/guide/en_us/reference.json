@@ -683,7 +683,7 @@
               "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
               "cells": [
                 "<c:8296FF>{lang:kuvaweapon.item_attribute_type.electricity}</c>",
-                "One shock that paralyzes the target for 0.5 s, nearly freezing it in place; the arcs on it are visual only",
+                "One shock that paralyzes the target for 0.5 s, nearly freezing it in place. For the chain to nearby enemies, see [[combat/element_status]]",
                 "×1.5 vs undead; ×0.5 if the target has a shield"
               ]
             },

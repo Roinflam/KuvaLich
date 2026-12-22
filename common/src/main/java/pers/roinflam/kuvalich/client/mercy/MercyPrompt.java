@@ -12,6 +12,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
@@ -26,6 +27,8 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
@@ -49,6 +52,7 @@ import pers.roinflam.kuvalich.client.lich.LichNameplates;
 import pers.roinflam.kuvalich.config.EffectsDisplayConfig;
 import pers.roinflam.kuvalich.entity.KuvaLarvlingEntity;
 import pers.roinflam.kuvalich.entity.KuvaMasterEntity;
+import pers.roinflam.kuvalich.mercy.MercyRules;
 import pers.roinflam.kuvalich.mercy.MercyState;
 import pers.roinflam.kuvalich.network.packet.MercyRequestPacket;
 import pers.roinflam.kuvalich.utils.KuvaIds;
@@ -72,7 +76,7 @@ import pers.roinflam.kuvalich.platform.Services;
  * 只画灰色标记，没有光束和圆环。都是加法混合的面片（关掉「加法发光」时改普通透明混合）。</p>
  *
  * <p><b>屏幕上的小牌</b>：挂在锚点圆环的右边。本地玩家是资格人、站得够近（不超过同步下来的可处决距离）、
- * 视线和锚点夹角不超过 30°（或者准星正指着它）时，画骨白底的「[键] 安魂 怜悯之击」（奴仆「密语」、幼体「诞生」）；
+ * 视线和身体夹角不超过 45°（或者准星正指着它）时，画骨白底的「[键] 安魂 怜悯之击」（奴仆「密语」、幼体「诞生」）；
  * 别人的猎物在 8 格内看着它时画暗灰底的「某某 的猎物」。同时有好几只倒地时只给夹角最小的一只画，处决键也只对它发请求。
  * 字和线都按物理像素画，GUI 缩放大的时候不糊、不变粗。</p>
  *
@@ -105,10 +109,10 @@ public final class MercyPrompt {
     /** 别人的猎物：多远以内、看着它时画小牌 */
     private static final double OTHER_CARD_RANGE = 8.0D;
     /** 视线夹角上限 */
-    private static final double MAX_ANGLE_COS = Math.cos(Math.toRadians(30.0D));
-    // 贴脸时锚点常落在视线 30° 以外（低头看倒地的身体），近处放宽到 60°
+    private static final double MAX_ANGLE_COS = Math.cos(Math.toRadians(45.0D));
+    // 贴脸时锚点常落在视线 45° 以外（低头看倒地的身体），近处放宽到 75°
     private static final double CLOSE_RANGE = 1.6D;
-    private static final double CLOSE_ANGLE_COS = Math.cos(Math.toRadians(60.0D));
+    private static final double CLOSE_ANGLE_COS = Math.cos(Math.toRadians(75.0D));
     /** 选中的那只要被别的超过这么多（余弦）才换，免得两只差不多时小牌来回跳 */
     private static final double SWITCH_MARGIN = 0.006D;
     /** 扫倒地实体的半径 */
@@ -128,8 +132,8 @@ public final class MercyPrompt {
     /** 标记投影到屏幕上的最小高度（屏幕高的比例） */
     private static final float MIN_SCREEN_H = 0.046F;
     private static final float BEAM_HW = 0.006F;
-    private static final float RING_R = 0.16F;
-    private static final float RING_HW = 0.01F;
+    private static final float RING_R = 0.2F;
+    private static final float RING_HW = 0.015F;
     private static final int RING_SEGMENTS = 48;
     /** 旧金那一版圈的颜色（比贴图上的金亮一档，加法混合下才不发暗） */
     private static final int RING_GOLD = 0xE2C26E;
@@ -162,6 +166,8 @@ public final class MercyPrompt {
 
     /** 倒地实体此刻锚点相对实体原点的世界偏移（格）和记下的时刻，渲染器画本体时记 */
     private static final Int2ObjectOpenHashMap<PoseAnchor> ANCHORS = new Int2ObjectOpenHashMap<>();
+    /** 自己的猎物里眼前没有方块挡着的：才亮小牌，圆环也不让火焰、草和别的怪盖住 */
+    private static final IntOpenHashSet IN_VIEW = new IntOpenHashSet();
     /** 算锚点用（只在主线程用） */
     private static final double[] AW = new double[3];
 
@@ -277,6 +283,7 @@ public final class MercyPrompt {
         LocalPlayer player = mc.player;
         ClientLevel level = mc.level;
         DOWNED.clear();
+        IN_VIEW.clear();
         if (player == null || level == null) {
             selectedId = -1;
             holdClaimed = false;
@@ -289,6 +296,9 @@ public final class MercyPrompt {
             if (e instanceof AbstractKuva kuva && kuva.isAlive() && kuva.getMercyState() == MercyState.DOWNED
                     && kuva.distanceToSqr(player) <= r2) {
                 DOWNED.add(kuva);
+                if (isOwn(kuva, player) && MercyRules.hasSight(player, kuva)) {
+                    IN_VIEW.add(kuva.getId());
+                }
             }
         }
         // 先处理按下时亮着的小牌，不能因为这刻转了头就把请求发给另一只。
@@ -368,7 +378,8 @@ public final class MercyPrompt {
         double keepCos = -2.0D;
         boolean keepOwn = false;
         if (!DOWNED.isEmpty() && playerReady(mc, player)) {
-            double ex = player.getX(), ey = player.getEyeY(), ez = player.getZ();
+            Vec3 eye = player.getEyePosition();
+            double ex = eye.x, ey = eye.y, ez = eye.z;
             float yaw = player.getYRot() * Mth.DEG_TO_RAD, pitch = player.getXRot() * Mth.DEG_TO_RAD;
             double lx = -Mth.sin(yaw) * Mth.cos(pitch), ly = -Mth.sin(pitch), lz = Mth.cos(yaw) * Mth.cos(pitch);
             Entity aimed = mc.crosshairPickEntity;
@@ -379,16 +390,17 @@ public final class MercyPrompt {
                 double d = Math.sqrt(ax * ax + ay * ay + az * az);
                 boolean own = isOwn(k, player);
                 double range = own ? k.getMercyReach() : OTHER_CARD_RANGE;
-                if (d > range || (!own && !hasClaimant(k))) {
+                double near = Math.min(d, MercyRules.distance(eye, k));
+                if (near > range || (own ? !IN_VIEW.contains(k.getId()) : !hasClaimant(k))) {
                     continue;
                 }
-                double cos = d < 1.0E-4D ? 1.0D : (ax * lx + ay * ly + az * lz) / d;
-                if (k == aimed) {
-                    // 准星正指着的那只排第一
-                    cos = 2.0D;
-                } else if (cos < (d < CLOSE_RANGE ? CLOSE_ANGLE_COS : MAX_ANGLE_COS)) {
+                double anchorCos = d < 1.0E-4D ? 1.0D : (ax * lx + ay * ly + az * lz) / d;
+                double cos = Math.max(anchorCos, bodyCos(k.getBoundingBox(), eye, lx, ly, lz));
+                if (k != aimed && cos < (near < CLOSE_RANGE ? CLOSE_ANGLE_COS : MAX_ANGLE_COS)) {
                     continue;
                 }
+                // 准星指着的排第一，其次是自己的猎物；两只叠在一起时看谁的锚点更正
+                cos += 0.1D * anchorCos + (k == aimed ? 4.0D : own ? 2.0D : 0.0D);
                 if (k.getId() == selectedId) {
                     keepCos = cos;
                     keepOwn = own;
@@ -406,6 +418,17 @@ public final class MercyPrompt {
         }
         selectedId = best;
         selectedOwn = bestOwn;
+    }
+
+    /** 视线和身体的夹角余弦：取视线上离身体中心最近的点，夹进碰撞箱再量 */
+    private static double bodyCos(AABB box, Vec3 eye, double lx, double ly, double lz) {
+        Vec3 c = box.getCenter();
+        double along = Math.max(0.0D, (c.x - eye.x) * lx + (c.y - eye.y) * ly + (c.z - eye.z) * lz);
+        double x = Mth.clamp(eye.x + lx * along, box.minX, box.maxX) - eye.x;
+        double y = Mth.clamp(eye.y + ly * along, box.minY, box.maxY) - eye.y;
+        double z = Mth.clamp(eye.z + lz * along, box.minZ, box.maxZ) - eye.z;
+        double d = Math.sqrt(x * x + y * y + z * z);
+        return d < 1.0E-4D ? 1.0D : (x * lx + y * ly + z * lz) / d;
     }
 
     /** 本地玩家是不是这只的资格人（玄骸 = 主人，奴仆 = 打倒它的人） */
@@ -538,8 +561,8 @@ public final class MercyPrompt {
             drawAll(m, mc.player, pt, additive, PASS_NORMAL);
             RenderSystem.disableDepthTest();
             drawAll(m, mc.player, pt, additive, PASS_XRAY);
-            if (anyBurning()) {
-                // 着火时火焰贴图会挡住圆环，亮焰上的红白圈也认不出；先垫一圈暗底，再不经深度测试重画圆环
+            if (anyOnTop()) {
+                // 火焰、草和别的怪会挡住圆环，亮焰上的红白圈也认不出；先垫一圈暗底，再不经深度测试重画圆环
                 RenderSystem.defaultBlendFunc();
                 drawAll(m, mc.player, pt, additive, PASS_FIRE_BACK);
                 if (additive) {
@@ -558,9 +581,13 @@ public final class MercyPrompt {
         }
     }
 
-    private static boolean anyBurning() {
+    private static boolean onTop(AbstractKuva k) {
+        return k.displayFireAnimation() || IN_VIEW.contains(k.getId());
+    }
+
+    private static boolean anyOnTop() {
         for (int i = 0, n = DOWNED.size(); i < n; i++) {
-            if (DOWNED.get(i).displayFireAnimation()) {
+            if (onTop(DOWNED.get(i))) {
                 return true;
             }
         }
@@ -576,7 +603,7 @@ public final class MercyPrompt {
             AbstractKuva k = DOWNED.get(i);
             // 幼体的标记在屏幕标注里（LarvlingTag），世界里不画晶体、光束和圆环
             if (k.isRemoved() || k.getMercyState() != MercyState.DOWNED || k instanceof KuvaLarvlingEntity
-                    || fire && !k.displayFireAnimation()) {
+                    || fire && !onTop(k)) {
                 continue;
             }
             boolean own = isOwn(k, player);
@@ -858,12 +885,14 @@ public final class MercyPrompt {
         TMP4.set(rx, ry, rz, 1.0F);
         VIEW.transform(TMP4);
         PROJ.transform(TMP4);
+        Window win = mc.getWindow();
+        float physW = win.getWidth(), physH = win.getHeight();
         if (TMP4.w() <= 0.0F) {
+            // 贴着身体低头看脚，头已经在镜头后面：小牌留在屏幕上沿
+            drawCard(g, mc.font, win, physW * 0.5F, 0.0F, physH, cardOwn, text, cardAlpha);
             return;
         }
         float ndcX = TMP4.x() / TMP4.w(), ndcY = TMP4.y() / TMP4.w();
-        Window win = mc.getWindow();
-        float physW = win.getWidth(), physH = win.getHeight();
         float sx = (ndcX + 1.0F) * 0.5F * physW;
         float sy = (1.0F - ndcY) * 0.5F * physH;
         // 圆环外缘在屏幕上离锚点多远：小牌从外缘再往右 0.0107H 起
@@ -872,7 +901,7 @@ public final class MercyPrompt {
     }
 
     /**
-     * 画一块小牌（全部按物理像素量）：圆环外缘右边 0.0107H 起，竖直居中对齐锚点
+     * 画一块小牌（全部按物理像素量）：圆环外缘右边 0.0107H 起，竖直居中对齐锚点，出了屏幕就推回边上
      *
      * @param ax 圆环外缘最右点的屏幕 x（物理像素）
      * @param ay 锚点的屏幕 y（物理像素）
@@ -892,8 +921,10 @@ public final class MercyPrompt {
         int boxW = own ? font.width(keyText) * p + boxPad * 2 + lw * 2 : 0;
         int gap = own ? p * 3 : 0;
         int cardW = padH * 2 + boxW + gap + labelW;
-        int x0 = Math.round(ax + physH * 0.0107F);
-        int y0 = Math.round(ay - cardH * 0.5F);
+        int margin = Math.round(physH * 0.03F);
+        int x0 = Mth.clamp(Math.round(ax + physH * 0.0107F), margin, Math.max(margin, win.getWidth() - margin - cardW));
+        int y0 = Mth.clamp(Math.round(ay - cardH * 0.5F), margin,
+                Math.max(margin, win.getHeight() - Math.round(50 * gs) - cardH));
 
         int bg = own ? GuiShapes.argb(FxPalette.BONE, 0.92F * alpha) : GuiShapes.argb(CARD_OTHER_BG, 0.75F * alpha);
         int inkRgb = own ? CARD_INK : FxPalette.BONE;

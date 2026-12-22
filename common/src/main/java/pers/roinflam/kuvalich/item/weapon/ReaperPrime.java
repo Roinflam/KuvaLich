@@ -5,6 +5,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import pers.roinflam.kuvalich.base.item.AbstractKuvaWeapon;
 import pers.roinflam.kuvalich.config.ModConfig;
+import pers.roinflam.kuvalich.module.weapon.CleaveLedger;
 import pers.roinflam.kuvalich.utils.AttributesUtil;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.RandomUtil;
@@ -29,7 +30,7 @@ public class ReaperPrime extends AbstractKuvaWeapon {
 
     static boolean strike(MeleeHit hit) {
         float healing = hit.effectiveDamage() * (hit.halfHealth() ? 0.2F : 0.1F);
-        hit.player().heal(Math.min(healing, hit.player().getMaxHealth() * 0.15F));
+        hit.player().heal(CleaveLedger.heal(hit.player(), healing, hit.player().getMaxHealth() * 0.15F));
         return hit.halfHealth();
     }
 

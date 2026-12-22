@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pers.roinflam.kuvalich.client.motion.MeleeSlamInput;
 
-/** Minecraft 声明的单击和持续挖掘入口，Mojmap 名由 Loom 重映射。 */
-@Mixin(Minecraft.class)
+/** Minecraft 声明的单击和持续挖掘入口，Mojmap 名由 Loom 重映射。Better Combat 在同一处开头接管左键，下坠要先判。 */
+@Mixin(value = Minecraft.class, priority = 900)
 public abstract class MixinMeleeSlamInput {
     @Shadow public LocalPlayer player;
 

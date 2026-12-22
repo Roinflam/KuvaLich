@@ -54,6 +54,10 @@ public final class ParticleEmissionGuard {
      */
     private static final int HEAVY_PER_TICK_BUDGET = 6;
 
+    /** 电击连锁每连一只一个包，全服每 tick 最多这么多个 */
+    private static final int CHAIN_PER_TICK_BUDGET = 24;
+    private static int chainEmissionCount = 0;
+
     /** 当前 tick 电击、爆炸已发的数量 */
     private static int heavyEmissionCount = 0;
 
@@ -139,9 +143,16 @@ public final class ParticleEmissionGuard {
         return true;
     }
 
+    public static synchronized boolean tryAcquireChain(Level level) {
+        rollOverIfNewTick(level.getGameTime());
+        if (chainEmissionCount >= CHAIN_PER_TICK_BUDGET) return false;
+        chainEmissionCount++;
+        return true;
+    }
+
     /**
      * 跨 tick 重置：检测到 currentTick 与 lastTick 不一致时清空所有计数。
-     * 只从上面三个加锁的方法里调：世界并行时几个维度线程会同时申请名额，预算仍按全服每 tick 算。
+     * 只从上面几个加锁的方法里调：世界并行时几个维度线程会同时申请名额，预算仍按全服每 tick 算。
      *
      * @param currentTick 当前 tick 时间
      */
@@ -151,6 +162,7 @@ public final class ParticleEmissionGuard {
             globalEmissionCount = 0;
             ENTITY_EMISSION_COUNT.clear();
             heavyEmissionCount = 0;
+            chainEmissionCount = 0;
             HEAVY_ENTITY_COUNT.clear();
         }
     }

@@ -26,8 +26,8 @@
     }
   },
   "muzzle_flash": {
-    "texture": "kuvalich:flash/kuva_nukor",
-    "scale": 0.468
+    "texture": "kuvalich:flash/kuva_quartakk",
+    "scale": 0.85
   },
   "sounds": {
     "shoot": "kuvalich:kuva_quartakk/pulse",
@@ -59,6 +59,6 @@
       0.48
     ]
   },
-  "state_machine_param": { "play_select": true },
+  "state_machine_param": { "play_select": true, "spin_step": 90 },
   "state_machine": "kuvalich:kuva_cycle_states"
 }

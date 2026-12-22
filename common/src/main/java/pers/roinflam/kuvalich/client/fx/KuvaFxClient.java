@@ -43,6 +43,7 @@ public final class KuvaFxClient {
                 case CONFISCATE -> RequiemFx.confiscate(p);
                 case CRIT -> CombatFx.crit(p);
                 case ELEMENT_PROC -> ElementFx.proc(p);
+                case ELECTRIC_CHAIN -> ElementFx.chain(p);
                 case GAS_CLOUD -> ElementFx.gasCloud(p);
                 case EXECUTE -> CombatFx.execute(p);
                 case LAST_STAND -> CombatFx.lastStand(p);

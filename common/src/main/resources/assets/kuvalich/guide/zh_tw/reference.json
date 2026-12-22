@@ -683,7 +683,7 @@
               "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
               "cells": [
                 "<c:8296FF>{lang:kuvaweapon.item_attribute_type.electricity}</c>",
-                "電一下目標並麻痺 0.5 秒，幾乎等於定身，身上的電弧只是特效",
+                "電一下目標並麻痺 0.5 秒，幾乎等於定身。對附近敵人的連鎖見[[combat/element_status]]",
                 "對亡靈 ×1.5，目標有護盾時 ×0.5"
               ]
             },

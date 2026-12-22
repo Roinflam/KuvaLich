@@ -4,6 +4,7 @@ import pers.roinflam.kuvalich.client.gui.screens.inventory.*;
 import pers.roinflam.kuvalich.client.renderer.KuvaMasterRenderer;
 import pers.roinflam.kuvalich.client.renderer.KuvaLarvlingRenderer;
 import pers.roinflam.kuvalich.client.renderer.KuvaSlaveRenderer;
+import pers.roinflam.kuvalich.compat.bettercombat.BetterCombatReach;
 import pers.roinflam.kuvalich.init.KuvaLichEntities;
 import pers.roinflam.kuvalich.init.KuvaLichMenuTypes;
 import pers.roinflam.kuvalich.platform.ClientPlatform;
@@ -27,6 +28,8 @@ public class ClientSetup {
 
         // 面板描述表自检：找出「模组系统声明了、但面板不认识」的属性
         verifyPanelCatalog();
+
+        BetterCombatReach.hook();
 
         LogUtil.info("客户端内容注册完成");
     }

@@ -4,6 +4,7 @@ import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.event.common.GunFireEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.gun.FireMode;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
@@ -22,6 +23,7 @@ import net.minecraftforge.fml.LogicalSide;
 import pers.roinflam.kuvalich.client.fx.FxTier;
 import pers.roinflam.kuvalich.client.fx.script.KuvaBlastFx;
 import pers.roinflam.kuvalich.client.fx.script.KuvaEnergyFx;
+import pers.roinflam.kuvalich.client.fx.script.KuvaShotFx;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundInstance;
 import pers.roinflam.kuvalich.client.sound.KuvaSoundPlayer;
 import pers.roinflam.kuvalich.compat.tacz.KuvaEnergyEvents;
@@ -101,6 +103,12 @@ public final class KuvaGunAudio {
         } else {
             KuvaBlastFx.Style style = KuvaShellFx.style(id);
             if (style != null) KuvaEnergyFx.launch(false, style);
+            KuvaShotFx.Shot shot = KuvaShellFx.shot(id);
+            if (shot != null) {
+                Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+                KuvaShotFx.muzzle(shot, shot == KuvaShotFx.Shot.STUBBAS
+                        ? KuvaBeamOrigin.twin(camera, KuvaTwinInput.pendingLeft()) : KuvaBeamOrigin.at(camera));
+            }
         }
     }
 

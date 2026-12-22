@@ -830,8 +830,25 @@
             "{lang:kuvaweapon.type.fire}: 6개의 s를 위한 표적 화상; 각 0.5 s (15% → 30% → 40% → 50%)에 관하여 팔러 지구는 6t s를 지속합니다.",
             "{lang:kuvaweapon.type.poison}: 방패 없이 그것은 마술 손상입니다; 방패로 그것은 건강, 또한 ignoring armor 및 i-frames에 똑바른 갑니다.",
             {
-              "if": "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
-              "text": "{lang:kuvaweapon.type.electricity}: struck 대상 만 표시됩니다. 몇몇 패러블리 대상이 함께 닫을 때, 아크는 그들을 연결할 수 있습니다, 그러나 그 시각은 단지: 그것은 아무것도 무시하고 아무 손상도 운반하지 않습니다."
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "플레이어가 {lang:kuvaweapon.type.electricity}을(를) 발동시키면 명중한 대상에서 {cfg:kuva_lich.electricChainRadius}블록 안의 적에게 전기 아크가 곧바로 이어집니다. 가까운 적을 우선하여 최대 {cfg:kuva_lich.electricChainTargets}마리까지 닿으며, 블록에 가로막힌 적에게는 닿지 않습니다. 연쇄 피해는 감전 피해의 {cfg:kuva_lich.electricChainDamage|pct}이고 명중한 대상이 받는 피해를 넘지 않습니다. 연쇄된 적은 피해만 받고 마비되지 않습니다."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets>0"
+              ],
+              "text": "연쇄는 적대적인 몹만 공격합니다. 팀원, 애완동물, 주민, 화나지 않은 중립 몹에게는 닿지 않으며, 속성, 치명타, 생명력 흡수나 새로운 연쇄도 발동하지 않습니다. 같은 대상에게는 플레이어마다 0.5초에 한 번만 연쇄할 수 있습니다."
+            },
+            {
+              "if": [
+                "cfg:kuva_lich.elementElectricityDamageMultiplier!=0",
+                "cfg:kuva_lich.electricChainTargets==0"
+              ],
+              "text": "{lang:kuvaweapon.type.electricity}은(는) 명중한 대상만 공격합니다."
             },
             "{lang:kuvaweapon.type.slash}: 그것의 손상은 당신의 슬래시 속성의 크기에 달려 있지 않습니다.",
             "{lang:kuvaweapon.type.gas}: 클라우드는 배치되고 표적을 따르지 않는 곳에 체재합니다; 그것은 그것의 거푸집 후에 struck mob와 fades에 묶습니다. 새로운 proc는 구름을 최신 명중점에 움직입니다.",
