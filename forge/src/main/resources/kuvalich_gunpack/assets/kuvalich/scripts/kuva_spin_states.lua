@@ -104,6 +104,7 @@ end
 
 function spin.attach(machine)
     local states, initialize = machine.states, machine.initialize
+    machine.ADS_states = require("kuvalich_kuva_sight_states")
     function machine:states()
         local list = states(self)
         list[#list + 1] = spin

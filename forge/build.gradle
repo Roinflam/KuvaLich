@@ -123,6 +123,8 @@ dependencies {
     // 我们自己声明 0.5.0，提取 JiJ 时会跳过 tacz 内置的旧版本，避免模块冲突
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${rootProject.mixinextras_version}"))
     implementation(annotationProcessor("io.github.llamalad7:mixinextras-forge:${rootProject.mixinextras_version}"))
+    // TaCZ 1.1.7 内置的 0.3.6 没有 WrapMethod，正式包也要带上编译时使用的版本。
+    include "io.github.llamalad7:mixinextras-forge:${rootProject.mixinextras_version}"
 
     // ==================== common ====================
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }

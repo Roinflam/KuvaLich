@@ -37,6 +37,10 @@ public final class KuvaReload {
         return true;
     }
 
+    static boolean busy(LocalPlayer player) {
+        return busy(IClientPlayerGunOperator.fromLocalPlayer(player), IGunOperator.fromLivingEntity(player));
+    }
+
     private static boolean busy(IClientPlayerGunOperator local, IGunOperator sync) {
         return local.getDataHolder().clientStateLock || !local.getDataHolder().isShootRecorded
                 || local.getClientShootCoolDown() > 0 || sync.getSynShootCoolDown() > 0

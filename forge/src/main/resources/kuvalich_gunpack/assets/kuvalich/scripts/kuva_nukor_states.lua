@@ -117,7 +117,8 @@ function beam.update(self, ctx)
 end
 
 local tracks = setmetatable({idle = ready, inspect = review}, {__index = base.main_track_states})
-local machine = setmetatable({main_track_states = tracks, gun_kick_state = beam}, {__index = base})
+local machine = setmetatable({main_track_states = tracks, gun_kick_state = beam,
+    ADS_states = require("kuvalich_kuva_sight_states")}, {__index = base})
 
 function machine:initialize(ctx)
     self.nextReview, self.keepMain = nil, nil

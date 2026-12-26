@@ -2,7 +2,6 @@
   "required": true,
   "package": "pers.roinflam.kuvalich.mixin",
   "compatibilityLevel": "JAVA_17",
-  "refmap": "kuvalich.refmap.json",
   "mixins": [
     "MixinEntityWorldHooks",
     "MixinExplosionKnockback",
