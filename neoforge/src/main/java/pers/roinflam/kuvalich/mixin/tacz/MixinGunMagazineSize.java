@@ -3,10 +3,13 @@ package pers.roinflam.kuvalich.mixin.tacz;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.loading.FMLEnvironment;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import pers.roinflam.kuvalich.compat.tacz.WarframeTaczBridge;
+import pers.roinflam.kuvalich.compat.tacz.client.LocalShooter;
 
 /**
  * 注入 AttachmentDataUtils.getAmmoCountWithAttachment，实现 Warframe 弹夹容量模组。
@@ -41,7 +44,11 @@ public class MixinGunMagazineSize {
             return original;
         }
 
-        float magazineSizeMod = WarframeTaczBridge.getMagazineSizeMod(gunItem);
+        LivingEntity holder = WarframeTaczBridge.getCacheContextShooter();
+        if (holder == null && FMLEnvironment.dist.isClient()) {
+            holder = LocalShooter.get();
+        }
+        float magazineSizeMod = WarframeTaczBridge.getMagazineSizeMod(gunItem, holder);
 
         // 无修正时直接返回
         if (Math.abs(magazineSizeMod) < 0.001f) {

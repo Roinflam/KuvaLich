@@ -92,6 +92,7 @@ public final class HoverCardController {
 
     private static AbstractContainerScreen<?> screen;
     private static Card cur;
+    private static ItemStack panelOnly;
     private static final List<Card> closing = new ArrayList<>();
     private static long lastFrame;
     private static Boolean fontsOk;
@@ -125,12 +126,14 @@ public final class HoverCardController {
 
     static void onResourcesReloaded() {
         HoverCardArt.clearCache();
+        CardGlyphs.reset();
         fontsOk = null;
         broken = false;
         clear();
     }
 
     private static void clear() {
+        panelOnly = null;
         cur = null;
         closing.clear();
         screen = null;
@@ -197,10 +200,36 @@ public final class HoverCardController {
             back.reopen(now);
             cur = back;
         } else {
-            CardModel model = CardModel.of(hot.getItem());
-            if (model != null) {
-                cur = new Card(hot, hot.getItem(), model, now);
+            ItemStack stack = hot.getItem();
+            if (panelOnly != null && ItemStack.matches(panelOnly, stack)) {
+                return;
             }
+            CardModel model = CardModel.of(stack);
+            if (model != null) {
+                Card card = new Card(hot, stack, model, now);
+                if (CardGlyphs.MOBILE && !hasCardGlyphs(card)) {
+                    panelOnly = stack.copy();
+                    return;
+                }
+                cur = card;
+            }
+        }
+    }
+
+    // 改名或其他语言可能超出字库。这时保留原来的悬浮面板，不能先把它取消掉。
+    private static boolean hasCardGlyphs(Card card) {
+        if (!CardGlyphs.active()) return false;
+        try {
+            CardLayout l = layout(card);
+            if (l.pillText.fallback || (l.cycleText != null && l.cycleText.fallback)
+                    || (l.tagText != null && l.tagText.fallback)) return false;
+            for (CardLayout.Line line : l.lines) {
+                if (line.run.fallback) return false;
+            }
+            return true;
+        } catch (RuntimeException e) {
+            LOGGER.warn("Cannot lay out hover card, using the tooltip panel", e);
+            return false;
         }
     }
 

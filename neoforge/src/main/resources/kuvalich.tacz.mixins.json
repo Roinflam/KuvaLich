@@ -8,6 +8,8 @@
     "MixinBulletDamageSpread",
     "MixinGunShootContext",
     "MixinGunMagazineSize",
+    "MixinMagazineOwner",
+    "MixinMagazineScript",
     "MixinGunProjectileSpeed",
     "MixinGunReloadSpeed",
     "MixinGunShootInterval",

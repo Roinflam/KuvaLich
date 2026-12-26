@@ -1,37 +1,28 @@
 package pers.roinflam.kuvalich.mixin.tacz;
 
-import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pers.roinflam.kuvalich.compat.tacz.WarframeTaczBridge;
 
-/**
- * 注入 AttachmentPropertyManager.postChangeEvent，保存 shooter 和 gunItem 到 ThreadLocal。
- * Inject into AttachmentPropertyManager.postChangeEvent to save context.
- * <p>
- * postChangeEvent 触发 AttachmentPropertyEvent，事件处理器中需要 shooter 和 gunItem
- * 来读取 KuvaLich 模组属性（aim_time、accuracy 等）。
- * <p>
- * 执行顺序：本 Mixin（HEAD）保存上下文 → postChangeEvent 发送事件
- * → TaczCompatEventHandler.onAttachmentPropertyEvent 读取上下文并修改缓存
- */
+// TaCZ 的配件事件不带射手和枪，监听器还可能嵌套刷新另一把枪。只在这次回调期间借用这两个值。
 @Mixin(targets = "com.tacz.guns.resource.modifier.AttachmentPropertyManager", remap = false)
-public class MixinAttachmentPropertyContext {
-
-    /**
-     * 在 postChangeEvent 方法头部保存 shooter 和 gunItem 到 ThreadLocal。
-     *
-     * @param shooter 持枪实体
-     * @param gunItem 枪械 ItemStack
-     * @param ci      CallbackInfo
-     */
-    @Inject(method = "postChangeEvent", at = @At("HEAD"), require = 0)
-    private static void kuvalich$saveShooterContext(LivingEntity shooter, ItemStack gunItem, CallbackInfo ci) {
+public abstract class MixinAttachmentPropertyContext {
+    // postChangeEvent 由 TaCZ 声明，保留原名。
+    @WrapMethod(method = "postChangeEvent", require = 0)
+    private static void kuvalich$withGun(LivingEntity shooter, ItemStack gun, Operation<Void> original) {
+        LivingEntity previousShooter = WarframeTaczBridge.getCacheContextShooter();
+        ItemStack previousGun = WarframeTaczBridge.getCacheContextGunItem();
         WarframeTaczBridge.setCacheContextShooter(shooter);
-        WarframeTaczBridge.setCacheContextGunItem(gunItem);
+        WarframeTaczBridge.setCacheContextGunItem(gun);
+        try {
+            original.call(shooter, gun);
+        } finally {
+            WarframeTaczBridge.clearCacheContext();
+            if (previousShooter != null) WarframeTaczBridge.setCacheContextShooter(previousShooter);
+            if (previousGun != null) WarframeTaczBridge.setCacheContextGunItem(previousGun);
+        }
     }
 }

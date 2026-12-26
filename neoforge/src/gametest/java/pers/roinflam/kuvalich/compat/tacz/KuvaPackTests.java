@@ -4,13 +4,21 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.IGunOperator;
+import com.tacz.guns.api.item.gun.AbstractGunItem;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.init.ModEntities;
 import com.tacz.guns.item.ModernKineticGunScriptAPI;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.api.item.builder.AttachmentItemBuilder;
+import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.util.AttachmentDataUtils;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import pers.roinflam.kuvalich.base.item.AbstractModule;
+import pers.roinflam.kuvalich.init.KuvaLichItems;
 import pers.roinflam.kuvalich.utils.KuvaIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.AfterBatch;
@@ -43,6 +51,7 @@ import pers.roinflam.kuvalich.module.weapon.panel.StackCounts;
 import pers.roinflam.kuvalich.module.weapon.panel.WeaponPanelData;
 import pers.roinflam.kuvalich.nemesis.KuvaArmory;
 import pers.roinflam.kuvalich.nemesis.KuvaGun;
+import pers.roinflam.kuvalich.utils.KuvaStackIO;
 import pers.roinflam.kuvalich.utils.KuvaWeaponUtil;
 import pers.roinflam.kuvalich.utils.Reference;
 
@@ -648,17 +657,104 @@ public final class KuvaPackTests {
     @GameTest(template = "empty", templateNamespace = Reference.MOD_ID, batch = "kl_tacz_pack")
     public static void brammaChargeCycle(GameTestHelper h) {
         var draw = new BrammaPull();
-        h.assertTrue(draw.begin(0, 0) && !draw.release(399), "提前松开触发了射击");
-        h.assertTrue(draw.begin(800, 0) && !draw.begin(1000, 0) && draw.fraction(1000) == .5f, "重复按下重置了拉弦");
-        h.assertTrue(draw.release(1200) && !draw.release(1201), "同一次蓄力重复触发");
-        h.assertTrue(draw.begin(1300, 0) && draw.fraction(9000) == 1 && draw.active(), "满蓄没有保持");
+        var hold = BrammaPull.Step.HOLD;
+        var loose = BrammaPull.Step.LOOSE;
+        var drop = BrammaPull.Step.DROP;
+        h.assertTrue(draw.begin(0, 0) && draw.step(150, true) == hold && draw.step(199, false) == drop, "没拉到一半松手应当收弓");
         draw.cancel();
-        h.assertTrue(!draw.release(9200) && !draw.begin(9300, -1), "取消后仍可释放");
-        h.assertTrue(draw.begin(9500, 1) && draw.release(9700), "射速加成没有缩短蓄力");
-        h.assertTrue(draw.begin(9710, .5f) && !draw.release(9909) && draw.begin(9910, .5f) && draw.release(10110),
-                "射速加成没有按两倍缩短蓄力");
-        h.assertTrue(draw.begin(9800, -.5f) && !draw.release(10599), "减速后的蓄力过短");
+        h.assertTrue(draw.begin(800, 0) && !draw.begin(1000, 0) && draw.fraction(1000) == .5f, "重复按下重置了拉弦");
+        h.assertTrue(draw.step(1010, false) == hold && draw.step(1100, true) == hold && draw.step(1200, true) == loose, "过半松手没有自己拉满放出");
+        h.assertTrue(!draw.late(1800) && draw.late(1801), "蓄满后的等待时长不对");
+        draw.cancel();
+        h.assertTrue(draw.step(1900, false) == drop && draw.begin(1300, 0) && draw.step(9000, true) == hold && draw.step(9001, false) == loose, "满蓄没有保持");
+        draw.cancel();
+        h.assertTrue(!draw.begin(9300, -1), "射速归零仍可拉弦");
+        h.assertTrue(draw.begin(9500, 1) && draw.step(9632, false) == hold && draw.step(9633, false) == loose, "射速加成没有按两倍缩短蓄力");
+        draw.cancel();
+        h.assertTrue(draw.begin(9800, -.5f) && draw.fraction(13799) < 1, "减速后的蓄力过短");
         h.succeed();
+    }
+
+    // 弹匣上限要按拿枪的人算：别人刚刷新过枪的属性，不能把他的副手卡算进来，也不能把自己的漏掉
+    @GameTest(template = "empty", templateNamespace = Reference.MOD_ID, batch = "kl_tacz_pack")
+    public static void magazineCountsItsOwnHolder(GameTestHelper h) {
+        if (!ModList.get().isLoaded("tacz")) {
+            h.succeed();
+            return;
+        }
+        ServerPlayer carded = KuvaTestKit.player(h), plain = KuvaTestKit.player(h);
+        var card = new ItemStack(KuvaLichItems.ITEM_PRIME_MODULE.get());
+        AbstractModule.addAttributes(card, "magazine_size", .5F);
+        var charm = new ItemStack(Items.STICK);
+        KuvaItemData.updateSub(charm, "kuvalich_weaponModules", tag -> {
+            var list = new ListTag();
+            list.add(KuvaStackIO.save(card, h.getLevel().registryAccess()));
+            tag.put("modules", list);
+            tag.putDouble("damage", 1);
+        });
+        carded.setItemInHand(InteractionHand.OFF_HAND, charm);
+        for (var player : List.of(carded, plain)) {
+            var gun = KuvaArmory.reward(KuvaGun.TWIN_STUBBAS.index, "fire", 23);
+            player.setItemInHand(InteractionHand.MAIN_HAND, gun);
+        }
+        for (var other : List.of(plain, carded)) {
+            AttachmentPropertyManager.postChangeEvent(other, other.getMainHandItem());
+            h.assertTrue(WarframeTaczBridge.getCacheContextShooter() == null, "刷新完属性还攥着射手");
+            int with = capacity(carded), without = capacity(plain);
+            h.assertTrue(without == KuvaGun.TWIN_STUBBAS.capacity, "没插卡的人弹匣变成了 " + without);
+            h.assertTrue(with > without, "副手的弹匣卡没有算进去：" + with);
+            var gun = carded.getMainHandItem();
+            var item = (AbstractGunItem) gun.getItem();
+            item.setCurrentAmmoCount(gun, without);
+            item.setDummyAmmoAmount(gun, 999);
+            h.assertTrue(item.canReload(carded, gun), "没装满却不让换弹");
+            item.setCurrentAmmoCount(gun, with);
+            h.assertTrue(!item.canReload(carded, gun), "已经满了还能换弹");
+        }
+        var probe = new AttachmentProbe();
+        NeoForge.EVENT_BUS.register(probe);
+        WarframeTaczBridge.setCacheContextGunItem(carded.getMainHandItem());
+        try {
+            WarframeTaczBridge.asShooter(carded, () -> {
+                AttachmentPropertyManager.postChangeEvent(plain, plain.getMainHandItem());
+                h.assertTrue(probe.shooter == plain && probe.gun == plain.getMainHandItem(), "配件事件读错了持枪者或武器");
+                h.assertTrue(WarframeTaczBridge.getCacheContextShooter() == carded, "嵌套刷新后射手变了");
+                h.assertTrue(WarframeTaczBridge.getCacheContextGunItem() == carded.getMainHandItem(), "嵌套刷新后枪变了");
+                return 0;
+            });
+        } finally {
+            WarframeTaczBridge.clearCacheContext();
+            NeoForge.EVENT_BUS.unregister(probe);
+        }
+        int expected = capacity(carded);
+        var refit = KuvaArmory.reward(KuvaGun.TWIN_STUBBAS.index, "fire", 23);
+        carded.setItemInHand(InteractionHand.MAIN_HAND, refit);
+        carded.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        var item = (AbstractGunItem) refit.getItem();
+        h.assertTrue(carded.isCreative() && !item.useDummyAmmo(refit), "换装测试必须走创造模式装填");
+        item.dropAllAmmo(carded, refit);
+        h.assertTrue(item.getCurrentAmmoCount(refit) == expected, "换装后没算副手的弹匣卡");
+        h.assertTrue(WarframeTaczBridge.getCacheContextShooter() == null, "换装后残留射手");
+        h.succeed();
+    }
+
+    public static final class AttachmentProbe {
+        private net.minecraft.world.entity.LivingEntity shooter;
+        private ItemStack gun;
+
+        @net.neoforged.bus.api.SubscribeEvent
+        public void onChange(com.tacz.guns.api.event.common.AttachmentPropertyEvent event) {
+            shooter = WarframeTaczBridge.getCacheContextShooter();
+            gun = WarframeTaczBridge.getCacheContextGunItem();
+        }
+    }
+
+    private static int capacity(ServerPlayer player) {
+        var api = new ModernKineticGunScriptAPI();
+        api.setItemStack(player.getMainHandItem());
+        api.setShooter(player);
+        api.setDataHolder(IGunOperator.fromLivingEntity(player).getDataHolder());
+        return api.getMaxAmmoCount();
     }
 
     // 下一发开火时 TaCZ 不还回当前偏移，曲线低于零的话连射会一路往下掉

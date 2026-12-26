@@ -56,6 +56,17 @@ final class CardFonts {
             this.text = text;
             this.f = f;
             this.bold = bold;
+            if (CardGlyphs.active()) {
+                float advance = CardGlyphs.page(bold, f).width(text, f);
+                if (advance >= 0) {
+                    this.fallback = false;
+                    this.seq = this.hiSeq = null;
+                    this.scale = 1;
+                    this.width = (int) Math.ceil(advance);
+                    return;
+                }
+                fallback = true;
+            }
             this.fallback = fallback;
             Font font = Minecraft.getInstance().font;
             if (fallback) {
@@ -82,6 +93,10 @@ final class CardFonts {
          */
         void draw(GuiGraphics g, int x, int boxTop, int rgb, float alpha) {
             if (alpha < 0.02F) {
+                return;
+            }
+            if (seq == null) {
+                CardGlyphs.draw(text, f, bold, x, boxTop, rgb, alpha);
                 return;
             }
             int a = Math.max(4, Math.min(255, Math.round(alpha * 255)));
@@ -123,6 +138,7 @@ final class CardFonts {
      * 别拿汉字量，子集只收语言文件里卡用到的字，换个字就可能不在里面。
      */
     static boolean available() {
+        if (CardGlyphs.active()) return true;
         Font font = Minecraft.getInstance().font;
         float r = font.getSplitter().stringWidth(Component.literal("W").withStyle(REGULAR[MAX_SIZE]));
         float b = font.getSplitter().stringWidth(Component.literal("W").withStyle(BOLD[MAX_SIZE]));
@@ -131,6 +147,7 @@ final class CardFonts {
 
     /** 这串字是不是都在卡字体里：缺的字退回原版字体，40 号下量出来和不带字体时一样宽 */
     static boolean covers(String text) {
+        if (CardGlyphs.active()) return CardGlyphs.page(false, MAX_SIZE).width(text, MAX_SIZE) >= 0;
         Font font = Minecraft.getInstance().font;
         return text.codePoints().allMatch(cp -> {
             String s = Character.toString(cp);
@@ -140,6 +157,11 @@ final class CardFonts {
     }
 
     static int width(String text, int f, boolean bold, boolean fallback) {
+        if (CardGlyphs.active()) {
+            float advance = CardGlyphs.page(bold, f).width(text, f);
+            if (advance >= 0) return (int) Math.ceil(advance);
+            fallback = true;
+        }
         Font font = Minecraft.getInstance().font;
         if (fallback) {
             return Math.round(font.getSplitter().stringWidth(text) * Math.max(1, Math.round(f / 9.0F)));

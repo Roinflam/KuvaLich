@@ -15,6 +15,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.IntSupplier;
 
 /**
  * Warframe 武器模组系统与 TACZ 枪械的属性桥接工具类。
@@ -58,8 +59,8 @@ public class WarframeTaczBridge {
 
     /**
      * AttachmentPropertyManager.postChangeEvent 的 shooter 上下文。
-     * 由 MixinAttachmentPropertyContext（HEAD）写入，
-     * 由 TaczCompatEventHandler.onAttachmentPropertyEvent 读取并清除。
+     * 配件事件读取射手，嵌套刷新结束后要恢复外层的值。
+     * {@link #asShooter} 也借它告诉弹匣计算这把枪在谁手里。
      */
     private static final ThreadLocal<LivingEntity> cacheContextShooter = new ThreadLocal<>();
 
@@ -173,6 +174,18 @@ public class WarframeTaczBridge {
     public static void clearCacheContext() {
         cacheContextShooter.remove();
         cacheContextGunItem.remove();
+    }
+
+    /** 让这段计算按指定射手取护甲、副手、饰品上的卡，算完还原。 */
+    public static int asShooter(@Nullable LivingEntity shooter, IntSupplier action) {
+        LivingEntity before = cacheContextShooter.get();
+        cacheContextShooter.set(shooter);
+        try {
+            return action.getAsInt();
+        } finally {
+            if (before == null) cacheContextShooter.remove();
+            else cacheContextShooter.set(before);
+        }
     }
 
     // ========== 属性读取 helper / Attribute Read Helper ==========
